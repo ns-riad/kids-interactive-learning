@@ -1,9 +1,32 @@
-import { motion } from 'framer-motion'
+import { motion, useAnimationControls } from 'framer-motion'
+import { playPop } from '../lib/sfx'
 
 /** Baghu, the tiger cub guide. Pure SVG so it is tiny and crisp at any size. */
-export function Mascot({ size = 120, say, mood = 'happy' }: { size?: number; say?: string; mood?: 'happy' | 'wow' }) {
+export function Mascot({
+  size = 120,
+  say,
+  mood = 'happy',
+  interactive = false,
+}: {
+  size?: number
+  say?: string
+  mood?: 'happy' | 'wow'
+  /** Tiger jumps when hovered or tapped. */
+  interactive?: boolean
+}) {
+  const jump = useAnimationControls()
+  const onTap = () => {
+    playPop()
+    void jump.start({ y: [0, -40, 0, -14, 0], rotate: [0, -10, 10, 0], transition: { duration: 0.7 } })
+  }
   return (
     <div className="flex items-center gap-3">
+      <motion.div
+        animate={jump}
+        whileHover={interactive ? { scale: 1.1, rotate: -6 } : undefined}
+        onTap={interactive ? onTap : undefined}
+        className={interactive ? 'cursor-pointer' : ''}
+      >
       <motion.svg
         viewBox="-200 -230 400 430"
         width={size}
@@ -35,6 +58,7 @@ export function Mascot({ size = 120, say, mood = 'happy' }: { size?: number; say
           <path d="M0 48 L0 70 M0 70 Q-24 92 -44 76 M0 70 Q24 92 44 76" stroke="#2b1a10" strokeWidth="8" fill="none" strokeLinecap="round" />
         )}
       </motion.svg>
+      </motion.div>
       {say && (
         <motion.div
           key={say}

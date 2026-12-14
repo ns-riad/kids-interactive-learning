@@ -16,9 +16,9 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
-        name: 'খেলাঘর — Khelaghor Kids',
+        name: 'খেলাঘর',
         short_name: 'Khelaghor',
-        description: 'Learn Bangla, English and Math with joy — for kids aged 1 to 10.',
+        description: 'Learn Bangla, English and Math with joy, for kids aged 1 to 10.',
         lang: 'bn',
         theme_color: '#ff8a3d',
         background_color: '#fff8ec',

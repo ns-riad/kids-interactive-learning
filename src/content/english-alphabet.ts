@@ -1,5 +1,5 @@
 /**
- * English alphabet — EDIT HERE to change words or pictures.
+ * English alphabet: EDIT HERE to change words or pictures.
  * To use a recorded voice, add public/audio/en/<letter>.mp3 (e.g. public/audio/en/A.mp3).
  */
 import type { LetterItem } from './bangla-alphabet'

@@ -1,8 +1,8 @@
 /**
- * Bangla alphabet — EDIT HERE to change words or pictures.
+ * Bangla alphabet: EDIT HERE to change words or pictures.
  * letter: the letter · word: a Bangla word with that letter · wordEn: English meaning
  * pic: an emoji used as the picture (replace with an image path later if you like)
- * say / display: optional — see LetterItem below
+ * say / display: optional, see LetterItem below
  * To use a recorded voice, add public/audio/bn/<letter>.mp3 (e.g. public/audio/bn/অ.mp3).
  */
 export type LetterItem = {

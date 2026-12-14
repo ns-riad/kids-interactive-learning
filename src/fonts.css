@@ -1,0 +1,40 @@
+/*
+ * FONTS: the one place to change the site's fonts.
+ *
+ * How to switch the Bangla font:
+ *   1. Put the font file in  public/fonts/  (e.g. public/fonts/MyFont.woff2).
+ *      Fonts whose licence does NOT allow sharing the file (most lipighor.com fonts)
+ *      go in  public/fonts/licensed/ : that folder is never uploaded to GitHub.
+ *   2. Add an @font-face block below for it (copy the example).
+ *   3. Put its name first in --font-bangla at the bottom of this file.
+ *   Done. If a file is missing, the next font in the list is used automatically,
+ *   so the site never breaks.
+ *
+ * unicode-range limits a Bangla font to Bangla letters, so English text keeps
+ * using the Latin font (--font-latin) even if the Bangla font has Latin letters.
+ */
+
+@font-face {
+  font-family: "Manowar Matribhumi";
+  src:
+    url("/fonts/licensed/ManowarMatribhumi.woff2") format("woff2"),
+    url("/fonts/licensed/ManowarMatribhumi.ttf") format("truetype"),
+    url("/fonts/licensed/ManowarMatribhumi.otf") format("opentype");
+  unicode-range: U+0964-0965, U+0980-09FF, U+200C-200D, U+25CC;
+  font-display: swap;
+}
+
+/* Example for another font:
+@font-face {
+  font-family: "My Bangla Font";
+  src: url("/fonts/MyBanglaFont.woff2") format("woff2");
+  unicode-range: U+0964-0965, U+0980-09FF, U+200C-200D, U+25CC;
+  font-display: swap;
+}
+*/
+
+:root {
+  /* First available font wins. Baloo Da 2 is bundled and always available. */
+  --font-bangla: "Manowar Matribhumi", "Baloo Da 2";
+  --font-latin: "Baloo Da 2";
+}

@@ -2,9 +2,19 @@
 @import "@fontsource/baloo-da-2/400.css";
 @import "@fontsource/baloo-da-2/600.css";
 @import "@fontsource/baloo-da-2/800.css";
+@import "./fonts.css";
 
 @theme {
-  --font-kid: "Baloo Da 2", "Noto Sans Bengali", "Hind Siliguri", system-ui, sans-serif;
+  --font-kid: var(--font-bangla), var(--font-latin), "Noto Sans Bengali", system-ui, sans-serif;
+
+  /* Bangla vowel signs reach above and below the letter, so big text needs room. */
+  --text-3xl--line-height: 1.4;
+  --text-4xl--line-height: 1.35;
+  --text-5xl--line-height: 1.3;
+  --text-6xl--line-height: 1.3;
+  --text-7xl--line-height: 1.3;
+  --text-8xl--line-height: 1.25;
+  --text-9xl--line-height: 1.25;
   --color-cream: #fff8ec;
   --color-sun: #ffcf4a;
   --color-tiger: #ff8a3d;
@@ -30,6 +40,17 @@ body {
 }
 
 button { font-family: inherit; cursor: pointer; touch-action: manipulation; }
+
+/* Gentle lift on hover for anything clickable that uses .lift */
+@utility lift {
+  transition: transform 180ms ease, box-shadow 180ms ease, filter 180ms ease;
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 22px -8px rgb(43 26 16 / 0.28);
+    filter: brightness(1.04);
+  }
+  &:active { transform: translateY(1px) scale(0.98); }
+}
 
 /* Emoji pictures: one consistent family so pictures look alike */
 .emoji { font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; line-height: 1; }

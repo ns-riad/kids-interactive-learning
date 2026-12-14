@@ -1,3 +1,4 @@
+import { Star } from 'lucide-react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useState } from 'react'
 import { useCelebrate } from '../../components/Celebrate'
@@ -31,12 +32,13 @@ export function BanglaNumbers() {
           <motion.button
             key={n.value}
             whileTap={{ scale: 0.9 }}
+            whileHover={{ y: -4, rotate: i % 2 ? 2 : -2 }}
             onClick={() => show(n)}
             className={`${colors[i % colors.length]} relative flex aspect-square flex-col items-center justify-center rounded-3xl text-white shadow-[0_6px_0_rgba(0,0,0,0.15)]`}
           >
-            <span className="text-5xl leading-none font-extrabold">{n.bnDigit}</span>
+            <span className="text-5xl leading-tight font-extrabold">{n.bnDigit}</span>
             <span className="text-lg">{n.bnWord}</span>
-            {completed[`bn-numbers:${n.value}`] && <span className="emoji absolute top-1 right-2 text-lg">⭐</span>}
+            {completed[`bn-numbers:${n.value}`] && <Star size={18} fill="#fff" stroke="#fff" className="absolute top-2 right-2" aria-label="done" />}
           </motion.button>
         ))}
       </div>
@@ -55,7 +57,7 @@ export function BanglaNumbers() {
               onClick={(e) => e.stopPropagation()}
               className="flex w-full max-w-md flex-col items-center gap-2 rounded-[2.5rem] bg-white p-6 shadow-2xl"
             >
-              <button onClick={() => speak(open.bnWord, 'bn', { clipId: `num-${open.value}` })} className="text-[8rem] leading-none font-extrabold text-tiger">
+              <button onClick={() => speak(open.bnWord, 'bn', { clipId: `num-${open.value}` })} className="text-[8rem] leading-[1.2] font-extrabold text-tiger">
                 {open.bnDigit}
               </button>
               <span className="text-4xl font-extrabold">{open.bnWord}</span>

@@ -1,3 +1,4 @@
+import { Search } from 'lucide-react'
 import { useCallback, type ReactNode } from 'react'
 import { pickOne, Quiz, randInt, shuffle } from '../../components/Quiz'
 import { countables } from '../../content/numbers'
@@ -169,7 +170,7 @@ export function OddOneOutGame() {
     const same = shuffle(main.items).slice(0, 3)
     const odd = pickOne(other.items)
     return {
-      prompt: <span className="emoji text-6xl">🔍</span>,
+      prompt: <Search size={72} strokeWidth={2} className="text-grape" />,
       speakPrompt: () => void speak(t('oddOne'), lang),
       options: shuffle([...same, odd]).map((e) => ({
         key: e,
@@ -222,7 +223,7 @@ export function PuzzleGame() {
       }
     }
 
-    // Balance puzzle: 🍎 + 🍎 + 🍎 = 12, so 🍎 = ?
+    // Balance puzzle: apple + apple + apple = 12, so apple = ?
     const emoji = pickOne(['🍎', '🐟', '⭐', '🍌'])
     const k = randInt(2, 4)
     const v = randInt(2, 6)

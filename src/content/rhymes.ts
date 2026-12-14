@@ -1,18 +1,17 @@
 /**
- * Rhymes — EDIT HERE. Use only traditional / public-domain rhymes, or ones you have permission for.
+ * Rhymes: EDIT HERE. Use only traditional / public-domain rhymes, or ones you have permission for.
  * To use a recorded performance, add public/audio/<lang>/rhyme-<id>-<lineNumber>.mp3
  * (line numbers start at 1), e.g. public/audio/bn/rhyme-chand-mama-1.mp3.
  */
 import type { Lang } from '../lib/types'
 
-export type Rhyme = { id: string; lang: Lang; title: string; pic: string; credit: string; lines: string[] }
+export type Rhyme = { id: string; lang: Lang; title: string; credit: string; lines: string[] }
 
 export const rhymes: Rhyme[] = [
   {
     id: 'chand-mama',
     lang: 'bn',
     title: 'আয় আয় চাঁদ মামা',
-    pic: '🌙',
     credit: 'লোকছড়া (traditional)',
     lines: [
       'আয় আয় চাঁদ মামা টিপ দিয়ে যা,',
@@ -26,7 +25,6 @@ export const rhymes: Rhyme[] = [
     id: 'choto-nodi',
     lang: 'bn',
     title: 'আমাদের ছোটো নদী',
-    pic: '🏞️',
     credit: 'রবীন্দ্রনাথ ঠাকুর',
     lines: [
       'আমাদের ছোটো নদী চলে বাঁকে বাঁকে,',
@@ -39,7 +37,6 @@ export const rhymes: Rhyme[] = [
     id: 'noton-noton',
     lang: 'bn',
     title: 'নোটন নোটন পায়রাগুলি',
-    pic: '🕊️',
     credit: 'লোকছড়া (traditional)',
     lines: [
       'নোটন নোটন পায়রাগুলি ঝোটন বেঁধেছে,',
@@ -52,7 +49,6 @@ export const rhymes: Rhyme[] = [
     id: 'khoka-ghumalo',
     lang: 'bn',
     title: 'খোকা ঘুমালো',
-    pic: '😴',
     credit: 'লোকছড়া (traditional)',
     lines: [
       'খোকা ঘুমালো পাড়া জুড়ালো বর্গি এল দেশে,',
@@ -65,7 +61,6 @@ export const rhymes: Rhyme[] = [
     id: 'twinkle',
     lang: 'en',
     title: 'Twinkle, Twinkle, Little Star',
-    pic: '⭐',
     credit: 'Traditional',
     lines: [
       'Twinkle, twinkle, little star,',
@@ -80,7 +75,6 @@ export const rhymes: Rhyme[] = [
     id: 'baa-baa',
     lang: 'en',
     title: 'Baa, Baa, Black Sheep',
-    pic: '🐑',
     credit: 'Traditional',
     lines: [
       'Baa, baa, black sheep, have you any wool?',
@@ -93,7 +87,6 @@ export const rhymes: Rhyme[] = [
     id: 'humpty',
     lang: 'en',
     title: 'Humpty Dumpty',
-    pic: '🥚',
     credit: 'Traditional',
     lines: [
       'Humpty Dumpty sat on a wall,',
@@ -106,7 +99,6 @@ export const rhymes: Rhyme[] = [
     id: 'rain-rain',
     lang: 'en',
     title: 'Rain, Rain, Go Away',
-    pic: '🌧️',
     credit: 'Traditional',
     lines: ['Rain, rain, go away,', 'Come again another day.', 'Little children want to play,', 'Rain, rain, go away.'],
   },

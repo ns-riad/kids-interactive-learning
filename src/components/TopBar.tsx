@@ -1,3 +1,4 @@
+import { ArrowLeft, Star } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useProgress, useStore } from '../lib/progress/ProgressContext'
 import { totalStars } from '../lib/progress/ProgressStore'
@@ -5,42 +6,72 @@ import { useT } from '../i18n/useT'
 import { toBnDigits } from '../content/numbers'
 import { stopSpeaking } from '../lib/speech'
 
+const logo = `${import.meta.env.BASE_URL}favicon.svg`
+
 export function TopBar({ title, backTo }: { title?: string; backTo?: string }) {
   const progress = useProgress()
   const store = useStore()
   const { t, lang } = useT()
   const navigate = useNavigate()
   const stars = totalStars(progress)
+  const nested = backTo !== undefined
 
   return (
     <header className="sticky top-0 z-20 flex items-center gap-2 bg-cream/85 px-3 py-2 backdrop-blur sm:px-6">
-      {backTo !== undefined ? (
+      {nested && (
         <button
           onClick={() => {
             stopSpeaking()
             navigate(backTo)
           }}
-          className="flex h-14 min-w-14 items-center justify-center rounded-full bg-white px-4 text-2xl shadow active:scale-95"
+          className="lift flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white shadow"
           aria-label={t('back')}
+          title={t('back')}
         >
-          ⬅️
+          <ArrowLeft size={26} strokeWidth={2.6} />
         </button>
-      ) : (
-        <span className="text-3xl font-extrabold text-tiger">{t('appName')}</span>
       )}
-      <h1 className="line-clamp-2 flex-1 text-center text-xl leading-tight font-extrabold sm:text-3xl">{title}</h1>
+
+      {/* The logo and name always lead home. */}
+      <Link
+        to="/"
+        onClick={stopSpeaking}
+        className="group flex shrink-0 items-center gap-2 rounded-full py-1 pr-2"
+        aria-label={t('home')}
+        title={t('home')}
+      >
+        <img
+          src={logo}
+          alt=""
+          className="h-11 w-11 transition-transform duration-300 group-hover:-rotate-12 group-hover:scale-110"
+        />
+        <span
+          className={`text-2xl font-extrabold text-tiger transition-colors group-hover:text-berry sm:text-3xl ${
+            nested ? 'hidden md:inline' : ''
+          }`}
+        >
+          {t('appName')}
+        </span>
+      </Link>
+
+      <h1 className="line-clamp-2 min-w-0 flex-1 px-1 py-1 text-center text-xl leading-snug font-extrabold sm:text-3xl">
+        {title}
+      </h1>
+
       <Link
         to="/stickers"
-        className="flex h-14 items-center gap-1 rounded-full bg-sun px-4 text-xl font-bold shadow active:scale-95"
+        className="lift flex h-12 shrink-0 items-center gap-1.5 rounded-full bg-sun px-4 text-xl font-bold shadow"
         aria-label={`${t('stars')}: ${stars}`}
+        title={t('stickers')}
       >
-        <span className="emoji">⭐</span>
+        <Star size={22} fill="#fff" stroke="#e8a400" strokeWidth={2} />
         {lang === 'bn' ? toBnDigits(stars) : stars}
       </Link>
       <button
         onClick={() => store.updateSettings({ uiLang: lang === 'bn' ? 'en' : 'bn' })}
-        className="h-14 rounded-full bg-white px-4 text-lg font-bold shadow active:scale-95"
+        className="lift h-12 shrink-0 rounded-full bg-white px-4 text-lg font-bold shadow"
         aria-label="Change language / ভাষা বদলাও"
+        title="Change language / ভাষা বদলাও"
       >
         {lang === 'bn' ? 'EN' : 'বাং'}
       </button>

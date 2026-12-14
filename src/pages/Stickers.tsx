@@ -17,7 +17,7 @@ export function Stickers() {
     <Page title={t('stickers')} backTo="/">
       {unlocked < stickers.length && (
         <p className="py-3 text-center text-xl">
-          {t('nextSticker')} <b>⭐ {lang === 'bn' ? toBnDigits(toNext) : toNext}</b>
+          {t('nextSticker')} <b>{lang === 'bn' ? toBnDigits(toNext) : toNext}</b>
         </p>
       )}
       <div className="grid grid-cols-4 gap-3 sm:grid-cols-6">

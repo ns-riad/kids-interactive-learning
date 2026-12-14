@@ -1,3 +1,5 @@
+import { BookOpen, Lock, Star, Timer, Volume2 } from 'lucide-react'
+import { SoundCheck } from '../components/SoundCheck'
 import { useState } from 'react'
 import { Page } from '../components/Page'
 import { activities, modules } from '../content/activities'
@@ -67,7 +69,7 @@ function ParentDashboard() {
     <Page title={L('অভিভাবক কর্নার', 'Parent corner')} backTo="/">
       <div className="grid gap-4 py-4 md:grid-cols-2">
         <section className="rounded-[2rem] bg-white p-5 shadow">
-          <h2 className="text-2xl font-extrabold">⭐ {L('মোট তারা', 'Total stars')}: {N(totalStars(progress))}</h2>
+          <h2 className="flex items-center gap-2 text-2xl font-extrabold"><Star className="text-tiger" /> {L('মোট তারা', 'Total stars')}: {N(totalStars(progress))}</h2>
           {modules.map((m) => (
             <div key={m.id} className="mt-3">
               <h3 className="text-xl font-bold">{pick(m.title)}</h3>
@@ -77,7 +79,7 @@ function ParentDashboard() {
                   .map((a) => (
                     <li key={a.id} className="flex justify-between border-b border-ink/5 py-1">
                       <span>{pick(a.title)}</span>
-                      <span>⭐ {N(progress.stars[a.id] ?? 0)}</span>
+                      <span>{N(progress.stars[a.id] ?? 0)}</span>
                     </li>
                   ))}
               </ul>
@@ -87,7 +89,7 @@ function ParentDashboard() {
 
         <div className="flex flex-col gap-4">
           <section className="rounded-[2rem] bg-white p-5 shadow">
-            <h2 className="text-2xl font-extrabold">📚 {L('অগ্রগতি', 'Progress')}</h2>
+            <h2 className="flex items-center gap-2 text-2xl font-extrabold"><BookOpen className="text-leaf" /> {L('অগ্রগতি', 'Progress')}</h2>
             {coverage.map((c) => (
               <div key={c.label} className="mt-3">
                 <div className="flex justify-between text-lg">
@@ -104,7 +106,7 @@ function ParentDashboard() {
           </section>
 
           <section className="rounded-[2rem] bg-white p-5 shadow">
-            <h2 className="text-2xl font-extrabold">⏰ {L('বিরতির সময়', 'Break reminder')}</h2>
+            <h2 className="flex items-center gap-2 text-2xl font-extrabold"><Timer className="text-sky" /> {L('বিরতির সময়', 'Break reminder')}</h2>
             <p className="text-lg text-ink/70">
               {L('এতক্ষণ খেলার পর শিশুকে বিশ্রাম নিতে বলা হবে।', 'After this long, the app asks your child to take a break.')}
             </p>
@@ -122,7 +124,12 @@ function ParentDashboard() {
           </section>
 
           <section className="rounded-[2rem] bg-white p-5 shadow">
-            <h2 className="text-2xl font-extrabold">🔒 {L('গোপনীয়তা', 'Privacy')}</h2>
+            <h2 className="mb-3 flex items-center gap-2 text-2xl font-extrabold"><Volume2 className="text-tiger" /> {L('সাউন্ড চেক', 'Sound check')}</h2>
+            <SoundCheck L={L} />
+          </section>
+
+          <section className="rounded-[2rem] bg-white p-5 shadow">
+            <h2 className="flex items-center gap-2 text-2xl font-extrabold"><Lock className="text-grape" /> {L('গোপনীয়তা', 'Privacy')}</h2>
             <p className="text-lg text-ink/70">
               {L(
                 'সব অগ্রগতি শুধু এই ডিভাইসে রাখা হয়। কোনো অ্যাকাউন্ট নেই, কোনো তথ্য পাঠানো হয় না।',

@@ -29,8 +29,12 @@ export const strings = {
     bn: 'এই ডিভাইসে বাংলা কণ্ঠ নেই, তাই লেখা দেখাচ্ছি। রেকর্ড করা কণ্ঠ যোগ করলে শুনতে পাবে।',
     en: 'This device has no voice for this language, so we show the words instead.',
   },
+  voiceFailed: {
+    bn: 'কথা শোনা যাচ্ছে না। অভিভাবক কর্নারের "সাউন্ড চেক" দেখুন।',
+    en: 'The voice is not playing. See "Sound check" in the Parent corner.',
+  },
   breakTitle: { bn: 'একটু বিশ্রাম নাও!', en: 'Time for a little break!' },
-  breakBody: { bn: 'চোখ বন্ধ করো, পানি খাও, একটু নাচো! 💃', en: 'Close your eyes, drink some water, have a dance! 💃' },
+  breakBody: { bn: 'চোখ বন্ধ করো, পানি খাও, একটু নাচো!', en: 'Close your eyes, drink some water, have a dance!' },
   breakDone: { bn: 'আবার খেলবো', en: 'Play again' },
   newSticker: { bn: 'নতুন স্টিকার পেয়েছো!', en: 'You got a new sticker!' },
   nextSticker: { bn: 'পরের স্টিকার পেতে আরও তারা লাগবে:', en: 'Stars needed for the next sticker:' },

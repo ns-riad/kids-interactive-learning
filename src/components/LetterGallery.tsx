@@ -1,5 +1,6 @@
+import { ChevronLeft, ChevronRight, Star, Volume2 } from 'lucide-react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import type { LetterItem } from '../content/bangla-alphabet'
 import { useT } from '../i18n/useT'
 import { useProgress, useStore } from '../lib/progress/ProgressContext'
@@ -54,11 +55,11 @@ export function LetterGallery({ items, lang, activityId }: { items: LetterItem[]
             whileHover={{ y: -4 }}
             onClick={() => show(i)}
             className={`${tileColors[i % tileColors.length]} relative flex aspect-square flex-col items-center justify-center rounded-3xl text-white shadow-[0_6px_0_rgba(0,0,0,0.15)]`}
-            aria-label={`${it.letter} — ${it.word}`}
+            aria-label={`${it.letter}, ${it.word}`}
           >
-            <span className="text-5xl leading-none font-extrabold sm:text-6xl">{letterDisplay(it)}</span>
+            <span className="px-1 text-5xl leading-tight font-extrabold sm:text-6xl">{letterDisplay(it)}</span>
             <span className="emoji mt-1 text-2xl">{it.pic}</span>
-            {completed[itemId(it)] && <span className="emoji absolute top-1 right-2 text-lg">⭐</span>}
+            {completed[itemId(it)] && <Star size={18} fill="#fff" stroke="#fff" className="absolute top-2 right-2" aria-label="done" />}
           </motion.button>
         ))}
       </div>
@@ -81,7 +82,7 @@ export function LetterGallery({ items, lang, activityId }: { items: LetterItem[]
               className="flex w-full max-w-md flex-col items-center gap-2 rounded-[2.5rem] bg-white p-6 shadow-2xl"
             >
               <button
-                className="text-[9rem] leading-none font-extrabold text-tiger"
+                className="px-4 text-[8rem] leading-[1.2] font-extrabold text-tiger"
                 onClick={() => speak(letterSentence(item, lang), lang, { clipId: item.letter })}
                 aria-label={t('listen')}
               >
@@ -102,14 +103,14 @@ export function LetterGallery({ items, lang, activityId }: { items: LetterItem[]
               </button>
               {lang === 'bn' && <span className="text-xl text-ink/60">{item.wordEn}</span>}
               <div className="mt-3 flex w-full justify-between gap-3">
-                <NavBtn disabled={open === 0} onClick={() => show(open - 1)} label="⬅️" />
+                <NavBtn disabled={open === 0} onClick={() => show(open - 1)} label={<ChevronLeft size={32} strokeWidth={2.6} />} />
                 <button
                   onClick={() => speak(letterSentence(item, lang), lang, { clipId: item.letter })}
-                  className="flex-1 rounded-full bg-sun px-4 py-3 text-2xl font-bold shadow active:scale-95"
+                  className="lift flex flex-1 items-center justify-center gap-2 rounded-full bg-sun px-4 py-3 text-2xl font-bold shadow"
                 >
-                  🔊 {t('listen')}
+                  <Volume2 size={26} /> {t('listen')}
                 </button>
-                <NavBtn disabled={open === items.length - 1} onClick={() => show(open + 1)} label="➡️" />
+                <NavBtn disabled={open === items.length - 1} onClick={() => show(open + 1)} label={<ChevronRight size={32} strokeWidth={2.6} />} />
               </div>
             </motion.div>
           </motion.div>
@@ -119,12 +120,12 @@ export function LetterGallery({ items, lang, activityId }: { items: LetterItem[]
   )
 }
 
-function NavBtn({ disabled, onClick, label }: { disabled: boolean; onClick: () => void; label: string }) {
+function NavBtn({ disabled, onClick, label }: { disabled: boolean; onClick: () => void; label: ReactNode }) {
   return (
     <button
       disabled={disabled}
       onClick={onClick}
-      className="h-16 w-16 rounded-full bg-cream text-3xl shadow active:scale-95 disabled:opacity-30"
+      className="lift flex h-16 w-16 items-center justify-center rounded-full bg-cream shadow disabled:pointer-events-none disabled:opacity-30"
     >
       {label}
     </button>

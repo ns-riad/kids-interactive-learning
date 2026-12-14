@@ -29,7 +29,7 @@ export function playCorrect() {
   ;[523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.08, 0.25, 'triangle'))
 }
 
-/** Soft, gentle "try again" — never a harsh buzzer. */
+/** Soft, gentle "try again", never a harsh buzzer. */
 export function playTryAgain() {
   tone(392, 0, 0.18, 'sine', 0.1)
   tone(330, 0.15, 0.25, 'sine', 0.1)

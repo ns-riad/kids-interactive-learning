@@ -1,3 +1,4 @@
+import { ArrowRight, Volume2 } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useT } from '../i18n/useT'
@@ -9,7 +10,7 @@ export type QuizOption = { key: string; content: ReactNode; correct: boolean; la
 export type QuizRound = {
   prompt: ReactNode
   options: QuizOption[]
-  /** Spoken automatically when the round starts and when the 🔊 button is pressed. */
+  /** Spoken automatically when the round starts and when the Listen button is pressed. */
   speakPrompt?: () => void
 }
 
@@ -67,8 +68,8 @@ export function Quiz({
       <div className="flex w-full flex-col items-center gap-3 rounded-[2rem] bg-white p-5 shadow-md">
         {round.prompt}
         {round.speakPrompt && (
-          <button onClick={round.speakPrompt} className="rounded-full bg-sun px-5 py-2 text-xl font-bold shadow active:scale-95">
-            🔊 {t('listen')}
+          <button onClick={round.speakPrompt} className="lift flex items-center gap-2 rounded-full bg-sun px-5 py-2 text-xl font-bold shadow">
+            <Volume2 size={22} /> {t('listen')}
           </button>
         )}
       </div>
@@ -84,6 +85,7 @@ export function Quiz({
               animate={isWrong ? { x: [0, -10, 10, -6, 6, 0] } : isRight ? { scale: [1, 1.2, 1.1] } : {}}
               transition={{ duration: 0.45 }}
               whileTap={{ scale: 0.92 }}
+              whileHover={solved ? undefined : { y: -5, scale: 1.03 }}
               className={`flex min-h-32 items-center justify-center rounded-3xl p-3 font-extrabold shadow-[0_6px_0_rgba(0,0,0,0.12)] ${optionClass} ${
                 isRight ? 'bg-leaf text-white' : isWrong ? 'bg-ink/10 opacity-50' : 'bg-white'
               }`}
@@ -94,8 +96,8 @@ export function Quiz({
         })}
       </div>
       {solved && (
-        <button onClick={next} className="rounded-full bg-tiger px-8 py-3 text-2xl font-bold text-white shadow active:scale-95">
-          {t('next')} ➡️
+        <button onClick={next} className="lift flex items-center gap-2 rounded-full bg-tiger px-8 py-3 text-2xl font-bold text-white shadow">
+          {t('next')} <ArrowRight size={24} strokeWidth={2.6} />
         </button>
       )}
     </div>

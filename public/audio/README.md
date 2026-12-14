@@ -1,7 +1,7 @@
 # Recorded voice clips
 
 Drop an `.mp3` file here and the app plays it instead of the robot (text-to-speech) voice.
-No code change is needed — the file name is the key.
+No code change is needed: the file name is the key.
 
 | What | File |
 |---|---|

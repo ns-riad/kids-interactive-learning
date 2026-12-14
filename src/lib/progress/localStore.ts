@@ -27,7 +27,7 @@ export function createLocalStore(): ProgressStore {
     try {
       localStorage.setItem(KEY, JSON.stringify(data))
     } catch {
-      /* storage full or blocked (private mode) — keep working in memory */
+      /* storage full or blocked (private mode): keep working in memory */
     }
     listeners.forEach((l) => l())
   }

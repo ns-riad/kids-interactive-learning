@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Fonts that may not be redistributed (licence)
+public/fonts/licensed/*
+!public/fonts/licensed/README.md

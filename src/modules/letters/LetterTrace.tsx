@@ -1,3 +1,4 @@
+import { ArrowRight } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { useState } from 'react'
 import { useCelebrate } from '../../components/Celebrate'
@@ -34,7 +35,7 @@ export function LetterTrace({ items, lang, activityId }: { items: LetterItem[]; 
           <button
             key={it.letter}
             onClick={() => choose(i)}
-            className={`h-14 min-w-14 rounded-2xl text-3xl font-extrabold shadow ${i === index ? 'bg-tiger text-white' : 'bg-white'}`}
+            className={`h-16 min-w-16 shrink-0 rounded-2xl px-2 text-3xl leading-normal font-extrabold shadow transition hover:-translate-y-0.5 ${i === index ? 'bg-tiger text-white' : 'bg-white hover:bg-sun/40'}`}
           >
             {it.letter}
           </button>
@@ -57,9 +58,9 @@ export function LetterTrace({ items, lang, activityId }: { items: LetterItem[]; 
           initial={{ scale: 0 }}
           animate={{ scale: 1 }}
           onClick={() => choose(index + 1)}
-          className="rounded-full bg-tiger px-8 py-3 text-2xl font-bold text-white shadow active:scale-95"
+          className="lift flex items-center gap-2 rounded-full bg-tiger px-8 py-3 text-2xl font-bold text-white shadow"
         >
-          {t('next')} ➡️
+          {t('next')} <ArrowRight size={24} strokeWidth={2.6} />
         </motion.button>
       )}
     </div>

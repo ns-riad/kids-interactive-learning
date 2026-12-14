@@ -1,3 +1,4 @@
+import { Ear } from 'lucide-react'
 import { useCallback } from 'react'
 import { letterDisplay } from '../../components/letterSpeech'
 import { pickOne, Quiz, shuffle } from '../../components/Quiz'
@@ -34,7 +35,7 @@ export function HearAndFind({ groups, lang, activityId }: Props) {
     const group = pickOne(groups)
     const answer = pickOne(group)
     return {
-      prompt: <span className="emoji text-7xl">👂</span>,
+      prompt: <Ear size={80} strokeWidth={2} className="text-sky" />,
       speakPrompt: () => void speak(answer.say ?? answer.letter, lang, { clipId: answer.letter }),
       options: options(answer, group, false),
     }

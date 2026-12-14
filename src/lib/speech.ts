@@ -4,7 +4,7 @@ import type { Lang } from './types'
  * speak(): the single entry point for every spoken word in the app.
  *
  * 1. If a recorded clip exists at public/audio/<lang>/<clipId>.mp3 it is played.
- *    To replace text-to-speech with a real voice, just drop the file in — no code change.
+ *    To replace text-to-speech with a real voice, just drop the file in. No code change needed.
  * 2. Otherwise the browser's text-to-speech (Web Speech API) reads the text.
  */
 
@@ -33,7 +33,11 @@ async function hasClip(url: string): Promise<boolean> {
 function voiceFor(lang: Lang): SpeechSynthesisVoice | undefined {
   if (!('speechSynthesis' in window)) return undefined
   const prefix = lang === 'bn' ? 'bn' : 'en'
-  const voices = speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith(prefix))
+  const voices = speechSynthesis
+    .getVoices()
+    .filter((v) => v.lang.toLowerCase().startsWith(prefix))
+    // On-device voices first: online voices fail silently when the network blocks them.
+    .sort((a, b) => Number(b.localService) - Number(a.localService))
   // Prefer Bangladesh / India Bangla, then any; prefer en-GB/en-US for English.
   const preferred = lang === 'bn' ? ['bn-bd', 'bn-in'] : ['en-gb', 'en-us', 'en-in']
   for (const p of preferred) {
@@ -50,7 +54,29 @@ export function hasVoice(lang: Lang): boolean {
   return voiceFor(lang) !== undefined
 }
 
+// ---- Speech status, shown by the parent corner's sound check ----
+export type SpeechResult = { at: number; lang: Lang; outcome: 'spoke' | 'clip' | 'retried' | 'failed'; detail?: string; voice?: string }
+let lastResult: SpeechResult | null = null
+const statusListeners = new Set<() => void>()
+function report(r: Omit<SpeechResult, 'at'>) {
+  lastResult = { ...r, at: Date.now() }
+  statusListeners.forEach((l) => l())
+}
+export const speechStatus = {
+  get: () => lastResult,
+  subscribe(l: () => void) {
+    statusListeners.add(l)
+    return () => statusListeners.delete(l)
+  },
+}
+
+/** Each speak() call gets a number, so a newer call silences retries of an older one. */
+let generation = 0
+/** Chrome can drop an utterance that nothing references before it finishes; keep it here. */
+let liveUtterance: SpeechSynthesisUtterance | null = null
+
 export function stopSpeaking() {
+  generation++
   current?.pause()
   current = null
   if ('speechSynthesis' in window) speechSynthesis.cancel()
@@ -65,10 +91,12 @@ export type SpeakOptions = {
 /** Speaks text; resolves when finished (or immediately if speech is unavailable). */
 export async function speak(text: string, lang: Lang, opts: SpeakOptions = {}): Promise<void> {
   stopSpeaking()
+  const myGen = generation
 
   if (opts.clipId) {
     const url = clipUrl(lang, opts.clipId)
     if (await hasClip(url)) {
+      if (myGen !== generation) return
       const played = await new Promise<boolean>((resolve) => {
         const a = new Audio(url)
         current = a
@@ -79,24 +107,89 @@ export async function speak(text: string, lang: Lang, opts: SpeakOptions = {}): 
           resolve(e instanceof DOMException && e.name === 'NotAllowedError')
         })
       })
-      if (played) return
+      if (played) {
+        report({ lang, outcome: 'clip', detail: opts.clipId })
+        return
+      }
       clipExists.set(url, false) // broken file: use text-to-speech from now on
     }
   }
 
-  if (!('speechSynthesis' in window)) return
+  if (!('speechSynthesis' in window)) {
+    report({ lang, outcome: 'failed', detail: 'This browser has no text-to-speech' })
+    return
+  }
+  if (myGen !== generation) return
+  return ttsSpeak(text, lang, opts.rate ?? 0.85, myGen)
+}
+
+/**
+ * Text-to-speech with Chrome workarounds:
+ * resume() un-sticks a paused engine (common after the computer sleeps), and if speech
+ * has not started after a moment we retry once with the system's default voice.
+ */
+function ttsSpeak(text: string, lang: Lang, rate: number, myGen: number): Promise<void> {
   return new Promise((resolve) => {
-    const u = new SpeechSynthesisUtterance(text)
-    const v = voiceFor(lang)
-    if (v) u.voice = v
-    u.lang = lang === 'bn' ? 'bn-BD' : 'en-US'
-    u.rate = opts.rate ?? 0.85 // a little slower for small children
-    u.pitch = 1.1
-    u.onend = () => resolve()
-    u.onerror = () => resolve()
-    speechSynthesis.speak(u)
+    let finished = false
+    const finish = () => {
+      if (finished) return
+      finished = true
+      resolve()
+    }
+
+    const attempt = (n: 0 | 1) => {
+      if (myGen !== generation) return finish()
+      const u = new SpeechSynthesisUtterance(text)
+      const v = n === 0 ? voiceFor(lang) : undefined
+      if (v) u.voice = v
+      u.lang = lang === 'bn' ? 'bn-BD' : 'en-US'
+      u.rate = rate // a little slower for small children
+      u.pitch = 1.1
+      let started = false
+      const watchdog = window.setTimeout(() => {
+        if (started || myGen !== generation) return
+        speechSynthesis.cancel()
+        if (n === 0) attempt(1)
+        else {
+          report({ lang, outcome: 'failed', detail: 'Speech never started (engine stuck or blocked)' })
+          finish()
+        }
+      }, 2500)
+      u.onstart = () => {
+        started = true
+        report({ lang, outcome: n === 0 ? 'spoke' : 'retried', voice: u.voice?.name ?? 'system default' })
+      }
+      u.onend = () => {
+        window.clearTimeout(watchdog)
+        if (liveUtterance === u) liveUtterance = null
+        finish()
+      }
+      u.onerror = (e) => {
+        window.clearTimeout(watchdog)
+        if (e.error === 'interrupted' || e.error === 'canceled') return finish()
+        if (n === 0 && !started) return attempt(1)
+        report({ lang, outcome: 'failed', detail: e.error })
+        finish()
+      }
+      liveUtterance = u
+      speechSynthesis.resume()
+      speechSynthesis.speak(u)
+    }
+    attempt(0)
   })
 }
+
+/** Names of the voices this device has for a language (for the sound check). */
+export function voiceNames(lang: Lang): string[] {
+  if (!('speechSynthesis' in window)) return []
+  const prefix = lang === 'bn' ? 'bn' : 'en'
+  return speechSynthesis
+    .getVoices()
+    .filter((v) => v.lang.toLowerCase().startsWith(prefix))
+    .map((v) => `${v.name} (${v.lang}${v.localService ? '' : ', online'})`)
+}
+
+export const chosenVoice = (lang: Lang) => voiceFor(lang)?.name
 
 // Some browsers load voices asynchronously; touching getVoices() starts loading.
 if (typeof window !== 'undefined' && 'speechSynthesis' in window) {

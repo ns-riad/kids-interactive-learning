@@ -1,4 +1,4 @@
-# খেলাঘর — Khelaghor Kids
+# খেলাঘর (Khelaghor Kids)
 
 A joyful learning website for children aged 1–10: **Bangla, English and early Math**, with pictures,
 voice, rhymes, tracing, games, stars and a sticker book. Bangla first, international friendly.
@@ -30,25 +30,32 @@ npm run lint
 
 All lesson content is plain data in [`src/content/`](src/content/):
 
-- `bangla-alphabet.ts`, `english-alphabet.ts` — letters, words, pictures (emoji)
-- `numbers.ts` — number words
-- `rhymes.ts` — rhymes (only use traditional/public-domain text or text you have permission for)
-- `activities.ts` — the list of activities, their icons, titles and age bands
-- `stickers.ts` — sticker rewards
+- `bangla-alphabet.ts`, `english-alphabet.ts`: letters, words, pictures (emoji)
+- `numbers.ts`: number words
+- `rhymes.ts`: rhymes (only use traditional/public-domain text or text you have permission for)
+- `activities.ts`: the list of activities, their icons, titles and age bands
+- `stickers.ts`: sticker rewards
 
 Interface text (buttons, hints) is in [`src/i18n/strings.ts`](src/i18n/strings.ts).
+
+### Fonts
+
+All font settings are in [`src/fonts.css`](src/fonts.css): put the file in `public/fonts/`, add an
+`@font-face` block, and list the font first in `--font-bangla`. Fonts whose licence forbids sharing
+the file go in `public/fonts/licensed/`, which git ignores. If a font file is missing, the next
+font in the list (Baloo Da 2, bundled) is used, so nothing breaks.
 
 ### Voice
 
 The app speaks with the browser's text-to-speech. Many phones have **no Bangla voice**, so the real
-plan is recorded human voice: drop MP3 files into `public/audio/` — see
+plan is recorded human voice: drop MP3 files into `public/audio/`; see
 [`public/audio/README.md`](public/audio/README.md) for file names. A clip, when present, always wins.
 
 ## Code map (for developers)
 
 ```
 src/
-  App.tsx                  routes (HashRouter — works on GitHub Pages without server config)
+  App.tsx                  routes (HashRouter, works on GitHub Pages without server config)
   content/                 lesson data (see above)
   i18n/                    interface strings + useT() hook
   lib/speech.ts            speak(): recorded clip → else Web Speech API
@@ -75,9 +82,9 @@ leave `BASE_PATH` unset). Cloudflare Pages is often faster in Bangladesh.
 
 ## Roadmap
 
-- **Phase 2 — parent accounts:** add a `supabaseStore.ts` implementing `ProgressStore`
+- **Phase 2, parent accounts:** add a `supabaseStore.ts` implementing `ProgressStore`
   (`src/lib/progress/ProgressStore.ts`) and swap it in `src/main.tsx`; child profiles; sync across
   devices. Needs a privacy policy; never collect children's personal data.
-- **Phase 3 — creativity:** drawing & colouring, recitation (record and play back your own voice),
+- **Phase 3, creativity:** drawing & colouring, recitation (record and play back your own voice),
   handwriting practice, craft videos.
-- **Phase 4 — olympiad & chess:** graded math puzzle ladder; chess piece moves and mini-puzzles (chess.js).
+- **Phase 4, olympiad & chess:** graded math puzzle ladder; chess piece moves and mini-puzzles (chess.js).

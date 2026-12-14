@@ -1,6 +1,8 @@
+import { Eraser } from 'lucide-react'
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
 
-const FONT = '"Baloo Da 2", "Noto Sans Bengali", sans-serif'
+/** Same font as the rest of the site (set in src/fonts.css). */
+const siteFont = () => getComputedStyle(document.body).fontFamily || 'sans-serif'
 const INK = ['#ff8a3d', '#4aa8ff', '#3bb273', '#e0526b', '#8e6cf0']
 
 /**
@@ -35,58 +37,62 @@ export function TraceCanvas({ letter, onDone, clearLabel }: { letter: string; on
     const dpr = window.devicePixelRatio || 1
     const px = Math.round(size * dpr)
     const fontPx = Math.round(px * 0.72)
-    const font = `800 ${fontPx}px ${FONT}`
+    const font = `800 ${fontPx}px ${siteFont()}`
 
-    void document.fonts.load(font, letter).then(() => {
-      if (cancelled) return
-      for (const c of [guideRef.current, drawRef.current]) {
-        if (!c) return
-        c.width = px
-        c.height = px
-      }
-      const g = guideRef.current!.getContext('2d')!
-      g.clearRect(0, 0, px, px)
-      g.font = font
-      g.textAlign = 'center'
-      g.textBaseline = 'middle'
-      // Centre the glyph by its real ink box (Bangla letters sit high on the line).
-      const m = g.measureText(letter)
-      const y = px / 2 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2
-      g.fillStyle = '#f1e4d0'
-      g.fillText(letter, px / 2, y)
-      g.setLineDash([fontPx * 0.04, fontPx * 0.04])
-      g.lineWidth = Math.max(2, fontPx * 0.012)
-      g.strokeStyle = '#c9a77c'
-      g.strokeText(letter, px / 2, y)
-
-      // Mask: which grid cells are on the letter, and which are near it (generous border).
-      const off = document.createElement('canvas')
-      off.width = px
-      off.height = px
-      const o = off.getContext('2d')!
-      o.font = font
-      o.textAlign = 'center'
-      o.textBaseline = 'middle'
-      o.fillText(letter, px / 2, y)
-      const solid = o.getImageData(0, 0, px, px).data
-      o.lineWidth = fontPx * 0.14
-      o.lineJoin = 'round'
-      o.strokeText(letter, px / 2, y)
-      const fat = o.getImageData(0, 0, px, px).data
-
-      const step = Math.max(4, Math.round(px / 80))
-      const onLetter: number[] = []
-      const near = new Uint8Array(px * px)
-      for (let yy = 0; yy < px; yy += step) {
-        for (let xx = 0; xx < px; xx += step) {
-          const i = yy * px + xx
-          if (solid[i * 4 + 3] > 128) onLetter.push(i)
-          if (fat[i * 4 + 3] > 0) near[i] = 1
+    // A font file that fails to load (e.g. not downloaded yet) must not stop drawing.
+    void document.fonts
+      .load(font, letter)
+      .catch(() => undefined)
+      .then(() => {
+        if (cancelled) return
+        for (const c of [guideRef.current, drawRef.current]) {
+          if (!c) return
+          c.width = px
+          c.height = px
         }
-      }
-      maskRef.current = { onLetter, nearLetter: near, w: px }
-      drawRef.current!.getContext('2d')!.clearRect(0, 0, px, px)
-    })
+        const g = guideRef.current!.getContext('2d')!
+        g.clearRect(0, 0, px, px)
+        g.font = font
+        g.textAlign = 'center'
+        g.textBaseline = 'middle'
+        // Centre the glyph by its real ink box (Bangla letters sit high on the line).
+        const m = g.measureText(letter)
+        const y = px / 2 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2
+        g.fillStyle = '#f1e4d0'
+        g.fillText(letter, px / 2, y)
+        g.setLineDash([fontPx * 0.04, fontPx * 0.04])
+        g.lineWidth = Math.max(2, fontPx * 0.012)
+        g.strokeStyle = '#c9a77c'
+        g.strokeText(letter, px / 2, y)
+
+        // Mask: which grid cells are on the letter, and which are near it (generous border).
+        const off = document.createElement('canvas')
+        off.width = px
+        off.height = px
+        const o = off.getContext('2d')!
+        o.font = font
+        o.textAlign = 'center'
+        o.textBaseline = 'middle'
+        o.fillText(letter, px / 2, y)
+        const solid = o.getImageData(0, 0, px, px).data
+        o.lineWidth = fontPx * 0.14
+        o.lineJoin = 'round'
+        o.strokeText(letter, px / 2, y)
+        const fat = o.getImageData(0, 0, px, px).data
+
+        const step = Math.max(4, Math.round(px / 80))
+        const onLetter: number[] = []
+        const near = new Uint8Array(px * px)
+        for (let yy = 0; yy < px; yy += step) {
+          for (let xx = 0; xx < px; xx += step) {
+            const i = yy * px + xx
+            if (solid[i * 4 + 3] > 128) onLetter.push(i)
+            if (fat[i * 4 + 3] > 0) near[i] = 1
+          }
+        }
+        maskRef.current = { onLetter, nearLetter: near, w: px }
+        drawRef.current!.getContext('2d')!.clearRect(0, 0, px, px)
+      })
     return () => {
       cancelled = true
     }
@@ -187,13 +193,13 @@ export function TraceCanvas({ letter, onDone, clearLabel }: { letter: string; on
           <button
             key={c}
             onClick={() => setColor(c)}
-            className={`h-11 w-11 rounded-full shadow ${color === c ? 'ring-4 ring-ink/40' : ''}`}
+            className={`h-11 w-11 rounded-full shadow transition-transform hover:scale-110 ${color === c ? 'ring-4 ring-ink/40' : ''}`}
             style={{ background: c }}
             aria-label={c}
           />
         ))}
-        <button onClick={clear} className="ml-2 rounded-full bg-white px-4 py-2 text-lg font-bold shadow active:scale-95">
-          🧽 {clearLabel}
+        <button onClick={clear} className="lift ml-2 flex items-center gap-2 rounded-full bg-white px-4 py-2 text-lg font-bold shadow">
+          <Eraser size={20} /> {clearLabel}
         </button>
       </div>
     </div>
