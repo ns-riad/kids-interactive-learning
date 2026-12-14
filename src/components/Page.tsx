@@ -3,9 +3,19 @@ import type { ReactNode } from 'react'
 import { TopBar } from './TopBar'
 
 /** Standard page frame: top bar + animated content area. */
-export function Page({ title, backTo, children }: { title?: string; backTo?: string; children: ReactNode }) {
+export function Page({
+  title,
+  backTo,
+  children,
+  className = 'pb-10',
+}: {
+  title?: string
+  backTo?: string
+  children: ReactNode
+  className?: string
+}) {
   return (
-    <div className="min-h-dvh pb-10">
+    <div className={`min-h-dvh ${className}`}>
       <TopBar title={title} backTo={backTo} />
       <motion.main
         initial={{ opacity: 0, y: 16 }}

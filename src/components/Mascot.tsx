@@ -7,12 +7,17 @@ export function Mascot({
   say,
   mood = 'happy',
   interactive = false,
+  className = '',
+  bubbleClassName = 'text-xl',
 }: {
   size?: number
   say?: string
   mood?: 'happy' | 'wow'
   /** Tiger jumps when hovered or tapped. */
   interactive?: boolean
+  /** Extra classes for the tiger (e.g. responsive sizes) and the speech bubble. */
+  className?: string
+  bubbleClassName?: string
 }) {
   const jump = useAnimationControls()
   const onTap = () => {
@@ -31,6 +36,7 @@ export function Mascot({
         viewBox="-200 -230 400 430"
         width={size}
         height={size}
+        className={className}
         animate={{ y: [0, -8, 0], rotate: [0, -3, 3, 0] }}
         transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
         aria-hidden
@@ -64,7 +70,7 @@ export function Mascot({
           key={say}
           initial={{ scale: 0.6, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
-          className="relative max-w-xs rounded-3xl bg-white px-5 py-3 text-xl font-semibold shadow-md"
+          className={`relative max-w-xs rounded-3xl bg-white px-5 py-3 font-semibold shadow-md ${bubbleClassName}`}
         >
           <span className="absolute top-1/2 -left-2 h-4 w-4 -translate-y-1/2 rotate-45 bg-white" />
           {say}
