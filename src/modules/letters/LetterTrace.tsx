@@ -8,7 +8,7 @@ import { TraceCanvas } from '../../components/TraceCanvas'
 import type { LetterItem } from '../../content/bangla-alphabet'
 import { useT } from '../../i18n/useT'
 import { useStore } from '../../lib/progress/ProgressContext'
-import { speak } from '../../lib/speech'
+import { sayPhrase, speak } from '../../lib/speech'
 import type { Lang } from '../../lib/types'
 
 /** Pick a letter from the strip, then trace it. */
@@ -50,7 +50,7 @@ export function LetterTrace({ items, lang, activityId }: { items: LetterItem[]; 
           setSolved(true)
           store.markCompleted(`${activityId}:${item.letter}`)
           celebrate(activityId)
-          void speak(lang === 'bn' ? `দারুণ! ${item.letter}` : `Great! ${item.letter}`, lang)
+          void sayPhrase('great', lang).then(() => speak(item.say ?? item.letter, lang, { clipId: `name-${item.letter}` }))
         }}
       />
       {solved && index < traceable.length - 1 && (

@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useState } from 'react'
 import { useT } from '../i18n/useT'
 import { useProgress } from '../lib/progress/ProgressContext'
-import { speak } from '../lib/speech'
+import { sayPhrase } from '../lib/speech'
 import { Mascot } from './Mascot'
 
 /** After the parent-chosen number of minutes, gently suggests a break. */
@@ -17,7 +17,7 @@ export function BreakReminder() {
     const ms = settings.breakMinutes * 60_000 - (Date.now() - startedAt)
     const id = window.setTimeout(() => {
       setShow(true)
-      void speak(t('breakTitle'), lang)
+      void sayPhrase('breakTime', lang)
     }, Math.max(0, ms))
     return () => window.clearTimeout(id)
   }, [settings.breakMinutes, startedAt, t, lang])

@@ -47,9 +47,18 @@ font in the list (Baloo Da 2, bundled) is used, so nothing breaks.
 
 ### Voice
 
-The app speaks with the browser's text-to-speech. Many phones have **no Bangla voice**, so the real
-plan is recorded human voice: drop MP3 files into `public/audio/`; see
-[`public/audio/README.md`](public/audio/README.md) for file names. A clip, when present, always wins.
+Every spoken item can be an MP3 clip in `public/audio/`; when a clip exists it always wins over
+the browser's text-to-speech (which is poor or missing for Bangla on many devices). File names:
+[`public/audio/README.md`](public/audio/README.md).
+
+**Generate all clips with ElevenLabs** (about 3,400 characters, fits the free plan's 10,000 a month):
+
+1. `cp .env.example .env.local` and fill in your API key and a voice ID for Bangla and English.
+2. `npm run voices -- --dry-run` lists all 318 clips; `npm run voices -- --limit=3` tests a few.
+3. `npm run voices` makes the rest. Listen, then commit the new files in `public/audio/`.
+
+The free ElevenLabs plan is for non-commercial use and requires crediting ElevenLabs (done in the
+site footer and CREDITS.md). Your API key stays in `.env.local` and never goes into the website.
 
 ## Code map (for developers)
 

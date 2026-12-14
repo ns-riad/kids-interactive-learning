@@ -33,6 +33,7 @@ export const strings = {
     bn: 'কথা শোনা যাচ্ছে না। অভিভাবক কর্নারের "সাউন্ড চেক" দেখুন।',
     en: 'The voice is not playing. See "Sound check" in the Parent corner.',
   },
+  voiceCredit: { bn: 'কণ্ঠ তৈরি:', en: 'Voices by' },
   breakTitle: { bn: 'একটু বিশ্রাম নাও!', en: 'Time for a little break!' },
   breakBody: { bn: 'চোখ বন্ধ করো, পানি খাও, একটু নাচো!', en: 'Close your eyes, drink some water, have a dance!' },
   breakDone: { bn: 'আবার খেলবো', en: 'Play again' },

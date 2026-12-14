@@ -36,7 +36,7 @@ export function HearAndFind({ groups, lang, activityId }: Props) {
     const answer = pickOne(group)
     return {
       prompt: <Ear size={80} strokeWidth={2} className="text-sky" />,
-      speakPrompt: () => void speak(answer.say ?? answer.letter, lang, { clipId: answer.letter }),
+      speakPrompt: () => void speak(answer.say ?? answer.letter, lang, { clipId: `name-${answer.letter}` }),
       options: options(answer, group, false),
     }
   }, [groups, lang])

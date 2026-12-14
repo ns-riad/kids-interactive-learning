@@ -3,7 +3,8 @@ import { useCallback, type ReactNode } from 'react'
 import { pickOne, Quiz, randInt, shuffle } from '../../components/Quiz'
 import { countables } from '../../content/numbers'
 import { useT } from '../../i18n/useT'
-import { speak } from '../../lib/speech'
+import { sayPhrase, speak } from '../../lib/speech'
+import { shapeNames, type ShapeId } from '../../content/phrases'
 import type { Bi, Lang } from '../../lib/types'
 import { fmt, numberChoices, numWord } from './num'
 
@@ -29,7 +30,7 @@ export function CountGame() {
     const emoji = pickOne(countables)
     return {
       prompt: <Objects emoji={emoji} n={n} />,
-      speakPrompt: () => void speak(lang === 'bn' ? 'কয়টি আছে? গুনে দেখো।' : 'How many are there? Let’s count.', lang),
+      speakPrompt: () => void sayPhrase('count', lang),
       options: numOptions(n, lang, 2),
     }
   }, [lang])
@@ -37,16 +38,16 @@ export function CountGame() {
 }
 
 // ---------------- Shapes ----------------
-type Shape = { id: string; name: Bi; svg: (fill: string) => ReactNode }
+type Shape = { id: ShapeId; name: Bi; svg: (fill: string) => ReactNode }
 const shapes: Shape[] = [
-  { id: 'circle', name: { bn: 'বৃত্ত', en: 'circle' }, svg: (f) => <circle cx="50" cy="50" r="40" fill={f} /> },
-  { id: 'square', name: { bn: 'বর্গ', en: 'square' }, svg: (f) => <rect x="12" y="12" width="76" height="76" rx="4" fill={f} /> },
-  { id: 'triangle', name: { bn: 'ত্রিভুজ', en: 'triangle' }, svg: (f) => <polygon points="50,8 92,88 8,88" fill={f} /> },
-  { id: 'rectangle', name: { bn: 'আয়ত', en: 'rectangle' }, svg: (f) => <rect x="4" y="25" width="92" height="50" rx="4" fill={f} /> },
-  { id: 'star', name: { bn: 'তারা', en: 'star' }, svg: (f) => <polygon points="50,5 61,38 96,38 68,59 78,93 50,72 22,93 32,59 4,38 39,38" fill={f} /> },
-  { id: 'heart', name: { bn: 'হার্ট', en: 'heart' }, svg: (f) => <path d="M50 88 C10 60 5 35 20 20 C33 8 47 15 50 28 C53 15 67 8 80 20 C95 35 90 60 50 88 Z" fill={f} /> },
-  { id: 'oval', name: { bn: 'ডিম্বাকার', en: 'oval' }, svg: (f) => <ellipse cx="50" cy="50" rx="45" ry="28" fill={f} /> },
-  { id: 'diamond', name: { bn: 'রম্বস', en: 'diamond' }, svg: (f) => <polygon points="50,5 90,50 50,95 10,50" fill={f} /> },
+  { id: 'circle', name: shapeNames.circle, svg: (f) => <circle cx="50" cy="50" r="40" fill={f} /> },
+  { id: 'square', name: shapeNames.square, svg: (f) => <rect x="12" y="12" width="76" height="76" rx="4" fill={f} /> },
+  { id: 'triangle', name: shapeNames.triangle, svg: (f) => <polygon points="50,8 92,88 8,88" fill={f} /> },
+  { id: 'rectangle', name: shapeNames.rectangle, svg: (f) => <rect x="4" y="25" width="92" height="50" rx="4" fill={f} /> },
+  { id: 'star', name: shapeNames.star, svg: (f) => <polygon points="50,5 61,38 96,38 68,59 78,93 50,72 22,93 32,59 4,38 39,38" fill={f} /> },
+  { id: 'heart', name: shapeNames.heart, svg: (f) => <path d="M50 88 C10 60 5 35 20 20 C33 8 47 15 50 28 C53 15 67 8 80 20 C95 35 90 60 50 88 Z" fill={f} /> },
+  { id: 'oval', name: shapeNames.oval, svg: (f) => <ellipse cx="50" cy="50" rx="45" ry="28" fill={f} /> },
+  { id: 'diamond', name: shapeNames.diamond, svg: (f) => <polygon points="50,5 90,50 50,95 10,50" fill={f} /> },
 ]
 const shapeColors = ['#ff8a3d', '#4aa8ff', '#3bb273', '#e0526b', '#8e6cf0', '#ffcf4a']
 
@@ -58,7 +59,7 @@ export function ShapesGame() {
     const name = answer.name[lang]
     return {
       prompt: <span className="text-5xl font-extrabold text-tiger">{name}</span>,
-      speakPrompt: () => void speak(lang === 'bn' ? `${name} কোনটি?` : `Find the ${name}`, lang),
+      speakPrompt: () => void sayPhrase(`shape-${answer.id}`, lang),
       options: choices.map((s) => ({
         key: s.id,
         label: s.name.en,
@@ -101,7 +102,7 @@ export function PatternsGame() {
           <span className="flex h-16 w-16 items-center justify-center rounded-2xl border-4 border-dashed border-tiger text-4xl font-extrabold text-tiger">?</span>
         </div>
       ),
-      speakPrompt: () => void speak(lang === 'bn' ? 'এরপর কোনটি আসবে?' : 'What comes next?', lang),
+      speakPrompt: () => void sayPhrase('patternNext', lang),
       options: shuffle(set).map((e) => ({ key: e, content: <span className="emoji">{e}</span>, correct: e === answer })),
     }
   }, [lang])
@@ -171,7 +172,7 @@ export function OddOneOutGame() {
     const odd = pickOne(other.items)
     return {
       prompt: <Search size={72} strokeWidth={2} className="text-grape" />,
-      speakPrompt: () => void speak(t('oddOne'), lang),
+      speakPrompt: () => void sayPhrase('oddOne', lang),
       options: shuffle([...same, odd]).map((e) => ({
         key: e,
         content: <span className="emoji">{e}</span>,
@@ -202,7 +203,7 @@ export function PuzzleGame() {
             {seq.map(f).join(', ')}, <span className="text-tiger">?</span>
           </span>
         ),
-        speakPrompt: () => void speak(lang === 'bn' ? 'এরপর কোন সংখ্যা আসবে?' : 'Which number comes next?', lang),
+        speakPrompt: () => void sayPhrase('numberNext', lang),
         options: numberChoices(answer, doubling ? 4 : step, 0).map((n) => ({ key: String(n), content: f(n), correct: n === answer })),
       }
     }
@@ -217,8 +218,7 @@ export function PuzzleGame() {
             {f(a)} + <span className="text-tiger">?</span> = {f(a + b)}
           </span>
         ),
-        speakPrompt: () =>
-          void speak(lang === 'bn' ? 'কোন সংখ্যা বসালে মিলবে?' : 'Which number makes it true?', lang),
+        speakPrompt: () => void sayPhrase('missingNumber', lang),
         options: numberChoices(b, 3, 1).map((n) => ({ key: String(n), content: f(n), correct: n === b })),
       }
     }
@@ -238,7 +238,7 @@ export function PuzzleGame() {
           </span>
         </div>
       ),
-      speakPrompt: () => void speak(lang === 'bn' ? 'একটির দাম কত?' : 'What is one worth?', lang),
+      speakPrompt: () => void sayPhrase('balance', lang),
       options: numberChoices(v, 2, 1).map((n) => ({ key: String(n), content: f(n), correct: n === v })),
     }
   }, [lang])

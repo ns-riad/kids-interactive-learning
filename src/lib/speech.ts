@@ -1,3 +1,4 @@
+import { phrases, type PhraseId } from '../content/phrases'
 import type { Lang } from './types'
 
 /**
@@ -12,7 +13,8 @@ const clipExists = new Map<string, boolean>()
 let current: HTMLAudioElement | null = null
 
 export function clipUrl(lang: Lang, clipId: string) {
-  return `${import.meta.env.BASE_URL}audio/${lang}/${encodeURIComponent(clipId)}.mp3`
+  // NFC: macOS, git and web servers must all agree on how Bangla file names are spelled.
+  return `${import.meta.env.BASE_URL}audio/${lang}/${encodeURIComponent(clipId.normalize('NFC'))}.mp3`
 }
 
 async function hasClip(url: string): Promise<boolean> {
@@ -190,6 +192,11 @@ export function voiceNames(lang: Lang): string[] {
 }
 
 export const chosenVoice = (lang: Lang) => voiceFor(lang)?.name
+
+/** Speaks one of the fixed phrases in src/content/phrases.ts (recorded clip if present). */
+export function sayPhrase(id: PhraseId, lang: Lang) {
+  return speak(phrases[id][lang], lang, { clipId: `phrase-${id}` })
+}
 
 // Some browsers load voices asynchronously; touching getVoices() starts loading.
 if (typeof window !== 'undefined' && 'speechSynthesis' in window) {

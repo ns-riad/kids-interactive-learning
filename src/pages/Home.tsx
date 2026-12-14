@@ -84,6 +84,13 @@ export function Home() {
           <Users size={22} className="text-sky" /> {t('parents')}
         </Link>
       </div>
+
+      <p className="mt-10 text-center text-sm text-ink/45">
+        {t('voiceCredit')}{' '}
+        <a href="https://elevenlabs.io" target="_blank" rel="noreferrer" className="underline hover:text-ink/70">
+          ElevenLabs
+        </a>
+      </p>
     </Page>
   )
 }

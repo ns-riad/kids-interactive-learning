@@ -1,7 +1,7 @@
 import { CheckCircle2, CircleAlert, Volume2 } from 'lucide-react'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { playCorrect } from '../lib/sfx'
-import { chosenVoice, speak, speechStatus, voiceNames } from '../lib/speech'
+import { chosenVoice, sayPhrase, speechStatus, voiceNames } from '../lib/speech'
 import type { Lang } from '../lib/types'
 
 /** Lets a parent test sound and see which voices this device has. */
@@ -19,7 +19,7 @@ export function SoundCheck({ L }: { L: (bn: string, en: string) => string }) {
 
   const test = (lang: Lang) => {
     setTestedAt(Date.now())
-    void speak(lang === 'bn' ? 'আমি বাঘু। তুমি কি আমাকে শুনতে পাচ্ছো?' : 'Hello! Can you hear me?', lang)
+    void sayPhrase('soundTest', lang)
   }
 
   const result = status && status.at >= testedAt && testedAt > 0 ? status : null
