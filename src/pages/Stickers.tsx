@@ -3,13 +3,12 @@ import { Page } from '../components/Page'
 import { STARS_PER_STICKER, stickers } from '../content/stickers'
 import { toBnDigits } from '../content/numbers'
 import { useT } from '../i18n/useT'
-import { useProgress } from '../lib/progress/ProgressContext'
+import { useKid } from '../lib/progress/ProgressContext'
 import { totalStars } from '../lib/progress/ProgressStore'
 
 export function Stickers() {
   const { t, lang } = useT()
-  const progress = useProgress()
-  const stars = totalStars(progress)
+  const stars = totalStars(useKid())
   const unlocked = Math.floor(stars / STARS_PER_STICKER)
   const toNext = STARS_PER_STICKER - (stars % STARS_PER_STICKER)
 

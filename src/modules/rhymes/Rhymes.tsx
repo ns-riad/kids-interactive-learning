@@ -7,8 +7,9 @@ import { Mascot } from '../../components/Mascot'
 import { Page } from '../../components/Page'
 import { VoiceNotice } from '../../components/VoiceNotice'
 import { rhymes } from '../../content/rhymes'
+import { activeKid } from '../../lib/progress/ProgressStore'
 import { useT } from '../../i18n/useT'
-import { useProgress, useStore } from '../../lib/progress/ProgressContext'
+import { useKid, useStore } from '../../lib/progress/ProgressContext'
 import { speak, stopSpeaking } from '../../lib/speech'
 
 const cardColors = ['bg-tiger', 'bg-sky', 'bg-leaf', 'bg-grape', 'bg-berry']
@@ -16,9 +17,9 @@ const MotionLink = motion.create(Link)
 
 export function RhymeList() {
   const { pick } = useT()
-  const { completed } = useProgress()
+  const { completed } = useKid()
   return (
-    <Page title={pick({ bn: 'ছড়া ও কবিতা', en: 'Rhymes' })} backTo="/">
+    <Page title={pick({ bn: 'ছড়া ও কবিতা', en: 'Rhymes' })} backTo="/play">
       {(['bn', 'en'] as const).map((lang) => (
         <section key={lang} className="py-4 text-center">
           <h2 className="mb-4 text-3xl font-extrabold">{lang === 'bn' ? 'বাংলা ছড়া' : 'English rhymes'}</h2>
@@ -28,7 +29,7 @@ export function RhymeList() {
               .map((r, i) => (
                 <MotionLink
                   key={r.id}
-                  to={`/rhymes/${r.id}`}
+                  to={`/play/rhymes/${r.id}`}
                   whileHover={{ y: -6, scale: 1.03 }}
                   whileTap={{ scale: 0.96 }}
                   className="group relative flex w-[calc(50%-0.5rem)] flex-col items-center gap-3 overflow-hidden rounded-3xl bg-white px-4 pt-6 pb-5 shadow-[0_6px_0_rgba(0,0,0,0.08)] transition-shadow hover:shadow-[0_14px_26px_-8px_rgba(0,0,0,0.25)] sm:w-56"
@@ -69,7 +70,7 @@ export function RhymePlayer() {
     [],
   )
 
-  if (!rhyme) return <Page backTo="/rhymes">{null}</Page>
+  if (!rhyme) return <Page backTo="/play/rhymes">{null}</Page>
 
   const say = (i: number) => speak(rhyme.lines[i], rhyme.lang, { clipId: `rhyme-${rhyme.id}-${i + 1}`, rate: 0.8 })
 
@@ -83,7 +84,7 @@ export function RhymePlayer() {
     if (run.current !== token) return
     setLine(null)
     const key = `rhyme:${rhyme.id}`
-    if (!store.get().completed[key]) {
+    if (!activeKid(store.get()).completed[key]) {
       store.markCompleted(key)
       celebrate('rhymes')
     }
@@ -96,7 +97,7 @@ export function RhymePlayer() {
   }
 
   return (
-    <Page title={rhyme.title} backTo="/rhymes">
+    <Page title={rhyme.title} backTo="/play/rhymes">
       <VoiceNotice lang={rhyme.lang} />
       <div className="flex flex-col items-center gap-4 py-4 text-center">
         <motion.div

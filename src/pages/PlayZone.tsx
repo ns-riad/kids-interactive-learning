@@ -1,5 +1,4 @@
 import { motion, useReducedMotion } from 'framer-motion'
-import { Award, Users } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Badge } from '../components/Badge'
 import { FloatingBackdrop } from '../components/FloatingBackdrop'
@@ -11,8 +10,9 @@ import { useProgress, useStore } from '../lib/progress/ProgressContext'
 
 const MotionLink = motion.create(Link)
 
-export function Home() {
-  const { t, pick } = useT()
+/** Free play: the games and rhymes, by subject, filtered by age. */
+export function PlayZone() {
+  const { t, pick, L } = useT()
   const { settings } = useProgress()
   const store = useStore()
   const reduce = useReducedMotion()
@@ -25,7 +25,7 @@ export function Home() {
     `lift rounded-full px-3 py-1.5 text-base font-bold shadow sm:px-5 sm:py-2.5 sm:text-xl ${active ? 'bg-tiger text-white' : 'bg-white hover:bg-sun/40'}`
 
   return (
-    <Page className="pb-4 sm:pb-10">
+    <Page title={L('খেলাঘর', 'Play zone')} backTo="/" className="pb-4 sm:pb-10">
       <FloatingBackdrop />
       <div className="flex flex-col items-center pt-1 text-center sm:pt-4">
         <Mascot
@@ -67,7 +67,7 @@ export function Home() {
               }}
             >
               <MotionLink
-                to={m.id === 'rhymes' ? '/rhymes' : `/${m.id}`}
+                to={m.id === 'rhymes' ? '/play/rhymes' : `/play/${m.id}`}
                 whileHover={{ scale: 1.06, rotate: i % 2 ? 2 : -2 }}
                 whileTap={{ scale: 0.94 }}
                 transition={{ type: 'spring', stiffness: 300, damping: 15 }}
@@ -92,21 +92,6 @@ export function Home() {
           ))}
       </div>
 
-      <div className="mt-4 flex flex-wrap justify-center gap-3 sm:mt-10">
-        <Link to="/stickers" className="lift flex items-center gap-2 rounded-full bg-white px-4 py-2 text-base font-bold shadow sm:px-6 sm:py-3 sm:text-xl">
-          <Award size={22} className="text-tiger" /> {t('stickers')}
-        </Link>
-        <Link to="/parents" className="lift flex items-center gap-2 rounded-full bg-white px-4 py-2 text-base font-bold shadow sm:px-6 sm:py-3 sm:text-xl">
-          <Users size={22} className="text-sky" /> {t('parents')}
-        </Link>
-      </div>
-
-      <p className="mt-3 text-center text-xs text-ink/45 sm:mt-10 sm:text-sm">
-        {t('voiceCredit')}{' '}
-        <a href="https://elevenlabs.io" target="_blank" rel="noreferrer" className="underline hover:text-ink/70">
-          ElevenLabs
-        </a>
-      </p>
     </Page>
   )
 }

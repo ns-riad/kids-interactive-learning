@@ -32,8 +32,16 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2,json}'],
+        // Textbook pages (public/books, about 44 MB) are not downloaded up front: each page is
+        // cached the first time it is opened, so lessons a child has seen work offline.
+        globIgnores: ['books/**'],
         // Recorded voice clips are cached the first time they play.
         runtimeCaching: [
+          {
+            urlPattern: ({ url }) => url.pathname.includes('/books/'),
+            handler: 'CacheFirst',
+            options: { cacheName: 'book-pages', expiration: { maxEntries: 700 } },
+          },
           {
             urlPattern: ({ url }) => url.pathname.includes('/audio/'),
             handler: 'CacheFirst',

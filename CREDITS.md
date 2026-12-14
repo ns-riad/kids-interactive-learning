@@ -1,7 +1,10 @@
 # Credits
 
+- **Textbooks:** page images and lesson text from the Class 1 and Class 2 textbooks of the National
+  Curriculum and Textbook Board (NCTB), Bangladesh, distributed free by the Government of Bangladesh.
+  Used here, free of charge, to help children learn from them.
 - **Font:** Baloo Da 2 by Ek Type, SIL Open Font License 1.1 (via @fontsource/baloo-da-2).
-- **Pictures:** the device's built-in colour emoji (Apple, Google Noto, Microsoft Segoe). Version 2 can
+- **Pictures:** crops of the NCTB textbook pages, and the device's built-in colour emoji (Apple, Google Noto, Microsoft Segoe). Version 2 can
   replace them with custom illustrations or OpenMoji (CC BY-SA 4.0, credit required if used).
 - **Rhymes:** traditional Bengali লোকছড়া and traditional English nursery rhymes (public domain);
   "আমাদের ছোটো নদী" by Rabindranath Tagore (public domain).

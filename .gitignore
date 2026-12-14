@@ -26,3 +26,6 @@ dist-ssr
 # Fonts that may not be redistributed (licence)
 public/fonts/licensed/*
 !public/fonts/licensed/README.md
+
+# Source textbook PDFs (large). Only the WebP pages in public/books/ are served.
+books/**/*.pdf

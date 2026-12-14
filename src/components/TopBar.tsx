@@ -1,19 +1,21 @@
 import { ArrowLeft, Star } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
-import { useProgress, useStore } from '../lib/progress/ProgressContext'
+import { useKid, useProfile, useStore } from '../lib/progress/ProgressContext'
 import { totalStars } from '../lib/progress/ProgressStore'
 import { useT } from '../i18n/useT'
 import { toBnDigits } from '../content/numbers'
 import { stopSpeaking } from '../lib/speech'
+import { Avatar } from './Avatar'
 
 const logo = `${import.meta.env.BASE_URL}favicon.svg`
 
 export function TopBar({ title, backTo }: { title?: string; backTo?: string }) {
-  const progress = useProgress()
+  const kid = useKid()
+  const profile = useProfile()
   const store = useStore()
   const { t, lang } = useT()
   const navigate = useNavigate()
-  const stars = totalStars(progress)
+  const stars = totalStars(kid)
   const nested = backTo !== undefined
 
   return (
@@ -58,6 +60,11 @@ export function TopBar({ title, backTo }: { title?: string; backTo?: string }) {
         {title}
       </h1>
 
+      {profile && (
+        <Link to="/profiles" onClick={stopSpeaking} className="hidden shrink-0 sm:block" title={profile.name} aria-label={profile.name}>
+          <Avatar profile={profile} size={48} className="transition-transform hover:scale-110" />
+        </Link>
+      )}
       <Link
         to="/stickers"
         className="lift flex h-12 shrink-0 items-center gap-1.5 rounded-full bg-sun px-4 text-xl font-bold shadow"

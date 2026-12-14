@@ -1,40 +1,125 @@
+import type { ClassNo } from '../../content/curriculum/types'
+import type { Card, Streak } from '../srs'
 import type { AgeBand, Lang } from '../types'
 
 /**
- * Everything the app remembers about a child.
- * Phase 1 keeps it in the browser (localStore). Phase 2 can add a Supabase-backed
- * store with the same interface so parents can log in and sync devices.
+ * Everything the app remembers. Several children can learn on one device; each has a
+ * profile and their own progress. Phase 1 adds a Firebase-backed store with the same
+ * interface so grown-ups can sign in and sync devices.
  */
-export type ProgressData = {
-  version: 1
-  /** Stars earned per activity id. */
-  stars: Record<string, number>
-  /** Item ids the child has seen/completed, e.g. "bangla-letter:অ". */
-  completed: Record<string, true>
-  settings: {
-    uiLang: Lang
-    ageBand: AgeBand | null
-    /** Minutes before a gentle "time for a break" screen; 0 = off. */
-    breakMinutes: number
-  }
+
+export const avatarIds = ['cat', 'dog', 'rabbit', 'bird', 'fish', 'turtle', 'squirrel', 'snail'] as const
+export type AvatarId = (typeof avatarIds)[number]
+export const avatarColors = ['#ff8a3d', '#4aa8ff', '#3bb273', '#e0526b', '#8e6cf0', '#e8a400'] as const
+
+export type Profile = {
+  id: string
+  /** A first name or nickname only. Never a full name. */
+  name: string
+  avatar: AvatarId
+  color: string
+  classNo: ClassNo
+  createdAt: number
 }
+
+export type LessonResult = {
+  /** Best stars (1 to 3). */
+  stars: number
+  /** Best first-try accuracy, 0..1. */
+  best: number
+  /** Latest first-try accuracy, 0..1 (used for the grade). */
+  last: number
+  attempts: number
+  /** First time the lesson was finished. */
+  doneAt: number
+}
+
+/** One finished quiz or review, for reports. */
+export type QuizLog = { at: number; lessonId: string | null; asked: number; firstTry: number; xp: number }
+
+export type KidProgress = {
+  /** Stars per activity or lesson id (sticker book counts these). */
+  stars: Record<string, number>
+  /** Things seen or done, e.g. "bn-vowels:অ". */
+  completed: Record<string, true>
+  xp: number
+  streak: Streak
+  lessons: Record<string, LessonResult>
+  /** Spaced-repetition card per quiz item id. */
+  cards: Record<string, Card>
+  log: QuizLog[]
+  lastLessonId?: string
+}
+
+export type Settings = {
+  uiLang: Lang
+  ageBand: AgeBand | null
+  /** Minutes before a gentle "time for a break" screen; 0 = off. */
+  breakMinutes: number
+  /** Let children open any lesson, not only the next one. */
+  openAllLessons: boolean
+}
+
+export type ProgressData = {
+  version: 2
+  profiles: Profile[]
+  activeId: string | null
+  kids: Record<string, KidProgress>
+  settings: Settings
+}
+
+export type QuizResult = { asked: number; firstTry: number; xp: number }
 
 export interface ProgressStore {
   get(): ProgressData
   subscribe(listener: () => void): () => void
+
+  addProfile(p: Omit<Profile, 'id' | 'createdAt'>): string
+  updateProfile(id: string, patch: Partial<Omit<Profile, 'id'>>): void
+  removeProfile(id: string): void
+  setActive(id: string | null): void
+
+  // The following act on the active child.
   addStar(activityId: string, count?: number): void
   markCompleted(itemId: string): void
-  updateSettings(patch: Partial<ProgressData['settings']>): void
-  reset(): void
+  /** Record an answer. Only the first try moves the spaced-repetition card. */
+  answer(itemId: string, correct: boolean, firstTry: boolean): void
+  /** A quiz (lessonId) or a daily review (null) was finished. */
+  finishQuiz(lessonId: string | null, result: QuizResult): void
+  /** A lesson without a quiz was read to the end. */
+  finishReading(lessonId: string): void
+  openedLesson(lessonId: string): void
+
+  updateSettings(patch: Partial<Settings>): void
+  /** Erase the active child's progress (keeps the profile). */
+  resetActive(): void
 }
 
-export const emptyProgress = (): ProgressData => ({
-  version: 1,
+export const emptyKid = (): KidProgress => ({
   stars: {},
   completed: {},
-  settings: { uiLang: 'bn', ageBand: null, breakMinutes: 20 },
+  xp: 0,
+  streak: { count: 0, lastDay: null },
+  lessons: {},
+  cards: {},
+  log: [],
 })
 
-export function totalStars(p: ProgressData) {
-  return Object.values(p.stars).reduce((a, b) => a + b, 0)
+export const defaultSettings = (): Settings => ({ uiLang: 'bn', ageBand: null, breakMinutes: 20, openAllLessons: false })
+
+export const emptyProgress = (): ProgressData => ({
+  version: 2,
+  profiles: [],
+  activeId: null,
+  kids: {},
+  settings: defaultSettings(),
+})
+
+export const activeKid = (p: ProgressData): KidProgress => (p.activeId && p.kids[p.activeId]) || EMPTY_KID
+export const activeProfile = (p: ProgressData): Profile | undefined => p.profiles.find((x) => x.id === p.activeId)
+
+const EMPTY_KID = emptyKid()
+
+export function totalStars(k: KidProgress) {
+  return Object.values(k.stars).reduce((a, b) => a + b, 0)
 }

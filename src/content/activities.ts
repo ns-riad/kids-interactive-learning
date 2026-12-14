@@ -1,6 +1,7 @@
 /**
- * Every activity in the app. The home screen and module pages are built from this list,
- * so adding an activity = add a page component + one entry here (and a route in App.tsx).
+ * Every free-play activity (the Play zone). The Play zone and module pages are built from this
+ * list, so adding an activity = add a page component + one entry here (and a route in App.tsx).
+ * `lessons` lists textbook lessons it helps with: they show it as "Practise more".
  */
 import { Apple, Brain, Ear, Image, Music, PenLine, Plus, Puzzle, Search, Shapes, type LucideIcon } from 'lucide-react'
 import type { AgeBand, Bi } from '../lib/types'
@@ -17,6 +18,8 @@ export type Activity = {
   icon: BadgeIcon
   title: Bi
   ages: AgeBand[]
+  /** Textbook lesson ids this activity practises, e.g. 'c1-bangla:19'. */
+  lessons?: string[]
 }
 
 export const modules: { id: ModuleId; icon: BadgeIcon; title: Bi; color: string }[] = [
@@ -28,26 +31,26 @@ export const modules: { id: ModuleId; icon: BadgeIcon; title: Bi; color: string 
 
 export const activities: Activity[] = [
   // Bangla
-  { id: 'bn-vowels', module: 'bangla', path: '/bangla/vowels', icon: 'অ', title: { bn: 'স্বরবর্ণ', en: 'Vowels' }, ages: ['1-3', '4-6'] },
-  { id: 'bn-consonants', module: 'bangla', path: '/bangla/consonants', icon: 'ক', title: { bn: 'ব্যঞ্জনবর্ণ', en: 'Consonants' }, ages: ['1-3', '4-6'] },
-  { id: 'bn-numbers', module: 'bangla', path: '/bangla/numbers', icon: '১', title: { bn: 'বাংলা সংখ্যা', en: 'Bangla numbers' }, ages: ['1-3', '4-6'] },
-  { id: 'bn-trace', module: 'bangla', path: '/bangla/trace', icon: PenLine, title: { bn: 'বর্ণ লিখি', en: 'Trace letters' }, ages: ['4-6', '7-10'] },
-  { id: 'bn-find', module: 'bangla', path: '/bangla/find', icon: Ear, title: { bn: 'শুনে খুঁজি', en: 'Hear & find' }, ages: ['4-6', '7-10'] },
-  { id: 'bn-picture', module: 'bangla', path: '/bangla/picture', icon: Image, title: { bn: 'ছবি দেখে বর্ণ', en: 'Picture → letter' }, ages: ['4-6', '7-10'] },
+  { id: 'bn-vowels', module: 'bangla', path: '/play/bangla/vowels', icon: 'অ', title: { bn: 'স্বরবর্ণ', en: 'Vowels' }, ages: ['1-3', '4-6'], lessons: ['c1-bangla:10', 'c1-bangla:11', 'c1-bangla:12', 'c1-bangla:13', 'c1-bangla:14', 'c1-bangla:15', 'c1-bangla:16'] },
+  { id: 'bn-consonants', module: 'bangla', path: '/play/bangla/consonants', icon: 'ক', title: { bn: 'ব্যঞ্জনবর্ণ', en: 'Consonants' }, ages: ['1-3', '4-6'], lessons: ['c1-bangla:19', 'c1-bangla:20', 'c1-bangla:23', 'c1-bangla:24', 'c1-bangla:26', 'c1-bangla:30', 'c1-bangla:32', 'c1-bangla:33', 'c1-bangla:39'] },
+  { id: 'bn-numbers', module: 'bangla', path: '/play/bangla/numbers', icon: '১', title: { bn: 'বাংলা সংখ্যা', en: 'Bangla numbers' }, ages: ['1-3', '4-6'], lessons: ['c1-bangla:51', 'c1-math:3', 'c1-math:6'] },
+  { id: 'bn-trace', module: 'bangla', path: '/play/bangla/trace', icon: PenLine, title: { bn: 'বর্ণ লিখি', en: 'Trace letters' }, ages: ['4-6', '7-10'], lessons: ['c1-bangla:10', 'c1-bangla:11', 'c1-bangla:12', 'c1-bangla:13', 'c1-bangla:14', 'c1-bangla:15', 'c1-bangla:16', 'c1-bangla:19', 'c1-bangla:20', 'c1-bangla:23', 'c1-bangla:24', 'c1-bangla:26', 'c1-bangla:30', 'c1-bangla:32', 'c1-bangla:33', 'c1-bangla:39'] },
+  { id: 'bn-find', module: 'bangla', path: '/play/bangla/find', icon: Ear, title: { bn: 'শুনে খুঁজি', en: 'Hear & find' }, ages: ['4-6', '7-10'], lessons: ['c1-bangla:16', 'c1-bangla:39'] },
+  { id: 'bn-picture', module: 'bangla', path: '/play/bangla/picture', icon: Image, title: { bn: 'ছবি দেখে বর্ণ', en: 'Picture → letter' }, ages: ['4-6', '7-10'], lessons: ['c1-bangla:35', 'c1-bangla:39'] },
   // English
-  { id: 'en-letters', module: 'english', path: '/english/letters', icon: 'A', title: { bn: 'A থেকে Z', en: 'A to Z' }, ages: ['1-3', '4-6'] },
-  { id: 'en-trace', module: 'english', path: '/english/trace', icon: PenLine, title: { bn: 'ইংরেজি লিখি', en: 'Trace letters' }, ages: ['4-6', '7-10'] },
-  { id: 'en-find', module: 'english', path: '/english/find', icon: Ear, title: { bn: 'শুনে খুঁজি', en: 'Hear & find' }, ages: ['4-6', '7-10'] },
-  { id: 'en-picture', module: 'english', path: '/english/picture', icon: Image, title: { bn: 'ছবি দেখে বর্ণ', en: 'Picture → letter' }, ages: ['4-6', '7-10'] },
+  { id: 'en-letters', module: 'english', path: '/play/english/letters', icon: 'A', title: { bn: 'A থেকে Z', en: 'A to Z' }, ages: ['1-3', '4-6'], lessons: ['c1-english:7', 'c1-english:8', 'c1-english:9', 'c1-english:10', 'c1-english:11', 'c1-english:12', 'c1-english:13', 'c1-english:14', 'c1-english:15', 'c1-english:16', 'c1-english:17', 'c1-english:18', 'c1-english:19', 'c1-english:20', 'c1-english:21', 'c1-english:22', 'c1-english:23', 'c1-english:24', 'c1-english:25', 'c1-english:26', 'c1-english:27'] },
+  { id: 'en-trace', module: 'english', path: '/play/english/trace', icon: PenLine, title: { bn: 'ইংরেজি লিখি', en: 'Trace letters' }, ages: ['4-6', '7-10'], lessons: ['c1-english:7', 'c1-english:8', 'c1-english:9', 'c1-english:10', 'c1-english:11', 'c1-english:12', 'c1-english:13', 'c1-english:14', 'c1-english:15', 'c1-english:16', 'c1-english:17', 'c1-english:18', 'c1-english:19', 'c1-english:20', 'c1-english:21', 'c1-english:22', 'c1-english:23', 'c1-english:24', 'c1-english:25', 'c1-english:26', 'c1-english:27'] },
+  { id: 'en-find', module: 'english', path: '/play/english/find', icon: Ear, title: { bn: 'শুনে খুঁজি', en: 'Hear & find' }, ages: ['4-6', '7-10'], lessons: ['c1-english:27'] },
+  { id: 'en-picture', module: 'english', path: '/play/english/picture', icon: Image, title: { bn: 'ছবি দেখে বর্ণ', en: 'Picture → letter' }, ages: ['4-6', '7-10'], lessons: ['c1-english:27', 'c2-english:4', 'c2-english:6', 'c2-english:9', 'c2-english:11', 'c2-english:13'] },
   // Math
-  { id: 'math-count', module: 'math', path: '/math/count', icon: Apple, title: { bn: 'গুনে দেখি', en: 'Let’s count' }, ages: ['1-3', '4-6'] },
-  { id: 'math-shapes', module: 'math', path: '/math/shapes', icon: Shapes, title: { bn: 'আকার চিনি', en: 'Shapes' }, ages: ['1-3', '4-6'] },
-  { id: 'math-patterns', module: 'math', path: '/math/patterns', icon: Puzzle, title: { bn: 'এরপর কী?', en: 'What comes next?' }, ages: ['4-6', '7-10'] },
-  { id: 'math-add', module: 'math', path: '/math/add', icon: Plus, title: { bn: 'যোগ-বিয়োগ', en: 'Add & take away' }, ages: ['4-6', '7-10'] },
-  { id: 'math-odd', module: 'math', path: '/math/odd', icon: Search, title: { bn: 'কোনটি আলাদা?', en: 'Odd one out' }, ages: ['4-6', '7-10'] },
-  { id: 'math-puzzle', module: 'math', path: '/math/puzzle', icon: Brain, title: { bn: 'মাথা খাটাই', en: 'Brain puzzles' }, ages: ['7-10'] },
+  { id: 'math-count', module: 'math', path: '/play/math/count', icon: Apple, title: { bn: 'গুনে দেখি', en: 'Let’s count' }, ages: ['1-3', '4-6'], lessons: ['c1-math:2', 'c1-math:3', 'c1-math:6'] },
+  { id: 'math-shapes', module: 'math', path: '/play/math/shapes', icon: Shapes, title: { bn: 'আকার চিনি', en: 'Shapes' }, ages: ['1-3', '4-6'], lessons: ['c1-math:12', 'c2-math:15'] },
+  { id: 'math-patterns', module: 'math', path: '/play/math/patterns', icon: Puzzle, title: { bn: 'এরপর কী?', en: 'What comes next?' }, ages: ['4-6', '7-10'], lessons: ['c1-math:13', 'c2-math:16'] },
+  { id: 'math-add', module: 'math', path: '/play/math/add', icon: Plus, title: { bn: 'যোগ-বিয়োগ', en: 'Add & take away' }, ages: ['4-6', '7-10'], lessons: ['c1-math:4', 'c1-math:5', 'c1-math:7', 'c1-math:8', 'c1-math:15', 'c1-math:16'] },
+  { id: 'math-odd', module: 'math', path: '/play/math/odd', icon: Search, title: { bn: 'কোনটি আলাদা?', en: 'Odd one out' }, ages: ['4-6', '7-10'], lessons: ['c1-math:1'] },
+  { id: 'math-puzzle', module: 'math', path: '/play/math/puzzle', icon: Brain, title: { bn: 'মাথা খাটাই', en: 'Brain puzzles' }, ages: ['7-10'], lessons: ['c2-math:6'] },
   // Rhymes
-  { id: 'rhymes', module: 'rhymes', path: '/rhymes', icon: Music, title: { bn: 'ছড়া ও কবিতা', en: 'Rhymes' }, ages: ['1-3', '4-6', '7-10'] },
+  { id: 'rhymes', module: 'rhymes', path: '/play/rhymes', icon: Music, title: { bn: 'ছড়া ও কবিতা', en: 'Rhymes' }, ages: ['1-3', '4-6', '7-10'] },
 ]
 
 export const ageBands: { id: AgeBand; label: Bi }[] = [

@@ -1,0 +1,61 @@
+#!/usr/bin/env node
+/**
+ * Turns the textbook PDFs in books/ into web images the site can show.
+ *
+ *   npm run pages                 all books
+ *   npm run pages -- c1-bangla    one book
+ *   npm run pages -- --force      redo pages that already exist
+ *
+ * Needs Ghostscript (gs) and ImageMagick (magick): `brew install ghostscript imagemagick`.
+ * Output: public/books/<bookId>/p001.webp ... (numbered by PDF page, not printed page;
+ * the site converts printed page numbers using each book's pdfPageOffset).
+ */
+import { execFileSync } from 'node:child_process'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
+const root = new URL('..', import.meta.url).pathname
+const books = {
+  'c1-bangla': 'books/class1/Class 1 Bangla_compressed.pdf',
+  'c1-english': 'books/class1/Class 1 English_compressed.pdf',
+  'c1-math': 'books/class1/Class 1 Math_compressed.pdf',
+  'c2-bangla': 'books/class2/Class-2, Bangla_compressed.pdf',
+  'c2-english': 'books/class2/english_compressed.pdf',
+  'c2-math': 'books/class2/Class-2, Math_compressed.pdf',
+}
+
+const args = process.argv.slice(2)
+const force = args.includes('--force')
+const only = args.filter((a) => !a.startsWith('--'))
+const DPI = 150
+const WIDTH = 1100
+const QUALITY = 72
+
+for (const [id, rel] of Object.entries(books)) {
+  if (only.length && !only.includes(id)) continue
+  const pdf = join(root, rel)
+  if (!existsSync(pdf)) {
+    console.warn(`skip ${id}: ${rel} not found`)
+    continue
+  }
+  const out = join(root, 'public/books', id)
+  mkdirSync(out, { recursive: true })
+  const tmp = mkdtempSync(join(tmpdir(), `pages-${id}-`))
+  try {
+    console.log(`${id}: rendering with Ghostscript...`)
+    execFileSync('gs', ['-q', '-dNOPAUSE', '-dBATCH', '-dSAFER', '-sDEVICE=png16m', `-r${DPI}`,
+      '-dTextAlphaBits=4', '-dGraphicsAlphaBits=4', `-sOutputFile=${join(tmp, 'p%03d.png')}`, pdf])
+    const pngs = readdirSync(tmp).filter((f) => f.endsWith('.png')).sort()
+    let made = 0
+    for (const png of pngs) {
+      const target = join(out, png.replace('.png', '.webp'))
+      if (!force && existsSync(target)) continue
+      execFileSync('magick', [join(tmp, png), '-resize', `${WIDTH}x>`, '-quality', String(QUALITY), '-define', 'webp:method=6', target])
+      made++
+    }
+    console.log(`${id}: ${pngs.length} pages, ${made} written to public/books/${id}/`)
+  } finally {
+    rmSync(tmp, { recursive: true, force: true })
+  }
+}

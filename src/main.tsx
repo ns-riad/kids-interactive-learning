@@ -5,7 +5,7 @@ import './index.css'
 import { ProgressProvider } from './lib/progress/ProgressContext'
 import { createLocalStore } from './lib/progress/localStore'
 
-// Phase 2: swap createLocalStore() for a Supabase-backed store with the same interface.
+// Phase 1: a Firebase-backed store with the same interface adds sign-in and sync across devices.
 const store = createLocalStore()
 document.documentElement.lang = store.get().settings.uiLang
 store.subscribe(() => {

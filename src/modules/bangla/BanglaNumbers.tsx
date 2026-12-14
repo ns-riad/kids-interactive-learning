@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { useState } from 'react'
 import { useCelebrate } from '../../components/Celebrate'
 import { countables, numbers, type NumberItem } from '../../content/numbers'
-import { useProgress, useStore } from '../../lib/progress/ProgressContext'
+import { useKid, useStore } from '../../lib/progress/ProgressContext'
 import { speak } from '../../lib/speech'
 
 const colors = ['bg-tiger', 'bg-sky', 'bg-leaf', 'bg-berry', 'bg-grape']
@@ -12,7 +12,7 @@ const colors = ['bg-tiger', 'bg-sky', 'bg-leaf', 'bg-berry', 'bg-grape']
 export function BanglaNumbers() {
   const [open, setOpen] = useState<NumberItem | null>(null)
   const store = useStore()
-  const { completed } = useProgress()
+  const { completed } = useKid()
   const celebrate = useCelebrate()
 
   const show = (n: NumberItem) => {

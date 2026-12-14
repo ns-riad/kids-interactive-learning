@@ -1,21 +1,48 @@
-import { emptyProgress, type ProgressData, type ProgressStore } from './ProgressStore'
+import { now } from '../clock'
+import { bumpStreak, review, starsFor, XP_AFTER_RETRY, XP_FIRST_TRY } from '../srs'
+import {
+  defaultSettings,
+  emptyKid,
+  emptyProgress,
+  type KidProgress,
+  type ProgressData,
+  type ProgressStore,
+} from './ProgressStore'
 
-const KEY = 'khelaghor.progress.v1'
+const KEY = 'khelaghor.progress.v2'
+const V1_KEY = 'khelaghor.progress.v1'
+const LOG_LIMIT = 300
+
+const newId = () => `k${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
+
+/** Version 1 kept one child's stars and settings. It becomes the first profile. */
+type V1 = { stars?: Record<string, number>; completed?: Record<string, true>; settings?: Partial<ProgressData['settings']> }
+
+export function migrateV1(v1: V1, at: number): ProgressData {
+  const data = emptyProgress()
+  data.settings = { ...defaultSettings(), ...v1.settings }
+  const id = newId()
+  data.profiles = [{ id, name: '', avatar: 'cat', color: '#ff8a3d', classNo: 1, createdAt: at }]
+  data.activeId = id
+  data.kids[id] = { ...emptyKid(), stars: v1.stars ?? {}, completed: v1.completed ?? {} }
+  return data
+}
 
 function load(): ProgressData {
   try {
     const raw = localStorage.getItem(KEY)
-    if (!raw) return emptyProgress()
-    const parsed = JSON.parse(raw) as Partial<ProgressData>
-    const base = emptyProgress()
-    return {
-      ...base,
-      ...parsed,
-      settings: { ...base.settings, ...parsed.settings },
+    if (raw) {
+      const parsed = JSON.parse(raw) as ProgressData
+      const kids: Record<string, KidProgress> = {}
+      for (const p of parsed.profiles ?? []) kids[p.id] = { ...emptyKid(), ...parsed.kids?.[p.id] }
+      return { ...emptyProgress(), ...parsed, kids, settings: { ...defaultSettings(), ...parsed.settings } }
     }
+    const old = localStorage.getItem(V1_KEY)
+    if (old) return migrateV1(JSON.parse(old) as V1, now())
   } catch {
-    return emptyProgress()
+    /* unreadable: start fresh */
   }
+  return emptyProgress()
 }
 
 export function createLocalStore(): ProgressStore {
@@ -32,6 +59,13 @@ export function createLocalStore(): ProgressStore {
     listeners.forEach((l) => l())
   }
 
+  /** Change the active child's progress. Does nothing when no child is chosen. */
+  const kid = (fn: (k: KidProgress) => KidProgress) => {
+    const id = data.activeId
+    if (!id || !data.kids[id]) return
+    commit({ ...data, kids: { ...data.kids, [id]: fn(data.kids[id]) } })
+  }
+
   // Keep several open tabs in step.
   window.addEventListener('storage', (e) => {
     if (e.key === KEY) {
@@ -46,18 +80,93 @@ export function createLocalStore(): ProgressStore {
       listeners.add(listener)
       return () => listeners.delete(listener)
     },
+
+    addProfile(p) {
+      const id = newId()
+      commit({
+        ...data,
+        profiles: [...data.profiles, { ...p, id, createdAt: now() }],
+        kids: { ...data.kids, [id]: emptyKid() },
+        activeId: id,
+      })
+      return id
+    },
+    updateProfile(id, patch) {
+      commit({ ...data, profiles: data.profiles.map((p) => (p.id === id ? { ...p, ...patch } : p)) })
+    },
+    removeProfile(id) {
+      const kids = { ...data.kids }
+      delete kids[id]
+      commit({
+        ...data,
+        profiles: data.profiles.filter((p) => p.id !== id),
+        kids,
+        activeId: data.activeId === id ? null : data.activeId,
+      })
+    },
+    setActive(id) {
+      commit({ ...data, activeId: id })
+    },
+
     addStar(activityId, count = 1) {
-      commit({ ...data, stars: { ...data.stars, [activityId]: (data.stars[activityId] ?? 0) + count } })
+      kid((k) => ({ ...k, stars: { ...k.stars, [activityId]: (k.stars[activityId] ?? 0) + count } }))
     },
     markCompleted(itemId) {
-      if (data.completed[itemId]) return
-      commit({ ...data, completed: { ...data.completed, [itemId]: true } })
+      kid((k) => (k.completed[itemId] ? k : { ...k, completed: { ...k.completed, [itemId]: true } }))
     },
+    answer(itemId, correct, firstTry) {
+      const t = now()
+      kid((k) => ({
+        ...k,
+        cards: firstTry ? { ...k.cards, [itemId]: review(k.cards[itemId], correct, t) } : k.cards,
+        xp: k.xp + (correct ? (firstTry ? XP_FIRST_TRY : XP_AFTER_RETRY) : 0),
+        streak: correct ? bumpStreak(k.streak, t) : k.streak,
+      }))
+    },
+    finishQuiz(lessonId, result) {
+      const t = now()
+      kid((k) => {
+        const log = [...k.log, { at: t, lessonId, ...result }].slice(-LOG_LIMIT)
+        if (!lessonId || result.asked === 0) return { ...k, log }
+        const accuracy = result.firstTry / result.asked
+        const prev = k.lessons[lessonId]
+        return {
+          ...k,
+          log,
+          lessons: {
+            ...k.lessons,
+            [lessonId]: {
+              stars: Math.max(prev?.stars ?? 0, starsFor(accuracy)),
+              best: Math.max(prev?.best ?? 0, accuracy),
+              last: accuracy,
+              attempts: (prev?.attempts ?? 0) + 1,
+              doneAt: prev?.doneAt ?? t,
+            },
+          },
+        }
+      })
+    },
+    finishReading(lessonId) {
+      const t = now()
+      kid((k) =>
+        k.lessons[lessonId]
+          ? k
+          : {
+              ...k,
+              streak: bumpStreak(k.streak, t),
+              lessons: { ...k.lessons, [lessonId]: { stars: 1, best: 0, last: 0, attempts: 0, doneAt: t } },
+            },
+      )
+    },
+    openedLesson(lessonId) {
+      kid((k) => (k.lastLessonId === lessonId ? k : { ...k, lastLessonId: lessonId }))
+    },
+
     updateSettings(patch) {
       commit({ ...data, settings: { ...data.settings, ...patch } })
     },
-    reset() {
-      commit({ ...emptyProgress(), settings: data.settings })
+    resetActive() {
+      kid(() => emptyKid())
     },
   }
 }

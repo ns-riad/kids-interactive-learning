@@ -1,0 +1,245 @@
+import { ArrowLeft, ArrowRight, BookOpen, Check, Gamepad2, Lightbulb, Lock, Star, Telescope, UserRound } from 'lucide-react'
+import { motion } from 'framer-motion'
+import { useEffect, useMemo, useState } from 'react'
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
+import { BookPageView } from '../components/BookPageView'
+import { StepView } from '../components/lesson/Steps'
+import { Mascot } from '../components/Mascot'
+import { Page } from '../components/Page'
+import { QuizSession } from '../components/QuizSession'
+import { activities } from '../content/activities'
+import { bookById, lessonsOf } from '../content/curriculum'
+import type { Lesson, QuizItem, Step } from '../content/curriculum/types'
+import { useT } from '../i18n/useT'
+import { now } from '../lib/clock'
+import { isUnlocked, lessonTitle } from '../lib/learning'
+import { useKid, useProgress, useStore } from '../lib/progress/ProgressContext'
+import { stopSpeaking } from '../lib/speech'
+import { pickSession } from '../lib/srs'
+
+type PlayerStep = { kind: 'pages' } | { kind: 'step'; step: Step } | { kind: 'quiz' } | { kind: 'explore' } | { kind: 'done' }
+
+const stepLabel = (s: PlayerStep, L: (bn: string, en: string) => string, pick: (b: { bn: string; en: string }) => string) => {
+  switch (s.kind) {
+    case 'pages':
+      return L('বইয়ের পাতা', 'Book pages')
+    case 'quiz':
+      return L('খেলি ও যাচাই করি', 'Quiz')
+    case 'explore':
+      return L('আরও জানি', 'Explore further')
+    case 'done':
+      return L('শেষ!', 'Done!')
+    case 'step':
+      if (s.step.title) return pick(s.step.title)
+      return { letters: L('বর্ণ শিখি', 'Letters'), words: L('শব্দ শিখি', 'Words'), read: L('পড়ি', 'Read'), trace: L('লিখি', 'Write') }[s.step.kind]
+  }
+}
+
+export function LessonPlayer() {
+  const { bookId = '', no = '' } = useParams()
+  const book = bookById(bookId)
+  const lesson = book ? lessonsOf(book).find((l) => l.no === Number(no)) : undefined
+  if (!book || !lesson) return <Navigate to="/" replace />
+  // A new key resets the player when moving to the next lesson.
+  return <Player key={lesson.id} lesson={lesson} />
+}
+
+function Player({ lesson }: { lesson: Lesson }) {
+  const { L, N, pick } = useT()
+  const { settings } = useProgress()
+  const kid = useKid()
+  const store = useStore()
+  const navigate = useNavigate()
+  const { book, content } = lesson
+  const [index, setIndex] = useState(0)
+  const [quizRun, setQuizRun] = useState(0)
+
+  const steps = useMemo<PlayerStep[]>(
+    () => [
+      { kind: 'pages' },
+      ...(content?.steps ?? []).map((step) => ({ kind: 'step' as const, step })),
+      ...(content?.quiz?.length ? [{ kind: 'quiz' as const }] : []),
+      ...(content?.explore?.length ? [{ kind: 'explore' as const }] : []),
+      { kind: 'done' },
+    ],
+    [content],
+  )
+  const current = steps[index]
+  const quizIndex = steps.findIndex((s) => s.kind === 'quiz')
+
+  useEffect(() => store.openedLesson(lesson.id), [store, lesson.id])
+  useEffect(() => {
+    if (current.kind === 'done' && !content?.quiz?.length) store.finishReading(lesson.id)
+  }, [current.kind, content, store, lesson.id])
+
+  const go = (i: number) => {
+    stopSpeaking()
+    setIndex(Math.max(0, Math.min(steps.length - 1, i)))
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const title = lessonTitle(lesson, L, N, pick)
+  const back = `/book/${book.id}`
+
+  if (!isUnlocked(lesson, kid, settings)) {
+    return (
+      <Page title={title} backTo={back}>
+        <div className="mx-auto mt-10 flex max-w-md flex-col items-center gap-4 rounded-[2rem] bg-white p-6 text-center shadow">
+          <Lock size={48} className="text-grape" />
+          <p className="text-2xl font-bold">{L('আগের পাঠটি শেষ করলে এই পাঠ খুলবে।', 'Finish the lesson before this one to open it.')}</p>
+          <p className="text-lg text-ink/60">{L('বড়রা "বড়দের জন্য" পাতায় সব পাঠ খুলে দিতে পারেন।', 'Grown-ups can open all lessons in the grown-ups area.')}</p>
+          <Link to={back} className="lift rounded-full bg-tiger px-6 py-2 text-xl font-bold text-white shadow">{L('বইয়ে ফিরি', 'Back to the book')}</Link>
+        </div>
+      </Page>
+    )
+  }
+
+  const lessons = lessonsOf(book)
+  const nextL = lessons[lesson.no]
+  const related = activities.filter((a) => a.lessons?.includes(lesson.id))
+  const result = kid.lessons[lesson.id]
+
+  return (
+    <Page title={title} backTo={back}>
+      {/* Step progress */}
+      <div className="sticky top-16 z-10 -mx-3 bg-cream/85 px-3 pt-1 pb-2 backdrop-blur sm:-mx-6 sm:px-6">
+        <div className="flex gap-1.5">
+          {steps.map((s, i) => (
+            <button
+              key={i}
+              onClick={() => go(i)}
+              aria-label={stepLabel(s, L, pick)}
+              title={stepLabel(s, L, pick)}
+              className={`h-3 flex-1 rounded-full transition-colors ${i < index ? 'bg-leaf' : i === index ? 'bg-tiger' : 'bg-ink/10 hover:bg-ink/20'}`}
+            />
+          ))}
+        </div>
+        <p className="mt-1 text-center text-lg font-bold text-ink/70">{stepLabel(current, L, pick)}</p>
+      </div>
+
+      <motion.section key={index} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="py-3">
+        {current.kind === 'pages' && (
+          <div className="flex flex-col gap-4">
+            <BookPageView book={book} pages={lesson.pages} />
+            {content?.teacherNotes && (
+              <details className="rounded-3xl bg-white p-4 shadow">
+                <summary className="flex cursor-pointer items-center gap-2 text-lg font-bold text-grape">
+                  <UserRound size={20} /> {L('শিক্ষক ও অভিভাবকের জন্য', 'For the teacher or parent')}
+                </summary>
+                <p className="mt-2 text-lg">{pick(content.teacherNotes)}</p>
+              </details>
+            )}
+            {!content && (
+              <p className="rounded-3xl bg-white/70 p-4 text-center text-lg text-ink/70">
+                {L('এই পাঠের খেলা ও কুইজ শীঘ্রই আসছে। এখন বইয়ের পাতা পড়ো, তারপর "শেষ" চাপো।', 'Games and a quiz for this lesson are coming soon. Read the pages now, then press Next.')}
+              </p>
+            )}
+          </div>
+        )}
+
+        {current.kind === 'step' && <StepView step={current.step} lessonId={lesson.id} book={book.id} lang={book.lang} />}
+
+        {current.kind === 'quiz' && (
+          <LessonQuiz
+            key={quizRun}
+            all={content!.quiz!}
+            lessonId={lesson.id}
+            onRestart={() => setQuizRun((r) => r + 1)}
+            onDone={() => go(quizIndex + 1)}
+          />
+        )}
+
+        {current.kind === 'explore' && (
+          <div className="flex flex-col gap-3">
+            <p className="flex items-center justify-center gap-2 text-center text-lg text-ink/70">
+              <Telescope size={22} className="text-grape" /> {L('যারা আরও জানতে চায়, তাদের জন্য একটু কঠিন কাজ।', 'A little harder, for those who want more.')}
+            </p>
+            {content!.explore!.map((e, i) => (
+              <div key={i} className="rounded-3xl bg-white p-4 shadow">
+                <h3 className="flex items-center gap-2 text-2xl font-extrabold text-grape">
+                  <Lightbulb size={24} /> {pick(e.title)}
+                </h3>
+                <p className="mt-1 text-xl">{pick(e.body)}</p>
+                {e.to && (
+                  <Link to={e.to} className="lift mt-2 inline-block rounded-full bg-grape px-5 py-2 text-lg font-bold text-white shadow">
+                    {L('খেলি', 'Play')}
+                  </Link>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+
+        {current.kind === 'done' && (
+          <div className="flex flex-col items-center gap-4 text-center">
+            <Mascot size={110} say={L('পাঠ শেষ! খুব ভালো!', 'Lesson finished! Well done!')} mood="wow" />
+            {result && (
+              <div className="flex gap-1">
+                {[1, 2, 3].map((s) => (
+                  <Star key={s} size={44} className={s <= result.stars ? 'text-sun' : 'text-ink/15'} fill="currentColor" strokeWidth={1.2} />
+                ))}
+              </div>
+            )}
+            {related.length > 0 && (
+              <div className="flex flex-wrap justify-center gap-2">
+                <span className="w-full text-lg font-bold text-ink/60">{L('আরও অনুশীলন:', 'Practise more:')}</span>
+                {related.map((a) => (
+                  <Link key={a.id} to={a.path} className="lift flex items-center gap-2 rounded-full bg-white px-4 py-2 text-lg font-bold shadow">
+                    <Gamepad2 size={20} className="text-sky" /> {pick(a.title)}
+                  </Link>
+                ))}
+              </div>
+            )}
+            <div className="flex flex-wrap justify-center gap-3">
+              <Link to={back} className="lift flex items-center gap-2 rounded-full bg-white px-6 py-3 text-xl font-bold shadow">
+                <BookOpen size={22} /> {L('বইয়ের তালিকা', 'All lessons')}
+              </Link>
+              {nextL && (
+                <button
+                  onClick={() => navigate(`/book/${book.id}/${nextL.no}`)}
+                  className="lift flex items-center gap-2 rounded-full bg-tiger px-6 py-3 text-xl font-bold text-white shadow"
+                >
+                  {L('পরের পাঠ', 'Next lesson')} <ArrowRight size={22} />
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+      </motion.section>
+
+      {/* Step navigation (the quiz moves on by itself) */}
+      {current.kind !== 'done' && current.kind !== 'quiz' && (
+        <div className="flex justify-between gap-3 pb-6">
+          <button
+            onClick={() => go(index - 1)}
+            disabled={index === 0}
+            className="lift flex items-center gap-2 rounded-full bg-white px-5 py-3 text-xl font-bold shadow disabled:invisible"
+          >
+            <ArrowLeft size={22} /> {L('আগে', 'Back')}
+          </button>
+          <button onClick={() => go(index + 1)} className="lift flex items-center gap-2 rounded-full bg-tiger px-6 py-3 text-xl font-bold text-white shadow">
+            {steps[index + 1]?.kind === 'done' ? (
+              <>
+                <Check size={22} /> {L('শেষ', 'Finish')}
+              </>
+            ) : (
+              <>
+                {L('পরে', 'Next')} <ArrowRight size={22} />
+              </>
+            )}
+          </button>
+        </div>
+      )}
+    </Page>
+  )
+}
+
+/** A lesson quiz: picks this run's questions once (due and new ones first). */
+function LessonQuiz({ all, lessonId, onDone, onRestart }: { all: QuizItem[]; lessonId: string; onDone: () => void; onRestart: () => void }) {
+  const kid = useKid()
+  const [items] = useState(() => {
+    const byId = new Map(all.map((q) => [q.id, q]))
+    return pickSession(all.map((q) => q.id), kid.cards, now(), 8).map((id) => byId.get(id)!)
+  })
+  return <QuizSession items={items} lessonId={lessonId} onDone={onDone} onRestart={onRestart} />
+}

@@ -1,0 +1,72 @@
+/** Look up books, lessons, page images and quiz items. */
+import { books } from './books'
+import { c1BanglaLessons } from './lessons/c1-bangla'
+import type { Book, BookId, ClassNo, Lesson, LessonContent, QuizItem } from './types'
+
+export { books }
+
+const content: Partial<Record<BookId, Record<number, LessonContent>>> = {
+  'c1-bangla': c1BanglaLessons,
+}
+
+export const bookById = (id: string): Book | undefined => books.find((b) => b.id === id)
+export const booksForClass = (classNo: ClassNo) => books.filter((b) => b.classNo === classNo)
+
+const lessonCache = new Map<BookId, Lesson[]>()
+
+/** All lessons of a book, with page ranges and interactive content resolved. */
+export function lessonsOf(book: Book): Lesson[] {
+  const cached = lessonCache.get(book.id)
+  if (cached) return cached
+  const list = book.toc.map((entry, i): Lesson => {
+    const next = book.toc[i + 1]
+    const end = next ? Math.max(entry.start, next.start - 1) : book.lastPage
+    const pages: number[] = []
+    for (let p = entry.start; p <= end; p++) pages.push(p)
+    return {
+      id: `${book.id}:${entry.no}`,
+      book,
+      no: entry.no,
+      title: entry.title,
+      unit: entry.unit ? book.units?.[entry.unit - 1] : undefined,
+      unitLesson: entry.unitLesson,
+      pages,
+      content: content[book.id]?.[entry.no],
+    }
+  })
+  lessonCache.set(book.id, list)
+  return list
+}
+
+export function lessonById(id: string): Lesson | undefined {
+  const [bookId, no] = splitLessonId(id)
+  const book = bookById(bookId)
+  return book ? lessonsOf(book).find((l) => l.no === no) : undefined
+}
+
+export function splitLessonId(id: string): [string, number] {
+  const i = id.lastIndexOf(':')
+  return [id.slice(0, i), Number(id.slice(i + 1))]
+}
+
+/** Lesson id from a quiz item id ("c1-bangla:19:pic-kol" -> "c1-bangla:19"). */
+export const lessonIdOfItem = (itemId: string) => itemId.split(':').slice(0, 2).join(':')
+
+/** URL of a page image. `printedPage` is the number printed in the book. */
+export function pageUrl(book: Book, printedPage: number) {
+  const pdfPage = printedPage + book.pdfPageOffset
+  return `${import.meta.env.BASE_URL}books/${book.id}/p${String(pdfPage).padStart(3, '0')}.webp`
+}
+
+/** The book cover (first PDF page). */
+export const coverUrl = (book: Book) => `${import.meta.env.BASE_URL}books/${book.id}/p001.webp`
+
+let itemIndex: Map<string, QuizItem> | null = null
+/** Every quiz item in every book, by id (used by daily review). */
+export function quizItemById(id: string): QuizItem | undefined {
+  if (!itemIndex) {
+    itemIndex = new Map()
+    for (const book of books) for (const l of lessonsOf(book)) for (const q of l.content?.quiz ?? []) itemIndex.set(q.id, q)
+  }
+  return itemIndex.get(id)
+}

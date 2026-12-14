@@ -6,13 +6,14 @@ import { Page } from '../components/Page'
 import { activities, modules, type ModuleId } from '../content/activities'
 import { toBnDigits } from '../content/numbers'
 import { useT } from '../i18n/useT'
-import { useProgress } from '../lib/progress/ProgressContext'
+import { useKid, useProgress } from '../lib/progress/ProgressContext'
 
 const MotionLink = motion.create(Link)
 
 export function ModuleHub({ moduleId }: { moduleId: ModuleId }) {
   const { pick, lang } = useT()
-  const { settings, stars } = useProgress()
+  const { settings } = useProgress()
+  const { stars } = useKid()
   const reduce = useReducedMotion()
   const mod = modules.find((m) => m.id === moduleId)!
   const list = activities.filter(
@@ -20,7 +21,7 @@ export function ModuleHub({ moduleId }: { moduleId: ModuleId }) {
   )
 
   return (
-    <Page title={pick(mod.title)} backTo="/">
+    <Page title={pick(mod.title)} backTo="/play">
       <div className="grid grid-cols-2 gap-4 py-4 sm:grid-cols-3 sm:gap-6">
         {list.map((a, i) => (
           <motion.div

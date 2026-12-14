@@ -1,0 +1,165 @@
+import { Award, BookOpen, Flame, Gamepad2, RotateCcw, Star, Telescope, Users, Zap } from 'lucide-react'
+import { motion, useReducedMotion } from 'framer-motion'
+import { useState, type ReactNode } from 'react'
+import { Link, Navigate } from 'react-router-dom'
+import { Avatar } from '../components/Avatar'
+import { FloatingBackdrop } from '../components/FloatingBackdrop'
+import { Page } from '../components/Page'
+import { booksForClass, coverUrl, lessonById, quizItemById } from '../content/curriculum'
+import { classTitle, subjectStyle } from '../content/curriculum/subjects'
+import type { ClassNo } from '../content/curriculum/types'
+import { useT } from '../i18n/useT'
+import { now } from '../lib/clock'
+import { bookProgress, lessonTitle, nextLesson } from '../lib/learning'
+import { useKid, useProgress } from '../lib/progress/ProgressContext'
+import { totalStars } from '../lib/progress/ProgressStore'
+import { currentStreak, dueIds } from '../lib/srs'
+
+const MotionLink = motion.create(Link)
+
+/** The child's home: streak, points, review, continue, and their books. */
+export function StudentHome() {
+  const { L, N, pick, t } = useT()
+  const data = useProgress()
+  const kid = useKid()
+  const reduce = useReducedMotion()
+  const profile = data.profiles.find((p) => p.id === data.activeId)
+  const [shelf, setShelf] = useState<ClassNo>(profile?.classNo ?? 1)
+
+  if (!profile) return <Navigate to="/profiles" replace />
+
+  const t0 = now()
+  const due = dueIds(kid.cards, t0, 100).filter((id) => quizItemById(id)).length
+  const streak = currentStreak(kid.streak, t0)
+  const books = booksForClass(shelf)
+  const last = kid.lastLessonId ? lessonById(kid.lastLessonId) : undefined
+  const cont = last ?? nextLesson(books[0], kid)
+
+  const stat = (icon: ReactNode, value: number, label: string) => (
+    <div className="flex flex-col items-center rounded-3xl bg-white px-2 py-3 shadow">
+      <span className="flex items-center gap-1 text-3xl font-extrabold">
+        {icon}
+        {N(value)}
+      </span>
+      <span className="text-sm text-ink/60">{label}</span>
+    </div>
+  )
+
+  return (
+    <Page className="pb-10">
+      <FloatingBackdrop />
+      <section className="mt-2 flex items-center gap-3">
+        <Link to="/profiles" title={L('শিক্ষার্থী বদলাও', 'Switch learner')}>
+          <Avatar profile={profile} size={72} className="transition-transform hover:scale-110" />
+        </Link>
+        <div className="min-w-0">
+          <h2 className="truncate text-3xl font-extrabold">{L(`হ্যালো, ${profile.name || 'বন্ধু'}!`, `Hello, ${profile.name || 'friend'}!`)}</h2>
+          <p className="text-lg text-ink/60">{t('tagline')}</p>
+        </div>
+      </section>
+
+      <section className="mt-4 grid grid-cols-3 gap-3">
+        {stat(<Flame size={26} className="text-berry" />, streak, L('দিনের ধারা', 'Day streak'))}
+        {stat(<Zap size={26} className="text-tiger" />, kid.xp, L('পয়েন্ট', 'Points'))}
+        {stat(<Star size={26} className="text-sun" fill="currentColor" />, totalStars(kid), L('তারা', 'Stars'))}
+      </section>
+
+      <section className="mt-4 grid gap-3 sm:grid-cols-2">
+        <MotionLink
+          to={`/book/${cont.book.id}/${cont.no}`}
+          whileHover={{ y: -4 }}
+          className="flex items-center gap-3 rounded-[2rem] bg-tiger p-4 text-white shadow-[0_6px_0_rgba(0,0,0,0.12)]"
+        >
+          <BookOpen size={40} className="shrink-0" />
+          <span className="min-w-0">
+            <span className="block text-2xl font-extrabold">{last ? L('চালিয়ে যাই', 'Continue') : L('শুরু করি', 'Start')}</span>
+            <span className="block truncate text-lg opacity-90">{lessonTitle(cont, L, N, pick)}</span>
+          </span>
+        </MotionLink>
+        <MotionLink
+          to="/review"
+          whileHover={{ y: -4 }}
+          className={`flex items-center gap-3 rounded-[2rem] p-4 shadow-[0_6px_0_rgba(0,0,0,0.12)] ${due ? 'bg-grape text-white' : 'bg-white'}`}
+        >
+          <RotateCcw size={40} className="shrink-0" />
+          <span>
+            <span className="block text-2xl font-extrabold">{L('আজকের অনুশীলন', 'Today’s review')}</span>
+            <span className="block text-lg opacity-90">
+              {due ? L(`${N(due)}টি প্রশ্ন অপেক্ষা করছে`, `${due} question${due > 1 ? 's' : ''} waiting`) : L('সব মনে আছে! দারুণ!', 'All remembered! Great!')}
+            </span>
+          </span>
+        </MotionLink>
+      </section>
+
+      <section className="mt-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-2xl font-extrabold">{L('আমার বই', 'My books')}</h2>
+          <div className="flex gap-2">
+            {([1, 2] as ClassNo[]).map((c) => (
+              <button
+                key={c}
+                onClick={() => setShelf(c)}
+                className={`lift rounded-full px-4 py-1.5 text-lg font-bold shadow ${shelf === c ? 'bg-ink text-white' : 'bg-white'}`}
+              >
+                {pick(classTitle(c))}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-3">
+          {books.map((b, i) => {
+            const s = subjectStyle[b.subject]
+            const p = bookProgress(b, kid)
+            return (
+              <motion.div
+                key={b.id}
+                initial={{ y: 20, opacity: 0 }}
+                animate={reduce ? { y: 0, opacity: 1 } : { y: [0, -6, 0], opacity: 1 }}
+                transition={{ opacity: { delay: i * 0.08 }, y: reduce ? { delay: i * 0.08 } : { duration: 3.4 + i * 0.4, repeat: Infinity, ease: 'easeInOut' } }}
+              >
+                <MotionLink
+                  to={`/book/${b.id}`}
+                  whileHover={{ scale: 1.03 }}
+                  whileTap={{ scale: 0.97 }}
+                  className="flex items-center gap-3 rounded-[2rem] bg-white p-3 shadow-[0_6px_0_rgba(0,0,0,0.08)] sm:flex-col sm:items-stretch"
+                >
+                  <span className={`${s.bg} relative flex h-28 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl sm:h-40 sm:w-full`}>
+                    <img src={coverUrl(b)} alt="" loading="lazy" className="h-full w-full object-cover object-top opacity-95" />
+                  </span>
+                  <span className="flex min-w-0 flex-1 flex-col gap-1">
+                    <span className={`text-2xl font-extrabold ${s.text}`}>{pick(s.title)}</span>
+                    <span className="truncate text-base text-ink/60">{pick(b.title)}</span>
+                    <span className="h-3 overflow-hidden rounded-full bg-cream">
+                      <span className={`block h-full rounded-full ${s.bg}`} style={{ width: `${p.share * 100}%` }} />
+                    </span>
+                    <span className="text-sm text-ink/55">{L(`${N(p.done)}/${N(p.total)} পাঠ`, `${p.done}/${p.total} lessons`)}</span>
+                  </span>
+                </MotionLink>
+              </motion.div>
+            )
+          })}
+        </div>
+      </section>
+
+      <section className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {[
+          { to: '/play', icon: Gamepad2, label: L('খেলাঘর', 'Play zone'), color: 'text-sky' },
+          { to: '/explore', icon: Telescope, label: L('আরও জানি', 'Explore'), color: 'text-grape' },
+          { to: '/stickers', icon: Award, label: t('stickers'), color: 'text-tiger' },
+          { to: '/parents', icon: Users, label: L('বড়দের জন্য', 'Grown-ups'), color: 'text-leaf' },
+        ].map(({ to, icon: Icon, label, color }) => (
+          <Link key={to} to={to} className="lift flex items-center justify-center gap-2 rounded-full bg-white px-4 py-3 text-lg font-bold shadow">
+            <Icon size={22} className={color} /> {label}
+          </Link>
+        ))}
+      </section>
+
+      <p className="mt-6 text-center text-xs text-ink/45">
+        {L('বইয়ের পাতা: জাতীয় শিক্ষাক্রম ও পাঠ্যপুস্তক বোর্ড (এনসিটিবি)।', 'Book pages: National Curriculum and Textbook Board (NCTB).')} {t('voiceCredit')}{' '}
+        <a href="https://elevenlabs.io" target="_blank" rel="noreferrer" className="underline hover:text-ink/70">
+          ElevenLabs
+        </a>
+      </p>
+    </Page>
+  )
+}

@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useRef, useState, type ReactNod
 import { STARS_PER_STICKER, stickers } from '../content/stickers'
 import { useT } from '../i18n/useT'
 import { useStore } from '../lib/progress/ProgressContext'
-import { totalStars } from '../lib/progress/ProgressStore'
+import { activeKid, totalStars } from '../lib/progress/ProgressStore'
 import { playCorrect } from '../lib/sfx'
 
 type CelebrateFn = (activityId: string) => void
@@ -19,7 +19,7 @@ export function CelebrationProvider({ children }: { children: ReactNode }) {
 
   const celebrate = useCallback<CelebrateFn>(
     (activityId) => {
-      const before = totalStars(store.get())
+      const before = totalStars(activeKid(store.get()))
       store.addStar(activityId)
       const after = before + 1
       playCorrect()

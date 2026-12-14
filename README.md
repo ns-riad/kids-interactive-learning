@@ -1,18 +1,26 @@
 # খেলাঘর (Khelaghor Kids)
 
-A joyful learning website for children aged 1–10: **Bangla, English and early Math**, with pictures,
-voice, rhymes, tracing, games, stars and a sticker book. Bangla first, international friendly.
-Works on phones, can be installed as an app, and works offline.
+A free learning website for children: an **interactive version of the Bangladesh NCTB textbooks**
+for Class 1 and Class 2 (Bangla, English, Math), with voice, games, quizzes that remember what a child
+finds hard, progress for each child, and a Play zone. Bangla first, international friendly. Works on
+phones, can be installed as an app, and works offline.
 
-## What's inside (version 1)
+## What's inside (version 2)
 
-| Area | Activities |
+| Area | What it does |
 |---|---|
-| বাংলা | স্বরবর্ণ ও ব্যঞ্জনবর্ণ cards (letter + picture + word + voice) · Bangla numerals ০–২০ · letter tracing · hear & find · picture → letter |
-| English | A–Z cards · tracing · hear & find · picture → letter |
-| Math | counting · shapes · patterns · add & take away · odd one out · brain puzzles (sequences, missing number, balance) for 7–10 |
-| Rhymes | 4 Bangla + 4 English rhymes, read aloud line by line with highlighting |
-| Everyone | age filter (1–3 / 4–6 / 7–10), Bangla/English interface, stars, sticker book, break reminder, parent corner (behind a grown-up sum) |
+| Learners | Several children on one device ("Who is learning today?"), each with their own stars, points, streak and progress. Only a nickname is kept. |
+| Books | All 6 textbooks, every lesson in book order, with the real book pages (zoom, swipe). Lessons open one after another (grown-ups can open all). |
+| Lessons | Book pages, then interactive steps (letter cards with the book's own pictures, word cards by category, read-along lines, tracing), a quiz, "explore further" challenges, and stars. |
+| Quizzes | Wrong answers come back a few questions later, and again on later days (spaced repetition, Leitner boxes 1, 3, 7, 16, 35 days). Points, 1 to 3 stars, grade A to D. |
+| Today's review | The questions due today, weakest first. |
+| Explore | Thinking games and harder challenges linked to lessons, for curious children. |
+| Play zone | The free games from version 1 (alphabet cards, tracing, counting, shapes, patterns, sums, puzzles, rhymes), each linked to the lessons it practises. |
+| Grown-ups | Behind a sum: learners, a progress report per child (books, recent quizzes, hard questions), open all lessons, break reminder, sound check. |
+
+Interactive so far: Class 1 Bangla lesson 19 (ক খ গ ঘ ঙ, with the ক word family: কই, কলা, কদম, কাক,
+কোকিল, কাবাব) in full, plus tracing and hear-the-letter quizzes for every letter lesson. All other
+lessons show their book pages; their interactive layers are added book by book.
 
 ## Run it locally
 
@@ -24,16 +32,38 @@ npm run dev        # http://localhost:5173
 npm run build      # production build into dist/
 npm run preview    # serve the production build
 npm run lint
+npm test           # unit tests: spaced repetition, progress upgrade, and content checks
 ```
+
+Test spaced repetition without waiting: add `?now=+1d` (or `+3d`, `+12h`) before the `#` in the address,
+e.g. `http://localhost:5173/?now=+1d#/review`.
 
 ## Editing content (no React knowledge needed)
 
-All lesson content is plain data in [`src/content/`](src/content/):
+**Textbooks** live in [`src/content/curriculum/`](src/content/curriculum/):
+
+- `books.ts`: the 6 books and their tables of contents (lesson titles and printed start pages).
+- `lessons/c1-bangla.ts`: the interactive layer of each lesson, by lesson number: `steps` (letters,
+  words, read, trace), `quiz`, `explore`, `teacherNotes`. Copy lesson 19 as an example.
+- `quizBuilders.ts`: helpers that make questions from words and letters. A question's `id` must never
+  change once published: children's review history is stored by it.
+- [`src/content/wordbank/bn.ts`](src/content/wordbank/bn.ts): Bangla words with a category (fish, fruit,
+  flower, bird, food...) and a picture: an emoji, or a crop of a book page (`b1(page, x, y, w, h)` in
+  percent of the page).
+
+`npm test` checks that every lesson page exists, quiz ids are unique and answers are valid.
+
+**Book pages:** the PDFs go in `books/class1/` and `books/class2/` (not uploaded to git). Run
+`npm run pages` (needs `brew install ghostscript imagemagick`) to make the WebP pages in
+`public/books/<bookId>/`, numbered by PDF page. Each book's `pdfPageOffset` converts printed page
+numbers.
+
+**Free games** are plain data in [`src/content/`](src/content/):
 
 - `bangla-alphabet.ts`, `english-alphabet.ts`: letters, words, pictures (emoji)
 - `numbers.ts`: number words
 - `rhymes.ts`: rhymes (only use traditional/public-domain text or text you have permission for)
-- `activities.ts`: the list of activities, their icons, titles and age bands
+- `activities.ts`: the Play zone list, with icons, titles, age bands and the lessons each one practises
 - `stickers.ts`: sticker rewards
 
 Interface text (buttons, hints) is in [`src/i18n/strings.ts`](src/i18n/strings.ts).
@@ -65,19 +95,23 @@ site footer and CREDITS.md). Your API key stays in `.env.local` and never goes i
 ```
 src/
   App.tsx                  routes (HashRouter, works on GitHub Pages without server config)
-  content/                 lesson data (see above)
-  i18n/                    interface strings + useT() hook
-  lib/speech.ts            speak(): recorded clip → else Web Speech API
-  lib/sfx.ts               Web Audio sound effects
-  lib/progress/            ProgressStore interface + localStorage implementation + React context
-  components/              Page, TopBar, Mascot, Quiz engine, LetterGallery, TraceCanvas, Celebrate, ...
-  modules/                 bangla/, letters/ (shared by Bangla & English), math/, rhymes/
-  pages/                   Home, ModuleHub, Stickers, Parents
+  content/curriculum/      books, lessons, quiz builders (see above)
+  content/wordbank/        words by letter and category
+  content/                 Play zone data
+  i18n/                    interface strings + useT() hook (t, pick, L, N)
+  lib/srs.ts               spaced repetition, stars, grades, streak (pure functions, tested)
+  lib/learning.ts          lesson unlocking, book progress
+  lib/clock.ts             now(), with the ?now= test offset
+  lib/progress/            ProgressStore interface (profiles + per-child progress) + localStorage store
+  lib/speech.ts            speak(): recorded clip, else Web Speech API
+  components/              Page, TopBar, QuizSession, BookPageView, PicView, lesson/Steps, TraceCanvas, ...
+  modules/                 the Play zone games
+  pages/                   StudentHome, Profiles, BookMap, LessonPlayer, Review, Explore, PlayZone, Parents, ...
 ```
 
-Stack: Vite · React · TypeScript · Tailwind CSS v4 · Framer Motion · canvas-confetti · vite-plugin-pwa.
+Stack: Vite · React · TypeScript · Tailwind CSS v4 · Framer Motion · canvas-confetti · vite-plugin-pwa · Vitest.
 
-**Adding an activity:** write a component (most games are a `makeRound()` function passed to
+**Adding a Play zone activity:** write a component (most games are a `makeRound()` function passed to
 `<Quiz>`), add an entry in `content/activities.ts`, add a `<Route>` in `App.tsx`.
 
 ## Deploying (free)
@@ -91,9 +125,10 @@ leave `BASE_PATH` unset). Cloudflare Pages is often faster in Bangladesh.
 
 ## Roadmap
 
-- **Phase 2, parent accounts:** add a `supabaseStore.ts` implementing `ProgressStore`
-  (`src/lib/progress/ProgressStore.ts`) and swap it in `src/main.tsx`; child profiles; sync across
-  devices. Needs a privacy policy; never collect children's personal data.
-- **Phase 3, creativity:** drawing & colouring, recitation (record and play back your own voice),
-  handwriting practice, craft videos.
-- **Phase 4, olympiad & chess:** graded math puzzle ladder; chess piece moves and mini-puzzles (chess.js).
+- **Phase 1, accounts (Firebase, free plan):** grown-ups sign in (Google or email); children never get a
+  login. Progress syncs across devices; teachers get a class code, a "teach now" mode, a log of what they
+  taught, and reports. A `firebaseStore.ts` will implement `ProgressStore`.
+- **Phase 2, Class 1 Bangla in full:** all 54 lessons, word families for every letter, draw-and-colour
+  pages with the book's own outlines, voice clips for the new words.
+- **Phase 3 and on:** Class 1 Math and English, then the Class 2 books; Explore tracks (chess, tangram,
+  mental math, mini sudoku, symmetry drawing).

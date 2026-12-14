@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useState, type ReactNode } from 'react'
 import type { LetterItem } from '../content/bangla-alphabet'
 import { useT } from '../i18n/useT'
-import { useProgress, useStore } from '../lib/progress/ProgressContext'
+import { useKid, useStore } from '../lib/progress/ProgressContext'
 import { speak } from '../lib/speech'
 import type { Lang } from '../lib/types'
 import { useCelebrate } from './Celebrate'
@@ -15,7 +15,7 @@ const tileColors = ['bg-tiger', 'bg-sky', 'bg-leaf', 'bg-berry', 'bg-grape', 'bg
 export function LetterGallery({ items, lang, activityId }: { items: LetterItem[]; lang: Lang; activityId: string }) {
   const [open, setOpen] = useState<number | null>(null)
   const store = useStore()
-  const { completed } = useProgress()
+  const { completed } = useKid()
   const celebrate = useCelebrate()
   const { t } = useT()
 

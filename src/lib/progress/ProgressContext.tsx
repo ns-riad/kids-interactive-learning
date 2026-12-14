@@ -1,5 +1,5 @@
 import { createContext, useContext, useSyncExternalStore, type ReactNode } from 'react'
-import type { ProgressStore } from './ProgressStore'
+import { activeKid, activeProfile, type ProgressStore } from './ProgressStore'
 
 const Ctx = createContext<ProgressStore | null>(null)
 
@@ -13,8 +13,12 @@ export function useStore(): ProgressStore {
   return s
 }
 
-/** Current progress data; re-renders when it changes. */
+/** All progress data; re-renders when it changes. */
 export function useProgress() {
   const store = useStore()
   return useSyncExternalStore(store.subscribe, store.get)
 }
+
+/** The child who is learning now (empty progress if nobody is chosen). */
+export const useKid = () => activeKid(useProgress())
+export const useProfile = () => activeProfile(useProgress())

@@ -1,0 +1,288 @@
+/**
+ * The six NCTB textbooks (Class 1 and 2), with their full tables of contents.
+ * Page numbers are the printed numbers in the book.
+ * The page images live in public/books/<id>/ (made by `npm run pages`).
+ */
+import type { Book, TocEntry, Unit } from './types'
+
+type Row = [start: number, bn: string, en?: string]
+
+/** Numbered lessons from [start page, Bangla title, English title] rows. */
+const lessons = (rows: Row[]): TocEntry[] =>
+  rows.map(([start, bn, en], i) => ({ no: i + 1, start, title: { bn, en: en ?? bn } }))
+
+/** Lessons grouped in units: each unit is [unit title, rows]. Lessons are numbered through the whole book. */
+function unitLessons(groups: [title: Row[1] | [string, string], rows: Row[]][]): { units: Unit[]; toc: TocEntry[] } {
+  const units: Unit[] = []
+  const toc: TocEntry[] = []
+  groups.forEach(([title, rows], u) => {
+    const [bn, en] = typeof title === 'string' ? [title, title] : title
+    units.push({ no: u + 1, title: { bn, en } })
+    rows.forEach(([start, rbn, ren], i) =>
+      toc.push({ no: toc.length + 1, start, unit: u + 1, unitLesson: i + 1, title: { bn: rbn, en: ren ?? rbn } }),
+    )
+  })
+  return { units, toc }
+}
+
+const c1Bangla: Book = {
+  id: 'c1-bangla',
+  classNo: 1,
+  subject: 'bangla',
+  lang: 'bn',
+  title: { bn: 'আমার বাংলা বই', en: 'My Bangla Book' },
+  pdfPageOffset: 9,
+  pdfPages: 90,
+  lastPage: 80,
+  toc: lessons([
+    [1, 'আমার পরিচয়', 'About me'],
+    [2, 'এসো রং করি ও আঁকি', 'Let us colour and draw'],
+    [3, 'আমি ও আমার বিদ্যালয়', 'Me and my school'],
+    [4, 'আমি ও আমার সহপাঠীরা', 'Me and my classmates'],
+    [6, 'আঁকাআঁকি', 'Drawing'],
+    [8, 'আমরা কী কী করি', 'What we do'],
+    [9, 'আঁকাআঁকি', 'Drawing'],
+    [11, 'ছড়া', 'Rhyme'],
+    [12, 'বাঘ ও রাখাল', 'The tiger and the shepherd'],
+    [15, 'বর্ণ শিখি : অ আ', 'Letters: অ আ'],
+    [16, 'বর্ণ শিখি : ই ঈ', 'Letters: ই ঈ'],
+    [17, 'বর্ণ শিখি : উ ঊ', 'Letters: উ ঊ'],
+    [18, 'বর্ণ শিখি : ঋ', 'Letter: ঋ'],
+    [20, 'বর্ণ শিখি : এ ঐ', 'Letters: এ ঐ'],
+    [21, 'বর্ণ শিখি : ও ঔ', 'Letters: ও ঔ'],
+    [22, 'স্বরবর্ণ', 'Vowels'],
+    [24, 'ইতল বিতল', 'Itol Bitol (rhyme)'],
+    [25, 'কারচিহ্ন দেখি', 'Vowel signs'],
+    [26, 'বর্ণ শিখি : ক খ গ ঘ ঙ', 'Letters: ক খ গ ঘ ঙ'],
+    [28, 'বর্ণ শিখি : চ ছ জ ঝ ঞ', 'Letters: চ ছ জ ঝ ঞ'],
+    [30, 'আ-কার শিখি', 'The আ-sign'],
+    [31, 'ই-কার ঈ-কার শিখি', 'The ই and ঈ signs'],
+    [32, 'বর্ণ শিখি : ট ঠ ড ঢ ণ', 'Letters: ট ঠ ড ঢ ণ'],
+    [34, 'বর্ণ শিখি : ত থ দ ধ ন', 'Letters: ত থ দ ধ ন'],
+    [36, 'ট্রেন', 'The train'],
+    [37, 'বর্ণ শিখি : প ফ ব ভ ম', 'Letters: প ফ ব ভ ম'],
+    [39, 'উ-কার ঊ-কার শিখি', 'The উ and ঊ signs'],
+    [40, 'ঋ-কার শিখি', 'The ঋ-sign'],
+    [41, 'এ-কার ঐ-কার শিখি', 'The এ and ঐ signs'],
+    [42, 'বর্ণ শিখি : য র ল', 'Letters: য র ল'],
+    [44, 'ও-কার ঔ-কার শিখি', 'The ও and ঔ signs'],
+    [45, 'বর্ণ শিখি : শ ষ স হ', 'Letters: শ ষ স হ'],
+    [47, 'বর্ণ শিখি : ড় ঢ় য় ৎ', 'Letters: ড় ঢ় য় ৎ'],
+    [49, 'বর্ণ শিখি : ং ঃ ঁ', 'Signs: ং ঃ ঁ'],
+    [51, 'ছবি দেখি শব্দ বানাই', 'Look at pictures, make words'],
+    [52, 'এসো পড়ি ও লিখি', 'Read and write (1)'],
+    [53, 'এসো পড়ি ও লিখি', 'Read and write (2)'],
+    [54, 'এসো পড়ি ও লিখি', 'Read and write (3)'],
+    [55, 'ব্যঞ্জনবর্ণ', 'Consonants'],
+    [57, 'মামার বাড়ি', 'Uncle’s house (poem)'],
+    [59, 'তুলির ঘর', 'Tuli’s room'],
+    [60, 'ভোর হলো', 'Morning has come (poem)'],
+    [61, 'পড়ি ও লিখি', 'Read and write'],
+    [63, 'যেতে যেতে পড়ি', 'Read on the way'],
+    [65, 'সাত দিনের কথা', 'The seven days'],
+    [67, 'পিঁপড়া ও পায়রার গল্প', 'The ant and the dove'],
+    [68, 'আজকের দিন', 'Today'],
+    [70, 'ছুটি', 'Holiday (poem)'],
+    [71, 'আমাদের দেশ', 'Our country'],
+    [73, 'মাছের রাজা', 'King of fish'],
+    [74, 'সংখ্যা শিখি', 'Learn numbers'],
+    [77, 'আমাদের মুক্তিযুদ্ধ', 'Our Liberation War'],
+    [79, 'শব্দ নিয়ে খেলা', 'Playing with words'],
+    [80, 'আমার ঠিকানা', 'My address'],
+  ]),
+}
+
+const c2Bangla: Book = {
+  id: 'c2-bangla',
+  classNo: 2,
+  subject: 'bangla',
+  lang: 'bn',
+  title: { bn: 'আমার বাংলা বই', en: 'My Bangla Book' },
+  pdfPageOffset: 9,
+  pdfPages: 74,
+  lastPage: 64,
+  toc: lessons([
+    [1, 'আমার পরিচয়', 'About me'],
+    [3, 'ফুলে কেমন লাগছে', 'How do the flowers look'],
+    [6, 'আমার বাড়ি আমার কাজ', 'My home, my work'],
+    [7, 'ডালিমকুমার ও কঙ্কাবতী', 'Dalimkumar and Kankabati'],
+    [12, 'আবার পড়ি বর্ণমালা', 'The alphabet again'],
+    [15, 'আয় দেখে যা নাচ', 'Come and see the dance'],
+    [16, 'কারচিহ্ন দিয়ে শব্দ বানাই', 'Make words with vowel signs'],
+    [18, 'সিংহ আর ইঁদুরের গল্প', 'The lion and the mouse'],
+    [20, 'দেখে বুঝে কাজ করি', 'Look, understand, do'],
+    [21, 'যুক্তবর্ণ শিখি', 'Joined letters'],
+    [22, 'একুশের গান', 'Song of the 21st'],
+    [23, 'ফলাচিহ্ন শিখি', 'Fola signs'],
+    [27, 'রেফ চিনি', 'The ref sign'],
+    [28, 'নানা রকম লেখা', 'Many kinds of writing'],
+    [30, 'কাজের আনন্দ', 'The joy of work'],
+    [33, 'বাক্য শিখি', 'Sentences'],
+    [34, 'রাজুর আঁকা ছবি', 'Raju’s drawing'],
+    [35, 'গ্রাম ও শহর', 'Village and town'],
+    [38, 'প্রজাপতি', 'Butterfly'],
+    [40, 'বিড়াল ছানা', 'Kitten'],
+    [43, 'ছয় ঋতু', 'Six seasons'],
+    [48, 'নববর্ষ', 'New Year'],
+    [50, 'আমাদের ছোটো নদী', 'Our little river'],
+    [52, 'নিজের মতো লিখি', 'Write in my own way'],
+    [54, 'সবাই মিলে কাজ করি', 'Working together'],
+    [56, 'মুক্তিসেনা', 'Freedom fighters'],
+    [58, 'দুখু মিয়ার জীবন', 'The life of Dukhu Mia'],
+    [60, 'স্কুলের মাঠে', 'On the school field'],
+    [62, 'বাক্য নিয়ে খেলা', 'Playing with sentences'],
+  ]),
+}
+
+const c1Math: Book = {
+  id: 'c1-math',
+  classNo: 1,
+  subject: 'math',
+  lang: 'bn',
+  title: { bn: 'প্রাথমিক গণিত', en: 'Primary Mathematics' },
+  pdfPageOffset: 7,
+  pdfPages: 122,
+  lastPage: 114,
+  toc: lessons([
+    [1, 'তুলনা করি', 'Compare'],
+    [5, 'গণনা', 'Counting'],
+    [9, 'সংখ্যা (১ থেকে ১০)', 'Numbers 1 to 10'],
+    [29, 'যোগের ধারণা', 'The idea of adding'],
+    [43, 'বিয়োগের ধারণা', 'The idea of taking away'],
+    [54, 'সংখ্যা : ১১ থেকে ২০', 'Numbers 11 to 20'],
+    [58, 'যোগ (১১ থেকে ২০)', 'Adding (11 to 20)'],
+    [66, 'বিয়োগ (১১ থেকে ২০)', 'Taking away (11 to 20)'],
+    [69, 'সংখ্যা (২১ থেকে ৪০)', 'Numbers 21 to 40'],
+    [74, 'স্থানীয় মান', 'Place value'],
+    [79, 'নিজে করি', 'Do it yourself'],
+    [82, 'জ্যামিতি', 'Shapes'],
+    [86, 'প্যাটার্ন', 'Patterns'],
+    [92, 'সংখ্যা (৪১ থেকে ১০০)', 'Numbers 41 to 100'],
+    [97, 'যোগ', 'Adding'],
+    [101, 'বিয়োগ', 'Taking away'],
+    [105, 'বাংলাদেশি মুদ্রা', 'Bangladeshi money'],
+    [109, 'নিজে করি', 'Do it yourself'],
+  ]),
+}
+
+const c2MathToc = unitLessons([
+  [['সংখ্যা ও স্থানীয় মান', 'Numbers and place value'], [
+    [1, 'সংখ্যা পড়ি ও কথায় লিখি (২১ থেকে ১০০)', 'Read numbers and write them in words (21 to 100)'],
+    [8, 'গণনা', 'Counting'],
+    [14, 'সংখ্যার তুলনা', 'Comparing numbers'],
+    [17, 'স্থানীয় মান', 'Place value'],
+    [22, 'সংখ্যার তুলনা (স্থানীয় মানের সাহায্যে)', 'Comparing numbers with place value'],
+    [25, 'জোড়-বিজোড় সংখ্যা ও সংখ্যা প্যাটার্ন', 'Even and odd numbers, number patterns'],
+    [34, 'ক্রমবাচক সংখ্যা', 'Ordinal numbers'],
+  ]],
+  [['যোগ ও বিয়োগ', 'Adding and taking away'], [
+    [40, 'যোগ (১)', 'Adding (1)'],
+    [46, 'বিয়োগ (১)', 'Taking away (1)'],
+    [53, 'গাণিতিক সম্পর্ক (যোগ ও বিয়োগ)', 'How adding and taking away are linked'],
+    [55, 'যোগ (২)', 'Adding (2)'],
+    [64, 'বিয়োগ (২)', 'Taking away (2)'],
+    [69, 'যোগ ও বিয়োগ সংক্রান্ত সমস্যা', 'Word problems'],
+  ]],
+  [['গুণ', 'Multiplication'], [[73, 'গুণের ধারণা', 'The idea of multiplying']]],
+  [['জ্যামিতিক আকৃতি ও প্যাটার্ন', 'Shapes and patterns'], [
+    [102, 'জ্যামিতিক আকৃতি', 'Shapes'],
+    [105, 'প্যাটার্ন', 'Patterns'],
+  ]],
+  [['পরিমাপ', 'Measuring'], [
+    [107, 'দৈর্ঘ্য পরিমাপ', 'Length'],
+    [111, 'ওজন পরিমাপ', 'Weight'],
+    [114, 'তরলের আয়তন পরিমাপ', 'Liquid volume'],
+    [117, 'সময় পরিমাপ', 'Time'],
+  ]],
+  [['মুদ্রা', 'Money'], [[121, 'বাংলাদেশি মুদ্রা', 'Bangladeshi money']]],
+  [['উপাত্ত', 'Data'], [[125, 'উপাত্ত সংগ্রহ এবং সাজানো', 'Collecting and sorting data']]],
+])
+
+const c2Math: Book = {
+  id: 'c2-math',
+  classNo: 2,
+  subject: 'math',
+  lang: 'bn',
+  title: { bn: 'প্রাথমিক গণিত', en: 'Primary Mathematics' },
+  pdfPageOffset: 9,
+  pdfPages: 137,
+  lastPage: 127,
+  ...c2MathToc,
+}
+
+const e = (start: number, title: string): Row => [start, title, title]
+
+const c1EnglishToc = unitLessons([
+  ['Greetings and Farewells', [
+    e(2, 'Good Morning (1)'), e(4, 'Good Morning (2)'), e(5, 'How Are You? (1)'), e(7, 'How Are You? (2)'),
+    e(8, 'Goodbye'), e(9, 'A Rhyme: Two Little Blackbirds'),
+  ]],
+  ['Alphabet and Numbers', [
+    e(12, 'The Alphabet Song'), e(14, 'aA-bB'), e(17, 'cC-dD'), e(20, 'Numbers 1-2'), e(22, 'Two Little Hands'),
+    e(23, 'eE-fF'), e(26, 'Numbers 3-4'), e(28, 'Counting cats'), e(29, 'gG-hH'), e(32, 'Numbers 5-6'),
+    e(34, 'iI-jJ'), e(37, 'Numbers 7-8'), e(39, 'kK-lL'), e(42, 'mM-nN'), e(45, 'Numbers 9-10'),
+    e(48, 'oO-pP'), e(51, 'qQ-rR'), e(54, 'sS-tT'), e(57, 'uU-wW'), e(60, 'xX-zZ'), e(63, 'Review of aA-zZ'),
+  ]],
+  ['Classroom Instructions', [e(65, 'Classroom Instructions 1'), e(67, 'Classroom Instructions 2'), e(70, 'Classroom Instructions 3')]],
+  ['Questions and Answers', [
+    e(75, 'Self-introduction'), e(76, 'In the Village'), e(78, 'In the City'), e(80, 'At Village Home'),
+    e(82, 'In the Classroom'), e(84, 'Review Lesson'),
+  ]],
+  ['Rhymes and Sounds', [e(86, 'Animal Sounds'), e(89, 'Where Do You Live?'), e(92, 'A Family Tree')]],
+])
+
+const c1English: Book = {
+  id: 'c1-english',
+  classNo: 1,
+  subject: 'english',
+  lang: 'en',
+  title: { bn: 'English for Today', en: 'English for Today' },
+  pdfPageOffset: 5,
+  pdfPages: 98,
+  lastPage: 92,
+  ...c1EnglishToc,
+}
+
+const c2EnglishToc = unitLessons([
+  ['Greetings, Introductions and Farewells', [e(1, 'Greetings'), e(3, 'Introductions'), e(4, 'Farewells')]],
+  ['The Alphabet, Words and Numbers', [
+    e(6, 'Words with aA-eE'), e(9, 'Numbers 1-5'), e(11, 'Words for fF-jJ'), e(14, 'Numbers 6-10'),
+    e(16, 'Rhyme: Little seed'), e(17, 'Words for kK-oO'), e(20, 'Numbers 11-15'), e(21, 'Words for pP-tT'),
+    e(24, 'Numbers 16-20'), e(25, 'Words for uU-zZ'), e(28, 'Numbers 21-25'), e(29, 'Eating vegetables'),
+    e(30, 'Numbers 26-30'),
+  ]],
+  ['Commands, Instructions and Requests', [e(31, 'Classroom commands'), e(33, 'Instructions'), e(35, 'Making requests')]],
+  ['Asking and Answering Questions', [
+    e(36, 'Good and bad habits 1'), e(38, 'What do you like? 1'), e(39, 'What do you like? 2'),
+    e(40, 'Good and bad habits 2'), e(41, 'Living place'),
+  ]],
+  ['Days of the Week', [
+    e(42, 'Days'), e(44, 'Seven days in a week'), e(46, 'What day is today?'), e(48, 'Rima and the seed'),
+    e(49, 'How does a plant grow?'), e(52, 'Two little birds'),
+  ]],
+  ['Let’s Play with Sounds', [
+    e(55, 'Say the beginning sounds 1'), e(57, 'Say the beginning sounds 2'), e(59, 'Say the end sounds 1'),
+    e(61, 'Say the end sounds 2'),
+  ]],
+  ['Colours, Shapes and Signs', [
+    e(63, 'Colours'), e(65, 'Rainbow'), e(67, 'Shapes and sizes'), e(69, 'More about shapes'), e(70, 'Sizes'),
+    e(72, 'Road signs'),
+  ]],
+  ['My Family, Friends and I', [e(75, 'Myself'), e(77, 'My mother'), e(79, 'My father'), e(81, 'My brother'), e(83, 'A rhyme: Family')]],
+  ['Animals and Birds', [e(84, 'Their living places'), e(87, 'Their food'), e(89, 'Domestic animals and birds'), e(91, 'A rhyme')]],
+  ['Story Time', [e(93, 'The crow and the jar'), e(96, 'The boys and the frog')]],
+])
+
+const c2English: Book = {
+  id: 'c2-english',
+  classNo: 2,
+  subject: 'english',
+  lang: 'en',
+  title: { bn: 'English for Today', en: 'English for Today' },
+  pdfPageOffset: 6,
+  pdfPages: 106,
+  lastPage: 99,
+  ...c2EnglishToc,
+}
+
+export const books: Book[] = [c1Bangla, c1English, c1Math, c2Bangla, c2English, c2Math]
