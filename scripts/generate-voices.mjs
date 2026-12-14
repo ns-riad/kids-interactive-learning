@@ -11,15 +11,19 @@
  *   npm run voices -- --match=rhyme-     only clips whose name contains this text
  *
  * Settings go in .env.local (never uploaded to GitHub):
- *   ELEVENLABS_API_KEY=...        from elevenlabs.io, Profile, API keys
+ *   ELEVENLABS_API_KEY=...        from elevenlabs.io, Developers, API Keys
  *   ELEVENLABS_VOICE_BN=...       voice ID used for Bangla
  *   ELEVENLABS_VOICE_EN=...       voice ID used for English
  *   ELEVENLABS_MODEL=eleven_v3    optional (eleven_v3 supports Bengali)
+ *   ELEVENLABS_TEMPO_BN=1         optional speed for Bangla clips (0.85 = 15% slower)
+ *   ELEVENLABS_TEMPO_EN=0.85      optional speed for English clips
+ *   A tempo other than 1 needs ffmpeg (brew install ffmpeg); the pitch stays natural.
  *
  * Free ElevenLabs plan: non-commercial use only and ElevenLabs must be credited.
  * Recorded human clips can be dropped into public/audio at any time instead.
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -53,6 +57,7 @@ if (existsSync(envFile)) {
 const apiKey = process.env.ELEVENLABS_API_KEY
 const voices = { bn: process.env.ELEVENLABS_VOICE_BN, en: process.env.ELEVENLABS_VOICE_EN }
 const model = process.env.ELEVENLABS_MODEL || 'eleven_v3'
+const tempo = { bn: Number(process.env.ELEVENLABS_TEMPO_BN || 1), en: Number(process.env.ELEVENLABS_TEMPO_EN || 1) }
 
 // ---- every clip the site uses (must match the clipIds in src/) ----
 /** @type {{lang: 'bn'|'en', id: string, text: string}[]} */
@@ -100,6 +105,17 @@ if (missing.length) {
   process.exit(1)
 }
 
+/** Changes speed without changing pitch (ffmpeg's atempo filter). */
+function slowDown(file, factor) {
+  const tmp = `${file}.tmp.mp3`
+  try {
+    execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', file, '-filter:a', `atempo=${factor}`, '-codec:a', 'libmp3lame', '-b:a', '64k', tmp])
+    renameSync(tmp, file)
+  } catch {
+    console.error('Could not change the speed: is ffmpeg installed? (brew install ffmpeg) The clip was kept at normal speed.')
+  }
+}
+
 // ---- generate ----
 let made = 0
 for (const c of todo) {
@@ -117,6 +133,7 @@ for (const c of todo) {
   const file = fileFor(c)
   mkdirSync(dirname(file), { recursive: true })
   writeFileSync(file, Buffer.from(await res.arrayBuffer()))
+  if (tempo[c.lang] !== 1) slowDown(file, tempo[c.lang])
   made++
   console.log(`  [${made}/${todo.length}] ${c.lang}/${c.id}.mp3`)
 }
