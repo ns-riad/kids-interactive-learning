@@ -1,0 +1,41 @@
+@import "tailwindcss";
+@import "@fontsource/baloo-da-2/400.css";
+@import "@fontsource/baloo-da-2/600.css";
+@import "@fontsource/baloo-da-2/800.css";
+
+@theme {
+  --font-kid: "Baloo Da 2", "Noto Sans Bengali", "Hind Siliguri", system-ui, sans-serif;
+  --color-cream: #fff8ec;
+  --color-sun: #ffcf4a;
+  --color-tiger: #ff8a3d;
+  --color-leaf: #3bb273;
+  --color-sky: #4aa8ff;
+  --color-berry: #e0526b;
+  --color-grape: #8e6cf0;
+  --color-ink: #2b1a10;
+}
+
+html, body, #root { min-height: 100%; }
+
+body {
+  margin: 0;
+  font-family: var(--font-kid);
+  color: var(--color-ink);
+  background:
+    radial-gradient(circle at 10% 0%, #fff1c9 0, transparent 40%),
+    radial-gradient(circle at 100% 100%, #ffe3d3 0, transparent 45%),
+    var(--color-cream);
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+button { font-family: inherit; cursor: pointer; touch-action: manipulation; }
+
+/* Emoji pictures: one consistent family so pictures look alike */
+.emoji { font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; line-height: 1; }
+
+:focus-visible { outline: 4px solid var(--color-sky); outline-offset: 3px; border-radius: 1rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
