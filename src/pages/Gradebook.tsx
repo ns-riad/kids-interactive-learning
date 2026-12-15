@@ -33,6 +33,9 @@ export function Gradebook() {
   const overall = asked ? right / asked : null
   const gradebooks = books.map((b) => bookGrade(kid, b)).filter((g) => g.withQuiz > 0 || g.attempted > 0)
   const review = attemptsFor(kid, null)
+  // Subjects with tries start open; tap a subject to open or close it.
+  const [opened, setOpened] = useState<Record<string, boolean>>({})
+  const isOpen = (id: string, attempted: number) => opened[id] ?? attempted > 0
 
   return (
     <Page title={L('গ্রেডবুক', 'Gradebook')} backTo="/">
@@ -66,7 +69,10 @@ export function Gradebook() {
       </section>
       {profile && quizzes.length === 0 && (
         <p className="mt-4 rounded-3xl bg-white p-4 text-lg shadow">
-          {L(`${profile.name || 'শিক্ষার্থী'} এখনো কোনো কুইজ খেলেনি। কুইজ খেললে এখানে প্রতিটি পাঠের গ্রেড দেখা যাবে।`, `${profile.name || 'This learner'} has not taken a quiz yet. Grades for each lesson will show here.`)}
+          {L(
+            `${profile.name || 'শিক্ষার্থী'} এখনো কোনো কুইজ খেলেনি। কুইজ খেললে এখানে প্রতিটি পাঠের গ্রেড দেখা যাবে।`,
+            `${profile.name || 'This learner'} has not taken a quiz yet. Grades for each lesson will show here.`,
+          )}
         </p>
       )}
 
@@ -75,44 +81,51 @@ export function Gradebook() {
         let unitShown: number | undefined
         return (
           <section key={g.book.id} className="mt-6 overflow-hidden rounded-[2rem] bg-white shadow">
-            <header className={`flex flex-wrap items-center gap-3 p-4 ${s.bg} text-white`}>
+            <button
+              onClick={() => setOpened((o) => ({ ...o, [g.book.id]: !isOpen(g.book.id, g.attempted) }))}
+              aria-expanded={isOpen(g.book.id, g.attempted)}
+              className={`flex w-full flex-wrap items-center gap-3 p-4 text-left ${s.bg} text-white`}
+            >
+              {isOpen(g.book.id, g.attempted) ? <ChevronDown size={26} className="shrink-0" /> : <ChevronRight size={26} className="shrink-0" />}
               <h2 className="flex-1 text-2xl font-extrabold">
                 {pick(s.title)} · {pick(classTitle(g.book.classNo))}
               </h2>
-              <span className="text-lg font-bold">
-                {L(`${N(g.attempted)}/${N(g.withQuiz)} পাঠের কুইজ`, `${g.attempted}/${g.withQuiz} lesson quizzes`)}
-              </span>
+              <span className="text-lg font-bold">{L(`${N(g.attempted)}/${N(g.withQuiz)} পাঠের কুইজ`, `${g.attempted}/${g.withQuiz} lesson quizzes`)}</span>
               {g.average !== null && <span className="text-lg font-bold">{N(Math.round(g.average * 100))}%</span>}
               <span className="flex items-center gap-1 text-lg font-bold">
                 <Zap size={18} /> {N(g.points)}
               </span>
               <GradeBadge grade={g.grade} size={40} />
-            </header>
-            <div className="hidden grid-cols-[1fr_4rem_5rem_4rem_5rem_4rem] gap-2 border-b border-ink/10 px-4 py-2 text-sm font-bold text-ink/60 sm:grid">
-              <span>{L('পাঠ', 'Lesson')}</span>
-              <span className="text-center">{L('চেষ্টা', 'Tries')}</span>
-              <span className="text-center">{L('সেরা', 'Best')}</span>
-              <span className="text-center">{L('শেষবার', 'Latest')}</span>
-              <span className="text-center">{L('তারা', 'Stars')}</span>
-              <span className="text-right">{L('পয়েন্ট', 'Points')}</span>
-            </div>
-            <ul>
-              {g.rows.map((r) => {
-                const unit = r.lesson.unit
-                const head = unit && unit.no !== unitShown ? unit : null
-                if (unit) unitShown = unit.no
-                return (
-                  <Fragment key={r.lesson.id}>
-                    {head && (
-                      <li className="bg-cream/60 px-4 py-1 text-lg font-extrabold">
-                        {L(`ইউনিট ${N(head.no)}`, `Unit ${head.no}`)}: {pick(head.title)}
-                      </li>
-                    )}
-                    <Row r={r} kid={kid} kidParam={params.get('kid')} />
-                  </Fragment>
-                )
-              })}
-            </ul>
+            </button>
+            {isOpen(g.book.id, g.attempted) && (
+              <>
+                <div className="hidden grid-cols-[1fr_4rem_5rem_4rem_5rem_4rem] gap-2 border-b border-ink/10 px-4 py-2 text-sm font-bold text-ink/60 sm:grid">
+                  <span>{L('পাঠ', 'Lesson')}</span>
+                  <span className="text-center">{L('চেষ্টা', 'Tries')}</span>
+                  <span className="text-center">{L('সেরা', 'Best')}</span>
+                  <span className="text-center">{L('শেষবার', 'Latest')}</span>
+                  <span className="text-center">{L('তারা', 'Stars')}</span>
+                  <span className="text-right">{L('পয়েন্ট', 'Points')}</span>
+                </div>
+                <ul>
+                  {g.rows.map((r) => {
+                    const unit = r.lesson.unit
+                    const head = unit && unit.no !== unitShown ? unit : null
+                    if (unit) unitShown = unit.no
+                    return (
+                      <Fragment key={r.lesson.id}>
+                        {head && (
+                          <li className="bg-cream/60 px-4 py-1 text-lg font-extrabold">
+                            {L(`ইউনিট ${N(head.no)}`, `Unit ${head.no}`)}: {pick(head.title)}
+                          </li>
+                        )}
+                        <Row r={r} kid={kid} kidParam={params.get('kid')} />
+                      </Fragment>
+                    )
+                  })}
+                </ul>
+              </>
+            )}
           </section>
         )
       })}
@@ -145,11 +158,7 @@ function Row({ r, kid, kidParam }: { r: LessonGrade; kid: ReturnType<typeof empt
   return (
     <li className="border-b border-ink/5 last:border-0">
       <div className="grid grid-cols-[1fr_auto] items-center gap-2 px-4 py-2 sm:grid-cols-[1fr_4rem_5rem_4rem_5rem_4rem]">
-        <button
-          onClick={() => tried && setOpen(!open)}
-          className={`flex min-w-0 items-center gap-2 text-left text-lg ${tried ? 'font-bold' : 'text-ink/50'}`}
-          aria-expanded={open}
-        >
+        <button onClick={() => tried && setOpen(!open)} className={`flex min-w-0 items-center gap-2 text-left text-lg ${tried ? 'font-bold' : 'text-ink/50'}`} aria-expanded={open}>
           {tried ? open ? <ChevronDown size={18} className="shrink-0" /> : <ChevronRight size={18} className="shrink-0" /> : <span className="w-[18px] shrink-0" />}
           <span className="truncate">{lessonTitle(r.lesson, L, N, pick)}</span>
         </button>

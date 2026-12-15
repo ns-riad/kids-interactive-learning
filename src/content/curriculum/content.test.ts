@@ -7,7 +7,7 @@ import type { Book, Pic } from './types'
 
 const publicDir = join(__dirname, '../../../public')
 const pageFile = (book: Book, printed: number) => join(publicDir, 'books', book.id, `p${String(printed + book.pdfPageOffset).padStart(3, '0')}.webp`)
-const pics: Pic[] = []
+const pics: { book: Book; pic: Pic }[] = []
 
 describe('books', () => {
   for (const book of books) {
@@ -34,12 +34,24 @@ describe('quiz items', () => {
   })
 
   it('have a valid answer and distinct choices', () => {
-    for (const { q } of all) {
+    for (const { l, q } of all) {
       expect(q.choices.length, q.id).toBeGreaterThanOrEqual(2)
       expect(q.answer, q.id).toBeLessThan(q.choices.length)
       const keys = q.choices.map((c) => JSON.stringify(c))
       expect(new Set(keys).size, `${q.id} has duplicate choices`).toBe(keys.length)
-      for (const c of [...q.choices, q.show]) if (c?.pic) pics.push(c.pic)
+      for (const c of [...q.choices, q.show]) if (c?.pic) pics.push({ book: l.book, pic: c.pic })
+    }
+  })
+
+  it('every lesson of every book has a quiz of at least 5 questions', () => {
+    const short = books.flatMap((b) => lessonsOf(b).filter((l) => (l.content?.quiz?.length ?? 0) < 5).map((l) => `${l.id} ${l.title.en} (${l.content?.quiz?.length ?? 0})`))
+    expect(short).toEqual([])
+  })
+
+  it('the right answer is never also offered as a wrong choice', () => {
+    for (const { q } of all) {
+      const right = JSON.stringify(q.choices[q.answer])
+      expect(q.choices.filter((c) => JSON.stringify(c) === right).length, q.id).toBe(1)
     }
   })
 })
@@ -49,10 +61,10 @@ describe('word bank', () => {
     const ids = bnWords.map((w) => w.id)
     expect(new Set(ids).size).toBe(ids.length)
     const c1 = books.find((b) => b.id === 'c1-bangla')!
-    for (const p of [...bnWords.map((w) => w.pic), ...pics]) {
+    for (const { book, pic: p } of [...bnWords.map((w) => ({ book: c1, pic: w.pic })), ...pics]) {
       if (!('crop' in p)) continue
       const { page, x, y, w, h } = p.crop
-      expect(existsSync(pageFile(c1, page))).toBe(true)
+      expect(existsSync(pageFile(book, page)), `${book.id} page ${page}`).toBe(true)
       expect(x + w).toBeLessThanOrEqual(100)
       expect(y + h).toBeLessThanOrEqual(100)
     }

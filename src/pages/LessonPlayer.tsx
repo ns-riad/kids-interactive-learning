@@ -13,6 +13,7 @@ import type { Lesson, QuizItem, Step } from '../content/curriculum/types'
 import { useT } from '../i18n/useT'
 import { now } from '../lib/clock'
 import { isUnlocked, lessonTitle } from '../lib/learning'
+import { useTeaching } from '../lib/teaching'
 import { useKid, useProgress, useStore } from '../lib/progress/ProgressContext'
 import { stopSpeaking } from '../lib/speech'
 import { pickSession } from '../lib/srs'
@@ -48,6 +49,7 @@ function Player({ lesson }: { lesson: Lesson }) {
   const { L, N, pick } = useT()
   const { settings } = useProgress()
   const kid = useKid()
+  const teaching = useTeaching()
   const store = useStore()
   const navigate = useNavigate()
   const { book, content } = lesson
@@ -83,7 +85,8 @@ function Player({ lesson }: { lesson: Lesson }) {
   const title = lessonTitle(lesson, L, N, pick)
   const back = `/book/${book.id}`
 
-  if (!isUnlocked(lesson, kid, settings)) {
+  // A grown-up teaching right now can open any lesson.
+  if (!isUnlocked(lesson, kid, settings) && !teaching) {
     return (
       <Page title={title} backTo={back}>
         <div className="mx-auto mt-10 flex max-w-md flex-col items-center gap-4 rounded-[2rem] bg-white p-6 text-center shadow">

@@ -1,12 +1,23 @@
 /** Look up books, lessons, page images and quiz items. */
 import { books } from './books'
 import { c1BanglaLessons } from './lessons/c1-bangla'
+import { c1BanglaLessons2 } from './lessons/c1-bangla-2'
+import { c1EnglishLessons } from './lessons/c1-english'
+import { c1MathLessons } from './lessons/c1-math'
+import { c2BanglaLessons } from './lessons/c2-bangla'
+import { c2EnglishLessons } from './lessons/c2-english'
+import { c2MathLessons } from './lessons/c2-math'
 import type { Book, BookId, ClassNo, Lesson, LessonContent, QuizItem } from './types'
 
 export { books }
 
 const content: Partial<Record<BookId, Record<number, LessonContent>>> = {
-  'c1-bangla': c1BanglaLessons,
+  'c1-bangla': { ...c1BanglaLessons, ...c1BanglaLessons2 },
+  'c1-english': c1EnglishLessons,
+  'c1-math': c1MathLessons,
+  'c2-bangla': c2BanglaLessons,
+  'c2-english': c2EnglishLessons,
+  'c2-math': c2MathLessons,
 }
 /** Interactive content per book (the voice script reads this to know what is spoken). */
 export const lessonContent = content

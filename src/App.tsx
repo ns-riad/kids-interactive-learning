@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from 'react'
 import { HashRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { BreakReminder } from './components/BreakReminder'
+import { TeachingBar } from './components/TeachingBar'
 import { CelebrationProvider } from './components/Celebrate'
 import { LetterGallery } from './components/LetterGallery'
 import { Page } from './components/Page'
@@ -67,6 +68,7 @@ export default function App() {
       <CelebrationProvider>
         <BreakReminder />
         <ScrollToTop />
+        <TeachingBar />
         <Routes>
           <Route path="/" element={<StudentHome />} />
           <Route path="/profiles" element={<Profiles />} />

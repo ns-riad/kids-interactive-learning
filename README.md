@@ -11,7 +11,7 @@ phones, can be installed as an app, and works offline.
 |---|---|
 | Learners | Several children on one device ("Who is learning today?"), each with their own stars, points, streak and progress. Only a nickname is kept. |
 | Books | All 6 textbooks, every lesson in book order, with the real book pages (zoom, swipe). Lessons open one after another (grown-ups can open all). |
-| Lessons | Book pages you can draw and colour on (tap to fill a shape, brush, eraser, undo; saved on the device), then interactive steps (letter cards with the book's own pictures, word cards by category, read-along lines, tracing), a quiz, "explore further" challenges, and stars. |
+| Lessons | Book pages you can draw and colour on (tap to fill a shape, brush, eraser that rubs out or removes a whole shape, undo and redo, tools that stay in view while scrolling; saved on the device), then interactive steps (letter cards with the book's own pictures, word cards by category, read-along lines, tracing), a quiz, "explore further" challenges, and stars. |
 | Quizzes | Wrong answers come back a few questions later, and again on later days (spaced repetition, Leitner boxes 1, 3, 7, 16, 35 days). Points, 1 to 3 stars, grade A to D. |
 | Today's review | The questions due today, weakest first. |
 | All quizzes | Every lesson quiz in one list; each lesson on the book map also has its own quiz button. |
@@ -19,14 +19,21 @@ phones, can be installed as an app, and works offline.
 | Explore | Thinking games and harder challenges linked to lessons, for curious children. |
 | Pre-School | The free games from version 1 (alphabet cards, tracing, counting, shapes, patterns, sums, puzzles, rhymes), each linked to the lessons it practises. |
 | Accounts (optional) | Grown-ups can sign in (Google or email) to keep children's progress in their account and on all their devices. Children never get a login. Without signing in everything works on the device. |
-| Teaching | Any signed-in grown-up can open a class and share its code; a parent types the code under their child's name and the teacher then sees that child's progress. "Teach now" times a session and logs the lessons taught; "What I taught" shows minutes, sessions and how much of each book was covered. |
+| Teaching | Any signed-in grown-up can open a class and share its code; a parent types the code under their child's name and the teacher then sees that child's progress. "Teach now" picks the children and lessons, opens the first lesson (all lessons open while teaching, with a small bar to move between them and finish), then logs the session; "What I taught" shows minutes, sessions and how much of each book was covered. |
 | Grown-ups | Behind a sum: learners, a progress report per child (books, recent quizzes, hard questions), open all lessons, break reminder, sound check. |
 
-Interactive so far: Class 1 Bangla lessons 1 to 19 in full (drawing pages, dialogues, the rhyme
-আতা গাছে তোতা পাখি, the story বাঘ ও রাখাল, all vowels with the book's own pictures, ইতল বিতল,
-কারচিহ্ন, and ক খ গ ঘ ঙ with the ক word family: কই, কলা, কদম, কাক, কোকিল, কাবাব), plus tracing
-and hear-the-letter quizzes for the later letter lessons. All other lessons show their book pages
-(and every page can be drawn on); their interactive layers are added book by book.
+Every lesson of all six books has a quiz (about 2,000 questions), written from the book's own words,
+dialogues, rhymes, poems and stories:
+
+- **Bangla:** Class 1 (all 54 lessons: letters with the book's sentences, কার signs, poems such as
+  মামার বাড়ি, ভোর হলো, ছুটি, the stories, numbers in words) and Class 2 (all 29 lessons: stories,
+  poems, যুক্তবর্ণ, ফলা and রেফ, the six seasons, নববর্ষ, the national poet).
+- **English:** Class 1 (all 39 lessons: greetings, the alphabet with the book's words, numbers,
+  classroom instructions, animal sounds, family) and Class 2 (all 51 lessons: dialogues, words for
+  every letter, numbers to 30, days, colours, shapes, road signs, family texts, two stories).
+- **Math:** Class 1 (18 chapters) and Class 2 (22 topics), with numbers in Bangla digits.
+
+Class 1 Bangla lessons 1 to 19 also have the book's own pictures cut from the pages.
 
 ## Run it locally
 
@@ -49,15 +56,18 @@ e.g. `http://localhost:5173/?now=+1d#/review`.
 **Textbooks** live in [`src/content/curriculum/`](src/content/curriculum/):
 
 - `books.ts`: the 6 books and their tables of contents (lesson titles and printed start pages).
-- `lessons/c1-bangla.ts`: the interactive layer of each lesson, by lesson number: `steps` (letters,
-  words, read, trace), `quiz`, `explore`, `teacherNotes`. Copy lesson 19 as an example.
-- `quizBuilders.ts`: helpers that make questions from words and letters. A question's `id` must never
-  change once published: children's review history is stored by it.
+- `lessons/<book>.ts` (`c1-bangla.ts` and `c1-bangla-2.ts`, `c1-english.ts`, `c1-math.ts`,
+  `c2-bangla.ts`, `c2-english.ts`, `c2-math.ts`): the interactive layer of each lesson, by lesson
+  number: `steps` (letters, words, read, trace, draw), `quiz`, `explore`, `teacherNotes`.
+- Question helpers: `build.ts` (`Q`, the general builder), `banglaGen.ts`, `englishGen.ts`,
+  `mathGen.ts` and `quizBuilders.ts` (word bank). A question's `id` must never change once
+  published: children's review history is stored by it.
 - [`src/content/wordbank/bn.ts`](src/content/wordbank/bn.ts): Bangla words with a category (fish, fruit,
   flower, bird, food...) and a picture: an emoji, or a crop of a book page (`b1(page, x, y, w, h)` in
   percent of the page).
 
-`npm test` checks that every lesson page exists, quiz ids are unique and answers are valid.
+`npm test` checks that every lesson page exists, every lesson has a quiz of at least 5 questions,
+quiz ids are unique and answers are valid.
 
 **Book pages:** the PDFs go in `books/class1/` and `books/class2/` (not uploaded to git). Run
 `npm run pages` (needs `brew install ghostscript imagemagick`) to make the WebP pages in
@@ -95,6 +105,10 @@ clip is named `t-<hash>.mp3` (see `src/lib/clipId.ts`), and `speak()` looks for 
 1. `cp .env.example .env.local` and fill in your API key and a voice ID for Bangla and English.
 2. `npm run voices -- --dry-run` lists the clips still missing and their characters; `npm run voices -- --limit=3` tests a few.
 3. `npm run voices` makes the rest. Listen, then commit the new files in `public/audio/`.
+
+The full set of quizzes needs about 44,000 characters more than the clips made so far, more than the
+free plan's 10,000 a month. Use `--limit=` to make them a month at a time, or a paid month once;
+anything without a clip is read by the browser's own voice meanwhile.
 
 The free ElevenLabs plan is for non-commercial use and requires crediting ElevenLabs (done in the
 site footer and CREDITS.md). Your API key stays in `.env.local` and never goes into the website.
@@ -150,7 +164,6 @@ After changing `firestore.rules`, publish them: `npx firebase-tools deploy --onl
 
 ## Roadmap
 
-- **Phase 2, Class 1 Bangla in full:** lessons 20 to 54, word families for every letter, voice clips
-  for each new batch.
-- **Phase 3 and on:** Class 1 Math and English, then the Class 2 books; Explore tracks (chess, tangram,
-  mental math, mini sudoku, symmetry drawing).
+- Book picture crops for the later lessons (they use emoji pictures for now), word families for
+  every letter, voice clips for the new quizzes.
+- Explore tracks (chess, tangram, mental math, mini sudoku, symmetry drawing).

@@ -1,4 +1,5 @@
 import { ArrowLeft, Star } from 'lucide-react'
+import { useEffect, useRef } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useKid, useProfile, useStore } from '../lib/progress/ProgressContext'
 import { totalStars } from '../lib/progress/ProgressStore'
@@ -17,9 +18,21 @@ export function TopBar({ title, backTo }: { title?: string; backTo?: string }) {
   const navigate = useNavigate()
   const stars = totalStars(kid)
   const nested = backTo !== undefined
+  const ref = useRef<HTMLElement>(null)
+
+  // Tells sticky parts of the page (the drawing tools) how tall this bar is: a long title can wrap.
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const set = () => document.documentElement.style.setProperty('--topbar-h', `${el.offsetHeight}px`)
+    set()
+    const ro = new ResizeObserver(set)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
 
   return (
-    <header className="sticky top-0 z-20 flex items-center gap-2 bg-cream/85 px-3 py-2 backdrop-blur sm:px-6">
+    <header ref={ref} className="sticky top-0 z-20 flex items-center gap-2 bg-cream/85 px-3 py-2 backdrop-blur sm:px-6">
       {nested && (
         <button
           onClick={() => {

@@ -16,15 +16,6 @@ function neighbours(letters: string[], group: string[]) {
   return group.slice(Math.max(0, first - 2), Math.min(group.length, last + 3))
 }
 
-/** A "বর্ণ শিখি" lesson whose own pictures are not entered yet: tracing + hear-the-letter. */
-function letterLesson(no: number, letters: string[], group: string[]): LessonContent {
-  const pool = neighbours(letters, group)
-  return {
-    steps: [{ kind: 'trace', glyphs: letters }],
-    quiz: letters.map((l, i) => hearLetter(`c1-bangla:${no}`, l, pool, i)),
-  }
-}
-
 // ---- পাঠ ১৯: বর্ণ শিখি : ক খ গ ঘ ঙ (pages 26 to 27) ----
 const L19 = 'c1-bangla:19'
 const l19Book = ['kol', 'khoi', 'gom', 'ghor', 'langol', 'kola', 'khor', 'goyna', 'ghori', 'bang']
@@ -96,6 +87,19 @@ const P = (no: number) => `c1-bangla:${no}`
 
 const L1: LessonContent = {
   steps: [{ kind: 'read', title: { bn: 'বলি ও লিখি', en: 'Say and write' }, lines: ['আমার নাম ...', 'আমি প্রথম শ্রেণিতে পড়ি।', 'আমার রোল নম্বর ...', 'আমার বিদ্যালয়ের নাম ...'] }],
+  quiz: [
+    mcq(P(1), 'class', { bn: 'তুমি কোন শ্রেণিতে পড়ো?', en: 'Which class are you in?' }, ['প্রথম শ্রেণি', 'পঞ্চম শ্রেণি', 'দশম শ্রেণি', 'কলেজ']),
+    mcq(P(1), 'say-name', { bn: 'নিজের নাম বলতে কী বলি?', en: 'How do we say our name?' }, ['আমার নাম ...', 'তোমার নাম ...', 'ভালো আছি।', 'বিদায়।']),
+    mcq(P(1), 'school', { bn: 'আমরা কোথায় পড়তে যাই?', en: 'Where do we go to study?' }, ['বিদ্যালয়ে', 'বাজারে', 'হাসপাতালে', 'নদীতে']),
+    mcq(P(1), 'book', { bn: 'এটি কোন বই?', en: 'Which book is this?' }, ['আমার বাংলা বই', 'গণিত বই', 'ইংরেজি বই', 'ছবির খাতা']),
+    {
+      id: `${P(1)}:q-school-pic`,
+      prompt: { bn: 'কোনটি বিদ্যালয়?', en: 'Which one is a school?' },
+      say: { text: 'কোনটি বিদ্যালয়?', lang: 'bn' },
+      choices: [{ pic: { emoji: '🏫' } }, { pic: { emoji: '🏥' } }, { pic: { emoji: '🏠' } }],
+      answer: 0,
+    },
+  ],
   teacherNotes: {
     bn: 'শিশুকে নিজের নাম, শ্রেণি, রোল নম্বর আর বিদ্যালয়ের নাম জোরে বলতে দিন। খাতায় লিখতে সাহায্য করুন।',
     en: 'Let the child say their name, class, roll number and school name aloud, then help them write it in a notebook.',
@@ -150,6 +154,9 @@ const L3: LessonContent = {
     mcq(P(3), 'teacher', { bn: 'শিক্ষকের নাম কী?', en: 'What is the teacher’s name?' }, ['খুশি আপা', 'তুলি', 'তপু', 'রাফি']),
     mcq(P(3), 'how-are-you', { bn: '"কেমন আছ?" শুনলে কী বলবে?', en: 'What do you say to "How are you?"' }, ['ভালো আছি।', 'আমার নাম তপু।', 'বাংলা বই।', 'খেলা করি।']),
     mcq(P(3), 'your-name', { bn: '"তোমার নাম কী?" শুনলে কী বলবে?', en: 'What do you say to "What is your name?"' }, ['আমার নাম ...', 'ভালো আছি।', 'হাত-মুখ ধুই।', 'প্রথম শ্রেণি।']),
+    mcq(P(3), 'like-school', { bn: 'রাফি ও তুলির বিদ্যালয় কেমন লাগছে?', en: 'How do Rafi and Tuli like school?' }, ['খুব ভালো লাগছে', 'ভালো লাগছে না', 'ভয় লাগছে', 'ঘুম পাচ্ছে']),
+    mcq(P(3), 'topu', { bn: 'কে বলল "আমার নাম তপু"?', en: 'Who said "My name is Topu"?' }, ['তপু', 'তুলি', 'রাফি', 'খুশি আপা']),
+    mcq(P(3), 'friends', { bn: 'বিদ্যালয়ে কী পাওয়া যায়?', en: 'What do we find at school?' }, ['নতুন নতুন বন্ধু', 'শুধু খেলনা', 'নদী', 'গরু']),
   ],
 }
 
@@ -179,11 +186,29 @@ const L4: LessonContent = {
     mcq(P(4), 'book', { bn: 'তুলির হাতে কী বই?', en: 'Which book is Tuli holding?' }, ['বাংলা বই', 'গণিত বই', 'ছবির বই', 'গল্পের বই']),
     mcq(P(4), 'together', { bn: 'বন্ধুরা একসাথে কী করবে?', en: 'What will the friends do together?' }, ['খেলবে আর পড়বে', 'ঘুমাবে', 'রাগ করবে', 'বাড়ি যাবে']),
     mcq(P(4), 'friends', { bn: 'অভি আর মিলির সাথে আর কারা পড়ে?', en: 'Who else studies with Ovi and Mili?' }, ['তুলি আর রাফি', 'খুশি আপা', 'তপু আর রানা', 'কেউ না']),
+    mcq(P(4), 'ask-name', { bn: 'নাম জানতে কী জিজ্ঞেস করি?', en: 'What do we ask to learn a name?' }, ['তোমার নাম কী?', 'তুমি কোথায়?', 'এটা কী?', 'কখন যাবে?']),
+    mcq(P(4), 'ovi', { bn: 'মিলি যার নাম জানতে চাইল, তার নাম কী?', en: 'Whose name did Mili ask?' }, ['অভি', 'রাফি', 'তপু', 'তুলি']),
   ],
 }
 
+const picQ = (no: number, key: string, bn: string, en: string, right: string, wrong: string[]): QuizItem => ({
+  id: `${P(no)}:q-${key}`,
+  prompt: { bn, en },
+  say: { text: bn, lang: 'bn' },
+  choices: [right, ...wrong].map((emoji) => ({ pic: { emoji } })),
+  answer: 0,
+})
+
 const L5: LessonContent = {
   steps: [{ kind: 'draw', title: { bn: 'দাগ দিই ও রং করি', en: 'Trace and colour' }, pages: [6, 7] }],
+  quiz: [
+    picQ(5, 'triangle', 'কোনটি ত্রিভুজ?', 'Which one is a triangle?', '🔺', ['🔵', '🟩']),
+    picQ(5, 'circle', 'কোনটি বৃত্ত (গোল)?', 'Which one is a circle?', '🔵', ['🔺', '🟩']),
+    picQ(5, 'square', 'কোনটি চতুর্ভুজ?', 'Which one is a square?', '🟩', ['🔵', '🔺']),
+    picQ(5, 'round', 'কোন জিনিসটি গোল?', 'Which thing is round?', '⚽', ['📕', '🔺']),
+    picQ(5, 'red', 'কোনটি লাল রঙের?', 'Which one is red?', '🍎', ['🍌', '🥦']),
+    picQ(5, 'green', 'কোনটি সবুজ রঙের?', 'Which one is green?', '🥦', ['🍎', '🍌']),
+  ],
   teacherNotes: {
     bn: 'আগে তুলি দিয়ে ফুটকি দাগের উপর আঁকতে দিন, তারপর "রং ঢালি" দিয়ে ভেতরে রং করুক। কোনটা ত্রিভুজ, কোনটা বৃত্ত, জিজ্ঞেস করুন।',
     en: 'First trace the dotted lines with the brush, then use Fill to colour inside. Ask which shape is a triangle and which is a circle.',
@@ -204,6 +229,8 @@ const L6: LessonContent = {
     mcq(P(6), 'wash', { bn: 'খাবার আগে কী করি?', en: 'What do we do before eating?' }, ['হাত ধুই', 'খেলনা ছড়াই', 'ঘুমাই', 'দৌড়াই']),
     mcq(P(6), 'tidy', { bn: 'খেলা শেষে খেলনা দিয়ে কী করি?', en: 'What do we do with toys after playing?' }, ['খেলনা গোছাই', 'ফেলে রাখি', 'ভেঙে ফেলি', 'লুকিয়ে রাখি']),
     mcq(P(6), 'hair', { bn: 'চিরুনি দিয়ে কী করি?', en: 'What do we do with a comb?' }, ['চুল আঁচড়াই', 'দাঁত মাজি', 'বই গোছাই', 'গোসল করি']),
+    mcq(P(6), 'why-wash', { bn: 'আমরা কেন হাত-মুখ ধুই?', en: 'Why do we wash our hands and face?' }, ['পরিষ্কার থাকতে', 'খেলতে', 'ঘুমাতে', 'দৌড়াতে']),
+    mcq(P(6), 'night', { bn: 'রাতে খাবার পরে কী করি?', en: 'What do we do at night after dinner?' }, ['ঘুমাতে যাই', 'স্কুলে যাই', 'বাজারে যাই', 'গোসল করি']),
   ],
   explore: [
     {
@@ -215,6 +242,14 @@ const L6: LessonContent = {
 
 const L7: LessonContent = {
   steps: [{ kind: 'draw', title: { bn: 'আঁকাআঁকি', en: 'Drawing' }, pages: [9, 10] }],
+  quiz: [
+    mcq(P(7), 'straight', { bn: 'কোনটি সোজা দাগ?', en: 'Which one is a straight line?' }, ['────', '〰〰〰', '◯']),
+    mcq(P(7), 'wavy', { bn: 'কোনটি ঢেউ দাগ?', en: 'Which one is a wavy line?' }, ['〰〰〰', '────', '│']),
+    mcq(P(7), 'standing', { bn: 'কোনটি খাড়া দাগ?', en: 'Which one is a standing line?' }, ['│', '────', '〰〰〰']),
+    mcq(P(7), 'round', { bn: 'কোনটি গোল?', en: 'Which one is round?' }, ['◯', '△', '□']),
+    mcq(P(7), 'direction', { bn: 'দাগ টানি কোন দিক থেকে?', en: 'Which way do we draw a line?' }, ['বাঁ দিক থেকে ডান দিকে', 'ডান দিক থেকে বাঁ দিকে', 'যেকোনো দিকে']),
+    picQ(7, 'pencil', 'আঁকতে কী লাগে?', 'What do we draw with?', '✏️', ['🍎', '⚽']),
+  ],
   teacherNotes: {
     bn: 'দাগগুলো বাঁ দিক থেকে ডান দিকে টানতে বলুন। এতে হাতের লেখার প্রস্তুতি হয়।',
     en: 'Ask the child to draw the lines from left to right. This prepares the hand for writing.',
@@ -399,13 +434,6 @@ export const c1BanglaLessons: Record<number, LessonContent> = {
   17: L17,
   18: L18,
   19: L19Content,
-  20: letterLesson(20, ['চ', 'ছ', 'জ', 'ঝ', 'ঞ'], consonants),
-  23: letterLesson(23, ['ট', 'ঠ', 'ড', 'ঢ', 'ণ'], consonants),
-  24: letterLesson(24, ['ত', 'থ', 'দ', 'ধ', 'ন'], consonants),
-  26: letterLesson(26, ['প', 'ফ', 'ব', 'ভ', 'ম'], consonants),
-  30: letterLesson(30, ['য', 'র', 'ল'], consonants),
-  32: letterLesson(32, ['শ', 'ষ', 'স', 'হ'], consonants),
-  33: letterLesson(33, ['ড়', 'ঢ়', 'য়', 'ৎ'], consonants),
   39: {
     steps: [{ kind: 'trace', glyphs: consonants }],
     quiz: consonants.map((l, i) => hearLetter('c1-bangla:39', l, consonants, i)),

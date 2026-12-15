@@ -1,5 +1,6 @@
 import { BarChart3, BookOpen, Copy, GraduationCap, NotebookPen, Play, Plus, Square, Trash2, Users } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { Avatar } from '../components/Avatar'
 import { AccountCard } from '../components/cloud/AccountCard'
 import { authMessage } from '../components/cloud/authMessage'
@@ -11,18 +12,9 @@ import { useT } from '../i18n/useT'
 import { useCloud } from '../lib/cloud/CloudContext'
 import type { ClassDoc, Session } from '../lib/cloud/firebase'
 import { lessonTitle } from '../lib/learning'
-import { useProgress } from '../lib/progress/ProgressContext'
+import { useProgress, useStore } from '../lib/progress/ProgressContext'
+import { lessonPath, setTeaching, useTeaching } from '../lib/teaching'
 import { Report } from './Parents'
-
-const TIMER_KEY = 'khelaghor.teach.v1'
-type Timer = { start: number; childIds: string[] }
-const loadTimer = (): Timer | null => {
-  try {
-    return JSON.parse(localStorage.getItem(TIMER_KEY) ?? 'null') as Timer | null
-  } catch {
-    return null
-  }
-}
 
 const card = 'rounded-[2rem] bg-white p-5 shadow'
 const h2 = 'flex items-center gap-2 text-2xl font-extrabold'
@@ -185,11 +177,13 @@ function Classes({ classes, onChange }: { classes: ClassDoc[]; onChange: () => P
 function TeachNow({ onSaved }: { onSaved: () => Promise<void> }) {
   const { L, N, pick } = useT()
   const cloud = useCloud()
+  const store = useStore()
   const data = useProgress()
-  const [timer, setTimer] = useState<Timer | null>(loadTimer)
+  const navigate = useNavigate()
+  const session = useTeaching()
   const [tick, setTick] = useState(() => Date.now())
-  const [childIds, setChildIds] = useState<string[]>(() => loadTimer()?.childIds ?? (data.activeId ? [data.activeId] : []))
-  const [lessonIds, setLessonIds] = useState<string[]>([])
+  const [childIds, setChildIds] = useState<string[]>(() => session?.childIds ?? (data.activeId ? [data.activeId] : []))
+  const [lessonIds, setLessonIds] = useState<string[]>(() => session?.lessonIds ?? [])
   const [minutes, setMinutes] = useState('')
   const [note, setNote] = useState('')
   const [bookId, setBookId] = useState(books[0].id)
@@ -198,18 +192,12 @@ function TeachNow({ onSaved }: { onSaved: () => Promise<void> }) {
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
 
   useEffect(() => {
-    if (!timer) return
+    if (!session) return
     const t = window.setInterval(() => setTick(Date.now()), 15_000)
     return () => window.clearInterval(t)
-  }, [timer])
+  }, [session])
 
-  const saveTimer = (t: Timer | null) => {
-    if (t) localStorage.setItem(TIMER_KEY, JSON.stringify(t))
-    else localStorage.removeItem(TIMER_KEY)
-    setTimer(t)
-  }
-
-  /** Lessons the chosen children worked on since the timer started. */
+  /** Lessons the chosen children worked on since the session started. */
   const detected = (start: number) => {
     const ids = new Set<string>()
     for (const id of childIds) {
@@ -219,14 +207,61 @@ function TeachNow({ onSaved }: { onSaved: () => Promise<void> }) {
       Object.entries(k.lessons)
         .filter(([, r]) => r.doneAt >= start)
         .forEach(([lid]) => ids.add(lid))
-      if (k.lastLessonId) ids.add(k.lastLessonId)
     }
     return [...ids]
   }
 
   const toggleChild = (id: string) => setChildIds((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]))
+  const addLesson = (id: string) => {
+    if (!id) return
+    setLessonIds((x) => (x.includes(id) ? x : [...x, id]))
+    if (session && !session.lessonIds.includes(id)) setTeaching({ ...session, lessonIds: [...session.lessonIds, id] })
+  }
   const book = bookById(bookId)!
-  const elapsed = timer ? Math.max(1, Math.round((tick - timer.start) / 60_000)) : 0
+  const elapsed = session ? Math.max(1, Math.round((tick - session.start) / 60_000)) : 0
+
+  const start = () => {
+    if (childIds.length === 0) {
+      setMsg({ ok: false, text: L('আগে শিক্ষার্থী বাছুন।', 'Choose who you are teaching first.') })
+      return
+    }
+    setMsg(null)
+    setTeaching({ start: Date.now(), childIds, lessonIds })
+    // The first chosen child learns on this screen; the lesson opens straight away.
+    store.setActive(childIds[0])
+    if (lessonIds[0]) navigate(lessonPath(lessonIds[0]))
+  }
+
+  const finish = () => {
+    if (!session) return
+    setMinutes(String(elapsed))
+    setLessonIds((l) => [...new Set([...l, ...detected(session.start)])])
+    setTeaching(null)
+    setMsg({ ok: true, text: L('পড়ানো শেষ। নিচে দেখে নিয়ে হিসাবে লিখুন।', 'Session finished. Check the details below and save it to the log.') })
+  }
+
+  const lessonChips = (
+    <div className="mt-1 flex flex-wrap gap-2">
+      {lessonIds.map((id) => {
+        const l = lessonById(id)
+        return (
+          <span key={id} className="flex items-center gap-1 rounded-full bg-white px-3 py-1 shadow-sm">
+            {session ? (
+              <Link to={lessonPath(id)} className="font-bold text-grape underline-offset-2 hover:underline">
+                {l ? `${pick(subjectStyle[l.book.subject].title)} ${N(l.book.classNo)}: ${lessonTitle(l, L, N, pick)}` : id}
+              </Link>
+            ) : (
+              <span>{l ? `${pick(subjectStyle[l.book.subject].title)} ${N(l.book.classNo)}: ${lessonTitle(l, L, N, pick)}` : id}</span>
+            )}
+            <button type="button" onClick={() => setLessonIds((x) => x.filter((y) => y !== id))} className="text-ink/50 hover:text-berry" aria-label={L('বাদ দিন', 'Remove')}>
+              ×
+            </button>
+          </span>
+        )
+      })}
+      {lessonIds.length === 0 && <span className="text-ink/60">{L('এখনো কোনো পাঠ বাছা হয়নি।', 'No lesson chosen yet.')}</span>}
+    </div>
+  )
 
   return (
     <section className={`${card} md:col-span-2`}>
@@ -234,7 +269,7 @@ function TeachNow({ onSaved }: { onSaved: () => Promise<void> }) {
         <NotebookPen className="text-tiger" /> {L('আজ পড়াই', 'Teach now')}
       </h2>
 
-      <p className="mt-2 text-lg font-bold">{L('কাকে পড়াচ্ছেন?', 'Who are you teaching?')}</p>
+      <p className="mt-2 text-lg font-bold">{L('১. কাকে পড়াচ্ছেন?', '1. Who are you teaching?')}</p>
       <div className="mt-1 flex flex-wrap gap-2">
         {data.profiles.map((p) => (
           <button
@@ -248,37 +283,60 @@ function TeachNow({ onSaved }: { onSaved: () => Promise<void> }) {
         {data.profiles.length === 0 && <p className="text-ink/60">{L('এখনো কোনো শিক্ষার্থী নেই।', 'No learners yet.')}</p>}
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center gap-3">
-        {!timer ? (
-          <button
-            onClick={() => {
-              setTick(Date.now())
-              saveTimer({ start: Date.now(), childIds })
-              setMsg(null)
-            }}
-            className="lift flex items-center gap-2 rounded-full bg-leaf px-5 py-2 text-lg font-bold text-white shadow"
-          >
-            <Play size={20} /> {L('পড়ানো শুরু', 'Start teaching')}
+      <p className="mt-4 text-lg font-bold">{L('২. কোন পাঠ পড়াবেন?', '2. Which lessons?')}</p>
+      {lessonChips}
+      <div className="mt-2 flex flex-wrap gap-2">
+        <select value={bookId} onChange={(e) => setBookId(e.target.value as typeof bookId)} className="rounded-full border-2 border-ink/15 bg-white px-3 py-1 text-lg">
+          {books.map((b) => (
+            <option key={b.id} value={b.id}>
+              {pick(subjectStyle[b.subject].title)} · {pick(classTitle(b.classNo))}
+            </option>
+          ))}
+        </select>
+        <select
+          value={pickLesson}
+          onChange={(e) => {
+            addLesson(e.target.value)
+            setPickLesson('')
+          }}
+          className="min-w-0 max-w-full flex-1 rounded-full border-2 border-ink/15 bg-white px-3 py-1 text-lg"
+        >
+          <option value="">{L('পাঠ বাছুন (যোগ হবে)', 'Choose a lesson to add')}</option>
+          {lessonsOf(book).map((l) => (
+            <option key={l.id} value={l.id}>
+              {lessonTitle(l, L, N, pick)}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        {!session ? (
+          <button onClick={start} className="lift flex items-center gap-2 rounded-full bg-leaf px-6 py-3 text-xl font-bold text-white shadow">
+            <Play size={22} /> {lessonIds.length ? L('পড়ানো শুরু, পাঠ খুলি', 'Start teaching and open the lesson') : L('পড়ানো শুরু', 'Start teaching')}
           </button>
         ) : (
           <>
             <span className="text-xl font-bold">
               {L('চলছে', 'Teaching for')} {N(elapsed)} {L('মিনিট', 'min')}
             </span>
-            <button
-              onClick={() => {
-                setMinutes(String(elapsed))
-                setLessonIds((l) => [...new Set([...l, ...detected(timer.start)])])
-                saveTimer(null)
-              }}
-              className="lift flex items-center gap-2 rounded-full bg-berry px-5 py-2 text-lg font-bold text-white shadow"
-            >
+            {lessonIds[0] && (
+              <Link to={lessonPath(lessonIds[0])} className="lift flex items-center gap-2 rounded-full bg-grape px-5 py-2 text-lg font-bold text-white shadow">
+                <BookOpen size={20} /> {L('পাঠে ফিরে যাই', 'Back to the lesson')}
+              </Link>
+            )}
+            <button onClick={finish} className="lift flex items-center gap-2 rounded-full bg-berry px-5 py-2 text-lg font-bold text-white shadow">
               <Square size={18} /> {L('শেষ', 'Finish')}
             </button>
           </>
         )}
-        <span className="text-ink/60">{L('টাইমার না চালিয়েও নিচে লিখে রাখা যায়।', 'You can also log a session without the timer.')}</span>
       </div>
+      <p className="mt-1 text-ink/60">
+        {L(
+          'শুরু করলে প্রথম পাঠটি খুলবে, আর নিচে একটা ছোট বার থাকবে: সময়, পাঠগুলো আর "শেষ" বোতাম। পড়ানোর সময় সব পাঠ খোলা থাকে।',
+          'Starting opens the first lesson, and a small bar stays at the bottom with the time, the lessons and Finish. While teaching, every lesson is open.',
+        )}
+      </p>
 
       <form
         className="mt-4 grid gap-3 rounded-2xl bg-cream/50 p-4"
@@ -313,55 +371,13 @@ function TeachNow({ onSaved }: { onSaved: () => Promise<void> }) {
             .finally(() => setBusy(false))
         }}
       >
-        <div>
-          <p className="text-lg font-bold">{L('কোন পাঠ পড়ালেন?', 'Which lessons?')}</p>
-          <div className="mt-1 flex flex-wrap gap-2">
-            {lessonIds.map((id) => {
-              const l = lessonById(id)
-              return (
-                <span key={id} className="flex items-center gap-1 rounded-full bg-white px-3 py-1 shadow-sm">
-                  {l ? `${pick(subjectStyle[l.book.subject].title)} ${N(l.book.classNo)}: ${lessonTitle(l, L, N, pick)}` : id}
-                  <button type="button" onClick={() => setLessonIds((x) => x.filter((y) => y !== id))} className="text-ink/50 hover:text-berry" aria-label={L('বাদ দিন', 'Remove')}>
-                    ×
-                  </button>
-                </span>
-              )
-            })}
-          </div>
-          <div className="mt-2 flex flex-wrap gap-2">
-            <select value={bookId} onChange={(e) => setBookId(e.target.value as typeof bookId)} className="rounded-full border-2 border-ink/15 bg-white px-3 py-1 text-lg">
-              {books.map((b) => (
-                <option key={b.id} value={b.id}>
-                  {pick(subjectStyle[b.subject].title)} · {pick(classTitle(b.classNo))}
-                </option>
-              ))}
-            </select>
-            <select value={pickLesson} onChange={(e) => setPickLesson(e.target.value)} className="min-w-0 max-w-full flex-1 rounded-full border-2 border-ink/15 bg-white px-3 py-1 text-lg">
-              <option value="">{L('পাঠ বাছুন', 'Choose a lesson')}</option>
-              {lessonsOf(book).map((l) => (
-                <option key={l.id} value={l.id}>
-                  {lessonTitle(l, L, N, pick)}
-                </option>
-              ))}
-            </select>
-            <button
-              type="button"
-              disabled={!pickLesson}
-              onClick={() => {
-                setLessonIds((x) => (x.includes(pickLesson) ? x : [...x, pickLesson]))
-                setPickLesson('')
-              }}
-              className="flex items-center gap-1 rounded-full bg-white px-4 py-1 text-lg font-bold shadow disabled:opacity-40"
-            >
-              <Plus size={18} /> {L('যোগ', 'Add')}
-            </button>
-          </div>
-        </div>
+        <p className="text-lg font-bold">{L('৩. হিসাবে লিখি', '3. Save to the log')}</p>
         <div className="flex flex-wrap items-center gap-2">
-          <label className="text-lg font-bold" htmlFor="mins">
+          <label className="text-lg" htmlFor="mins">
             {L('কত মিনিট', 'Minutes')}
           </label>
           <input id="mins" inputMode="numeric" value={minutes} onChange={(e) => setMinutes(e.target.value.replace(/\D/g, ''))} className="w-24 rounded-full border-2 border-ink/15 px-3 py-1 text-lg" />
+          <span className="text-ink/60">{L('(শেষ চাপলে নিজে থেকে বসে যায়)', '(filled in when you press Finish)')}</span>
         </div>
         <textarea
           value={note}
@@ -375,9 +391,9 @@ function TeachNow({ onSaved }: { onSaved: () => Promise<void> }) {
           <button disabled={busy} className="lift rounded-full bg-tiger px-6 py-2 text-lg font-bold text-white shadow disabled:opacity-50">
             {L('হিসাবে লিখি', 'Save to log')}
           </button>
-          {msg && <span className={`text-lg ${msg.ok ? 'text-leaf' : 'text-berry'}`}>{msg.text}</span>}
         </div>
       </form>
+      {msg && <p className={`mt-2 text-lg ${msg.ok ? 'text-leaf' : 'text-berry'}`}>{msg.text}</p>}
     </section>
   )
 }

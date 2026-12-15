@@ -20,7 +20,7 @@ const tileColors = ['bg-tiger', 'bg-sky', 'bg-leaf', 'bg-berry', 'bg-grape']
 export function StepView({ step, lessonId, book, lang }: { step: Step; lessonId: string; book: BookId; lang: Lang }) {
   switch (step.kind) {
     case 'letters':
-      return <LettersStep step={step} lessonId={lessonId} book={book} />
+      return <LettersStep step={step} lessonId={lessonId} book={book} lang={lang} />
     case 'words':
       return <WordsStep step={step} lessonId={lessonId} book={book} />
     case 'read':
@@ -32,14 +32,16 @@ export function StepView({ step, lessonId, book, lang }: { step: Step; lessonId:
   }
 }
 
-function LettersStep({ step, lessonId, book }: { step: Extract<Step, { kind: 'letters' }>; lessonId: string; book: BookId }) {
+function LettersStep({ step, lessonId, book, lang }: { step: Extract<Step, { kind: 'letters' }>; lessonId: string; book: BookId; lang: Lang }) {
   const store = useStore()
   const [active, setActive] = useState<string | null>(null)
 
   const play = (l: (typeof step.letters)[number]) => {
     setActive(l.letter)
     store.markCompleted(`${lessonId}:letter-${l.letter}`)
-    void speak(`${l.letter}। ${l.sentence ?? l.word}`, 'bn')
+    // English cards say the sentence ("A is for ant."): a lone "a" is read as the article.
+    if (lang === 'en') void speak(l.sentence ?? l.word, 'en')
+    else void speak(`${l.letter}। ${l.sentence ?? l.word}`, 'bn')
   }
 
   return (
