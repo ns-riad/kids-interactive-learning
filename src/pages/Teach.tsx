@@ -484,7 +484,8 @@ function Students() {
   const { L } = useT()
   const data = useProgress()
   const [viewId, setViewId] = useState<string | null>(data.profiles[0]?.id ?? null)
-  const viewed = data.profiles.find((p) => p.id === viewId)
+  // Learners can arrive later (from the account), so fall back to whoever is there.
+  const viewed = data.profiles.find((p) => p.id === viewId) ?? data.profiles.find((p) => p.id === data.activeId) ?? data.profiles[0]
   return (
     <section className={card}>
       <h2 className={h2}>
@@ -492,7 +493,7 @@ function Students() {
       </h2>
       <div className="mt-2 flex flex-wrap gap-2">
         {data.profiles.map((p) => (
-          <button key={p.id} onClick={() => setViewId(p.id)} className={`flex items-center gap-2 rounded-full py-1 pl-1 pr-4 text-lg font-bold shadow ${p.id === viewId ? 'bg-ink text-white' : 'bg-cream'}`}>
+          <button key={p.id} onClick={() => setViewId(p.id)} className={`flex items-center gap-2 rounded-full py-1 pl-1 pr-4 text-lg font-bold shadow ${p.id === viewed?.id ? 'bg-ink text-white' : 'bg-cream'}`}>
             <Avatar profile={p} size={28} /> {p.name || L('শিক্ষার্থী', 'Learner')}
           </button>
         ))}

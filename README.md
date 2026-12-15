@@ -15,6 +15,7 @@ phones, can be installed as an app, and works offline.
 | Quizzes | Wrong answers come back a few questions later, and again on later days (spaced repetition, Leitner boxes 1, 3, 7, 16, 35 days). Points, 1 to 3 stars, grade A to D. |
 | Today's review | The questions due today, weakest first. |
 | All quizzes | Every lesson quiz in one list; each lesson on the book map also has its own quiz button. |
+| Gradebook | Every book, unit and lesson: tries, best and latest grade, stars and points, with the full history of each quiz (date, score, grade, points). The quiz itself shows "last time" before starting and all past tries at the end. |
 | Explore | Thinking games and harder challenges linked to lessons, for curious children. |
 | Pre-School | The free games from version 1 (alphabet cards, tracing, counting, shapes, patterns, sums, puzzles, rhymes), each linked to the lessons it practises. |
 | Accounts (optional) | Grown-ups can sign in (Google or email) to keep children's progress in their account and on all their devices. Children never get a login. Without signing in everything works on the device. |

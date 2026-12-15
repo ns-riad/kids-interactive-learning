@@ -1,4 +1,4 @@
-import { BarChart3, BookOpen, ChevronRight, GraduationCap, Lock, LockOpen, Pencil, Plus, Settings2, Timer, Trash2, Users, Volume2 } from 'lucide-react'
+import { BarChart3, BookOpen, ChevronRight, ClipboardList, GraduationCap, Lock, LockOpen, Pencil, Plus, Settings2, Timer, Trash2, Users, Volume2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Avatar } from '../components/Avatar'
@@ -33,7 +33,8 @@ function ParentDashboard() {
   const cloud = useCloud()
   const [editing, setEditing] = useState<string | null>(null)
   const [viewId, setViewId] = useState<string | null>(data.activeId ?? data.profiles[0]?.id ?? null)
-  const viewed = data.profiles.find((p) => p.id === viewId)
+  // Learners can arrive later (from the account), so fall back to whoever is there.
+  const viewed = data.profiles.find((p) => p.id === viewId) ?? data.profiles.find((p) => p.id === data.activeId) ?? data.profiles[0]
   const card = 'rounded-[2rem] bg-white p-5 shadow'
   const h2 = 'flex items-center gap-2 text-2xl font-extrabold'
 
@@ -110,7 +111,7 @@ function ParentDashboard() {
           {data.profiles.length > 1 && (
             <div className="mt-2 flex flex-wrap gap-2">
               {data.profiles.map((p) => (
-                <button key={p.id} onClick={() => setViewId(p.id)} className={`rounded-full px-4 py-1 text-lg font-bold shadow ${p.id === viewId ? 'bg-ink text-white' : 'bg-cream'}`}>
+                <button key={p.id} onClick={() => setViewId(p.id)} className={`rounded-full px-4 py-1 text-lg font-bold shadow ${p.id === viewed?.id ? 'bg-ink text-white' : 'bg-cream'}`}>
                   {p.name || L('শিক্ষার্থী', 'Learner')}
                 </button>
               ))}
@@ -240,6 +241,10 @@ export function Report({ profile }: { profile: Profile }) {
           )
         })}
       </div>
+
+      <Link to={`/grades?kid=${profile.id}`} className="lift flex w-fit items-center gap-2 rounded-full bg-leaf px-5 py-2 text-lg font-bold text-white shadow">
+        <ClipboardList size={20} /> {L('পুরো গ্রেডবুক', 'Full gradebook')}
+      </Link>
 
       <div>
         <h3 className="text-xl font-bold">{L('সাম্প্রতিক কুইজ', 'Recent quizzes')}</h3>

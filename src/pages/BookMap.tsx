@@ -1,4 +1,4 @@
-import { BookOpen, CircleHelp, Lock, Sparkles, Star } from 'lucide-react'
+import { BookOpen, CircleHelp, ClipboardList, Lock, Sparkles, Star } from 'lucide-react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { Fragment } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
@@ -47,6 +47,9 @@ export function BookMap() {
             className={`lift mt-1 flex w-fit items-center gap-2 rounded-full ${style.bg} px-5 py-2 text-xl font-bold text-white shadow`}
           >
             <BookOpen size={22} /> {prog.done ? L('চালিয়ে যাই', 'Continue') : L('শুরু করি', 'Start')}
+          </Link>
+          <Link to="/grades" className="flex w-fit items-center gap-1 text-lg font-bold underline-offset-4 hover:underline">
+            <ClipboardList size={20} /> {L('গ্রেডবুক দেখি', 'See the gradebook')}
           </Link>
         </div>
       </section>

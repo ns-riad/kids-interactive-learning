@@ -1,0 +1,194 @@
+import { ChevronDown, ChevronRight, CircleHelp, Play, RotateCcw, Star, Trophy, Zap } from 'lucide-react'
+import { Fragment, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
+import { Avatar } from '../components/Avatar'
+import { GradeBadge } from '../components/GradeBadge'
+import { Page } from '../components/Page'
+import { QuizHistory } from '../components/QuizHistory'
+import { books } from '../content/curriculum'
+import { classTitle, subjectStyle } from '../content/curriculum/subjects'
+import { useT } from '../i18n/useT'
+import { attemptsFor, bookGrade, type LessonGrade } from '../lib/grades'
+import { lessonTitle } from '../lib/learning'
+import { useProgress } from '../lib/progress/ProgressContext'
+import { emptyKid } from '../lib/progress/ProgressStore'
+import { gradeFor } from '../lib/srs'
+
+/**
+ * The gradebook: for every book, unit and lesson, how many tries, the best and latest grade,
+ * stars and points. `?kid=<id>` shows another learner (for grown-ups and teachers).
+ */
+export function Gradebook() {
+  const { L, N, pick } = useT()
+  const data = useProgress()
+  const [params, setParams] = useSearchParams()
+  const kidId = params.get('kid') ?? data.activeId ?? data.profiles[0]?.id ?? null
+  const profile = data.profiles.find((p) => p.id === kidId)
+  const kid = (kidId && data.kids[kidId]) || emptyKid()
+
+  const quizzes = kid.log.filter((l) => l.asked > 0)
+  const points = quizzes.reduce((n, l) => n + l.xp, 0)
+  const asked = quizzes.reduce((n, l) => n + l.asked, 0)
+  const right = quizzes.reduce((n, l) => n + l.firstTry, 0)
+  const overall = asked ? right / asked : null
+  const gradebooks = books.map((b) => bookGrade(kid, b)).filter((g) => g.withQuiz > 0 || g.attempted > 0)
+  const review = attemptsFor(kid, null)
+
+  return (
+    <Page title={L('গ্রেডবুক', 'Gradebook')} backTo="/">
+      {data.profiles.length > 1 && (
+        <div className="mt-3 flex flex-wrap gap-2">
+          {data.profiles.map((p) => (
+            <button
+              key={p.id}
+              onClick={() => setParams({ kid: p.id }, { replace: true })}
+              className={`flex items-center gap-2 rounded-full py-1 pl-1 pr-4 text-lg font-bold shadow ${p.id === kidId ? 'bg-ink text-white' : 'bg-white'}`}
+            >
+              <Avatar profile={p} size={30} /> {p.name || L('শিক্ষার্থী', 'Learner')}
+            </button>
+          ))}
+        </div>
+      )}
+
+      <section className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <Tile icon={<Trophy className="text-sun" />} label={L('সব মিলিয়ে গ্রেড', 'Overall grade')}>
+          <GradeBadge grade={overall === null ? null : gradeFor(overall)} size={44} />
+        </Tile>
+        <Tile icon={<CircleHelp className="text-grape" />} label={L('প্রথমবারেই ঠিক', 'Right first time')}>
+          {overall === null ? '–' : `${N(Math.round(overall * 100))}%`}
+        </Tile>
+        <Tile icon={<RotateCcw className="text-sky" />} label={L('কুইজ খেলা', 'Quizzes taken')}>
+          {N(quizzes.length)}
+        </Tile>
+        <Tile icon={<Zap className="text-tiger" />} label={L('কুইজের পয়েন্ট', 'Quiz points')}>
+          {N(points)}
+        </Tile>
+      </section>
+      {profile && quizzes.length === 0 && (
+        <p className="mt-4 rounded-3xl bg-white p-4 text-lg shadow">
+          {L(`${profile.name || 'শিক্ষার্থী'} এখনো কোনো কুইজ খেলেনি। কুইজ খেললে এখানে প্রতিটি পাঠের গ্রেড দেখা যাবে।`, `${profile.name || 'This learner'} has not taken a quiz yet. Grades for each lesson will show here.`)}
+        </p>
+      )}
+
+      {gradebooks.map((g) => {
+        const s = subjectStyle[g.book.subject]
+        let unitShown: number | undefined
+        return (
+          <section key={g.book.id} className="mt-6 overflow-hidden rounded-[2rem] bg-white shadow">
+            <header className={`flex flex-wrap items-center gap-3 p-4 ${s.bg} text-white`}>
+              <h2 className="flex-1 text-2xl font-extrabold">
+                {pick(s.title)} · {pick(classTitle(g.book.classNo))}
+              </h2>
+              <span className="text-lg font-bold">
+                {L(`${N(g.attempted)}/${N(g.withQuiz)} পাঠের কুইজ`, `${g.attempted}/${g.withQuiz} lesson quizzes`)}
+              </span>
+              {g.average !== null && <span className="text-lg font-bold">{N(Math.round(g.average * 100))}%</span>}
+              <span className="flex items-center gap-1 text-lg font-bold">
+                <Zap size={18} /> {N(g.points)}
+              </span>
+              <GradeBadge grade={g.grade} size={40} />
+            </header>
+            <div className="hidden grid-cols-[1fr_4rem_5rem_4rem_5rem_4rem] gap-2 border-b border-ink/10 px-4 py-2 text-sm font-bold text-ink/60 sm:grid">
+              <span>{L('পাঠ', 'Lesson')}</span>
+              <span className="text-center">{L('চেষ্টা', 'Tries')}</span>
+              <span className="text-center">{L('সেরা', 'Best')}</span>
+              <span className="text-center">{L('শেষবার', 'Latest')}</span>
+              <span className="text-center">{L('তারা', 'Stars')}</span>
+              <span className="text-right">{L('পয়েন্ট', 'Points')}</span>
+            </div>
+            <ul>
+              {g.rows.map((r) => {
+                const unit = r.lesson.unit
+                const head = unit && unit.no !== unitShown ? unit : null
+                if (unit) unitShown = unit.no
+                return (
+                  <Fragment key={r.lesson.id}>
+                    {head && (
+                      <li className="bg-cream/60 px-4 py-1 text-lg font-extrabold">
+                        {L(`ইউনিট ${N(head.no)}`, `Unit ${head.no}`)}: {pick(head.title)}
+                      </li>
+                    )}
+                    <Row r={r} kid={kid} kidParam={params.get('kid')} />
+                  </Fragment>
+                )
+              })}
+            </ul>
+          </section>
+        )
+      })}
+
+      {review.length > 0 && (
+        <section className="mt-6">
+          <h2 className="mb-2 text-2xl font-extrabold">{L('দৈনিক অনুশীলন', 'Daily review')}</h2>
+          <QuizHistory kid={kid} lessonId={null} />
+        </section>
+      )}
+    </Page>
+  )
+}
+
+function Tile({ icon, label, children }: { icon: React.ReactNode; label: string; children: React.ReactNode }) {
+  return (
+    <div className="flex flex-col items-center gap-1 rounded-3xl bg-white p-3 text-center shadow">
+      {icon}
+      <b className="flex min-h-11 items-center text-3xl">{children}</b>
+      <span className="text-sm text-ink/70">{label}</span>
+    </div>
+  )
+}
+
+function Row({ r, kid, kidParam }: { r: LessonGrade; kid: ReturnType<typeof emptyKid>; kidParam: string | null }) {
+  const { L, N, pick } = useT()
+  const [open, setOpen] = useState(false)
+  const tried = r.tries > 0
+  const quizLink = `/book/${r.lesson.book.id}/${r.lesson.no}?step=quiz`
+  return (
+    <li className="border-b border-ink/5 last:border-0">
+      <div className="grid grid-cols-[1fr_auto] items-center gap-2 px-4 py-2 sm:grid-cols-[1fr_4rem_5rem_4rem_5rem_4rem]">
+        <button
+          onClick={() => tried && setOpen(!open)}
+          className={`flex min-w-0 items-center gap-2 text-left text-lg ${tried ? 'font-bold' : 'text-ink/50'}`}
+          aria-expanded={open}
+        >
+          {tried ? open ? <ChevronDown size={18} className="shrink-0" /> : <ChevronRight size={18} className="shrink-0" /> : <span className="w-[18px] shrink-0" />}
+          <span className="truncate">{lessonTitle(r.lesson, L, N, pick)}</span>
+        </button>
+        {/* Phones: grade and a play button only; the rest is in the expanded history. */}
+        <span className="flex items-center gap-2 sm:hidden">
+          <GradeBadge grade={r.bestGrade} size={30} />
+          {!kidParam && r.lesson.content?.quiz?.length ? (
+            <Link to={quizLink} className="rounded-full bg-grape p-2 text-white shadow" aria-label={L('কুইজ খেলি', 'Take the quiz')}>
+              <Play size={16} />
+            </Link>
+          ) : null}
+        </span>
+        <span className="hidden text-center text-lg sm:block">{tried ? N(r.tries) : '–'}</span>
+        <span className="hidden items-center justify-center gap-1 sm:flex">
+          <GradeBadge grade={r.bestGrade} size={28} />
+          {r.best !== null && <span className="text-sm text-ink/60">{N(Math.round(r.best * 100))}%</span>}
+        </span>
+        <span className="hidden justify-center sm:flex">
+          <GradeBadge grade={r.lastGrade} size={28} />
+        </span>
+        <span className="hidden justify-center sm:flex" aria-label={`${r.stars} stars`}>
+          {[1, 2, 3].map((n) => (
+            <Star key={n} size={16} className={n <= r.stars ? 'text-sun' : 'text-ink/15'} fill="currentColor" strokeWidth={1} />
+          ))}
+        </span>
+        <span className="hidden items-center justify-end gap-2 text-lg sm:flex">
+          {N(r.points)}
+          {!kidParam && r.lesson.content?.quiz?.length ? (
+            <Link to={quizLink} className="lift rounded-full bg-grape p-1.5 text-white shadow" aria-label={L('কুইজ খেলি', 'Take the quiz')}>
+              <Play size={14} />
+            </Link>
+          ) : null}
+        </span>
+      </div>
+      {open && (
+        <div className="px-4 pb-3">
+          <QuizHistory kid={kid} lessonId={r.lesson.id} />
+        </div>
+      )}
+    </li>
+  )
+}

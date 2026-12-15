@@ -33,10 +33,13 @@ export function CloudProvider({ children }: { children: ReactNode }) {
     const m = await loadFb()
     if (!watching.current) {
       watching.current = true
+      let uid: string | null = null
       m.onUser((u) => {
+        setUser(u)
+        if (u && u.uid === uid && engineRef.current) return // same person, e.g. their name was just set
+        uid = u?.uid ?? null
         engineRef.current?.stop()
         engineRef.current = null
-        setUser(u)
         if (u) {
           const e = createSync(store, m, u.uid, setSync)
           engineRef.current = e

@@ -16,6 +16,7 @@ import { AddGame, CountGame, OddOneOutGame, PatternsGame, PuzzleGame, ShapesGame
 import { RhymeList, RhymePlayer } from './modules/rhymes/Rhymes'
 import { BookMap } from './pages/BookMap'
 import { Explore } from './pages/Explore'
+import { Gradebook } from './pages/Gradebook'
 import { LessonPlayer } from './pages/LessonPlayer'
 import { ModuleHub } from './pages/ModuleHub'
 import { Parents } from './pages/Parents'
@@ -73,6 +74,7 @@ export default function App() {
           <Route path="/book/:bookId/:no" element={<LessonPlayer />} />
           <Route path="/review" element={<Review />} />
           <Route path="/quizzes" element={<Quizzes />} />
+          <Route path="/grades" element={<Gradebook />} />
           <Route path="/explore" element={<Explore />} />
           <Route path="/teach" element={<Teach />} />
 

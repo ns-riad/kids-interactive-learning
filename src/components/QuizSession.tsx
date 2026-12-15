@@ -3,14 +3,17 @@ import { motion } from 'framer-motion'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { BookId, Choice, QuizItem } from '../content/curriculum/types'
 import { useT } from '../i18n/useT'
-import { useStore } from '../lib/progress/ProgressContext'
+import { attemptsFor } from '../lib/grades'
+import { useKid, useStore } from '../lib/progress/ProgressContext'
 import { playTryAgain } from '../lib/sfx'
 import { speak, stopSpeaking } from '../lib/speech'
 import { gradeFor, requeueIndex, starsFor, XP_AFTER_RETRY, XP_FIRST_TRY } from '../lib/srs'
 import { useCelebrate } from './Celebrate'
+import { GradeBadge } from './GradeBadge'
 import { Mascot } from './Mascot'
 import { PicView } from './PicView'
 import { shuffle } from './Quiz'
+import { QuizHistory } from './QuizHistory'
 
 const bookOf = (item: QuizItem) => item.id.split(':')[0] as BookId
 
@@ -42,6 +45,7 @@ export function QuizSession({
 }) {
   const { t, L, N } = useT()
   const store = useStore()
+  const kid = useKid()
   const celebrate = useCelebrate()
   const [queue, setQueue] = useState<QuizItem[]>(items)
   const [pos, setPos] = useState(0)
@@ -138,6 +142,9 @@ export function QuizSession({
             {L(`${N(missed)}টি প্রশ্ন কাল আবার আসবে, যেন ভালো করে মনে থাকে।`, `${missed} question${missed > 1 ? 's' : ''} will come back tomorrow, to help you remember.`)}
           </p>
         )}
+        <div className="w-full max-w-2xl">
+          <QuizHistory kid={kid} lessonId={lessonId} />
+        </div>
         <div className="flex flex-wrap justify-center gap-3">
           {onRestart && (
             <button onClick={onRestart} className="lift flex items-center gap-2 rounded-full bg-white px-6 py-3 text-xl font-bold shadow">
@@ -158,6 +165,7 @@ export function QuizSession({
 
   return (
     <div className="flex flex-col items-center gap-4 py-2">
+      {Object.keys(answers).length === 0 && <LastTime kid={kid} lessonId={lessonId} />}
       <div className="h-4 w-full overflow-hidden rounded-full bg-white shadow-inner" role="progressbar" aria-valuemin={0} aria-valuemax={queue.length} aria-valuenow={pos}>
         <motion.div className="h-full rounded-full bg-leaf" animate={{ width: `${(pos / queue.length) * 100}%` }} />
       </div>
@@ -213,6 +221,26 @@ function Stat({ label, value, icon }: { label: string; value: string; icon?: Rea
         {value}
       </div>
       <div className="text-sm text-ink/60">{label}</div>
+    </div>
+  )
+}
+
+/** Before the first answer: how the last try went, so the child can try to beat it. */
+function LastTime({ kid, lessonId }: { kid: ReturnType<typeof useKid>; lessonId: string | null }) {
+  const { L, N } = useT()
+  const tries = attemptsFor(kid, lessonId)
+  if (tries.length === 0) return null
+  const last = tries[0]
+  const best = tries.reduce((b, t) => (t.accuracy > b.accuracy ? t : b), last)
+  return (
+    <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 rounded-full bg-white/70 px-4 py-1 text-lg shadow-sm">
+      <span className="flex items-center gap-1">
+        {L('গতবার', 'Last time')}: {N(last.firstTry)}/{N(last.asked)} <GradeBadge grade={last.grade} size={24} />
+      </span>
+      <span className="flex items-center gap-1">
+        {L('সেরা', 'Best')}: <GradeBadge grade={best.grade} size={24} />
+      </span>
+      <span className="text-ink/60">{L(`${N(tries.length)} বার খেলা হয়েছে`, `${tries.length} tries`)}</span>
     </div>
   )
 }

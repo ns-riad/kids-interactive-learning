@@ -48,8 +48,14 @@ const db = initializeFirestore(app, { ignoreUndefinedProperties: true })
 export type CloudUser = { uid: string; name: string; email: string }
 const toUser = (u: User): CloudUser => ({ uid: u.uid, name: u.displayName ?? '', email: u.email ?? '' })
 
+const userListeners = new Set<(u: CloudUser | null) => void>()
 export function onUser(fn: (u: CloudUser | null) => void) {
-  return onAuthStateChanged(auth, (u) => fn(u ? toUser(u) : null))
+  userListeners.add(fn)
+  const off = onAuthStateChanged(auth, (u) => fn(u ? toUser(u) : null))
+  return () => {
+    userListeners.delete(fn)
+    off()
+  }
 }
 export const currentUid = () => auth.currentUser?.uid ?? null
 
@@ -70,7 +76,11 @@ export async function signInGoogle() {
 export const signInEmail = (email: string, password: string) => signInWithEmailAndPassword(auth, email, password)
 export async function signUpEmail(name: string, email: string, password: string) {
   const cred = await createUserWithEmailAndPassword(auth, email, password)
-  if (name) await updateProfile(cred.user, { displayName: name })
+  if (name) {
+    await updateProfile(cred.user, { displayName: name })
+    // The account was announced before it had a name: tell the app again.
+    userListeners.forEach((fn) => fn(toUser(cred.user)))
+  }
 }
 export const resetPassword = (email: string) => sendPasswordResetEmail(auth, email)
 export const signOut = () => fbSignOut(auth)
