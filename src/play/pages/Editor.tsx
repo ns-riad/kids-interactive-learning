@@ -115,6 +115,7 @@ function EditorInner({ initial, isNew }: { initial: QuizDoc; isNew: boolean }) {
   const quiz = h.value
   const [sel, setSel] = useState(0)
   const [saved, setSaved] = useState<'saved' | 'saving' | 'dirty' | 'error'>(isNew ? 'dirty' : 'saved')
+  const [saveErr, setSaveErr] = useState<unknown>(null)
   const [panel, setPanel] = useState<null | 'settings' | 'academy' | 'file' | 'preview'>(null)
   const [hosting, setHosting] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -132,9 +133,11 @@ function EditorInner({ initial, isNew }: { initial: QuizDoc; isNew: boolean }) {
       try {
         await saveQuiz(q)
         setSaved('saved')
+        setSaveErr(null)
         if (isNew) nav(`/play/edit/${q.id}`, { replace: true })
-      } catch {
+      } catch (e) {
         setSaved('error')
+        setSaveErr(e)
       }
     },
     [isNew, nav],
@@ -277,6 +280,27 @@ function EditorInner({ initial, isNew }: { initial: QuizDoc; isNew: boolean }) {
             <Play size={20} /> {L('প্রকাশ ও লাইভ খেলা', 'Publish and host')}
           </button>
         </div>
+        {saved === 'error' && (
+          <p className="-mt-2 mb-3 rounded-2xl bg-berry/10 p-3 text-lg text-berry" role="alert">
+            {L('কুইজটি সংরক্ষণ করা গেল না: ', 'The quiz could not be saved: ')}
+            {authMessage(saveErr, L)}
+            {(saveErr as { code?: string } | null)?.code === 'permission-denied' &&
+              L(
+                ' সাইটের মালিককে Firestore rules ডিপ্লয় করতে হবে (docs/academy-play/DEPLOYMENT.md)।',
+                ' The site owner needs to deploy the Firestore rules (docs/academy-play/DEPLOYMENT.md).',
+              )}
+          </p>
+        )}
+        {!ready && (
+          <p className="-mt-2 mb-3 text-lg text-ink/70">
+            {!quiz.title.trim()
+              ? L('খেলাতে হলে উপরে কুইজের একটি নাম দিন।', 'To host, give the quiz a title at the top.')
+              : L(
+                  `খেলাতে হলে লাল দাগ দেওয়া ${N(issues.filter((x) => x.length).length)}টি প্রশ্ন শেষ করুন বা মুছে দিন।`,
+                  `To host, finish or delete the ${issues.filter((x) => x.length).length} question(s) marked red.`,
+                )}
+          </p>
+        )}
 
         <div className="grid gap-4 md:grid-cols-[17rem_1fr]">
           {/* question list */}
