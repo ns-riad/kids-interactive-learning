@@ -6,6 +6,7 @@ import { AccountCard } from '../components/cloud/AccountCard'
 import { ChildClasses } from '../components/cloud/ChildClasses'
 import { GrownUpGate } from '../components/GrownUpGate'
 import { useCloud } from '../lib/cloud/CloudContext'
+import { activityOfTeach } from '../lib/teaching'
 import { Page } from '../components/Page'
 import { SoundCheck } from '../components/SoundCheck'
 import { books, lessonById, lessonIdOfItem, quizItemById } from '../content/curriculum'
@@ -289,10 +290,11 @@ export function Report({ profile }: { profile: Profile }) {
         <ul>
           {recent.map((r, i) => {
             const l = r.lessonId ? lessonById(r.lessonId) : undefined
+            const game = r.lessonId ? activityOfTeach(r.lessonId) : undefined
             const acc = r.asked ? r.firstTry / r.asked : 0
             return (
               <li key={i} className="flex justify-between gap-2 border-b border-ink/5 py-1 text-lg">
-                <span className="truncate">{date(r.at)} · {l ? pick(l.title) : L('দৈনিক অনুশীলন', 'Daily review')}</span>
+                <span className="truncate">{date(r.at)} · {l ? pick(l.title) : game ? `${pick(classTitle(0))}: ${pick(game.title)}` : L('দৈনিক অনুশীলন', 'Daily review')}</span>
                 <span className="shrink-0 font-bold">{N(r.firstTry)}/{N(r.asked)} · {gradeFor(acc)}</span>
               </li>
             )
@@ -307,11 +309,12 @@ export function Report({ profile }: { profile: Profile }) {
           {hard.map(([id, c]) => {
             const q = quizItemById(id)
             const l = lessonById(lessonIdOfItem(id))
+            const game = activityOfTeach(lessonIdOfItem(id))
             if (!q) return null
             return (
               <li key={id} className="flex justify-between gap-2 border-b border-ink/5 py-1 text-lg">
                 <span className="truncate">{q.show?.text ?? q.choices[q.answer].text ?? pick(q.prompt)}</span>
-                <span className="shrink-0 text-ink/60">{l ? L(`পাঠ ${N(l.no)}`, `Lesson ${l.no}`) : ''} · {N(c.lapses)}{L('বার ভুল', ' misses')}</span>
+                <span className="shrink-0 text-ink/60">{l ? L(`পাঠ ${N(l.no)}`, `Lesson ${l.no}`) : game ? pick(game.title) : ''} · {N(c.lapses)}{L('বার ভুল', ' misses')}</span>
               </li>
             )
           })}

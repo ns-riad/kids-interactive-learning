@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { Music, Play, Square, Star } from 'lucide-react'
+import { CircleHelp, Music, Play, Square, Star } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useCelebrate } from '../../components/Celebrate'
@@ -49,6 +49,11 @@ export function RhymeList() {
           </div>
         </section>
       ))}
+      <div className="flex justify-center pb-6">
+        <Link to="/preschool/quiz/q-rhymes" className="lift flex items-center gap-2 rounded-full bg-grape px-6 py-3 text-xl font-bold text-white shadow">
+          <CircleHelp size={24} /> {pick({ bn: 'ছড়ার কুইজ', en: 'Rhymes quiz' })}
+        </Link>
+      </div>
     </Page>
   )
 }

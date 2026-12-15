@@ -1,7 +1,8 @@
 /**
  * Pre-School as a class: how far a child is in each early game and the grade for it.
- * Games with questions are graded by right-first-time answers; letter, number and rhyme
- * cards count how many were opened.
+ * Quizzes and games with questions are graded by right-first-time answers; letter, number
+ * and rhyme cards count how many were opened. Quiz results live with the lesson results,
+ * under "pre:<activity id>".
  */
 import { activities, modules, type Activity, type ModuleId } from '../content/activities'
 import { banglaConsonants, banglaVowels } from '../content/bangla-alphabet'
@@ -24,8 +25,10 @@ const cards: Record<string, { prefix: string; total: number }> = {
 
 export type ActivityGrade = {
   activity: Activity
-  /** Rounds of a question game, 0 for card activities. */
+  /** Questions answered: rounds of a game, or questions of all quiz runs. 0 for cards. */
   rounds: number
+  /** Quiz runs finished (quizzes only). */
+  quizzes: number
   firstTry: number
   /** Right first time, 0..1, or null when no round was played. */
   share: number | null
@@ -39,6 +42,25 @@ export type ActivityGrade = {
 }
 
 export function activityGrade(kid: KidProgress, a: Activity): ActivityGrade {
+  if (a.quiz) {
+    const runs = kid.log.filter((l) => l.lessonId === `pre:${a.id}` && l.asked > 0)
+    const rounds = runs.reduce((n, l) => n + l.asked, 0)
+    const firstTry = runs.reduce((n, l) => n + l.firstTry, 0)
+    const share = rounds ? firstTry / rounds : null
+    return {
+      activity: a,
+      rounds,
+      quizzes: runs.length,
+      firstTry,
+      share,
+      grade: share === null ? null : gradeFor(share),
+      points: runs.reduce((n, l) => n + l.xp, 0),
+      stars: kid.lessons[`pre:${a.id}`]?.stars ?? 0,
+      seen: null,
+      total: null,
+      tried: runs.length > 0,
+    }
+  }
   const p = kid.play?.[a.id]
   const c = cards[a.id]
   const seen = c ? Object.keys(kid.completed).filter((k) => k.startsWith(c.prefix)).length : null
@@ -48,6 +70,7 @@ export function activityGrade(kid: KidProgress, a: Activity): ActivityGrade {
   return {
     activity: a,
     rounds,
+    quizzes: 0,
     firstTry: p?.firstTry ?? 0,
     share,
     grade: share === null ? null : gradeFor(share),
@@ -91,8 +114,9 @@ export function preschoolGrade(kid: KidProgress): PreschoolGrade {
 /** Solved rounds after which a question game counts as fully played on the home cards. */
 export const GAME_GOAL = 10
 
-/** How far one activity is, 0..1: cards opened, or solved rounds out of GAME_GOAL. */
+/** How far one activity is, 0..1: cards opened, quiz stars out of 3, or solved rounds out of GAME_GOAL. */
 export function activityShare(g: ActivityGrade) {
+  if (g.activity.quiz) return g.stars / 3
   if (g.total) return (g.seen ?? 0) / g.total
   return Math.min(g.rounds, GAME_GOAL) / GAME_GOAL
 }
@@ -105,7 +129,9 @@ export function activityShare(g: ActivityGrade) {
 export function moduleProgress(kid: KidProgress, moduleId: ModuleId) {
   const rows = activities.filter((a) => a.module === moduleId).map((a) => activityGrade(kid, a))
   const share = rows.length ? rows.reduce((n, r) => n + activityShare(r), 0) / rows.length : 0
-  const only = rows.length === 1 && rows[0].total ? rows[0] : null
+  // Rhymes: one card activity (plus its quiz) is counted by its cards.
+  const games = rows.filter((r) => !r.activity.quiz)
+  const only = games.length === 1 && games[0].total ? games[0] : null
   return only
     ? { share, done: only.seen ?? 0, total: only.total!, unit: 'cards' as const }
     : { share, done: rows.filter((r) => r.tried).length, total: rows.length, unit: 'activities' as const }

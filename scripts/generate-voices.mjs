@@ -9,7 +9,7 @@
  *   npm run voices -- --only=bn          only Bangla (or --only=en)
  *   npm run voices -- --force            remake clips that already exist
  *   npm run voices -- --match=rhyme-     only clips whose name contains this text
- *   npm run voices -- --book=c1-bangla   only clips of one textbook's lessons
+ *   npm run voices -- --book=c1-bangla   only clips of one textbook's lessons (or --book=preschool)
  *   npm run voices -- --quiz             only quiz questions (the most heard clips)
  *
  * Settings go in .env.local (never uploaded to GitHub):
@@ -40,6 +40,7 @@ import { spoken, textClip } from '../src/lib/clipId.ts'
 import { bnWords } from '../src/content/wordbank/bn.ts'
 // Imported after ts-resolve.mjs is registered: these files import without extensions.
 const { lessonContent } = await import('../src/content/curriculum/index.ts')
+const { preschoolQuizzes } = await import('../src/content/preschool-quiz.ts')
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -102,6 +103,10 @@ for (const [book, lessons] of Object.entries(lessonContent)) {
     }
     for (const q of lesson.quiz ?? []) if (q.say) add(q.say.lang, q.say.clip ?? textClip(q.say.text), q.say.text, { book, quiz: true })
   }
+}
+// Pre-School quizzes (--book=preschool).
+for (const items of Object.values(preschoolQuizzes)) {
+  for (const q of items) if (q.say) add(q.say.lang, q.say.clip ?? textClip(q.say.text), q.say.text, { book: 'preschool', quiz: true })
 }
 
 // Same word on two letter cards (e.g. a repeated picture word) needs only one clip.

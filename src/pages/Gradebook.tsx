@@ -30,10 +30,11 @@ export function Gradebook() {
 
   const pre = preschoolGrade(kid)
   const quizzes = kid.log.filter((l) => l.asked > 0)
-  // Lesson quizzes and Pre-School games together.
-  const points = quizzes.reduce((n, l) => n + l.xp, 0) + pre.points
-  const asked = quizzes.reduce((n, l) => n + l.asked, 0) + pre.rounds
-  const right = quizzes.reduce((n, l) => n + l.firstTry, 0) + pre.firstTry
+  // Lesson quizzes, the daily review, and Pre-School (its quizzes are counted in `pre`).
+  const notPre = quizzes.filter((l) => !l.lessonId?.startsWith('pre:'))
+  const points = notPre.reduce((n, l) => n + l.xp, 0) + pre.points
+  const asked = notPre.reduce((n, l) => n + l.asked, 0) + pre.rounds
+  const right = notPre.reduce((n, l) => n + l.firstTry, 0) + pre.firstTry
   const overall = asked ? right / asked : null
   // The learner's own class, plus books of another class they have already tried
   // (a child may try harder lessons). "Show all classes" lists the rest too.
@@ -118,7 +119,7 @@ export function Gradebook() {
                   <Fragment key={m.id}>
                     <li className="bg-cream/60 px-4 py-1 text-lg font-extrabold">{pick(modules.find((x) => x.id === m.id)!.title)}</li>
                     {m.rows.map((r) => (
-                      <PlayRow key={r.activity.id} r={r} kidParam={params.get('kid')} />
+                      <PlayRow key={r.activity.id} r={r} kid={kid} kidParam={params.get('kid')} />
                     ))}
                   </Fragment>
                 ))}
@@ -201,39 +202,62 @@ export function Gradebook() {
   )
 }
 
-function PlayRow({ r, kidParam }: { r: ActivityGrade; kidParam: string | null }) {
+function PlayRow({ r, kid, kidParam }: { r: ActivityGrade; kid: ReturnType<typeof emptyKid>; kidParam: string | null }) {
   const { L, N, pick } = useT()
-  const played = r.rounds ? N(r.rounds) : r.seen !== null && r.total !== null ? `${N(r.seen)}/${N(r.total)}` : '–'
+  const [open, setOpen] = useState(false)
+  // Quizzes: runs taken (tap to see each one). Games: rounds. Cards: opened out of all.
+  const played = r.activity.quiz
+    ? r.quizzes
+      ? L(`${N(r.quizzes)}টি কুইজ`, `${r.quizzes} quiz${r.quizzes > 1 ? 'zes' : ''}`)
+      : '–'
+    : r.rounds
+      ? N(r.rounds)
+      : r.seen !== null && r.total !== null
+        ? `${N(r.seen)}/${N(r.total)}`
+        : '–'
+  const canOpen = !!r.activity.quiz && r.quizzes > 0
   return (
-    <li className="grid grid-cols-[1fr_auto] items-center gap-2 border-b border-ink/5 px-4 py-2 last:border-0 sm:grid-cols-[1fr_5rem_5rem_4rem_5rem_4rem]">
-      <span className={`flex min-w-0 items-center gap-2 text-lg ${r.tried ? 'font-bold' : 'text-ink/50'}`}>
-        <span className="truncate">{pick(r.activity.title)}</span>
-        <span className="text-sm font-normal text-ink/50 sm:hidden">{played}</span>
-      </span>
-      <span className="flex items-center gap-2 sm:hidden">
-        <GradeBadge grade={r.grade} size={30} />
-        {!kidParam && (
-          <Link to={r.activity.path} className="rounded-full bg-grape p-2 text-white shadow" aria-label={L('খেলি', 'Play')}>
-            <Play size={16} />
-          </Link>
-        )}
-      </span>
-      <span className="hidden text-center text-lg sm:block">{played}</span>
-      <span className="hidden text-center text-lg sm:block">{r.share === null ? '–' : `${N(Math.round(r.share * 100))}%`}</span>
-      <span className="hidden justify-center sm:flex">
-        <GradeBadge grade={r.grade} size={28} />
-      </span>
-      <span className="hidden items-center justify-center gap-1 text-lg sm:flex">
-        <Star size={16} className={r.stars ? 'text-sun' : 'text-ink/15'} fill="currentColor" strokeWidth={1} /> {N(r.stars)}
-      </span>
-      <span className="hidden items-center justify-end gap-2 text-lg sm:flex">
-        {N(r.points)}
-        {!kidParam && (
-          <Link to={r.activity.path} className="lift rounded-full bg-grape p-1.5 text-white shadow" aria-label={L('খেলি', 'Play')}>
-            <Play size={14} />
-          </Link>
-        )}
-      </span>
+    <li className="border-b border-ink/5 last:border-0">
+      <div className="grid grid-cols-[1fr_auto] items-center gap-2 px-4 py-2 sm:grid-cols-[1fr_5rem_5rem_4rem_5rem_4rem]">
+        <button
+          onClick={() => canOpen && setOpen(!open)}
+          aria-expanded={canOpen ? open : undefined}
+          className={`flex min-w-0 items-center gap-2 text-left text-lg ${r.tried ? 'font-bold' : 'text-ink/50'}`}
+        >
+          {canOpen ? open ? <ChevronDown size={18} className="shrink-0" /> : <ChevronRight size={18} className="shrink-0" /> : <span className="w-[18px] shrink-0" />}
+          <span className="truncate">{pick(r.activity.title)}</span>
+          <span className="text-sm font-normal text-ink/50 sm:hidden">{played}</span>
+        </button>
+        <span className="flex items-center gap-2 sm:hidden">
+          <GradeBadge grade={r.grade} size={30} />
+          {!kidParam && (
+            <Link to={r.activity.path} className="rounded-full bg-grape p-2 text-white shadow" aria-label={L('খেলি', 'Play')}>
+              <Play size={16} />
+            </Link>
+          )}
+        </span>
+        <span className="hidden text-center text-lg sm:block">{played}</span>
+        <span className="hidden text-center text-lg sm:block">{r.share === null ? '–' : `${N(Math.round(r.share * 100))}%`}</span>
+        <span className="hidden justify-center sm:flex">
+          <GradeBadge grade={r.grade} size={28} />
+        </span>
+        <span className="hidden items-center justify-center gap-1 text-lg sm:flex">
+          <Star size={16} className={r.stars ? 'text-sun' : 'text-ink/15'} fill="currentColor" strokeWidth={1} /> {N(r.stars)}
+        </span>
+        <span className="hidden items-center justify-end gap-2 text-lg sm:flex">
+          {N(r.points)}
+          {!kidParam && (
+            <Link to={r.activity.path} className="lift rounded-full bg-grape p-1.5 text-white shadow" aria-label={L('খেলি', 'Play')}>
+              <Play size={14} />
+            </Link>
+          )}
+        </span>
+      </div>
+      {open && (
+        <div className="px-4 pb-3">
+          <QuizHistory kid={kid} lessonId={`pre:${r.activity.id}`} />
+        </div>
+      )}
     </li>
   )
 }

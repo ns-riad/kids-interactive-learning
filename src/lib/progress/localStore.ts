@@ -35,7 +35,10 @@ function load(): ProgressData {
       const parsed = JSON.parse(raw) as ProgressData
       const kids: Record<string, KidProgress> = {}
       for (const p of parsed.profiles ?? []) kids[p.id] = { ...emptyKid(), ...parsed.kids?.[p.id] }
-      return { ...emptyProgress(), ...parsed, kids, settings: { ...defaultSettings(), ...parsed.settings } }
+      const settings = { ...defaultSettings(), ...parsed.settings }
+      // The 7 to 10 group was merged into 4 to 6.
+      if ((settings.ageBand as string) === '7-10') settings.ageBand = '4-6'
+      return { ...emptyProgress(), ...parsed, kids, settings }
     }
     const old = localStorage.getItem(V1_KEY)
     if (old) return migrateV1(JSON.parse(old) as V1, now())

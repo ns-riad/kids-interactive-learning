@@ -8,6 +8,7 @@ import { c2BanglaLessons } from './lessons/c2-bangla'
 import { c2EnglishLessons } from './lessons/c2-english'
 import { c2MathLessons } from './lessons/c2-math'
 import type { Book, BookId, ClassNo, Lesson, LessonContent, QuizItem } from './types'
+import { preschoolQuizzes } from '../preschool-quiz'
 
 export { books }
 
@@ -75,11 +76,12 @@ export function pageUrl(book: Book, printedPage: number) {
 export const coverUrl = (book: Book) => `${import.meta.env.BASE_URL}books/${book.id}/p001.webp`
 
 let itemIndex: Map<string, QuizItem> | null = null
-/** Every quiz item in every book, by id (used by daily review). */
+/** Every quiz item in every book and every Pre-School quiz, by id (used by daily review). */
 export function quizItemById(id: string): QuizItem | undefined {
   if (!itemIndex) {
     itemIndex = new Map()
     for (const book of books) for (const l of lessonsOf(book)) for (const q of l.content?.quiz ?? []) itemIndex.set(q.id, q)
+    for (const qs of Object.values(preschoolQuizzes)) for (const q of qs) itemIndex.set(q.id, q)
   }
   return itemIndex.get(id)
 }

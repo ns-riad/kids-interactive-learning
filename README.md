@@ -17,7 +17,7 @@ phones, can be installed as an app, and works offline.
 | All quizzes | Every lesson quiz in one list; each lesson on the book map also has its own quiz button. |
 | Gradebook | Every book, unit and lesson: tries, best and latest grade, stars and points, with the full history of each quiz (date, score, grade, points). The quiz itself shows "last time" before starting and all past tries at the end. |
 | Explore | Thinking games and harder challenges linked to lessons, for curious children. |
-| Pre-School | The free games from version 1 (alphabet cards, tracing, counting, shapes, patterns, sums, puzzles, rhymes), each linked to the lessons it practises. |
+| Pre-School | A class of its own, before Class 1: alphabet cards, tracing, counting, shapes, patterns, sums, puzzles and rhymes, each linked to the lessons it practises, plus 6 graded quizzes (about 450 practice questions, 10 per run). Age groups: 1 to 3, and 4 to 6. |
 | Accounts (optional) | Grown-ups can sign in (Google or email) to keep children's progress in their account and on all their devices. Children never get a login. Without signing in everything works on the device. |
 | Teaching | Any signed-in grown-up can open a class and share its code; a parent types the code under their child's name and the teacher then sees that child's progress. "Teach now" picks the children and lessons, opens the first lesson (all lessons open while teaching, with a small bar to move between them and finish), then logs the session; "What I taught" shows minutes, sessions and how much of each book was covered. |
 | Grown-ups | Behind a sum: learners, a progress report per child (books, recent quizzes, hard questions), open all lessons, break reminder, sound check. |
@@ -80,6 +80,7 @@ numbers.
 - `numbers.ts`: number words
 - `rhymes.ts`: rhymes (only use traditional/public-domain text or text you have permission for)
 - `activities.ts`: the Pre-School list, with icons, titles, age bands and the lessons each one practises
+- `preschool-quiz.ts`: the Pre-School quizzes, and the extra pictured words they use (other words than the letter cards, so a child shows they know the letter, not one picture)
 - `stickers.ts`: sticker rewards
 
 Interface text (buttons, hints) is in [`src/i18n/strings.ts`](src/i18n/strings.ts).

@@ -22,6 +22,7 @@ import { LessonPlayer } from './pages/LessonPlayer'
 import { ModuleHub } from './pages/ModuleHub'
 import { Parents } from './pages/Parents'
 import { PreSchool } from './pages/PreSchool'
+import { PreschoolQuiz } from './pages/PreschoolQuiz'
 import { Profiles } from './pages/Profiles'
 import { Quizzes } from './pages/Quizzes'
 import { Review } from './pages/Review'
@@ -107,6 +108,7 @@ export default function App() {
           <Route path="/preschool/math/odd" element={<Activity id="math-odd"><OddOneOutGame /></Activity>} />
           <Route path="/preschool/math/puzzle" element={<Activity id="math-puzzle"><PuzzleGame /></Activity>} />
 
+          <Route path="/preschool/quiz/:id" element={<PreschoolQuiz />} />
           <Route path="/preschool/rhymes" element={<RhymeList />} />
           <Route path="/preschool/rhymes/:id" element={<RhymePlayer />} />
           <Route

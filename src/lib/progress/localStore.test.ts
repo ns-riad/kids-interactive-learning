@@ -28,6 +28,12 @@ describe('upgrade from version 1', () => {
     expect(data.settings).toMatchObject({ uiLang: 'en', breakMinutes: 15, openAllLessons: false })
   })
 
+  it('moves the old 7 to 10 age group into 4 to 6', () => {
+    const mem = fakeBrowser()
+    mem.set('khelaghor.progress.v2', JSON.stringify({ version: 2, profiles: [], activeId: null, kids: {}, settings: { ageBand: '7-10' } }))
+    expect(createLocalStore().get().settings.ageBand).toBe('4-6')
+  })
+
   it('happens when the store loads old data', () => {
     const mem = fakeBrowser()
     mem.set('khelaghor.progress.v1', JSON.stringify({ version: 1, stars: { rhymes: 3 }, completed: {}, settings: {} }))
@@ -69,8 +75,9 @@ describe('local store', () => {
     expect(rhymes).toMatchObject({ unit: 'cards', done: 2 })
     expect(rhymes.total).toBeGreaterThan(1)
     const math = moduleProgress(kid, 'math')
-    expect(math).toMatchObject({ unit: 'activities', done: 1, total: 6 })
-    expect(math.share).toBeCloseTo(0.5 / 6)
+    // 6 games and the Math quiz.
+    expect(math).toMatchObject({ unit: 'activities', done: 1, total: 7 })
+    expect(math.share).toBeCloseTo(0.5 / 7)
   })
 
   it('teaches Pre-School games next to lessons', () => {

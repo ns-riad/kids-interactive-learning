@@ -4,4 +4,5 @@ export type Lang = 'bn' | 'en'
 export type Bi = { bn: string; en: string }
 
 /** Age bands used to filter activities on the home screen. */
-export type AgeBand = '1-3' | '4-6' | '7-10'
+/** Pre-School age groups. (An older '7-10' group was merged into '4-6'.) */
+export type AgeBand = '1-3' | '4-6'

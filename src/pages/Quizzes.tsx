@@ -1,7 +1,10 @@
 import { CircleHelp, Lock, RotateCcw, Star } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Page } from '../components/Page'
+import { activities } from '../content/activities'
 import { books, lessonsOf } from '../content/curriculum'
+import { preschoolQuizzes } from '../content/preschool-quiz'
+import { preTeachId } from '../lib/teaching'
 import { classTitle, subjectStyle } from '../content/curriculum/subjects'
 import { useT } from '../i18n/useT'
 import { isUnlocked, lessonMastery } from '../lib/learning'
@@ -19,6 +22,35 @@ export function Quizzes() {
         <RotateCcw size={32} />
         <span className="text-2xl font-extrabold">{L('আজকের অনুশীলন', 'Today’s review')}</span>
       </Link>
+
+      <section className="mt-6">
+        <h2 className="text-2xl font-extrabold text-sky">{pick(classTitle(0))}</h2>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          {activities
+            .filter((a) => a.quiz)
+            .map((a) => {
+              const stars = kid.lessons[preTeachId(a.id)]?.stars ?? 0
+              return (
+                <Link key={a.id} to={a.path} className="lift flex items-center gap-3 rounded-3xl bg-white p-3 shadow">
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-grape text-white">
+                    <CircleHelp size={24} />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-lg font-bold">{pick(a.title)}</span>
+                    <span className="block text-sm text-ink/60">{L(`${N(preschoolQuizzes[a.id].length)}টি প্রশ্ন`, `${preschoolQuizzes[a.id].length} questions`)}</span>
+                  </span>
+                  {stars > 0 && (
+                    <span className="flex shrink-0">
+                      {[1, 2, 3].map((i) => (
+                        <Star key={i} size={16} className={i <= stars ? 'text-sun' : 'text-ink/15'} fill="currentColor" strokeWidth={1.2} />
+                      ))}
+                    </span>
+                  )}
+                </Link>
+              )
+            })}
+        </div>
+      </section>
 
       {books.map((book) => {
         const withQuiz = lessonsOf(book).filter((l) => l.content?.quiz?.length)

@@ -2,8 +2,12 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { bnWords } from '../wordbank/bn'
-import { books, lessonsOf } from './index'
-import type { Book, Pic } from './types'
+import { activities } from '../activities'
+import { banglaConsonants, banglaVowels } from '../bangla-alphabet'
+import { englishLetters } from '../english-alphabet'
+import { bnQuizWords, enQuizWords, preschoolQuizzes } from '../preschool-quiz'
+import { books, lessonsOf, quizItemById } from './index'
+import type { Book, Choice, Pic } from './types'
 
 const publicDir = join(__dirname, '../../../public')
 const pageFile = (book: Book, printed: number) => join(publicDir, 'books', book.id, `p${String(printed + book.pdfPageOffset).padStart(3, '0')}.webp`)
@@ -68,5 +72,42 @@ describe('word bank', () => {
       expect(x + w).toBeLessThanOrEqual(100)
       expect(y + h).toBeLessThanOrEqual(100)
     }
+  })
+})
+
+describe('Pre-School quizzes', () => {
+  const all = Object.entries(preschoolQuizzes)
+  const same = (a: Choice, b: Choice) => a.text === b.text && JSON.stringify(a.pic) === JSON.stringify(b.pic)
+
+  it('belong to a quiz activity, with many practice questions each', () => {
+    for (const [id, items] of all) {
+      expect(activities.find((a) => a.id === id)?.quiz, id).toBe(true)
+      expect(items.length, id).toBeGreaterThanOrEqual(20)
+    }
+    expect(activities.filter((a) => a.quiz).map((a) => a.id).sort()).toEqual(Object.keys(preschoolQuizzes).sort())
+  })
+
+  it('have unique ids under pre:<quiz>, and one right answer among distinct choices', () => {
+    const ids = new Set<string>()
+    for (const [id, items] of all) {
+      for (const q of items) {
+        expect(q.id.startsWith(`pre:${id}:`), q.id).toBe(true)
+        expect(ids.has(q.id), q.id).toBe(false)
+        ids.add(q.id)
+        expect(q.choices.length, q.id).toBeGreaterThanOrEqual(2)
+        const right = q.choices[q.answer]
+        expect(q.choices.filter((c) => same(c, right)), q.id).toHaveLength(1)
+      }
+    }
+  })
+
+  it('use other picture words than the letter cards', () => {
+    const cardWords = new Set([...banglaVowels, ...banglaConsonants, ...englishLetters].map((l) => l.word))
+    const quizWords = [...Object.values(bnQuizWords), ...Object.values(enQuizWords)].flat()
+    expect(quizWords.filter((w) => cardWords.has(w.word)).map((w) => w.word)).toEqual([])
+  })
+
+  it('are found by the daily review', () => {
+    for (const [, items] of all) for (const q of items) expect(quizItemById(q.id)).toBe(q)
   })
 })
