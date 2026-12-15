@@ -32,8 +32,9 @@ export function BookPageView({ book, pages, startDrawing = false }: { book: Book
     if (pages[i + 1]) new Image().src = pageUrl(book, pages[i + 1])
   }, [book, pages, i])
 
-  // Small floating buttons on the page's own top margin, so the page gets the whole screen.
+  // The same controls sit above the page on phones and beside it on desktop.
   const pill = 'flex h-9 items-center justify-center rounded-full bg-white/85 shadow backdrop-blur hover:bg-white disabled:opacity-30'
+  const zoomLabel = zoom ? L('ছোট করো', 'Zoom out') : L('বড় করো', 'Zoom in')
   const overlay = (
     <div className="book-controls pointer-events-none absolute inset-x-2 top-2 z-[1] flex items-start justify-between gap-2">
       <div className="pointer-events-auto flex items-center gap-1">
@@ -54,8 +55,9 @@ export function BookPageView({ book, pages, startDrawing = false }: { book: Book
       </div>
       <div className="pointer-events-auto flex items-center gap-1">
         {!drawing && (
-          <button className={`${pill} w-9`} onClick={() => setZoom((z) => !z)} aria-label={zoom ? L('ছোট করো', 'Zoom out') : L('বড় করো', 'Zoom in')}>
+          <button className={`${pill} w-9`} onClick={() => setZoom((z) => !z)} aria-label={zoomLabel}>
             {zoom ? <ZoomOut size={18} /> : <ZoomIn size={18} />}
+            <span className="hidden lg:inline">{zoomLabel}</span>
           </button>
         )}
         <button
@@ -76,7 +78,7 @@ export function BookPageView({ book, pages, startDrawing = false }: { book: Book
     <div className="book-viewport">
       <div className={`book-sheet relative mx-auto max-w-full ${zoom ? 'w-full' : 'w-fit'}`}>
         {overlay}
-        <div className={`rounded-3xl bg-white shadow-md ${zoom ? 'book-zoom overflow-auto' : 'overflow-hidden'}`}>
+        <div className={`book-paper rounded-3xl bg-white shadow-md ${zoom ? 'book-zoom overflow-auto' : 'overflow-hidden'}`}>
           <AnimatePresence mode="wait" initial={false} custom={dir}>
             <motion.img
               key={page}

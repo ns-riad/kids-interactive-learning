@@ -107,26 +107,30 @@ function Player({ lesson }: { lesson: Lesson }) {
   const related = activities.filter((a) => a.lessons?.includes(lesson.id))
   const result = kid.lessons[lesson.id]
 
+  const progress = (
+    <div className="lesson-progress sticky top-16 z-10 -mx-3 bg-cream/85 px-3 pt-1 pb-2 backdrop-blur sm:-mx-6 sm:px-6">
+      <div className="flex gap-1.5">
+        {steps.map((s, i) => (
+          <button
+            key={i}
+            onClick={() => go(i)}
+            aria-current={i === index ? 'step' : undefined}
+            aria-label={stepLabel(s, L, pick)}
+            title={stepLabel(s, L, pick)}
+            className={`h-3 flex-1 rounded-full transition-colors ${i < index ? 'bg-leaf' : i === index ? 'bg-tiger' : 'bg-ink/10 hover:bg-ink/20'}`}
+          />
+        ))}
+      </div>
+      <p className="mt-1 text-center text-lg font-bold text-ink/70">{stepLabel(current, L, pick)}</p>
+    </div>
+  )
+
   return (
     <Page title={title} backTo={back} className={reader ? `lesson-reader pb-10 ${teaching ? 'is-teaching' : ''}` : undefined}>
-      {/* Step progress */}
-      <div className="lesson-progress sticky top-16 z-10 -mx-3 bg-cream/85 px-3 pt-1 pb-2 backdrop-blur sm:-mx-6 sm:px-6">
-        <div className="flex gap-1.5">
-          {steps.map((s, i) => (
-            <button
-              key={i}
-              onClick={() => go(i)}
-              aria-current={i === index ? 'step' : undefined}
-              aria-label={stepLabel(s, L, pick)}
-              title={stepLabel(s, L, pick)}
-              className={`h-3 flex-1 rounded-full transition-colors ${i < index ? 'bg-leaf' : i === index ? 'bg-tiger' : 'bg-ink/10 hover:bg-ink/20'}`}
-            />
-          ))}
-        </div>
-        <p className="mt-1 text-center text-lg font-bold text-ink/70">{stepLabel(current, L, pick)}</p>
-      </div>
+      {!reader && progress}
 
       <motion.section key={index} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="py-3">
+        {reader && progress}
         {current.kind === 'pages' && (
           <div className="reader-pages flex flex-col gap-3">
             <BookPageView book={book} pages={lesson.pages} />
