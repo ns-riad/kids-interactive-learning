@@ -181,7 +181,7 @@ export function createLocalStore(): ProgressStore {
       commit({ ...data, settings: { ...data.settings, ...patch } })
     },
     resetActive() {
-      kid(() => emptyKid())
+      kid(() => ({ ...emptyKid(), resetAt: now() }))
     },
   }
 }

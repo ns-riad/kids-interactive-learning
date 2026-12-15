@@ -31,11 +31,17 @@ export function Gradebook() {
   const asked = quizzes.reduce((n, l) => n + l.asked, 0)
   const right = quizzes.reduce((n, l) => n + l.firstTry, 0)
   const overall = asked ? right / asked : null
-  const gradebooks = books.map((b) => bookGrade(kid, b)).filter((g) => g.withQuiz > 0 || g.attempted > 0)
+  // The learner's own class, plus books of another class they have already tried
+  // (a child may try harder lessons). "Show all classes" lists the rest too.
+  const [allClasses, setAllClasses] = useState(false)
+  const ownClass = profile?.classNo
+  const allGrades = books.map((b) => bookGrade(kid, b)).filter((g) => g.withQuiz > 0 || g.attempted > 0)
+  const gradebooks = allGrades.filter((g) => allClasses || !ownClass || g.book.classNo === ownClass || g.attempted > 0)
+  const hidden = allGrades.length - gradebooks.length
   const review = attemptsFor(kid, null)
-  // Subjects with tries start open; tap a subject to open or close it.
+  // Every subject starts closed; tap it to open or close it.
   const [opened, setOpened] = useState<Record<string, boolean>>({})
-  const isOpen = (id: string, attempted: number) => opened[id] ?? attempted > 0
+  const isOpen = (id: string) => opened[id] ?? false
 
   return (
     <Page title={L('গ্রেডবুক', 'Gradebook')} backTo="/">
@@ -82,11 +88,11 @@ export function Gradebook() {
         return (
           <section key={g.book.id} className="mt-6 overflow-hidden rounded-[2rem] bg-white shadow">
             <button
-              onClick={() => setOpened((o) => ({ ...o, [g.book.id]: !isOpen(g.book.id, g.attempted) }))}
-              aria-expanded={isOpen(g.book.id, g.attempted)}
+              onClick={() => setOpened((o) => ({ ...o, [g.book.id]: !isOpen(g.book.id) }))}
+              aria-expanded={isOpen(g.book.id)}
               className={`flex w-full flex-wrap items-center gap-3 p-4 text-left ${s.bg} text-white`}
             >
-              {isOpen(g.book.id, g.attempted) ? <ChevronDown size={26} className="shrink-0" /> : <ChevronRight size={26} className="shrink-0" />}
+              {isOpen(g.book.id) ? <ChevronDown size={26} className="shrink-0" /> : <ChevronRight size={26} className="shrink-0" />}
               <h2 className="flex-1 text-2xl font-extrabold">
                 {pick(s.title)} · {pick(classTitle(g.book.classNo))}
               </h2>
@@ -97,7 +103,7 @@ export function Gradebook() {
               </span>
               <GradeBadge grade={g.grade} size={40} />
             </button>
-            {isOpen(g.book.id, g.attempted) && (
+            {isOpen(g.book.id) && (
               <>
                 <div className="hidden grid-cols-[1fr_4rem_5rem_4rem_5rem_4rem] gap-2 border-b border-ink/10 px-4 py-2 text-sm font-bold text-ink/60 sm:grid">
                   <span>{L('পাঠ', 'Lesson')}</span>
@@ -129,6 +135,15 @@ export function Gradebook() {
           </section>
         )
       })}
+
+      {ownClass && (hidden > 0 || allClasses) && (
+        <button onClick={() => setAllClasses(!allClasses)} className="lift mt-6 flex items-center gap-2 rounded-full bg-white px-5 py-2 text-lg font-bold shadow">
+          {allClasses ? <ChevronDown size={20} /> : <ChevronRight size={20} />}
+          {allClasses
+            ? L(`শুধু ${pick(classTitle(ownClass))} আর চেষ্টা করা বই দেখাও`, `Show only ${pick(classTitle(ownClass))} and books tried`)
+            : L(`অন্য শ্রেণির বইও দেখাও (${N(hidden)})`, `Show other class books too (${hidden})`)}
+        </button>
+      )}
 
       {review.length > 0 && (
         <section className="mt-6">

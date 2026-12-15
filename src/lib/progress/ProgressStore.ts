@@ -49,6 +49,11 @@ export type KidProgress = {
   cards: Record<string, Card>
   log: QuizLog[]
   lastLessonId?: string
+  /**
+   * When a grown-up last erased this child's progress. Sync drops anything older, so the
+   * account's copy cannot bring the old progress back.
+   */
+  resetAt?: number
 }
 
 export type Settings = {

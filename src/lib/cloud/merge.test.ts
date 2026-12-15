@@ -32,6 +32,49 @@ describe('mergeKid', () => {
     expect(m.streak).toEqual({ count: 5, lastDay: '2026-12-12' })
   })
 
+  it('a reset is not undone by the older cloud copy', () => {
+    const cloud = kid({
+      xp: 300,
+      stars: { 'bn-vowels': 3 },
+      completed: { 'bn-vowels:অ': true },
+      lessons: { 'c1-bangla:19': { stars: 3, best: 1, last: 1, attempts: 2, doneAt: 50 } },
+      cards: { a: { box: 4, due: 20, lapses: 0, seen: 5 } },
+      log: [{ at: 50, lessonId: 'c1-bangla:19', asked: 8, firstTry: 8, xp: 80 }],
+      lastLessonId: 'c1-bangla:19',
+    })
+    const device = kid({ resetAt: 100 })
+    for (const m of [mergeKid(device, cloud), mergeKid(cloud, device)]) {
+      expect(m.xp).toBe(0)
+      expect(m.stars).toEqual({})
+      expect(m.completed).toEqual({})
+      expect(m.lessons).toEqual({})
+      expect(m.cards).toEqual({})
+      expect(m.log).toEqual([])
+      expect(m.lastLessonId).toBeUndefined()
+      expect(m.resetAt).toBe(100)
+    }
+  })
+
+  it('keeps what was learned after the reset, on either side', () => {
+    const reset = kid({ resetAt: 100, xp: 50, log: [{ at: 120, lessonId: 'c1-math:1', asked: 5, firstTry: 5, xp: 50 }] })
+    const offline = kid({
+      xp: 400,
+      lessons: {
+        'c1-bangla:1': { stars: 3, best: 1, last: 1, attempts: 1, doneAt: 10 },
+        'c1-bangla:2': { stars: 2, best: 0.7, last: 0.7, attempts: 1, doneAt: 150 },
+      },
+      log: [
+        { at: 10, lessonId: 'c1-bangla:1', asked: 5, firstTry: 5, xp: 350 },
+        { at: 150, lessonId: 'c1-bangla:2', asked: 5, firstTry: 3, xp: 50 },
+      ],
+    })
+    const m = mergeKid(reset, offline)
+    expect(Object.keys(m.lessons)).toEqual(['c1-bangla:2'])
+    expect(m.log.map((l) => l.at)).toEqual([120, 150])
+    expect(m.xp).toBe(50)
+    expect(fingerprint(mergeKid(m, m))).toBe(fingerprint(m))
+  })
+
   it('is the same thing merged with itself', () => {
     const k = kid({ xp: 5, completed: { x: true }, lastLessonId: 'c1-bangla:2' })
     expect(fingerprint(mergeKid(k, k))).toBe(fingerprint(k))

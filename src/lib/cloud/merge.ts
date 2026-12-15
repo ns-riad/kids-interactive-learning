@@ -3,7 +3,7 @@
  * Nothing learned is lost: the better or newer value of each piece wins.
  */
 import type { Card, Streak } from '../srs'
-import type { KidProgress, LessonResult, QuizLog } from '../progress/ProgressStore'
+import { emptyKid, type KidProgress, type LessonResult, type QuizLog } from '../progress/ProgressStore'
 
 export const LOG_LIMIT = 300
 
@@ -48,9 +48,31 @@ function mergeLog(a: QuizLog[], b: QuizLog[]): QuizLog[] {
   return [...seen.values()].sort((x, y) => x.at - y.at).slice(-LOG_LIMIT)
 }
 
+/**
+ * Progress from a side that has not seen the latest reset: only what happened after the
+ * reset is kept (quizzes and lessons finished later, e.g. on a device that was offline).
+ */
+function afterReset(k: KidProgress, resetAt: number): KidProgress {
+  if ((k.resetAt ?? 0) >= resetAt) return k
+  const log = k.log.filter((l) => l.at > resetAt)
+  return {
+    ...emptyKid(),
+    xp: log.reduce((s, l) => s + l.xp, 0),
+    lessons: Object.fromEntries(Object.entries(k.lessons).filter(([, r]) => r.doneAt > resetAt)),
+    log,
+    resetAt,
+  }
+}
+
 /** `a` is this device; on a tie its "last lesson" is kept. */
 export function mergeKid(a: KidProgress, b: KidProgress): KidProgress {
+  const resetAt = Math.max(a.resetAt ?? 0, b.resetAt ?? 0)
+  if (resetAt > 0) {
+    a = afterReset(a, resetAt)
+    b = afterReset(b, resetAt)
+  }
   return {
+    ...(resetAt > 0 ? { resetAt } : {}),
     stars: maxRecord(a.stars, b.stars),
     completed: { ...b.completed, ...a.completed },
     xp: Math.max(a.xp, b.xp),

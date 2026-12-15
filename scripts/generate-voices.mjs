@@ -9,6 +9,8 @@
  *   npm run voices -- --only=bn          only Bangla (or --only=en)
  *   npm run voices -- --force            remake clips that already exist
  *   npm run voices -- --match=rhyme-     only clips whose name contains this text
+ *   npm run voices -- --book=c1-bangla   only clips of one textbook's lessons
+ *   npm run voices -- --quiz             only quiz questions (the most heard clips)
  *
  * Settings go in .env.local (never uploaded to GitHub):
  *   ELEVENLABS_API_KEY=...        from elevenlabs.io, Developers, API Keys
@@ -50,6 +52,8 @@ const force = flag('force')
 const only = opt('only')
 const match = opt('match')
 const limit = Number(opt('limit') ?? Infinity)
+const book = opt('book')
+const quizOnly = flag('quiz')
 
 // ---- settings from .env.local (or the environment) ----
 const envFile = join(root, '.env.local')
@@ -67,7 +71,7 @@ const tempo = { bn: Number(process.env.ELEVENLABS_TEMPO_BN || 1), en: Number(pro
 // ---- every clip the site uses (must match the clipIds in src/) ----
 /** @type {{lang: 'bn'|'en', id: string, text: string}[]} */
 const clips = []
-const add = (lang, id, text) => clips.push({ lang, id: id.normalize('NFC'), text: spoken(text) })
+const add = (lang, id, text, from = {}) => clips.push({ lang, id: id.normalize('NFC'), text: spoken(text), ...from })
 
 for (const [lang, items] of [['bn', [...banglaVowels, ...banglaConsonants]], ['en', englishLetters]]) {
   for (const it of items) {
@@ -85,28 +89,36 @@ for (const [id, text] of Object.entries(phrases)) {
 
 // Textbook lessons: word bank, letter cards, read lines and quiz prompts.
 for (const w of bnWords) add('bn', `word-${w.bn}`, w.bn)
-for (const lessons of Object.values(lessonContent)) {
+for (const [book, lessons] of Object.entries(lessonContent)) {
   for (const lesson of Object.values(lessons)) {
     for (const step of lesson.steps) {
       if (step.kind === 'letters') {
         for (const l of step.letters) {
           const text = `${l.letter}। ${l.sentence ?? l.word}`
-          add('bn', textClip(text), text)
+          add('bn', textClip(text), text, { book })
         }
       }
-      if (step.kind === 'read') for (const line of step.lines) add(step.lang ?? 'bn', textClip(line), line)
+      if (step.kind === 'read') for (const line of step.lines) add(step.lang ?? 'bn', textClip(line), line, { book })
     }
-    for (const q of lesson.quiz ?? []) if (q.say) add(q.say.lang, q.say.clip ?? textClip(q.say.text), q.say.text)
+    for (const q of lesson.quiz ?? []) if (q.say) add(q.say.lang, q.say.clip ?? textClip(q.say.text), q.say.text, { book, quiz: true })
   }
 }
 
 // Same word on two letter cards (e.g. a repeated picture word) needs only one clip.
-const unique = [...new Map(clips.map((c) => [`${c.lang}/${c.id}`, c])).values()]
+const byFile = new Map()
+for (const c of clips) {
+  const k = `${c.lang}/${c.id}`
+  const had = byFile.get(k)
+  byFile.set(k, had ? { ...had, book: had.book ?? c.book, quiz: had.quiz || c.quiz } : c)
+}
+const unique = [...byFile.values()]
 
 const fileFor = (c) => join(root, 'public', 'audio', c.lang, `${c.id}.mp3`)
 const todo = unique
   .filter((c) => !only || c.lang === only)
   .filter((c) => !match || c.id.includes(match))
+  .filter((c) => !book || c.book === book)
+  .filter((c) => !quizOnly || c.quiz)
   .filter((c) => force || !existsSync(fileFor(c)))
   .slice(0, limit)
 

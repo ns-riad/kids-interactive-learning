@@ -1,4 +1,4 @@
-import { BarChart3, BookOpen, ChevronRight, ClipboardList, GraduationCap, Lock, LockOpen, Pencil, Plus, Settings2, Timer, Trash2, Users, Volume2 } from 'lucide-react'
+import { BarChart3, BookOpen, Info, ChevronRight, ClipboardList, GraduationCap, Lock, LockOpen, Pencil, Plus, Settings2, Timer, Trash2, Users, Volume2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Avatar } from '../components/Avatar'
@@ -41,6 +41,37 @@ function ParentDashboard() {
   return (
     <Page title={L('বড়দের জন্য', 'For grown-ups')} backTo="/">
       <div className="grid gap-4 py-4 md:grid-cols-2">
+        <details className={`${card} md:col-span-2`}>
+          <summary className={`${h2} cursor-pointer`}>
+            <Info className="text-sky" /> {L('কে কী করতে পারে?', 'Who can do what?')}
+          </summary>
+          <ul className="mt-3 flex list-disc flex-col gap-2 pl-6 text-lg text-ink/80">
+            <li>
+              {L(
+                'যে কেউ সাইট খুললে সে শিক্ষার্থী। কোনো অ্যাকাউন্ট লাগে না: নাম, ছবি আর শ্রেণি বেছে শেখা শুরু করে। অগ্রগতি শুধু এই ডিভাইসে থাকে।',
+                'Anyone who opens the site is a learner. No account is needed: they pick a name, picture and class and start. Progress stays on this device.',
+              )}
+            </li>
+            <li>
+              {L(
+                'শিক্ষার্থী তার শ্রেণির বই আগে দেখে, তবে চাইলে অন্য শ্রেণির বইও খুলতে পারে। গ্রেডবুকে নিজের শ্রেণি আর যে বইয়ে কুইজ খেলেছে তা দেখায়।',
+                'A learner sees their own class first but can open the other class too. The gradebook shows their class plus any book they have tried.',
+              )}
+            </li>
+            <li>
+              {L(
+                'এই বড়দের ঘর একটা যোগের অঙ্ক দিয়ে আটকানো, যাতে ছোটরা ভুল করে কিছু বদলে না ফেলে।',
+                'This grown-up area is behind a sum, so young children do not change settings by mistake.',
+              )}
+            </li>
+            <li>
+              {L(
+                'বাবা-মা বা শিক্ষক সাইন ইন করলে অগ্রগতি অ্যাকাউন্টে জমা হয় আর অন্য ডিভাইসে মেলে। শিক্ষক ক্লাস কোড বানান, পড়ান আর সব শিক্ষার্থীর রিপোর্ট দেখেন। শিশুদের কোনো অ্যাকাউন্ট লাগে না।',
+                'A parent or teacher who signs in keeps progress in their account and on every device. Teachers make class codes, teach and see reports. Children never need an account.',
+              )}
+            </li>
+          </ul>
+        </details>
         <AccountCard />
         <Link to="/teach" className={`${card} lift flex items-center gap-4`}>
           <GraduationCap size={44} className="shrink-0 text-grape" />
@@ -182,11 +213,17 @@ function ParentDashboard() {
           {viewed && (
             <button
               onClick={() => {
-                if (confirm(L(`${viewed.name}-এর তারা ও অগ্রগতি মুছে ফেলবেন?`, `Erase ${viewed.name}'s stars and progress?`))) {
+                const msg =
+                  cloud.status === 'signedIn'
+                    ? L(`${viewed.name}-এর তারা ও অগ্রগতি এই ডিভাইস আর অ্যাকাউন্ট দুই জায়গা থেকেই মুছে যাবে। মুছবেন?`, `Erase ${viewed.name}'s stars and progress on this device and in the account?`)
+                    : L(`${viewed.name}-এর তারা ও অগ্রগতি মুছে ফেলবেন?`, `Erase ${viewed.name}'s stars and progress?`)
+                if (confirm(msg)) {
                   const was = data.activeId
                   store.setActive(viewed.id)
                   store.resetActive()
                   store.setActive(was)
+                  // Save the reset to the account now, so the old progress cannot come back.
+                  void cloud.engine?.flush()
                 }
               }}
               className="mt-3 rounded-full bg-berry px-5 py-2 text-lg font-bold text-white shadow"
