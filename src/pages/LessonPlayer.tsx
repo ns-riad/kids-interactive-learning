@@ -67,9 +67,11 @@ function Player({ lesson }: { lesson: Lesson }) {
     [content],
   )
   const quizIndex = steps.findIndex((s) => s.kind === 'quiz')
+  const [notesOpen, setNotesOpen] = useState(false)
   // ?step=quiz opens the quiz straight away.
   const [index, setIndex] = useState(() => (params.get('step') === 'quiz' && quizIndex > 0 ? quizIndex : 0))
   const current = steps[index]
+  const reader = current.kind === 'pages' || (current.kind === 'step' && current.step.kind === 'draw')
 
   useEffect(() => store.openedLesson(lesson.id), [store, lesson.id])
   useEffect(() => {
@@ -78,6 +80,7 @@ function Player({ lesson }: { lesson: Lesson }) {
 
   const go = (i: number) => {
     stopSpeaking()
+    setNotesOpen(false)
     setIndex(Math.max(0, Math.min(steps.length - 1, i)))
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
@@ -105,14 +108,15 @@ function Player({ lesson }: { lesson: Lesson }) {
   const result = kid.lessons[lesson.id]
 
   return (
-    <Page title={title} backTo={back}>
+    <Page title={title} backTo={back} className={reader ? `lesson-reader pb-10 ${teaching ? 'is-teaching' : ''}` : undefined}>
       {/* Step progress */}
-      <div className="sticky top-16 z-10 -mx-3 bg-cream/85 px-3 pt-1 pb-2 backdrop-blur sm:-mx-6 sm:px-6">
+      <div className="lesson-progress sticky top-16 z-10 -mx-3 bg-cream/85 px-3 pt-1 pb-2 backdrop-blur sm:-mx-6 sm:px-6">
         <div className="flex gap-1.5">
           {steps.map((s, i) => (
             <button
               key={i}
               onClick={() => go(i)}
+              aria-current={i === index ? 'step' : undefined}
               aria-label={stepLabel(s, L, pick)}
               title={stepLabel(s, L, pick)}
               className={`h-3 flex-1 rounded-full transition-colors ${i < index ? 'bg-leaf' : i === index ? 'bg-tiger' : 'bg-ink/10 hover:bg-ink/20'}`}
@@ -124,20 +128,15 @@ function Player({ lesson }: { lesson: Lesson }) {
 
       <motion.section key={index} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="py-3">
         {current.kind === 'pages' && (
-          <div className="flex flex-col gap-4">
+          <div className="reader-pages flex flex-col gap-3">
             <BookPageView book={book} pages={lesson.pages} />
-            {content?.teacherNotes && (
-              <details className="rounded-3xl bg-white p-4 shadow">
-                <summary className="flex cursor-pointer items-center gap-2 text-lg font-bold text-grape">
-                  <UserRound size={20} /> {L('শিক্ষক ও অভিভাবকের জন্য', 'For the teacher or parent')}
-                </summary>
-                <p className="mt-2 text-lg">{pick(content.teacherNotes)}</p>
-              </details>
-            )}
-            {quizIndex > 0 && (
-              <button onClick={() => go(quizIndex)} className="lift mx-auto flex items-center gap-2 rounded-full bg-grape px-6 py-3 text-xl font-bold text-white shadow">
-                <CircleHelp size={22} /> {L('সরাসরি কুইজে যাই', 'Go straight to the quiz')}
-              </button>
+            {notesOpen && content?.teacherNotes && (
+              <p id="teacher-notes" className="rounded-3xl bg-white p-4 text-lg shadow">
+                <b className="flex items-center gap-2 text-grape">
+                  <UserRound size={18} /> {L('শিক্ষক ও অভিভাবকের জন্য', 'For the teacher or parent')}
+                </b>
+                {pick(content.teacherNotes)}
+              </p>
             )}
             {!content && (
               <p className="rounded-3xl bg-white/70 p-4 text-center text-lg text-ink/70">
@@ -219,15 +218,37 @@ function Player({ lesson }: { lesson: Lesson }) {
 
       {/* Step navigation (the quiz moves on by itself) */}
       {current.kind !== 'done' && current.kind !== 'quiz' && (
-        <div className="flex justify-between gap-3 pb-6">
+        <div className="lesson-actions flex items-center justify-between gap-2 pb-6">
           <button
             onClick={() => go(index - 1)}
             disabled={index === 0}
-            className="lift flex items-center gap-2 rounded-full bg-white px-5 py-3 text-xl font-bold shadow disabled:invisible"
+            aria-label={L('আগে', 'Back')}
+            className="lift flex items-center gap-2 rounded-full bg-white px-4 py-3 text-xl font-bold shadow disabled:invisible sm:px-5"
           >
-            <ArrowLeft size={22} /> {L('আগে', 'Back')}
+            <ArrowLeft size={22} /> <span className="hidden sm:inline">{L('আগে', 'Back')}</span>
           </button>
-          <button onClick={() => go(index + 1)} className="lift flex items-center gap-2 rounded-full bg-tiger px-6 py-3 text-xl font-bold text-white shadow">
+          {current.kind === 'pages' && (
+            <span className="flex items-center gap-2">
+              {content?.teacherNotes && (
+                <button
+                  onClick={() => setNotesOpen((o) => !o)}
+                  aria-expanded={notesOpen}
+                  aria-controls="teacher-notes"
+                  aria-label={L('শিক্ষক ও অভিভাবকের জন্য', 'For the teacher or parent')}
+                  title={L('শিক্ষক ও অভিভাবকের জন্য', 'For the teacher or parent')}
+                  className={`lift flex h-12 w-12 items-center justify-center rounded-full shadow ${notesOpen ? 'bg-grape text-white' : 'bg-white text-grape'}`}
+                >
+                  <UserRound size={22} />
+                </button>
+              )}
+              {quizIndex > 0 && (
+                <button onClick={() => go(quizIndex)} className="lift flex items-center gap-2 rounded-full bg-grape px-4 py-3 text-xl font-bold text-white shadow sm:px-5">
+                  <CircleHelp size={22} /> {L('কুইজ', 'Quiz')}
+                </button>
+              )}
+            </span>
+          )}
+          <button onClick={() => go(index + 1)} className="lift flex items-center gap-2 rounded-full bg-tiger px-5 py-3 sm:px-6 text-xl font-bold text-white shadow">
             {steps[index + 1]?.kind === 'done' ? (
               <>
                 <Check size={22} /> {L('শেষ', 'Finish')}

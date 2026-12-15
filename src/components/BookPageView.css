@@ -1,0 +1,110 @@
+/* Phones in portrait and landscape. Only the textbook and drawing steps use this frame. */
+@media (width < 40rem), (pointer: coarse) and (height < 32rem) and (width < 64rem) {
+  .lesson-reader {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    padding-bottom: max(.5rem, env(safe-area-inset-bottom));
+  }
+  /* Move the teaching bar's spacer to the bottom, where the fixed bar sits. */
+  .lesson-reader.is-teaching { margin-top: -5rem; padding-bottom: 5rem; }
+  @media (width < 24rem) {
+    .lesson-reader header { gap: .25rem; padding-inline: .5rem; }
+    .lesson-reader header h1 { font-size: 1.125rem; }
+    .lesson-reader header > :is(a, button) { padding-inline: .5rem; }
+  }
+
+  .lesson-reader main,
+  .lesson-reader section,
+  .reader-pages,
+  .book-drawing,
+  .book-viewport {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .lesson-reader section { padding-block: 0; }
+  .lesson-reader .lesson-progress { position: static; padding-block: .25rem .5rem; }
+  .lesson-reader .lesson-progress p { display: none; }
+  .lesson-reader .lesson-progress button { height: .5rem; }
+
+  /* Measure the space left after the actual header, toolbar and navigation.
+     Keep the image and its paint canvas the same size, even as browser bars move. */
+  .book-viewport {
+    container-type: size;
+    justify-content: center;
+    min-height: 6rem;
+    --controls-space: 1.75rem;
+  }
+  .book-sheet { margin-top: var(--controls-space); }
+  .book-sheet > :not(.book-zoom) > img,
+  .book-zoom { max-height: calc(100cqh - var(--controls-space)); }
+
+  .book-controls {
+    inset: calc(-1 * var(--controls-space)) auto auto 50%;
+    transform: translateX(-50%);
+    width: max(100%, min(17rem, 100cqw));
+  }
+  .book-controls button { width: 2.5rem; height: 2.5rem; padding: 0; }
+  .book-controls button span { display: none; }
+  .book-controls > div > span { padding-inline: .5rem; white-space: nowrap; }
+
+  .book-drawing { gap: .25rem; }
+  .book-drawing > p, .drawing-row > span { display: none; }
+  .drawing-tools { position: relative; top: auto; padding: .25rem 0; }
+  .drawing-row { gap: .125rem; overflow: visible; }
+  .drawing-row button { flex-shrink: 1; width: 2.75rem; height: 2.5rem; }
+  .drawing-swatch { display: flex; }
+  .drawing-palette {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(100%, 19rem);
+    grid-template-columns: repeat(6, 1fr);
+    justify-items: center;
+    gap: .5rem .25rem;
+    padding: .75rem;
+    border-radius: 1.25rem;
+    background: white;
+    box-shadow: 0 6px 18px rgb(43 26 16 / .18);
+  }
+  .drawing-palette[data-open="true"] { display: grid; }
+
+  .lesson-reader .lesson-actions {
+    justify-content: center;
+    padding-block: .5rem 0;
+  }
+  .lesson-reader .lesson-actions > button:disabled { display: none; }
+  .lesson-reader .lesson-actions button {
+    height: 2.75rem;
+    padding: 0 1rem;
+    font-size: 1.125rem;
+    gap: .375rem;
+  }
+  .lesson-reader .lesson-actions [aria-controls="teacher-notes"] { width: 2.75rem; padding: 0; }
+  .reader-pages { position: relative; }
+  .reader-pages > p {
+    position: absolute;
+    inset: auto 0 0;
+    z-index: 11;
+    max-height: min(45dvh, 100%);
+    overflow-y: auto;
+  }
+
+  /* On a sideways phone the blank margin beside the page can hold the tools. */
+  @media (min-width: 35rem) and (max-height: 32rem) {
+    .book-viewport { --controls-space: 0px; }
+    .book-controls { width: 100cqw; }
+    .book-sheet > div:last-child { border-radius: .75rem; }
+    .book-drawing { position: relative; }
+    .drawing-tools { position: absolute; top: 3rem; width: 10.5rem; }
+    .drawing-row { display: grid; grid-template-columns: repeat(4, 2.5rem); }
+    .drawing-row button { width: 2.5rem; }
+    .drawing-palette { top: 0; left: 100%; transform: none; width: 19rem; margin: 0; }
+    .lesson-reader.is-teaching .lesson-actions { justify-content: flex-end; }
+  }
+}

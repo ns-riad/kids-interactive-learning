@@ -14,13 +14,14 @@ type Tool = 'brush' | 'fill' | 'eraser'
 /** Stroke: rub out where the finger goes. Object: tap to remove a whole shape or line. */
 type EraseMode = 'stroke' | 'object'
 const UNDO_LIMIT = 15
+const TAP_SLOP = 8 // CSS pixels
 
 /**
  * Draw and colour on a book page. The paint layer lies on top of the page with "multiply"
  * blending, so the printed black outlines always stay visible over the colours.
  * The drawing is saved for each child and page.
  */
-export function PageDrawing({ book, page }: { book: Book; page: number }) {
+export function PageDrawing({ book, page, overlay }: { book: Book; page: number; overlay?: ReactNode }) {
   const { L } = useT()
   const { activeId } = useProgress()
   const key = drawingKey(activeId ?? 'guest', book.id, page)
@@ -33,6 +34,8 @@ export function PageDrawing({ book, page }: { book: Book; page: number }) {
   const undo = useRef<ImageData[]>([])
   const redo = useRef<ImageData[]>([])
   const last = useRef<{ x: number; y: number } | null>(null)
+  /** Fill and whole-shape erase act on a tap, so a finger that scrolls the page paints nothing. */
+  const tap = useRef<{ id: number; x: number; y: number } | null>(null)
   const saveTimer = useRef<number | undefined>(undefined)
   const [ready, setReady] = useState(false)
   const [tool, setTool] = useState<Tool>('fill')
@@ -41,6 +44,9 @@ export function PageDrawing({ book, page }: { book: Book; page: number }) {
   const [canUndo, setCanUndo] = useState(false)
   const [canRedo, setCanRedo] = useState(false)
   const [eraseMode, setEraseMode] = useState<EraseMode>('stroke')
+  /** Phones: the colours open from one swatch, to keep the toolbar to one row. */
+  const [palette, setPalette] = useState(false)
+  const tapTool = tool === 'fill' || (tool === 'eraser' && eraseMode === 'object')
 
   // Load the page (for the outlines) and the saved drawing. The parent keys this component
   // by page, so state starts fresh for each page.
@@ -125,8 +131,28 @@ export function PageDrawing({ book, page }: { book: Book; page: number }) {
   }
 
   const down = (e: PointerEvent<HTMLCanvasElement>) => {
+    if (!e.isPrimary) {
+      tap.current = null
+      return
+    }
     if (!ready) return
+    if (palette) {
+      setPalette(false)
+      return
+    }
     e.currentTarget.setPointerCapture(e.pointerId)
+    if (tapTool) {
+      tap.current = { id: e.pointerId, x: e.clientX, y: e.clientY }
+      return
+    }
+    const p = toCanvas(e)
+    pushUndo()
+    last.current = p
+    stroke(p, { x: p.x + 0.1, y: p.y + 0.1 })
+  }
+
+  /** A tap with the fill or whole-shape tool. */
+  const tapAt = (e: PointerEvent<HTMLCanvasElement>) => {
     const p = toCanvas(e)
     pushUndo()
     if (tool === 'fill') {
@@ -141,7 +167,7 @@ export function PageDrawing({ book, page }: { book: Book; page: number }) {
       } else dropUndo()
       return
     }
-    if (tool === 'eraser' && eraseMode === 'object') {
+    if (tool === 'eraser') {
       const c = paintRef.current!
       const img = ctx().getImageData(0, 0, c.width, c.height)
       const reach = Math.round((c.width / c.getBoundingClientRect().width) * 14)
@@ -149,20 +175,27 @@ export function PageDrawing({ book, page }: { book: Book; page: number }) {
         ctx().putImageData(img, 0, 0)
         scheduleSave()
       } else dropUndo()
-      return
     }
-    last.current = p
-    stroke(p, { x: p.x + 0.1, y: p.y + 0.1 })
+  }
+
+  const withinTap = (e: PointerEvent<HTMLCanvasElement>) => {
+    const t = tap.current
+    return t && t.id === e.pointerId && Math.hypot(e.clientX - t.x, e.clientY - t.y) < TAP_SLOP
   }
 
   const move = (e: PointerEvent<HTMLCanvasElement>) => {
-    if (!last.current) return
+    // A drag that returns to its starting point must still count as a drag.
+    if (tap.current && !withinTap(e)) tap.current = null
+    if (!e.isPrimary || !last.current) return
     const p = toCanvas(e)
     stroke(last.current, p)
     last.current = p
   }
 
-  const up = () => {
+  const finish = (e: PointerEvent<HTMLCanvasElement>) => {
+    if (!e.isPrimary) return
+    if (e.type === 'pointerup' && withinTap(e)) tapAt(e)
+    tap.current = null
     if (last.current) scheduleSave()
     last.current = null
   }
@@ -197,109 +230,117 @@ export function PageDrawing({ book, page }: { book: Book; page: number }) {
     void deleteDrawing(key)
   }
 
+  const round = 'lift flex h-10 w-10 shrink-0 items-center justify-center rounded-full shadow sm:h-11 sm:w-11'
   const toolBtn = (t: Tool, icon: ReactNode, label: string) => (
     <button
-      onClick={() => setTool(t)}
+      onClick={() => {
+        setPalette(false)
+        setTool(t)
+      }}
       aria-label={label}
       title={label}
       aria-pressed={tool === t}
-      className={`lift flex h-12 items-center gap-1 rounded-full px-3 text-base font-bold shadow ${tool === t ? 'bg-ink text-white' : 'bg-white'}`}
+      className={`${round} ${tool === t ? 'bg-ink text-white' : 'bg-white'}`}
     >
       {icon}
-      <span className="hidden sm:inline">{label}</span>
     </button>
   )
+  const sized = tool === 'brush' || (tool === 'eraser' && eraseMode === 'stroke')
+  const colours = COLORS.map((c) => (
+    <button
+      key={c}
+      role="radio"
+      aria-checked={color === c}
+      aria-label={c}
+      onClick={() => {
+        setColor(c)
+        setPalette(false)
+        if (tool === 'eraser') setTool('brush')
+      }}
+      className={`h-9 w-9 shrink-0 rounded-full shadow transition-transform ${color === c ? 'scale-110 ring-4 ring-white outline-2 outline-ink' : 'hover:scale-110'}`}
+      style={{ background: c }}
+    />
+  ))
 
   return (
-    <div className="flex flex-col gap-3">
-      {/* Stays under the top bar while the page scrolls, so tools and colours are always at hand. */}
-      <div className="sticky top-[var(--topbar-h,4rem)] z-10 flex flex-col gap-2 rounded-3xl bg-cream/90 p-2 shadow-sm backdrop-blur">
-        <div className="flex flex-wrap items-center justify-center gap-2">
-          {toolBtn('fill', <PaintBucket size={22} />, L('রং ঢালি', 'Fill'))}
-          {toolBtn('brush', <Brush size={22} />, L('তুলি', 'Brush'))}
-          {toolBtn('eraser', <Eraser size={22} />, L('রাবার', 'Eraser'))}
-          {tool === 'eraser' && (
-            <span className="flex items-center gap-1 rounded-full bg-white p-1 shadow">
-              {(
-                [
-                  ['stroke', <Eraser key="s" size={18} />, L('ঘষে মুছি', 'Rub out')],
-                  ['object', <Shapes key="o" size={18} />, L('পুরোটা মুছি', 'Whole shape')],
-                ] as const
-              ).map(([m, icon, label]) => (
-                <button
-                  key={m}
-                  onClick={() => setEraseMode(m)}
-                  aria-pressed={eraseMode === m}
-                  title={label}
-                  className={`flex h-10 items-center gap-1 rounded-full px-3 text-sm font-bold ${eraseMode === m ? 'bg-ink text-white' : ''}`}
-                >
-                  {icon} {label}
-                </button>
-              ))}
-            </span>
-          )}
-          {(tool === 'brush' || (tool === 'eraser' && eraseMode === 'stroke')) && (
-            <span className="flex items-center gap-1 rounded-full bg-white px-2 py-1 shadow">
-              {SIZES.map((s) => (
-                <button key={s} onClick={() => setSize(s)} aria-label={`${s}`} className={`flex h-10 w-10 items-center justify-center rounded-full ${size === s ? 'bg-cream ring-2 ring-ink' : ''}`}>
-                  <span className="rounded-full bg-ink" style={{ width: s / 2.4 + 4, height: s / 2.4 + 4 }} />
-                </button>
-              ))}
-            </span>
-          )}
-          <button
-            onClick={doUndo}
-            disabled={!canUndo}
-            aria-label={L('আগের মতো', 'Undo')}
-            title={L('আগের মতো', 'Undo')}
-            className="lift flex h-12 w-12 items-center justify-center rounded-full bg-white shadow disabled:opacity-30"
-          >
-            <Undo2 size={22} />
-          </button>
-          <button
-            onClick={doRedo}
-            disabled={!canRedo}
-            aria-label={L('আবার করি', 'Redo')}
-            title={L('আবার করি', 'Redo')}
-            className="lift flex h-12 w-12 items-center justify-center rounded-full bg-white shadow disabled:opacity-30"
-          >
-            <Redo2 size={22} />
-          </button>
-          <button onClick={clear} aria-label={L('সব মুছি', 'Clear')} title={L('সব মুছি', 'Clear')} className="lift flex h-12 w-12 items-center justify-center rounded-full bg-white text-berry shadow">
-            <Trash2 size={22} />
-          </button>
-        </div>
-        <div className="flex flex-wrap justify-center gap-2" role="radiogroup" aria-label={L('রং', 'Colour')}>
-          {COLORS.map((c) => (
+    <div className="book-drawing flex flex-col gap-2">
+      {/* One compact row, kept under the top bar, so the page itself gets the screen. */}
+      <div className="drawing-tools sticky top-[var(--topbar-h,4rem)] z-10 rounded-3xl bg-cream/90 p-1.5 shadow-sm backdrop-blur">
+        <div className="drawing-row flex items-center justify-center gap-1 overflow-x-auto sm:gap-2">
+          {toolBtn('fill', <PaintBucket size={20} />, L('রং ঢালি', 'Fill'))}
+          {toolBtn('brush', <Brush size={20} />, L('তুলি', 'Brush'))}
+          {toolBtn('eraser', <Eraser size={20} />, L('রাবার', 'Eraser'))}
+          <span className="mx-0.5 h-6 w-px shrink-0 bg-ink/15" />
+          {tool !== 'eraser' && (
             <button
-              key={c}
-              role="radio"
-              aria-checked={color === c}
-              aria-label={c}
-              onClick={() => {
-                setColor(c)
-                if (tool === 'eraser') setTool('brush')
-              }}
-              className={`h-10 w-10 rounded-full shadow transition-transform ${color === c ? 'scale-125 ring-4 ring-white outline-2 outline-ink' : 'hover:scale-110'}`}
-              style={{ background: c }}
-            />
-          ))}
+              onClick={() => setPalette((o) => !o)}
+              aria-label={L('রং বাছো', 'Choose a colour')}
+              aria-expanded={palette}
+              className={`drawing-swatch ${round} bg-white sm:hidden`}
+            >
+              <span className="h-6 w-6 rounded-full ring-2 ring-ink/20" style={{ background: color }} />
+            </button>
+          )}
+          {tool === 'eraser' && (
+            <button
+              onClick={() => setEraseMode((m) => (m === 'stroke' ? 'object' : 'stroke'))}
+              aria-label={eraseMode === 'stroke' ? L('ঘষে মুছি', 'Rub out') : L('পুরোটা মুছি', 'Whole shape')}
+              title={eraseMode === 'stroke' ? L('ঘষে মুছি (বদলাতে ছোঁও)', 'Rub out (tap to switch)') : L('পুরোটা মুছি (বদলাতে ছোঁও)', 'Whole shape (tap to switch)')}
+              className={`${round} bg-white`}
+            >
+              {eraseMode === 'stroke' ? <Eraser size={18} /> : <Shapes size={18} />}
+            </button>
+          )}
+          {sized && (
+            <button
+              onClick={() => setSize((x) => SIZES[(SIZES.indexOf(x) + 1) % SIZES.length])}
+              aria-label={L('তুলির মাপ', 'Brush size')}
+              title={L('তুলির মাপ (বদলাতে ছোঁও)', 'Brush size (tap to change)')}
+              className={`${round} bg-white`}
+            >
+              <span className="rounded-full bg-ink" style={{ width: size / 2.4 + 4, height: size / 2.4 + 4 }} />
+            </button>
+          )}
+          <button onClick={doUndo} disabled={!canUndo} aria-label={L('আগের মতো', 'Undo')} title={L('আগের মতো', 'Undo')} className={`${round} bg-white disabled:opacity-30`}>
+            <Undo2 size={20} />
+          </button>
+          <button onClick={doRedo} disabled={!canRedo} aria-label={L('আবার করি', 'Redo')} title={L('আবার করি', 'Redo')} className={`${round} bg-white disabled:opacity-30`}>
+            <Redo2 size={20} />
+          </button>
+          <button onClick={clear} aria-label={L('সব মুছি', 'Clear')} title={L('সব মুছি', 'Clear')} className={`${round} bg-white text-berry`}>
+            <Trash2 size={20} />
+          </button>
+        </div>
+        {/* Colours: always shown on wider screens, from the swatch on phones. */}
+        <div
+          role="radiogroup"
+          aria-label={L('রং', 'Colour')}
+          data-open={palette}
+          className="drawing-palette mt-2 flex flex-wrap justify-center gap-2"
+        >
+          {colours}
         </div>
       </div>
-      <div className="relative mx-auto w-full max-w-3xl overflow-hidden rounded-3xl bg-white shadow-md">
-        <img src={pageUrl(book, page)} alt="" draggable={false} className="block w-full select-none" />
-        <canvas
-          ref={paintRef}
-          onPointerDown={down}
-          onPointerMove={move}
-          onPointerUp={up}
-          onPointerCancel={up}
-          className={`absolute inset-0 h-full w-full ${tool === 'fill' || (tool === 'eraser' && eraseMode === 'object') ? 'cursor-cell' : 'cursor-crosshair'}`}
-          style={{ mixBlendMode: 'multiply', touchAction: 'none' }}
-        />
-        {!ready && <div className="absolute inset-0 flex items-center justify-center bg-white/60 text-xl font-bold">{L('লোড হচ্ছে...', 'Loading...')}</div>}
+      <div className="book-viewport">
+        <div className="book-sheet relative mx-auto w-fit max-w-full">
+          {overlay}
+          <div className="relative overflow-hidden rounded-3xl bg-white shadow-md">
+            <img src={pageUrl(book, page)} alt="" draggable={false} className="block max-h-[calc(100dvh-12rem)] w-auto max-w-full select-none sm:max-h-[calc(100dvh-14rem)]" />
+            <canvas
+              ref={paintRef}
+              onPointerDown={down}
+              onPointerMove={move}
+              onPointerUp={finish}
+              onPointerCancel={finish}
+              className={`absolute inset-0 h-full w-full ${tapTool ? 'cursor-cell' : 'cursor-crosshair'}`}
+              // Tap tools let a finger scroll the page; drawing tools keep the finger for drawing.
+              style={{ mixBlendMode: 'multiply', touchAction: tapTool ? 'pan-y pinch-zoom' : 'none' }}
+            />
+            {!ready && <div className="absolute inset-0 flex items-center justify-center bg-white/60 text-xl font-bold">{L('লোড হচ্ছে...', 'Loading...')}</div>}
+          </div>
+        </div>
       </div>
-      <p className="text-center text-base text-ink/60">
+      <p className="hidden text-center text-base text-ink/60 sm:block">
         {tool === 'eraser' && eraseMode === 'object'
           ? L('যে রং বা দাগটা মুছতে চাও, তার উপর ছুঁয়ে দাও।', 'Tap a colour or line to remove all of it.')
           : tool === 'eraser'
