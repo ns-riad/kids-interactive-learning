@@ -20,7 +20,8 @@
     url("/fonts/licensed/ManowarMatribhumi.woff2") format("woff2"),
     url("/fonts/licensed/ManowarMatribhumi.ttf") format("truetype"),
     url("/fonts/licensed/ManowarMatribhumi.otf") format("opentype");
-  unicode-range: U+0964-0965, U+0980-09FF, U+200C-200D, U+25CC;
+  /* No U+25CC here: Manowar's dotted circle is blank, so Baloo draws ◌ং ◌ঃ ◌ঁ. */
+  unicode-range: U+0964-0965, U+0980-09FF, U+200C-200D;
   font-display: swap;
 }
 
