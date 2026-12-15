@@ -3,7 +3,10 @@
 - **Textbooks:** page images and lesson text from the Class 1 and Class 2 textbooks of the National
   Curriculum and Textbook Board (NCTB), Bangladesh, distributed free by the Government of Bangladesh.
   Used here, free of charge, to help children learn from them.
-- **Font:** Baloo Da 2 by Ek Type, SIL Open Font License 1.1 (via @fontsource/baloo-da-2).
+- **Fonts:** Baloo Da 2 by Ek Type, SIL Open Font License 1.1 (via @fontsource/baloo-da-2).
+  BenSen Handwriting by Subrata Sen and AdorshoLipi by Partha Sarathi Pal, both GNU GPL v2 or later.
+  Nikosh by the Bangladesh Election Commission Secretariat (Bangla glyphs by Jowad Kazi),
+  CC BY-NC-ND 3.0.
 - **Pictures:** crops of the NCTB textbook pages, and the device's built-in colour emoji (Apple, Google Noto, Microsoft Segoe). Version 2 can
   replace them with custom illustrations or OpenMoji (CC BY-SA 4.0, credit required if used).
 - **Rhymes:** traditional Bengali লোকছড়া and traditional English nursery rhymes (public domain);

@@ -2,7 +2,7 @@
 
 A free learning website for children: an **interactive version of the Bangladesh NCTB textbooks**
 for Class 1 and Class 2 (Bangla, English, Math), with voice, games, quizzes that remember what a child
-finds hard, progress for each child, and a Play zone. Bangla first, international friendly. Works on
+finds hard, progress for each child, and a Pre-School corner. Bangla first, international friendly. Works on
 phones, can be installed as an app, and works offline.
 
 ## What's inside (version 2)
@@ -11,16 +11,19 @@ phones, can be installed as an app, and works offline.
 |---|---|
 | Learners | Several children on one device ("Who is learning today?"), each with their own stars, points, streak and progress. Only a nickname is kept. |
 | Books | All 6 textbooks, every lesson in book order, with the real book pages (zoom, swipe). Lessons open one after another (grown-ups can open all). |
-| Lessons | Book pages, then interactive steps (letter cards with the book's own pictures, word cards by category, read-along lines, tracing), a quiz, "explore further" challenges, and stars. |
+| Lessons | Book pages you can draw and colour on (tap to fill a shape, brush, eraser, undo; saved on the device), then interactive steps (letter cards with the book's own pictures, word cards by category, read-along lines, tracing), a quiz, "explore further" challenges, and stars. |
 | Quizzes | Wrong answers come back a few questions later, and again on later days (spaced repetition, Leitner boxes 1, 3, 7, 16, 35 days). Points, 1 to 3 stars, grade A to D. |
 | Today's review | The questions due today, weakest first. |
+| All quizzes | Every lesson quiz in one list; each lesson on the book map also has its own quiz button. |
 | Explore | Thinking games and harder challenges linked to lessons, for curious children. |
-| Play zone | The free games from version 1 (alphabet cards, tracing, counting, shapes, patterns, sums, puzzles, rhymes), each linked to the lessons it practises. |
+| Pre-School | The free games from version 1 (alphabet cards, tracing, counting, shapes, patterns, sums, puzzles, rhymes), each linked to the lessons it practises. |
 | Grown-ups | Behind a sum: learners, a progress report per child (books, recent quizzes, hard questions), open all lessons, break reminder, sound check. |
 
-Interactive so far: Class 1 Bangla lesson 19 (ক খ গ ঘ ঙ, with the ক word family: কই, কলা, কদম, কাক,
-কোকিল, কাবাব) in full, plus tracing and hear-the-letter quizzes for every letter lesson. All other
-lessons show their book pages; their interactive layers are added book by book.
+Interactive so far: Class 1 Bangla lessons 1 to 19 in full (drawing pages, dialogues, the rhyme
+আতা গাছে তোতা পাখি, the story বাঘ ও রাখাল, all vowels with the book's own pictures, ইতল বিতল,
+কারচিহ্ন, and ক খ গ ঘ ঙ with the ক word family: কই, কলা, কদম, কাক, কোকিল, কাবাব), plus tracing
+and hear-the-letter quizzes for the later letter lessons. All other lessons show their book pages
+(and every page can be drawn on); their interactive layers are added book by book.
 
 ## Run it locally
 
@@ -63,14 +66,15 @@ numbers.
 - `bangla-alphabet.ts`, `english-alphabet.ts`: letters, words, pictures (emoji)
 - `numbers.ts`: number words
 - `rhymes.ts`: rhymes (only use traditional/public-domain text or text you have permission for)
-- `activities.ts`: the Play zone list, with icons, titles, age bands and the lessons each one practises
+- `activities.ts`: the Pre-School list, with icons, titles, age bands and the lessons each one practises
 - `stickers.ts`: sticker rewards
 
 Interface text (buttons, hints) is in [`src/i18n/strings.ts`](src/i18n/strings.ts).
 
 ### Fonts
 
-All font settings are in [`src/fonts.css`](src/fonts.css): put the file in `public/fonts/`, add an
+The Bangla font is BenSen Handwriting. AdorshoLipi and Nikosh are also set up: to switch, change
+the first name in `--font-bangla` in [`src/fonts.css`](src/fonts.css). To add a new font, put the file in `public/fonts/`, add an
 `@font-face` block, and list the font first in `--font-bangla`. Fonts whose licence forbids sharing
 the file go in `public/fonts/licensed/`, which git ignores. If a font file is missing, the next
 font in the list (Baloo Da 2, bundled) is used, so nothing breaks.
@@ -81,10 +85,12 @@ Every spoken item can be an MP3 clip in `public/audio/`; when a clip exists it a
 the browser's text-to-speech (which is poor or missing for Bangla on many devices). File names:
 [`public/audio/README.md`](public/audio/README.md).
 
-**Generate all clips with ElevenLabs** (about 3,400 characters, fits the free plan's 10,000 a month):
+**Generate all clips with ElevenLabs.** The script reads the content files, so new lessons need no
+list: letter cards, word bank words, read-along lines and quiz prompts are all included. A sentence's
+clip is named `t-<hash>.mp3` (see `src/lib/clipId.ts`), and `speak()` looks for it automatically.
 
 1. `cp .env.example .env.local` and fill in your API key and a voice ID for Bangla and English.
-2. `npm run voices -- --dry-run` lists all 318 clips; `npm run voices -- --limit=3` tests a few.
+2. `npm run voices -- --dry-run` lists the clips still missing and their characters; `npm run voices -- --limit=3` tests a few.
 3. `npm run voices` makes the rest. Listen, then commit the new files in `public/audio/`.
 
 The free ElevenLabs plan is for non-commercial use and requires crediting ElevenLabs (done in the
@@ -97,7 +103,7 @@ src/
   App.tsx                  routes (HashRouter, works on GitHub Pages without server config)
   content/curriculum/      books, lessons, quiz builders (see above)
   content/wordbank/        words by letter and category
-  content/                 Play zone data
+  content/                 Pre-School data
   i18n/                    interface strings + useT() hook (t, pick, L, N)
   lib/srs.ts               spaced repetition, stars, grades, streak (pure functions, tested)
   lib/learning.ts          lesson unlocking, book progress
@@ -105,13 +111,13 @@ src/
   lib/progress/            ProgressStore interface (profiles + per-child progress) + localStorage store
   lib/speech.ts            speak(): recorded clip, else Web Speech API
   components/              Page, TopBar, QuizSession, BookPageView, PicView, lesson/Steps, TraceCanvas, ...
-  modules/                 the Play zone games
-  pages/                   StudentHome, Profiles, BookMap, LessonPlayer, Review, Explore, PlayZone, Parents, ...
+  modules/                 the Pre-School games
+  pages/                   StudentHome, Profiles, BookMap, LessonPlayer, Review, Quizzes, Explore, PreSchool, Parents, ...
 ```
 
 Stack: Vite · React · TypeScript · Tailwind CSS v4 · Framer Motion · canvas-confetti · vite-plugin-pwa · Vitest.
 
-**Adding a Play zone activity:** write a component (most games are a `makeRound()` function passed to
+**Adding a Pre-School activity:** write a component (most games are a `makeRound()` function passed to
 `<Quiz>`), add an entry in `content/activities.ts`, add a `<Route>` in `App.tsx`.
 
 ## Deploying (free)
@@ -128,7 +134,7 @@ leave `BASE_PATH` unset). Cloudflare Pages is often faster in Bangladesh.
 - **Phase 1, accounts (Firebase, free plan):** grown-ups sign in (Google or email); children never get a
   login. Progress syncs across devices; teachers get a class code, a "teach now" mode, a log of what they
   taught, and reports. A `firebaseStore.ts` will implement `ProgressStore`.
-- **Phase 2, Class 1 Bangla in full:** all 54 lessons, word families for every letter, draw-and-colour
-  pages with the book's own outlines, voice clips for the new words.
+- **Phase 2, Class 1 Bangla in full:** lessons 20 to 54, word families for every letter, voice clips
+  for each new batch.
 - **Phase 3 and on:** Class 1 Math and English, then the Class 2 books; Explore tracks (chess, tangram,
   mental math, mini sudoku, symmetry drawing).

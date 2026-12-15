@@ -1,41 +1,63 @@
 /*
  * FONTS: the one place to change the site's fonts.
  *
- * How to switch the Bangla font:
- *   1. Put the font file in  public/fonts/  (e.g. public/fonts/MyFont.woff2).
- *      Fonts whose licence does NOT allow sharing the file (most lipighor.com fonts)
- *      go in  public/fonts/licensed/ : that folder is never uploaded to GitHub.
- *   2. Add an @font-face block below for it (copy the example).
- *   3. Put its name first in --font-bangla at the bottom of this file.
- *   Done. If a file is missing, the next font in the list is used automatically,
- *   so the site never breaks.
+ * TO SWITCH THE BANGLA FONT: change the first name in --font-bangla at the
+ * bottom of this file to one of the font names below, save, and the page
+ * updates by itself (npm run dev must be running).
  *
- * unicode-range limits a Bangla font to Bangla letters, so English text keeps
- * using the Latin font (--font-latin) even if the Bangla font has Latin letters.
+ *   "BenSen Handwriting"  handwriting style (GPL, free to share)
+ *   "AdorshoLipi"         clean, round (GPL, free to share)
+ *   "Nikosh"              classic book style (CC BY-NC-ND: free for non-commercial
+ *                         use; if you pick it, keep its credit in CREDITS.md)
+ *   "Manowar Matribhumi"  lipighor font: works only on your computer, not on the
+ *                         public site (its licence needs written permission first)
+ *
+ * TO ADD A NEW FONT:
+ *   1. Put the .ttf / .woff2 file in public/fonts/ (it must be a Unicode font;
+ *      "ANSI" or "Bijoy" fonts show garbage on websites).
+ *      Fonts whose licence does NOT allow sharing go in public/fonts/licensed/
+ *      instead: that folder is never uploaded to GitHub.
+ *   2. Copy one @font-face block below, change the name and the file path.
+ *   3. Put its name first in --font-bangla.
+ *
+ * If a file is missing, the next font in the list is used, so the site never breaks.
+ * unicode-range limits a font to Bangla letters, so English text keeps using
+ * the Latin font (--font-latin).
  */
+
+@font-face {
+  font-family: "BenSen Handwriting";
+  src: url("/fonts/BenSenHandwriting.ttf") format("truetype");
+  unicode-range: U+0964-0965, U+0980-09FF, U+200C-200D, U+25CC;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "AdorshoLipi";
+  src: url("/fonts/AdorshoLipi_20-07-2007.ttf") format("truetype");
+  unicode-range: U+0964-0965, U+0980-09FF, U+200C-200D, U+25CC;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Nikosh";
+  src: url("/fonts/Nikosh.ttf") format("truetype");
+  unicode-range: U+0964-0965, U+0980-09FF, U+200C-200D, U+25CC;
+  font-display: swap;
+}
 
 @font-face {
   font-family: "Manowar Matribhumi";
   src:
     url("/fonts/licensed/ManowarMatribhumi.woff2") format("woff2"),
-    url("/fonts/licensed/ManowarMatribhumi.ttf") format("truetype"),
-    url("/fonts/licensed/ManowarMatribhumi.otf") format("opentype");
-  /* No U+25CC here: Manowar's dotted circle is blank, so Baloo draws ◌ং ◌ঃ ◌ঁ. */
+    url("/fonts/licensed/ManowarMatribhumi.ttf") format("truetype");
+  /* No U+25CC here: Manowar's dotted circle is blank, so the next font draws ◌ং ◌ঃ ◌ঁ. */
   unicode-range: U+0964-0965, U+0980-09FF, U+200C-200D;
   font-display: swap;
 }
 
-/* Example for another font:
-@font-face {
-  font-family: "My Bangla Font";
-  src: url("/fonts/MyBanglaFont.woff2") format("woff2");
-  unicode-range: U+0964-0965, U+0980-09FF, U+200C-200D, U+25CC;
-  font-display: swap;
-}
-*/
-
 :root {
-  /* First available font wins. Baloo Da 2 is bundled and always available. */
-  --font-bangla: "Manowar Matribhumi", "Baloo Da 2";
+  /* The first font here is the one you see. Baloo Da 2 is the always-available backup. */
+  --font-bangla: "BenSen Handwriting", "Baloo Da 2";
   --font-latin: "Baloo Da 2";
 }
