@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createLocalStore, migrateV1 } from './localStore'
 import { activeKid, totalStars } from './ProgressStore'
+import { preschoolGrade } from '../preschool'
 
 /** A tiny in-memory localStorage and window, enough for the store. */
 function fakeBrowser() {
@@ -37,6 +38,23 @@ describe('upgrade from version 1', () => {
 describe('local store', () => {
   beforeEach(() => {
     fakeBrowser()
+  })
+
+  it('grades Pre-School games by right first time', () => {
+    const store = createLocalStore()
+    store.addProfile({ name: 'Inaya', avatar: 'cat', color: '#ff8a3d', classNo: 0 })
+    store.playRound('math-count', true)
+    store.playRound('math-count', true)
+    store.playRound('math-count', false)
+    store.markCompleted('bn-vowels:অ')
+    const kid = activeKid(store.get())
+    expect(kid.play?.['math-count']).toMatchObject({ rounds: 3, firstTry: 2, xp: 25 })
+    expect(kid.xp).toBe(25)
+    const g = preschoolGrade(kid)
+    expect(g.tried).toBe(2)
+    expect(g.grade).toBe('C')
+    const vowels = g.modules.find((m) => m.id === 'bangla')!.rows.find((r) => r.activity.id === 'bn-vowels')!
+    expect(vowels.seen).toBe(1)
   })
 
   it('keeps each child’s progress apart', () => {

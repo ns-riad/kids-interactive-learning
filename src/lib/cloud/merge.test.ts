@@ -75,6 +75,15 @@ describe('mergeKid', () => {
     expect(fingerprint(mergeKid(m, m))).toBe(fingerprint(m))
   })
 
+  it('keeps the Pre-School game with more rounds, and drops it after a reset', () => {
+    const a = kid({ play: { 'math-count': { rounds: 5, firstTry: 4, xp: 45, lastAt: 10 } } })
+    const b = kid({ play: { 'math-count': { rounds: 2, firstTry: 2, xp: 20, lastAt: 20 }, 'math-odd': { rounds: 1, firstTry: 1, xp: 10, lastAt: 20 } } })
+    const m = mergeKid(a, b)
+    expect(m.play?.['math-count'].rounds).toBe(5)
+    expect(m.play?.['math-odd']).toBeDefined()
+    expect(mergeKid(kid({ resetAt: 100 }), m).play).toBeUndefined()
+  })
+
   it('is the same thing merged with itself', () => {
     const k = kid({ xp: 5, completed: { x: true }, lastLessonId: 'c1-bangla:2' })
     expect(fingerprint(mergeKid(k, k))).toBe(fingerprint(k))

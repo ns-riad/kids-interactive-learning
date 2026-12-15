@@ -2,6 +2,7 @@ import { ArrowRight, Volume2 } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useT } from '../i18n/useT'
+import { useStore } from '../lib/progress/ProgressContext'
 import { playTryAgain } from '../lib/sfx'
 import { useCelebrate } from './Celebrate'
 import { Mascot } from './Mascot'
@@ -32,6 +33,7 @@ export function Quiz({
 }) {
   const { t } = useT()
   const celebrate = useCelebrate()
+  const store = useStore()
   const [round, setRound] = useState<QuizRound>(makeRound)
   const [wrong, setWrong] = useState<Set<string>>(new Set())
   const [solved, setSolved] = useState(false)
@@ -54,6 +56,7 @@ export function Quiz({
     if (solved) return
     if (opt.correct) {
       setSolved(true)
+      store.playRound(activityId, wrong.size === 0)
       celebrate(activityId)
       advance.current = window.setTimeout(next, 2200)
     } else {

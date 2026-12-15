@@ -1,0 +1,96 @@
+/**
+ * Pre-School as a class: how far a child is in each early game and the grade for it.
+ * Games with questions are graded by right-first-time answers; letter, number and rhyme
+ * cards count how many were opened.
+ */
+import { activities, modules, type Activity, type ModuleId } from '../content/activities'
+import { banglaConsonants, banglaVowels } from '../content/bangla-alphabet'
+import { englishLetters } from '../content/english-alphabet'
+import { numbers } from '../content/numbers'
+import { rhymes } from '../content/rhymes'
+import type { KidProgress } from './progress/ProgressStore'
+import { gradeFor, type Grade } from './srs'
+
+/** Card activities: the key prefix of their "seen" marks and how many cards there are. */
+const cards: Record<string, { prefix: string; total: number }> = {
+  'bn-vowels': { prefix: 'bn-vowels:', total: banglaVowels.length },
+  'bn-consonants': { prefix: 'bn-consonants:', total: banglaConsonants.length },
+  'bn-trace': { prefix: 'bn-trace:', total: banglaVowels.length + banglaConsonants.length },
+  'bn-numbers': { prefix: 'bn-numbers:', total: numbers.length },
+  'en-letters': { prefix: 'en-letters:', total: englishLetters.length },
+  'en-trace': { prefix: 'en-trace:', total: englishLetters.length },
+  rhymes: { prefix: 'rhyme:', total: rhymes.length },
+}
+
+export type ActivityGrade = {
+  activity: Activity
+  /** Rounds of a question game, 0 for card activities. */
+  rounds: number
+  firstTry: number
+  /** Right first time, 0..1, or null when no round was played. */
+  share: number | null
+  grade: Grade | null
+  points: number
+  stars: number
+  /** Cards opened and how many there are (card activities only). */
+  seen: number | null
+  total: number | null
+  tried: boolean
+}
+
+export function activityGrade(kid: KidProgress, a: Activity): ActivityGrade {
+  const p = kid.play?.[a.id]
+  const c = cards[a.id]
+  const seen = c ? Object.keys(kid.completed).filter((k) => k.startsWith(c.prefix)).length : null
+  const rounds = p?.rounds ?? 0
+  const share = rounds ? p!.firstTry / rounds : null
+  const stars = kid.stars[a.id] ?? 0
+  return {
+    activity: a,
+    rounds,
+    firstTry: p?.firstTry ?? 0,
+    share,
+    grade: share === null ? null : gradeFor(share),
+    points: p?.xp ?? 0,
+    stars,
+    seen,
+    total: c?.total ?? null,
+    tried: rounds > 0 || (seen ?? 0) > 0 || stars > 0,
+  }
+}
+
+export type PreschoolGrade = {
+  modules: { id: ModuleId; rows: ActivityGrade[] }[]
+  tried: number
+  total: number
+  /** Right first time over all games, or null before any game. */
+  average: number | null
+  grade: Grade | null
+  points: number
+  rounds: number
+  firstTry: number
+}
+
+export function preschoolGrade(kid: KidProgress): PreschoolGrade {
+  const rows = activities.map((a) => activityGrade(kid, a))
+  const rounds = rows.reduce((n, r) => n + r.rounds, 0)
+  const firstTry = rows.reduce((n, r) => n + r.firstTry, 0)
+  const average = rounds ? firstTry / rounds : null
+  return {
+    modules: modules.map((m) => ({ id: m.id, rows: rows.filter((r) => r.activity.module === m.id) })),
+    tried: rows.filter((r) => r.tried).length,
+    total: rows.length,
+    average,
+    grade: average === null ? null : gradeFor(average),
+    points: rows.reduce((n, r) => n + r.points, 0),
+    rounds,
+    firstTry,
+  }
+}
+
+/** Activities of one Pre-School subject that the child has tried, for the progress bar. */
+export function moduleProgress(kid: KidProgress, moduleId: ModuleId) {
+  const list = activities.filter((a) => a.module === moduleId)
+  const done = list.filter((a) => activityGrade(kid, a).tried).length
+  return { done, total: list.length, share: list.length ? done / list.length : 0 }
+}

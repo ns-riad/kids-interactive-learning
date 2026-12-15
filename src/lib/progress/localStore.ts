@@ -158,6 +158,19 @@ export function createLocalStore(): ProgressStore {
             },
       )
     },
+    playRound(activityId, firstTry) {
+      const t = now()
+      const xp = firstTry ? XP_FIRST_TRY : XP_AFTER_RETRY
+      kid((k) => {
+        const prev = k.play?.[activityId] ?? { rounds: 0, firstTry: 0, xp: 0, lastAt: 0 }
+        return {
+          ...k,
+          xp: k.xp + xp,
+          streak: bumpStreak(k.streak, t),
+          play: { ...k.play, [activityId]: { rounds: prev.rounds + 1, firstTry: prev.firstTry + (firstTry ? 1 : 0), xp: prev.xp + xp, lastAt: t } },
+        }
+      })
+    },
     openedLesson(lessonId) {
       kid((k) => (k.lastLessonId === lessonId ? k : { ...k, lastLessonId: lessonId }))
     },

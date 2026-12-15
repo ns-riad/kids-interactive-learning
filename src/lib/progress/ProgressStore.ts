@@ -34,6 +34,9 @@ export type LessonResult = {
   doneAt: number
 }
 
+/** A Pre-School game (activity id): rounds played, how many right on the first try, points. */
+export type PlayResult = { rounds: number; firstTry: number; xp: number; lastAt: number }
+
 /** One finished quiz or review, for reports. */
 export type QuizLog = { at: number; lessonId: string | null; asked: number; firstTry: number; xp: number }
 
@@ -48,6 +51,8 @@ export type KidProgress = {
   /** Spaced-repetition card per quiz item id. */
   cards: Record<string, Card>
   log: QuizLog[]
+  /** Pre-School games, per activity id. Missing in progress saved before it existed. */
+  play?: Record<string, PlayResult>
   lastLessonId?: string
   /**
    * When a grown-up last erased this child's progress. Sync drops anything older, so the
@@ -94,6 +99,8 @@ export interface ProgressStore {
   /** A lesson without a quiz was read to the end. */
   finishReading(lessonId: string): void
   openedLesson(lessonId: string): void
+  /** A round of a Pre-School game was solved (firstTry: no wrong pick before). */
+  playRound(activityId: string, firstTry: boolean): void
 
   /**
    * Cloud sync: put in learners and progress from the account (already merged with this

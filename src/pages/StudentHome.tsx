@@ -3,14 +3,17 @@ import { motion, useReducedMotion } from 'framer-motion'
 import { useState, type ReactNode } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { Avatar } from '../components/Avatar'
+import { Badge } from '../components/Badge'
 import { FloatingBackdrop } from '../components/FloatingBackdrop'
 import { Page } from '../components/Page'
 import { booksForClass, coverUrl, lessonById, quizItemById } from '../content/curriculum'
-import { classTitle, subjectStyle } from '../content/curriculum/subjects'
+import { modules } from '../content/activities'
+import { classNos, classTitle, subjectStyle } from '../content/curriculum/subjects'
 import type { ClassNo } from '../content/curriculum/types'
 import { useT } from '../i18n/useT'
 import { now } from '../lib/clock'
 import { bookProgress, lessonTitle, nextLesson } from '../lib/learning'
+import { moduleProgress } from '../lib/preschool'
 import { useKid, useProgress } from '../lib/progress/ProgressContext'
 import { totalStars } from '../lib/progress/ProgressStore'
 import { currentStreak, dueIds } from '../lib/srs'
@@ -33,7 +36,8 @@ export function StudentHome() {
   const streak = currentStreak(kid.streak, t0)
   const books = booksForClass(shelf)
   const last = kid.lastLessonId ? lessonById(kid.lastLessonId) : undefined
-  const cont = last ?? nextLesson(books[0], kid)
+  // Pre-School has no textbook: until a lesson is opened, "Start" leads to its games.
+  const cont = last ?? (profile.classNo === 0 ? null : nextLesson(books[0] ?? booksForClass(1)[0], kid))
 
   const stat = (icon: ReactNode, value: number, label: string) => (
     <div className="flex flex-col items-center rounded-3xl bg-white px-2 py-3 shadow">
@@ -66,14 +70,14 @@ export function StudentHome() {
 
       <section className="mt-4 grid gap-3 sm:grid-cols-2">
         <MotionLink
-          to={`/book/${cont.book.id}/${cont.no}`}
+          to={cont ? `/book/${cont.book.id}/${cont.no}` : '/preschool'}
           whileHover={{ y: -4 }}
           className="flex items-center gap-3 rounded-[2rem] bg-tiger p-4 text-white shadow-[0_6px_0_rgba(0,0,0,0.12)]"
         >
-          <BookOpen size={40} className="shrink-0" />
+          {cont ? <BookOpen size={40} className="shrink-0" /> : <Blocks size={40} className="shrink-0" />}
           <span className="min-w-0">
-            <span className="block text-2xl font-extrabold">{last ? L('চালিয়ে যাই', 'Continue') : L('শুরু করি', 'Start')}</span>
-            <span className="block truncate text-lg opacity-90">{lessonTitle(cont, L, N, pick)}</span>
+            <span className="block text-2xl font-extrabold">{last ? L('চালিয়ে যাই', 'Continue') : cont ? L('শুরু করি', 'Start') : L('খেলে শিখি', 'Play and learn')}</span>
+            <span className="block truncate text-lg opacity-90">{cont ? lessonTitle(cont, L, N, pick) : pick(classTitle(0))}</span>
           </span>
         </MotionLink>
         <MotionLink
@@ -95,7 +99,7 @@ export function StudentHome() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-2xl font-extrabold">{L('আমার বই', 'My books')}</h2>
           <div className="flex gap-2">
-            {([1, 2] as ClassNo[]).map((c) => (
+            {classNos.map((c) => (
               <button
                 key={c}
                 onClick={() => setShelf(c)}
@@ -106,6 +110,39 @@ export function StudentHome() {
             ))}
           </div>
         </div>
+        {shelf === 0 && (
+          <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-4">
+            {modules.map((m, i) => {
+              const p = moduleProgress(kid, m.id)
+              return (
+                <motion.div
+                  key={m.id}
+                  initial={{ y: 20, opacity: 0 }}
+                  animate={reduce ? { y: 0, opacity: 1 } : { y: [0, -6, 0], opacity: 1 }}
+                  transition={{ opacity: { delay: i * 0.08 }, y: reduce ? { delay: i * 0.08 } : { duration: 3.4 + i * 0.4, repeat: Infinity, ease: 'easeInOut' } }}
+                >
+                  <MotionLink
+                    to={m.id === 'rhymes' ? '/preschool/rhymes' : `/preschool/${m.id}`}
+                    whileHover={{ scale: 1.03 }}
+                    whileTap={{ scale: 0.97 }}
+                    className="flex items-center gap-3 rounded-[2rem] bg-white p-3 shadow-[0_6px_0_rgba(0,0,0,0.08)] sm:flex-col sm:items-stretch"
+                  >
+                    <span className={`${m.color} flex h-24 w-24 shrink-0 items-center justify-center rounded-2xl text-white sm:h-32 sm:w-full`}>
+                      <Badge icon={m.icon} size={56} className={typeof m.icon !== 'string' ? '' : m.icon.length > 2 ? 'text-4xl' : 'text-6xl'} />
+                    </span>
+                    <span className="flex min-w-0 flex-1 flex-col gap-1">
+                      <span className="text-2xl font-extrabold">{pick(m.title)}</span>
+                      <span className="h-3 overflow-hidden rounded-full bg-cream">
+                        <span className={`block h-full rounded-full ${m.color}`} style={{ width: `${p.share * 100}%` }} />
+                      </span>
+                      <span className="text-sm text-ink/55">{L(`${N(p.done)}/${N(p.total)} খেলা`, `${p.done}/${p.total} games`)}</span>
+                    </span>
+                  </MotionLink>
+                </motion.div>
+              )
+            })}
+          </div>
+        )}
         <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-3">
           {books.map((b, i) => {
             const s = subjectStyle[b.subject]
@@ -141,11 +178,10 @@ export function StudentHome() {
         </div>
       </section>
 
-      <section className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+      <section className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {[
           { to: '/quizzes', icon: CircleHelp, label: L('সব কুইজ', 'All quizzes'), color: 'text-grape' },
           { to: '/grades', icon: ClipboardList, label: L('গ্রেডবুক', 'Gradebook'), color: 'text-leaf' },
-          { to: '/preschool', icon: Blocks, label: L('প্রাক-প্রাথমিক', 'Pre-School'), color: 'text-sky' },
           { to: '/explore', icon: Telescope, label: L('আরও জানি', 'Explore'), color: 'text-grape' },
           { to: '/stickers', icon: Award, label: t('stickers'), color: 'text-tiger' },
           { to: '/parents', icon: Users, label: L('বড়দের জন্য', 'Grown-ups'), color: 'text-leaf' },

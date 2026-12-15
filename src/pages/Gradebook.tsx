@@ -5,11 +5,13 @@ import { Avatar } from '../components/Avatar'
 import { GradeBadge } from '../components/GradeBadge'
 import { Page } from '../components/Page'
 import { QuizHistory } from '../components/QuizHistory'
+import { modules } from '../content/activities'
 import { books } from '../content/curriculum'
 import { classTitle, subjectStyle } from '../content/curriculum/subjects'
 import { useT } from '../i18n/useT'
 import { attemptsFor, bookGrade, type LessonGrade } from '../lib/grades'
 import { lessonTitle } from '../lib/learning'
+import { preschoolGrade, type ActivityGrade } from '../lib/preschool'
 import { useProgress } from '../lib/progress/ProgressContext'
 import { emptyKid } from '../lib/progress/ProgressStore'
 import { gradeFor } from '../lib/srs'
@@ -26,18 +28,21 @@ export function Gradebook() {
   const profile = data.profiles.find((p) => p.id === kidId)
   const kid = (kidId && data.kids[kidId]) || emptyKid()
 
+  const pre = preschoolGrade(kid)
   const quizzes = kid.log.filter((l) => l.asked > 0)
-  const points = quizzes.reduce((n, l) => n + l.xp, 0)
-  const asked = quizzes.reduce((n, l) => n + l.asked, 0)
-  const right = quizzes.reduce((n, l) => n + l.firstTry, 0)
+  // Lesson quizzes and Pre-School games together.
+  const points = quizzes.reduce((n, l) => n + l.xp, 0) + pre.points
+  const asked = quizzes.reduce((n, l) => n + l.asked, 0) + pre.rounds
+  const right = quizzes.reduce((n, l) => n + l.firstTry, 0) + pre.firstTry
   const overall = asked ? right / asked : null
   // The learner's own class, plus books of another class they have already tried
   // (a child may try harder lessons). "Show all classes" lists the rest too.
   const [allClasses, setAllClasses] = useState(false)
   const ownClass = profile?.classNo
   const allGrades = books.map((b) => bookGrade(kid, b)).filter((g) => g.withQuiz > 0 || g.attempted > 0)
-  const gradebooks = allGrades.filter((g) => allClasses || !ownClass || g.book.classNo === ownClass || g.attempted > 0)
-  const hidden = allGrades.length - gradebooks.length
+  const gradebooks = allGrades.filter((g) => allClasses || ownClass === undefined || g.book.classNo === ownClass || g.attempted > 0)
+  const showPre = allClasses || ownClass === undefined || ownClass === 0 || pre.tried > 0
+  const hidden = allGrades.length - gradebooks.length + (showPre ? 0 : 1)
   const review = attemptsFor(kid, null)
   // Every subject starts closed; tap it to open or close it.
   const [opened, setOpened] = useState<Record<string, boolean>>({})
@@ -69,17 +74,58 @@ export function Gradebook() {
         <Tile icon={<RotateCcw className="text-sky" />} label={L('কুইজ খেলা', 'Quizzes taken')}>
           {N(quizzes.length)}
         </Tile>
-        <Tile icon={<Zap className="text-tiger" />} label={L('কুইজের পয়েন্ট', 'Quiz points')}>
+        <Tile icon={<Zap className="text-tiger" />} label={L('পয়েন্ট', 'Points')}>
           {N(points)}
         </Tile>
       </section>
-      {profile && quizzes.length === 0 && (
+      {profile && quizzes.length === 0 && pre.rounds === 0 && (
         <p className="mt-4 rounded-3xl bg-white p-4 text-lg shadow">
           {L(
             `${profile.name || 'শিক্ষার্থী'} এখনো কোনো কুইজ খেলেনি। কুইজ খেললে এখানে প্রতিটি পাঠের গ্রেড দেখা যাবে।`,
             `${profile.name || 'This learner'} has not taken a quiz yet. Grades for each lesson will show here.`,
           )}
         </p>
+      )}
+
+      {showPre && (
+        <section className="mt-6 overflow-hidden rounded-[2rem] bg-white shadow">
+          <button
+            onClick={() => setOpened((o) => ({ ...o, preschool: !isOpen('preschool') }))}
+            aria-expanded={isOpen('preschool')}
+            className="flex w-full flex-wrap items-center gap-3 bg-sky p-4 text-left text-white"
+          >
+            {isOpen('preschool') ? <ChevronDown size={26} className="shrink-0" /> : <ChevronRight size={26} className="shrink-0" />}
+            <h2 className="flex-1 text-2xl font-extrabold">{pick(classTitle(0))}</h2>
+            <span className="text-lg font-bold">{L(`${N(pre.tried)}/${N(pre.total)} খেলা`, `${pre.tried}/${pre.total} games`)}</span>
+            {pre.average !== null && <span className="text-lg font-bold">{N(Math.round(pre.average * 100))}%</span>}
+            <span className="flex items-center gap-1 text-lg font-bold">
+              <Zap size={18} /> {N(pre.points)}
+            </span>
+            <GradeBadge grade={pre.grade} size={40} />
+          </button>
+          {isOpen('preschool') && (
+            <>
+              <div className="hidden grid-cols-[1fr_5rem_5rem_4rem_5rem_4rem] gap-2 border-b border-ink/10 px-4 py-2 text-sm font-bold text-ink/60 sm:grid">
+                <span>{L('খেলা', 'Game')}</span>
+                <span className="text-center">{L('খেলেছে', 'Played')}</span>
+                <span className="text-center">{L('প্রথমবারে ঠিক', 'First try')}</span>
+                <span className="text-center">{L('গ্রেড', 'Grade')}</span>
+                <span className="text-center">{L('তারা', 'Stars')}</span>
+                <span className="text-right">{L('পয়েন্ট', 'Points')}</span>
+              </div>
+              <ul>
+                {pre.modules.map((m) => (
+                  <Fragment key={m.id}>
+                    <li className="bg-cream/60 px-4 py-1 text-lg font-extrabold">{pick(modules.find((x) => x.id === m.id)!.title)}</li>
+                    {m.rows.map((r) => (
+                      <PlayRow key={r.activity.id} r={r} kidParam={params.get('kid')} />
+                    ))}
+                  </Fragment>
+                ))}
+              </ul>
+            </>
+          )}
+        </section>
       )}
 
       {gradebooks.map((g) => {
@@ -136,7 +182,7 @@ export function Gradebook() {
         )
       })}
 
-      {ownClass && (hidden > 0 || allClasses) && (
+      {ownClass !== undefined && (hidden > 0 || allClasses) && (
         <button onClick={() => setAllClasses(!allClasses)} className="lift mt-6 flex items-center gap-2 rounded-full bg-white px-5 py-2 text-lg font-bold shadow">
           {allClasses ? <ChevronDown size={20} /> : <ChevronRight size={20} />}
           {allClasses
@@ -152,6 +198,43 @@ export function Gradebook() {
         </section>
       )}
     </Page>
+  )
+}
+
+function PlayRow({ r, kidParam }: { r: ActivityGrade; kidParam: string | null }) {
+  const { L, N, pick } = useT()
+  const played = r.rounds ? N(r.rounds) : r.seen !== null && r.total !== null ? `${N(r.seen)}/${N(r.total)}` : '–'
+  return (
+    <li className="grid grid-cols-[1fr_auto] items-center gap-2 border-b border-ink/5 px-4 py-2 last:border-0 sm:grid-cols-[1fr_5rem_5rem_4rem_5rem_4rem]">
+      <span className={`flex min-w-0 items-center gap-2 text-lg ${r.tried ? 'font-bold' : 'text-ink/50'}`}>
+        <span className="truncate">{pick(r.activity.title)}</span>
+        <span className="text-sm font-normal text-ink/50 sm:hidden">{played}</span>
+      </span>
+      <span className="flex items-center gap-2 sm:hidden">
+        <GradeBadge grade={r.grade} size={30} />
+        {!kidParam && (
+          <Link to={r.activity.path} className="rounded-full bg-grape p-2 text-white shadow" aria-label={L('খেলি', 'Play')}>
+            <Play size={16} />
+          </Link>
+        )}
+      </span>
+      <span className="hidden text-center text-lg sm:block">{played}</span>
+      <span className="hidden text-center text-lg sm:block">{r.share === null ? '–' : `${N(Math.round(r.share * 100))}%`}</span>
+      <span className="hidden justify-center sm:flex">
+        <GradeBadge grade={r.grade} size={28} />
+      </span>
+      <span className="hidden items-center justify-center gap-1 text-lg sm:flex">
+        <Star size={16} className={r.stars ? 'text-sun' : 'text-ink/15'} fill="currentColor" strokeWidth={1} /> {N(r.stars)}
+      </span>
+      <span className="hidden items-center justify-end gap-2 text-lg sm:flex">
+        {N(r.points)}
+        {!kidParam && (
+          <Link to={r.activity.path} className="lift rounded-full bg-grape p-1.5 text-white shadow" aria-label={L('খেলি', 'Play')}>
+            <Play size={14} />
+          </Link>
+        )}
+      </span>
+    </li>
   )
 }
 

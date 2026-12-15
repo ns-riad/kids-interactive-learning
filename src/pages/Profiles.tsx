@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom'
 import { Avatar, avatarIcons } from '../components/Avatar'
 import { Mascot } from '../components/Mascot'
 import { Page } from '../components/Page'
+import { classNos, classTitle } from '../content/curriculum/subjects'
 import { useT } from '../i18n/useT'
 import { useProgress, useStore } from '../lib/progress/ProgressContext'
 import { avatarColors, avatarIds, type Profile } from '../lib/progress/ProgressStore'
@@ -72,7 +73,7 @@ type Draft = Omit<Profile, 'id' | 'createdAt'>
 
 /** Name, picture, colour and class for a learner. Only a first name or nickname is asked for. */
 export function ProfileForm({ initial, onSave, saveLabel }: { initial?: Draft; onSave: (p: Draft) => void; saveLabel?: string }) {
-  const { L } = useT()
+  const { L, pick } = useT()
   const [p, setP] = useState<Draft>(initial ?? { name: '', avatar: 'cat', color: avatarColors[0], classNo: 1 })
   const set = (patch: Partial<Draft>) => setP((x) => ({ ...x, ...patch }))
   const chip = (on: boolean) => `lift rounded-full px-5 py-2 text-xl font-bold shadow ${on ? 'bg-tiger text-white' : 'bg-white'}`
@@ -139,12 +140,11 @@ export function ProfileForm({ initial, onSave, saveLabel }: { initial?: Draft; o
       <fieldset>
         <legend className="mb-2 text-xl font-bold">{L('কোন শ্রেণি?', 'Which class?')}</legend>
         <div className="flex flex-wrap gap-2">
-          <button type="button" className={chip(p.classNo === 1)} onClick={() => set({ classNo: 1 })}>
-            {L('প্রথম শ্রেণি', 'Class 1')}
-          </button>
-          <button type="button" className={chip(p.classNo === 2)} onClick={() => set({ classNo: 2 })}>
-            {L('দ্বিতীয় শ্রেণি', 'Class 2')}
-          </button>
+          {classNos.map((c) => (
+            <button key={c} type="button" className={chip(p.classNo === c)} onClick={() => set({ classNo: c })}>
+              {pick(classTitle(c))}
+            </button>
+          ))}
         </div>
       </fieldset>
       <button className="lift rounded-full bg-leaf px-6 py-3 text-2xl font-bold text-white shadow">{saveLabel ?? L('শুরু করি', 'Let’s start')}</button>

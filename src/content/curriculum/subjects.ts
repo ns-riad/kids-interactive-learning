@@ -8,4 +8,8 @@ export const subjectStyle: Record<Subject, { title: Bi; icon: string; bg: string
   math: { title: { bn: 'গণিত', en: 'Math' }, icon: '১২৩', bg: 'bg-leaf', text: 'text-leaf' },
 }
 
-export const classTitle = (n: ClassNo): Bi => (n === 1 ? { bn: 'প্রথম শ্রেণি', en: 'Class 1' } : { bn: 'দ্বিতীয় শ্রেণি', en: 'Class 2' })
+export const classTitle = (n: ClassNo): Bi =>
+  n === 0 ? { bn: 'প্রাক-প্রাথমিক', en: 'Pre-School' } : n === 1 ? { bn: 'প্রথম শ্রেণি', en: 'Class 1' } : { bn: 'দ্বিতীয় শ্রেণি', en: 'Class 2' }
+
+/** Every class level, youngest first. */
+export const classNos: ClassNo[] = [0, 1, 2]

@@ -71,8 +71,10 @@ export function mergeKid(a: KidProgress, b: KidProgress): KidProgress {
     a = afterReset(a, resetAt)
     b = afterReset(b, resetAt)
   }
+  const play = mergeMap(a.play ?? {}, b.play ?? {}, (x, y) => (x.rounds >= y.rounds ? x : y))
   return {
     ...(resetAt > 0 ? { resetAt } : {}),
+    ...(Object.keys(play).length ? { play } : {}),
     stars: maxRecord(a.stars, b.stars),
     completed: { ...b.completed, ...a.completed },
     xp: Math.max(a.xp, b.xp),
