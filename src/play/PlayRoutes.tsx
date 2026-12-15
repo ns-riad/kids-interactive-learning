@@ -1,0 +1,43 @@
+/**
+ * Every /play address. Loaded only when someone opens /play, so the live quiz (and Firebase)
+ * never slows down the rest of the site. Old /play/bangla, /play/english, /play/math and
+ * /play/rhymes links still go to the Pre-school pages.
+ */
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { Editor } from './pages/Editor'
+import { HostConsole } from './pages/HostConsole'
+import { Join } from './pages/Join'
+import { Library } from './pages/Library'
+import { PlayerGame } from './pages/PlayerGame'
+import { PlayHome } from './pages/PlayHome'
+import { PrintReport } from './pages/PrintReport'
+import { ReportPage, Reports } from './pages/Reports'
+import { Screen } from './pages/Screen'
+
+function ToPreschool() {
+  const { pathname } = useLocation()
+  return <Navigate to={pathname.replace(/^\/play/, '/preschool')} replace />
+}
+
+export default function PlayRoutes() {
+  return (
+    <Routes>
+      <Route index element={<PlayHome />} />
+      <Route path="join" element={<Join />} />
+      <Route path="join/:pin" element={<Join />} />
+      <Route path="game/:id" element={<PlayerGame />} />
+      <Route path="create" element={<Editor />} />
+      <Route path="edit/:id" element={<Editor />} />
+      <Route path="library" element={<Library />} />
+      <Route path="host/:id" element={<HostConsole />} />
+      <Route path="screen/:id" element={<Screen />} />
+      <Route path="reports" element={<Reports />} />
+      <Route path="reports/:id" element={<ReportPage />} />
+      <Route path="print/:id" element={<PrintReport />} />
+      {['bangla', 'bangla/*', 'english', 'english/*', 'math', 'math/*', 'rhymes', 'rhymes/*'].map((p) => (
+        <Route key={p} path={p} element={<ToPreschool />} />
+      ))}
+      <Route path="*" element={<Navigate to="/play" replace />} />
+    </Routes>
+  )
+}

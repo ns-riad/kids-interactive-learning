@@ -35,7 +35,8 @@ export default defineConfig({
         // Textbook pages (public/books, about 44 MB) are not downloaded up front: each page is
         // cached the first time it is opened, so lessons a child has seen work offline.
         // The Firebase code is only for grown-ups who sign in: fetched (and cached) when needed.
-        globIgnores: ['books/**', 'assets/firebase-*.js'],
+        // The live quiz (/play) and its Excel and QR code libraries likewise load when opened.
+        globIgnores: ['books/**', 'assets/firebase-*.js', 'assets/PlayRoutes-*.js', 'assets/exceljs*.js', 'assets/browser-*.js'],
         // Recorded voice clips are cached the first time they play.
         runtimeCaching: [
           {
@@ -47,6 +48,11 @@ export default defineConfig({
             urlPattern: ({ url }) => /\/assets\/firebase-[^/]+\.js$/.test(url.pathname),
             handler: 'CacheFirst',
             options: { cacheName: 'firebase-code', expiration: { maxEntries: 4 } },
+          },
+          {
+            urlPattern: ({ url }) => /\/assets\/(PlayRoutes|exceljs|browser)[^/]*\.js$/.test(url.pathname),
+            handler: 'CacheFirst',
+            options: { cacheName: 'live-quiz-code', expiration: { maxEntries: 8 } },
           },
           {
             urlPattern: ({ url }) => url.pathname.includes('/audio/'),

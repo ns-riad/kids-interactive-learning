@@ -1,0 +1,207 @@
+/**
+ * Live quiz ("Khelaghor Live") data types. One question model is shared by the editor, the
+ * host screen, the player screen, scoring and reports.
+ *
+ * A question exists in two forms:
+ *   - `Question` (full, with the right answers) is saved in the teacher's quiz and never shown to players;
+ *   - `PublicQuestion` (no answers) is what a running game shows; the answers go to a key only the host can read.
+ */
+import type { Choice, Say } from '../../content/curriculum/types'
+
+export type QType = 'quiz' | 'multi' | 'truefalse' | 'type' | 'slider' | 'order' | 'poll' | 'wordcloud'
+
+/** Question types that give points. Polls and word clouds only collect opinions. */
+export const SCORED: Record<QType, boolean> = {
+  quiz: true,
+  multi: true,
+  truefalse: true,
+  type: true,
+  slider: true,
+  order: true,
+  poll: false,
+  wordcloud: false,
+}
+
+export type PointsMode = 'standard' | 'double' | 'none' | 'custom'
+
+/** An answer option: text and/or a picture (emoji or a textbook crop). */
+export type Option = Choice
+
+export type Question = {
+  id: string
+  type: QType
+  prompt: string
+  /** Something to look at with the question (a picture or a big word). */
+  show?: Choice
+  /** Read aloud with the Listen button. */
+  say?: Say
+  /** quiz, multi, poll: the options. order: the options in the RIGHT order. truefalse: ignored. */
+  options: Option[]
+  /** quiz: one or more accepted options. multi: exactly the options to pick. truefalse: [0] true or [1] false. */
+  correct: number[]
+  /** type: accepted answers (case and spaces are ignored). */
+  accepted: string[]
+  /** slider: range, step, right value and how far off still counts. */
+  slider?: { min: number; max: number; step: number; answer: number; margin: number }
+  /** Seconds to answer; null = no limit (no speed bonus then). */
+  time: number | null
+  points: PointsMode
+  customPoints?: number
+  explanation?: string
+  hint?: string
+  /** Where the question came from in the academy's books, for traceability. */
+  source?: { itemId?: string; lessonId?: string }
+}
+
+export type ScoringMode = 'speed' | 'accuracy'
+
+export type QuizSettings = {
+  /** Default seconds for new questions. */
+  defaultTime: number
+  scoring: ScoringMode
+  /** Partial credit for multi-select, ordering and slider answers. */
+  partial: boolean
+  /** Points taken away for a wrong answer, as a share of the question's points (0 = none). */
+  negative: number
+  /** Bonus for answering several in a row correctly. */
+  streak: boolean
+  randomQuestions: boolean
+  randomAnswers: boolean
+  /** Play only this many questions, picked at random (0 = all). */
+  pool: number
+  /** Percent needed to pass (0 = no pass mark). */
+  passPercent: number
+}
+
+export const defaultSettings: QuizSettings = {
+  defaultTime: 20,
+  scoring: 'speed',
+  partial: true,
+  negative: 0,
+  streak: false,
+  randomQuestions: false,
+  randomAnswers: false,
+  pool: 0,
+  passPercent: 0,
+}
+
+export type QuizStatus = 'draft' | 'published'
+
+/** A teacher's saved quiz (Firestore: quizzes/{id}). */
+export type QuizDoc = {
+  id: string
+  ownerUid: string
+  ownerName: string
+  title: string
+  description: string
+  folder: string
+  status: QuizStatus
+  lang: 'bn' | 'en'
+  settings: QuizSettings
+  questions: Question[]
+  createdAt: number
+  updatedAt: number
+  version: number
+}
+
+// ---------- running games ----------
+
+/** What players see of a question: no right answers. Order questions show options shuffled. */
+export type PublicQuestion = Omit<Question, 'correct' | 'accepted' | 'slider' | 'explanation'> & {
+  slider?: { min: number; max: number; step: number }
+}
+
+/** The right answers of one question, kept where only the host can read them. */
+export type KeyEntry = {
+  correct: number[]
+  accepted: string[]
+  slider?: { answer: number; margin: number }
+  explanation?: string
+}
+
+/** An answer as sent by a player. */
+export type AnswerValue = number | number[] | string
+
+export type IdentityMode = 'generated' | 'nickname' | 'studentId'
+
+export type GameSettings = {
+  /** Anyone with the PIN may join without an account. */
+  guests: boolean
+  identity: IdentityMode
+  /** Extra field players fill in, e.g. "Roll number" (empty = none). */
+  customField: string
+  /** New players wait until the host lets them in. */
+  approve: boolean
+  /** Players may join after the game has started. */
+  lateJoin: boolean
+  /** Go on to the next step by itself after a few seconds. */
+  autoAdvance: boolean
+  /** Show the leaderboard between questions. */
+  leaderboard: boolean
+  /** Lock a question as soon as everyone has answered. */
+  lockWhenAllAnswered: boolean
+}
+
+export const defaultGameSettings: GameSettings = {
+  guests: true,
+  identity: 'generated',
+  customField: '',
+  approve: false,
+  lateJoin: true,
+  autoAdvance: false,
+  leaderboard: true,
+  lockWhenAllAnswered: true,
+}
+
+export type Phase = 'lobby' | 'countdown' | 'question' | 'paused' | 'locked' | 'reveal' | 'leaderboard' | 'ended'
+
+/**
+ * The live state. Time is measured on the server: `anchor` is a server time and `leftMs` the time
+ * left at that moment, so the deadline is anchor + leftMs. `usedMs` is the answering time already
+ * used before `anchor` (it grows when the host pauses or adds time).
+ */
+export type GameState = {
+  phase: Phase
+  q: number
+  /** Server time in ms when the current timing started (question start, resume or extra time). */
+  anchor: number | null
+  leftMs: number | null
+  usedMs: number
+}
+
+/** Time line of one played question, written by the host when it locks. */
+export type QuestionLog = { q: number; startedAt: number; endedAt: number; limitMs: number | null; skipped: boolean }
+
+/** What the host reveals after a question: the right answer and how people answered. */
+export type Reveal = {
+  q: number
+  correct: number[]
+  accepted: string[]
+  sliderAnswer?: number
+  explanation?: string
+  /** quiz/multi/truefalse/poll: count per option. order: count of fully right. */
+  counts: number[]
+  answered: number
+  words?: { text: string; n: number }[]
+}
+
+export type Player = {
+  uid: string
+  nickname: string
+  studentId: string
+  custom: string
+  joinedAt: number
+  approved: boolean
+  removed: boolean
+}
+
+export type Answer = {
+  uid: string
+  q: number
+  value: AnswerValue
+  /** Server time when the answer arrived (checked by the security rules). */
+  at: number
+  /** Copies of the game's timing at that moment (checked by the security rules). */
+  anchor: number
+  usedMs: number
+}

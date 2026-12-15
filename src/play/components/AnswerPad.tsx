@@ -1,0 +1,163 @@
+/** How a player answers each kind of question. Big targets; no dragging needed. */
+import { ArrowDown, ArrowUp, Check, Send } from 'lucide-react'
+import { useState } from 'react'
+import { useT } from '../../i18n/useT'
+import { isValidAnswer } from '../engine/questions'
+import type { AnswerValue, PublicQuestion } from '../engine/types'
+import { btnMain, input, OPTION_STYLES, OptionBadge, OptionContent } from './ui'
+
+export function AnswerPad({ q, onAnswer, busy }: { q: PublicQuestion; onAnswer: (v: AnswerValue) => void; busy: boolean }) {
+  switch (q.type) {
+    case 'quiz':
+    case 'poll':
+    case 'truefalse':
+      return <Tiles q={q} onPick={(i) => onAnswer(i)} busy={busy} />
+    case 'multi':
+      return <Multi q={q} onAnswer={onAnswer} busy={busy} />
+    case 'type':
+    case 'wordcloud':
+      return <Typed q={q} onAnswer={onAnswer} busy={busy} />
+    case 'slider':
+      return <Slider q={q} onAnswer={onAnswer} busy={busy} />
+    case 'order':
+      return <Order q={q} onAnswer={onAnswer} busy={busy} />
+  }
+}
+
+function labelsOf(q: PublicQuestion, L: (bn: string, en: string) => string) {
+  return q.type === 'truefalse' ? [{ text: L('সত্য', 'True') }, { text: L('মিথ্যা', 'False') }] : q.options
+}
+
+function Tiles({ q, onPick, busy, picked }: { q: PublicQuestion; onPick: (i: number) => void; busy: boolean; picked?: number[] }) {
+  const { L } = useT()
+  const opts = labelsOf(q, L)
+  return (
+    <div className="grid gap-3 sm:grid-cols-2" role="group" aria-label={L('উত্তর', 'Answers')}>
+      {opts.map((o, i) => {
+        const s = OPTION_STYLES[i % OPTION_STYLES.length]
+        const on = picked?.includes(i)
+        return (
+          <button
+            key={i}
+            disabled={busy}
+            onClick={() => onPick(i)}
+            data-option={i}
+            aria-pressed={picked ? on : undefined}
+            className={`lift flex min-h-24 items-center gap-3 rounded-3xl ${s.bg} p-4 text-left text-white shadow-[0_6px_0_rgba(0,0,0,0.18)] ${on ? 'ring-8 ring-sun' : ''} disabled:opacity-60`}
+          >
+            <OptionBadge i={i} />
+            <OptionContent o={o} q={q} />
+            {on && <Check size={32} strokeWidth={3} />}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+function Multi({ q, onAnswer, busy }: { q: PublicQuestion; onAnswer: (v: AnswerValue) => void; busy: boolean }) {
+  const { L } = useT()
+  const [picked, setPicked] = useState<number[]>([])
+  return (
+    <div className="flex flex-col gap-4">
+      <p className="text-center text-lg">{L('এক বা একাধিক উত্তর বেছে নাও', 'Pick one or more answers')}</p>
+      <Tiles q={q} busy={busy} picked={picked} onPick={(i) => setPicked((p) => (p.includes(i) ? p.filter((x) => x !== i) : [...p, i]))} />
+      <button data-submit className={`${btnMain} self-center text-2xl`} disabled={busy || !picked.length} onClick={() => onAnswer([...picked].sort())}>
+        <Send /> {L('পাঠাও', 'Submit')}
+      </button>
+    </div>
+  )
+}
+
+function Typed({ q, onAnswer, busy }: { q: PublicQuestion; onAnswer: (v: AnswerValue) => void; busy: boolean }) {
+  const { L } = useT()
+  const [text, setText] = useState('')
+  const ok = isValidAnswer(q, text)
+  return (
+    <form
+      className="mx-auto flex w-full max-w-lg flex-col gap-3"
+      onSubmit={(e) => {
+        e.preventDefault()
+        if (ok) onAnswer(text.trim())
+      }}
+    >
+      <input
+        className={`${input} text-center text-3xl`}
+        value={text}
+        maxLength={60}
+        onChange={(e) => setText(e.target.value)}
+        placeholder={q.type === 'wordcloud' ? L('একটি শব্দ লেখো', 'Type a word') : L('উত্তর লেখো', 'Type your answer')}
+        aria-label={L('উত্তর', 'Answer')}
+        autoFocus
+        autoComplete="off"
+      />
+      <button data-submit className={`${btnMain} self-center text-2xl`} disabled={busy || !ok}>
+        <Send /> {L('পাঠাও', 'Submit')}
+      </button>
+    </form>
+  )
+}
+
+function Slider({ q, onAnswer, busy }: { q: PublicQuestion; onAnswer: (v: AnswerValue) => void; busy: boolean }) {
+  const { L, N } = useT()
+  const s = q.slider!
+  const [v, setV] = useState(Math.round((s.min + s.max) / 2 / s.step) * s.step)
+  return (
+    <div className="mx-auto flex w-full max-w-lg flex-col items-center gap-4">
+      <span className="text-6xl font-extrabold">{N(v)}</span>
+      <input
+        type="range"
+        min={s.min}
+        max={s.max}
+        step={s.step}
+        value={v}
+        onChange={(e) => setV(Number(e.target.value))}
+        className="h-4 w-full accent-tiger"
+        aria-label={L('মান বেছে নাও', 'Choose a value')}
+      />
+      <div className="flex w-full justify-between text-lg text-ink/60">
+        <span>{N(s.min)}</span>
+        <span>{N(s.max)}</span>
+      </div>
+      <button data-submit className={`${btnMain} text-2xl`} disabled={busy} onClick={() => onAnswer(v)}>
+        <Send /> {L('পাঠাও', 'Submit')}
+      </button>
+    </div>
+  )
+}
+
+function Order({ q, onAnswer, busy }: { q: PublicQuestion; onAnswer: (v: AnswerValue) => void; busy: boolean }) {
+  const { L } = useT()
+  const [order, setOrder] = useState(() => q.options.map((_, i) => i))
+  const move = (pos: number, d: number) =>
+    setOrder((o) => {
+      const n = [...o]
+      ;[n[pos], n[pos + d]] = [n[pos + d], n[pos]]
+      return n
+    })
+  return (
+    <div className="mx-auto flex w-full max-w-xl flex-col gap-3">
+      <p className="text-center text-lg">{L('তীর চেপে সঠিক ক্রমে সাজাও', 'Use the arrows to put them in order')}</p>
+      <ol className="flex flex-col gap-2">
+        {order.map((i, pos) => {
+          const s = OPTION_STYLES[i % OPTION_STYLES.length]
+          return (
+            <li key={i} data-item={i} className={`flex items-center gap-2 rounded-3xl ${s.bg} p-3 text-white shadow`}>
+              <span className="w-8 text-center text-2xl font-extrabold">{pos + 1}</span>
+              <OptionContent o={q.options[i]} q={q} />
+              <button className="rounded-full bg-white/25 p-2 disabled:opacity-30" data-move="up" disabled={pos === 0} onClick={() => move(pos, -1)} aria-label={L('উপরে', 'Move up')}>
+                <ArrowUp />
+              </button>
+              <button className="rounded-full bg-white/25 p-2 disabled:opacity-30" data-move="down" disabled={pos === order.length - 1} onClick={() => move(pos, 1)} aria-label={L('নিচে', 'Move down')}>
+                <ArrowDown />
+              </button>
+            </li>
+          )
+        })}
+      </ol>
+      <button data-submit className={`${btnMain} self-center text-2xl`} disabled={busy} onClick={() => onAnswer(order)}>
+        <Send /> {L('পাঠাও', 'Submit')}
+      </button>
+    </div>
+  )
+}

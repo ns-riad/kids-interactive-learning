@@ -1,0 +1,253 @@
+/** /play/game/:id: the player's own screen during a live game. Survives reloads and lost connections. */
+import { CheckCircle2, Clock, Hourglass, PauseCircle, Volume2, WifiOff, XCircle } from 'lucide-react'
+import { motion } from 'framer-motion'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Navigate, useNavigate, useParams } from 'react-router-dom'
+import { Page } from '../../components/Page'
+import { useT } from '../../i18n/useT'
+import { playCorrect, playPop, playTryAgain } from '../../lib/sfx'
+import { speak } from '../../lib/speech'
+import { AnswerPad } from '../components/AnswerPad'
+import { Center, Leaderboard, Podium, ShowBox, TimerRing, useTick } from '../components/ui'
+import { isValidAnswer } from '../engine/questions'
+import type { AnswerValue, Player } from '../engine/types'
+import { myAnswer, playerWatchBoard, playerWatchGame, submitAnswer, timeLeft, watchMe, type Board, type GameDoc } from '../firebase/api'
+import { guestUid } from '../firebase/playApp'
+import { offsetKey } from './Join'
+
+export function PlayerGame() {
+  const { id = '' } = useParams()
+  const { L, N, lang } = useT()
+  const nav = useNavigate()
+  const [uid, setUid] = useState('')
+  const [game, setGame] = useState<GameDoc | null | undefined>(undefined)
+  const [me, setMe] = useState<Player | null | undefined>(undefined)
+  const [board, setBoard] = useState<Board | null>(null)
+  const [sent, setSent] = useState<Record<number, AnswerValue>>({})
+  const [busy, setBusy] = useState(false)
+  const [late, setLate] = useState<number | null>(null)
+  const [online, setOnline] = useState(navigator.onLine)
+  const offset = useRef<number | null>(null)
+  const lastAnchor = useRef<number | null>(null)
+  useTick(250)
+
+  useEffect(() => {
+    const saved = sessionStorage.getItem(offsetKey(id))
+    if (saved !== null) offset.current = Number(saved)
+    let offs: (() => void)[] = []
+    void guestUid().then((u) => {
+      setUid(u)
+      offs = [
+        playerWatchGame(id, setGame, () => setGame(null)),
+        watchMe(id, u, setMe),
+        playerWatchBoard(id, setBoard),
+      ]
+    })
+    const on = () => setOnline(true)
+    const off = () => setOnline(false)
+    addEventListener('online', on)
+    addEventListener('offline', off)
+    return () => {
+      offs.forEach((f) => f())
+      removeEventListener('online', on)
+      removeEventListener('offline', off)
+    }
+  }, [id])
+
+  // Without a measured offset (after a reload), estimate it from each new question start.
+  const anchor = game?.state.anchor ?? null
+  useEffect(() => {
+    if (anchor !== null && anchor !== lastAnchor.current) {
+      lastAnchor.current = anchor
+      if (offset.current === null) offset.current = anchor - Date.now()
+    }
+  }, [anchor])
+
+  // After a reload: did I already answer this question?
+  const q = game?.state.q ?? -1
+  const phase = game?.state.phase
+  useEffect(() => {
+    if (!uid || q < 0 || sent[q] !== undefined) return
+    if (phase === 'question' || phase === 'paused' || phase === 'locked' || phase === 'reveal') {
+      void myAnswer(id, q).then((a) => a && setSent((s) => ({ ...s, [q]: a.value })))
+    }
+  }, [uid, id, q, phase, sent])
+
+  // A new question: read it aloud if it has a voice.
+  const question = game?.questions[q]
+  useEffect(() => {
+    if (phase === 'question' && question?.say) void speak(question.say.text, question.say.lang, question.say.clip ? { clipId: question.say.clip } : {})
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase, q])
+
+  // Sound when the result arrives.
+  const mine = board?.all?.[uid]
+  const revealedQ = phase === 'reveal' ? q : -1
+  useEffect(() => {
+    if (revealedQ < 0 || !mine || board?.q !== revealedQ || !question) return
+    if (question.type === 'poll' || question.type === 'wordcloud') return
+    if (mine.correct) playCorrect()
+    else playTryAgain()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [revealedQ, board?.q])
+
+  if (game === undefined || me === undefined) return <Page title={L('লাইভ কুইজ', 'Live quiz')}><Center><p className="text-2xl">{L('সংযোগ হচ্ছে...', 'Connecting...')}</p></Center></Page>
+  if (game === null) return <Page title={L('লাইভ কুইজ', 'Live quiz')} backTo="/play"><Center><p className="text-2xl">{L('খেলাটি পাওয়া যায়নি।', 'Game not found.')}</p></Center></Page>
+  if (me === null) return <Navigate to={`/play/join/${game.pin}`} replace />
+
+  const serverNow = Date.now() + (offset.current ?? 0)
+  const left = timeLeft(game.state, serverNow)
+  const total = question?.time ? question.time * 1000 : null
+
+  const answer = async (v: AnswerValue) => {
+    if (!question || !isValidAnswer(question, v)) return
+    setBusy(true)
+    playPop()
+    try {
+      await submitAnswer(game, v)
+      setSent((s) => ({ ...s, [q]: v }))
+    } catch (e) {
+      if ((e as { code?: string }).code === 'permission-denied') setLate(q)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  let body: ReactNode
+  if (me.removed) body = <Center><XCircle size={64} className="text-berry" /><p className="text-2xl">{L('শিক্ষক তোমাকে এই খেলা থেকে সরিয়ে দিয়েছেন।', 'The host removed you from this game.')}</p></Center>
+  else if (!me.approved)
+    body = (
+      <Center>
+        <Hourglass size={64} className="text-sky" />
+        <p className="text-3xl font-extrabold">{me.nickname}</p>
+        <p className="text-2xl">{L('শিক্ষক তোমাকে ঢুকতে দেওয়ার অপেক্ষা...', 'Waiting for the host to let you in...')}</p>
+      </Center>
+    )
+  else if (phase === 'lobby')
+    body = (
+      <Center>
+        <motion.div animate={{ scale: [1, 1.06, 1] }} transition={{ repeat: Infinity, duration: 2 }}>
+          <CheckCircle2 size={72} className="text-leaf" />
+        </motion.div>
+        <p className="text-2xl">{L('তুমি খেলায় আছ!', 'You are in!')}</p>
+        <p className="rounded-3xl bg-white px-6 py-3 text-4xl font-extrabold shadow">{me.nickname}</p>
+        <p className="text-xl text-ink/70">{L('শিক্ষক শুরু করার অপেক্ষা...', 'Waiting for the host to start...')}</p>
+      </Center>
+    )
+  else if (phase === 'countdown')
+    body = (
+      <Center>
+        <p className="text-3xl font-extrabold">{L('তৈরি হও!', 'Get ready!')}</p>
+        <p className="text-xl">{L(`প্রশ্ন ${N(q + 1)} / ${N(game.questions.length)}`, `Question ${q + 1} of ${game.questions.length}`)}</p>
+      </Center>
+    )
+  else if ((phase === 'question' || phase === 'paused') && question) {
+    const done = sent[q] !== undefined
+    body = (
+      <div className="flex flex-col gap-4 py-4">
+        <div className="flex items-center justify-between gap-3">
+          <span className="rounded-full bg-white px-4 py-1 text-lg font-bold shadow">
+            {N(q + 1)} / {N(game.questions.length)}
+          </span>
+          {phase === 'paused' ? <PauseCircle size={56} className="text-grape" aria-label={L('থামানো', 'Paused')} /> : <TimerRing left={left} total={total} size={72} />}
+        </div>
+        <div className="flex items-start justify-center gap-2">
+          <h1 className="text-center text-3xl font-extrabold">{question.prompt}</h1>
+          {question.say && (
+            <button className="lift shrink-0 rounded-full bg-white p-2 shadow" onClick={() => void speak(question.say!.text, question.say!.lang, question.say!.clip ? { clipId: question.say!.clip } : {})} aria-label={L('শোনো', 'Listen')}>
+              <Volume2 />
+            </button>
+          )}
+        </div>
+        <ShowBox q={question} />
+        {question.hint && !done && <p className="text-center text-lg text-ink/70">{L('ইঙ্গিত', 'Hint')}: {question.hint}</p>}
+        {phase === 'paused' ? (
+          <Center><p className="text-2xl">{L('শিক্ষক একটু থামিয়েছেন', 'The host paused the game')}</p></Center>
+        ) : done ? (
+          <Center>
+            <CheckCircle2 size={64} className="text-leaf" />
+            <p className="text-2xl font-bold">{L('উত্তর পাঠানো হয়েছে!', 'Answer sent!')}</p>
+            <p className="text-lg text-ink/70">{L('সবার উত্তরের অপেক্ষা...', 'Waiting for the others...')}</p>
+          </Center>
+        ) : late === q || left === 0 ? (
+          <Center><Clock size={64} className="text-berry" /><p className="text-2xl">{L('সময় শেষ!', 'Time is up!')}</p></Center>
+        ) : (
+          <AnswerPad key={q} q={question} onAnswer={(v) => void answer(v)} busy={busy} />
+        )}
+      </div>
+    )
+  } else if (phase === 'locked') body = <Center><Clock size={64} className="text-sky" /><p className="text-2xl">{L('সময় শেষ! ফলাফল আসছে...', 'Time is up! Results coming...')}</p></Center>
+  else if (phase === 'reveal' && question) {
+    const opinion = question.type === 'poll' || question.type === 'wordcloud'
+    const fresh = board && board.q === q ? mine : undefined
+    body = (
+      <Center>
+        {opinion ? (
+          <p className="text-3xl font-extrabold">{L('ধন্যবাদ!', 'Thank you!')}</p>
+        ) : sent[q] === undefined ? (
+          <>
+            <Clock size={72} className="text-ink/50" />
+            <p className="text-3xl font-extrabold">{L('এবার উত্তর দেওয়া হয়নি', 'No answer this time')}</p>
+          </>
+        ) : fresh?.correct ? (
+          <>
+            <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }}>
+              <CheckCircle2 size={96} className="text-leaf" />
+            </motion.div>
+            <p className="text-4xl font-extrabold text-leaf">{L('সঠিক!', 'Correct!')}</p>
+            <p className="text-3xl">+{N(fresh.last)}</p>
+          </>
+        ) : (
+          <>
+            <XCircle size={96} className="text-berry" />
+            <p className="text-3xl font-extrabold">{L('এবার হয়নি, পরেরটায় হবে!', 'Not this time, next one!')}</p>
+            {fresh && fresh.last > 0 && <p className="text-2xl">+{N(fresh.last)} {L('(আংশিক)', '(partial)')}</p>}
+          </>
+        )}
+        {fresh && (
+          <p className="text-xl">
+            {L('মোট', 'Total')}: <b>{N(fresh.score)}</b> · {L('অবস্থান', 'Place')}: <b>{N(fresh.rank)}</b>
+          </p>
+        )}
+      </Center>
+    )
+  } else if (phase === 'leaderboard')
+    body = (
+      <div className="mx-auto flex max-w-lg flex-col gap-4 py-6">
+        {mine && (
+          <p className="text-center text-2xl">
+            {L('তোমার অবস্থান', 'Your place')}: <b>{N(mine.rank)}</b> · {N(mine.score)} {L('পয়েন্ট', 'points')}
+          </p>
+        )}
+        {game.game.leaderboard && board && <Leaderboard rows={board.top.slice(0, 5)} highlight={uid} lang={lang} />}
+      </div>
+    )
+  else if (phase === 'ended')
+    body = (
+      <div className="mx-auto flex max-w-xl flex-col gap-6 py-6 text-center">
+        <h1 className="text-4xl font-extrabold">{L('খেলা শেষ!', 'Game over!')}</h1>
+        {game.game.leaderboard && board && <Podium rows={board.top.slice(0, 3)} lang={lang} />}
+        {mine && (
+          <p className="text-2xl">
+            {L('তোমার অবস্থান', 'Your place')}: <b>{N(mine.rank)}</b> / {N(board!.players)} · {N(mine.score)} {L('পয়েন্ট', 'points')}
+          </p>
+        )}
+        <button className="lift self-center rounded-full bg-tiger px-6 py-3 text-xl font-bold text-white shadow" onClick={() => nav('/play')}>
+          {L('আরেকটি খেলায় যোগ দাও', 'Join another game')}
+        </button>
+      </div>
+    )
+
+  return (
+    <Page title={game.title} backTo="/play">
+      {!online && (
+        <p className="mt-2 flex items-center justify-center gap-2 rounded-2xl bg-berry/15 p-2 text-lg text-berry" role="status">
+          <WifiOff /> {L('ইন্টারনেট নেই। সংযোগ ফিরলে খেলা চলবে।', 'No internet. The game will carry on when you reconnect.')}
+        </p>
+      )}
+      <div data-phase={phase} data-q={q} data-sent={sent[q] !== undefined} data-approved={me.approved}>
+        {body}
+      </div>
+    </Page>
+  )
+}

@@ -1,0 +1,163 @@
+/** /play/join/:pin: find the game, choose a name, join. Guests need no account. */
+import { Dices, LogIn } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
+import { Page } from '../../components/Page'
+import { useT } from '../../i18n/useT'
+import { btnMain, btnSoft, card, Center, input } from '../components/ui'
+import { cleanNickname, cleanPin, generatedName, isPin } from '../engine/names'
+import { findGame, joinGame, myPlayer, playerWatchGame, type GameDoc } from '../firebase/api'
+
+export const offsetKey = (gameId: string) => `khelaghor-play-offset-${gameId}`
+
+export function Join() {
+  const { pin: pinParam = '' } = useParams()
+  const { L } = useT()
+  const nav = useNavigate()
+  const [pin, setPin] = useState(cleanPin(pinParam))
+  const [game, setGame] = useState<GameDoc | null>(null)
+  const [error, setError] = useState('')
+  const [looking, setLooking] = useState(false)
+
+  const look = async (p: string) => {
+    setLooking(true)
+    setError('')
+    try {
+      const found = await findGame(p)
+      if ('error' in found) {
+        setError(found.error === 'ended' ? L('এই খেলাটি শেষ হয়ে গেছে।', 'This game has ended.') : L('এই পিনে কোনো খেলা পাওয়া যায়নি।', 'No game found with this PIN.'))
+        return
+      }
+      // Joined before (e.g. the page was reloaded)? Go straight back in.
+      if (await myPlayer(found.gameId)) {
+        nav(`/play/game/${found.gameId}`, { replace: true })
+        return
+      }
+      const off = playerWatchGame(found.gameId, (g) => {
+        off()
+        setGame(g)
+      })
+    } catch {
+      setError(L('সংযোগ হচ্ছে না। ইন্টারনেট দেখে আবার চেষ্টা করো।', 'Cannot connect. Check the internet and try again.'))
+    } finally {
+      setLooking(false)
+    }
+  }
+
+  useEffect(() => {
+    if (isPin(cleanPin(pinParam))) void look(cleanPin(pinParam))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pinParam])
+
+  return (
+    <Page title={L('খেলায় যোগ দাও', 'Join a game')} backTo="/play">
+      {!game ? (
+        <form
+          className={`${card} mx-auto mt-6 flex max-w-md flex-col items-center gap-4 text-center`}
+          onSubmit={(e) => {
+            e.preventDefault()
+            if (isPin(pin)) nav(`/play/join/${pin}`)
+          }}
+        >
+          <h1 className="text-3xl font-extrabold">{L('গেম পিন', 'Game PIN')}</h1>
+          <input
+            className={`${input} text-center font-mono text-4xl tracking-[0.3em]`}
+            inputMode="numeric"
+            value={pin}
+            onChange={(e) => setPin(cleanPin(e.target.value))}
+            aria-label={L('গেম পিন', 'Game PIN')}
+            autoFocus={!pinParam}
+          />
+          {error && <p className="text-lg text-berry" role="alert">{error}</p>}
+          <button className={`${btnMain} text-2xl`} disabled={!isPin(pin) || looking}>
+            <LogIn /> {looking ? L('খুঁজছি...', 'Looking...') : L('খুঁজুন', 'Find game')}
+          </button>
+        </form>
+      ) : (
+        <NameStep game={game} onJoined={() => nav(`/play/game/${game.id}`, { replace: true })} />
+      )}
+    </Page>
+  )
+}
+
+function NameStep({ game, onJoined }: { game: GameDoc; onJoined: () => void }) {
+  const { L } = useT()
+  const generated = game.game.identity === 'generated'
+  const [name, setName] = useState(() => (generated ? generatedName() : ''))
+  const [studentId, setStudentId] = useState('')
+  const [custom, setCustom] = useState('')
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  if (game.state.phase === 'ended') return <Center><p className="text-2xl">{L('এই খেলাটি শেষ হয়ে গেছে।', 'This game has ended.')}</p></Center>
+
+  const join = async () => {
+    const nick = generated ? name : cleanNickname(name)
+    if (!nick) {
+      setError(L('অন্তত ২ অক্ষরের একটি ভদ্র নাম লেখো।', 'Please type a polite name of at least 2 letters.'))
+      return
+    }
+    if (game.game.identity === 'studentId' && !studentId.trim()) {
+      setError(L('তোমার আইডি লেখো।', 'Please type your ID.'))
+      return
+    }
+    setBusy(true)
+    setError('')
+    try {
+      const offset = await joinGame(game, { nickname: nick, studentId: studentId.trim().slice(0, 40), custom: custom.trim().slice(0, 40) })
+      sessionStorage.setItem(offsetKey(game.id), String(offset))
+      onJoined()
+    } catch (e) {
+      const code = (e as { code?: string }).code
+      setError(
+        code === 'permission-denied'
+          ? L('এখন যোগ দেওয়া যাচ্ছে না: খেলাটি বন্ধ বা শুরু হয়ে গেছে।', 'You cannot join right now: the game is locked or has already started.')
+          : L('যোগ দেওয়া গেল না। আবার চেষ্টা করো।', 'Could not join. Please try again.'),
+      )
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <form
+      className={`${card} mx-auto mt-6 flex max-w-md flex-col gap-4`}
+      onSubmit={(e) => {
+        e.preventDefault()
+        void join()
+      }}
+    >
+      <h1 className="text-center text-3xl font-extrabold">{game.title}</h1>
+      <label className="flex flex-col gap-1 text-lg font-bold">
+        {L('তোমার নাম', 'Your name')}
+        {generated ? (
+          <span className="flex items-center gap-2">
+            <span className="flex-1 rounded-2xl bg-cream px-3 py-2 text-2xl">{name}</span>
+            <button type="button" className={btnSoft} onClick={() => setName(generatedName())} aria-label={L('অন্য নাম', 'Another name')}>
+              <Dices />
+            </button>
+          </span>
+        ) : (
+          <input className={input} value={name} maxLength={20} onChange={(e) => setName(e.target.value)} autoFocus autoComplete="off" />
+        )}
+      </label>
+      {generated && <p className="text-sm text-ink/60">{L('নিরাপদ থাকতে আসল নামের বদলে মজার নাম।', 'A fun name instead of your real one, to stay safe.')}</p>}
+      {game.game.identity === 'studentId' && (
+        <label className="flex flex-col gap-1 text-lg font-bold">
+          {L('শিক্ষার্থী আইডি / রোল', 'Student ID or roll number')}
+          <input className={input} value={studentId} maxLength={40} onChange={(e) => setStudentId(e.target.value)} autoComplete="off" />
+        </label>
+      )}
+      {game.game.customField && (
+        <label className="flex flex-col gap-1 text-lg font-bold">
+          {game.game.customField}
+          <input className={input} value={custom} maxLength={40} onChange={(e) => setCustom(e.target.value)} autoComplete="off" />
+        </label>
+      )}
+      {error && <p className="text-lg text-berry" role="alert">{error}</p>}
+      <button className={`${btnMain} self-center text-2xl`} disabled={busy}>
+        <LogIn /> {busy ? L('যোগ দিচ্ছি...', 'Joining...') : L('যোগ দাও', 'Join')}
+      </button>
+    </form>
+  )
+}

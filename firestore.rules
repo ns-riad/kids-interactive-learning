@@ -77,5 +77,104 @@ service cloud.firestore {
         && request.resource.data.childIds is list && request.resource.data.childIds.size() <= 60
         && request.resource.data.lessonIds is list && request.resource.data.lessonIds.size() <= 60;
     }
+
+    // ---------- Live quiz (src/play) ----------
+    // Guests join with an anonymous sign-in (no account). Grown-ups host with their own account.
+    // The rules keep a game fair without a server: answers carry the server's own time, can be sent
+    // once, only while the question is open, and the right answers stay where only the host can read.
+    function isAnon() { return request.auth.token.firebase.sign_in_provider == 'anonymous'; }
+    function grownUp() { return signedIn() && !isAnon(); }
+
+    match /quizzes/{quizId} {
+      allow read, delete: if grownUp() && resource.data.ownerUid == me();
+      allow create: if grownUp() && request.resource.data.ownerUid == me() && request.resource.data.id == quizId;
+      allow update: if grownUp() && resource.data.ownerUid == me() && request.resource.data.ownerUid == me()
+        && request.resource.data.id == quizId;
+    }
+
+    match /pins/{pin} {
+      function validPin(d) {
+        return pin.matches('^[1-9][0-9]{5}$') && d.keys().hasOnly(['gameId', 'hostUid', 'active', 'createdAt'])
+          && d.hostUid == me() && d.active is bool && d.gameId is string;
+      }
+      allow get: if signedIn();
+      allow create: if grownUp() && validPin(request.resource.data);
+      // A PIN no longer in use may be taken by a new game.
+      allow update: if grownUp() && validPin(request.resource.data)
+        && (resource.data.hostUid == me() || resource.data.active == false);
+    }
+
+    match /games/{gameId} {
+      function game() { return get(/databases/$(database)/documents/games/$(gameId)).data; }
+      function isHost() { return signedIn() && game().hostUid == me(); }
+
+      allow get: if signedIn();
+      allow list: if grownUp() && resource.data.hostUid == me();
+      allow create: if grownUp() && request.resource.data.hostUid == me();
+      allow update: if grownUp() && resource.data.hostUid == me() && request.resource.data.hostUid == me();
+      allow delete: if grownUp() && resource.data.hostUid == me();
+
+      // The answer key: the host only. It is written in the same transaction that creates the game,
+      // so creating it checks the game as it will be after the write (getAfter).
+      match /secret/{doc} {
+        allow read, update, delete: if isHost();
+        allow create: if grownUp()
+          && getAfter(/databases/$(database)/documents/games/$(gameId)).data.hostUid == me();
+      }
+
+      // Scores the host publishes for everyone in the game.
+      match /board/{doc} {
+        allow read: if signedIn();
+        allow write: if isHost();
+      }
+
+      match /players/{uid} {
+        function canJoin(g) {
+          return g.state.phase != 'ended' && (g.state.phase == 'lobby' || g.game.lateJoin == true)
+            && g.locked == false && (g.game.guests == true || !isAnon())
+            && request.time < g.createdAt + duration.value(1, 'd');
+        }
+        function validPlayer(d, g) {
+          return d.keys().hasOnly(['uid', 'nickname', 'studentId', 'custom', 'joinedAt', 'approved', 'removed'])
+            && d.uid == uid && d.joinedAt == request.time && d.removed == false
+            && d.approved == (g.game.approve == false)
+            && d.nickname is string && d.nickname.size() >= 2 && d.nickname.size() <= 20
+            && d.studentId is string && d.studentId.size() <= 40
+            && d.custom is string && d.custom.size() <= 40;
+        }
+        allow get: if signedIn() && (uid == me() || isHost());
+        allow list: if isHost();
+        allow create: if signedIn() && uid == me() && canJoin(game()) && validPlayer(request.resource.data, game());
+        // Only the host lets players in or removes them.
+        allow update: if isHost()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['approved', 'removed']);
+        allow delete: if isHost();
+      }
+
+      match /answers/{answerId} {
+        function validValue(v) {
+          return (v is int || v is float) || (v is string && v.size() <= 60) || (v is list && v.size() <= 6);
+        }
+        function onTime(s) {
+          return s.leftMs == null || request.time <= s.anchor + duration.value(int(s.leftMs) + 500, 'ms');
+        }
+        function validAnswer(d, g, p) {
+          return answerId == me() + '_' + string(d.q)
+            && d.keys().hasOnly(['uid', 'q', 'value', 'at', 'anchor', 'usedMs'])
+            && d.uid == me() && validValue(d.value)
+            && p.approved == true && p.removed == false
+            && g.state.phase == 'question' && d.q == g.state.q
+            && d.at == request.time && d.anchor == g.state.anchor && d.usedMs == g.state.usedMs
+            && onTime(g.state);
+        }
+        // A player may check their own answers (also ones not sent yet, after a reload).
+        allow get: if signedIn() && (answerId.matches(me() + '_[0-9]+') || isHost());
+        allow list: if isHost();
+        // Once only (no update), for the open question, stamped with the server's time.
+        allow create: if signedIn() && validAnswer(request.resource.data, game(),
+          get(/databases/$(database)/documents/games/$(gameId)/players/$(me())).data);
+        allow delete: if isHost();
+      }
+    }
   }
 }

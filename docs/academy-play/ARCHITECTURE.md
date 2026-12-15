@@ -1,0 +1,76 @@
+# Live quiz: architecture
+
+The live quiz lives at `/play` and is built into Khelaghor. A grown-up makes a quiz and hosts it; anyone joins
+from a phone with a 6-digit PIN, a QR code or a link, without an account; everyone sees the same question and
+timer; the host gets live results and, afterwards, a full report with CSV, Excel, PDF and Google Sheets export.
+
+## Constraints that shaped it
+
+- **Free Firebase (Spark) plan.** No Cloud Functions, so there is no server code. Fairness comes from Firestore
+  security rules and the server's own clock; scoring runs in the host's browser.
+- **Children use it.** Made-up names by default, no chat, optional approval of each player, guest access can be
+  switched off per game.
+- **Another part of the app is changing at the same time.** All live quiz code is in `src/play/`; the rest of
+  the app only gained a route, two entry buttons and a block of rules.
+
+## Code map
+
+| Folder | What is in it |
+|---|---|
+| `src/play/engine/` | Pure logic with unit tests: types, question validation and marking, scoring and reports, PINs and names, import from book lessons and from CSV/Excel. No Firebase, no React. |
+| `src/play/firebase/` | `playApp.ts` (a second Firebase app for guests) and `api.ts` (every read, write and listener). |
+| `src/play/export/` | Report tables, CSV, Excel (exceljs, loaded on demand), Google Sheets (REST). |
+| `src/play/components/` | Shared UI: answer tiles and inputs, question view, timer, charts, leaderboard, podium, QR code, host setup dialog, sign-in gate. |
+| `src/play/pages/` | One file per screen (see below). |
+| `src/play/PlayRoutes.tsx` | Routes under `/play`, loaded lazily from `src/App.tsx`. |
+| `tests/rules/` | Firestore rules tests (emulator). |
+| `tests/e2e/` | The end-to-end classroom test (emulator and Chrome). |
+
+## Screens
+
+| Address | Who | Page |
+|---|---|---|
+| `/play` | everyone | Join box, plus links for grown-ups |
+| `/play/join`, `/play/join/:pin` | players | PIN, then name (and ID if the game asks) |
+| `/play/game/:id` | players | The player's phone during a game |
+| `/play/library` | host | Quizzes, folders, drafts, duplicate, delete |
+| `/play/create`, `/play/edit/:id` | host | Quiz editor with undo/redo, autosave, imports, preview |
+| `/play/host/:id` | host | Lobby (PIN, QR, link), then game controls |
+| `/play/screen/:id` | host | Projector view, opened in a new window |
+| `/play/reports`, `/play/reports/:id` | host | Past games, one game's report and downloads |
+| `/play/print/:id` | host | Printable report ("Save as PDF") |
+
+Entry points: a **Live quiz** card in the teacher's room (`/teach`) and a **Live quiz** button on the child's home.
+
+## Two Firebase apps
+
+- The **default app** (`src/lib/cloud/firebase.ts`) is the grown-up's own sign-in. Hosts use it.
+- A **named app `"play"`** signs players in anonymously. It has its own auth state, so a child joining a game on
+  a parent's phone never signs the parent out or mixes with the family's progress sync.
+- A third named app, `"sheets"`, exists only to get a Google token for the Sheets export.
+
+## Data in Firestore
+
+| Path | Written by | Read by | Holds |
+|---|---|---|---|
+| `quizzes/{id}` | owner | owner | The quiz with answers, settings, folder, draft or published |
+| `pins/{pin}` | host | anyone signed in | `gameId`, `active` |
+| `games/{id}` | host | anyone signed in | Questions **without answers**, game settings, `state`, logs, revealed result |
+| `games/{id}/secret/key` | host | host | The answer key |
+| `games/{id}/players/{uid}` | that player (join), host (approve/remove) | that player, host | Nickname, optional ID, approved, removed |
+| `games/{id}/answers/{uid}_{q}` | that player, once | that player, host | Value, server time, the question's clock anchor |
+| `games/{id}/board/live` | host | anyone signed in | Ranks and points shown to players |
+
+The report is never stored. `buildReport()` in `engine/score.ts` works it out from the stored answers each time,
+so the live board, report page, CSV, Excel, PDF and Sheets always agree.
+
+## Scoring
+
+- Speed scoring: a right answer scores from 1000 (instant) down to 500 (at the buzzer); "accuracy" scoring gives
+  the full 1000. No time limit means no speed part.
+- Per question: standard, double, none, or a custom number of points.
+- Options: partial credit (multi-select, slider margin, ordering), negative marking, streak bonus (+100 for each
+  answer right in a row, at most +500).
+- Score % is out of the best possible total, streak bonus included. Equal scores share a rank.
+
+See `REALTIME_PROTOCOL.md` for the timing and `SECURITY_AND_PRIVACY.md` for the rules.

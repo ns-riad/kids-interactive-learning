@@ -1,0 +1,51 @@
+# Live quiz: deployment
+
+The site itself deploys as before (GitHub Pages). The live quiz needs three one-time steps in Firebase and Google
+Cloud. All are free.
+
+## 1. Turn on anonymous sign-in (required)
+
+Players join without an account through Firebase anonymous auth.
+
+1. Open the [Firebase console](https://console.firebase.google.com/), project `kids-learning-academy-efd6e`.
+2. Build > Authentication > Sign-in method > Add new provider > **Anonymous** > Enable > Save.
+
+Without this, joining a game shows "Cannot connect".
+
+## 2. Deploy the Firestore rules (required)
+
+From the project folder:
+
+```sh
+npx firebase-tools login
+npx firebase-tools deploy --only firestore:rules --project kids-learning-academy-efd6e
+```
+
+The live quiz rules are added to the existing ones; nothing else changes. Re-run this whenever `firestore.rules` changes.
+
+## 3. Google Sheets export (optional)
+
+Without this, everything else works; the Sheets button shows an error from Google instead.
+
+1. Open [Google Cloud console](https://console.cloud.google.com/) and pick the same project.
+2. APIs & Services > Library > **Google Sheets API** > Enable.
+3. APIs & Services > OAuth consent screen > Data access (Scopes) > Add
+   `https://www.googleapis.com/auth/drive.file` > Save.
+4. While the consent screen is in "Testing", add the Google accounts that will export as test users, or publish the
+   app. `drive.file` is a non-sensitive scope, so publishing needs no Google review.
+
+## Testing locally with the emulators
+
+Needs Java (11 works with firebase-tools 13).
+
+```sh
+# terminal 1: auth and Firestore emulators
+npx -y firebase-tools@13.35.1 emulators:start --only auth,firestore --project kids-learning-academy-efd6e
+# terminal 2: the site, connected to the emulators
+VITE_FIREBASE_EMULATOR=1 npx vite --port 5288 --strictPort
+# terminal 3
+npm run test:e2e      # the whole classroom workflow in Chrome
+npm run test:rules    # rules tests (starts its own emulator; stop terminal 1 first)
+```
+
+`npm test` runs the unit tests and skips the rules tests.

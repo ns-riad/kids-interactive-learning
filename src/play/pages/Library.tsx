@@ -1,0 +1,140 @@
+/** /play/library: the teacher's quizzes, in folders, ready to edit, copy or host. */
+import { BarChart3, Copy, Folder, Pencil, Play, Plus, Search, Trash2 } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { Page } from '../../components/Page'
+import { authMessage } from '../../components/cloud/authMessage'
+import { useT } from '../../i18n/useT'
+import { HostGate } from '../components/HostGate'
+import { HostSetup } from '../components/HostSetup'
+import { btnMain, btnSoft, card, input } from '../components/ui'
+import { validate } from '../engine/questions'
+import type { GameSettings, QuizDoc } from '../engine/types'
+import { createGame, deleteQuiz, myQuizzes, newQuizId, saveQuiz } from '../firebase/api'
+
+export function Library() {
+  const { L } = useT()
+  return (
+    <HostGate title={L('আমার কুইজ', 'My quizzes')}>
+      <LibraryInner />
+    </HostGate>
+  )
+}
+
+function LibraryInner() {
+  const { L, N } = useT()
+  const nav = useNavigate()
+  const [quizzes, setQuizzes] = useState<QuizDoc[] | null>(null)
+  const [folder, setFolder] = useState<string | null>(null)
+  const [search, setSearch] = useState('')
+  const [hosting, setHosting] = useState<QuizDoc | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  const load = useCallback(() => myQuizzes().then(setQuizzes, (e) => setError(authMessage(e, L))), [L])
+  useEffect(() => {
+    void load()
+  }, [load])
+
+  const folders = useMemo(() => [...new Set((quizzes ?? []).map((q) => q.folder).filter(Boolean))].sort(), [quizzes])
+  const shown = (quizzes ?? []).filter(
+    (q) => (folder === null || q.folder === folder) && (!search || q.title.toLowerCase().includes(search.toLowerCase())),
+  )
+
+  const host = async (gs: GameSettings) => {
+    if (!hosting) return
+    setBusy(true)
+    setError('')
+    try {
+      const id = await createGame(hosting, gs)
+      nav(`/play/host/${id}`)
+    } catch (e) {
+      setError(e instanceof Error && !('code' in e) ? e.message : authMessage(e, L))
+      setBusy(false)
+    }
+  }
+
+  return (
+    <Page title={L('আমার কুইজ', 'My quizzes')} backTo="/play">
+      <div className="flex flex-col gap-4 py-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <Link to="/play/create" className={btnMain}>
+            <Plus /> {L('নতুন কুইজ', 'New quiz')}
+          </Link>
+          <Link to="/play/reports" className={btnSoft}>
+            <BarChart3 /> {L('আগের খেলার ফলাফল', 'Past games and reports')}
+          </Link>
+          <label className="relative ml-auto min-w-56 flex-1 sm:flex-none">
+            <Search className="absolute top-1/2 left-3 -translate-y-1/2 text-ink/40" size={20} />
+            <input className={`${input} pl-10`} value={search} onChange={(e) => setSearch(e.target.value)} placeholder={L('খুঁজুন', 'Search')} aria-label={L('খুঁজুন', 'Search')} />
+          </label>
+        </div>
+        {folders.length > 0 && (
+          <div className="flex flex-wrap gap-2" role="group" aria-label={L('ফোল্ডার', 'Folders')}>
+            {[null, ...folders].map((f) => (
+              <button key={f ?? '*'} onClick={() => setFolder(f)} aria-pressed={folder === f} className={`flex items-center gap-1 rounded-full px-4 py-1.5 text-lg font-bold shadow ${folder === f ? 'bg-sky text-white' : 'bg-white'}`}>
+                <Folder size={18} /> {f ?? L('সব', 'All')}
+              </button>
+            ))}
+          </div>
+        )}
+        {error && <p className="text-lg text-berry" role="alert">{error}</p>}
+        {quizzes === null ? (
+          <p className="text-xl">{L('লোড হচ্ছে...', 'Loading...')}</p>
+        ) : !shown.length ? (
+          <div className={`${card} text-center text-xl`}>
+            {quizzes.length ? L('কিছু পাওয়া যায়নি।', 'Nothing found.') : L('এখনো কোনো কুইজ নেই। "নতুন কুইজ" চেপে শুরু করুন, বইয়ের পাঠ থেকেও প্রশ্ন আনা যায়।', 'No quizzes yet. Press "New quiz" to start; you can bring in questions from the book lessons too.')}
+          </div>
+        ) : (
+          <ul className="grid gap-3 md:grid-cols-2">
+            {shown.map((q) => {
+              const ready = q.questions.filter((x) => validate(x).length === 0).length
+              return (
+                <li key={q.id} className={`${card} flex flex-col gap-2`}>
+                  <div className="flex items-start gap-2">
+                    <h3 className="min-w-0 flex-1 text-2xl font-extrabold break-words">{q.title || L('নাম নেই', 'Untitled')}</h3>
+                    <span className={`rounded-full px-3 py-0.5 text-sm font-bold ${q.status === 'published' ? 'bg-leaf/20 text-leaf' : 'bg-sun/40'}`}>
+                      {q.status === 'published' ? L('প্রকাশিত', 'Published') : L('খসড়া', 'Draft')}
+                    </span>
+                  </div>
+                  <p className="text-ink/70">
+                    {L(`${N(q.questions.length)}টি প্রশ্ন`, `${q.questions.length} questions`)}
+                    {ready < q.questions.length && ` · ${L(`${N(q.questions.length - ready)}টি অসম্পূর্ণ`, `${q.questions.length - ready} unfinished`)}`}
+                    {q.folder && ` · ${q.folder}`} · {new Date(q.updatedAt).toLocaleDateString()}
+                  </p>
+                  <div className="mt-1 flex flex-wrap gap-2">
+                    <button className={btnMain} disabled={!ready} onClick={() => setHosting(q)}>
+                      <Play size={20} /> {L('লাইভ খেলুন', 'Host live')}
+                    </button>
+                    <Link to={`/play/edit/${q.id}`} className={btnSoft}>
+                      <Pencil size={20} /> {L('সম্পাদনা', 'Edit')}
+                    </Link>
+                    <button
+                      className={btnSoft}
+                      onClick={() =>
+                        void saveQuiz({ ...q, id: newQuizId(), title: `${q.title} (${L('কপি', 'copy')})`, status: 'draft', createdAt: Date.now(), version: 0 }).then(load)
+                      }
+                      aria-label={L('কপি করুন', 'Duplicate')}
+                    >
+                      <Copy size={20} />
+                    </button>
+                    <button
+                      className={`${btnSoft} text-berry`}
+                      onClick={() => {
+                        if (confirm(L('কুইজটি মুছে ফেলবেন? আগের খেলার ফলাফল থেকে যাবে।', 'Delete this quiz? Results of past games stay.'))) void deleteQuiz(q.id).then(load)
+                      }}
+                      aria-label={L('মুছুন', 'Delete')}
+                    >
+                      <Trash2 size={20} />
+                    </button>
+                  </div>
+                </li>
+              )
+            })}
+          </ul>
+        )}
+      </div>
+      {hosting && <HostSetup title={hosting.title} busy={busy} error={error} onClose={() => setHosting(null)} onStart={(gs) => void host(gs)} />}
+    </Page>
+  )
+}

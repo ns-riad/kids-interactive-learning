@@ -1,0 +1,110 @@
+/** /play/screen/:id: full-screen view for a projector or TV. It only shows; the host console controls. */
+import { Maximize, Users } from 'lucide-react'
+import { motion } from 'framer-motion'
+import { useParams } from 'react-router-dom'
+import { useT } from '../../i18n/useT'
+import { HostGate } from '../components/HostGate'
+import { QuestionView } from '../components/QuestionView'
+import { Center, Leaderboard, Podium, QrCode, TimerRing, useTick } from '../components/ui'
+import { useHostGame } from '../components/useHostGame'
+import { joinUrl } from '../engine/names'
+import { timeLeft } from '../firebase/api'
+
+export function Screen() {
+  const { L } = useT()
+  return (
+    <HostGate title={L('বড় পর্দা', 'Big screen')}>
+      <BigScreen />
+    </HostGate>
+  )
+}
+
+function BigScreen() {
+  const { id = '' } = useParams()
+  const { L, N, lang } = useT()
+  const { game: g, active, board, answeredNow, serverNow } = useHostGame(id)
+  useTick(250)
+  if (!g) return <Center><p className="text-3xl">{g === null ? L('খেলাটি পাওয়া যায়নি।', 'Game not found.') : L('লোড হচ্ছে...', 'Loading...')}</p></Center>
+
+  const phase = g.state.phase
+  const q = g.state.q
+  const question = g.questions[q]
+  const link = joinUrl(g.pin)
+  let body
+  if (phase === 'lobby')
+    body = (
+      <div className="flex flex-col items-center gap-6">
+        <div className="flex flex-wrap items-center justify-center gap-10">
+          <QrCode text={link} size={300} />
+          <div className="text-center">
+            <p className="text-3xl">{L('যোগ দিন', 'Join at')}</p>
+            <p className="text-3xl font-bold break-all">{link.replace(/^https?:\/\//, '').replace(/\/#\/play\/join\/\d+$/, '/#/play')}</p>
+            <p className="mt-4 text-3xl">{L('গেম পিন', 'Game PIN')}</p>
+            <p className="font-mono text-8xl font-extrabold tracking-widest">{g.pin}</p>
+          </div>
+        </div>
+        <p className="flex items-center gap-2 text-3xl font-bold">
+          <Users size={36} /> {N(active.length)}
+        </p>
+        <ul className="flex max-w-5xl flex-wrap justify-center gap-3">
+          {active.map((p) => (
+            <motion.li key={p.uid} initial={{ scale: 0 }} animate={{ scale: 1 }} className="rounded-full bg-white px-5 py-2 text-2xl font-bold shadow">
+              {p.nickname}
+            </motion.li>
+          ))}
+        </ul>
+      </div>
+    )
+  else if (phase === 'countdown')
+    body = (
+      <Center>
+        <p className="text-7xl font-extrabold">{L(`প্রশ্ন ${N(q + 1)}`, `Question ${q + 1}`)}</p>
+        <p className="text-4xl">{L('তৈরি হও!', 'Get ready!')}</p>
+      </Center>
+    )
+  else if ((phase === 'question' || phase === 'paused' || phase === 'locked') && question)
+    body = (
+      <div className="flex flex-col gap-6">
+        <div className="flex items-center justify-between">
+          <span className="text-3xl font-bold">
+            {N(q + 1)} / {N(g.questions.length)}
+          </span>
+          <TimerRing left={timeLeft(g.state, serverNow())} total={question.time ? question.time * 1000 : null} size={120} />
+          <span className="text-3xl font-bold">
+            {N(answeredNow)} {L('উত্তর', 'answers')}
+          </span>
+        </div>
+        <QuestionView q={question} big />
+        {phase === 'paused' && <p className="text-center text-4xl font-extrabold text-grape">{L('একটু বিরতি', 'Paused')}</p>}
+      </div>
+    )
+  else if (phase === 'reveal' && question) body = <QuestionView q={question} reveal={g.reveal} big />
+  else if (phase === 'leaderboard')
+    body = (
+      <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 text-2xl">
+        <h2 className="text-center text-5xl font-extrabold">{L('স্কোর তালিকা', 'Leaderboard')}</h2>
+        {board && <Leaderboard rows={board.top.slice(0, 8)} lang={lang} />}
+      </div>
+    )
+  else if (phase === 'ended')
+    body = (
+      <div className="flex flex-col gap-8 text-center">
+        <h2 className="text-6xl font-extrabold">{g.title}</h2>
+        {board && <Podium rows={board.top.slice(0, 3)} lang={lang} />}
+      </div>
+    )
+
+  return (
+    <div className="min-h-dvh bg-cream p-6 sm:p-10">
+      <button
+        className="fixed top-3 right-3 rounded-full bg-white p-2 opacity-40 shadow hover:opacity-100"
+        onClick={() => void document.documentElement.requestFullscreen?.()}
+        aria-label={L('পুরো পর্দা', 'Full screen')}
+      >
+        <Maximize />
+      </button>
+      <h1 className="mb-6 text-center text-3xl font-extrabold text-ink/60">{g.title}</h1>
+      {body}
+    </div>
+  )
+}

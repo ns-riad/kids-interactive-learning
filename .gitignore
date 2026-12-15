@@ -29,3 +29,11 @@ public/fonts/licensed/*
 
 # Source textbook PDFs (large). Only the WebP pages in public/books/ are served.
 books/**/*.pdf
+
+# Firebase emulator logs
+firestore-debug.log
+firebase-debug.log
+ui-debug.log
+
+# Live quiz end-to-end test output
+tests/e2e/out/

@@ -1,0 +1,351 @@
+/**
+ * /play/host/:id: the host's controls. Lobby (PIN, QR, link, players), then question by question:
+ * pause, add time, end early, skip, reveal, leaderboard, next, and finally the podium and report.
+ * The host's browser runs the game's steps; the server's clock and the security rules keep it fair.
+ */
+import {
+  BarChart3,
+  Check,
+  Copy,
+  FastForward,
+  Flag,
+  Lock,
+  LockOpen,
+  Monitor,
+  Pause,
+  Play,
+  Plus,
+  RotateCcw,
+  SkipForward,
+  Square,
+  Trophy,
+  UserCheck,
+  UserX,
+  Users,
+} from 'lucide-react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Page } from '../../components/Page'
+import { authMessage } from '../../components/cloud/authMessage'
+import { useT } from '../../i18n/useT'
+import { HostGate } from '../components/HostGate'
+import { QuestionView } from '../components/QuestionView'
+import { btnMain, btnSoft, card, Center, Leaderboard, Podium, QrCode, TimerRing, useTick } from '../components/ui'
+import { useHostGame } from '../components/useHostGame'
+import { joinUrl } from '../engine/names'
+import type { Player } from '../engine/types'
+import {
+  addTime,
+  createGame,
+  endGame,
+  getQuiz,
+  lockQuestion,
+  openQuestion,
+  pauseQuestion,
+  publishBoard,
+  resumeQuestion,
+  revealQuestion,
+  setPlayer,
+  timeLeft,
+  updateGame,
+  type GameDoc,
+} from '../firebase/api'
+
+export function HostConsole() {
+  const { L } = useT()
+  const { id = '' } = useParams()
+  return (
+    <HostGate title={L('লাইভ খেলা', 'Host a game')}>
+      <Console key={id} />
+    </HostGate>
+  )
+}
+
+const AUTO_MS = 5000
+
+function Console() {
+  const { id = '' } = useParams()
+  const { L, N, lang } = useT()
+  const nav = useNavigate()
+  const h = useHostGame(id)
+  const { game, players, active, answers, keys, board, serverNow, answeredNow } = h
+  const [err, setErr] = useState('')
+  const [copied, setCopied] = useState(false)
+  // Each step runs once (a key per step and question); a failed step may be tried again.
+  const steps = useRef(new Set<string>())
+  // The newest answers and players, for steps that finish after a short wait.
+  const latest = useRef({ players, answers })
+  latest.current = { players, answers }
+  useTick(250)
+
+  const run = (key: string, f: () => Promise<unknown>) => {
+    if (steps.current.has(key)) return
+    steps.current.add(key)
+    f().catch((e) => {
+      steps.current.delete(key)
+      setErr(e instanceof Error && !('code' in e) ? e.message : authMessage(e, L))
+    })
+  }
+
+  const g = game
+  const phase = g?.state.phase
+  const q = g?.state.q ?? 0
+  const left = g ? timeLeft(g.state, serverNow()) : null
+
+  // Countdown: open the question after 3 seconds.
+  useEffect(() => {
+    if (!g || phase !== 'countdown') return
+    const t = setTimeout(() => run(`open-${q}`, () => openQuestion(g, q)), 3000)
+    return () => clearTimeout(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase, q])
+
+  // Close the question when time is up or everyone has answered, then reveal.
+  const allIn = !!g && g.game.lockWhenAllAnswered && active.length > 0 && answeredNow >= active.length
+  const timeUp = left !== null && left <= 0
+  useEffect(() => {
+    if (!g) return
+    if (phase === 'question' && (timeUp || allIn)) run(`lock-${q}`, () => lockQuestion(g, serverNow()))
+    if (phase === 'locked' && keys) {
+      // A short wait lets the last answers the server accepted arrive here.
+      run(`reveal-${q}`, () =>
+        new Promise((r) => setTimeout(r, 1200)).then(() => revealQuestion(g, keys, latest.current.players, latest.current.answers)),
+      )
+    }
+  })
+
+  // Automatic progression.
+  useEffect(() => {
+    if (!g || !g.game.autoAdvance || (phase !== 'reveal' && phase !== 'leaderboard')) return
+    const t = setTimeout(() => (phase === 'reveal' && g.game.leaderboard ? void updateGame(g.id, { 'state.phase': 'leaderboard' }) : next()), AUTO_MS)
+    return () => clearTimeout(t)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase, q, g?.game.autoAdvance])
+
+  if (g === undefined) return <Page title={L('লাইভ খেলা', 'Host a game')}><Center><p className="text-2xl">{L('লোড হচ্ছে...', 'Loading...')}</p></Center></Page>
+  if (g === null) return <Page title={L('লাইভ খেলা', 'Host a game')} backTo="/play/library"><Center><p className="text-2xl">{h.error || L('খেলাটি পাওয়া যায়নি।', 'Game not found.')}</p></Center></Page>
+
+  const last = q >= g.questions.length - 1
+  function next() {
+    if (!g) return
+    if (last) run('end', () => endGame(g, keys ?? [], latest.current.players, latest.current.answers))
+    else run(`count-${q + 1}`, () => updateGame(g.id, { 'state.phase': 'countdown', 'state.q': q + 1, reveal: null }))
+  }
+  const link = joinUrl(g.pin)
+  const question = g.questions[q]
+  const waiting = players.filter((p) => !p.approved && !p.removed)
+
+  const header = (
+    <div className="flex flex-wrap items-center gap-3">
+      <span className="rounded-2xl bg-white px-4 py-2 text-lg shadow">
+        {L('পিন', 'PIN')} <b className="font-mono text-2xl tracking-widest">{g.pin}</b>
+      </span>
+      <span className="flex items-center gap-1 rounded-2xl bg-white px-4 py-2 text-lg shadow">
+        <Users size={20} /> {N(active.length)}
+      </span>
+      <button className={btnSoft} onClick={() => window.open(`${import.meta.env.BASE_URL}#/play/screen/${g.id}`, 'khelaghor-screen', 'popup')}>
+        <Monitor size={20} /> {L('বড় পর্দা খুলুন', 'Open big screen')}
+      </button>
+      {phase !== 'ended' && phase !== 'lobby' && (
+        <button className={`${btnSoft} text-berry`} onClick={() => confirm(L('এখনই খেলা শেষ করবেন?', 'End the game now?')) && run('end', () => endGame(g, keys ?? [], latest.current.players, latest.current.answers))}>
+          <Flag size={20} /> {L('খেলা শেষ', 'End game')}
+        </button>
+      )}
+    </div>
+  )
+
+  let body: ReactNode = null
+  if (phase === 'lobby') {
+    body = (
+      <div className="grid gap-4 md:grid-cols-[auto_1fr]">
+        <section className={`${card} flex flex-col items-center gap-3 text-center`}>
+          <p className="text-lg">{L('যোগ দিতে স্ক্যান করুন বা', 'Scan to join, or go to')}</p>
+          <QrCode text={link} size={240} />
+          <p className="max-w-60 text-sm break-all text-ink/70">{link.replace(/\/#\/play\/join\/\d+$/, '/#/play')}</p>
+          <p className="text-lg">{L('আর পিন লিখুন', 'and type the PIN')}</p>
+          <p className="font-mono text-5xl font-extrabold tracking-widest">{g.pin}</p>
+          <button
+            className={btnSoft}
+            onClick={() => {
+              void navigator.clipboard?.writeText(link)
+              setCopied(true)
+            }}
+          >
+            {copied ? <Check size={20} /> : <Copy size={20} />} {copied ? L('কপি হয়েছে', 'Copied') : L('আমন্ত্রণ লিংক কপি', 'Copy invite link')}
+          </button>
+        </section>
+        <section className={`${card} flex flex-col gap-3`}>
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="flex-1 text-2xl font-extrabold">
+              {L(`খেলোয়াড় (${N(active.length)})`, `Players (${active.length})`)}
+            </h2>
+            <button className={btnSoft} onClick={() => run(`lobby-${g.locked}-${Date.now()}`, () => updateGame(g.id, { locked: !g.locked }))} aria-pressed={g.locked}>
+              {g.locked ? <Lock size={20} /> : <LockOpen size={20} />} {g.locked ? L('বন্ধ', 'Locked') : L('খোলা', 'Open')}
+            </button>
+            <button className={`${btnMain} text-xl`} disabled={!active.length} onClick={() => run('start', () => updateGame(g.id, { 'state.phase': 'countdown', 'state.q': 0, locked: !g.game.lateJoin }))}>
+              <Play /> {L('শুরু করুন', 'Start')}
+            </button>
+          </div>
+          {waiting.length > 0 && <PlayerList title={L('অনুমতির অপেক্ষায়', 'Waiting to be let in')} players={waiting} gameId={g.id} approve />}
+          <PlayerList players={active} gameId={g.id} />
+          {!players.length && <p className="text-lg text-ink/60">{L('খেলোয়াড়দের অপেক্ষা...', 'Waiting for players...')}</p>}
+          <Toggles g={g} />
+        </section>
+      </div>
+    )
+  } else if (phase === 'countdown') {
+    body = <Center><p className="text-5xl font-extrabold">{L(`প্রশ্ন ${N(q + 1)}`, `Question ${q + 1}`)}</p><p className="text-2xl">{L('তৈরি হোন...', 'Get ready...')}</p></Center>
+  } else if ((phase === 'question' || phase === 'paused' || phase === 'locked') && question) {
+    body = (
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="text-xl font-bold">{L(`প্রশ্ন ${N(q + 1)} / ${N(g.questions.length)}`, `Question ${q + 1} of ${g.questions.length}`)}</span>
+          <span className="rounded-2xl bg-white px-4 py-2 text-xl font-bold shadow" aria-live="polite">
+            {L(`${N(answeredNow)} / ${N(active.length)} উত্তর`, `${answeredNow} of ${active.length} answered`)}
+          </span>
+          <span className="ml-auto">
+            <TimerRing left={left} total={question.time ? question.time * 1000 : null} />
+          </span>
+        </div>
+        <QuestionView q={question} />
+        <div className="flex flex-wrap justify-center gap-2">
+          {phase === 'question' && (
+            <button className={btnSoft} onClick={() => run(`pause-${q}-${g.state.anchor}`, () => pauseQuestion(g, serverNow()))}>
+              <Pause size={20} /> {L('থামান', 'Pause')}
+            </button>
+          )}
+          {phase === 'paused' && (
+            <button className={btnMain} onClick={() => run(`resume-${q}-${g.state.leftMs}-${g.state.usedMs}`, () => resumeQuestion(g))}>
+              <Play size={20} /> {L('চালু করুন', 'Resume')}
+            </button>
+          )}
+          {question.time !== null && phase !== 'locked' && (
+            <button className={btnSoft} onClick={() => run(`add-${q}-${g.state.anchor}-${g.state.leftMs}`, () => addTime(g, serverNow(), 10_000))}>
+              <Plus size={20} /> {L('১০ সেকেন্ড', '10 seconds')}
+            </button>
+          )}
+          {phase !== 'locked' && (
+            <button className={btnSoft} onClick={() => run(`lock-${q}`, () => lockQuestion(g, serverNow()))}>
+              <Square size={20} /> {L('এখনই শেষ', 'End question now')}
+            </button>
+          )}
+          {phase !== 'locked' && (
+            <button className={btnSoft} onClick={() => run(`skip-${q}`, () => lockQuestion(g, serverNow(), true).then(() => publishBoard(g, keys ?? [], latest.current.players, latest.current.answers)))}>
+              <SkipForward size={20} /> {L('বাদ দিন', 'Skip')}
+            </button>
+          )}
+        </div>
+      </div>
+    )
+  } else if (phase === 'reveal' && question) {
+    body = (
+      <div className="flex flex-col gap-4">
+        <QuestionView q={question} reveal={g.reveal} />
+        <div className="flex justify-center gap-2">
+          {g.game.leaderboard && (
+            <button className={btnSoft} onClick={() => run(`board-${q}`, () => updateGame(g.id, { 'state.phase': 'leaderboard' }))}>
+              <Trophy size={20} /> {L('স্কোর তালিকা', 'Leaderboard')}
+            </button>
+          )}
+          <button className={btnMain} onClick={next}>
+            {last ? <Flag size={20} /> : <FastForward size={20} />} {last ? L('ফলাফল', 'Final results') : L('পরের প্রশ্ন', 'Next question')}
+          </button>
+        </div>
+      </div>
+    )
+  } else if (phase === 'leaderboard') {
+    body = (
+      <div className="mx-auto flex max-w-2xl flex-col gap-4">
+        <h2 className="text-center text-3xl font-extrabold">{L('স্কোর তালিকা', 'Leaderboard')}</h2>
+        {board && <Leaderboard rows={board.top} lang={lang} />}
+        <button className={`${btnMain} self-center`} onClick={next}>
+          {last ? <Flag size={20} /> : <FastForward size={20} />} {last ? L('ফলাফল', 'Final results') : L('পরের প্রশ্ন', 'Next question')}
+        </button>
+      </div>
+    )
+  } else if (phase === 'ended') {
+    body = (
+      <div className="mx-auto flex max-w-3xl flex-col gap-6 text-center">
+        <h2 className="text-4xl font-extrabold">{L('খেলা শেষ!', 'Game over!')}</h2>
+        {board && <Podium rows={board.top.slice(0, 3)} lang={lang} />}
+        {board && <Leaderboard rows={board.top.slice(3)} lang={lang} />}
+        <div className="flex flex-wrap justify-center gap-3">
+          <Link to={`/play/reports/${g.id}`} className={btnMain}>
+            <BarChart3 /> {L('পুরো ফলাফল ও ডাউনলোড', 'Full report and downloads')}
+          </Link>
+          <button
+            className={btnSoft}
+            onClick={() =>
+              run(`replay-${Date.now()}`, async () => {
+                const quiz = await getQuiz(g.quizId)
+                if (!quiz) throw new Error(L('মূল কুইজটি আর নেই।', 'The original quiz no longer exists.'))
+                const nid = await createGame(quiz, g.game)
+                nav(`/play/host/${nid}`)
+              })
+            }
+          >
+            <RotateCcw /> {L('আবার খেলুন (নতুন পিন)', 'Play again (new PIN)')}
+          </button>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <Page title={g.title} backTo="/play/library">
+      <div className="flex flex-col gap-4 py-4" data-phase={phase} data-q={q} data-answered={answeredNow} data-players={active.length}>
+        {header}
+        {(err || h.error) && <p className="text-lg text-berry" role="alert">{err || h.error}</p>}
+        {!keys && phase !== 'lobby' && <p className="text-berry">{L('উত্তরপত্র লোড হচ্ছে...', 'Loading the answer key...')}</p>}
+        {body}
+      </div>
+    </Page>
+  )
+}
+
+function PlayerList({ players, gameId, approve, title }: { players: Player[]; gameId: string; approve?: boolean; title?: string }) {
+  const { L } = useT()
+  return (
+    <div>
+      {title && <h3 className="mb-1 text-lg font-bold text-grape">{title}</h3>}
+      <ul className="flex flex-wrap gap-2">
+        {players.map((p) => (
+          <li key={p.uid} className={`flex items-center gap-1 rounded-full py-1 pr-1 pl-4 text-lg font-bold shadow-sm ${approve ? 'bg-sun/50' : 'bg-cream'}`}>
+            {p.nickname}
+            {p.studentId && <span className="text-sm font-normal text-ink/60">({p.studentId})</span>}
+            {approve && (
+              <button className="rounded-full bg-leaf p-1.5 text-white" onClick={() => void setPlayer(gameId, p.uid, { approved: true })} aria-label={L(`${p.nickname}-কে ঢুকতে দিন`, `Let ${p.nickname} in`)}>
+                <UserCheck size={18} />
+              </button>
+            )}
+            <button
+              className="rounded-full bg-white p-1.5 text-berry"
+              onClick={() => confirm(L(`${p.nickname}-কে সরাবেন?`, `Remove ${p.nickname}?`)) && void setPlayer(gameId, p.uid, { removed: true })}
+              aria-label={L(`${p.nickname}-কে সরান`, `Remove ${p.nickname}`)}
+            >
+              <UserX size={18} />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+function Toggles({ g }: { g: GameDoc }) {
+  const { L } = useT()
+  const t = (k: 'lateJoin' | 'autoAdvance' | 'leaderboard' | 'approve', label: string) => (
+    <label className="flex items-center gap-2 rounded-full bg-cream/70 px-3 py-1.5">
+      <input type="checkbox" className="size-5 accent-tiger" checked={g.game[k]} onChange={(e) => void updateGame(g.id, { [`game.${k}`]: e.target.checked })} />
+      {label}
+    </label>
+  )
+  return (
+    <div className="mt-2 flex flex-wrap gap-2 text-lg">
+      {t('lateJoin', L('দেরিতে যোগ দেওয়া যাবে', 'Late joining'))}
+      {t('approve', L('অনুমতি লাগবে', 'Approve players'))}
+      {t('leaderboard', L('স্কোর তালিকা', 'Leaderboard'))}
+      {t('autoAdvance', L('নিজে থেকে এগোবে', 'Move on automatically'))}
+    </div>
+  )
+}

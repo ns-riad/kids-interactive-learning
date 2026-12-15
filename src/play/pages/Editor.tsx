@@ -1,0 +1,784 @@
+/**
+ * /play/create and /play/edit/:id: the quiz editor. Questions on the left, the chosen question on
+ * the right, settings, previews, undo/redo, autosave and imports (book lessons, CSV or Excel).
+ */
+import {
+  ArrowDown,
+  ArrowUp,
+  BookOpen,
+  Check,
+  Copy,
+  Eye,
+  FileSpreadsheet,
+  Play,
+  Plus,
+  Redo2,
+  Save,
+  Settings2,
+  Trash2,
+  Undo2,
+  X,
+} from 'lucide-react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
+import { Page } from '../../components/Page'
+import { authMessage } from '../../components/cloud/authMessage'
+import { books } from '../../content/curriculum'
+import { useT } from '../../i18n/useT'
+import { useCloud } from '../../lib/cloud/CloudContext'
+import { AnswerPad } from '../components/AnswerPad'
+import { HostGate } from '../components/HostGate'
+import { HostSetup } from '../components/HostSetup'
+import { QuestionView } from '../components/QuestionView'
+import { btn, btnMain, btnSoft, card, input, OPTION_STYLES, OptionBadge, TimerRing } from '../components/ui'
+import { download } from '../export/csv'
+import { fromLesson, lessonsWithQuiz } from '../engine/fromAcademy'
+import { parseCsv, rowsToQuestions, templateCsv, xlsxRows } from '../engine/importRows'
+import { blankQuestion, newId, publish, TRUE_FALSE, validate } from '../engine/questions'
+import { defaultSettings, type GameSettings, type PointsMode, type QType, type Question, type QuizDoc } from '../engine/types'
+import { createGame, getQuiz, newQuizId, saveQuiz } from '../firebase/api'
+
+const TYPE_LABELS: Record<QType, [string, string]> = {
+  quiz: ['কুইজ (একটি সঠিক)', 'Quiz (one answer)'],
+  multi: ['একাধিক সঠিক', 'Multi-select'],
+  truefalse: ['সত্য না মিথ্যা', 'True or false'],
+  type: ['লিখে উত্তর', 'Type answer'],
+  slider: ['স্লাইডার (সংখ্যা)', 'Slider (number)'],
+  order: ['ক্রমে সাজাও', 'Put in order'],
+  poll: ['মতামত (পোল)', 'Poll'],
+  wordcloud: ['শব্দমেঘ', 'Word cloud'],
+}
+
+export function Editor() {
+  const { L } = useT()
+  return (
+    <HostGate title={L('কুইজ সম্পাদনা', 'Edit quiz')}>
+      <EditorLoader />
+    </HostGate>
+  )
+}
+
+function EditorLoader() {
+  const { id } = useParams()
+  const { L } = useT()
+  const cloud = useCloud()
+  const [quiz, setQuiz] = useState<QuizDoc | null>(null)
+  const [error, setError] = useState('')
+  const uid = cloud.user?.uid
+  // Only the quiz id and the signed-in uid matter here; L and the user object change identity often.
+  const ctx = useRef({ L, cloud })
+  useEffect(() => {
+    ctx.current = { L, cloud }
+  })
+  useEffect(() => {
+    const { L, cloud } = ctx.current
+    if (id)
+      getQuiz(id).then(
+        (q) => (q ? setQuiz(q) : setError(L('কুইজটি পাওয়া যায়নি।', 'Quiz not found.'))),
+        (e) => setError(authMessage(e, L)),
+      )
+    else
+      setQuiz({
+        id: newQuizId(),
+        ownerUid: cloud.user!.uid,
+        ownerName: cloud.user!.name,
+        title: '',
+        description: '',
+        folder: '',
+        status: 'draft',
+        lang: 'bn',
+        settings: defaultSettings,
+        questions: [blankQuestion('quiz', defaultSettings.defaultTime)],
+        createdAt: Date.now(),
+        updatedAt: Date.now(),
+        version: 0,
+      })
+  }, [id, uid])
+  if (error) return <Page title={L('কুইজ', 'Quiz')} backTo="/play/library"><p className="py-6 text-xl text-berry">{error}</p></Page>
+  if (!quiz) return <Page title={L('কুইজ', 'Quiz')} backTo="/play/library"><p className="py-6 text-xl">{L('লোড হচ্ছে...', 'Loading...')}</p></Page>
+  return <EditorInner initial={quiz} isNew={!id} />
+}
+
+/** Undo/redo over the whole quiz. */
+function useHistory<T>(initial: T) {
+  const [state, setState] = useState({ past: [] as T[], now: initial, future: [] as T[] })
+  const set = useCallback((f: (x: T) => T) => setState((s) => ({ past: [...s.past.slice(-60), s.now], now: f(s.now), future: [] })), [])
+  const undo = useCallback(() => setState((s) => (s.past.length ? { past: s.past.slice(0, -1), now: s.past.at(-1)!, future: [s.now, ...s.future] } : s)), [])
+  const redo = useCallback(() => setState((s) => (s.future.length ? { past: [...s.past, s.now], now: s.future[0], future: s.future.slice(1) } : s)), [])
+  return { value: state.now, set, undo, redo, canUndo: state.past.length > 0, canRedo: state.future.length > 0 }
+}
+
+function EditorInner({ initial, isNew }: { initial: QuizDoc; isNew: boolean }) {
+  const { L, N } = useT()
+  const nav = useNavigate()
+  const h = useHistory(initial)
+  const quiz = h.value
+  const [sel, setSel] = useState(0)
+  const [saved, setSaved] = useState<'saved' | 'saving' | 'dirty' | 'error'>(isNew ? 'dirty' : 'saved')
+  const [panel, setPanel] = useState<null | 'settings' | 'academy' | 'file' | 'preview'>(null)
+  const [hosting, setHosting] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const first = useRef(true)
+
+  const update = (f: (q: QuizDoc) => QuizDoc) => h.set(f)
+  const setQ = (i: number, f: (q: Question) => Question) => update((z) => ({ ...z, questions: z.questions.map((q, j) => (j === i ? f(q) : q)) }))
+  const issues = quiz.questions.map(validate)
+  const ready = issues.every((x) => !x.length) && quiz.questions.length > 0 && quiz.title.trim().length > 0
+
+  const save = useCallback(
+    async (q: QuizDoc) => {
+      setSaved('saving')
+      try {
+        await saveQuiz(q)
+        setSaved('saved')
+        if (isNew) nav(`/play/edit/${q.id}`, { replace: true })
+      } catch {
+        setSaved('error')
+      }
+    },
+    [isNew, nav],
+  )
+
+  // Autosave two seconds after the last change.
+  useEffect(() => {
+    if (first.current) {
+      first.current = false
+      return
+    }
+    setSaved('dirty')
+    const t = setTimeout(() => void save(quiz), 2000)
+    return () => clearTimeout(t)
+  }, [quiz, save])
+
+  // Keyboard: Ctrl/Cmd+Z undo, Shift+Ctrl/Cmd+Z or Ctrl+Y redo, Ctrl/Cmd+S save.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey)) return
+      const k = e.key.toLowerCase()
+      if (k === 'z' && !e.shiftKey) {
+        e.preventDefault()
+        h.undo()
+      } else if ((k === 'z' && e.shiftKey) || k === 'y') {
+        e.preventDefault()
+        h.redo()
+      } else if (k === 's') {
+        e.preventDefault()
+        void save(quiz)
+      }
+    }
+    addEventListener('keydown', onKey)
+    return () => removeEventListener('keydown', onKey)
+  }, [h, quiz, save])
+
+  const add = (type: QType) => {
+    update((z) => ({ ...z, questions: [...z.questions, blankQuestion(type, z.settings.defaultTime)] }))
+    setSel(quiz.questions.length)
+  }
+  const addMany = (qs: Question[]) => {
+    if (!qs.length) return
+    // Replace a single untouched blank question instead of keeping it.
+    const blank = quiz.questions.length === 1 && !quiz.questions[0].prompt && validate(quiz.questions[0]).length > 0
+    update((z) => ({ ...z, questions: [...(blank ? [] : z.questions), ...qs] }))
+    setSel(blank ? 0 : quiz.questions.length)
+    setPanel(null)
+  }
+  const move = (i: number, d: number) => {
+    const j = i + d
+    if (j < 0 || j >= quiz.questions.length) return
+    update((z) => {
+      const qs = [...z.questions]
+      ;[qs[i], qs[j]] = [qs[j], qs[i]]
+      return { ...z, questions: qs }
+    })
+    setSel(j)
+  }
+  const remove = (i: number) => {
+    update((z) => ({ ...z, questions: z.questions.filter((_, j) => j !== i) }))
+    setSel(Math.max(0, Math.min(sel, quiz.questions.length - 2)))
+  }
+  const duplicate = (i: number) => {
+    update((z) => {
+      const qs = [...z.questions]
+      qs.splice(i + 1, 0, { ...structuredClone(z.questions[i]), id: newId() })
+      return { ...z, questions: qs }
+    })
+    setSel(i + 1)
+  }
+
+  const host = async (gs: GameSettings) => {
+    setBusy(true)
+    setError('')
+    try {
+      const q = { ...quiz, status: 'published' as const }
+      await saveQuiz(q)
+      const id = await createGame(q, gs)
+      nav(`/play/host/${id}`)
+    } catch (e) {
+      setError(e instanceof Error && !('code' in e) ? e.message : authMessage(e, L))
+      setBusy(false)
+    }
+  }
+
+  const q = quiz.questions[sel]
+  return (
+    <Page title={quiz.title || L('নতুন কুইজ', 'New quiz')} backTo="/play/library" className="pb-24">
+      <div className="flex flex-col gap-4 py-4">
+        {/* title bar */}
+        <section className={`${card} grid gap-3 md:grid-cols-[2fr_1fr_1fr]`}>
+          <label className="flex flex-col gap-1 font-bold">
+            {L('কুইজের নাম', 'Quiz title')}
+            <input className={`${input} text-2xl font-bold`} value={quiz.title} maxLength={100} onChange={(e) => update((z) => ({ ...z, title: e.target.value }))} placeholder={L('যেমন: ফল ও সবজি', 'e.g. Fruits and vegetables')} />
+          </label>
+          <label className="flex flex-col gap-1 font-bold">
+            {L('ফোল্ডার', 'Folder')}
+            <input className={input} value={quiz.folder} maxLength={40} onChange={(e) => update((z) => ({ ...z, folder: e.target.value }))} placeholder={L('যেমন: ক্লাস ১', 'e.g. Class 1')} />
+          </label>
+          <label className="flex flex-col gap-1 font-bold">
+            {L('ভাষা', 'Language')}
+            <select className={input} value={quiz.lang} onChange={(e) => update((z) => ({ ...z, lang: e.target.value as 'bn' | 'en' }))}>
+              <option value="bn">বাংলা</option>
+              <option value="en">English</option>
+            </select>
+          </label>
+          <label className="flex flex-col gap-1 font-bold md:col-span-3">
+            {L('নির্দেশনা (ঐচ্ছিক)', 'Instructions (optional)')}
+            <input className={input} value={quiz.description} maxLength={300} onChange={(e) => update((z) => ({ ...z, description: e.target.value }))} />
+          </label>
+        </section>
+
+        {/* toolbar */}
+        <div className="flex flex-wrap items-center gap-2">
+          <button className={btnSoft} onClick={h.undo} disabled={!h.canUndo} aria-label={L('ফিরিয়ে নিন', 'Undo')} title="Ctrl+Z">
+            <Undo2 size={20} />
+          </button>
+          <button className={btnSoft} onClick={h.redo} disabled={!h.canRedo} aria-label={L('আবার করুন', 'Redo')} title="Ctrl+Shift+Z">
+            <Redo2 size={20} />
+          </button>
+          <button className={btnSoft} onClick={() => setPanel('academy')}>
+            <BookOpen size={20} /> {L('বইয়ের পাঠ থেকে', 'From book lessons')}
+          </button>
+          <button className={btnSoft} onClick={() => setPanel('file')}>
+            <FileSpreadsheet size={20} /> {L('CSV / Excel থেকে', 'From CSV or Excel')}
+          </button>
+          <button className={btnSoft} onClick={() => setPanel('settings')}>
+            <Settings2 size={20} /> {L('স্কোর ও সময়', 'Scoring and timing')}
+          </button>
+          <button className={btnSoft} onClick={() => setPanel('preview')} disabled={!q}>
+            <Eye size={20} /> {L('দেখে নিন', 'Preview')}
+          </button>
+          <span className="ml-auto text-ink/60" role="status">
+            {saved === 'saved' ? L('সংরক্ষিত', 'Saved') : saved === 'saving' ? L('সংরক্ষণ হচ্ছে...', 'Saving...') : saved === 'error' ? L('সংরক্ষণ হয়নি', 'Not saved') : L('পরিবর্তন আছে', 'Unsaved changes')}
+          </span>
+          <button className={btnSoft} onClick={() => void save(quiz)}>
+            <Save size={20} /> {L('সংরক্ষণ', 'Save')}
+          </button>
+          <button className={btnMain} disabled={!ready} onClick={() => setHosting(true)} title={!ready ? L('নাম দিন আর সব প্রশ্ন শেষ করুন', 'Add a title and finish every question') : ''}>
+            <Play size={20} /> {L('প্রকাশ ও লাইভ খেলা', 'Publish and host')}
+          </button>
+        </div>
+
+        <div className="grid gap-4 md:grid-cols-[17rem_1fr]">
+          {/* question list */}
+          <aside className="flex flex-col gap-2">
+            <ol className="flex flex-col gap-2">
+              {quiz.questions.map((x, i) => (
+                <li key={x.id}>
+                  <button
+                    onClick={() => setSel(i)}
+                    aria-current={i === sel}
+                    className={`flex w-full items-center gap-2 rounded-2xl p-3 text-left shadow ${i === sel ? 'bg-sky text-white' : 'bg-white'}`}
+                  >
+                    <span className="font-extrabold">{N(i + 1)}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-bold">{x.prompt || L('(প্রশ্ন নেই)', '(no question yet)')}</span>
+                      <span className="block text-sm opacity-80">
+                        {L(...TYPE_LABELS[x.type])} · {x.time === null ? '∞' : `${N(x.time)}s`}
+                      </span>
+                    </span>
+                    {issues[i].length > 0 && <span className="size-3 rounded-full bg-berry" title={issues[i].join(' ')} aria-label={L('অসম্পূর্ণ', 'Unfinished')} />}
+                  </button>
+                </li>
+              ))}
+            </ol>
+            <AddMenu onAdd={add} />
+          </aside>
+
+          {/* the chosen question */}
+          {q ? (
+            <QuestionForm
+              key={q.id}
+              q={q}
+              n={sel + 1}
+              issues={issues[sel]}
+              onChange={(f) => setQ(sel, f)}
+              onMove={(d) => move(sel, d)}
+              onDuplicate={() => duplicate(sel)}
+              onRemove={() => remove(sel)}
+              canUp={sel > 0}
+              canDown={sel < quiz.questions.length - 1}
+            />
+          ) : (
+            <div className={`${card} text-xl`}>{L('একটি প্রশ্ন যোগ করুন।', 'Add a question.')}</div>
+          )}
+        </div>
+      </div>
+
+      {panel === 'settings' && <SettingsPanel quiz={quiz} onChange={update} onClose={() => setPanel(null)} />}
+      {panel === 'academy' && <AcademyImport time={quiz.settings.defaultTime} lang={quiz.lang} onAdd={addMany} onClose={() => setPanel(null)} />}
+      {panel === 'file' && <FileImport time={quiz.settings.defaultTime} onAdd={addMany} onClose={() => setPanel(null)} />}
+      {panel === 'preview' && q && <Preview q={q} onClose={() => setPanel(null)} />}
+      {hosting && <HostSetup title={quiz.title} busy={busy} error={error} onClose={() => setHosting(false)} onStart={(gs) => void host(gs)} />}
+    </Page>
+  )
+}
+
+function AddMenu({ onAdd }: { onAdd: (t: QType) => void }) {
+  const { L } = useT()
+  const [open, setOpen] = useState(false)
+  return (
+    <div className="relative">
+      <button className={`${btnMain} w-full`} onClick={() => setOpen((o) => !o)} aria-expanded={open}>
+        <Plus /> {L('প্রশ্ন যোগ করুন', 'Add question')}
+      </button>
+      {open && (
+        <div className="absolute z-20 mt-2 grid w-full gap-1 rounded-2xl bg-white p-2 shadow-xl">
+          {(Object.keys(TYPE_LABELS) as QType[]).map((t) => (
+            <button
+              key={t}
+              className="rounded-xl px-3 py-2 text-left text-lg hover:bg-cream"
+              onClick={() => {
+                onAdd(t)
+                setOpen(false)
+              }}
+            >
+              {L(...TYPE_LABELS[t])}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+function QuestionForm({
+  q,
+  n,
+  issues,
+  onChange,
+  onMove,
+  onDuplicate,
+  onRemove,
+  canUp,
+  canDown,
+}: {
+  q: Question
+  n: number
+  issues: string[]
+  onChange: (f: (q: Question) => Question) => void
+  onMove: (d: number) => void
+  onDuplicate: () => void
+  onRemove: () => void
+  canUp: boolean
+  canDown: boolean
+}) {
+  const { L, N } = useT()
+  const set = <K extends keyof Question>(k: K, v: Question[K]) => onChange((x) => ({ ...x, [k]: v }))
+  const hasOptions = ['quiz', 'multi', 'order', 'poll'].includes(q.type)
+
+  const changeType = (type: QType) =>
+    onChange((x) => {
+      const b = blankQuestion(type, x.time)
+      const keep = ['quiz', 'multi', 'order', 'poll'].includes(type) && x.options.length >= 2 && x.type !== 'truefalse'
+      return { ...b, id: x.id, prompt: x.prompt, show: x.show, say: x.say, source: x.source, explanation: x.explanation, hint: x.hint, ...(keep ? { options: x.options, correct: type === 'quiz' || type === 'multi' ? x.correct.slice(0, type === 'quiz' ? 1 : undefined) : [] } : {}) }
+    })
+
+  return (
+    <section className={`${card} flex flex-col gap-4`}>
+      <div className="flex flex-wrap items-center gap-2">
+        <h2 className="text-2xl font-extrabold">{L(`প্রশ্ন ${N(n)}`, `Question ${n}`)}</h2>
+        <select className={`${input} w-auto`} value={q.type} onChange={(e) => changeType(e.target.value as QType)} aria-label={L('প্রশ্নের ধরন', 'Question type')}>
+          {(Object.keys(TYPE_LABELS) as QType[]).map((t) => (
+            <option key={t} value={t}>
+              {L(...TYPE_LABELS[t])}
+            </option>
+          ))}
+        </select>
+        <span className="ml-auto flex gap-1">
+          <button className="rounded-full bg-cream p-2 disabled:opacity-30" disabled={!canUp} onClick={() => onMove(-1)} aria-label={L('উপরে', 'Move up')}>
+            <ArrowUp size={20} />
+          </button>
+          <button className="rounded-full bg-cream p-2 disabled:opacity-30" disabled={!canDown} onClick={() => onMove(1)} aria-label={L('নিচে', 'Move down')}>
+            <ArrowDown size={20} />
+          </button>
+          <button className="rounded-full bg-cream p-2" onClick={onDuplicate} aria-label={L('কপি', 'Duplicate')}>
+            <Copy size={20} />
+          </button>
+          <button className="rounded-full bg-cream p-2 text-berry" onClick={onRemove} aria-label={L('মুছুন', 'Delete')}>
+            <Trash2 size={20} />
+          </button>
+        </span>
+      </div>
+
+      <label className="flex flex-col gap-1 font-bold">
+        {L('প্রশ্ন', 'Question')}
+        <textarea className={`${input} min-h-20 text-xl`} value={q.prompt} maxLength={300} onChange={(e) => set('prompt', e.target.value)} />
+      </label>
+      {q.source?.lessonId && <p className="text-sm text-ink/60">{L('উৎস', 'Source')}: {q.source.lessonId}</p>}
+      {q.show && (
+        <p className="flex items-center gap-2 text-ink/70">
+          {L('প্রশ্নের সাথে ছবি/শব্দ আছে', 'Has a picture or word with it')}
+          <button className="text-berry underline" onClick={() => set('show', undefined)}>
+            {L('সরান', 'Remove')}
+          </button>
+        </p>
+      )}
+
+      <div className="grid gap-3 sm:grid-cols-3">
+        <label className="flex flex-col gap-1 font-bold">
+          {L('সময় (সেকেন্ড)', 'Time (seconds)')}
+          <select className={input} value={q.time ?? 0} onChange={(e) => set('time', Number(e.target.value) || null)}>
+            {[5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240].map((t) => (
+              <option key={t} value={t}>
+                {N(t)}
+              </option>
+            ))}
+            <option value={0}>{L('সময়সীমা নেই', 'No time limit')}</option>
+          </select>
+        </label>
+        <label className="flex flex-col gap-1 font-bold">
+          {L('পয়েন্ট', 'Points')}
+          <select className={input} value={q.points} onChange={(e) => set('points', e.target.value as PointsMode)} disabled={q.type === 'poll' || q.type === 'wordcloud'}>
+            <option value="standard">{L('সাধারণ (১০০০)', 'Standard (1000)')}</option>
+            <option value="double">{L('দ্বিগুণ (২০০০)', 'Double (2000)')}</option>
+            <option value="custom">{L('নিজে ঠিক করুন', 'Custom')}</option>
+            <option value="none">{L('পয়েন্ট নেই', 'No points')}</option>
+          </select>
+        </label>
+        {q.points === 'custom' && (
+          <label className="flex flex-col gap-1 font-bold">
+            {L('কত পয়েন্ট', 'How many points')}
+            <input className={input} type="number" min={0} max={10000} value={q.customPoints ?? 500} onChange={(e) => set('customPoints', Number(e.target.value))} />
+          </label>
+        )}
+      </div>
+
+      {hasOptions && (
+        <fieldset className="flex flex-col gap-2">
+          <legend className="mb-1 font-bold">
+            {q.type === 'order' ? L('সঠিক ক্রমে লিখুন (খেলায় এলোমেলো দেখাবে)', 'Write them in the RIGHT order (players see them mixed up)') : q.type === 'poll' ? L('বিকল্প', 'Options') : L('উত্তর; সঠিকগুলোতে টিক দিন', 'Answers; tick the right ones')}
+          </legend>
+          {q.options.map((o, i) => {
+            const s = OPTION_STYLES[i % OPTION_STYLES.length]
+            const right = q.correct.includes(i)
+            return (
+              <div key={i} className={`flex items-center gap-2 rounded-2xl ${s.bg} p-2 text-white`}>
+                {q.type === 'order' ? <span className="w-8 text-center text-xl font-extrabold">{N(i + 1)}</span> : <OptionBadge i={i} size={20} />}
+                <input
+                  className="min-w-0 flex-1 rounded-xl bg-white px-3 py-2 text-lg text-ink"
+                  value={o.text ?? ''}
+                  maxLength={120}
+                  onChange={(e) => onChange((x) => ({ ...x, options: x.options.map((y, j) => (j === i ? { ...y, text: e.target.value } : y)) }))}
+                  placeholder={o.pic && 'emoji' in o.pic ? o.pic.emoji : L(`উত্তর ${N(i + 1)}`, `Answer ${i + 1}`)}
+                  aria-label={L(`উত্তর ${N(i + 1)}`, `Answer ${i + 1}`)}
+                />
+                {o.pic && <span className="rounded-lg bg-white/30 px-2 text-sm">{'emoji' in o.pic ? o.pic.emoji : L('বইয়ের ছবি', 'book picture')}</span>}
+                {(q.type === 'quiz' || q.type === 'multi') && (
+                  <button
+                    className={`flex items-center gap-1 rounded-full px-3 py-1.5 font-bold ${right ? 'bg-white text-leaf' : 'bg-white/25'}`}
+                    aria-pressed={right}
+                    onClick={() =>
+                      onChange((x) => ({
+                        ...x,
+                        correct: x.type === 'quiz' ? (right && x.correct.length > 1 ? x.correct.filter((c) => c !== i) : right ? x.correct : [...x.correct, i].sort()) : right ? x.correct.filter((c) => c !== i) : [...x.correct, i].sort(),
+                      }))
+                    }
+                  >
+                    <Check size={18} /> {right ? L('সঠিক', 'Right') : L('ভুল', 'Wrong')}
+                  </button>
+                )}
+                {q.options.length > 2 && (
+                  <button
+                    className="rounded-full bg-white/25 p-1.5"
+                    onClick={() => onChange((x) => ({ ...x, options: x.options.filter((_, j) => j !== i), correct: x.correct.filter((c) => c !== i).map((c) => (c > i ? c - 1 : c)) }))}
+                    aria-label={L('বিকল্পটি মুছুন', 'Remove this answer')}
+                  >
+                    <X size={18} />
+                  </button>
+                )}
+              </div>
+            )
+          })}
+          {q.options.length < 6 && (
+            <button className={`${btnSoft} self-start`} onClick={() => onChange((x) => ({ ...x, options: [...x.options, { text: '' }] }))}>
+              <Plus size={18} /> {L('আরেকটি', 'Add another')}
+            </button>
+          )}
+          {q.type === 'quiz' && <p className="text-sm text-ink/60">{L('একাধিক টিক দিলে যেকোনোটি সঠিক ধরা হবে।', 'Tick more than one to accept any of them.')}</p>}
+        </fieldset>
+      )}
+
+      {q.type === 'truefalse' && (
+        <div className="flex gap-3" role="radiogroup" aria-label={L('সঠিক উত্তর', 'Right answer')}>
+          {TRUE_FALSE.map((_, i) => (
+            <button key={i} role="radio" aria-checked={q.correct[0] === i} onClick={() => set('correct', [i])} className={`${btn} ${q.correct[0] === i ? 'bg-leaf text-white' : 'bg-cream'}`}>
+              {i === 0 ? L('সত্য', 'True') : L('মিথ্যা', 'False')}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {q.type === 'type' && (
+        <label className="flex flex-col gap-1 font-bold">
+          {L('যে উত্তরগুলো সঠিক (প্রতি লাইনে একটি)', 'Accepted answers (one per line)')}
+          <textarea className={`${input} min-h-20`} value={q.accepted.join('\n')} onChange={(e) => set('accepted', e.target.value.split('\n'))} />
+          <span className="text-sm font-normal text-ink/60">{L('বড়-ছোট হাতের অক্ষর আর বাড়তি ফাঁকা গোনা হয় না।', 'Capital letters and extra spaces do not matter.')}</span>
+        </label>
+      )}
+
+      {q.type === 'slider' && q.slider && (
+        <div className="grid gap-3 sm:grid-cols-5">
+          {(
+            [
+              ['min', L('সর্বনিম্ন', 'Min')],
+              ['max', L('সর্বোচ্চ', 'Max')],
+              ['step', L('ধাপ', 'Step')],
+              ['answer', L('সঠিক মান', 'Right value')],
+              ['margin', L('কতটা কাছে চলবে', 'Allowed margin')],
+            ] as const
+          ).map(([k, label]) => (
+            <label key={k} className="flex flex-col gap-1 font-bold">
+              {label}
+              <input className={input} type="number" value={q.slider![k]} onChange={(e) => onChange((x) => ({ ...x, slider: { ...x.slider!, [k]: Number(e.target.value) } }))} />
+            </label>
+          ))}
+        </div>
+      )}
+
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="flex flex-col gap-1 font-bold">
+          {L('উত্তরের ব্যাখ্যা (ঐচ্ছিক)', 'Explanation (optional)')}
+          <input className={input} value={q.explanation ?? ''} maxLength={300} onChange={(e) => set('explanation', e.target.value || undefined)} />
+        </label>
+        <label className="flex flex-col gap-1 font-bold">
+          {L('ইঙ্গিত (ঐচ্ছিক)', 'Hint (optional)')}
+          <input className={input} value={q.hint ?? ''} maxLength={200} onChange={(e) => set('hint', e.target.value || undefined)} />
+        </label>
+      </div>
+
+      {issues.length > 0 && (
+        <ul className="rounded-2xl bg-berry/10 p-3 text-berry" role="status">
+          {issues.map((m) => (
+            <li key={m}>• {m}</li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}
+
+function Modal({ title, onClose, children, wide }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
+  const { L } = useT()
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    addEventListener('keydown', k)
+    return () => removeEventListener('keydown', k)
+  }, [onClose])
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-3" role="dialog" aria-modal="true" aria-label={title} onClick={onClose}>
+      <div className={`max-h-[92dvh] w-full ${wide ? 'max-w-4xl' : 'max-w-xl'} overflow-y-auto rounded-[2rem] bg-white p-5 shadow-xl`} onClick={(e) => e.stopPropagation()}>
+        <div className="mb-3 flex items-center gap-3">
+          <h2 className="flex-1 text-2xl font-extrabold">{title}</h2>
+          <button className="rounded-full p-2 hover:bg-cream" onClick={onClose} aria-label={L('বন্ধ', 'Close')}>
+            <X />
+          </button>
+        </div>
+        {children}
+      </div>
+    </div>
+  )
+}
+
+function SettingsPanel({ quiz, onChange, onClose }: { quiz: QuizDoc; onChange: (f: (q: QuizDoc) => QuizDoc) => void; onClose: () => void }) {
+  const { L, N } = useT()
+  const s = quiz.settings
+  const set = <K extends keyof typeof s>(k: K, v: (typeof s)[K]) => onChange((z) => ({ ...z, settings: { ...z.settings, [k]: v } }))
+  const [bulk, setBulk] = useState(s.defaultTime)
+  const check = (k: 'partial' | 'streak' | 'randomQuestions' | 'randomAnswers', label: string) => (
+    <label className="flex items-center gap-3 rounded-2xl bg-cream/60 p-3 text-lg">
+      <input type="checkbox" className="size-6 accent-tiger" checked={s[k]} onChange={(e) => set(k, e.target.checked)} />
+      {label}
+    </label>
+  )
+  return (
+    <Modal title={L('স্কোর ও সময়', 'Scoring and timing')} onClose={onClose}>
+      <div className="grid gap-3">
+        <label className="flex flex-col gap-1 font-bold">
+          {L('স্কোর কীভাবে', 'Scoring')}
+          <select className={input} value={s.scoring} onChange={(e) => set('scoring', e.target.value as 'speed' | 'accuracy')}>
+            <option value="speed">{L('সঠিক আর দ্রুত উত্তরে বেশি পয়েন্ট', 'Right and fast answers score more')}</option>
+            <option value="accuracy">{L('শুধু সঠিক হলেই পুরো পয়েন্ট (তাড়াহুড়ো নেই)', 'Right answers score full points (no rush)')}</option>
+          </select>
+        </label>
+        {check('partial', L('আংশিক সঠিক হলে আংশিক পয়েন্ট', 'Partial credit for partly right answers'))}
+        {check('streak', L('পরপর সঠিক হলে বোনাস', 'Bonus for answers right in a row'))}
+        {check('randomQuestions', L('প্রশ্নগুলো এলোমেলো ক্রমে', 'Shuffle the questions'))}
+        {check('randomAnswers', L('উত্তরগুলো এলোমেলো ক্রমে', 'Shuffle the answers'))}
+        <label className="flex flex-col gap-1 font-bold">
+          {L('ভুল উত্তরে পয়েন্ট কাটা', 'Negative marking for wrong answers')}
+          <select className={input} value={s.negative} onChange={(e) => set('negative', Number(e.target.value))}>
+            <option value={0}>{L('না (শিশুদের জন্য ভালো)', 'None (best for children)')}</option>
+            <option value={0.25}>{L('এক-চতুর্থাংশ', 'A quarter of the points')}</option>
+            <option value={0.5}>{L('অর্ধেক', 'Half of the points')}</option>
+          </select>
+        </label>
+        <label className="flex flex-col gap-1 font-bold">
+          {L('প্রশ্নভাণ্ডার: খেলায় কয়টি প্রশ্ন (০ = সব)', 'Question pool: play only this many, picked at random (0 = all)')}
+          <input className={input} type="number" min={0} max={quiz.questions.length} value={s.pool} onChange={(e) => set('pool', Math.max(0, Number(e.target.value)))} />
+        </label>
+        <label className="flex flex-col gap-1 font-bold">
+          {L('পাস নম্বর (%) (০ = নেই)', 'Pass mark (%) (0 = none)')}
+          <input className={input} type="number" min={0} max={100} value={s.passPercent} onChange={(e) => set('passPercent', Math.min(100, Math.max(0, Number(e.target.value))))} />
+        </label>
+        <div className="flex flex-wrap items-end gap-2 rounded-2xl bg-cream/60 p-3">
+          <label className="flex flex-col gap-1 font-bold">
+            {L('সব প্রশ্নের সময়', 'Time for every question')}
+            <select className={input} value={bulk} onChange={(e) => setBulk(Number(e.target.value))}>
+              {[5, 10, 15, 20, 30, 45, 60, 90, 120].map((t) => (
+                <option key={t} value={t}>
+                  {N(t)} {L('সেকেন্ড', 'seconds')}
+                </option>
+              ))}
+              <option value={0}>{L('সময়সীমা নেই', 'No time limit')}</option>
+            </select>
+          </label>
+          <button
+            className={btnSoft}
+            onClick={() => onChange((z) => ({ ...z, settings: { ...z.settings, defaultTime: bulk || z.settings.defaultTime }, questions: z.questions.map((q) => ({ ...q, time: bulk || null })) }))}
+          >
+            {L('সবগুলোতে লাগান', 'Apply to all')}
+          </button>
+        </div>
+      </div>
+    </Modal>
+  )
+}
+
+function AcademyImport({ time, lang, onAdd, onClose }: { time: number; lang: 'bn' | 'en'; onAdd: (q: Question[]) => void; onClose: () => void }) {
+  const { L, N, pick } = useT()
+  const withQuiz = books.filter((b) => lessonsWithQuiz(b).length)
+  const [bookId, setBookId] = useState(withQuiz[0]?.id)
+  const [picked, setPicked] = useState<string[]>([])
+  const book = withQuiz.find((b) => b.id === bookId)
+  const lessons = book ? lessonsWithQuiz(book) : []
+  const chosen = lessons.filter((l) => picked.includes(l.id))
+  const count = chosen.reduce((n, l) => n + (l.content?.quiz?.length ?? 0), 0)
+  return (
+    <Modal title={L('বইয়ের পাঠ থেকে প্রশ্ন', 'Questions from book lessons')} onClose={onClose} wide>
+      <div className="flex flex-wrap gap-2">
+        {withQuiz.map((b) => (
+          <button key={b.id} onClick={() => setBookId(b.id)} aria-pressed={b.id === bookId} className={`rounded-full px-4 py-1.5 font-bold shadow ${b.id === bookId ? 'bg-sky text-white' : 'bg-cream'}`}>
+            {pick(b.title)} ({L(`ক্লাস ${N(b.classNo)}`, `Class ${b.classNo}`)})
+          </button>
+        ))}
+      </div>
+      <ul className="mt-3 grid max-h-[50dvh] gap-1 overflow-y-auto sm:grid-cols-2">
+        {lessons.map((l) => (
+          <li key={l.id}>
+            <label className="flex items-center gap-2 rounded-xl p-2 hover:bg-cream">
+              <input type="checkbox" className="size-5 accent-tiger" checked={picked.includes(l.id)} onChange={(e) => setPicked((p) => (e.target.checked ? [...p, l.id] : p.filter((x) => x !== l.id)))} />
+              <span className="flex-1">
+                {N(l.no)}. {pick(l.title)}
+              </span>
+              <span className="text-sm text-ink/60">{L(`${N(l.content?.quiz?.length ?? 0)}টি`, `${l.content?.quiz?.length ?? 0} q`)}</span>
+            </label>
+          </li>
+        ))}
+      </ul>
+      <div className="mt-4 flex justify-end">
+        <button className={btnMain} disabled={!count} onClick={() => onAdd(chosen.flatMap((l) => fromLesson(l, lang, time)))}>
+          <Plus /> {L(`${N(count)}টি প্রশ্ন যোগ করুন`, `Add ${count} questions`)}
+        </button>
+      </div>
+    </Modal>
+  )
+}
+
+function FileImport({ time, onAdd, onClose }: { time: number; onAdd: (q: Question[]) => void; onClose: () => void }) {
+  const { L, N } = useT()
+  const [result, setResult] = useState<ReturnType<typeof rowsToQuestions> | null>(null)
+  const [error, setError] = useState('')
+  const read = async (f: File) => {
+    setError('')
+    try {
+      const rows = /\.xlsx$/i.test(f.name) ? await xlsxRows(await f.arrayBuffer()) : parseCsv(await f.text())
+      setResult(rowsToQuestions(rows, time))
+    } catch {
+      setError(L('ফাইলটি পড়া গেল না। টেমপ্লেটটি ব্যবহার করুন।', 'Could not read that file. Please use the template.'))
+    }
+  }
+  const good = result?.questions.filter((q) => validate(q).length === 0) ?? []
+  return (
+    <Modal title={L('CSV বা Excel থেকে প্রশ্ন', 'Questions from CSV or Excel')} onClose={onClose}>
+      <p className="text-lg">{L('প্রতি সারিতে একটি প্রশ্ন। প্রথমে টেমপ্লেটটি নামিয়ে দেখুন।', 'One question per row. Download the template to see how.')}</p>
+      <button className={`${btnSoft} mt-3`} onClick={() => download('khelaghor-quiz-template.csv', templateCsv(), 'text/csv;charset=utf-8')}>
+        <FileSpreadsheet size={20} /> {L('টেমপ্লেট নামান', 'Download template')}
+      </button>
+      <label className="mt-4 flex flex-col gap-1 font-bold">
+        {L('ফাইল বেছে নিন (.csv বা .xlsx)', 'Choose a file (.csv or .xlsx)')}
+        <input type="file" accept=".csv,.xlsx,text/csv" className={input} onChange={(e) => e.target.files?.[0] && void read(e.target.files[0])} />
+      </label>
+      {error && <p className="mt-2 text-berry">{error}</p>}
+      {result && (
+        <div className="mt-3">
+          <p className="text-lg">{L(`${N(result.questions.length)}টি প্রশ্ন পাওয়া গেছে, ${N(good.length)}টি তৈরি।`, `Found ${result.questions.length} questions, ${good.length} ready.`)}</p>
+          {result.problems.length > 0 && (
+            <ul className="mt-2 max-h-40 overflow-y-auto rounded-2xl bg-berry/10 p-3 text-berry">
+              {result.problems.map((p, i) => (
+                <li key={i}>
+                  {L(`সারি ${N(p.row)}`, `Row ${p.row}`)}: {p.message}
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="mt-2 text-sm text-ink/60">{L('অসম্পূর্ণ প্রশ্নও যোগ হবে, পরে ঠিক করে নেবেন।', 'Unfinished questions are added too, so you can fix them.')}</p>
+          <div className="mt-3 flex justify-end">
+            <button className={btnMain} disabled={!result.questions.length} onClick={() => onAdd(result.questions)}>
+              <Plus /> {L('যোগ করুন', 'Add them')}
+            </button>
+          </div>
+        </div>
+      )}
+    </Modal>
+  )
+}
+
+function Preview({ q, onClose }: { q: Question; onClose: () => void }) {
+  const { L } = useT()
+  const [view, setView] = useState<'player' | 'host'>('player')
+  const { pub } = publish(q, false, 1)
+  return (
+    <Modal title={L('দেখে নিন', 'Preview')} onClose={onClose} wide>
+      <div className="mb-3 flex gap-2">
+        {(['player', 'host'] as const).map((v) => (
+          <button key={v} onClick={() => setView(v)} aria-pressed={view === v} className={`rounded-full px-4 py-1.5 font-bold shadow ${view === v ? 'bg-sky text-white' : 'bg-cream'}`}>
+            {v === 'player' ? L('খেলোয়াড়ের ফোন', 'Player’s phone') : L('বড় পর্দা', 'Big screen')}
+          </button>
+        ))}
+      </div>
+      {view === 'player' ? (
+        <div className="mx-auto max-w-sm rounded-[2.5rem] border-8 border-ink/80 bg-cream p-4">
+          <div className="mb-3 flex justify-end">
+            <TimerRing left={q.time ? q.time * 1000 : null} total={q.time ? q.time * 1000 : null} size={56} />
+          </div>
+          <h3 className="mb-3 text-center text-xl font-extrabold">{q.prompt}</h3>
+          <AnswerPad q={pub} onAnswer={() => {}} busy={false} />
+        </div>
+      ) : (
+        <div className="rounded-3xl bg-cream p-4">
+          <QuestionView q={pub} />
+        </div>
+      )}
+    </Modal>
+  )
+}

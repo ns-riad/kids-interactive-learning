@@ -9,6 +9,7 @@
  */
 import { initializeApp } from 'firebase/app'
 import {
+  connectAuthEmulator,
   createUserWithEmailAndPassword,
   getAuth,
   GoogleAuthProvider,
@@ -26,6 +27,7 @@ import {
   arrayRemove,
   arrayUnion,
   collection,
+  connectFirestoreEmulator,
   deleteDoc,
   doc,
   getDoc,
@@ -44,6 +46,13 @@ const app = initializeApp(firebaseConfig)
 const auth = getAuth(app)
 // Progress has optional fields; leave them out instead of failing on `undefined`.
 const db = initializeFirestore(app, { ignoreUndefinedProperties: true })
+// Local testing against the Firebase emulators (VITE_FIREBASE_EMULATOR=1 npm run dev).
+if (import.meta.env.VITE_FIREBASE_EMULATOR) {
+  connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true })
+  connectFirestoreEmulator(db, '127.0.0.1', 8080)
+}
+/** Shared with the live quiz (src/play), which uses the same sign-in and database. */
+export { app as fbApp, auth as fbAuth, db as fbDb }
 
 export type CloudUser = { uid: string; name: string; email: string }
 const toUser = (u: User): CloudUser => ({ uid: u.uid, name: u.displayName ?? '', email: u.email ?? '' })

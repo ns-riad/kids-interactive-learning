@@ -1,4 +1,4 @@
-import { Award, Blocks, BookOpen, CircleHelp, ClipboardList, Flame, RotateCcw, Star, Telescope, Users, Zap } from 'lucide-react'
+import { Award, Blocks, BookOpen, CircleHelp, ClipboardList, Flame, Radio, RotateCcw, Star, Telescope, Users, Zap } from 'lucide-react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { useState, type ReactNode } from 'react'
 import { Link, Navigate } from 'react-router-dom'
@@ -178,8 +178,9 @@ export function StudentHome() {
         </div>
       </section>
 
-      <section className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+      <section className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         {[
+          { to: '/play', icon: Radio, label: L('লাইভ কুইজ', 'Live quiz'), color: 'text-berry' },
           { to: '/quizzes', icon: CircleHelp, label: L('সব কুইজ', 'All quizzes'), color: 'text-grape' },
           { to: '/grades', icon: ClipboardList, label: L('গ্রেডবুক', 'Gradebook'), color: 'text-leaf' },
           { to: '/explore', icon: Telescope, label: L('আরও জানি', 'Explore'), color: 'text-grape' },

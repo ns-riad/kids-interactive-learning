@@ -1,4 +1,4 @@
-import { BarChart3, BookOpen, Copy, GraduationCap, NotebookPen, Play, Plus, Square, Trash2, Users } from 'lucide-react'
+import { BarChart3, BookOpen, Copy, GraduationCap, NotebookPen, Play, Plus, Radio, Square, Trash2, Users } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Avatar } from '../components/Avatar'
@@ -76,6 +76,7 @@ function TeachRoom() {
         <div className="grid gap-4 py-4 md:grid-cols-2">
           {err && <p className="text-lg text-berry md:col-span-2">{err}</p>}
           <TeachNow onSaved={reload} />
+          <LiveQuiz />
           <Classes classes={classes} onChange={reload} />
           <Delivery sessions={sessions} onChange={reload} />
           <Students />
@@ -515,6 +516,36 @@ function Students() {
         ))}
       </div>
       {viewed ? <Report profile={viewed} /> : <p className="mt-2 text-lg text-ink/60">{L('এখনো কোনো শিক্ষার্থী নেই।', 'No learners yet.')}</p>}
+    </section>
+  )
+}
+
+// ---- live quiz (src/play) ----
+function LiveQuiz() {
+  const { L } = useT()
+  const link = 'lift flex items-center gap-2 rounded-full px-5 py-2 text-lg font-bold shadow'
+  return (
+    <section className={`${card} md:col-span-2`}>
+      <h2 className={h2}>
+        <Radio className="text-berry" /> {L('লাইভ কুইজ', 'Live quiz')}
+      </h2>
+      <p className="mt-1 text-lg text-ink/70">
+        {L(
+          'কুইজ বানিয়ে ক্লাসের সাথে লাইভ খেলুন। শিক্ষার্থীরা পিন বা QR কোড দিয়ে ফোন থেকে যোগ দেয়, কোনো অ্যাকাউন্ট লাগে না।',
+          'Make a quiz and play it live with the class. Students join from a phone with the PIN or QR code, no account needed.',
+        )}
+      </p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <Link to="/play/create" className={`${link} bg-tiger text-white`}>
+          <Plus size={20} /> {L('নতুন কুইজ', 'New quiz')}
+        </Link>
+        <Link to="/play/library" className={`${link} bg-cream`}>
+          <BookOpen size={20} /> {L('আমার কুইজ', 'My quizzes')}
+        </Link>
+        <Link to="/play/reports" className={`${link} bg-cream`}>
+          <BarChart3 size={20} /> {L('খেলার ফলাফল', 'Game reports')}
+        </Link>
+      </div>
     </section>
   )
 }

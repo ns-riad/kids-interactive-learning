@@ -1,0 +1,100 @@
+# Live quiz: feature matrix
+
+This file maps the "Academy Play" master prompt and its live-quiz addendum to what exists now.
+
+Status:
+- **Done**: built and covered by tests.
+- **Partial**: some of it is built (the note says what).
+- **Site**: the rest of Khelaghor already does it, outside `/play`.
+- **Phase N**: planned in `IMPLEMENTATION_PLAN.md`.
+
+The user-facing app uses its own names and original visuals. It never refers to any reference platform.
+
+## Live game (master prompt section 10 and the addendum)
+
+| Feature | Status | Notes |
+|---|---|---|
+| 6-digit game PIN, QR code, invite link | Done | The QR code encodes the real join link; a PIN is reused only after its game ends |
+| Guests join without an account | Done | Anonymous auth in a separate Firebase app |
+| Nickname / generated name / name plus student ID / extra field | Done | Generated names are the default |
+| Lobby: player list, approve, remove, lock, late join | Done | |
+| Countdown, synchronised question and timer | Done | Server-clock anchored |
+| Pause, resume, +10 s, end question early, skip | Done | |
+| Reveal with answer distribution, explanation | Done | |
+| Leaderboard between questions, podium at the end | Done | Can be switched off |
+| Auto-advance, close when everyone has answered | Done | |
+| Projector screen in its own window | Done | |
+| Reconnect after reload, offline banner | Done | |
+| Duplicate, late and forged answers refused | Done | Firestore rules, tested |
+| Speed scoring, accuracy scoring, double/none/custom points | Done | |
+| Partial credit, negative marking, streak bonus | Done | |
+| Ties share a rank | Done | |
+| Play again with a new PIN | Done | |
+| Team mode | Phase 4 | |
+| Host-independent scoring (server) | Later | Needs the Blaze plan; see KNOWN_LIMITATIONS |
+
+## Question types (section 7)
+
+| Type | Status |
+|---|---|
+| Single answer, multi-select, true/false | Done |
+| Typed short answer (several accepted answers) | Done |
+| Numerical slider (with margin for partial credit) | Done |
+| Ordering | Done |
+| Poll, word cloud | Done |
+| Pictures in questions and answers (from the books) | Done |
+| Fill in the blanks, numerical answer, sentence completion | Phase 2b |
+| Pair matching, drag-and-drop matching, classification | Phase 2b |
+| Image hotspot, image pin placement | Phase 2b |
+| Puzzle, memory | Phase 4 |
+| Audio recognition, video comprehension | Phase 2b (audio is already used across the site) |
+| Mathematical expressions | Phase 5 |
+| Long-form written answers, reflection, open-ended | Phase 3 |
+| Rating, Likert, confidence, brainstorming | Phase 8 |
+| Slides (information, story, worked examples, discussion) | Phase 8 |
+
+## Authoring (sections 7, 8, 19)
+
+| Feature | Status | Notes |
+|---|---|---|
+| Editor with list, settings and per-question time and points | Done | |
+| Undo/redo, autosave, keyboard shortcuts | Done | |
+| Validation with marks on unfinished questions | Done | |
+| Player and host preview | Done | |
+| Import from the book lessons (keeps lesson and item ids) | Done | |
+| Import from CSV or Excel, with a template | Done | Row-numbered problem list |
+| Library: folders, search, drafts, duplicate, delete | Done | |
+| Question pool, shuffled questions and answers | Done | |
+| Shared or public content library | Phase 7 | |
+| Rich visual authoring (themes, media upload) | Phase 8 | |
+| AI question generation | Phase 8 | |
+
+## Reports (section 20 and the addendum)
+
+| Feature | Status | Notes |
+|---|---|---|
+| Summary, per-player, per-question, every response | Done | |
+| Sort, search, date filter, compare games | Done | |
+| Charts: score spread, correct % per question, distribution | Done | |
+| CSV (one combined, or one per table) | Done | UTF-8 BOM, formula-safe |
+| Excel with 7 sheets, frozen headers, filters, formatting | Done | No native charts (KNOWN_LIMITATIONS) |
+| PDF via a print page | Done | |
+| Google Sheets: new spreadsheet or append | Partial | Built; needs the API enabled to test (DEPLOYMENT) |
+| Results feed into the child's own progress and gradebook | Phase 7 | Players are anonymous; needs linking a player to a profile |
+| Classroom and long-term analytics | Phase 9 | |
+
+## The rest of the master prompt
+
+| Area (section) | Status |
+|---|---|
+| Study Zone: solo quizzes, flashcards, spaced repetition (12) | Site (the review page, quizzes and gradebook); live-quiz content in solo mode is Phase 3 |
+| Adaptive learning engine (12) | Partial on the site (spaced repetition); Phase 3 |
+| Competitive, adventure, arcade, cooperative modes (11) | Phase 4 |
+| Presenter, discussion, device-free, shared-screen family modes (11, 18) | Phase 8 |
+| Math, reading, language, chess, coding, science, SEL labs (13) | Phase 5 |
+| Learning worlds, avatars, collectibles (14, 15) | Partial on the site (avatars, stars, stickers); Phase 6 |
+| Family ecosystem, parent dashboards (16) | Site (grown-ups page, reports); Phase 7 |
+| Teacher and classroom management (17) | Site (teacher's room, class codes, teaching log); Phase 7 |
+| Custom branding (21) | Phase 8 |
+| Admin panel, moderation, monitoring (27) | Phase 9 |
+| Load, accessibility, mobile and security testing (10, 23, 26) | Phase 10 (keyboard use and reduced motion are respected now) |

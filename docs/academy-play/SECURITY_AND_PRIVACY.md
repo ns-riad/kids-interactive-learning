@@ -1,0 +1,45 @@
+# Live quiz: security and privacy
+
+## What the rules guarantee
+
+The rules are in `firestore.rules` under "Live quiz" and are tested in `tests/rules/play.rules.test.ts`.
+
+| Threat | Protection |
+|---|---|
+| A player reads the right answers early | Answers live in `games/{id}/secret/key`, readable by the host only. The game document holds questions without answers; the right answer is copied in only when the host reveals it. |
+| A player answers twice or changes an answer | Answer documents can be created once and never updated. |
+| A late answer, or one with a fake time | `at` must equal the server's request time, and must be before `anchor + leftMs + 500 ms`. |
+| An answer to another question, or while closed | The question index, phase, `anchor` and `usedMs` must match the live state. |
+| A player answers for someone else | The document id and `uid` must be the player's own uid. |
+| A player changes the game, scores or other players | Only the host can write the game, the board and other players' records. |
+| A removed or not-yet-approved player keeps playing | Answers need `approved == true` and `removed == false`. |
+| Joining a locked, ended or old game | Joining checks phase, `locked`, `lateJoin`, guest access and a 1-day age limit. |
+| Someone plants an answer key in a game | The key can be created only by the game's host, in the same write as the game. |
+
+**Not guaranteed:** the host's browser does the scoring, so a host could change scores in their own report.
+Players cannot. Moving scoring to a Cloud Function (Blaze plan) would close this; see `KNOWN_LIMITATIONS.md`.
+
+## Children's privacy
+
+- Default player names are made up ("Brave Tiger 12"); typed nicknames are checked against a block list and
+  limited to 20 characters.
+- Real names and student IDs are collected only when the host chooses "Name and student ID".
+- Players have no account, no email and no password; the anonymous sign-in exists only on that device.
+- There is no chat and players never see each other's answers, only the leaderboard (which the host can switch off).
+- The host can require approval for each player, lock the lobby and remove players.
+- Reports are visible only to the host who ran the game.
+
+## Google Sheets export
+
+- Asks for the `drive.file` scope only: the app can see and change only spreadsheets it created, nothing else in
+  the user's Drive.
+- The access token stays in memory for the session; it is never stored. "Disconnect" revokes it with Google.
+- Only the list of spreadsheet ids and titles the app created is kept, in the browser's localStorage, so "add to an
+  existing sheet" can offer them.
+- Values are sent with `valueInputOption: RAW`, so nothing a player typed can become a formula.
+
+## CSV and Excel
+
+- CSV is UTF-8 with a BOM so Bangla opens correctly in Excel.
+- Any cell starting with `=`, `+`, `-`, `@`, tab or carriage return gets a leading `'`, so a nickname like
+  `=HYPERLINK(...)` stays text (formula injection).

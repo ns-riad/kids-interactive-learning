@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, type ReactNode } from 'react'
 import { HashRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { BreakReminder } from './components/BreakReminder'
 import { TeachingBar } from './components/TeachingBar'
@@ -30,6 +30,9 @@ import { Teach } from './pages/Teach'
 import { StudentHome } from './pages/StudentHome'
 import type { Lang } from './lib/types'
 
+/** The live quiz, loaded only when someone opens /play. */
+const PlayRoutes = lazy(() => import('./play/PlayRoutes'))
+
 // Stable references so quiz callbacks don't rebuild every render.
 const bnGroups = [banglaVowels, banglaConsonants]
 const bnAll = [...banglaVowels, ...banglaConsonants]
@@ -44,7 +47,7 @@ function ScrollToTop() {
   return null
 }
 
-/** Old addresses still work: /bangla/vowels and /play/bangla/vowels -> /preschool/bangla/vowels. */
+/** Old addresses still work: /bangla/vowels -> /preschool/bangla/vowels (/play/bangla/... is handled in src/play). */
 function ToPreschool() {
   const { pathname } = useLocation()
   return <Navigate to={`/preschool${pathname.replace(/^\/play/, '')}`} replace />
@@ -106,7 +109,15 @@ export default function App() {
 
           <Route path="/preschool/rhymes" element={<RhymeList />} />
           <Route path="/preschool/rhymes/:id" element={<RhymePlayer />} />
-          {['/bangla/*', '/english/*', '/math/*', '/rhymes/*', '/bangla', '/english', '/math', '/rhymes', '/play', '/play/*'].map((p) => (
+          <Route
+            path="/play/*"
+            element={
+              <Suspense fallback={<Page>{null}</Page>}>
+                <PlayRoutes />
+              </Suspense>
+            }
+          />
+          {['/bangla/*', '/english/*', '/math/*', '/rhymes/*', '/bangla', '/english', '/math', '/rhymes'].map((p) => (
             <Route key={p} path={p} element={<ToPreschool />} />
           ))}
           <Route path="/stickers" element={<Stickers />} />
