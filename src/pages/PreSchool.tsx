@@ -10,8 +10,8 @@ import { useProgress, useStore } from '../lib/progress/ProgressContext'
 
 const MotionLink = motion.create(Link)
 
-/** Free play: the games and rhymes, by subject, filtered by age. */
-export function PlayZone() {
+/** Pre-School: the early games and rhymes (before Class 1), by subject, filtered by age. */
+export function PreSchool() {
   const { t, pick, L } = useT()
   const { settings } = useProgress()
   const store = useStore()
@@ -25,7 +25,7 @@ export function PlayZone() {
     `lift rounded-full px-3 py-1.5 text-base font-bold shadow sm:px-5 sm:py-2.5 sm:text-xl ${active ? 'bg-tiger text-white' : 'bg-white hover:bg-sun/40'}`
 
   return (
-    <Page title={L('খেলাঘর', 'Play zone')} backTo="/" className="pb-4 sm:pb-10">
+    <Page title={L('প্রাক-প্রাথমিক', 'Pre-School')} backTo="/" className="pb-4 sm:pb-10">
       <FloatingBackdrop />
       <div className="flex flex-col items-center pt-1 text-center sm:pt-4">
         <Mascot
@@ -67,7 +67,7 @@ export function PlayZone() {
               }}
             >
               <MotionLink
-                to={m.id === 'rhymes' ? '/play/rhymes' : `/play/${m.id}`}
+                to={m.id === 'rhymes' ? '/preschool/rhymes' : `/preschool/${m.id}`}
                 whileHover={{ scale: 1.06, rotate: i % 2 ? 2 : -2 }}
                 whileTap={{ scale: 0.94 }}
                 transition={{ type: 'spring', stiffness: 300, damping: 15 }}

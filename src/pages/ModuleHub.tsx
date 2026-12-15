@@ -21,7 +21,7 @@ export function ModuleHub({ moduleId }: { moduleId: ModuleId }) {
   )
 
   return (
-    <Page title={pick(mod.title)} backTo="/play">
+    <Page title={pick(mod.title)} backTo="/preschool">
       <div className="grid grid-cols-2 gap-4 py-4 sm:grid-cols-3 sm:gap-6">
         {list.map((a, i) => (
           <motion.div

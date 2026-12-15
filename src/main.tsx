@@ -4,8 +4,9 @@ import App from './App'
 import './index.css'
 import { ProgressProvider } from './lib/progress/ProgressContext'
 import { createLocalStore } from './lib/progress/localStore'
+import { CloudProvider } from './lib/cloud/CloudContext'
 
-// Phase 1: a Firebase-backed store with the same interface adds sign-in and sync across devices.
+// Progress lives on the device; CloudProvider copies it to a grown-up's account when they sign in.
 const store = createLocalStore()
 document.documentElement.lang = store.get().settings.uiLang
 store.subscribe(() => {
@@ -15,7 +16,9 @@ store.subscribe(() => {
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ProgressProvider store={store}>
-      <App />
+      <CloudProvider>
+        <App />
+      </CloudProvider>
     </ProgressProvider>
   </StrictMode>,
 )

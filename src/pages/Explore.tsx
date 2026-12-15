@@ -8,9 +8,9 @@ import type { Bi } from '../lib/types'
 
 /** Games that stretch thinking, available now. */
 const games: { to: string; icon: LucideIcon; title: Bi; body: Bi }[] = [
-  { to: '/play/math/puzzle', icon: Brain, title: { bn: 'মাথা খাটাই', en: 'Brain puzzles' }, body: { bn: 'সংখ্যার ধারা, হারানো সংখ্যা, দাঁড়িপাল্লা', en: 'Sequences, missing numbers, balances' } },
-  { to: '/play/math/patterns', icon: Puzzle, title: { bn: 'এরপর কী?', en: 'What comes next?' }, body: { bn: 'প্যাটার্ন চিনি ও শেষ করি', en: 'Spot and finish patterns' } },
-  { to: '/play/math/odd', icon: Search, title: { bn: 'কোনটি আলাদা?', en: 'Odd one out' }, body: { bn: 'মিল আর অমিল খুঁজি', en: 'Find what does not belong' } },
+  { to: '/preschool/math/puzzle', icon: Brain, title: { bn: 'মাথা খাটাই', en: 'Brain puzzles' }, body: { bn: 'সংখ্যার ধারা, হারানো সংখ্যা, দাঁড়িপাল্লা', en: 'Sequences, missing numbers, balances' } },
+  { to: '/preschool/math/patterns', icon: Puzzle, title: { bn: 'এরপর কী?', en: 'What comes next?' }, body: { bn: 'প্যাটার্ন চিনি ও শেষ করি', en: 'Spot and finish patterns' } },
+  { to: '/preschool/math/odd', icon: Search, title: { bn: 'কোনটি আলাদা?', en: 'Odd one out' }, body: { bn: 'মিল আর অমিল খুঁজি', en: 'Find what does not belong' } },
 ]
 
 /** Tracks being built next (shown so families know what is coming). */

@@ -1,7 +1,11 @@
-import { BarChart3, BookOpen, Lock, LockOpen, Pencil, Plus, Settings2, Timer, Trash2, Users, Volume2 } from 'lucide-react'
+import { BarChart3, BookOpen, ChevronRight, GraduationCap, Lock, LockOpen, Pencil, Plus, Settings2, Timer, Trash2, Users, Volume2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Avatar } from '../components/Avatar'
+import { AccountCard } from '../components/cloud/AccountCard'
+import { ChildClasses } from '../components/cloud/ChildClasses'
+import { GrownUpGate } from '../components/GrownUpGate'
+import { useCloud } from '../lib/cloud/CloudContext'
 import { Page } from '../components/Page'
 import { SoundCheck } from '../components/SoundCheck'
 import { books, lessonById, lessonIdOfItem, quizItemById } from '../content/curriculum'
@@ -13,48 +17,20 @@ import { emptyKid, type Profile } from '../lib/progress/ProgressStore'
 import { gradeFor } from '../lib/srs'
 import { ProfileForm } from './Profiles'
 
-/** Grown-ups only: a sum gate keeps small children out. */
 export function Parents() {
   const { L } = useT()
-  const [[a, b]] = useState(() => [6 + Math.floor(Math.random() * 7), 5 + Math.floor(Math.random() * 7)])
-  const [answer, setAnswer] = useState('')
-  const [ok, setOk] = useState(false)
-
-  if (!ok) {
-    return (
-      <Page title={L('বড়দের জন্য', 'For grown-ups')} backTo="/">
-        <form
-          className="mx-auto mt-10 flex max-w-sm flex-col items-center gap-4 rounded-[2rem] bg-white p-6 shadow"
-          onSubmit={(e) => {
-            e.preventDefault()
-            if (Number(answer) === a * b) setOk(true)
-            else setAnswer('')
-          }}
-        >
-          <p className="text-center text-xl">{L('বড়দের জন্য: উত্তর লিখুন', 'Grown-ups: please answer')}</p>
-          <p className="text-4xl font-extrabold">
-            {a} × {b} = ?
-          </p>
-          <input
-            inputMode="numeric"
-            value={answer}
-            onChange={(e) => setAnswer(e.target.value.replace(/\D/g, ''))}
-            className="w-32 rounded-2xl border-2 border-ink/20 px-3 py-2 text-center text-3xl"
-            aria-label="answer"
-            autoFocus
-          />
-          <button className="rounded-full bg-tiger px-6 py-2 text-xl font-bold text-white">OK</button>
-        </form>
-      </Page>
-    )
-  }
-  return <ParentDashboard />
+  return (
+    <GrownUpGate title={L('বড়দের জন্য', 'For grown-ups')}>
+      <ParentDashboard />
+    </GrownUpGate>
+  )
 }
 
 function ParentDashboard() {
   const { L, N, pick } = useT()
   const data = useProgress()
   const store = useStore()
+  const cloud = useCloud()
   const [editing, setEditing] = useState<string | null>(null)
   const [viewId, setViewId] = useState<string | null>(data.activeId ?? data.profiles[0]?.id ?? null)
   const viewed = data.profiles.find((p) => p.id === viewId)
@@ -64,6 +40,17 @@ function ParentDashboard() {
   return (
     <Page title={L('বড়দের জন্য', 'For grown-ups')} backTo="/">
       <div className="grid gap-4 py-4 md:grid-cols-2">
+        <AccountCard />
+        <Link to="/teach" className={`${card} lift flex items-center gap-4`}>
+          <GraduationCap size={44} className="shrink-0 text-grape" />
+          <span className="flex-1">
+            <span className="block text-2xl font-extrabold">{L('শিক্ষকের ঘর', 'Teaching')}</span>
+            <span className="block text-lg text-ink/70">
+              {L('ক্লাস কোড, আজ পড়ানো, পড়ানোর হিসাব আর শিক্ষার্থীদের অগ্রগতি।', 'Class codes, teach now, a teaching log and your students’ progress.')}
+            </span>
+          </span>
+          <ChevronRight className="shrink-0" />
+        </Link>
         <section className={card}>
           <h2 className={h2}>
             <Users className="text-sky" /> {L('শিক্ষার্থীরা', 'Learners')}
@@ -82,7 +69,14 @@ function ParentDashboard() {
                   </button>
                   <button
                     onClick={() => {
-                      if (confirm(L(`${p.name}-এর সব অগ্রগতি মুছে যাবে। মুছবেন?`, `Delete ${p.name} and all their progress?`))) store.removeProfile(p.id)
+                      const owner = cloud.engine?.meta().owner[p.id]
+                      const msg =
+                        owner && owner !== cloud.user?.uid
+                          ? L(`${p.name} আপনার শিক্ষার্থীর তালিকা থেকে সরে যাবে (শিশুর অগ্রগতি মুছবে না)। সরাবেন?`, `Remove ${p.name} from your students? (Their progress is not deleted.)`)
+                          : owner
+                            ? L(`${p.name}-এর সব অগ্রগতি সব ডিভাইস আর অ্যাকাউন্ট থেকে মুছে যাবে। মুছবেন?`, `Delete ${p.name} and all their progress on every device and in the account?`)
+                            : L(`${p.name}-এর সব অগ্রগতি মুছে যাবে। মুছবেন?`, `Delete ${p.name} and all their progress?`)
+                      if (confirm(msg)) store.removeProfile(p.id)
                     }}
                     className="lift rounded-full bg-white p-2 text-berry shadow"
                     aria-label={L('মুছুন', 'Delete')}
@@ -90,6 +84,7 @@ function ParentDashboard() {
                     <Trash2 size={18} />
                   </button>
                 </div>
+                <ChildClasses childId={p.id} name={p.name} />
                 {editing === p.id && (
                   <ProfileForm
                     initial={p}
@@ -173,10 +168,15 @@ function ParentDashboard() {
             <Lock className="text-grape" /> {L('গোপনীয়তা', 'Privacy')}
           </h2>
           <p className="text-lg text-ink/70">
-            {L(
-              'সব অগ্রগতি শুধু এই ডিভাইসে রাখা হয়। শিশুর শুধু ডাকনাম রাখা হয়, আর কোনো তথ্য কোথাও পাঠানো হয় না।',
-              'All progress stays on this device. Only a nickname is kept for each child, and nothing is sent anywhere.',
-            )}
+            {cloud.status === 'signedIn'
+              ? L(
+                  'অগ্রগতি এই ডিভাইসে আর আপনার অ্যাকাউন্টে রাখা হয়। শিশুর শুধু ডাকনাম আর ছবি রাখা হয়। শুধু আপনি আর আপনি যে ক্লাসে যোগ দিয়েছেন তার শিক্ষক তা দেখতে পান।',
+                  'Progress is kept on this device and in your account. Only a nickname and picture are kept for each child. Only you, and the teachers of classes you joined, can see it.',
+                )
+              : L(
+                  'সব অগ্রগতি শুধু এই ডিভাইসে রাখা হয়। শিশুর শুধু ডাকনাম রাখা হয়, আর কোনো তথ্য কোথাও পাঠানো হয় না।',
+                  'All progress stays on this device. Only a nickname is kept for each child, and nothing is sent anywhere.',
+                )}
           </p>
           {viewed && (
             <button
@@ -200,7 +200,7 @@ function ParentDashboard() {
 }
 
 /** One child's learning: books, recent quizzes, and the questions they find hard. */
-function Report({ profile }: { profile: Profile }) {
+export function Report({ profile }: { profile: Profile }) {
   const { L, N, pick } = useT()
   const data = useProgress()
   const kid = data.kids[profile.id] ?? emptyKid()

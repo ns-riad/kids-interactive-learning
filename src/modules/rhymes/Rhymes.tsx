@@ -19,7 +19,7 @@ export function RhymeList() {
   const { pick } = useT()
   const { completed } = useKid()
   return (
-    <Page title={pick({ bn: 'ছড়া ও কবিতা', en: 'Rhymes' })} backTo="/play">
+    <Page title={pick({ bn: 'ছড়া ও কবিতা', en: 'Rhymes' })} backTo="/preschool">
       {(['bn', 'en'] as const).map((lang) => (
         <section key={lang} className="py-4 text-center">
           <h2 className="mb-4 text-3xl font-extrabold">{lang === 'bn' ? 'বাংলা ছড়া' : 'English rhymes'}</h2>
@@ -29,7 +29,7 @@ export function RhymeList() {
               .map((r, i) => (
                 <MotionLink
                   key={r.id}
-                  to={`/play/rhymes/${r.id}`}
+                  to={`/preschool/rhymes/${r.id}`}
                   whileHover={{ y: -6, scale: 1.03 }}
                   whileTap={{ scale: 0.96 }}
                   className="group relative flex w-[calc(50%-0.5rem)] flex-col items-center gap-3 overflow-hidden rounded-3xl bg-white px-4 pt-6 pb-5 shadow-[0_6px_0_rgba(0,0,0,0.08)] transition-shadow hover:shadow-[0_14px_26px_-8px_rgba(0,0,0,0.25)] sm:w-56"
@@ -40,7 +40,7 @@ export function RhymeList() {
                     <Music size={28} strokeWidth={2.4} />
                   </span>
                   <span className="text-xl leading-snug font-bold">{r.title}</span>
-                  <span className="line-clamp-1 text-base leading-relaxed text-ink/55">{r.lines[0]}</span>
+                  <span className="block w-full truncate text-base leading-relaxed text-ink/55">{r.lines[0]}</span>
                   {completed[`rhyme:${r.id}`] && (
                     <Star size={20} fill="#ffcf4a" stroke="#e8a400" className="absolute top-3 right-3" aria-label="done" />
                   )}
@@ -70,7 +70,7 @@ export function RhymePlayer() {
     [],
   )
 
-  if (!rhyme) return <Page backTo="/play/rhymes">{null}</Page>
+  if (!rhyme) return <Page backTo="/preschool/rhymes">{null}</Page>
 
   const say = (i: number) => speak(rhyme.lines[i], rhyme.lang, { clipId: `rhyme-${rhyme.id}-${i + 1}`, rate: 0.8 })
 
@@ -97,7 +97,7 @@ export function RhymePlayer() {
   }
 
   return (
-    <Page title={rhyme.title} backTo="/play/rhymes">
+    <Page title={rhyme.title} backTo="/preschool/rhymes">
       <VoiceNotice lang={rhyme.lang} />
       <div className="flex flex-col items-center gap-4 py-4 text-center">
         <motion.div

@@ -64,6 +64,8 @@ export type Step =
   | { kind: 'read'; title?: Bi; lines: string[]; lang?: Lang }
   /** Trace letters or numbers with a finger. */
   | { kind: 'trace'; title?: Bi; glyphs: string[] }
+  /** Draw and colour on book pages (printed page numbers). */
+  | { kind: 'draw'; title?: Bi; pages: number[] }
 
 /** An optional harder challenge linked to a lesson. */
 export type ExploreItem = { title: Bi; body: Bi; to?: string }

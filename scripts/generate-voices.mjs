@@ -22,6 +22,7 @@
  * Free ElevenLabs plan: non-commercial use only and ElevenLabs must be credited.
  * Recorded human clips can be dropped into public/audio at any time instead.
  */
+import './ts-resolve.mjs'
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -33,6 +34,10 @@ import { numbers } from '../src/content/numbers.ts'
 import { phrases } from '../src/content/phrases.ts'
 import { rhymes } from '../src/content/rhymes.ts'
 import { letterSentence } from '../src/components/letterSpeech.ts'
+import { spoken, textClip } from '../src/lib/clipId.ts'
+import { bnWords } from '../src/content/wordbank/bn.ts'
+// Imported after ts-resolve.mjs is registered: these files import without extensions.
+const { lessonContent } = await import('../src/content/curriculum/index.ts')
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -62,7 +67,7 @@ const tempo = { bn: Number(process.env.ELEVENLABS_TEMPO_BN || 1), en: Number(pro
 // ---- every clip the site uses (must match the clipIds in src/) ----
 /** @type {{lang: 'bn'|'en', id: string, text: string}[]} */
 const clips = []
-const add = (lang, id, text) => clips.push({ lang, id: id.normalize('NFC'), text })
+const add = (lang, id, text) => clips.push({ lang, id: id.normalize('NFC'), text: spoken(text) })
 
 for (const [lang, items] of [['bn', [...banglaVowels, ...banglaConsonants]], ['en', englishLetters]]) {
   for (const it of items) {
@@ -76,6 +81,23 @@ for (const r of rhymes) r.lines.forEach((line, i) => add(r.lang, `rhyme-${r.id}-
 for (const [id, text] of Object.entries(phrases)) {
   add('bn', `phrase-${id}`, text.bn)
   add('en', `phrase-${id}`, text.en)
+}
+
+// Textbook lessons: word bank, letter cards, read lines and quiz prompts.
+for (const w of bnWords) add('bn', `word-${w.bn}`, w.bn)
+for (const lessons of Object.values(lessonContent)) {
+  for (const lesson of Object.values(lessons)) {
+    for (const step of lesson.steps) {
+      if (step.kind === 'letters') {
+        for (const l of step.letters) {
+          const text = `${l.letter}। ${l.sentence ?? l.word}`
+          add('bn', textClip(text), text)
+        }
+      }
+      if (step.kind === 'read') for (const line of step.lines) add(step.lang ?? 'bn', textClip(line), line)
+    }
+    for (const q of lesson.quiz ?? []) if (q.say) add(q.say.lang, q.say.clip ?? textClip(q.say.text), q.say.text)
+  }
 }
 
 // Same word on two letter cards (e.g. a repeated picture word) needs only one clip.

@@ -1,0 +1,82 @@
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useStore } from '../progress/ProgressContext'
+import type * as FB from './firebase'
+import { afterSignOut, createSync, loadMeta, type SyncEngine, type SyncState } from './sync'
+
+type Status = 'loading' | 'signedOut' | 'signedIn'
+
+type Cloud = {
+  status: Status
+  user: FB.CloudUser | null
+  sync: SyncState
+  /** Loads Firebase (once) and gives its functions. */
+  fb: () => Promise<typeof FB>
+  engine: SyncEngine | null
+  signOut: (removeOwnLearners: boolean) => Promise<void>
+}
+
+const Ctx = createContext<Cloud | null>(null)
+
+let fbModule: Promise<typeof FB> | null = null
+const loadFb = () => (fbModule ??= import('./firebase'))
+
+export function CloudProvider({ children }: { children: ReactNode }) {
+  const store = useStore()
+  const [status, setStatus] = useState<Status>(() => (loadMeta().wanted ? 'loading' : 'signedOut'))
+  const [user, setUser] = useState<FB.CloudUser | null>(null)
+  const [sync, setSync] = useState<SyncState>({ phase: 'idle', lastSync: null })
+  const [engine, setEngine] = useState<SyncEngine | null>(null)
+  const engineRef = useRef<SyncEngine | null>(null)
+  const watching = useRef(false)
+
+  const fb = useCallback(async () => {
+    const m = await loadFb()
+    if (!watching.current) {
+      watching.current = true
+      m.onUser((u) => {
+        engineRef.current?.stop()
+        engineRef.current = null
+        setUser(u)
+        if (u) {
+          const e = createSync(store, m, u.uid, setSync)
+          engineRef.current = e
+          setEngine(e)
+          setStatus('signedIn')
+        } else {
+          setEngine(null)
+          setStatus('signedOut')
+        }
+      })
+    }
+    return m
+  }, [store])
+
+  // Someone signed in on this device before (or is coming back from Google): reconnect.
+  useEffect(() => {
+    if (loadMeta().wanted) void fb()
+  }, [fb])
+
+  const signOut = useCallback(
+    async (removeOwn: boolean) => {
+      const m = await loadFb()
+      const e = engineRef.current
+      const uid = user?.uid
+      if (e) {
+        await e.flush().catch(() => {})
+        e.stop()
+      }
+      engineRef.current = null
+      await m.signOut()
+      if (uid) afterSignOut(store, uid, removeOwn)
+    },
+    [store, user],
+  )
+
+  return <Ctx.Provider value={{ status, user, sync, fb, engine, signOut }}>{children}</Ctx.Provider>
+}
+
+export function useCloud(): Cloud {
+  const c = useContext(Ctx)
+  if (!c) throw new Error('useCloud must be used inside <CloudProvider>')
+  return c
+}

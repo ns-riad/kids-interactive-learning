@@ -1,4 +1,5 @@
 import { phrases, type PhraseId } from '../content/phrases'
+import { spoken, textClip } from './clipId'
 import type { Lang } from './types'
 
 /**
@@ -85,7 +86,7 @@ export function stopSpeaking() {
 }
 
 export type SpeakOptions = {
-  /** File name (without .mp3) of a recorded clip to prefer over TTS. */
+  /** File name (without .mp3) of a recorded clip to prefer over TTS. Defaults to textClip(text). */
   clipId?: string
   rate?: number
 }
@@ -94,9 +95,10 @@ export type SpeakOptions = {
 export async function speak(text: string, lang: Lang, opts: SpeakOptions = {}): Promise<void> {
   stopSpeaking()
   const myGen = generation
+  const clipId = opts.clipId ?? textClip(text)
 
-  if (opts.clipId) {
-    const url = clipUrl(lang, opts.clipId)
+  {
+    const url = clipUrl(lang, clipId)
     if (await hasClip(url)) {
       if (myGen !== generation) return
       const played = await new Promise<boolean>((resolve) => {
@@ -110,7 +112,7 @@ export async function speak(text: string, lang: Lang, opts: SpeakOptions = {}): 
         })
       })
       if (played) {
-        report({ lang, outcome: 'clip', detail: opts.clipId })
+        report({ lang, outcome: 'clip', detail: clipId })
         return
       }
       clipExists.set(url, false) // broken file: use text-to-speech from now on
@@ -122,7 +124,7 @@ export async function speak(text: string, lang: Lang, opts: SpeakOptions = {}): 
     return
   }
   if (myGen !== generation) return
-  return ttsSpeak(text, lang, opts.rate ?? 0.85, myGen)
+  return ttsSpeak(spoken(text), lang, opts.rate ?? 0.85, myGen)
 }
 
 /**

@@ -1,0 +1,503 @@
+import { BarChart3, BookOpen, Copy, GraduationCap, NotebookPen, Play, Plus, Square, Trash2, Users } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Avatar } from '../components/Avatar'
+import { AccountCard } from '../components/cloud/AccountCard'
+import { authMessage } from '../components/cloud/authMessage'
+import { GrownUpGate } from '../components/GrownUpGate'
+import { Page } from '../components/Page'
+import { bookById, books, lessonById, lessonsOf } from '../content/curriculum'
+import { classTitle, subjectStyle } from '../content/curriculum/subjects'
+import { useT } from '../i18n/useT'
+import { useCloud } from '../lib/cloud/CloudContext'
+import type { ClassDoc, Session } from '../lib/cloud/firebase'
+import { lessonTitle } from '../lib/learning'
+import { useProgress } from '../lib/progress/ProgressContext'
+import { Report } from './Parents'
+
+const TIMER_KEY = 'khelaghor.teach.v1'
+type Timer = { start: number; childIds: string[] }
+const loadTimer = (): Timer | null => {
+  try {
+    return JSON.parse(localStorage.getItem(TIMER_KEY) ?? 'null') as Timer | null
+  } catch {
+    return null
+  }
+}
+
+const card = 'rounded-[2rem] bg-white p-5 shadow'
+const h2 = 'flex items-center gap-2 text-2xl font-extrabold'
+
+/** The teacher's room: classes, teach now, the teaching log, and each student's progress. */
+export function Teach() {
+  const { L } = useT()
+  return (
+    <GrownUpGate title={L('শিক্ষকের ঘর', 'Teaching')}>
+      <TeachRoom />
+    </GrownUpGate>
+  )
+}
+
+function TeachRoom() {
+  const { L } = useT()
+  const cloud = useCloud()
+  const [classes, setClasses] = useState<ClassDoc[]>([])
+  const [sessions, setSessions] = useState<Session[]>([])
+  const [err, setErr] = useState('')
+
+  const { fb } = cloud
+  const fetchAll = useCallback(async () => {
+    const m = await fb()
+    return Promise.all([m.myClasses(), m.mySessions()])
+  }, [fb])
+  const show = useCallback(
+    (p: Promise<[ClassDoc[], Session[]]>) =>
+      p.then(
+        ([c, s]) => {
+          setClasses(c)
+          setSessions(s)
+          setErr('')
+        },
+        (e: unknown) => setErr(authMessage(e, L)),
+      ),
+    [L],
+  )
+  const reload = useCallback(() => show(fetchAll()), [show, fetchAll])
+
+  const signedIn = cloud.status === 'signedIn'
+  useEffect(() => {
+    if (signedIn) void show(fetchAll())
+  }, [signedIn, show, fetchAll])
+
+  return (
+    <Page title={L('শিক্ষকের ঘর', 'Teaching')} backTo="/parents">
+      {!signedIn ? (
+        <div className="grid gap-4 py-4">
+          <p className="rounded-[2rem] bg-white p-5 text-lg shadow">
+            {L(
+              'পড়ানোর হিসাব রাখতে আর শিক্ষার্থীদের অগ্রগতি দেখতে সাইন ইন করুন। যেকোনো মা-বাবা, শিক্ষক বা বড় ভাইবোন শিক্ষক হতে পারেন।',
+              'Sign in to keep a teaching log and see your students’ progress. Any parent, teacher or older sibling can teach.',
+            )}
+          </p>
+          <AccountCard />
+        </div>
+      ) : (
+        <div className="grid gap-4 py-4 md:grid-cols-2">
+          {err && <p className="text-lg text-berry md:col-span-2">{err}</p>}
+          <TeachNow onSaved={reload} />
+          <Classes classes={classes} onChange={reload} />
+          <Delivery sessions={sessions} onChange={reload} />
+          <Students />
+        </div>
+      )}
+    </Page>
+  )
+}
+
+// ---- classes ----
+function Classes({ classes, onChange }: { classes: ClassDoc[]; onChange: () => Promise<void> }) {
+  const { L, N } = useT()
+  const cloud = useCloud()
+  const data = useProgress()
+  const [name, setName] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [copied, setCopied] = useState('')
+  const meta = cloud.engine?.meta()
+  const studentsIn = (code: string) => data.profiles.filter((p) => meta?.classCodes[p.id]?.includes(code))
+
+  return (
+    <section className={card}>
+      <h2 className={h2}>
+        <GraduationCap className="text-grape" /> {L('আমার ক্লাস', 'My classes')}
+      </h2>
+      <p className="mt-1 text-lg text-ink/70">
+        {L(
+          'ক্লাস কোডটি শিশুর মা-বাবাকে দিন। তাঁরা "বড়দের জন্য" পাতায় শিশুর নামের নিচে কোডটি লিখলে শিশুটি আপনার শিক্ষার্থী হবে।',
+          'Give the class code to a child’s parent. When they type it under the child’s name on their "For grown-ups" page, the child becomes your student.',
+        )}
+      </p>
+      <ul className="mt-3 flex flex-col gap-2">
+        {classes.map((c) => {
+          const kids = studentsIn(c.code)
+          return (
+            <li key={c.code} className="rounded-2xl bg-cream/60 p-3">
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="flex-1 text-xl font-bold">{c.name}</span>
+                <span className="rounded-xl bg-white px-3 py-1 font-mono text-2xl font-extrabold tracking-widest shadow-sm">{c.code}</span>
+                <button
+                  onClick={() => {
+                    void navigator.clipboard?.writeText(c.code)
+                    setCopied(c.code)
+                  }}
+                  className="lift rounded-full bg-white p-2 shadow"
+                  aria-label={L('কোড কপি', 'Copy code')}
+                >
+                  <Copy size={18} />
+                </button>
+                <button
+                  onClick={() => {
+                    if (!confirm(L('ক্লাসটি মুছবেন? নতুন কেউ এই কোডে যোগ দিতে পারবে না। আগে যোগ দেওয়া শিক্ষার্থীরা থাকবে।', 'Delete this class? Nobody new can join with the code. Students who already joined stay.'))) return
+                    void cloud.fb().then((fb) => fb.deleteClass(c.code)).then(onChange)
+                  }}
+                  className="lift rounded-full bg-white p-2 text-berry shadow"
+                  aria-label={L('মুছুন', 'Delete')}
+                >
+                  <Trash2 size={18} />
+                </button>
+              </div>
+              {copied === c.code && <p className="text-sm text-leaf">{L('কপি হয়েছে', 'Copied')}</p>}
+              <p className="mt-1 text-ink/70">
+                {kids.length === 0 ? L('এখনো কেউ যোগ দেয়নি।', 'No students yet.') : `${N(kids.length)} ${L('জন', kids.length === 1 ? 'student' : 'students')}: ${kids.map((k) => k.name).join(', ')}`}
+              </p>
+            </li>
+          )
+        })}
+      </ul>
+      <form
+        className="mt-3 flex flex-wrap gap-2"
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (!name.trim()) return
+          setBusy(true)
+          void cloud
+            .fb()
+            .then((fb) => fb.createClass(name.trim()))
+            .then(() => setName(''))
+            .then(onChange)
+            .finally(() => setBusy(false))
+        }}
+      >
+        <input
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder={L('ক্লাসের নাম, যেমন: বিকেলের পড়া', 'Class name, e.g. Evening lessons')}
+          className="min-w-0 flex-1 rounded-full border-2 border-ink/15 px-4 py-2 text-lg"
+          maxLength={60}
+        />
+        <button disabled={busy || !name.trim()} className="lift flex items-center gap-2 rounded-full bg-grape px-5 py-2 text-lg font-bold text-white shadow disabled:opacity-40">
+          <Plus size={20} /> {L('নতুন ক্লাস', 'New class')}
+        </button>
+      </form>
+    </section>
+  )
+}
+
+// ---- teach now ----
+function TeachNow({ onSaved }: { onSaved: () => Promise<void> }) {
+  const { L, N, pick } = useT()
+  const cloud = useCloud()
+  const data = useProgress()
+  const [timer, setTimer] = useState<Timer | null>(loadTimer)
+  const [tick, setTick] = useState(() => Date.now())
+  const [childIds, setChildIds] = useState<string[]>(() => loadTimer()?.childIds ?? (data.activeId ? [data.activeId] : []))
+  const [lessonIds, setLessonIds] = useState<string[]>([])
+  const [minutes, setMinutes] = useState('')
+  const [note, setNote] = useState('')
+  const [bookId, setBookId] = useState(books[0].id)
+  const [pickLesson, setPickLesson] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
+
+  useEffect(() => {
+    if (!timer) return
+    const t = window.setInterval(() => setTick(Date.now()), 15_000)
+    return () => window.clearInterval(t)
+  }, [timer])
+
+  const saveTimer = (t: Timer | null) => {
+    if (t) localStorage.setItem(TIMER_KEY, JSON.stringify(t))
+    else localStorage.removeItem(TIMER_KEY)
+    setTimer(t)
+  }
+
+  /** Lessons the chosen children worked on since the timer started. */
+  const detected = (start: number) => {
+    const ids = new Set<string>()
+    for (const id of childIds) {
+      const k = data.kids[id]
+      if (!k) continue
+      k.log.filter((l) => l.at >= start && l.lessonId).forEach((l) => ids.add(l.lessonId!))
+      Object.entries(k.lessons)
+        .filter(([, r]) => r.doneAt >= start)
+        .forEach(([lid]) => ids.add(lid))
+      if (k.lastLessonId) ids.add(k.lastLessonId)
+    }
+    return [...ids]
+  }
+
+  const toggleChild = (id: string) => setChildIds((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]))
+  const book = bookById(bookId)!
+  const elapsed = timer ? Math.max(1, Math.round((tick - timer.start) / 60_000)) : 0
+
+  return (
+    <section className={`${card} md:col-span-2`}>
+      <h2 className={h2}>
+        <NotebookPen className="text-tiger" /> {L('আজ পড়াই', 'Teach now')}
+      </h2>
+
+      <p className="mt-2 text-lg font-bold">{L('কাকে পড়াচ্ছেন?', 'Who are you teaching?')}</p>
+      <div className="mt-1 flex flex-wrap gap-2">
+        {data.profiles.map((p) => (
+          <button
+            key={p.id}
+            onClick={() => toggleChild(p.id)}
+            className={`flex items-center gap-2 rounded-full py-1 pl-1 pr-4 text-lg font-bold shadow ${childIds.includes(p.id) ? 'bg-ink text-white' : 'bg-cream'}`}
+          >
+            <Avatar profile={p} size={32} /> {p.name || L('শিক্ষার্থী', 'Learner')}
+          </button>
+        ))}
+        {data.profiles.length === 0 && <p className="text-ink/60">{L('এখনো কোনো শিক্ষার্থী নেই।', 'No learners yet.')}</p>}
+      </div>
+
+      <div className="mt-3 flex flex-wrap items-center gap-3">
+        {!timer ? (
+          <button
+            onClick={() => {
+              setTick(Date.now())
+              saveTimer({ start: Date.now(), childIds })
+              setMsg(null)
+            }}
+            className="lift flex items-center gap-2 rounded-full bg-leaf px-5 py-2 text-lg font-bold text-white shadow"
+          >
+            <Play size={20} /> {L('পড়ানো শুরু', 'Start teaching')}
+          </button>
+        ) : (
+          <>
+            <span className="text-xl font-bold">
+              {L('চলছে', 'Teaching for')} {N(elapsed)} {L('মিনিট', 'min')}
+            </span>
+            <button
+              onClick={() => {
+                setMinutes(String(elapsed))
+                setLessonIds((l) => [...new Set([...l, ...detected(timer.start)])])
+                saveTimer(null)
+              }}
+              className="lift flex items-center gap-2 rounded-full bg-berry px-5 py-2 text-lg font-bold text-white shadow"
+            >
+              <Square size={18} /> {L('শেষ', 'Finish')}
+            </button>
+          </>
+        )}
+        <span className="text-ink/60">{L('টাইমার না চালিয়েও নিচে লিখে রাখা যায়।', 'You can also log a session without the timer.')}</span>
+      </div>
+
+      <form
+        className="mt-4 grid gap-3 rounded-2xl bg-cream/50 p-4"
+        onSubmit={(e) => {
+          e.preventDefault()
+          const mins = Number(minutes)
+          if (!mins || childIds.length === 0) {
+            setMsg({ ok: false, text: L('শিক্ষার্থী বাছুন আর কত মিনিট পড়ালেন লিখুন।', 'Choose the learners and enter the minutes.') })
+            return
+          }
+          setBusy(true)
+          void cloud
+            .fb()
+            .then((fb) =>
+              fb.logSession({
+                at: Date.now(),
+                minutes: mins,
+                childIds,
+                childNames: childIds.map((id) => data.profiles.find((p) => p.id === id)?.name ?? ''),
+                lessonIds,
+                note: note.trim(),
+              }),
+            )
+            .then(async () => {
+              setLessonIds([])
+              setMinutes('')
+              setNote('')
+              setMsg({ ok: true, text: L('পড়ানোর হিসাবে লেখা হয়েছে।', 'Saved to your teaching log.') })
+              await onSaved()
+            })
+            .catch((err: unknown) => setMsg({ ok: false, text: authMessage(err, L) }))
+            .finally(() => setBusy(false))
+        }}
+      >
+        <div>
+          <p className="text-lg font-bold">{L('কোন পাঠ পড়ালেন?', 'Which lessons?')}</p>
+          <div className="mt-1 flex flex-wrap gap-2">
+            {lessonIds.map((id) => {
+              const l = lessonById(id)
+              return (
+                <span key={id} className="flex items-center gap-1 rounded-full bg-white px-3 py-1 shadow-sm">
+                  {l ? `${pick(subjectStyle[l.book.subject].title)} ${N(l.book.classNo)}: ${lessonTitle(l, L, N, pick)}` : id}
+                  <button type="button" onClick={() => setLessonIds((x) => x.filter((y) => y !== id))} className="text-ink/50 hover:text-berry" aria-label={L('বাদ দিন', 'Remove')}>
+                    ×
+                  </button>
+                </span>
+              )
+            })}
+          </div>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <select value={bookId} onChange={(e) => setBookId(e.target.value as typeof bookId)} className="rounded-full border-2 border-ink/15 bg-white px-3 py-1 text-lg">
+              {books.map((b) => (
+                <option key={b.id} value={b.id}>
+                  {pick(subjectStyle[b.subject].title)} · {pick(classTitle(b.classNo))}
+                </option>
+              ))}
+            </select>
+            <select value={pickLesson} onChange={(e) => setPickLesson(e.target.value)} className="min-w-0 max-w-full flex-1 rounded-full border-2 border-ink/15 bg-white px-3 py-1 text-lg">
+              <option value="">{L('পাঠ বাছুন', 'Choose a lesson')}</option>
+              {lessonsOf(book).map((l) => (
+                <option key={l.id} value={l.id}>
+                  {lessonTitle(l, L, N, pick)}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              disabled={!pickLesson}
+              onClick={() => {
+                setLessonIds((x) => (x.includes(pickLesson) ? x : [...x, pickLesson]))
+                setPickLesson('')
+              }}
+              className="flex items-center gap-1 rounded-full bg-white px-4 py-1 text-lg font-bold shadow disabled:opacity-40"
+            >
+              <Plus size={18} /> {L('যোগ', 'Add')}
+            </button>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <label className="text-lg font-bold" htmlFor="mins">
+            {L('কত মিনিট', 'Minutes')}
+          </label>
+          <input id="mins" inputMode="numeric" value={minutes} onChange={(e) => setMinutes(e.target.value.replace(/\D/g, ''))} className="w-24 rounded-full border-2 border-ink/15 px-3 py-1 text-lg" />
+        </div>
+        <textarea
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+          maxLength={500}
+          rows={2}
+          placeholder={L('নোট (ইচ্ছা হলে): কী ভালো হলো, কোথায় কঠিন লাগল', 'Note (optional): what went well, what was hard')}
+          className="rounded-2xl border-2 border-ink/15 px-3 py-2 text-lg"
+        />
+        <div className="flex items-center gap-3">
+          <button disabled={busy} className="lift rounded-full bg-tiger px-6 py-2 text-lg font-bold text-white shadow disabled:opacity-50">
+            {L('হিসাবে লিখি', 'Save to log')}
+          </button>
+          {msg && <span className={`text-lg ${msg.ok ? 'text-leaf' : 'text-berry'}`}>{msg.text}</span>}
+        </div>
+      </form>
+    </section>
+  )
+}
+
+// ---- how much was delivered ----
+function Delivery({ sessions, onChange }: { sessions: Session[]; onChange: () => Promise<void> }) {
+  const { L, N, pick } = useT()
+  const cloud = useCloud()
+  const [all, setAll] = useState(false)
+  const [now] = useState(() => Date.now())
+  const week = sessions.filter((s) => s.at >= now - 7 * 86_400_000)
+  const sum = (xs: Session[]) => xs.reduce((n, s) => n + s.minutes, 0)
+  const taught = useMemo(() => new Set(sessions.flatMap((s) => s.lessonIds)), [sessions])
+  const date = (t: number) => new Date(t).toLocaleDateString(L('bn-BD', 'en-GB'), { day: 'numeric', month: 'short' })
+  const shown = all ? sessions : sessions.slice(0, 8)
+
+  return (
+    <section className={card}>
+      <h2 className={h2}>
+        <BarChart3 className="text-tiger" /> {L('কতটা পড়ালাম', 'What I taught')}
+      </h2>
+      <div className="mt-3 grid grid-cols-3 gap-2 text-center">
+        <div className="rounded-2xl bg-cream p-2">
+          <b className="block text-2xl">{N(week.length)}</b>
+          <span className="text-sm">{L('এই সপ্তাহে দিন', 'Sessions, 7 days')}</span>
+        </div>
+        <div className="rounded-2xl bg-cream p-2">
+          <b className="block text-2xl">{N(sum(week))}</b>
+          <span className="text-sm">{L('মিনিট, ৭ দিনে', 'Minutes, 7 days')}</span>
+        </div>
+        <div className="rounded-2xl bg-cream p-2">
+          <b className="block text-2xl">{N(taught.size)}</b>
+          <span className="text-sm">{L('মোট পাঠ পড়ানো', 'Lessons taught')}</span>
+        </div>
+      </div>
+
+      <h3 className="mt-4 flex items-center gap-2 text-xl font-bold">
+        <BookOpen size={20} /> {L('বই কতটা পড়ানো হলো', 'Book coverage')}
+      </h3>
+      {books
+        .filter((b) => lessonsOf(b).some((l) => taught.has(l.id)))
+        .map((b) => {
+          const ls = lessonsOf(b)
+          const done = ls.filter((l) => taught.has(l.id)).length
+          const s = subjectStyle[b.subject]
+          return (
+            <div key={b.id} className="mt-2">
+              <div className="flex justify-between text-lg">
+                <span>
+                  {pick(s.title)} · {pick(classTitle(b.classNo))}
+                </span>
+                <span>
+                  {N(done)}/{N(ls.length)}
+                </span>
+              </div>
+              <div className="h-3 overflow-hidden rounded-full bg-cream">
+                <div className={`h-full rounded-full ${s.bg}`} style={{ width: `${(done / ls.length) * 100}%` }} />
+              </div>
+            </div>
+          )
+        })}
+      {taught.size === 0 && <p className="text-ink/60">{L('পড়ানোর হিসাব লিখলে এখানে দেখা যাবে।', 'Shows up once you log a session.')}</p>}
+
+      <h3 className="mt-4 text-xl font-bold">{L('পড়ানোর হিসাব', 'Teaching log')}</h3>
+      <ul>
+        {shown.map((s) => (
+          <li key={s.id} className="flex gap-2 border-b border-ink/5 py-2 text-lg">
+            <span className="flex-1">
+              <b>{date(s.at)}</b> · {N(s.minutes)} {L('মিনিট', 'min')} · {s.childNames.join(', ')}
+              {s.lessonIds.length > 0 && (
+                <span className="block text-base text-ink/70">
+                  {s.lessonIds
+                    .map((id) => lessonById(id))
+                    .filter((l) => l !== undefined)
+                    .map((l) => `${pick(subjectStyle[l.book.subject].title)}: ${L(`পাঠ ${N(l.no)}`, `L${l.no}`)}`)
+                    .join(', ')}
+                </span>
+              )}
+              {s.note && <span className="block text-base italic text-ink/60">{s.note}</span>}
+            </span>
+            <button
+              onClick={() => {
+                if (confirm(L('এই হিসাবটি মুছবেন?', 'Delete this entry?'))) void cloud.fb().then((fb) => fb.deleteSession(s.id)).then(onChange)
+              }}
+              className="self-start text-ink/40 hover:text-berry"
+              aria-label={L('মুছুন', 'Delete')}
+            >
+              <Trash2 size={18} />
+            </button>
+          </li>
+        ))}
+      </ul>
+      {sessions.length > 8 && (
+        <button onClick={() => setAll(!all)} className="mt-2 underline">
+          {all ? L('কম দেখাও', 'Show less') : L(`সব দেখাও (${N(sessions.length)})`, `Show all (${sessions.length})`)}
+        </button>
+      )}
+    </section>
+  )
+}
+
+// ---- students ----
+function Students() {
+  const { L } = useT()
+  const data = useProgress()
+  const [viewId, setViewId] = useState<string | null>(data.profiles[0]?.id ?? null)
+  const viewed = data.profiles.find((p) => p.id === viewId)
+  return (
+    <section className={card}>
+      <h2 className={h2}>
+        <Users className="text-sky" /> {L('শিক্ষার্থীদের অগ্রগতি', 'Students’ progress')}
+      </h2>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {data.profiles.map((p) => (
+          <button key={p.id} onClick={() => setViewId(p.id)} className={`flex items-center gap-2 rounded-full py-1 pl-1 pr-4 text-lg font-bold shadow ${p.id === viewId ? 'bg-ink text-white' : 'bg-cream'}`}>
+            <Avatar profile={p} size={28} /> {p.name || L('শিক্ষার্থী', 'Learner')}
+          </button>
+        ))}
+      </div>
+      {viewed ? <Report profile={viewed} /> : <p className="mt-2 text-lg text-ink/60">{L('এখনো কোনো শিক্ষার্থী নেই।', 'No learners yet.')}</p>}
+    </section>
+  )
+}

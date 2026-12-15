@@ -1,4 +1,4 @@
-import { BookOpen, Lock, Sparkles, Star } from 'lucide-react'
+import { BookOpen, CircleHelp, Lock, Sparkles, Star } from 'lucide-react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { Fragment } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
@@ -74,9 +74,10 @@ export function BookMap() {
                 animate={isNext && !reduce ? { opacity: 1, x: 0, scale: [1, 1.03, 1] } : { opacity: 1, x: 0 }}
                 transition={isNext && !reduce ? { scale: { duration: 2, repeat: Infinity }, opacity: { delay: Math.min(i, 12) * 0.03 } } : { delay: Math.min(i, 12) * 0.03 }}
               >
+                <div className="flex items-center gap-2 sm:w-[85%]">
                 <Link
                   to={`/book/${book.id}/${l.no}`}
-                  className={`lift flex items-center gap-3 rounded-3xl p-3 shadow sm:w-[85%] ${
+                  className={`lift flex min-w-0 flex-1 items-center gap-3 rounded-3xl p-3 shadow ${
                     isNext ? 'bg-white ring-4 ring-sun' : open ? 'bg-white' : 'bg-white/50 text-ink/50'
                   }`}
                 >
@@ -111,6 +112,18 @@ export function BookMap() {
                     </span>
                   )}
                 </Link>
+                  {open && l.content?.quiz?.length ? (
+                    <Link
+                      to={`/book/${book.id}/${l.no}?step=quiz`}
+                      className="lift flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-2xl bg-grape text-white shadow"
+                      title={L('সরাসরি কুইজ', 'Quiz')}
+                      aria-label={L('সরাসরি কুইজ', 'Quiz')}
+                    >
+                      <CircleHelp size={22} />
+                      <span className="text-[11px] leading-none font-bold">{L('কুইজ', 'Quiz')}</span>
+                    </Link>
+                  ) : null}
+                </div>
               </motion.li>
             </Fragment>
           )

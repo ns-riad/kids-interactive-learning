@@ -1,7 +1,7 @@
-import { ArrowLeft, ArrowRight, BookOpen, Check, Gamepad2, Lightbulb, Lock, Star, Telescope, UserRound } from 'lucide-react'
+import { ArrowLeft, ArrowRight, BookOpen, Check, CircleHelp, Gamepad2, Lightbulb, Lock, Star, Telescope, UserRound } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { useEffect, useMemo, useState } from 'react'
-import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
+import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { BookPageView } from '../components/BookPageView'
 import { StepView } from '../components/lesson/Steps'
 import { Mascot } from '../components/Mascot'
@@ -31,7 +31,7 @@ const stepLabel = (s: PlayerStep, L: (bn: string, en: string) => string, pick: (
       return L('শেষ!', 'Done!')
     case 'step':
       if (s.step.title) return pick(s.step.title)
-      return { letters: L('বর্ণ শিখি', 'Letters'), words: L('শব্দ শিখি', 'Words'), read: L('পড়ি', 'Read'), trace: L('লিখি', 'Write') }[s.step.kind]
+      return { letters: L('বর্ণ শিখি', 'Letters'), words: L('শব্দ শিখি', 'Words'), read: L('পড়ি', 'Read'), trace: L('লিখি', 'Write'), draw: L('আঁকি ও রং করি', 'Draw and colour') }[s.step.kind]
   }
 }
 
@@ -51,7 +51,7 @@ function Player({ lesson }: { lesson: Lesson }) {
   const store = useStore()
   const navigate = useNavigate()
   const { book, content } = lesson
-  const [index, setIndex] = useState(0)
+  const [params] = useSearchParams()
   const [quizRun, setQuizRun] = useState(0)
 
   const steps = useMemo<PlayerStep[]>(
@@ -64,8 +64,10 @@ function Player({ lesson }: { lesson: Lesson }) {
     ],
     [content],
   )
-  const current = steps[index]
   const quizIndex = steps.findIndex((s) => s.kind === 'quiz')
+  // ?step=quiz opens the quiz straight away.
+  const [index, setIndex] = useState(() => (params.get('step') === 'quiz' && quizIndex > 0 ? quizIndex : 0))
+  const current = steps[index]
 
   useEffect(() => store.openedLesson(lesson.id), [store, lesson.id])
   useEffect(() => {
@@ -128,6 +130,11 @@ function Player({ lesson }: { lesson: Lesson }) {
                 </summary>
                 <p className="mt-2 text-lg">{pick(content.teacherNotes)}</p>
               </details>
+            )}
+            {quizIndex > 0 && (
+              <button onClick={() => go(quizIndex)} className="lift mx-auto flex items-center gap-2 rounded-full bg-grape px-6 py-3 text-xl font-bold text-white shadow">
+                <CircleHelp size={22} /> {L('সরাসরি কুইজে যাই', 'Go straight to the quiz')}
+              </button>
             )}
             {!content && (
               <p className="rounded-3xl bg-white/70 p-4 text-center text-lg text-ink/70">

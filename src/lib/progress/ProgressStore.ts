@@ -4,8 +4,8 @@ import type { AgeBand, Lang } from '../types'
 
 /**
  * Everything the app remembers. Several children can learn on one device; each has a
- * profile and their own progress. Phase 1 adds a Firebase-backed store with the same
- * interface so grown-ups can sign in and sync devices.
+ * profile and their own progress. It always lives on the device; when a grown-up signs in,
+ * lib/cloud/sync.ts copies it to and from their account.
  */
 
 export const avatarIds = ['cat', 'dog', 'rabbit', 'bird', 'fish', 'turtle', 'squirrel', 'snail'] as const
@@ -89,6 +89,13 @@ export interface ProgressStore {
   /** A lesson without a quiz was read to the end. */
   finishReading(lessonId: string): void
   openedLesson(lessonId: string): void
+
+  /**
+   * Cloud sync: put in learners and progress from the account (already merged with this
+   * device's), and take out learners that were deleted elsewhere. Keeps the active child
+   * unless that child was removed.
+   */
+  applyCloud(upsert: { profile: Profile; progress: KidProgress }[], remove: string[]): void
 
   updateSettings(patch: Partial<Settings>): void
   /** Erase the active child's progress (keeps the profile). */

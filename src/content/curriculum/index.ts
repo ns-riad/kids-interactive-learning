@@ -8,6 +8,8 @@ export { books }
 const content: Partial<Record<BookId, Record<number, LessonContent>>> = {
   'c1-bangla': c1BanglaLessons,
 }
+/** Interactive content per book (the voice script reads this to know what is spoken). */
+export const lessonContent = content
 
 export const bookById = (id: string): Book | undefined => books.find((b) => b.id === id)
 export const booksForClass = (classNo: ClassNo) => books.filter((b) => b.classNo === classNo)

@@ -17,6 +17,8 @@ phones, can be installed as an app, and works offline.
 | All quizzes | Every lesson quiz in one list; each lesson on the book map also has its own quiz button. |
 | Explore | Thinking games and harder challenges linked to lessons, for curious children. |
 | Pre-School | The free games from version 1 (alphabet cards, tracing, counting, shapes, patterns, sums, puzzles, rhymes), each linked to the lessons it practises. |
+| Accounts (optional) | Grown-ups can sign in (Google or email) to keep children's progress in their account and on all their devices. Children never get a login. Without signing in everything works on the device. |
+| Teaching | Any signed-in grown-up can open a class and share its code; a parent types the code under their child's name and the teacher then sees that child's progress. "Teach now" times a session and logs the lessons taught; "What I taught" shows minutes, sessions and how much of each book was covered. |
 | Grown-ups | Behind a sum: learners, a progress report per child (books, recent quizzes, hard questions), open all lessons, break reminder, sound check. |
 
 Interactive so far: Class 1 Bangla lessons 1 to 19 in full (drawing pages, dialogues, the rhyme
@@ -129,11 +131,24 @@ appears at `https://<user>.github.io/<repo>/`.
 **Cloudflare Pages / Netlify / Vercel** also work (build command `npm run build`, output `dist`,
 leave `BASE_PATH` unset). Cloudflare Pages is often faster in Bangladesh.
 
+## Accounts and sync (Firebase)
+
+Firebase project `kids-learning-academy-efd6e` on the free Spark plan. The web config is in
+`src/lib/cloud/config.ts` (public by design); the data is protected by `firestore.rules`.
+
+- `src/lib/cloud/firebase.ts`: sign-in, children, classes, teaching log. Loaded only after a
+  grown-up signs in, so children without an account never download it.
+- `src/lib/cloud/sync.ts`: the device stays the main copy; changed learners are saved to the account
+  about 5 seconds later (merged, so two devices never lose each other's progress) and read back
+  when the app opens or returns to the front. `merge.ts` decides how two copies combine.
+- Data: `children/{id}` (owner, linked teachers, nickname, progress), `classes/{code}`,
+  `sessions/{id}`. Only a child's own grown-up and the teachers they linked can read a child.
+
+After changing `firestore.rules`, publish them: `npx firebase-tools deploy --only firestore:rules`
+(once: `npx firebase-tools login`), or paste the file into Firestore, Rules, in the Firebase console.
+
 ## Roadmap
 
-- **Phase 1, accounts (Firebase, free plan):** grown-ups sign in (Google or email); children never get a
-  login. Progress syncs across devices; teachers get a class code, a "teach now" mode, a log of what they
-  taught, and reports. A `firebaseStore.ts` will implement `ProgressStore`.
 - **Phase 2, Class 1 Bangla in full:** lessons 20 to 54, word families for every letter, voice clips
   for each new batch.
 - **Phase 3 and on:** Class 1 Math and English, then the Class 2 books; Explore tracks (chess, tangram,

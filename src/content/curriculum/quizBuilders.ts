@@ -104,3 +104,29 @@ export const bnLetterPool = [
   'ক', 'খ', 'গ', 'ঘ', 'ঙ', 'চ', 'ছ', 'জ', 'ঝ', 'ঞ', 'ট', 'ঠ', 'ড', 'ঢ', 'ণ', 'ত', 'থ', 'দ', 'ধ', 'ন',
   'প', 'ফ', 'ব', 'ভ', 'ম', 'য', 'র', 'ল', 'শ', 'ষ', 'স', 'হ', 'ড়', 'ঢ়', 'য়', 'ৎ', 'ং', 'ঃ', 'ঁ',
 ]
+
+/**
+ * Any question with text choices (right answer first), e.g. about a story or a picture.
+ * `key` must be short and never change.
+ */
+export function mcq(prefix: string, key: string, prompt: { bn: string; en: string }, choices: string[], opts: { say?: boolean; show?: Choice } = {}): QuizItem {
+  return {
+    id: `${prefix}:q-${key}`,
+    prompt,
+    say: opts.say === false ? undefined : { text: prompt.bn, lang: 'bn' },
+    show: opts.show,
+    choices: choices.map((text) => ({ text })),
+    answer: 0,
+  }
+}
+
+/** Which word starts with / contains this letter? Words shown as text. */
+export function wordWithLetter(prefix: string, letter: string, right: string, wrong: string[]): QuizItem {
+  return {
+    id: `${prefix}:which-${letter}`,
+    prompt: { bn: `কোন শব্দে "${letter}" আছে?`, en: `Which word has "${letter}"?` },
+    say: { text: `কোন শব্দে ${letter} আছে?`, lang: 'bn' },
+    choices: [right, ...wrong].map((text) => ({ text })),
+    answer: 0,
+  }
+}

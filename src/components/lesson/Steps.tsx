@@ -10,7 +10,9 @@ import { useStore } from '../../lib/progress/ProgressContext'
 import { speak, stopSpeaking } from '../../lib/speech'
 import type { Lang } from '../../lib/types'
 import { LetterTrace } from '../../modules/letters/LetterTrace'
+import { BookPageView } from '../BookPageView'
 import { PicView } from '../PicView'
+import { bookById } from '../../content/curriculum'
 
 const tileColors = ['bg-tiger', 'bg-sky', 'bg-leaf', 'bg-berry', 'bg-grape']
 
@@ -25,6 +27,8 @@ export function StepView({ step, lessonId, book, lang }: { step: Step; lessonId:
       return <ReadStep step={step} lang={step.lang ?? lang} />
     case 'trace':
       return <TraceStep step={step} lessonId={lessonId} lang={lang} />
+    case 'draw':
+      return <BookPageView book={bookById(book)!} pages={step.pages} startDrawing />
   }
 }
 
@@ -35,7 +39,7 @@ function LettersStep({ step, lessonId, book }: { step: Extract<Step, { kind: 'le
   const play = (l: (typeof step.letters)[number]) => {
     setActive(l.letter)
     store.markCompleted(`${lessonId}:letter-${l.letter}`)
-    void speak(`${l.letter}। ${l.sentence ?? l.word}`, 'bn', { clipId: l.sentence ? undefined : `word-${l.word}` })
+    void speak(`${l.letter}। ${l.sentence ?? l.word}`, 'bn')
   }
 
   return (

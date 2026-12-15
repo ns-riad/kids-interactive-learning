@@ -1,0 +1,81 @@
+rules_version = '2';
+
+// Who may see and change what. Children never sign in: their grown-ups do.
+//   children/{id}: the child's own grown-up (ownerUid) and teachers they linked (memberUids).
+//   classes/{code}: anyone signed in may look up a code to join; only its teacher may change it.
+//   sessions/{id}: a teacher's own teaching log.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+
+    match /children/{childId} {
+      function isMember() { return me() in resource.data.memberUids; }
+      function isOwner() { return resource.data.ownerUid == me(); }
+      function validChild(d) {
+        return d.keys().hasOnly(['ownerUid', 'memberUids', 'classCodes', 'profile', 'progress', 'updatedAt'])
+          && d.memberUids is list && d.memberUids.size() <= 50
+          && d.classCodes is list && d.classCodes.size() <= 20
+          && d.profile is map && d.profile.id == childId
+          && d.profile.name is string && d.profile.name.size() <= 40
+          && d.progress is map;
+      }
+
+      // Reading a child that does not exist yet is allowed (a device checks before saving one).
+      allow get: if signedIn() && (resource == null || isMember());
+      allow list: if signedIn() && isMember();
+
+      allow create: if signedIn()
+        && request.resource.data.ownerUid == me()
+        && request.resource.data.memberUids == [me()]
+        && request.resource.data.classCodes == []
+        && validChild(request.resource.data);
+
+      // Saving progress: any member. Only the owner changes who can see the child.
+      allow update: if signedIn() && isMember() && (
+        (
+          validChild(request.resource.data)
+          && request.resource.data.ownerUid == resource.data.ownerUid
+          && resource.data.ownerUid in request.resource.data.memberUids
+          && (isOwner() || (
+            request.resource.data.memberUids == resource.data.memberUids
+            && request.resource.data.classCodes == resource.data.classCodes
+          ))
+        ) || (
+          // A teacher may stop following a student (take only themselves out).
+          !isOwner()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberUids'])
+          && request.resource.data.memberUids.toSet() == resource.data.memberUids.toSet().difference([me()].toSet())
+        )
+      );
+
+      allow delete: if signedIn() && isOwner();
+    }
+
+    match /classes/{code} {
+      function validClass(d) {
+        return d.keys().hasOnly(['code', 'teacherUid', 'teacherName', 'name', 'createdAt'])
+          && d.code == code && d.teacherUid == me()
+          && d.name is string && d.name.size() <= 60
+          && d.teacherName is string && d.teacherName.size() <= 80;
+      }
+      // Looking up one code is allowed so parents can join; listing is only your own.
+      allow get: if signedIn();
+      allow list: if signedIn() && resource.data.teacherUid == me();
+      allow create: if signedIn() && validClass(request.resource.data);
+      allow update: if signedIn() && resource.data.teacherUid == me() && validClass(request.resource.data);
+      allow delete: if signedIn() && resource.data.teacherUid == me();
+    }
+
+    match /sessions/{id} {
+      allow read, delete: if signedIn() && resource.data.teacherUid == me();
+      allow create: if signedIn()
+        && request.resource.data.teacherUid == me()
+        && request.resource.data.keys().hasOnly(['teacherUid', 'at', 'minutes', 'childIds', 'childNames', 'lessonIds', 'note'])
+        && request.resource.data.minutes is number && request.resource.data.minutes > 0 && request.resource.data.minutes <= 600
+        && request.resource.data.note is string && request.resource.data.note.size() <= 500
+        && request.resource.data.childIds is list && request.resource.data.childIds.size() <= 60
+        && request.resource.data.lessonIds is list && request.resource.data.lessonIds.size() <= 60;
+    }
+  }
+}

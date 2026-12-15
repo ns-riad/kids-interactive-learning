@@ -162,6 +162,21 @@ export function createLocalStore(): ProgressStore {
       kid((k) => (k.lastLessonId === lessonId ? k : { ...k, lastLessonId: lessonId }))
     },
 
+    applyCloud(upsert, remove) {
+      if (upsert.length === 0 && remove.length === 0) return
+      const gone = new Set(remove)
+      const kids = { ...data.kids }
+      for (const id of gone) delete kids[id]
+      const profiles = data.profiles.filter((p) => !gone.has(p.id))
+      for (const { profile, progress } of upsert) {
+        const i = profiles.findIndex((p) => p.id === profile.id)
+        if (i >= 0) profiles[i] = profile
+        else profiles.push(profile)
+        kids[profile.id] = { ...emptyKid(), ...progress }
+      }
+      commit({ ...data, profiles, kids, activeId: data.activeId && gone.has(data.activeId) ? null : data.activeId })
+    },
+
     updateSettings(patch) {
       commit({ ...data, settings: { ...data.settings, ...patch } })
     },

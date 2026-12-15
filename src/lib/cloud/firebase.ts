@@ -1,0 +1,196 @@
+/**
+ * Everything that talks to Firebase. This file is loaded only when a grown-up signs in (or was
+ * signed in before), so children using the site without an account never download it.
+ *
+ * Firestore layout (rules in firestore.rules):
+ *   children/{childId}  { ownerUid, memberUids[], classCodes[], profile, progress, updatedAt }
+ *   classes/{code}      { teacherUid, teacherName, name, createdAt }
+ *   sessions/{id}       { teacherUid, at, minutes, childIds[], childNames[], lessonIds[], note }
+ */
+import { initializeApp } from 'firebase/app'
+import {
+  createUserWithEmailAndPassword,
+  getAuth,
+  GoogleAuthProvider,
+  onAuthStateChanged,
+  sendPasswordResetEmail,
+  signInWithEmailAndPassword,
+  signInWithPopup,
+  signInWithRedirect,
+  signOut as fbSignOut,
+  updateProfile,
+  type User,
+} from 'firebase/auth'
+import {
+  addDoc,
+  arrayRemove,
+  arrayUnion,
+  collection,
+  deleteDoc,
+  doc,
+  getDoc,
+  getDocs,
+  initializeFirestore,
+  query,
+  runTransaction,
+  updateDoc,
+  where,
+} from 'firebase/firestore'
+import type { KidProgress, Profile } from '../progress/ProgressStore'
+import { firebaseConfig } from './config'
+import { mergeKid } from './merge'
+
+const app = initializeApp(firebaseConfig)
+const auth = getAuth(app)
+// Progress has optional fields; leave them out instead of failing on `undefined`.
+const db = initializeFirestore(app, { ignoreUndefinedProperties: true })
+
+export type CloudUser = { uid: string; name: string; email: string }
+const toUser = (u: User): CloudUser => ({ uid: u.uid, name: u.displayName ?? '', email: u.email ?? '' })
+
+export function onUser(fn: (u: CloudUser | null) => void) {
+  return onAuthStateChanged(auth, (u) => fn(u ? toUser(u) : null))
+}
+export const currentUid = () => auth.currentUser?.uid ?? null
+
+// ---- signing in ----
+export async function signInGoogle() {
+  const provider = new GoogleAuthProvider()
+  provider.setCustomParameters({ prompt: 'select_account' })
+  try {
+    await signInWithPopup(auth, provider)
+  } catch (e) {
+    const code = (e as { code?: string }).code
+    // Some phones and installed apps block pop-ups: go to Google and come back instead.
+    if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
+      await signInWithRedirect(auth, provider)
+    } else throw e
+  }
+}
+export const signInEmail = (email: string, password: string) => signInWithEmailAndPassword(auth, email, password)
+export async function signUpEmail(name: string, email: string, password: string) {
+  const cred = await createUserWithEmailAndPassword(auth, email, password)
+  if (name) await updateProfile(cred.user, { displayName: name })
+}
+export const resetPassword = (email: string) => sendPasswordResetEmail(auth, email)
+export const signOut = () => fbSignOut(auth)
+
+// ---- children ----
+export type ChildDoc = {
+  ownerUid: string
+  memberUids: string[]
+  classCodes: string[]
+  profile: Profile
+  progress: KidProgress
+  updatedAt: number
+}
+
+function uid() {
+  const u = auth.currentUser?.uid
+  if (!u) throw new Error('Not signed in')
+  return u
+}
+
+/** Every child this grown-up may see: their own and their linked students. */
+export async function listChildren(): Promise<ChildDoc[]> {
+  const snap = await getDocs(query(collection(db, 'children'), where('memberUids', 'array-contains', uid())))
+  return snap.docs.map((d) => d.data() as ChildDoc)
+}
+
+/**
+ * Saves a child, merged with whatever another device saved meanwhile. A new child becomes
+ * this grown-up's own. Returns what was saved, so this device can take it too.
+ */
+export async function pushChild(profile: Profile, progress: KidProgress): Promise<ChildDoc> {
+  const me = uid()
+  const ref = doc(db, 'children', profile.id)
+  return runTransaction(db, async (tx) => {
+    const snap = await tx.get(ref)
+    const old = snap.exists() ? (snap.data() as ChildDoc) : null
+    const next: ChildDoc = {
+      ownerUid: old?.ownerUid ?? me,
+      memberUids: old?.memberUids ?? [me],
+      classCodes: old?.classCodes ?? [],
+      profile,
+      progress: old ? mergeKid(progress, old.progress) : progress,
+      updatedAt: Date.now(),
+    }
+    tx.set(ref, next)
+    return next
+  })
+}
+
+/** The owner deletes the child everywhere; a teacher only stops following them. */
+export async function removeChild(id: string, ownerUid: string) {
+  const ref = doc(db, 'children', id)
+  if (ownerUid === uid()) await deleteDoc(ref)
+  else await updateDoc(ref, { memberUids: arrayRemove(uid()) })
+}
+
+// ---- classes ----
+export type ClassDoc = { code: string; teacherUid: string; teacherName: string; name: string; createdAt: number }
+
+// No 0/O or 1/I/L: easy to read aloud and type.
+const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
+const newCode = () => Array.from({ length: 6 }, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join('')
+export const normalizeCode = (s: string) => s.toUpperCase().replace(/[^A-Z0-9]/g, '')
+
+export async function createClass(name: string): Promise<ClassDoc> {
+  const me = auth.currentUser!
+  for (let i = 0; i < 5; i++) {
+    const code = newCode()
+    const ref = doc(db, 'classes', code)
+    const made = await runTransaction(db, async (tx) => {
+      if ((await tx.get(ref)).exists()) return null
+      const c: ClassDoc = { code, teacherUid: me.uid, teacherName: me.displayName ?? '', name, createdAt: Date.now() }
+      tx.set(ref, c)
+      return c
+    })
+    if (made) return made
+  }
+  throw new Error('Could not make a class code, please try again')
+}
+
+export async function myClasses(): Promise<ClassDoc[]> {
+  const snap = await getDocs(query(collection(db, 'classes'), where('teacherUid', '==', uid())))
+  return snap.docs.map((d) => d.data() as ClassDoc).sort((a, b) => a.createdAt - b.createdAt)
+}
+
+export async function findClass(code: string): Promise<ClassDoc | null> {
+  const snap = await getDoc(doc(db, 'classes', normalizeCode(code)))
+  return snap.exists() ? (snap.data() as ClassDoc) : null
+}
+
+export const deleteClass = (code: string) => deleteDoc(doc(db, 'classes', code))
+
+/** The child's grown-up links the child to a teacher's class. */
+export async function joinClass(childId: string, c: ClassDoc) {
+  await updateDoc(doc(db, 'children', childId), { memberUids: arrayUnion(c.teacherUid), classCodes: arrayUnion(c.code) })
+}
+
+export async function leaveClass(childId: string, c: { code: string; teacherUid: string }) {
+  await updateDoc(doc(db, 'children', childId), { memberUids: arrayRemove(c.teacherUid), classCodes: arrayRemove(c.code) })
+}
+
+// ---- teaching log ----
+export type Session = {
+  id: string
+  teacherUid: string
+  at: number
+  minutes: number
+  childIds: string[]
+  childNames: string[]
+  lessonIds: string[]
+  note: string
+}
+
+export async function logSession(s: Omit<Session, 'id' | 'teacherUid'>) {
+  await addDoc(collection(db, 'sessions'), { ...s, teacherUid: uid() })
+}
+
+export async function mySessions(): Promise<Session[]> {
+  const snap = await getDocs(query(collection(db, 'sessions'), where('teacherUid', '==', uid())))
+  return snap.docs.map((d) => ({ ...(d.data() as Omit<Session, 'id'>), id: d.id })).sort((a, b) => b.at - a.at)
+}
+
+export const deleteSession = (id: string) => deleteDoc(doc(db, 'sessions', id))
