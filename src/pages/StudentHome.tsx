@@ -135,7 +135,12 @@ export function StudentHome() {
                       <span className="h-3 overflow-hidden rounded-full bg-cream">
                         <span className={`block h-full rounded-full ${m.color}`} style={{ width: `${p.share * 100}%` }} />
                       </span>
-                      <span className="text-sm text-ink/55">{L(`${N(p.done)}/${N(p.total)} খেলা`, `${p.done}/${p.total} games`)}</span>
+                      <span className="text-sm text-ink/55">
+                        {p.unit === 'cards'
+                          ? L(`${N(p.done)}/${N(p.total)}টি ${m.id === 'rhymes' ? 'ছড়া' : 'কার্ড'}`, `${p.done}/${p.total} ${m.id === 'rhymes' ? 'rhymes' : 'cards'}`)
+                          : L(`${N(p.total)}টি খেলার ${N(p.done)}টি শুরু`, `${p.done}/${p.total} activities started`)}
+                        {p.share > 0 && ` · ${N(Math.round(p.share * 100))}%`}
+                      </span>
                     </span>
                   </MotionLink>
                 </motion.div>

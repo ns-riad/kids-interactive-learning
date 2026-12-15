@@ -3,6 +3,11 @@
  * it started. Kept on the device so it survives moving between pages (and a reload).
  */
 import { useSyncExternalStore } from 'react'
+import { activities, modules, type Activity } from '../content/activities'
+import { lessonById } from '../content/curriculum'
+import { classTitle, subjectStyle } from '../content/curriculum/subjects'
+import type { Lesson } from '../content/curriculum/types'
+import { lessonTitle } from './learning'
 
 export type TeachingSession = { start: number; childIds: string[]; lessonIds: string[] }
 
@@ -43,8 +48,37 @@ function subscribe(fn: () => void) {
 
 export const useTeaching = () => useSyncExternalStore(subscribe, getTeaching)
 
-/** Path of a lesson id like "c1-bangla:19". */
+/**
+ * What can be taught: a textbook lesson ("c1-bangla:19") or a Pre-School game
+ * ("pre:math-count"). Both kinds sit in the same list of a session.
+ */
+export const PRE = 'pre:'
+export const preTeachId = (activityId: string) => PRE + activityId
+export const activityOfTeach = (id: string): Activity | undefined =>
+  id.startsWith(PRE) ? activities.find((a) => a.id === id.slice(PRE.length)) : undefined
+
+/** Page of a lesson or Pre-School game id. */
 export const lessonPath = (id: string) => {
+  const a = activityOfTeach(id)
+  if (a) return a.path
   const [book, no] = id.split(':')
   return `/book/${book}/${no}`
+}
+
+type Tr = { L: (bn: string, en: string) => string; N: (n: number) => string; pick: (b: { bn: string; en: string }) => string }
+
+/** Names of a lesson or game for chips and the log; undefined when the id is unknown. */
+export function teachLabel(id: string, { L, N, pick }: Tr): { short: string; long: string } | undefined {
+  const a = activityOfTeach(id)
+  if (a) {
+    const m = modules.find((x) => x.id === a.module)!
+    return { short: pick(a.title), long: `${pick(classTitle(0))}, ${pick(m.title)}: ${pick(a.title)}` }
+  }
+  const l: Lesson | undefined = lessonById(id)
+  if (!l) return undefined
+  const subject = pick(subjectStyle[l.book.subject].title)
+  return {
+    short: `${subject} ${L(`পাঠ ${N(l.no)}`, `L${l.no}`)}`,
+    long: `${subject} ${N(l.book.classNo)}: ${lessonTitle(l, L, N, pick)}`,
+  }
 }

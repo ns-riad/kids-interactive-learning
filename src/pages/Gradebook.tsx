@@ -96,7 +96,7 @@ export function Gradebook() {
           >
             {isOpen('preschool') ? <ChevronDown size={26} className="shrink-0" /> : <ChevronRight size={26} className="shrink-0" />}
             <h2 className="flex-1 text-2xl font-extrabold">{pick(classTitle(0))}</h2>
-            <span className="text-lg font-bold">{L(`${N(pre.tried)}/${N(pre.total)} খেলা`, `${pre.tried}/${pre.total} games`)}</span>
+            <span className="text-lg font-bold">{L(`${N(pre.total)}টি খেলার ${N(pre.tried)}টি শুরু`, `${pre.tried}/${pre.total} activities started`)}</span>
             {pre.average !== null && <span className="text-lg font-bold">{N(Math.round(pre.average * 100))}%</span>}
             <span className="flex items-center gap-1 text-lg font-bold">
               <Zap size={18} /> {N(pre.points)}

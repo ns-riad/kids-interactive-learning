@@ -6,14 +6,15 @@ import { AccountCard } from '../components/cloud/AccountCard'
 import { authMessage } from '../components/cloud/authMessage'
 import { GrownUpGate } from '../components/GrownUpGate'
 import { Page } from '../components/Page'
-import { bookById, books, lessonById, lessonsOf } from '../content/curriculum'
+import { bookById, books, lessonsOf } from '../content/curriculum'
 import { classTitle, subjectStyle } from '../content/curriculum/subjects'
 import { useT } from '../i18n/useT'
 import { useCloud } from '../lib/cloud/CloudContext'
 import type { ClassDoc, Session } from '../lib/cloud/firebase'
 import { lessonTitle } from '../lib/learning'
 import { useProgress, useStore } from '../lib/progress/ProgressContext'
-import { lessonPath, setTeaching, useTeaching } from '../lib/teaching'
+import { lessonPath, preTeachId, PRE, setTeaching, teachLabel, useTeaching } from '../lib/teaching'
+import { activities, modules } from '../content/activities'
 import { Report } from './Parents'
 
 const card = 'rounded-[2rem] bg-white p-5 shadow'
@@ -187,7 +188,8 @@ function TeachNow({ onSaved }: { onSaved: () => Promise<void> }) {
   const [lessonIds, setLessonIds] = useState<string[]>(() => session?.lessonIds ?? [])
   const [minutes, setMinutes] = useState('')
   const [note, setNote] = useState('')
-  const [bookId, setBookId] = useState(books[0].id)
+  // A textbook, or 'preschool' for the Pre-School games.
+  const [bookId, setBookId] = useState<string>(books[0].id)
   const [pickLesson, setPickLesson] = useState('')
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
@@ -208,6 +210,9 @@ function TeachNow({ onSaved }: { onSaved: () => Promise<void> }) {
       Object.entries(k.lessons)
         .filter(([, r]) => r.doneAt >= start)
         .forEach(([lid]) => ids.add(lid))
+      Object.entries(k.play ?? {})
+        .filter(([, r]) => r.lastAt >= start)
+        .forEach(([aid]) => ids.add(preTeachId(aid)))
     }
     return [...ids]
   }
@@ -218,7 +223,7 @@ function TeachNow({ onSaved }: { onSaved: () => Promise<void> }) {
     setLessonIds((x) => (x.includes(id) ? x : [...x, id]))
     if (session && !session.lessonIds.includes(id)) setTeaching({ ...session, lessonIds: [...session.lessonIds, id] })
   }
-  const book = bookById(bookId)!
+  const book = bookId === 'preschool' ? undefined : bookById(bookId as Parameters<typeof bookById>[0])
   const elapsed = session ? Math.max(1, Math.round((tick - session.start) / 60_000)) : 0
 
   const start = () => {
@@ -244,15 +249,15 @@ function TeachNow({ onSaved }: { onSaved: () => Promise<void> }) {
   const lessonChips = (
     <div className="mt-1 flex flex-wrap gap-2">
       {lessonIds.map((id) => {
-        const l = lessonById(id)
+        const name = teachLabel(id, { L, N, pick })?.long ?? id
         return (
           <span key={id} className="flex items-center gap-1 rounded-full bg-white px-3 py-1 shadow-sm">
             {session ? (
               <Link to={lessonPath(id)} className="font-bold text-grape underline-offset-2 hover:underline">
-                {l ? `${pick(subjectStyle[l.book.subject].title)} ${N(l.book.classNo)}: ${lessonTitle(l, L, N, pick)}` : id}
+                {name}
               </Link>
             ) : (
-              <span>{l ? `${pick(subjectStyle[l.book.subject].title)} ${N(l.book.classNo)}: ${lessonTitle(l, L, N, pick)}` : id}</span>
+              <span>{name}</span>
             )}
             <button type="button" onClick={() => setLessonIds((x) => x.filter((y) => y !== id))} className="text-ink/50 hover:text-berry" aria-label={L('বাদ দিন', 'Remove')}>
               ×
@@ -287,7 +292,8 @@ function TeachNow({ onSaved }: { onSaved: () => Promise<void> }) {
       <p className="mt-4 text-lg font-bold">{L('২. কোন পাঠ পড়াবেন?', '2. Which lessons?')}</p>
       {lessonChips}
       <div className="mt-2 flex flex-wrap gap-2">
-        <select value={bookId} onChange={(e) => setBookId(e.target.value as typeof bookId)} className="rounded-full border-2 border-ink/15 bg-white px-3 py-1 text-lg">
+        <select value={bookId} onChange={(e) => setBookId(e.target.value)} className="rounded-full border-2 border-ink/15 bg-white px-3 py-1 text-lg">
+          <option value="preschool">{pick(classTitle(0))}</option>
           {books.map((b) => (
             <option key={b.id} value={b.id}>
               {pick(subjectStyle[b.subject].title)} · {pick(classTitle(b.classNo))}
@@ -302,12 +308,24 @@ function TeachNow({ onSaved }: { onSaved: () => Promise<void> }) {
           }}
           className="min-w-0 max-w-full flex-1 rounded-full border-2 border-ink/15 bg-white px-3 py-1 text-lg"
         >
-          <option value="">{L('পাঠ বাছুন (যোগ হবে)', 'Choose a lesson to add')}</option>
-          {lessonsOf(book).map((l) => (
-            <option key={l.id} value={l.id}>
-              {lessonTitle(l, L, N, pick)}
-            </option>
-          ))}
+          <option value="">{book ? L('পাঠ বাছুন (যোগ হবে)', 'Choose a lesson to add') : L('খেলা বাছুন (যোগ হবে)', 'Choose a game to add')}</option>
+          {book
+            ? lessonsOf(book).map((l) => (
+                <option key={l.id} value={l.id}>
+                  {lessonTitle(l, L, N, pick)}
+                </option>
+              ))
+            : modules.map((m) => (
+                <optgroup key={m.id} label={pick(m.title)}>
+                  {activities
+                    .filter((a) => a.module === m.id)
+                    .map((a) => (
+                      <option key={a.id} value={preTeachId(a.id)}>
+                        {pick(a.title)}
+                      </option>
+                    ))}
+                </optgroup>
+              ))}
         </select>
       </div>
 
@@ -434,6 +452,19 @@ function Delivery({ sessions, onChange }: { sessions: Session[]; onChange: () =>
       <h3 className="mt-4 flex items-center gap-2 text-xl font-bold">
         <BookOpen size={20} /> {L('বই কতটা পড়ানো হলো', 'Book coverage')}
       </h3>
+      {[...taught].some((id) => id.startsWith(PRE)) && (
+        <div className="mt-2">
+          <div className="flex justify-between text-lg">
+            <span>{pick(classTitle(0))}</span>
+            <span>
+              {N(activities.filter((a) => taught.has(preTeachId(a.id))).length)}/{N(activities.length)}
+            </span>
+          </div>
+          <div className="h-3 overflow-hidden rounded-full bg-cream">
+            <div className="h-full rounded-full bg-sky" style={{ width: `${(activities.filter((a) => taught.has(preTeachId(a.id))).length / activities.length) * 100}%` }} />
+          </div>
+        </div>
+      )}
       {books
         .filter((b) => lessonsOf(b).some((l) => taught.has(l.id)))
         .map((b) => {
@@ -467,9 +498,8 @@ function Delivery({ sessions, onChange }: { sessions: Session[]; onChange: () =>
               {s.lessonIds.length > 0 && (
                 <span className="block text-base text-ink/70">
                   {s.lessonIds
-                    .map((id) => lessonById(id))
-                    .filter((l) => l !== undefined)
-                    .map((l) => `${pick(subjectStyle[l.book.subject].title)}: ${L(`পাঠ ${N(l.no)}`, `L${l.no}`)}`)
+                    .map((id) => teachLabel(id, { L, N, pick })?.short)
+                    .filter((x) => x !== undefined)
                     .join(', ')}
                 </span>
               )}

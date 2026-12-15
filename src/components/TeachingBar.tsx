@@ -1,10 +1,8 @@
 import { GraduationCap, Square } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { lessonById } from '../content/curriculum'
-import { subjectStyle } from '../content/curriculum/subjects'
 import { useT } from '../i18n/useT'
-import { lessonPath, useTeaching } from '../lib/teaching'
+import { lessonPath, teachLabel, useTeaching } from '../lib/teaching'
 
 /** While a grown-up is teaching: a small bar on every page with the time, the lessons and Finish. */
 export function TeachingBar() {
@@ -31,12 +29,12 @@ export function TeachingBar() {
             {N(minutes)} {L('মিনিট', 'min')}
           </span>
           {session.lessonIds.map((id) => {
-            const l = lessonById(id)
-            if (!l) return null
+            const label = teachLabel(id, { L, N, pick })
+            if (!label) return null
             const here = pathname === lessonPath(id)
             return (
               <Link key={id} to={lessonPath(id)} className={`shrink-0 rounded-full px-3 py-1 text-sm font-bold ${here ? 'bg-sun text-ink' : 'bg-white/15 hover:bg-white/25'}`}>
-                {pick(subjectStyle[l.book.subject].title)} {L(`পাঠ ${N(l.no)}`, `L${l.no}`)}
+                {label.short}
               </Link>
             )
           })}

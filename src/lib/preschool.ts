@@ -88,9 +88,25 @@ export function preschoolGrade(kid: KidProgress): PreschoolGrade {
   }
 }
 
-/** Activities of one Pre-School subject that the child has tried, for the progress bar. */
+/** Solved rounds after which a question game counts as fully played on the home cards. */
+export const GAME_GOAL = 10
+
+/** How far one activity is, 0..1: cards opened, or solved rounds out of GAME_GOAL. */
+export function activityShare(g: ActivityGrade) {
+  if (g.total) return (g.seen ?? 0) / g.total
+  return Math.min(g.rounds, GAME_GOAL) / GAME_GOAL
+}
+
+/**
+ * Progress of one Pre-School subject for its home card. The bar is the average of its
+ * activities. A subject with one card activity (Rhymes) counts its cards ("3/8 rhymes");
+ * the others count activities started ("2/6 activities").
+ */
 export function moduleProgress(kid: KidProgress, moduleId: ModuleId) {
-  const list = activities.filter((a) => a.module === moduleId)
-  const done = list.filter((a) => activityGrade(kid, a).tried).length
-  return { done, total: list.length, share: list.length ? done / list.length : 0 }
+  const rows = activities.filter((a) => a.module === moduleId).map((a) => activityGrade(kid, a))
+  const share = rows.length ? rows.reduce((n, r) => n + activityShare(r), 0) / rows.length : 0
+  const only = rows.length === 1 && rows[0].total ? rows[0] : null
+  return only
+    ? { share, done: only.seen ?? 0, total: only.total!, unit: 'cards' as const }
+    : { share, done: rows.filter((r) => r.tried).length, total: rows.length, unit: 'activities' as const }
 }

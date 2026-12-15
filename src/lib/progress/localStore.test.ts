@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createLocalStore, migrateV1 } from './localStore'
 import { activeKid, totalStars } from './ProgressStore'
-import { preschoolGrade } from '../preschool'
+import { moduleProgress, preschoolGrade } from '../preschool'
+import { lessonPath, teachLabel } from '../teaching'
 
 /** A tiny in-memory localStorage and window, enough for the store. */
 function fakeBrowser() {
@@ -55,6 +56,29 @@ describe('local store', () => {
     expect(g.grade).toBe('C')
     const vowels = g.modules.find((m) => m.id === 'bangla')!.rows.find((r) => r.activity.id === 'bn-vowels')!
     expect(vowels.seen).toBe(1)
+  })
+
+  it('counts rhymes by rhyme and other subjects by activity on the home cards', () => {
+    const store = createLocalStore()
+    store.addProfile({ name: 'Inaya', avatar: 'cat', color: '#ff8a3d', classNo: 0 })
+    store.markCompleted('rhyme:a')
+    store.markCompleted('rhyme:b')
+    for (let i = 0; i < 5; i++) store.playRound('math-count', true)
+    const kid = activeKid(store.get())
+    const rhymes = moduleProgress(kid, 'rhymes')
+    expect(rhymes).toMatchObject({ unit: 'cards', done: 2 })
+    expect(rhymes.total).toBeGreaterThan(1)
+    const math = moduleProgress(kid, 'math')
+    expect(math).toMatchObject({ unit: 'activities', done: 1, total: 6 })
+    expect(math.share).toBeCloseTo(0.5 / 6)
+  })
+
+  it('teaches Pre-School games next to lessons', () => {
+    const tr = { L: (_bn: string, en: string) => en, N: String, pick: (b: { en: string }) => b.en }
+    expect(lessonPath('pre:math-count')).toBe('/preschool/math/count')
+    expect(lessonPath('c1-bangla:19')).toBe('/book/c1-bangla/19')
+    expect(teachLabel('pre:math-count', tr)?.long).toBe('Pre-School, Math: Let’s count')
+    expect(teachLabel('pre:nope', tr)).toBeUndefined()
   })
 
   it('keeps each child’s progress apart', () => {
