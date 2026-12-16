@@ -112,7 +112,7 @@ The owner may reorder this list. Take the top item that is not blocked.
 6. **Small extras**: stickers placed on a drawing, avatar items unlocked by medals, tap a word on the book page
    to hear it, English dialogue step with two voices.
 7. **Optional homepage ticker**: review whether moving feature announcements would help families. The compact
-   homepage, developer footer, release date and static What's new notice are complete. [homepage.md](docs/plans/homepage.md).
+   homepage, developer footer, release date and single What's new link are complete. [homepage.md](docs/plans/homepage.md).
 
 ## 6. Platform and app shell (done)
 
@@ -127,7 +127,7 @@ The owner may reorder this list. Take the top item that is not blocked.
 - [x] Grown-up gate (a sum) in front of grown-up areas.
 - [x] PWA: precached app, book pages cached on first view (`book-pages` runtime cache).
 - [x] Break reminder, sound check, fonts (BenSen Handwriting for Bangla).
-- [x] Compact desktop homepage with attributed developer footer, release month/year, `/about` and `/whats-new`.
+- [x] Compact desktop homepage, including Class 1/2 book cards that adapt to window height, with a bottom-aligned attributed developer footer, release month/year, `/about` and `/whats-new`.
 - [x] Explore game routes load with the app; shared thinking activities return to their originating hub.
 - [x] Responsive layouts checked on phone (390 px), tablet and desktop (1280 px) in both languages.
 

@@ -1,5 +1,5 @@
 /* Compact desktop home. Natural document flow preserves zoom and short-window scrolling. */
-@media (min-width: 1024px) {
+@media (min-width: 960px) {
   .home-page {
     padding-bottom: 0.75rem;
   }
@@ -50,7 +50,7 @@
     margin-top: 0.75rem;
   }
   .home-shelf a > span:first-child {
-    height: 4.5rem;
+    height: clamp(4.5rem, calc(100dvh - 43rem), 10rem);
   }
   .home-shelf a {
     gap: 0.5rem;
@@ -67,13 +67,15 @@
     margin-top: 0.75rem;
     padding-top: 0.5rem;
   }
-  .home-news {
-    padding-block: 0.25rem;
-    margin-bottom: 0.25rem;
-  }
   .home-shortcuts {
     display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+  /* The creative zone is twice as wide as the other shortcuts. */
+  .home-shortcuts > .home-creative {
+    grid-column: span 2;
+    font-size: 1.05rem;
+    white-space: nowrap;
   }
   .home-shortcuts > a {
     padding-inline: 0.35rem;
@@ -95,9 +97,6 @@
     align-items: center;
     gap: 0.25rem 1.25rem;
   }
-  .home-news {
-    margin: 0;
-  }
   .home-footer-credit {
     display: flex;
     flex-wrap: wrap;
@@ -105,4 +104,95 @@
     align-items: baseline;
     gap: 0 1rem;
   }
+}
+
+/* Short laptop windows need book details beside the cover, instead of stacked below it. */
+@media (min-width: 960px) and (max-height: 760px) {
+  .home-books a {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .home-books a > span:first-child {
+    width: clamp(4.5rem, calc((100dvh - 31.5rem) * 0.6), 6.5rem);
+    height: clamp(6rem, calc(100dvh - 31.5rem), 11rem);
+  }
+  .home-books a > span:first-child img {
+    object-fit: contain;
+    object-position: center;
+  }
+  .home-books a > span:last-child {
+    min-width: 0;
+  }
+}
+@media (min-width: 960px) and (max-height: 680px) {
+  .home-page {
+    padding-bottom: 0.25rem;
+  }
+  .home-summary {
+    margin-top: 0.25rem;
+  }
+  .home-summary > section:first-child > a > span {
+    width: 56px !important;
+    height: 56px !important;
+  }
+  .home-summary > section:last-child > div {
+    padding-block: 0.15rem;
+  }
+  .home-summary > section:last-child > div > span:first-child {
+    font-size: 1.5rem;
+    line-height: 1.2;
+  }
+  .home-actions,
+  .home-shelf,
+  .home-shortcuts {
+    margin-top: 0.5rem;
+  }
+  .home-actions > section:first-child {
+    padding-block: 0.5rem;
+  }
+  .home-footer {
+    margin-top: 0.5rem;
+  }
+}
+
+/* Narrow desktops need more room for wrapped labels. */
+@media (min-width: 960px) and (max-width: 1100px) and (max-height: 760px) {
+  .home-books a > span:first-child {
+    width: 5rem;
+    height: clamp(6rem, calc(100dvh - 34rem), 9rem);
+  }
+}
+
+/* Fill short pages without overlaying content on longer pages. */
+.home-page { display: flex; flex-direction: column; }
+.home-page > header { flex-shrink: 0; }
+.home-page > main { display: flex; flex-direction: column; flex: 1; }
+.home-page > main > * { flex-shrink: 0; }
+.home-page .home-shortcuts { margin-bottom: 1rem; }
+.home-page .home-footer { margin-top: auto; }
+
+/*
+ * Large screens: the home uses the whole window. Text, spacing and cards are sized in rem, so the root
+ * size grows with both the width and the height of the window (16px up to 1440x900, about 17px at
+ * 1920x1080, 21px at 2560x1440), and the content column widens with the screen.
+ * Only the home does this; the class is removed when the learner leaves the page.
+ */
+@media (min-width: 960px) {
+  html.home-scale { font-size: clamp(16px, calc(0.35vw + 0.5vh + 5px), 22px); }
+  .home-page > main { max-width: max(64rem, min(92vw, 78rem)); }
+}
+/* Taller windows: covers take the height that is left, so the screen is filled instead of leaving a gap. */
+@media (min-width: 960px) and (min-height: 761px) {
+  .home-shelf a > span:first-child { height: clamp(4.5rem, calc(100dvh - 41rem), 22rem); }
+}
+/* Short narrow desktops (960x680): a little less space under the shortcuts keeps the footer on screen. */
+@media (min-width: 960px) and (max-height: 700px) {
+  .home-page .home-shortcuts { margin-bottom: 0.5rem; }
+}
+
+/* The creative zone shows "chess, tangram, sudoku" only when its button is wide enough for it. */
+.home-creative { container-type: inline-size; }
+@container (width < 20rem) {
+  .home-creative-hint { display: none; }
 }

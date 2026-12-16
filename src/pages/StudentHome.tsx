@@ -1,6 +1,6 @@
-import { Award, Blocks, BookOpen, CircleHelp, ClipboardList, Flame, Palette, Radio, RotateCcw, Star, Telescope, Users, Zap } from 'lucide-react'
+import { Award, Blocks, BookOpen, CircleHelp, ClipboardList, Flame, Palette, Puzzle, Radio, RotateCcw, Star, Users, Zap } from 'lucide-react'
 import { motion, useReducedMotion } from 'framer-motion'
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { Avatar } from '../components/Avatar'
 import { Badge } from '../components/Badge'
@@ -31,6 +31,12 @@ export function StudentHome() {
   const reduce = useReducedMotion()
   const profile = data.profiles.find((p) => p.id === data.activeId)
   const [shelf, setShelf] = useState<ClassNo>(profile?.classNo ?? 1)
+
+  // On large screens the home grows with the window (see StudentHome.css, html.home-scale).
+  useEffect(() => {
+    document.documentElement.classList.add('home-scale')
+    return () => document.documentElement.classList.remove('home-scale')
+  }, [])
 
   if (!profile) return <Navigate to="/profiles" replace />
 
@@ -147,7 +153,7 @@ export function StudentHome() {
             })}
           </div>
         )}
-        <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="home-books mt-3 grid grid-cols-1 gap-4 sm:grid-cols-3">
           {books.map((b, i) => {
             const s = subjectStyle[b.subject]
             const p = bookProgress(b, kid)
@@ -183,11 +189,23 @@ export function StudentHome() {
       </section>
 
       <section className="home-shortcuts mt-6 flex flex-wrap gap-3">
+        {/* The creative zone (chess, tangram, sudoku, symmetry, mental maths) is a main attraction: first and highlighted. */}
+        <MotionLink
+          to="/explore"
+          whileHover={reduce ? undefined : { y: -3, scale: 1.02 }}
+          whileTap={{ scale: 0.97 }}
+          className="home-creative flex basis-full items-center justify-center gap-2 overflow-hidden rounded-full bg-gradient-to-r from-grape via-[#7a6cf0] to-sky px-4 py-3 text-lg font-extrabold whitespace-nowrap text-white shadow-[0_6px_18px_rgba(142,108,240,0.45)]"
+        >
+          <motion.span className="flex" animate={reduce ? undefined : { rotate: [0, -10, 10, 0], y: [0, -2, 0] }} transition={{ duration: 3, repeat: Infinity, repeatDelay: 1.5 }}>
+            <Puzzle size={22} />
+          </motion.span>
+          <span>{L('সৃজনশীল জগৎ', 'Creative zone')}</span>
+          <span className="home-creative-hint min-w-0 truncate text-sm font-bold text-white/85">{L('দাবা, ট্যানগ্রাম, সুডোকু', 'chess, tangram, sudoku')}</span>
+        </MotionLink>
         {[
           { to: '/play', icon: Radio, label: L('লাইভ কুইজ', 'Live quiz'), color: 'text-berry' },
           { to: '/quizzes', icon: CircleHelp, label: L('সব কুইজ', 'All quizzes'), color: 'text-grape' },
           { to: '/grades', icon: ClipboardList, label: L('গ্রেডবুক', 'Gradebook'), color: 'text-leaf' },
-          { to: '/explore', icon: Telescope, label: L('আরও জানি', 'Explore'), color: 'text-grape' },
           { to: '/stickers', icon: Award, label: L('স্টিকার বই', 'Stickers'), color: 'text-tiger' },
           { to: '/drawings', icon: Palette, label: L('আমার ছবি', 'My drawings'), color: 'text-berry' },
           { to: '/parents', icon: Users, label: L('অভিভাবকের নিয়ন্ত্রণ', 'Parental Control'), color: 'text-leaf' },
@@ -195,7 +213,7 @@ export function StudentHome() {
           <Link
             key={to}
             to={to}
-            className="lift flex grow basis-[calc(50%-0.375rem)] items-center justify-center gap-2 whitespace-nowrap rounded-full bg-white px-3 py-3 text-lg font-bold shadow sm:basis-[calc(25%-0.6rem)] sm:px-4"
+            className="lift flex grow basis-[calc(50%-0.375rem)] items-center justify-center gap-2 whitespace-nowrap rounded-full bg-white px-3 py-3 text-lg font-bold shadow sm:basis-[calc(33.33%-0.5rem)] sm:px-4"
           >
             <Icon size={22} className={color} /> {label}
           </Link>

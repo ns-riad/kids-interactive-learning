@@ -114,3 +114,8 @@ not a full opponent game. Both award and save stars through the existing level f
 
 Regression check: `BASE_URL=http://localhost:5276/ node tests/e2e/explore-navigation.e2e.mjs`
 checks all five ladders and shared-game back navigation at phone and desktop widths in both languages.
+
+## Name on the home page (2026-12-16)
+
+- The home shortcut and the `/explore` page title read **Creative zone / সৃজনশীল জগৎ**, highlighted as the
+  first shortcut. See [homepage.md](homepage.md#creative-zone-shortcut-2026-12-16).

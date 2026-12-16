@@ -8,6 +8,11 @@ For any line, `git show <hash> --stat` lists the files it changed.
 
 | Date | Milestone |
 |---|---|
+| 2026-12-16 | Explore renamed Creative zone and highlighted first on the home; footer reordered with What's new first; developer name in Bangla. |
+| 2026-12-16 | One-line footer with the developer's name linking to a visiting-card About page with photo; home size balanced on large screens. |
+| 2026-12-16 | Home fills large screens (text, column and covers scale with the window); footer at the window bottom; one What's new link. |
+| 2026-12-16 | Anchored the homepage footer to the bottom of short pages, removed its duplicate feature notice and removed sparkle icons from release information. |
+| 2026-12-16 | Fixed Class 1/2 homepage height in shorter desktop windows with horizontal textbook cards that grow with available height and adaptive spacing; expanded desktop regression coverage. |
 | 2026-12-16 | Implemented compact desktop homepage, developer biography/contact, attributed footer, localized release date and static latest-feature notice with bilingual What's new page. |
 | 2026-12-16 | Planned desktop homepage fit, developer footer, release month/year, About/Contact and latest-feature notices; optional ticker deferred. No interface changes. |
 | 2026-12-16 | Explore thinking-game routes load with the app; shared games return to Explore when opened there. |

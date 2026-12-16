@@ -23,8 +23,13 @@ try {
     }, lang)
     for (const [width, height] of [
       [1280, 720],
+      [1280, 680],
+      [1024, 680],
+      [960, 680],
       [1366, 768],
       [1440, 900],
+      [1920, 1080],
+      [2560, 1440],
       [390, 844],
       [640, 360],
     ]) {
@@ -42,7 +47,10 @@ try {
           footer: document.querySelector('footer').getBoundingClientRect().bottom,
         }))
         assert.ok(size.width <= width + 1, `Overflow ${lang} ${width} shelf ${shelf}: ${JSON.stringify(size)}`)
-        if (width >= 1024) assert.ok(size.footer <= height && size.height <= height + 1, `Footer below fold ${lang} ${width} shelf ${shelf}: ${JSON.stringify(size)}`)
+        if (width >= 960) assert.ok(size.footer <= height && size.height <= height + 1, `Footer below fold ${lang} ${width} shelf ${shelf}: ${JSON.stringify(size)}`)
+        if (width >= 960) assert.ok(height - size.footer <= 24, `Footer must sit at the bottom: ${lang} ${width} shelf ${shelf}`)
+        assert.equal((await page.$$('footer a[href="#/whats-new"]')).length, 1)
+
       }
       await page.locator('footer a[href="#/about"]').click()
       await page.waitForSelector('article a[href="https://ns-riad.github.io/"]')

@@ -29,7 +29,7 @@ export function Explore() {
   )
 
   return (
-    <Page title={L('আরও জানি', 'Explore further')} backTo="/">
+    <Page title={L('সৃজনশীল জগৎ', 'Creative zone')} backTo="/">
       <p className="mt-2 flex items-center justify-center gap-2 text-center text-lg text-ink/70">
         <Telescope className="text-grape" /> {L('বইয়ের বাইরে একটু বেশি: ভাবতে, খুঁজতে আর বানাতে শিখি।', 'A step beyond the book: thinking, searching and making.')}
       </p>

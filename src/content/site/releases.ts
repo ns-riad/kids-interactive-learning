@@ -4,7 +4,7 @@ import type { Bi } from '../../lib/types'
 // Bundled metadata keeps the date accurate for the version available offline.
 export const releaseDate = '2026-12-16'
 export const developer = {
-  name: 'Md Nazmus Shakib Riad',
+  name: { en: 'Md Nazmus Shakib Riad', bn: 'মোঃ নাজমুস সাকিব রিয়াদ' } as Bi,
   website: 'https://ns-riad.github.io/',
   email: 'mdnazmus.shakib.cse@gmail.com',
 }
