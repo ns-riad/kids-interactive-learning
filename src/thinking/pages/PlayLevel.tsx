@@ -17,6 +17,7 @@ import { SudokuGame } from '../games/SudokuGame'
 import { SYMMETRY_LEVELS } from '../games/symmetry'
 import { SymmetryGame } from '../games/SymmetryGame'
 import type { GameProps } from '../games/types'
+import '../fit.css'
 import { gameById, isOpen, levelStars, stageOf, starKey, type GameId } from '../ladder'
 
 const BOARDS: Record<GameId, (p: GameProps) => ReactNode> = {
@@ -66,7 +67,8 @@ export function PlayLevel() {
   }
 
   return (
-    <Page title={pick(g.title)} backTo={`/explore/${g.id}`}>
+    <Page title={pick(g.title)} backTo={`/explore/${g.id}`} className="sm:pb-10">
+      <div className="play-fit">
       <div className="mt-1 flex flex-wrap items-center gap-2 sm:mt-2">
         <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} className="rounded-full px-4 py-1 text-lg font-extrabold text-white shadow sm:py-1.5 sm:text-xl" style={{ background: stage.color }}>
           {L(`ধাপ ${N(level + 1)}`, `Level ${level + 1}`)}
@@ -85,8 +87,9 @@ export function PlayLevel() {
         {hint}
       </p>
 
-      <div className="mt-3 pb-4 sm:mt-4">
+      <div className="play-board sm:mt-4">
         <Board key={`${g.id}-${level}-${round}`} level={level} kidId={data.activeId ?? 'guest'} onFinish={finish} />
+      </div>
       </div>
 
       {result && (

@@ -1,0 +1,38 @@
+/*
+ * Phones: the level page is exactly one screen tall. The header and the game's controls keep
+ * their size and the board takes the height that is left, so a child never scrolls between the
+ * board and its controls. `.fit-stage` is that leftover space; a square board inside it uses
+ * `.fit-square`, which is as big as the smaller of the stage's width and height.
+ * Larger screens keep the normal page flow.
+ */
+.fit-square { width: min(100%, var(--fit-max, 32rem)); }
+/* Symmetry grid: --cell is the desktop size; phones work it out from the stage (p-2 = 1rem, gap-1). */
+.sym-grid { grid-template-columns: repeat(var(--cols), var(--cell)); }
+
+@media (width < 768px) {
+  .play-fit {
+    display: flex;
+    flex-direction: column;
+    height: calc(100dvh - var(--topbar-h, 4rem));
+    min-height: 26rem;
+    padding-bottom: .5rem;
+  }
+  .play-fit > .play-board { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; margin-top: .5rem; }
+  .fit-col { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; gap: .5rem; }
+  .fit-stage { flex: 1 1 auto; min-height: 9rem; container-type: size; display: grid; place-items: center; }
+  .fit-square { width: min(100cqw, 100cqh); }
+  .sym-grid {
+    grid-template-columns: repeat(var(--cols), min(
+      calc((100cqw - 1rem - (var(--cols) - 1) * .25rem) / var(--cols)),
+      calc((100cqh - 1rem - (var(--rows) - 1) * .25rem) / var(--rows)),
+      3.5rem));
+  }
+}
+
+/* Mirror drawing page: same idea, the canvas takes what the mode buttons and tools leave. */
+@media (width < 1024px) {
+  .mirror-fit { display: flex; flex-direction: column; height: calc(100dvh - var(--topbar-h, 4rem)); min-height: 26rem; padding-bottom: .5rem; }
+  .mirror-body { flex: 1 1 auto; min-height: 0; }
+  .mirror-body > .fit-stage { flex: 1 1 auto; min-height: 9rem; container-type: size; display: grid; place-items: center; }
+  .mirror-body .fit-square { width: min(100cqw, 100cqh); }
+}

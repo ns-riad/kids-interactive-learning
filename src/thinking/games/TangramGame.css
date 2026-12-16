@@ -6,3 +6,18 @@
   stroke-width: .06;
 }
 .tangram-board polygon { cursor: pointer; }
+
+/* Phones: one screen tall; the shadow board takes the height the pieces panel leaves. */
+@media (width < 768px) {
+  .tangram-root { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; gap: .5rem; }
+  .tangram-root > * { margin: 0 !important; }
+  .tangram-main { display: flex; flex-direction: column; align-items: stretch; flex: 1 1 auto; min-height: 0; gap: .5rem; }
+  .tangram-stage { position: relative; flex: 1 1 auto; min-height: 8rem; }
+  /* Absolute, so Safari does not size the board from the figure and push the panel down. */
+  .tangram-board { position: absolute; inset: .5rem; width: calc(100% - 1rem); height: calc(100% - 1rem); }
+}
+/* Short phones (small iPhones with the browser bars showing): smaller tiles keep the board in view. */
+@media (width < 768px) and (height < 700px) {
+  .tangram-piece { width: 3.25rem; }
+  .tangram-stage { min-height: 7rem; }
+}

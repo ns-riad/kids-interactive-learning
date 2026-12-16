@@ -32,7 +32,7 @@ export function TopBar({ title, backTo }: { title?: string; backTo?: string }) {
   }, [])
 
   return (
-    <header ref={ref} className="sticky top-0 z-20 flex items-center gap-2 bg-cream/85 px-3 py-2 backdrop-blur sm:px-6">
+    <header ref={ref} className="sticky top-0 z-20 flex items-center gap-1.5 bg-cream/85 px-3 py-2 backdrop-blur sm:gap-2 sm:px-6">
       {nested && (
         <button
           onClick={() => {
@@ -51,7 +51,7 @@ export function TopBar({ title, backTo }: { title?: string; backTo?: string }) {
       <Link
         to="/"
         onClick={stopSpeaking}
-        className="group flex shrink-0 items-center gap-2 rounded-full py-1 pr-2"
+        className="group flex shrink-0 items-center gap-2 rounded-full py-1 sm:pr-2"
         aria-label={t('home')}
         title={t('home')}
       >
@@ -69,7 +69,7 @@ export function TopBar({ title, backTo }: { title?: string; backTo?: string }) {
         </span>
       </Link>
 
-      <h1 className="line-clamp-2 min-w-0 flex-1 px-1 py-1 text-center text-lg leading-tight font-extrabold sm:text-3xl sm:leading-snug">
+      <h1 className="line-clamp-2 min-w-0 flex-1 px-1 py-1 text-center text-[clamp(.95rem,4vw,1.125rem)] leading-tight font-extrabold sm:text-3xl sm:leading-snug">
         {title}
       </h1>
 
@@ -80,7 +80,7 @@ export function TopBar({ title, backTo }: { title?: string; backTo?: string }) {
       )}
       <Link
         to="/stickers"
-        className="lift flex h-12 shrink-0 items-center gap-1.5 rounded-full bg-sun px-4 text-xl font-bold shadow"
+        className="lift flex h-12 shrink-0 items-center gap-1.5 rounded-full bg-sun px-3 text-xl font-bold shadow sm:px-4"
         aria-label={`${t('stars')}: ${stars}`}
         title={t('stickers')}
       >

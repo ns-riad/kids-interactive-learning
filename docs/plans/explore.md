@@ -90,3 +90,18 @@ not a full opponent game. Both award and save stars through the existing level f
 - Tangram: piece previews are scaled between their own size and the largest piece, so small pieces are bigger
   but still look smaller than big ones. Phones: shorter board, four pieces per row, Turn, Flip and Hint in one
   row, all on one screen. Desktop: smaller board, wider piece panel (28rem) with three larger tiles per row.
+
+## Every phone, one screen (2026-12-16)
+
+- On phones the level page is exactly one screen tall (`src/thinking/fit.css`): the header and each game's
+  controls keep their size and the board takes the height that is left (CSS container units), so a child never
+  scrolls between the board and its controls. Larger screens keep the normal page.
+- Chess, sudoku, symmetry and tangram boards size themselves this way; mental maths and the sudoku keypad are
+  more compact on short screens; the sudoku status and hint share one row.
+- Mirror drawing: the three mirror choices are an even row of buttons (name, then "2 copies" and so on) that
+  cannot spill onto a second line; colours are one row and brush sizes, Eraser, Clear and Save another, and the
+  canvas fills the rest.
+- Top bar on phones: tighter spacing and a title that scales with the screen, so game names stay on one line.
+- Checked with Safari's engine (WebKit) and Chrome at iPhone 17 (402x770 visible), Pixel 9 (412x830),
+  iPhone SE (375x560) and a small Android (360x640), in Bangla and English: no page scrolls and no button
+  label wraps. Desktop at 1280x860 also fits.

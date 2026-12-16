@@ -64,6 +64,7 @@ function ChessRound({ level, kidId, onFinish, type }: GameProps & { type: PieceT
       </div>
       <button className="lift flex shrink-0 items-center gap-1.5 rounded-full bg-white px-4 py-2 font-bold shadow" onClick={restart}><RotateCcw size={18} />{L('আবার শুরু', 'Restart')}</button>
     </div>
+    <div className="chess-stage">
     <div className="chess-board" style={{ gridTemplateColumns: `repeat(${n}, 1fr)` }}>
       {board.map((c, i) => <button key={i} onClick={() => play(i)} aria-label={`${String.fromCharCode(97 + i % n)}${n - Math.floor(i / n)} ${c === 'rock' ? L('বাধা', 'Blocked square') : c ? pick(pieceName(c.t)) : stars.includes(i) ? L('তারা', 'Star') : L('খালি', 'Empty')}`} aria-pressed={selected === i}
         className={`chess-square ${(Math.floor(i / n) + i % n) % 2 ? 'dark' : ''}`}>
@@ -73,9 +74,10 @@ function ChessRound({ level, kidId, onFinish, type }: GameProps & { type: PieceT
         {p.spec.showMoves && allowed.includes(i) && <span className="pointer-events-none absolute left-1/2 top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-sky/75 ring-2 ring-white/80" />}
       </button>)}
     </div>
+    </div>
     {(message || board.includes('rock')) && <div className="chess-footer">
     {message && <p role="status" className="text-center font-bold text-berry">{L('অন্য চাল চেষ্টা করো।', 'Try another move.')}</p>}
-    {board.includes('rock') && <p className="flex items-center justify-center gap-2 rounded-xl bg-white px-3 py-2 text-center text-sm text-ink/70"><X size={18} className="shrink-0"/>{L('চিহ্নিত ঘর বাধা। সেখানে যাওয়া বা তার উপর দিয়ে চলা যায় না। ঘোড়া লাফিয়ে যেতে পারে।', 'Marked squares are blocked. Pieces cannot land there or pass through. Knights can jump over them.')}</p>}
+    {board.includes('rock') && <p className="flex items-center justify-center gap-2 rounded-xl bg-white px-3 py-1.5 text-center text-xs leading-snug text-ink/70 sm:py-2 sm:text-sm"><X size={16} className="shrink-0"/>{L('চিহ্নিত ঘর বাধা। সেখানে যাওয়া বা তার উপর দিয়ে চলা যায় না। ঘোড়া লাফিয়ে যেতে পারে।', 'Marked squares are blocked. Pieces cannot land there or pass through. Knights can jump over them.')}</p>}
     </div>}
   </div>
 }

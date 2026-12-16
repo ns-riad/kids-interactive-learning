@@ -12,7 +12,8 @@
 .chess-intro { grid-area: 1 / 1; display: flex; align-items: center; gap: .75rem; }
 .chess-footer { grid-area: 3 / 1; }
 .chess-footer > * + * { margin-top: .5rem; }
-.chess-board { grid-area: 2 / 1; display: grid; overflow: hidden; border-radius: .35rem; border: 5px solid #303934; box-shadow: 0 8px 24px #293c4720; }
+.chess-stage { grid-area: 2 / 1; display: flex; justify-content: center; }
+.chess-board { width: 100%; display: grid; overflow: hidden; border-radius: .35rem; border: 5px solid #303934; box-shadow: 0 8px 24px #293c4720; }
 .chess-square { position: relative; display: grid; place-items: center; aspect-ratio: 1; min-width: 0; padding: 0; isolation: isolate; background-color: #d7e3e7; }
 .chess-square.dark { background-color: #7c9fb1; }
 .chess-square[aria-pressed="true"] { box-shadow: inset 0 0 0 3px #e8c66b; }
@@ -21,21 +22,23 @@
 .chess-obstacle { display: grid; place-items: center; width: 42%; height: 42%; border-radius: 22%; color: #dce6eb; background: linear-gradient(145deg,#657785,#364753); box-shadow: inset 0 1px 2px #ffffff50,0 2px 3px #283d4630; }
 .chess-obstacle svg { width: 60%; height: 60%; }
 /* On a large screen the board also stays within the window height. */
-@media (width >= 640px) {
-  .chess-board { width: min(100%, calc(100dvh - 23rem)); justify-self: center; }
+@media (width >= 768px) {
+  .chess-board { width: min(100%, calc(100dvh - 23rem)); }
 }
-/* Phones: title row, board, then the piece picker, all on one screen without scrolling.
-   The board takes what is left of the height after the bars above and below it. */
-@media (width < 640px) {
-  .chess-layout { grid-template-columns: 1fr; gap: .6rem; }
-  .chess-intro { font-size: .95rem; }
+/* Phones: title row, board, notes and the piece picker in one column, one screen tall.
+   The board is as big as the space left between them (see ../fit.css). */
+@media (width < 768px) {
+  .chess-layout { display: flex; flex-direction: column; align-items: stretch; flex: 1 1 auto; min-height: 0; gap: .5rem; width: 100%; }
+  .chess-intro { order: 1; font-size: .95rem; }
   .chess-intro p:first-child { font-size: 1.05rem; }
-  .chess-board { border-width: 3px; width: min(100%, calc(100dvh - 22.5rem)); justify-self: center; }
-  .chess-picker { grid-column: 1; grid-row: 4; padding: .5rem .6rem .6rem; }
+  .chess-stage { order: 2; flex: 1 1 auto; min-height: 9rem; container-type: size; display: grid; place-items: center; }
+  .chess-board { border-width: 3px; width: min(100cqw, 100cqh); }
+  .chess-footer { order: 3; }
+  .chess-picker { order: 4; align-self: stretch; padding: .45rem .6rem .55rem; }
   .chess-picker h2 { display: inline; font-size: .9rem; margin: 0; }
   .chess-picker p { display: inline; font-size: .75rem; margin: 0 0 0 .4rem; }
-  .chess-choices { display: flex; justify-content: center; flex-wrap: wrap; gap: .4rem; margin-top: .4rem; }
-  .chess-choice { flex: 0 0 calc((100% - 2rem) / 6); min-width: 2.6rem; padding: .25rem; }
-  .chess-choice > span:first-child { width: 2.4rem; height: 2.4rem; }
-  .chess-choice > span:last-child { font-size: .65rem; }
+  .chess-choices { display: flex; justify-content: center; gap: .4rem; margin-top: .35rem; }
+  .chess-choice { flex: 1 1 0; max-width: 4.2rem; min-width: 0; padding: .2rem; }
+  .chess-choice > span:first-child { width: min(2.4rem, 100%); height: auto; aspect-ratio: 1; }
+  .chess-choice > span:last-child { font-size: .65rem; white-space: nowrap; }
 }

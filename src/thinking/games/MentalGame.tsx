@@ -28,7 +28,11 @@ export function MentalGame({ level, kidId, onFinish }: GameProps) {
     (final: Mark[]) => {
       if (over.current) return
       over.current = true
-      remember(kidId, `mental-${level}`, round.map((m) => m.key))
+      remember(
+        kidId,
+        `mental-${level}`,
+        round.map((m) => m.key),
+      )
       const right = final.filter((m) => m === 'right').length
       const secs = Math.round((spec.seconds * 1000 - Math.max(0, endAt.current - Date.now())) / 1000)
       onFinish(mentalStars(right), L(`${N(ROUND)}টির মধ্যে ${N(right)}টি ঠিক, ${N(secs)} সেকেন্ডে।`, `${right} of ${ROUND} right, in ${secs} seconds.`))
@@ -101,13 +105,25 @@ export function MentalGame({ level, kidId, onFinish }: GameProps) {
 
   if (!started)
     return (
-      <div className="flex flex-col items-center gap-5 py-6 text-center">
-        <motion.div animate={reduce ? undefined : { rotate: [0, -6, 6, 0] }} transition={{ duration: 2, repeat: Infinity }} className="flex size-28 items-center justify-center rounded-full bg-tiger text-white shadow-lg">
-          <Timer size={60} />
+      <div className="flex flex-col items-center gap-4 py-3 text-center sm:gap-5 sm:py-6">
+        <motion.div
+          animate={reduce ? undefined : { rotate: [0, -6, 6, 0] }}
+          transition={{ duration: 2, repeat: Infinity }}
+          className="flex size-20 items-center justify-center rounded-full bg-tiger text-white shadow-lg sm:size-28"
+        >
+          <Timer className="size-11 sm:size-[60px]" />
         </motion.div>
         <p className="text-2xl font-bold">{L(`${N(ROUND)}টি অঙ্ক, ${N(spec.seconds)} সেকেন্ড।`, `${ROUND} sums in ${spec.seconds} seconds.`)}</p>
-        <p className="text-lg text-ink/70">{L('উদাহরণ:', 'For example:')} <Expr q={round[0]} input="" /></p>
-        <motion.button whileHover={{ scale: 1.06, y: -3 }} whileTap={{ scale: 0.95 }} onClick={start} className="flex items-center gap-2 rounded-full bg-leaf px-10 py-4 text-3xl font-extrabold text-white shadow-[0_6px_0_rgba(0,0,0,0.15)]" autoFocus>
+        <p className="text-lg text-ink/70">
+          {L('উদাহরণ:', 'For example:')} <Expr q={round[0]} input="" />
+        </p>
+        <motion.button
+          whileHover={{ scale: 1.06, y: -3 }}
+          whileTap={{ scale: 0.95 }}
+          onClick={start}
+          className="flex items-center gap-2 rounded-full bg-leaf px-10 py-4 text-3xl font-extrabold text-white shadow-[0_6px_0_rgba(0,0,0,0.15)]"
+          autoFocus
+        >
           <Play size={32} fill="currentColor" /> {L('শুরু!', 'Go!')}
         </motion.button>
       </div>
@@ -116,7 +132,7 @@ export function MentalGame({ level, kidId, onFinish }: GameProps) {
   const share = left / (spec.seconds * 1000)
   const q = round[idx]
   return (
-    <div className="mx-auto flex max-w-md flex-col gap-4">
+    <div className="mx-auto flex w-full max-w-md flex-col gap-3 sm:gap-4 [@media(height<600px)]:gap-2">
       <div className="flex items-center gap-3">
         <Timer className={share < 0.25 ? 'text-berry' : 'text-ink/60'} />
         <div className="h-4 flex-1 overflow-hidden rounded-full bg-white shadow-inner">
@@ -137,7 +153,7 @@ export function MentalGame({ level, kidId, onFinish }: GameProps) {
           initial={reduce ? false : { x: 80, opacity: 0, rotate: 4 }}
           animate={flash && !flash.ok && !reduce ? { x: [0, -10, 10, -6, 0], opacity: 1, rotate: 0 } : { x: 0, opacity: 1, rotate: 0 }}
           exit={reduce ? undefined : { x: -80, opacity: 0, rotate: -4 }}
-          className={`rounded-[2rem] p-6 text-center shadow-lg ${flash ? (flash.ok ? 'bg-leaf/15' : 'bg-berry/15') : 'bg-white'}`}
+          className={`rounded-[2rem] p-4 text-center shadow-lg sm:p-6 [@media(height<600px)]:p-2 ${flash ? (flash.ok ? 'bg-leaf/15' : 'bg-berry/15') : 'bg-white'}`}
         >
           <div className="text-5xl font-extrabold sm:text-6xl" aria-live="polite">
             <Expr q={q} input={input} />
@@ -155,7 +171,7 @@ export function MentalGame({ level, kidId, onFinish }: GameProps) {
             whileHover={{ y: -3 }}
             whileTap={{ scale: 0.9 }}
             onClick={() => press(k)}
-            className={`flex h-16 items-center justify-center rounded-2xl text-3xl font-extrabold shadow-[0_4px_0_rgba(0,0,0,0.12)] ${k === 'ok' ? 'bg-leaf text-white' : k === 'del' ? 'bg-cream text-ink/60' : 'bg-white'}`}
+            className={`flex h-14 items-center sm:h-16 [@media(height<600px)]:h-11 justify-center rounded-2xl text-3xl font-extrabold shadow-[0_4px_0_rgba(0,0,0,0.12)] ${k === 'ok' ? 'bg-leaf text-white' : k === 'del' ? 'bg-cream text-ink/60' : 'bg-white'}`}
             aria-label={k === 'ok' ? L('উত্তর দাও', 'Answer') : k === 'del' ? L('মুছুন', 'Delete') : k}
           >
             {k === 'ok' ? <Check size={34} /> : k === 'del' ? <Delete size={30} /> : N(Number(k))}

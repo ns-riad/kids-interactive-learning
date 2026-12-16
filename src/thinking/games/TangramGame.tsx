@@ -39,14 +39,14 @@ export function TangramGame({ level, kidId, onFinish }: GameProps) {
     if (Object.keys(next).length === p.slots.length) onFinish(tangramStars(hints), L('ছবিটি সম্পূর্ণ!', 'Picture complete!'))
     else select(p.slots.findIndex((_, i) => !usedNext.includes(i)))
   }
-  return <div className="mx-auto max-w-5xl space-y-3 sm:space-y-4">
-    <p className="flex items-center justify-center gap-2 text-center text-sm leading-snug text-ink/75 sm:text-lg">
+  return <div className="tangram-root mx-auto w-full max-w-5xl space-y-3 sm:space-y-4">
+    <p className="flex items-center justify-center gap-2 text-center text-xs leading-snug text-ink/75 sm:text-lg">
       <span>{L('একই মাপের ত্রিভুজ বদলে বসানো যায়। ত্রিভুজ নিজে ঘুরে মিলে যাবে।', 'Same-size triangles are interchangeable and turn to fit automatically.')}</span>
       <span className="shrink-0 rounded-full bg-white px-3 py-0.5 font-bold text-ink shadow">{N(Object.keys(placed).length)}/{N(p.slots.length)}</span>
     </p>
-    <div className="grid grid-cols-1 items-start gap-3 sm:gap-5 md:grid-cols-[minmax(0,1fr)_28rem]">
-      <div className="flex justify-center rounded-3xl border border-ink/10 bg-white p-2 shadow-lg sm:p-5 md:sticky md:top-[calc(var(--topbar-h,4rem)+1rem)]">
-        <svg viewBox={`-0.3 -0.3 ${size.w + .6} ${size.h + .6}`} className="tangram-board block h-[28dvh] w-full sm:h-[52dvh]" aria-label={L('ট্যানগ্রাম ছায়া', 'Tangram shadow')}>
+    <div className="tangram-main grid grid-cols-1 items-start gap-3 sm:gap-5 md:grid-cols-[minmax(0,1fr)_28rem]">
+      <div className="tangram-stage flex justify-center rounded-3xl border border-ink/10 bg-white p-2 shadow-lg sm:p-5 md:sticky md:top-[calc(var(--topbar-h,4rem)+1rem)]">
+        <svg viewBox={`-0.3 -0.3 ${size.w + .6} ${size.h + .6}`} className="tangram-board block h-[52dvh] w-full" aria-label={L('ট্যানগ্রাম ছায়া', 'Tangram shadow')}>
           {p.slots.map((s,i) => <polygon
             key={i} data-slot={i} data-placed={i in placed} points={points(s.pts)}
             fill={i in placed ? colors[placed[i]] : '#e2e8f0'}
@@ -63,7 +63,7 @@ export function TangramGame({ level, kidId, onFinish }: GameProps) {
           const shape = preview(i)
           return <button key={i} disabled={used.includes(i)} aria-pressed={selected===i}
             aria-label={L(`টুকরো ${N(i+1)}`, `Piece ${i+1}`)} onClick={() => { select(i); setHintSlot(null); setWrong(false) }}
-            className={`aspect-square w-[calc((100%-1.5rem)/4)] rounded-2xl bg-cream p-1 transition disabled:opacity-25 sm:w-[calc((100%-1.5rem)/3)] sm:p-1.5 ${selected===i ? 'ring-3 ring-grape' : 'hover:bg-sky/10'}`}>
+            className={`tangram-piece aspect-square w-[min(4.5rem,calc((100%-1.5rem)/4))] rounded-2xl bg-cream p-1 transition disabled:opacity-25 sm:w-[calc((100%-1.5rem)/3)] sm:p-1.5 ${selected===i ? 'ring-3 ring-grape' : 'hover:bg-sky/10'}`}>
             <svg viewBox={shape.box} className="block h-full w-full" aria-hidden="true"><polygon points={points(shape.pts)} fill={colors[i]} stroke="#fff" strokeWidth=".025"/></svg>
           </button>
         })}</div>

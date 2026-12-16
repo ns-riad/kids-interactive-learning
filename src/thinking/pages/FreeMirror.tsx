@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Page } from '../../components/Page'
 import { useT } from '../../i18n/useT'
 import { playPop } from '../../lib/sfx'
+import '../fit.css'
 
 type Mode = 2 | 4 | 12
 
@@ -39,8 +40,18 @@ export function FreeMirror() {
     const c = PX / 2
     const dx = x - c
     const dy = y - c
-    if (mode === 2) return [[x, y], [PX - x, y]]
-    if (mode === 4) return [[x, y], [PX - x, y], [x, PX - y], [PX - x, PX - y]]
+    if (mode === 2)
+      return [
+        [x, y],
+        [PX - x, y],
+      ]
+    if (mode === 4)
+      return [
+        [x, y],
+        [PX - x, y],
+        [x, PX - y],
+        [PX - x, PX - y],
+      ]
     const out: [number, number][] = []
     for (let k = 0; k < 6; k++) {
       const a = (k * Math.PI) / 3
@@ -84,100 +95,138 @@ export function FreeMirror() {
     a.click()
   }
 
-  const modes: { m: Mode; label: string }[] = [
-    { m: 2, label: L('প্রজাপতি (২)', 'Butterfly (2)') },
-    { m: 4, label: L('চার কোনা (৪)', 'Four corners (4)') },
-    { m: 12, label: L('ক্যালিডোস্কোপ (১২)', 'Kaleidoscope (12)') },
+  const modes: { m: Mode; name: string; count: string }[] = [
+    { m: 2, name: L('প্রজাপতি', 'Butterfly'), count: L('২টি ছবি', '2 copies') },
+    { m: 4, name: L('চার কোনা', 'Four corners'), count: L('৪টি ছবি', '4 copies') },
+    { m: 12, name: L('ক্যালিডোস্কোপ', 'Kaleidoscope'), count: L('১২টি ছবি', '12 copies') },
   ]
-  const chip = (on: boolean) => `lift rounded-full px-4 py-2 text-lg font-bold shadow ${on ? 'bg-grape text-white' : 'bg-white'}`
+  const ring = 'ring-4 ring-ink ring-offset-2'
+  const tool = (on: boolean) =>
+    `lift flex h-12 flex-col items-center justify-center gap-0.5 rounded-2xl text-xs leading-none font-bold whitespace-nowrap shadow ${on ? 'bg-grape text-white' : 'bg-white'}`
 
   return (
-    <Page title={L('আয়নায় আঁকি', 'Mirror drawing')} backTo="/explore/symmetry">
-      <p className="mt-2 text-center text-lg text-ink/70">
-        {L('একদিকে আঁকো, আয়না বাকিটা এঁকে দেবে।', 'Draw on one side and the mirrors draw the rest.')}
-      </p>
-      <div className="mt-3 flex flex-wrap justify-center gap-2">
-        {modes.map(({ m, label }) => (
-          <button key={m} className={chip(mode === m)} onClick={() => { setMode(m); playPop() }} aria-pressed={mode === m}>
-            {label}
-          </button>
-        ))}
-      </div>
-
-      <div className="mt-4 flex flex-col items-center gap-4 lg:flex-row lg:items-start lg:justify-center">
-        <div className="relative w-full max-w-[min(92vw,34rem)]">
-          <canvas
-            ref={canvas}
-            width={PX}
-            height={PX}
-            className="aspect-square w-full touch-none rounded-[2rem] bg-white shadow-xl"
-            onPointerDown={(e) => {
-              e.currentTarget.setPointerCapture(e.pointerId)
-              last.current = point(e)
-              stroke(last.current, last.current)
-            }}
-            onPointerMove={(e) => {
-              if (!last.current) return
-              const p = point(e)
-              stroke(last.current, p)
-              last.current = p
-            }}
-            onPointerUp={() => (last.current = null)}
-            onPointerCancel={() => (last.current = null)}
-            aria-label={L('আঁকার জায়গা', 'Drawing area')}
-          />
-          {/* Faint guide lines for the mirrors. */}
-          <svg viewBox={`0 0 ${PX} ${PX}`} className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden>
-            {(mode === 2 || mode === 4) && <line x1={PX / 2} y1={0} x2={PX / 2} y2={PX} stroke="#4aa8ff" strokeOpacity={0.35} strokeWidth={4} strokeDasharray="10 12" />}
-            {mode === 4 && <line x1={0} y1={PX / 2} x2={PX} y2={PX / 2} stroke="#4aa8ff" strokeOpacity={0.35} strokeWidth={4} strokeDasharray="10 12" />}
-            {mode === 12 &&
-              [0, 1, 2, 3, 4, 5].map((k) => {
-                const a = (k * Math.PI) / 6
-                return <line key={k} x1={PX / 2 - Math.cos(a) * PX} y1={PX / 2 - Math.sin(a) * PX} x2={PX / 2 + Math.cos(a) * PX} y2={PX / 2 + Math.sin(a) * PX} stroke="#4aa8ff" strokeOpacity={0.25} strokeWidth={3} strokeDasharray="8 12" />
-              })}
-          </svg>
+    <Page title={L('আয়নায় আঁকি', 'Mirror drawing')} backTo="/explore/symmetry" className="lg:pb-10">
+      <div className="mirror-fit">
+        <p className="mt-1 text-center text-sm leading-snug text-ink/70 sm:mt-2 sm:text-lg">{L('একদিকে আঁকো, আয়না বাকিটা এঁকে দেবে।', 'Draw on one side and the mirrors draw the rest.')}</p>
+        <div className="mx-auto mt-2 grid w-full max-w-xl grid-cols-3 gap-2 sm:mt-3" role="group" aria-label={L('আয়না', 'Mirrors')}>
+          {modes.map(({ m, name, count }) => (
+            <button
+              key={m}
+              className={`lift flex min-w-0 flex-col items-center justify-center rounded-2xl px-1 py-1.5 leading-tight shadow ${mode === m ? 'bg-grape text-white' : 'bg-white'}`}
+              onClick={() => {
+                setMode(m)
+                playPop()
+              }}
+              aria-pressed={mode === m}
+            >
+              <span className="max-w-full truncate text-sm font-extrabold sm:text-lg">{name}</span>
+              <span className={`text-xs font-semibold ${mode === m ? 'text-white/85' : 'text-ink/55'}`}>{count}</span>
+            </button>
+          ))}
         </div>
 
-        <div className="flex max-w-[34rem] flex-wrap justify-center gap-2 lg:w-56">
-          {COLORS.map((c) => (
-            <motion.button
-              key={c}
-              whileHover={{ y: -4, scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
-              onClick={() => { setColor(c); setErase(false); setRainbow(false) }}
-              className={`size-12 rounded-full shadow-[0_4px_0_rgba(0,0,0,0.15)] ${color === c && !erase && !rainbow ? 'ring-4 ring-ink ring-offset-2' : ''}`}
-              style={{ background: c }}
-              aria-label={L('রং', 'Colour')}
-            />
-          ))}
-          <motion.button
-            whileHover={{ y: -4, rotate: 20 }}
-            whileTap={{ scale: 0.9 }}
-            onClick={() => { setRainbow(true); setErase(false) }}
-            className={`flex size-12 items-center justify-center rounded-full text-white shadow ${rainbow ? 'ring-4 ring-ink ring-offset-2' : ''}`}
-            style={{ background: 'conic-gradient(#e0526b, #ffcf4a, #3bb273, #4aa8ff, #8e6cf0, #e0526b)' }}
-            aria-label={L('রংধনু', 'Rainbow')}
-          >
-            <Sparkles size={22} />
-          </motion.button>
-          <div className="flex w-full justify-center gap-2">
-            {SIZES.map((s, k) => (
-              <button key={s} onClick={() => setSize(s)} className={`flex size-12 items-center justify-center rounded-full bg-white shadow ${size === s ? 'ring-4 ring-ink ring-offset-2' : ''}`} aria-label={L(`তুলির মাপ ${N(k + 1)}`, `Brush size ${k + 1}`)}>
-                <span className="rounded-full bg-ink" style={{ width: s / 1.5 + 4, height: s / 1.5 + 4 }} />
+        <div className="mirror-body mt-3 flex flex-col items-center gap-3 lg:flex-row lg:items-start lg:justify-center">
+          <div className="fit-stage flex w-full justify-center lg:w-auto">
+            <div className="fit-square relative" style={{ ['--fit-max' as string]: '34rem' }}>
+              <canvas
+                ref={canvas}
+                width={PX}
+                height={PX}
+                className="aspect-square w-full touch-none rounded-[2rem] bg-white shadow-xl"
+                onPointerDown={(e) => {
+                  e.currentTarget.setPointerCapture(e.pointerId)
+                  last.current = point(e)
+                  stroke(last.current, last.current)
+                }}
+                onPointerMove={(e) => {
+                  if (!last.current) return
+                  const p = point(e)
+                  stroke(last.current, p)
+                  last.current = p
+                }}
+                onPointerUp={() => (last.current = null)}
+                onPointerCancel={() => (last.current = null)}
+                aria-label={L('আঁকার জায়গা', 'Drawing area')}
+              />
+              {/* Faint guide lines for the mirrors. */}
+              <svg viewBox={`0 0 ${PX} ${PX}`} className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden>
+                {(mode === 2 || mode === 4) && <line x1={PX / 2} y1={0} x2={PX / 2} y2={PX} stroke="#4aa8ff" strokeOpacity={0.35} strokeWidth={4} strokeDasharray="10 12" />}
+                {mode === 4 && <line x1={0} y1={PX / 2} x2={PX} y2={PX / 2} stroke="#4aa8ff" strokeOpacity={0.35} strokeWidth={4} strokeDasharray="10 12" />}
+                {mode === 12 &&
+                  [0, 1, 2, 3, 4, 5].map((k) => {
+                    const a = (k * Math.PI) / 6
+                    return (
+                      <line
+                        key={k}
+                        x1={PX / 2 - Math.cos(a) * PX}
+                        y1={PX / 2 - Math.sin(a) * PX}
+                        x2={PX / 2 + Math.cos(a) * PX}
+                        y2={PX / 2 + Math.sin(a) * PX}
+                        stroke="#4aa8ff"
+                        strokeOpacity={0.25}
+                        strokeWidth={3}
+                        strokeDasharray="8 12"
+                      />
+                    )
+                  })}
+              </svg>
+            </div>
+          </div>
+
+          <div className="flex w-full max-w-xl flex-col gap-2 lg:w-64 lg:gap-3">
+            <div className="flex justify-center gap-2 px-1 lg:grid lg:grid-cols-4 lg:gap-3">
+              {COLORS.map((c) => (
+                <motion.button
+                  key={c}
+                  whileHover={{ y: -4, scale: 1.1 }}
+                  whileTap={{ scale: 0.9 }}
+                  onClick={() => {
+                    setColor(c)
+                    setErase(false)
+                    setRainbow(false)
+                  }}
+                  className={`aspect-square max-w-12 min-w-0 flex-1 rounded-full shadow-[0_4px_0_rgba(0,0,0,0.15)] lg:w-full ${color === c && !erase && !rainbow ? ring : ''}`}
+                  style={{ background: c }}
+                  aria-label={L('রং', 'Colour')}
+                />
+              ))}
+              <motion.button
+                whileHover={{ y: -4, rotate: 20 }}
+                whileTap={{ scale: 0.9 }}
+                onClick={() => {
+                  setRainbow(true)
+                  setErase(false)
+                }}
+                className={`flex aspect-square max-w-12 min-w-0 flex-1 items-center justify-center rounded-full text-white shadow lg:w-full ${rainbow ? ring : ''}`}
+                style={{ background: 'conic-gradient(#e0526b, #ffcf4a, #3bb273, #4aa8ff, #8e6cf0, #e0526b)' }}
+                aria-label={L('রংধনু', 'Rainbow')}
+              >
+                <Sparkles size={20} />
+              </motion.button>
+            </div>
+            <div className="grid grid-cols-6 gap-1.5 lg:grid-cols-3 lg:gap-2">
+              {SIZES.map((sz, k) => (
+                <button
+                  key={sz}
+                  onClick={() => setSize(sz)}
+                  className={`${tool(false)} ${size === sz ? 'ring-3 ring-ink' : ''}`}
+                  aria-label={L(`তুলির মাপ ${N(k + 1)}`, `Brush size ${k + 1}`)}
+                  aria-pressed={size === sz}
+                >
+                  <span className="rounded-full bg-ink" style={{ width: sz / 1.5 + 4, height: sz / 1.5 + 4 }} />
+                </button>
+              ))}
+              <button className={tool(erase)} onClick={() => setErase((x) => !x)} aria-pressed={erase}>
+                <Eraser size={20} /> {L('রবার', 'Eraser')}
               </button>
-            ))}
+              <button className={tool(false)} onClick={clear}>
+                <RotateCcw size={20} /> {L('মুছি', 'Clear')}
+              </button>
+              <button className={tool(false)} onClick={save}>
+                <Download size={20} /> {L('রাখি', 'Save')}
+              </button>
+            </div>
           </div>
-          <div className="flex w-full justify-center gap-2">
-            <button className={chip(erase)} onClick={() => setErase((x) => !x)} aria-pressed={erase}>
-              <Eraser className="inline" size={20} /> {L('রবার', 'Eraser')}
-            </button>
-            <button className={chip(false)} onClick={clear}>
-              <RotateCcw className="inline" size={20} /> {L('মুছে ফেলি', 'Clear')}
-            </button>
-          </div>
-          <button className={`${chip(false)} w-full`} onClick={save}>
-            <Download className="inline" size={20} /> {L('ছবি রাখি', 'Save picture')}
-          </button>
         </div>
       </div>
     </Page>

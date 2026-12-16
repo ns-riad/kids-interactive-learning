@@ -32,7 +32,11 @@ export function SudokuGame({ level, kidId, onFinish }: GameProps) {
   useEffect(() => {
     if (solved) {
       const t = setTimeout(
-        () => onFinish(sudokuStars(mistakes), mistakes === 0 ? L('একটিও ভুল ছাড়া!', 'Not a single mistake!') : L(`${N(mistakes)}টি ভুল হয়েছিল।`, `${mistakes} mistake${mistakes > 1 ? 's' : ''} on the way.`)),
+        () =>
+          onFinish(
+            sudokuStars(mistakes),
+            mistakes === 0 ? L('একটিও ভুল ছাড়া!', 'Not a single mistake!') : L(`${N(mistakes)}টি ভুল হয়েছিল।`, `${mistakes} mistake${mistakes > 1 ? 's' : ''} on the way.`),
+          ),
         700,
       )
       return () => clearTimeout(t)
@@ -106,69 +110,88 @@ export function SudokuGame({ level, kidId, onFinish }: GameProps) {
   const left = values.filter((v) => !v).length
 
   return (
-    <div className="mx-auto flex max-w-[30rem] flex-col items-center gap-4">
-      <div
-        className="grid aspect-square w-full max-w-[30rem] overflow-hidden rounded-3xl border-4 border-ink bg-ink shadow-xl"
-        style={{ gridTemplateColumns: `repeat(${n}, 1fr)` }}
-        role="grid"
-        aria-label={L('সুডোকু', 'Sudoku')}
-      >
-        {values.map((v, i) => {
-          const r = Math.floor(i / n)
-          const c = i % n
-          const isGiven = Boolean(given[i])
-          const same = v && sel >= 0 && values[sel] === v
-          const bg = i === sel ? '#ffcf4a' : same ? '#ffe9a8' : peers.has(i) ? '#fff3dc' : (Math.floor(r / spec.boxR) + Math.floor(c / spec.boxC)) % 2 ? '#fffdf8' : '#fff8ec'
-          return (
-            <motion.button
-              key={i}
-              role="gridcell"
-              onClick={() => setSel(i)}
-              animate={wrong === i && !reduce ? { x: [0, -8, 8, -6, 6, 0] } : justPlaced === i && !reduce ? { scale: [0.6, 1.15, 1] } : undefined}
-              transition={{ duration: 0.45 }}
-              whileHover={{ scale: isGiven ? 1 : 1.04 }}
-              className={`flex aspect-square items-center justify-center font-extrabold ${cellText} ${isGiven ? 'text-ink' : 'text-grape'}`}
-              style={{
-                background: wrong === i ? '#ffd5dc' : bg,
-                borderColor: '#2b1a10',
-                borderStyle: 'solid',
-                borderRightWidth: c === n - 1 ? 0 : c % spec.boxC === spec.boxC - 1 ? 4 : 1,
-                borderBottomWidth: r === n - 1 ? 0 : r % spec.boxR === spec.boxR - 1 ? 4 : 1,
-              }}
-              aria-label={L(`সারি ${N(r + 1)}, কলাম ${N(c + 1)}`, `Row ${r + 1}, column ${c + 1}`) + (v ? `: ${v}` : '')}
-              aria-selected={i === sel}
-            >
-              {symbol(v, iconSize)}
-            </motion.button>
-          )
-        })}
+    <div className="fit-col mx-auto flex w-full max-w-[30rem] flex-col items-center gap-3 sm:gap-4">
+      <div className="fit-stage flex w-full justify-center">
+        <div
+          className="fit-square grid aspect-square overflow-hidden rounded-3xl border-4 border-ink bg-ink shadow-xl"
+          style={{ gridTemplateColumns: `repeat(${n}, 1fr)`, ['--fit-max' as string]: 'min(30rem, calc(100dvh - 20rem))' }}
+          role="grid"
+          aria-label={L('সুডোকু', 'Sudoku')}
+        >
+          {values.map((v, i) => {
+            const r = Math.floor(i / n)
+            const c = i % n
+            const isGiven = Boolean(given[i])
+            const same = v && sel >= 0 && values[sel] === v
+            const bg = i === sel ? '#ffcf4a' : same ? '#ffe9a8' : peers.has(i) ? '#fff3dc' : (Math.floor(r / spec.boxR) + Math.floor(c / spec.boxC)) % 2 ? '#fffdf8' : '#fff8ec'
+            return (
+              <motion.button
+                key={i}
+                role="gridcell"
+                onClick={() => setSel(i)}
+                animate={wrong === i && !reduce ? { x: [0, -8, 8, -6, 6, 0] } : justPlaced === i && !reduce ? { scale: [0.6, 1.15, 1] } : undefined}
+                transition={{ duration: 0.45 }}
+                whileHover={{ scale: isGiven ? 1 : 1.04 }}
+                className={`flex aspect-square items-center justify-center font-extrabold ${cellText} ${isGiven ? 'text-ink' : 'text-grape'}`}
+                style={{
+                  background: wrong === i ? '#ffd5dc' : bg,
+                  borderColor: '#2b1a10',
+                  borderStyle: 'solid',
+                  borderRightWidth: c === n - 1 ? 0 : c % spec.boxC === spec.boxC - 1 ? 4 : 1,
+                  borderBottomWidth: r === n - 1 ? 0 : r % spec.boxR === spec.boxR - 1 ? 4 : 1,
+                }}
+                aria-label={L(`সারি ${N(r + 1)}, কলাম ${N(c + 1)}`, `Row ${r + 1}, column ${c + 1}`) + (v ? `: ${v}` : '')}
+                aria-selected={i === sel}
+              >
+                {symbol(v, iconSize)}
+              </motion.button>
+            )
+          })}
+        </div>
       </div>
 
-      <div className="flex w-full flex-col items-center gap-3">
-        <div className={`grid w-full gap-2 ${n === 9 ? 'grid-cols-5' : n === 6 ? 'grid-cols-4' : 'grid-cols-5'}`}>
+      <div className="flex w-full flex-col items-center gap-2 sm:gap-3">
+        <div className={`grid w-full gap-2 ${n === 6 ? 'grid-cols-7' : 'grid-cols-5'}`}>
           {Array.from({ length: n }, (_, k) => k + 1).map((v) => (
             <motion.button
               key={v}
               whileHover={{ y: -4, scale: 1.05 }}
               whileTap={{ scale: 0.9 }}
               onClick={() => place(v)}
-              className="flex aspect-square items-center justify-center rounded-2xl bg-white text-3xl font-extrabold text-grape shadow-[0_4px_0_rgba(0,0,0,0.12)]"
+              className="flex h-12 items-center justify-center rounded-2xl bg-white text-3xl font-extrabold text-grape shadow-[0_4px_0_rgba(0,0,0,0.12)] sm:h-14"
               aria-label={spec.shapes ? L(`আকার ${N(v)}`, `Shape ${v}`) : String(v)}
             >
-              {symbol(v, 34)}
+              {symbol(v, 30)}
             </motion.button>
           ))}
-          <motion.button whileHover={{ y: -4 }} whileTap={{ scale: 0.9 }} onClick={() => place(0)} className="flex aspect-square items-center justify-center rounded-2xl bg-cream text-ink/60 shadow" aria-label={L('মুছুন', 'Clear')}>
+          <motion.button
+            whileHover={{ y: -4 }}
+            whileTap={{ scale: 0.9 }}
+            onClick={() => place(0)}
+            className="flex h-12 items-center justify-center rounded-2xl bg-cream text-ink/60 shadow sm:h-14"
+            aria-label={L('মুছুন', 'Clear')}
+          >
             <Eraser size={28} />
           </motion.button>
         </div>
-        <div className="flex w-full items-center justify-between gap-2 rounded-2xl bg-white/80 p-3 text-lg font-bold shadow">
-          <span>{L(`বাকি ${N(left)}টি`, `${left} to go`)}</span>
-          <span className={mistakes ? 'text-berry' : 'text-leaf'}>{L(`ভুল ${N(mistakes)}`, `Mistakes ${mistakes}`)}</span>
+        <div className="flex w-full items-stretch gap-2">
+          <div className="flex flex-1 items-center justify-between gap-2 rounded-2xl bg-white/80 px-3 py-2 font-bold shadow sm:p-3 sm:text-lg">
+            <span className="whitespace-nowrap">{L(`বাকি ${N(left)}টি`, `${left} to go`)}</span>
+            <span className={`whitespace-nowrap ${mistakes ? 'text-berry' : 'text-leaf'}`}>{L(`ভুল ${N(mistakes)}`, `Mistakes ${mistakes}`)}</span>
+          </div>
+          <motion.button
+            whileHover={{ y: -3 }}
+            whileTap={{ scale: 0.95 }}
+            onClick={hint}
+            className="flex shrink-0 flex-col items-center justify-center rounded-2xl bg-sun/90 px-3 py-1 leading-tight font-bold shadow"
+            aria-label={L('একটা সাহায্য, ১টি ভুল ধরা হবে', 'A hint, counts as 1 mistake')}
+          >
+            <span className="flex items-center gap-1 whitespace-nowrap sm:text-lg">
+              <Lightbulb size={18} /> {L('সাহায্য', 'Hint')}
+            </span>
+            <span className="text-xs font-semibold whitespace-nowrap text-ink/70">{L('১টি ভুল ধরা হবে', 'counts as 1 mistake')}</span>
+          </motion.button>
         </div>
-        <motion.button whileHover={{ y: -3 }} whileTap={{ scale: 0.95 }} onClick={hint} className="flex w-full items-center justify-center gap-2 rounded-2xl bg-sun/90 px-4 py-2 text-lg font-bold shadow">
-          <Lightbulb size={20} /> {L('একটা সাহায্য (১ ভুল ধরা হবে)', 'A hint (counts as 1 mistake)')}
-        </motion.button>
       </div>
     </div>
   )

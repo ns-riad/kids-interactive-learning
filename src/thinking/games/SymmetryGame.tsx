@@ -44,13 +44,14 @@ export function SymmetryGame({ level, kidId, onFinish }: GameProps) {
   const cell = `min(${Math.floor(88 / cols)}vw, ${Math.floor(30 / Math.max(rows, cols) * 1.1)}rem)`
 
   return (
-    <div className="flex flex-col items-center gap-4">
+    <div className="fit-col flex flex-col items-center gap-3 sm:gap-4">
+      <div className="fit-stage flex w-full justify-center">
       <div
         className="relative touch-none rounded-3xl bg-white p-2 shadow-xl"
         onPointerUp={() => (drawing.current = false)}
         onPointerLeave={() => (drawing.current = false)}
       >
-        <div className="grid gap-1" style={{ gridTemplateColumns: `repeat(${cols}, ${cell})` }}>
+        <div className="sym-grid grid gap-1" style={{ ['--cols' as string]: cols, ['--rows' as string]: rows, ['--cell' as string]: cell }}>
           {paint.map((v, i) => {
             const given = p.given[i]
             const isWrong = wrong.includes(i)
@@ -98,6 +99,7 @@ export function SymmetryGame({ level, kidId, onFinish }: GameProps) {
           </motion.span>
         )}
       </div>
+      </div>
 
       <div className="flex flex-wrap items-center justify-center gap-2">
         {SYM_COLORS.slice(0, spec.colors).map((c, k) => (
@@ -106,7 +108,7 @@ export function SymmetryGame({ level, kidId, onFinish }: GameProps) {
             whileHover={{ y: -4, scale: 1.08 }}
             whileTap={{ scale: 0.9 }}
             onClick={() => setColour(k + 1)}
-            className={`flex size-14 items-center justify-center rounded-full text-xl font-extrabold text-white shadow-[0_4px_0_rgba(0,0,0,0.15)] ${colour === k + 1 ? 'ring-4 ring-ink ring-offset-2' : ''}`}
+            className={`flex size-12 items-center justify-center rounded-full text-xl font-extrabold text-white sm:size-14 shadow-[0_4px_0_rgba(0,0,0,0.15)] ${colour === k + 1 ? 'ring-4 ring-ink ring-offset-2' : ''}`}
             style={{ background: c }}
             aria-label={L(`রং ${N(k + 1)}`, `Colour ${k + 1}`)}
             aria-pressed={colour === k + 1}
@@ -114,16 +116,16 @@ export function SymmetryGame({ level, kidId, onFinish }: GameProps) {
             {spec.colors > 1 ? N(k + 1) : null}
           </motion.button>
         ))}
-        <motion.button whileHover={{ y: -4 }} whileTap={{ scale: 0.9 }} onClick={() => setColour(0)} className={`flex size-14 items-center justify-center rounded-full bg-cream text-ink/70 shadow ${colour === 0 ? 'ring-4 ring-ink ring-offset-2' : ''}`} aria-label={L('রবার', 'Eraser')} aria-pressed={colour === 0}>
+        <motion.button whileHover={{ y: -4 }} whileTap={{ scale: 0.9 }} onClick={() => setColour(0)} className={`flex size-12 items-center justify-center rounded-full bg-cream text-ink/70 shadow sm:size-14 ${colour === 0 ? 'ring-4 ring-ink ring-offset-2' : ''}`} aria-label={L('রবার', 'Eraser')} aria-pressed={colour === 0}>
           <Eraser />
         </motion.button>
-        <motion.button whileHover={{ y: -4, rotate: -30 }} whileTap={{ scale: 0.9 }} onClick={() => { setPaint(start()); setWrong([]) }} className="flex size-14 items-center justify-center rounded-full bg-cream text-ink/70 shadow" aria-label={L('আবার শুরু', 'Start over')}>
+        <motion.button whileHover={{ y: -4, rotate: -30 }} whileTap={{ scale: 0.9 }} onClick={() => { setPaint(start()); setWrong([]) }} className="flex size-12 items-center justify-center rounded-full bg-cream text-ink/70 shadow sm:size-14" aria-label={L('আবার শুরু', 'Start over')}>
           <RotateCcw />
         </motion.button>
       </div>
 
       {wrong.length > 0 && (
-        <p className="text-lg font-bold text-berry" role="status">
+        <p className="text-center text-base font-bold text-berry sm:text-lg" role="status">
           {L(`লাল দাগের ${N(wrong.length)}টি ঘর এখনো আয়নার মতো হয়নি।`, `${wrong.length} square${wrong.length > 1 ? 's' : ''} with a red ring do not match the mirror yet.`)}
         </p>
       )}
@@ -132,7 +134,7 @@ export function SymmetryGame({ level, kidId, onFinish }: GameProps) {
         whileTap={{ scale: 0.95 }}
         onClick={check}
         disabled={done}
-        className="flex items-center gap-2 rounded-full bg-leaf px-8 py-3 text-2xl font-extrabold text-white shadow-[0_6px_0_rgba(0,0,0,0.15)] disabled:opacity-60"
+        className="flex items-center gap-2 rounded-full bg-leaf px-8 py-2 text-xl font-extrabold whitespace-nowrap text-white shadow-[0_6px_0_rgba(0,0,0,0.15)] disabled:opacity-60 sm:py-3 sm:text-2xl"
       >
         <Check size={28} /> {L('মিলিয়ে দেখি', 'Check')}
       </motion.button>
