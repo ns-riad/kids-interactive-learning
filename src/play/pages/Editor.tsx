@@ -252,7 +252,7 @@ function EditorInner({ initial, isNew }: { initial: QuizDoc; isNew: boolean }) {
 
         {/* toolbar: tools on the first row; preview, save and host on the second */}
         <section className="flex flex-col gap-3 rounded-[2rem] bg-white/70 p-3 shadow">
-          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+          <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
             <div className="grid grid-cols-2 gap-2">
               <button className={`${btnSoft} px-3`} onClick={h.undo} disabled={!h.canUndo} aria-label={L('ফিরিয়ে নিন', 'Undo')} title="Ctrl+Z">
                 <Undo2 size={20} />
@@ -261,18 +261,18 @@ function EditorInner({ initial, isNew }: { initial: QuizDoc; isNew: boolean }) {
                 <Redo2 size={20} />
               </button>
             </div>
-            <button className={`${btnSoft} px-3 text-base leading-snug sm:px-5 sm:text-lg sm:whitespace-nowrap`} onClick={() => setPanel('settings')}>
+            <button className={`${btnSoft} px-3 text-base leading-snug lg:text-lg`} onClick={() => setPanel('settings')}>
               <Settings2 size={20} className="shrink-0" /> {L('স্কোর ও সময়', 'Scoring and timing')}
             </button>
-            <button className={`${btnSoft} px-3 text-base leading-snug sm:px-5 sm:text-lg sm:whitespace-nowrap`} onClick={() => setPanel('academy')}>
+            <button className={`${btnSoft} px-3 text-base leading-snug lg:text-lg`} onClick={() => setPanel('academy')}>
               <BookOpen size={20} className="shrink-0" /> {L('বইয়ের পাঠ থেকে', 'From book lessons')}
             </button>
-            <button className={`${btnSoft} px-3 text-base leading-snug sm:px-5 sm:text-lg sm:whitespace-nowrap`} onClick={() => setPanel('file')}>
+            <button className={`${btnSoft} px-3 text-base leading-snug lg:text-lg`} onClick={() => setPanel('file')}>
               <FileSpreadsheet size={20} className="shrink-0" /> {L('CSV / Excel থেকে', 'From CSV or Excel')}
             </button>
           </div>
-          <div className="grid grid-cols-2 items-center gap-2 border-t border-ink/10 pt-3 sm:flex">
-            <span className="col-span-2 text-center text-ink/60 sm:mr-auto sm:text-left" role="status">
+          <div className="grid grid-cols-2 items-center gap-2 border-t border-ink/10 pt-3 md:grid-cols-4">
+            <span className="col-span-2 text-center text-ink/60 md:col-span-1 md:pl-2 md:text-left" role="status">
               {saved === 'saved' ? L('সংরক্ষিত', 'Saved') : saved === 'saving' ? L('সংরক্ষণ হচ্ছে...', 'Saving...') : saved === 'error' ? L('সংরক্ষণ হয়নি', 'Not saved') : L('পরিবর্তন আছে', 'Unsaved changes')}
             </span>
             <button className={`${btnSoft} whitespace-nowrap`} onClick={() => setPanel('preview')} disabled={!q}>
@@ -281,7 +281,7 @@ function EditorInner({ initial, isNew }: { initial: QuizDoc; isNew: boolean }) {
             <button className={`${btnSoft} whitespace-nowrap`} onClick={() => void save(quiz)}>
               <Save size={20} className="shrink-0" /> {L('সংরক্ষণ', 'Save')}
             </button>
-            <button className={`${btnMain} col-span-2 whitespace-nowrap`} disabled={!ready} onClick={() => setHosting(true)} title={!ready ? L('নাম দিন আর সব প্রশ্ন শেষ করুন', 'Add a title and finish every question') : ''}>
+            <button className={`${btnMain} col-span-2 whitespace-nowrap md:col-span-1`} disabled={!ready} onClick={() => setHosting(true)} title={!ready ? L('নাম দিন আর সব প্রশ্ন শেষ করুন', 'Add a title and finish every question') : ''}>
               <Play size={20} className="shrink-0" /> {L('প্রকাশ ও লাইভ খেলা', 'Publish and host')}
             </button>
           </div>

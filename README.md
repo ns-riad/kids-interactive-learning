@@ -159,6 +159,9 @@ Firebase project `kids-learning-academy-efd6e` on the free Spark plan. The web c
   when the app opens or returns to the front. `merge.ts` decides how two copies combine.
 - Data: `children/{id}` (owner, linked teachers, nickname, progress), `classes/{code}`,
   `sessions/{id}`. Only a child's own grown-up and the teachers they linked can read a child.
+- Drawings: `children/{id}/drawings/{bookId_page}`, one document per coloured page (the colour
+  layer as PNG bytes, shrunk if needed to stay under Firestore's 1 MiB limit). Sent 8 seconds
+  after the child stops colouring; the newest copy wins; a deletion is kept as a small marker.
 
 After changing `firestore.rules`, publish them: `npx firebase-tools deploy --only firestore:rules`
 (once: `npx firebase-tools login`), or paste the file into Firestore, Rules, in the Firebase console.

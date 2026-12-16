@@ -76,7 +76,8 @@ export function PageDrawing({ book, page, overlay }: { book: Book; page: number;
       if (cancelled) return
       if (saved) {
         const bmp = await createImageBitmap(saved)
-        c.getContext('2d')!.drawImage(bmp, 0, 0)
+        // A copy from the account may be smaller (shrunk to fit): stretch it to the page.
+        c.getContext('2d')!.drawImage(bmp, 0, 0, c.width, c.height)
       }
       setReady(true)
     }

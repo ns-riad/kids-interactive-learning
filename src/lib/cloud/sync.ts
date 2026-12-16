@@ -6,12 +6,17 @@
  * per learner, so the free Firebase plan lasts); when the app opens or comes back to the front,
  * learners are read from the account and merged in.
  */
+import { DRAWING_CHANGED, DRAWINGS_ARRIVED, drawingMeta, forgetKidDrawings, listDrawings, loadDrawing, markSynced, takeFromCloud } from '../drawings'
 import type { KidProgress, Profile, ProgressStore } from '../progress/ProgressStore'
 import type * as FB from './firebase'
 import { fingerprint, mergeKid } from './merge'
 
 const META_KEY = 'khelaghor.cloud.v1'
 const PUSH_DELAY = 5000
+/** Drawings wait until the child has stopped colouring for a while: one write per page. */
+const DRAWING_DELAY = 8000
+/** Firestore documents hold at most 1 MiB; a drawing bigger than this is shrunk for the account. */
+const MAX_DRAWING_BYTES = 700_000
 const PULL_GAP = 60_000
 
 /** What this device remembers about the account and each learner's copy in it. */
@@ -25,9 +30,11 @@ export type CloudMeta = {
   classCodes: Record<string, string[]>
   /** Fingerprint of what was last saved to or read from the account. */
   synced: Record<string, string>
+  /** Server time of the newest drawing read from the account, per learner. */
+  drawingsSeen: Record<string, number>
 }
 
-const emptyMeta = (): CloudMeta => ({ wanted: false, uid: null, link: {}, owner: {}, classCodes: {}, synced: {} })
+const emptyMeta = (): CloudMeta => ({ wanted: false, uid: null, link: {}, owner: {}, classCodes: {}, synced: {}, drawingsSeen: {} })
 
 export function loadMeta(): CloudMeta {
   try {
@@ -133,6 +140,46 @@ export function createSync(store: ProgressStore, fb: typeof FB, uid: string, onS
     delete meta.owner[id]
     delete meta.classCodes[id]
     delete meta.synced[id]
+    delete meta.drawingsSeen[id]
+  }
+
+  /** Brings drawings from the account, then saves the ones changed on this device. */
+  async function syncDrawings() {
+    const kids = store
+      .get()
+      .profiles.map((p) => p.id)
+      .filter((id) => meta.link[id] === uid)
+    let arrived = false
+    for (const kid of kids) {
+      const local = drawingMeta()
+      const remote = await fb.drawingsSince(kid, meta.drawingsSeen[kid] ?? 0)
+      let seen = meta.drawingsSeen[kid] ?? 0
+      for (const r of remote) {
+        const key = `${kid}:${r.bookId}:${r.page}`
+        if ((local[key]?.at ?? 0) < r.at) {
+          await takeFromCloud(key, r.png ? new Blob([r.png as BlobPart], { type: 'image/png' }) : null, r.at)
+          arrived = true
+        }
+        seen = Math.max(seen, r.saved)
+      }
+      meta.drawingsSeen[kid] = seen
+      saveMeta(meta)
+
+      // Drawings made before syncing existed have no record yet: send them too.
+      const after = drawingMeta()
+      const keys = new Set(Object.keys(after).filter((k) => k.startsWith(kid + ':')))
+      for (const d of await listDrawings(kid)) if (!after[d.key]) keys.add(d.key)
+      for (const key of keys) {
+        const e = after[key] ?? { at: 1 }
+        if (e.synced === e.at) continue
+        const [, bookId, page] = key.split(':')
+        const png = e.gone ? undefined : await loadDrawing(key)
+        await fb.putDrawing(kid, bookId, Number(page), e.at, png ? await forCloud(png) : null)
+        if (!after[key]) await takeFromCloud(key, png ?? null, e.at)
+        else markSynced(key, e.at)
+      }
+    }
+    if (arrived) window.dispatchEvent(new Event(DRAWINGS_ARRIVED))
   }
 
   let lastPull = 0
@@ -163,6 +210,7 @@ export function createSync(store: ProgressStore, fb: typeof FB, uid: string, onS
     upsert.forEach((u) => known.add(u.profile.id))
     store.applyCloud(upsert, remove)
     await push()
+    await syncDrawings()
   }
 
   // ---- watch the device ----
@@ -189,9 +237,24 @@ export function createSync(store: ProgressStore, fb: typeof FB, uid: string, onS
     if (document.visibilityState === 'hidden') {
       window.clearTimeout(timer)
       void queue(push)
+      if (drawingTimer !== undefined) {
+        window.clearTimeout(drawingTimer)
+        drawingTimer = undefined
+        void queue(syncDrawings)
+      }
     } else if (Date.now() - lastPull > PULL_GAP) void queue(pull)
   }
   document.addEventListener('visibilitychange', onVisible)
+
+  let drawingTimer: number | undefined
+  const onDrawing = () => {
+    window.clearTimeout(drawingTimer)
+    drawingTimer = window.setTimeout(() => {
+      drawingTimer = undefined
+      void queue(syncDrawings)
+    }, DRAWING_DELAY)
+  }
+  window.addEventListener(DRAWING_CHANGED, onDrawing)
 
   void queue(pull)
 
@@ -203,7 +266,11 @@ export function createSync(store: ProgressStore, fb: typeof FB, uid: string, onS
     /** Saves pending changes now (before signing out). */
     flush: () => {
       window.clearTimeout(timer)
-      return queue(push)
+      window.clearTimeout(drawingTimer)
+      return queue(async () => {
+        await push()
+        await syncDrawings()
+      })
     },
     meta: () => meta,
     /** After a class change the account knows best: read it again. */
@@ -211,8 +278,10 @@ export function createSync(store: ProgressStore, fb: typeof FB, uid: string, onS
     stop() {
       stopped = true
       window.clearTimeout(timer)
+      window.clearTimeout(drawingTimer)
       unsubscribe()
       document.removeEventListener('visibilitychange', onVisible)
+      window.removeEventListener(DRAWING_CHANGED, onDrawing)
     },
   }
 }
@@ -234,9 +303,27 @@ export function afterSignOut(store: ProgressStore, uid: string, removeOwn: boole
     delete meta.owner[id]
     delete meta.classCodes[id]
     delete meta.synced[id]
+    delete meta.drawingsSeen[id]
+    void forgetKidDrawings(id)
   }
   meta.uid = null
   meta.wanted = false
   saveMeta(meta)
   store.applyCloud([], remove)
+}
+
+/** A drawing small enough for one Firestore document: shrunk step by step if it is too big. */
+async function forCloud(png: Blob): Promise<Uint8Array> {
+  let blob = png
+  if (blob.size > MAX_DRAWING_BYTES) {
+    const bmp = await createImageBitmap(png)
+    for (let scale = 0.75; blob.size > MAX_DRAWING_BYTES && scale > 0.2; scale *= 0.75) {
+      const c = document.createElement('canvas')
+      c.width = Math.round(bmp.width * scale)
+      c.height = Math.round(bmp.height * scale)
+      c.getContext('2d')!.drawImage(bmp, 0, 0, c.width, c.height)
+      blob = (await new Promise<Blob | null>((r) => c.toBlob(r, 'image/png'))) ?? blob
+    }
+  }
+  return new Uint8Array(await blob.arrayBuffer())
 }

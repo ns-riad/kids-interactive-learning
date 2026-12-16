@@ -1,10 +1,13 @@
 import confetti from 'canvas-confetti'
 import { AnimatePresence, motion } from 'framer-motion'
-import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react'
-import { STARS_PER_STICKER, stickers } from '../content/stickers'
+import { Award } from 'lucide-react'
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { achievements, tierOf, TIERS } from '../content/achievements'
+import { stickerPath, stickersUnlocked } from '../content/stickers'
 import { useT } from '../i18n/useT'
+import type { Bi } from '../lib/types'
 import { useStore } from '../lib/progress/ProgressContext'
-import { activeKid, totalStars } from '../lib/progress/ProgressStore'
+import { activeKid, activeProfile, totalStars, type ProgressData } from '../lib/progress/ProgressStore'
 import { playCorrect } from '../lib/sfx'
 
 type CelebrateFn = (activityId: string) => void
@@ -13,9 +16,40 @@ const Ctx = createContext<CelebrateFn>(() => {})
 /** Gives a star, plays a happy sound and confetti, and shows a sticker when one unlocks. */
 export function CelebrationProvider({ children }: { children: ReactNode }) {
   const store = useStore()
-  const { t } = useT()
+  const { t, pick, L } = useT()
   const [sticker, setSticker] = useState<string | null>(null)
+  const [medal, setMedal] = useState<{ title: Bi; tier: number } | null>(null)
   const timer = useRef<number | undefined>(undefined)
+  const medalTimer = useRef<number | undefined>(undefined)
+
+  // A new medal (a tier of an achievement) shows a short card. Drawings are left out here:
+  // counting them needs the drawing store, and the Medals page shows them anyway.
+  const tiers = useRef<{ kid: string | null; byId: Map<string, number> }>({ kid: null, byId: new Map() })
+  useEffect(() => {
+    const read = (d: ProgressData) => new Map(achievements(activeKid(d), activeProfile(d)?.classNo ?? 1, 0).map((a) => [a.id, tierOf(a)]))
+    const first = store.get()
+    tiers.current = { kid: first.activeId, byId: read(first) }
+    return store.subscribe(() => {
+      const d = store.get()
+      const now = read(d)
+      if (d.activeId === tiers.current.kid) {
+        for (const a of achievements(activeKid(d), activeProfile(d)?.classNo ?? 1, 0)) {
+          const was = tiers.current.byId.get(a.id) ?? 0
+          const tier = now.get(a.id) ?? 0
+          if (tier > was) {
+            window.clearTimeout(medalTimer.current)
+            // Wait for a sticker card that may be showing first.
+            medalTimer.current = window.setTimeout(() => {
+              setMedal({ title: a.title, tier })
+              medalTimer.current = window.setTimeout(() => setMedal(null), 3200)
+            }, 900)
+          }
+        }
+      }
+      tiers.current = { kid: d.activeId, byId: now }
+    })
+  }, [store])
+  useEffect(() => () => window.clearTimeout(medalTimer.current), [])
 
   const celebrate = useCallback<CelebrateFn>(
     (activityId) => {
@@ -30,13 +64,10 @@ export function CelebrationProvider({ children }: { children: ReactNode }) {
         colors: ['#ffcf4a', '#ff8a3d', '#3bb273', '#4aa8ff', '#e0526b', '#8e6cf0'],
         disableForReducedMotion: true,
       })
-      if (Math.floor(after / STARS_PER_STICKER) > Math.floor(before / STARS_PER_STICKER)) {
-        const idx = Math.floor(after / STARS_PER_STICKER) - 1
-        if (idx < stickers.length) {
-          setSticker(stickers[idx])
-          window.clearTimeout(timer.current)
-          timer.current = window.setTimeout(() => setSticker(null), 2800)
-        }
+      if (stickersUnlocked(after) > stickersUnlocked(before)) {
+        setSticker(stickerPath[stickersUnlocked(after) - 1].sticker)
+        window.clearTimeout(timer.current)
+        timer.current = window.setTimeout(() => setSticker(null), 2800)
       }
     },
     [store],
@@ -56,6 +87,26 @@ export function CelebrationProvider({ children }: { children: ReactNode }) {
           >
             <span className="emoji text-8xl">{sticker}</span>
             <span className="text-2xl font-extrabold text-tiger">{t('newSticker')}</span>
+          </motion.button>
+        )}
+        {medal && !sticker && (
+          <motion.button
+            onClick={() => setMedal(null)}
+            initial={{ scale: 0, rotate: 20 }}
+            animate={{ scale: 1, rotate: 0 }}
+            exit={{ scale: 0, opacity: 0 }}
+            className="fixed inset-x-0 top-1/3 z-50 mx-auto flex w-72 flex-col items-center gap-2 rounded-[2rem] bg-white p-6 text-center shadow-2xl"
+          >
+            <span
+              className="flex size-24 items-center justify-center rounded-full border-8 text-3xl font-extrabold text-white"
+              style={{ background: TIERS[medal.tier - 1].color, borderColor: TIERS[medal.tier - 1].ring }}
+            >
+              <Award size={44} strokeWidth={2.4} />
+            </span>
+            <span className="text-xl font-extrabold" style={{ color: TIERS[medal.tier - 1].color }}>
+              {L('নতুন পদক!', 'New medal!')} {pick(TIERS[medal.tier - 1].name)}
+            </span>
+            <span className="text-lg font-bold">{pick(medal.title)}</span>
           </motion.button>
         )}
       </AnimatePresence>

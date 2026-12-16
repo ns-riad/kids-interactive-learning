@@ -11,7 +11,7 @@ import { Page } from '../components/Page'
 import { bookById, books, lessonsOf, pageUrl } from '../content/curriculum'
 import type { Book } from '../content/curriculum/types'
 import { useT } from '../i18n/useT'
-import { deleteDrawing, listDrawings, type SavedDrawing } from '../lib/drawings'
+import { deleteDrawing, DRAWINGS_ARRIVED, listDrawings, type SavedDrawing } from '../lib/drawings'
 import { useProgress } from '../lib/progress/ProgressContext'
 
 type Shown = SavedDrawing & { url: string; book: Book }
@@ -24,9 +24,13 @@ export function Drawings() {
 
   useEffect(() => {
     let live = true
-    void listDrawings(activeId ?? 'guest').then((d) => live && setList(d))
+    const load = () => void listDrawings(activeId ?? 'guest').then((d) => live && setList(d))
+    load()
+    // Drawings made on another device show up as soon as they arrive.
+    window.addEventListener(DRAWINGS_ARRIVED, load)
     return () => {
       live = false
+      window.removeEventListener(DRAWINGS_ARRIVED, load)
     }
   }, [activeId])
 

@@ -6,6 +6,7 @@
  *   children/{childId}  { ownerUid, memberUids[], classCodes[], profile, progress, updatedAt }
  *   classes/{code}      { teacherUid, teacherName, name, createdAt }
  *   sessions/{id}       { teacherUid, at, minutes, childIds[], childNames[], lessonIds[], note }
+ *   children/{childId}/drawings/{bookId_page}  { bookId, page, at, saved, png? (bytes), gone? }
  */
 import { initializeApp } from 'firebase/app'
 import {
@@ -24,6 +25,7 @@ import {
 } from 'firebase/auth'
 import {
   addDoc,
+  Bytes,
   arrayRemove,
   arrayUnion,
   collection,
@@ -35,8 +37,12 @@ import {
   initializeFirestore,
   query,
   runTransaction,
+  serverTimestamp,
+  setDoc,
+  Timestamp,
   updateDoc,
   where,
+  writeBatch,
 } from 'firebase/firestore'
 import type { KidProgress, Profile } from '../progress/ProgressStore'
 import { firebaseConfig } from './config'
@@ -139,11 +145,38 @@ export async function pushChild(profile: Profile, progress: KidProgress): Promis
   })
 }
 
-/** The owner deletes the child everywhere; a teacher only stops following them. */
+/** The owner deletes the child everywhere (drawings first); a teacher only stops following them. */
 export async function removeChild(id: string, ownerUid: string) {
   const ref = doc(db, 'children', id)
-  if (ownerUid === uid()) await deleteDoc(ref)
-  else await updateDoc(ref, { memberUids: arrayRemove(uid()) })
+  if (ownerUid === uid()) {
+    const drawings = await getDocs(collection(ref, 'drawings'))
+    for (let i = 0; i < drawings.docs.length; i += 400) {
+      const batch = writeBatch(db)
+      drawings.docs.slice(i, i + 400).forEach((d) => batch.delete(d.ref))
+      await batch.commit()
+    }
+    await deleteDoc(ref)
+  } else await updateDoc(ref, { memberUids: arrayRemove(uid()) })
+}
+
+// ---- drawings ----
+// One document per coloured page. `at` is when it was drawn (decides which copy is newer);
+// `saved` is the server's time, so "what changed since my last look" never misses a device
+// whose clock is wrong.
+export type CloudDrawing = { bookId: string; page: number; at: number; saved: number; png: Uint8Array | null }
+
+export async function drawingsSince(childId: string, since: number): Promise<CloudDrawing[]> {
+  const snap = await getDocs(query(collection(db, 'children', childId, 'drawings'), where('saved', '>', Timestamp.fromMillis(since))))
+  return snap.docs.map((d) => {
+    const x = d.data() as { bookId: string; page: number; at: number; saved: Timestamp | null; png?: Bytes; gone?: boolean }
+    return { bookId: x.bookId, page: x.page, at: x.at, saved: x.saved?.toMillis() ?? Date.now(), png: x.gone || !x.png ? null : x.png.toUint8Array() }
+  })
+}
+
+/** Saves a drawing, or marks it deleted when png is null. */
+export function putDrawing(childId: string, bookId: string, page: number, at: number, png: Uint8Array | null) {
+  const ref = doc(db, 'children', childId, 'drawings', `${bookId}_${page}`)
+  return setDoc(ref, { bookId, page, at, saved: serverTimestamp(), ...(png ? { png: Bytes.fromUint8Array(png) } : { gone: true }) })
 }
 
 // ---- classes ----

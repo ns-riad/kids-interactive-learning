@@ -4,6 +4,7 @@ rules_version = '2';
 //   children/{id}: the child's own grown-up (ownerUid) and teachers they linked (memberUids).
 //   classes/{code}: anyone signed in may look up a code to join; only its teacher may change it.
 //   sessions/{id}: a teacher's own teaching log.
+//   children/{id}/drawings/{bookId_page}: the child's coloured book pages, for the same people as the child.
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
@@ -50,6 +51,26 @@ service cloud.firestore {
       );
 
       allow delete: if signedIn() && isOwner();
+
+      // Drawings on book pages: one document per page, for everyone who may see the child.
+      match /drawings/{drawingId} {
+        function childMember() {
+          return me() in get(/databases/$(database)/documents/children/$(childId)).data.memberUids;
+        }
+        function validDrawing(d) {
+          return d.keys().hasOnly(['bookId', 'page', 'at', 'saved', 'png', 'gone'])
+            && d.bookId is string && d.bookId.size() <= 20
+            && d.page is int && d.page > 0 && d.page < 1000
+            && drawingId == d.bookId + '_' + string(d.page)
+            && d.at is int
+            && d.saved == request.time
+            && (('png' in d && d.png is bytes && d.png.size() <= 900000 && !('gone' in d))
+              || ('gone' in d && d.gone == true && !('png' in d)));
+        }
+        allow read: if signedIn() && childMember();
+        allow create, update: if signedIn() && childMember() && validDrawing(request.resource.data);
+        allow delete: if signedIn() && childMember();
+      }
     }
 
     match /classes/{code} {

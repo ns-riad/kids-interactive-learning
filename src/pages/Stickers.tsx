@@ -1,37 +1,212 @@
 import { motion } from 'framer-motion'
+import { Award, Lock, Star } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { Page } from '../components/Page'
-import { STARS_PER_STICKER, stickers } from '../content/stickers'
-import { toBnDigits } from '../content/numbers'
+import { achievements, tierOf, TIERS, type Achievement } from '../content/achievements'
+import { albums, STICKER_COUNT, stickerPath, stickersUnlocked, starsToNext } from '../content/stickers'
 import { useT } from '../i18n/useT'
-import { useKid } from '../lib/progress/ProgressContext'
+import { listDrawings } from '../lib/drawings'
+import { useKid, useProfile, useProgress } from '../lib/progress/ProgressContext'
 import { totalStars } from '../lib/progress/ProgressStore'
 
-export function Stickers() {
-  const { t, lang } = useT()
-  const stars = totalStars(useKid())
-  const unlocked = Math.floor(stars / STARS_PER_STICKER)
-  const toNext = STARS_PER_STICKER - (stars % STARS_PER_STICKER)
+type Tab = 'stickers' | 'medals'
 
+export function Stickers() {
+  const { L } = useT()
+  const [tab, setTab] = useState<Tab>('stickers')
   return (
-    <Page title={t('stickers')} backTo="/">
-      {unlocked < stickers.length && (
-        <p className="py-3 text-center text-xl">
-          {t('nextSticker')} <b>{lang === 'bn' ? toBnDigits(toNext) : toNext}</b>
-        </p>
-      )}
-      <div className="grid grid-cols-4 gap-3 sm:grid-cols-6">
-        {stickers.map((s, i) => (
-          <motion.div
-            key={s}
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            transition={{ delay: i * 0.02 }}
-            className={`flex aspect-square items-center justify-center rounded-3xl text-5xl shadow ${i < unlocked ? 'bg-white' : 'bg-ink/10'}`}
+    <Page title={L('পুরস্কার', 'Rewards')} backTo="/">
+      <div className="mx-auto mt-3 grid max-w-md grid-cols-2 gap-2 rounded-full bg-white/70 p-1.5 shadow" role="tablist">
+        {(
+          [
+            ['stickers', Star, L('স্টিকার বই', 'Sticker book')],
+            ['medals', Award, L('পদক', 'Medals')],
+          ] as const
+        ).map(([id, Icon, label]) => (
+          <button
+            key={id}
+            role="tab"
+            aria-selected={tab === id}
+            onClick={() => setTab(id)}
+            className={`flex items-center justify-center gap-2 rounded-full py-2.5 text-lg font-bold transition ${tab === id ? 'bg-tiger text-white shadow' : 'hover:bg-white'}`}
           >
-            {i < unlocked ? <span className="emoji">{s}</span> : <span className="text-3xl text-ink/30">?</span>}
-          </motion.div>
+            <Icon size={20} /> {label}
+          </button>
         ))}
       </div>
+      {tab === 'stickers' ? <StickerBook /> : <Medals />}
     </Page>
+  )
+}
+
+function StickerBook() {
+  const { L, N, pick, lang } = useT()
+  const stars = totalStars(useKid())
+  const unlocked = stickersUnlocked(stars)
+  const toNext = starsToNext(stars)
+
+  return (
+    <div className="flex flex-col gap-5 py-5">
+      <section className="mx-auto w-full max-w-xl rounded-3xl bg-white p-4 text-center shadow">
+        <p className="text-2xl font-extrabold">{L(`${N(STICKER_COUNT)}টির মধ্যে ${N(unlocked)}টি স্টিকার`, `${unlocked} of ${STICKER_COUNT} stickers`)}</p>
+        <div className="mt-2 h-3 overflow-hidden rounded-full bg-ink/10">
+          <div className="h-full rounded-full bg-tiger transition-all" style={{ width: `${(unlocked / STICKER_COUNT) * 100}%` }} />
+        </div>
+        <p className="mt-2 text-lg text-ink/70">
+          {toNext === null ? (
+            L('সব স্টিকার পেয়ে গেছো! দারুণ!', 'You have every sticker! Amazing!')
+          ) : lang === 'bn' ? (
+            <>
+              পরের স্টিকার পেতে আরও <b className="text-tiger">{N(toNext)}টি</b> তারা লাগবে
+            </>
+          ) : (
+            <>
+              Stars needed for the next sticker: <b className="text-tiger">{toNext}</b>
+            </>
+          )}
+        </p>
+      </section>
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        {albums.map((a, ai) => {
+          const items = stickerPath.filter((s) => s.album === ai)
+          const got = items.filter((s) => s.at <= stars).length
+          const opensAt = items[0].at
+          const closed = got === 0
+          return (
+            <section key={a.id} className={`rounded-3xl bg-white p-4 shadow ${closed ? 'opacity-75' : ''}`}>
+              <div className="mb-3 flex items-center gap-2">
+                <h2 className="min-w-0 flex-1 truncate text-xl font-extrabold">{pick(a.title)}</h2>
+                <span className={`shrink-0 rounded-full px-3 py-0.5 text-sm font-bold ${got === items.length ? 'bg-leaf text-white' : 'bg-cream'}`}>
+                  {N(got)}/{N(items.length)}
+                </span>
+              </div>
+              <div className="grid grid-cols-5 gap-2">
+                {items.map((s, i) => {
+                  const have = s.at <= stars
+                  return (
+                    <motion.div
+                      key={s.sticker}
+                      initial={{ scale: 0.6, opacity: 0 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      transition={{ delay: Math.min(i, 14) * 0.015 }}
+                      whileHover={have ? { scale: 1.12, rotate: -6 } : undefined}
+                      className={`flex aspect-square items-center justify-center rounded-2xl ${have ? 'bg-cream/60 text-4xl shadow-sm sm:text-5xl' : 'bg-ink/5 text-ink/25'}`}
+                      title={have ? undefined : L(`${N(s.at)} তারায় খুলবে`, `Opens at ${s.at} stars`)}
+                    >
+                      {have ? <span className="emoji">{s.sticker}</span> : <span className="text-xl font-bold">?</span>}
+                    </motion.div>
+                  )
+                })}
+              </div>
+              <p className="mt-3 flex items-center gap-1.5 text-sm text-ink/60">
+                {closed && <Lock size={14} />}
+                {closed ? L(`${N(opensAt)} তারায় খুলবে · `, `Opens at ${opensAt} stars · `) : ''}
+                {L(`প্রতিটি স্টিকারে ${N(a.cost)}টি তারা`, `${a.cost} stars per sticker`)}
+              </p>
+            </section>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+function Medals() {
+  const { L, N } = useT()
+  const kid = useKid()
+  const profile = useProfile()
+  const { activeId } = useProgress()
+  const [drawings, setDrawings] = useState(0)
+  useEffect(() => {
+    void listDrawings(activeId ?? 'guest').then((d) => setDrawings(d.length))
+  }, [activeId])
+
+  const list = achievements(kid, profile?.classNo ?? 1, drawings)
+  const earned = list.reduce((n, a) => n + tierOf(a), 0)
+  const classList = list.filter((a) => a.group === 'class')
+  const general = list.filter((a) => a.group === 'general')
+  const classLabel = profile?.classNo === 0 ? L('প্রাক-প্রাথমিক', 'Pre-School') : L(`ক্লাস ${N(profile?.classNo ?? 1)}`, `Class ${profile?.classNo ?? 1}`)
+
+  return (
+    <div className="flex flex-col gap-6 py-5">
+      <section className="mx-auto flex w-full max-w-xl items-center justify-center gap-4 rounded-3xl bg-white p-4 shadow">
+        <div className="flex -space-x-2">
+          {TIERS.map((t, i) => (
+            <span key={i} className="size-6 rounded-full border-2 border-white" style={{ background: t.color }} />
+          ))}
+        </div>
+        <p className="text-xl font-extrabold">{L(`${N(list.length * TIERS.length)}টির মধ্যে ${N(earned)}টি পদক`, `${earned} of ${list.length * TIERS.length} medals`)}</p>
+      </section>
+
+      <MedalGroup title={L(`${classLabel}: আমার বই`, `${classLabel}: my books`)} items={classList} />
+      <MedalGroup title={L('সব কিছুতে', 'Everything')} items={general} />
+    </div>
+  )
+}
+
+function MedalGroup({ title, items }: { title: string; items: Achievement[] }) {
+  return (
+    <section>
+      <h2 className="mb-3 text-2xl font-extrabold">{title}</h2>
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {items.map((a, i) => (
+          <MedalCard key={a.id} a={a} i={i} />
+        ))}
+      </div>
+    </section>
+  )
+}
+
+function MedalCard({ a, i }: { a: Achievement; i: number }) {
+  const { L, N, pick } = useT()
+  const tier = tierOf(a)
+  const cur = tier > 0 ? TIERS[tier - 1] : null
+  const next = tier < a.goals.length ? a.goals[tier] : null
+  const from = tier > 0 ? a.goals[tier - 1] : 0
+  const share = next === null ? 1 : Math.max(0, Math.min(1, (a.value - from) / (next - from)))
+  const fmt = (n: number) => `${N(n)}${a.percent ? '%' : ''}`
+  const Icon = a.icon
+  return (
+    <motion.article
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: Math.min(i, 9) * 0.04 }}
+      className="lift flex items-center gap-4 rounded-3xl bg-white p-4 shadow"
+    >
+      <motion.div
+        className="flex size-20 shrink-0 items-center justify-center rounded-full border-[6px] text-3xl font-extrabold"
+        style={
+          cur
+            ? { background: `radial-gradient(circle at 32% 28%, ${cur.ring}, ${cur.color} 62%)`, borderColor: cur.ring, color: 'white', boxShadow: `0 4px 14px ${cur.color}55` }
+            : { background: '#f1ece6', borderColor: '#e6dfd7', color: 'rgba(43,26,16,.3)' }
+        }
+        animate={tier === TIERS.length ? { rotate: [0, -6, 6, 0] } : undefined}
+        transition={{ repeat: Infinity, duration: 3, repeatDelay: 2 }}
+      >
+        {typeof Icon === 'string' ? <span className="leading-none">{Icon}</span> : <Icon size={34} strokeWidth={2.4} />}
+      </motion.div>
+      <div className="min-w-0 flex-1">
+        <h3 className="truncate text-lg leading-snug font-extrabold">{pick(a.title)}</h3>
+        <p className="text-sm font-bold" style={{ color: cur?.color ?? 'rgba(43,26,16,.5)' }}>
+          {cur ? pick(cur.name) : L('এখনও পাওনি', 'Not yet')}
+        </p>
+        <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-ink/10">
+          <div className="h-full rounded-full transition-all" style={{ width: `${share * 100}%`, background: next === null ? TIERS[TIERS.length - 1].color : TIERS[tier].color }} />
+        </div>
+        <p className="mt-1 text-sm text-ink/65">
+          {next === null
+            ? L(`সব পদক! ${fmt(a.value)} ${a.percent ? '' : pick(a.unit)}`, `All medals! ${fmt(a.value)} ${a.percent ? '' : pick(a.unit)}`)
+            : a.percent
+              ? L(`${fmt(a.value)} শেষ · ${pick(TIERS[tier].name)} পদক ${fmt(next)}-এ`, `${fmt(a.value)} done · ${pick(TIERS[tier].name)} at ${fmt(next)}`)
+              : `${fmt(a.value)} / ${fmt(next)} ${pick(a.unit)}`}
+        </p>
+        <div className="mt-1.5 flex gap-1" aria-label={L(`${N(tier)}টি পদক`, `${tier} of 5 medals`)}>
+          {TIERS.map((t, k) => (
+            <span key={k} className="h-1.5 flex-1 rounded-full" style={{ background: k < tier ? t.color : 'rgba(43,26,16,.1)' }} />
+          ))}
+        </div>
+      </div>
+    </motion.article>
   )
 }
