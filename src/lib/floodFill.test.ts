@@ -56,6 +56,14 @@ describe('eraseObject', () => {
   const red: [number, number, number] = [229, 57, 53]
   const blue: [number, number, number] = [74, 168, 255]
 
+  it('takes the faint edge of a stroke with it, but not a solid shape beside it', () => {
+    const p = paintWith([[0, 0, red], [1, 0, red], [3, 0, blue]])
+    p.set([12, 200, 90, 20], 2 * 4) // faint edge pixel with a junk colour
+    expect(eraseObject(p, W, H, 0, 0)).toBe(3)
+    expect(p[2 * 4 + 3]).toBe(0)
+    expect(p[3 * 4 + 3]).toBe(255)
+  })
+
   it('removes one touching shape of one colour and leaves the rest', () => {
     const p = paintWith([[0, 0, red], [1, 0, red], [2, 0, red], [3, 0, blue], [6, 0, red]])
     expect(eraseObject(p, W, H, 1, 0)).toBe(3)

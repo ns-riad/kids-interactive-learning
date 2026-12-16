@@ -1,10 +1,12 @@
 .lesson-reader .lesson-actions { justify-content: center; }
 .lesson-reader .lesson-actions > button:disabled { display: none; }
 
-/* The page stays centred whether the drawing panel is open or closed. */
+/* Desktop: the page on the left, and ONE panel on its right holding everything else
+   (steps, page turning, read or draw, drawing tools and colours). */
 @media (width >= 64rem) {
   .lesson-reader {
     --page-height: calc(100dvh - var(--topbar-h, 4rem) - 6rem);
+    --panel: 15rem;
     padding-bottom: 0;
   }
   .lesson-reader.is-teaching {
@@ -12,77 +14,87 @@
     margin-top: -5rem;
     padding-bottom: 5rem;
   }
-  .lesson-reader main { max-width: min(100%, 100dvh + 18rem); }
+  /* Wide enough for the page (about 0.72 of its height) and the panel, no wider. */
+  .lesson-reader main { max-width: min(100%, calc(var(--page-height) * 0.75 + var(--panel) + 4rem)); }
   .lesson-reader section {
     display: grid;
-    grid-template-columns: 12rem minmax(0, 1fr) 12rem;
-    grid-template-rows: auto 1fr;
+    grid-template-columns: minmax(0, 1fr) var(--panel);
+    grid-template-rows: auto auto 1fr;
     column-gap: 1.5rem;
     align-items: start;
   }
-  .reader-pages, .book-drawing, .book-viewport, .book-sheet { display: contents; }
+  .reader-pages, .book-drawing, .book-viewport, .book-sheet, .drawing-panel { display: contents; }
   .book-paper {
-    grid-column: 2;
-    grid-row: 1 / 3;
+    grid-column: 1;
+    grid-row: 1 / 4;
     justify-self: center;
     max-width: 100%;
   }
   .book-paper:not(.book-zoom) > img, .book-zoom { max-height: var(--page-height); }
   .book-zoom { width: 100%; }
+
+  /* Panel, part 1: steps and page controls in one white card. */
   .lesson-reader .lesson-progress {
     position: static;
-    grid-area: 1 / 1;
-    display: flex;
-    flex-direction: column-reverse;
-    gap: .5rem;
+    grid-area: 1 / 2;
     margin: 0;
-    padding: .75rem 1rem;
+    padding: 1rem 1rem .5rem;
     border-radius: 1.5rem 1.5rem 0 0;
     background: white;
   }
-  .lesson-reader .lesson-progress button { height: .625rem; }
+  .lesson-reader .lesson-progress p { margin: .5rem 0 0; font-size: 1rem; }
+  .lesson-reader .lesson-progress button { height: .5rem; }
   .book-controls {
     position: static;
-    grid-area: 2 / 1;
+    grid-area: 2 / 2;
     flex-direction: column;
     align-items: stretch;
-    padding: .75rem;
+    gap: .5rem;
+    padding: .5rem 1rem 1rem;
     border-radius: 0 0 1.5rem 1.5rem;
     background: white;
     box-shadow: 0 6px 12px -6px rgb(43 26 16 / .18);
   }
-  .book-controls > div:first-child { justify-content: center; }
-  .book-controls > div:first-child > span { padding: 0 .375rem; box-shadow: none; white-space: nowrap; }
-  .book-controls > div:first-child > span > span { margin-left: .5rem; }
+  .book-controls > div:first-child { justify-content: space-between; }
+  .book-controls > div:first-child > span { box-shadow: none; background: none; white-space: nowrap; }
   .book-controls > div:last-child { flex-direction: column; gap: .5rem; }
   .book-controls button { background: var(--color-cream); box-shadow: none; }
-  .book-controls > div:last-child button { width: 100%; height: 2.75rem; gap: .5rem; font-size: 1rem; font-weight: bold; }
+  .book-controls > div:last-child button { width: 100%; height: 2.5rem; gap: .5rem; font-size: 1rem; font-weight: bold; }
+  .book-controls > div:last-child button span { display: inline; }
 
-  .drawing-panel {
-    display: block;
-    grid-area: 1 / 3 / 3;
+  /* Panel, part 2: drawing tools and colours, under the first card. */
+  .drawing-tools {
+    grid-area: 3 / 2;
+    position: static;
+    margin-top: .75rem;
     padding: 1rem;
     border-radius: 1.5rem;
     background: white;
     box-shadow: 0 4px 12px rgb(43 26 16 / .1);
   }
-  .drawing-tools { position: static; background: none; padding: 0; box-shadow: none; }
-  .drawing-row { flex-wrap: wrap; overflow: visible; }
-  .drawing-row > span { display: none; }
-  .drawing-row .drawing-option { order: 1; }
+  .drawing-row { display: grid; grid-template-columns: repeat(4, 2.75rem); justify-content: space-between; gap: .5rem; overflow: visible; }
+  .drawing-row > span[class*="w-px"] { display: none; }
+  .drawing-erase { grid-column: 1 / -1; order: 1; justify-content: stretch; }
+  .drawing-history { order: 2; }
+  .drawing-erase button { flex: 1; }
+  .drawing-erase .erase-label { display: inline; }
   .drawing-palette {
     display: grid;
-    grid-template-columns: repeat(3, auto);
-    gap: .75rem;
-    padding-block: .75rem;
-    margin-top: 1rem;
+    grid-template-columns: repeat(4, 2.25rem);
+    justify-content: space-between;
+    gap: .625rem;
+    padding-top: .875rem;
+    margin-top: .875rem;
     border-top: 1px solid rgb(43 26 16 / .1);
   }
-  .lesson-reader .lesson-actions { padding-bottom: .75rem; }
+  .book-drawing > .drawing-panel > p { display: none; }
+
+  /* Quiz and Next centred under the page, not under page and panel. */
+  .lesson-reader .lesson-actions { padding: .75rem calc(var(--panel) + 1.5rem) .75rem 0; }
   .lesson-reader .lesson-actions > span { position: relative; }
   .lesson-reader .lesson-actions [aria-controls="teacher-notes"] { position: absolute; right: calc(100% + .5rem); }
   .reader-pages > p {
-    grid-area: 1 / 2 / 3;
+    grid-area: 1 / 1 / 4;
     align-self: end;
     z-index: 1;
     max-height: 45dvh;
@@ -144,11 +156,12 @@
   .book-controls > div > span { padding-inline: .5rem; white-space: nowrap; }
 
   .book-drawing { gap: .25rem; }
-  .drawing-panel > p, .drawing-row > span { display: none; }
+  .drawing-panel > p, .drawing-row > span[class*="w-px"] { display: none; }
   .drawing-tools { position: relative; top: auto; padding: .25rem 0; }
   .drawing-row { gap: .125rem; overflow: visible; }
   .drawing-row button { flex-shrink: 1; width: 2.75rem; height: 2.5rem; }
   .drawing-row [data-tool="brush"] { order: -1; }
+  .drawing-row .drawing-erase button { width: 2.25rem; height: 2.25rem; padding: 0; }
   .drawing-swatch { display: flex; }
   .drawing-palette {
     display: none;

@@ -11,7 +11,7 @@ import { playCorrect } from '../lib/sfx'
 const COLORS = ['#e53935', '#ff8a3d', '#ffcf4a', '#3bb273', '#1b5e20', '#4aa8ff', '#1e3a8a', '#8e6cf0', '#f06292', '#8d5524', '#9e9e9e', '#212121']
 const SIZES = [10, 22, 40]
 type Tool = 'brush' | 'fill' | 'eraser'
-/** Stroke: rub out where the finger goes. Object: tap to remove a whole shape or line. */
+/** Stroke: rub out where the finger goes. Object: touch or rub over a shape or line to remove all of it. */
 type EraseMode = 'stroke' | 'object'
 const UNDO_LIMIT = 15
 const TAP_SLOP = 8 // CSS pixels
@@ -34,7 +34,7 @@ export function PageDrawing({ book, page, overlay }: { book: Book; page: number;
   const undo = useRef<ImageData[]>([])
   const redo = useRef<ImageData[]>([])
   const last = useRef<{ x: number; y: number } | null>(null)
-  /** Fill and whole-shape erase act on a tap, so a finger that scrolls the page paints nothing. */
+  /** Fill acts on a tap, so a finger that scrolls the page paints nothing. */
   const tap = useRef<{ id: number; x: number; y: number } | null>(null)
   const saveTimer = useRef<number | undefined>(undefined)
   const [ready, setReady] = useState(false)
@@ -48,7 +48,10 @@ export function PageDrawing({ book, page, overlay }: { book: Book; page: number;
   const [eraseMode, setEraseMode] = useState<EraseMode>('stroke')
   /** Phones: the colours open from one swatch, to keep the toolbar to one row. */
   const [palette, setPalette] = useState(false)
-  const tapTool = tool === 'fill' || (tool === 'eraser' && eraseMode === 'object')
+  const tapTool = tool === 'fill'
+  const objectErase = tool === 'eraser' && eraseMode === 'object'
+  /** Whether this touch of the whole-shape eraser removed anything (else no undo step). */
+  const erased = useRef(false)
 
   // Load the page (for the outlines) and the saved drawing. The parent keys this component
   // by page, so state starts fresh for each page.
@@ -150,7 +153,21 @@ export function PageDrawing({ book, page, overlay }: { book: Book; page: number;
     const p = toCanvas(e)
     pushUndo()
     last.current = p
+    if (objectErase) {
+      erased.current = eraseShapeAt(p)
+      return
+    }
     stroke(p, { x: p.x + 0.1, y: p.y + 0.1 })
+  }
+
+  /** Whole-shape eraser: removes the shape under (or near) this point. */
+  const eraseShapeAt = (p: { x: number; y: number }) => {
+    const c = paintRef.current!
+    const img = ctx().getImageData(0, 0, c.width, c.height)
+    const reach = Math.round((c.width / c.getBoundingClientRect().width) * 14)
+    if (eraseObject(img.data, c.width, c.height, Math.round(p.x), Math.round(p.y), reach) === 0) return false
+    ctx().putImageData(img, 0, 0)
+    return true
   }
 
   /** A tap with the fill or whole-shape tool. */
@@ -167,16 +184,6 @@ export function PageDrawing({ book, page, overlay }: { book: Book; page: number;
         playCorrect()
         scheduleSave()
       } else dropUndo()
-      return
-    }
-    if (tool === 'eraser') {
-      const c = paintRef.current!
-      const img = ctx().getImageData(0, 0, c.width, c.height)
-      const reach = Math.round((c.width / c.getBoundingClientRect().width) * 14)
-      if (eraseObject(img.data, c.width, c.height, Math.round(p.x), Math.round(p.y), reach) > 0) {
-        ctx().putImageData(img, 0, 0)
-        scheduleSave()
-      } else dropUndo()
     }
   }
 
@@ -190,7 +197,10 @@ export function PageDrawing({ book, page, overlay }: { book: Book; page: number;
     if (tap.current && !withinTap(e)) tap.current = null
     if (!e.isPrimary || !last.current) return
     const p = toCanvas(e)
-    stroke(last.current, p)
+    // Rubbing with the whole-shape eraser removes every shape the finger passes over.
+    if (objectErase) {
+      if (eraseShapeAt(p)) erased.current = true
+    } else stroke(last.current, p)
     last.current = p
   }
 
@@ -198,7 +208,11 @@ export function PageDrawing({ book, page, overlay }: { book: Book; page: number;
     if (!e.isPrimary) return
     if (e.type === 'pointerup' && withinTap(e)) tapAt(e)
     tap.current = null
-    if (last.current) scheduleSave()
+    if (last.current) {
+      if (objectErase && !erased.current) dropUndo()
+      else scheduleSave()
+    }
+    erased.current = false
     last.current = null
   }
 
@@ -285,14 +299,27 @@ export function PageDrawing({ book, page, overlay }: { book: Book; page: number;
               </button>
             )}
             {tool === 'eraser' && (
-              <button
-                onClick={() => setEraseMode((m) => (m === 'stroke' ? 'object' : 'stroke'))}
-                aria-label={eraseMode === 'stroke' ? L('ঘষে মুছি', 'Rub out') : L('পুরোটা মুছি', 'Whole shape')}
-                title={eraseMode === 'stroke' ? L('ঘষে মুছি (বদলাতে ছোঁও)', 'Rub out (tap to switch)') : L('পুরোটা মুছি (বদলাতে ছোঁও)', 'Whole shape (tap to switch)')}
-                className={`drawing-option ${round} bg-white`}
-              >
-                {eraseMode === 'stroke' ? <Eraser size={18} /> : <Shapes size={18} />}
-              </button>
+              <span role="radiogroup" aria-label={L('কীভাবে মুছবে', 'How to erase')} className="drawing-erase flex shrink-0 items-center gap-0.5 rounded-full bg-white p-0.5 shadow">
+                {(
+                  [
+                    ['stroke', <Eraser key="s" size={18} />, L('ঘষে মুছি', 'Rub out'), L('ঘষে', 'Rub')],
+                    ['object', <Shapes key="o" size={18} />, L('পুরোটা মুছি', 'Whole shape'), L('পুরোটা', 'Whole')],
+                  ] as const
+                ).map(([m, icon, label, short]) => (
+                  <button
+                    key={m}
+                    role="radio"
+                    aria-checked={eraseMode === m}
+                    aria-label={label}
+                    title={label}
+                    onClick={() => setEraseMode(m)}
+                    className={`flex h-9 items-center justify-center gap-1 rounded-full px-2 text-sm font-bold ${eraseMode === m ? 'bg-grape text-white' : 'text-ink/70'}`}
+                  >
+                    {icon}
+                    <span className="erase-label hidden whitespace-nowrap">{short}</span>
+                  </button>
+                ))}
+              </span>
             )}
             {sized && (
               <button
@@ -304,13 +331,13 @@ export function PageDrawing({ book, page, overlay }: { book: Book; page: number;
                 <span className="rounded-full bg-ink" style={{ width: size / 2.4 + 4, height: size / 2.4 + 4 }} />
               </button>
             )}
-            <button onClick={doUndo} disabled={!canUndo} aria-label={L('আগের মতো', 'Undo')} title={L('আগের মতো', 'Undo')} className={`${round} bg-white disabled:opacity-30`}>
+            <button onClick={doUndo} disabled={!canUndo} aria-label={L('আগের মতো', 'Undo')} title={L('আগের মতো', 'Undo')} className={`drawing-history ${round} bg-white disabled:opacity-30`}>
               <Undo2 size={20} />
             </button>
-            <button onClick={doRedo} disabled={!canRedo} aria-label={L('আবার করি', 'Redo')} title={L('আবার করি', 'Redo')} className={`${round} bg-white disabled:opacity-30`}>
+            <button onClick={doRedo} disabled={!canRedo} aria-label={L('আবার করি', 'Redo')} title={L('আবার করি', 'Redo')} className={`drawing-history ${round} bg-white disabled:opacity-30`}>
               <Redo2 size={20} />
             </button>
-            <button onClick={clear} aria-label={L('সব মুছি', 'Clear')} title={L('সব মুছি', 'Clear')} className={`${round} bg-white text-berry`}>
+            <button onClick={clear} aria-label={L('সব মুছি', 'Clear')} title={L('সব মুছি', 'Clear')} className={`drawing-history ${round} bg-white text-berry`}>
               <Trash2 size={20} />
             </button>
           </div>
@@ -326,7 +353,7 @@ export function PageDrawing({ book, page, overlay }: { book: Book; page: number;
         </div>
         <p className="order-last hidden text-center text-base text-ink/60 sm:block">
           {tool === 'eraser' && eraseMode === 'object'
-            ? L('যে রং বা দাগটা মুছতে চাও, তার উপর ছুঁয়ে দাও।', 'Tap a colour or line to remove all of it.')
+            ? L('যে রং বা দাগটা মুছতে চাও, তার উপর ছুঁয়ে দাও বা ঘষে দাও।', 'Touch or rub over a colour or line to remove all of it.')
             : tool === 'eraser'
               ? L('আঙুল দিয়ে ঘষে মুছে দাও।', 'Rub out with your finger.')
               : tool === 'fill'
@@ -345,8 +372,8 @@ export function PageDrawing({ book, page, overlay }: { book: Book; page: number;
               onPointerMove={move}
               onPointerUp={finish}
               onPointerCancel={finish}
-              className={`absolute inset-0 h-full w-full ${tapTool ? 'cursor-cell' : 'cursor-crosshair'}`}
-              // Tap tools let a finger scroll the page; drawing tools keep the finger for drawing.
+              className={`absolute inset-0 h-full w-full ${tapTool || objectErase ? 'cursor-cell' : 'cursor-crosshair'}`}
+              // Fill lets a finger scroll the page; the other tools keep the finger for drawing.
               style={{ mixBlendMode: 'multiply', touchAction: tapTool ? 'pan-y pinch-zoom' : 'none' }}
             />
             {!ready && <div className="absolute inset-0 flex items-center justify-center bg-white/60 text-xl font-bold">{L('লোড হচ্ছে...', 'Loading...')}</div>}

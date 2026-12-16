@@ -65,6 +65,9 @@ export const hexToRgb = (hex: string): [number, number, number] => {
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255]
 }
 
+/** Alpha below which a painted pixel is an anti-aliased edge, not a colour of its own. */
+const FAINT = 96
+
 /**
  * Object eraser: removes the whole coloured shape (a filled area or one brush stroke) under
  * the finger, that is every touching painted pixel of about the same colour. A tap a little
@@ -90,7 +93,9 @@ export function eraseObject(paint: Uint8ClampedArray, width: number, height: num
   if (seed < 0) return 0
   const s4 = seed * 4
   const [sr, sg, sb] = [paint[s4], paint[s4 + 1], paint[s4 + 2]]
-  const same = (i: number) => paint[i + 3] > 0 && Math.abs(paint[i] - sr) + Math.abs(paint[i + 1] - sg) + Math.abs(paint[i + 2] - sb) < 60
+  // Faint edge pixels of a brush stroke have unreliable colours (the canvas stores them
+  // premultiplied), so they go with the shape they touch; otherwise a thin halo stays behind.
+  const same = (i: number) => paint[i + 3] > 0 && (paint[i + 3] < FAINT || Math.abs(paint[i] - sr) + Math.abs(paint[i + 1] - sg) + Math.abs(paint[i + 2] - sb) < 60)
 
   const seen = new Uint8Array(width * height)
   const stack = [seed]
