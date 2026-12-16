@@ -8,6 +8,7 @@ For any line, `git show <hash> --stat` lists the files it changed.
 
 | Date | Milestone |
 |---|---|
+| 2026-12-16 | Planned desktop homepage fit, developer footer, release month/year, About/Contact and latest-feature notices; optional ticker deferred. No interface changes. |
 | 2026-12-16 | Explore thinking-game routes load with the app; shared games return to Explore when opened there. |
 | 2026-12-16 | Explore games and mirror drawing fit one phone screen on any phone (iPhone and Android checked), no wrapped buttons. |
 | 2026-12-16 | Tap a sticker or medal to see it big with glow and sprinkles; chess and tangram fit on a phone screen; even game cards in both languages. |

@@ -30,7 +30,8 @@ area, drawing on book pages, rewards, and a live classroom quiz.
 
 ```
 Khelaghor Kids
-├── Platform and app shell ................................ [x]  (this file, section 5)
+├── Platform and app shell ................................ [x]  (this file, section 6)
+│   └── Homepage fit, footer and update notices ............ [ ]  docs/plans/homepage.md
 ├── Textbooks: 6 books, every lesson ...................... [~]  docs/plans/textbooks.md
 │   ├── Book pages, reader, lesson player ................. [x]
 │   ├── Quizzes for every lesson (2,081 questions) ........ [x]
@@ -61,6 +62,7 @@ Plan files:
 
 | Module | Plan and progress |
 |---|---|
+| Homepage fit, developer footer and update notices (planned) | [docs/plans/homepage.md](docs/plans/homepage.md) |
 | Textbooks, lessons, learning engine | [docs/plans/textbooks.md](docs/plans/textbooks.md) |
 | Teacher notes per lesson | [docs/plans/teacher-notes.md](docs/plans/teacher-notes.md) |
 | Pre-School | [docs/plans/preschool.md](docs/plans/preschool.md) |
@@ -109,6 +111,9 @@ The owner may reorder this list. Take the top item that is not blocked.
    [IMPLEMENTATION_PLAN.md](docs/academy-play/IMPLEMENTATION_PLAN.md)
 6. **Small extras**: stickers placed on a drawing, avatar items unlocked by medals, tap a word on the book page
    to hear it, English dialogue step with two voices.
+7. **Homepage planning**: compact desktop height, developer footer for Md Nazmus Shakib Riad, release month/year,
+   About/Contact and What's new. A news-style ticker remains an optional idea for later review, with a static
+   notice recommended first. Planning only: [homepage.md](docs/plans/homepage.md).
 
 ## 6. Platform and app shell (done)
 
