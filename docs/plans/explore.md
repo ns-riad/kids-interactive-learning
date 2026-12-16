@@ -105,3 +105,12 @@ not a full opponent game. Both award and save stars through the existing level f
 - Checked with Safari's engine (WebKit) and Chrome at iPhone 17 (402x770 visible), Pixel 9 (412x830),
   iPhone SE (375x560) and a small Android (360x640), in Bangla and English: no page scrolls and no button
   label wraps. Desktop at 1280x860 also fits.
+
+## Navigation reliability (2026-12-16)
+
+- Thinking-game routes are included with the app to avoid waiting for a separate route download on first entry.
+- Brain puzzles, patterns and odd-one-out retain Explore as their back destination when opened there, including
+  after a refresh. Entry from Math and direct links continue to return to the Math hub.
+
+Regression check: `BASE_URL=http://localhost:5276/ node tests/e2e/explore-navigation.e2e.mjs`
+checks all five ladders and shared-game back navigation at phone and desktop widths in both languages.

@@ -45,7 +45,7 @@ export function Explore() {
       <div className="mt-3 grid gap-3 sm:grid-cols-3">
         {games.map(({ to, icon: Icon, title, body }) => (
           <motion.div key={to} whileHover={{ y: -4 }}>
-            <Link to={to} className="flex h-full items-center gap-3 rounded-[2rem] bg-white p-4 shadow">
+            <Link to={to} state={{ from: '/explore' }} className="flex h-full items-center gap-3 rounded-[2rem] bg-white p-4 shadow">
               <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-grape text-white">
                 <Icon size={28} />
               </span>

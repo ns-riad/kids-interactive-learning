@@ -1,4 +1,4 @@
-/** Thinking-game ladders under /explore/<game>, loaded only when one is opened. */
+/** Thinking-game ladders under /explore/<game>, available with the app so first navigation needs no extra download. */
 import { Route, Routes, useParams } from 'react-router-dom'
 import { FreeMirror } from './pages/FreeMirror'
 import { LadderPage } from './pages/LadderPage'

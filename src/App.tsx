@@ -34,11 +34,10 @@ import { DrawingPage, Drawings } from './pages/Drawings'
 import { Teach } from './pages/Teach'
 import { StudentHome } from './pages/StudentHome'
 import type { Lang } from './lib/types'
+import ThinkingRoutes from './thinking/ThinkingRoutes'
 
 /** The live quiz, loaded only when someone opens /play. */
 const PlayRoutes = lazy(() => import('./play/PlayRoutes'))
-/** Thinking-game ladders (/explore/<game>), loaded when one is opened. */
-const ThinkingRoutes = lazy(() => import('./thinking/ThinkingRoutes'))
 
 // Stable references so quiz callbacks don't rebuild every render.
 const bnGroups = [banglaVowels, banglaConsonants]
@@ -60,12 +59,14 @@ function ToPreschool() {
   return <Navigate to={`/preschool${pathname.replace(/^\/play/, '')}`} replace />
 }
 
-/** Frame for a single activity: title from the registry, back to its module, voice check. */
+/** Frame for a single activity: title from the registry, back to the originating hub, voice check. */
 function Activity({ id, voice, children }: { id: string; voice?: Lang; children: ReactNode }) {
   const { pick, lang } = useT()
+  const { state } = useLocation()
   const a = activities.find((x) => x.id === id)!
+  const backTo = state?.from === '/explore' ? '/explore' : `/preschool/${a.module}`
   return (
-    <Page title={pick(a.title)} backTo={`/preschool/${a.module}`}>
+    <Page title={pick(a.title)} backTo={backTo}>
       <VoiceNotice lang={voice ?? lang} />
       {children}
     </Page>
@@ -88,14 +89,7 @@ export default function App() {
           <Route path="/quizzes" element={<Quizzes />} />
           <Route path="/grades" element={<Gradebook />} />
           <Route path="/explore" element={<Explore />} />
-          <Route
-            path="/explore/*"
-            element={
-              <Suspense fallback={<Page>{null}</Page>}>
-                <ThinkingRoutes />
-              </Suspense>
-            }
-          />
+          <Route path="/explore/*" element={<ThinkingRoutes />} />
           <Route path="/teach" element={<Teach />} />
 
           <Route path="/preschool" element={<PreSchool />} />

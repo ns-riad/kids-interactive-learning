@@ -123,6 +123,7 @@ The owner may reorder this list. Take the top item that is not blocked.
 - [x] Grown-up gate (a sum) in front of grown-up areas.
 - [x] PWA: precached app, book pages cached on first view (`book-pages` runtime cache).
 - [x] Break reminder, sound check, fonts (BenSen Handwriting for Bangla).
+- [x] Explore game routes load with the app; shared thinking activities return to their originating hub.
 - [x] Responsive layouts checked on phone (390 px), tablet and desktop (1280 px) in both languages.
 
 ## 7. Standing decisions and constraints
