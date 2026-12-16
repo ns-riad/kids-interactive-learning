@@ -224,3 +224,12 @@ export const slotCentre = (s: Slot) => centroid(s.pts)
 
 /** 3 stars with no help, 2 with one hint, else 1. */
 export const tangramStars = (hints: number) => (hints === 0 ? 3 : hints === 1 ? 2 : 1)
+
+/** Identical triangle pieces can exchange targets and snap to the target rotation.
+ * The three triangle sizes remain distinct, as in a physical tangram set. */
+export function fitsSlot(kind: Kind, rot: number, flip: boolean, slot: Slot) {
+  if (kind !== slot.kind) return false
+  if (kind === 'S' || kind === 'M' || kind === 'L') return true
+  const [cx, cy] = slotCentre(slot)
+  return sameShape(shapeOf(kind, rot, flip), slot.pts.map(([x, y]) => [x - cx, y - cy]))
+}

@@ -57,3 +57,16 @@ it('each selectable chess piece has a solvable puzzle in its band', () => {
     }
   })
 }, 20000)
+
+it('allows same-size triangles to exchange targets regardless of rotation', async () => {
+  const { fitsSlot, placeShape } = await import('./games/tangram')
+  for (const kind of ['S', 'M', 'L'] as const) {
+    const slot = { kind, pts: placeShape(kind, 3, false, 4, 5) }
+    for (let rot = 0; rot < 8; rot++) expect(fitsSlot(kind, rot, false, slot)).toBe(true)
+    expect(fitsSlot('Q', 0, false, slot)).toBe(false)
+  }
+  expect(fitsSlot('S', 0, false, { kind: 'L', pts: placeShape('L', 0, false, 0, 0) })).toBe(false)
+  const square = { kind: 'Q' as const, pts: placeShape('Q', 0, false, 0, 0) }
+  expect(fitsSlot('Q', 0, false, square)).toBe(true)
+  expect(fitsSlot('Q', 1, false, square)).toBe(false)
+})

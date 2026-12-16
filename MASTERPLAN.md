@@ -79,7 +79,7 @@ stops midway, the plan file shows exactly what is finished. When a stream is don
 
 | Stream | Scope | Progress kept in |
 |---|---|---|
-| (other) | Explore: five playable ladders, 60 levels each; textured chess board, classic pieces, compact picker, tangram side controls and parental level unlock; upper-class bands reserved | [explore.md](docs/plans/explore.md) |
+| (other) | Explore: five playable ladders, 60 levels each; plain chess board, aligned puzzle panels, interchangeable same-size tangram triangles, tangram side controls and parental level unlock; upper-class bands reserved | [explore.md](docs/plans/explore.md) |
 
 Done in this round (2026-12-16):
 

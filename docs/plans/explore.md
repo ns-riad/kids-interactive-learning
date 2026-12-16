@@ -67,3 +67,12 @@ not a full opponent game. Both award and save stars through the existing level f
   sits below the board, with centered choices and no stretched empty panel.
 - Blocked squares use centered crossed markers, with a bilingual explanation.
 - The artwork is a local vector recreation of the supplied visual reference.
+
+## Puzzle panel refinements (2026-12-16)
+
+- Chess uses plain blue squares. The desktop picker and board share the same grid row.
+- Sudoku has a centered full-width keypad, status row and hint below its board.
+- Tangram previews share a common scale. Equal-size triangles exchange slots and
+  rotate to fit automatically; different triangle sizes remain distinct.
+- Tangram uses a compact two-column desktop picker and a three-column tray below
+  the board on phones. Hints highlight the matching target as well as orienting the piece.

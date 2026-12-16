@@ -106,9 +106,9 @@ export function SudokuGame({ level, kidId, onFinish }: GameProps) {
   const left = values.filter((v) => !v).length
 
   return (
-    <div className="flex flex-col items-center gap-4 lg:flex-row lg:items-start lg:justify-center">
+    <div className="mx-auto flex max-w-[30rem] flex-col items-center gap-4">
       <div
-        className="grid aspect-square w-full max-w-[min(92vw,30rem)] overflow-hidden rounded-3xl border-4 border-ink bg-ink shadow-xl"
+        className="grid aspect-square w-full max-w-[30rem] overflow-hidden rounded-3xl border-4 border-ink bg-ink shadow-xl"
         style={{ gridTemplateColumns: `repeat(${n}, 1fr)` }}
         role="grid"
         aria-label={L('সুডোকু', 'Sudoku')}
@@ -144,8 +144,8 @@ export function SudokuGame({ level, kidId, onFinish }: GameProps) {
         })}
       </div>
 
-      <div className="flex w-full max-w-[30rem] flex-col gap-3 lg:w-64">
-        <div className={`grid gap-2 ${n === 9 ? 'grid-cols-5 lg:grid-cols-3' : n === 6 ? 'grid-cols-6 lg:grid-cols-3' : 'grid-cols-4 lg:grid-cols-2'}`}>
+      <div className="flex w-full flex-col items-center gap-3">
+        <div className={`grid w-full gap-2 ${n === 9 ? 'grid-cols-5' : n === 6 ? 'grid-cols-4' : 'grid-cols-5'}`}>
           {Array.from({ length: n }, (_, k) => k + 1).map((v) => (
             <motion.button
               key={v}
@@ -162,11 +162,11 @@ export function SudokuGame({ level, kidId, onFinish }: GameProps) {
             <Eraser size={28} />
           </motion.button>
         </div>
-        <div className="flex items-center justify-between gap-2 rounded-2xl bg-white/80 p-3 text-lg font-bold shadow">
+        <div className="flex w-full items-center justify-between gap-2 rounded-2xl bg-white/80 p-3 text-lg font-bold shadow">
           <span>{L(`বাকি ${N(left)}টি`, `${left} to go`)}</span>
           <span className={mistakes ? 'text-berry' : 'text-leaf'}>{L(`ভুল ${N(mistakes)}`, `Mistakes ${mistakes}`)}</span>
         </div>
-        <motion.button whileHover={{ y: -3 }} whileTap={{ scale: 0.95 }} onClick={hint} className="flex items-center justify-center gap-2 rounded-full bg-sun/90 px-4 py-2 text-lg font-bold shadow">
+        <motion.button whileHover={{ y: -3 }} whileTap={{ scale: 0.95 }} onClick={hint} className="flex w-full items-center justify-center gap-2 rounded-2xl bg-sun/90 px-4 py-2 text-lg font-bold shadow">
           <Lightbulb size={20} /> {L('একটা সাহায্য (১ ভুল ধরা হবে)', 'A hint (counts as 1 mistake)')}
         </motion.button>
       </div>
