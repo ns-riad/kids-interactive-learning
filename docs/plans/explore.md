@@ -58,3 +58,12 @@ not a full opponent game. Both award and save stars through the existing level f
   selected piece's colour. SVG focus uses a thin stroke instead of the global outline.
 - Parental Control has a device setting to unlock all available ladder levels or restore
   normal progression. This preserves stars and applies to both maps and direct routes.
+
+## Chess reference design (2026-12-16)
+
+- Blue and pale-grey textured squares, board coordinates, and classic white/charcoal
+  vector pieces replace the coloured piece theme.
+- The compact desktop picker sizes to its contents with two columns. On phones it
+  sits below the board, with centered choices and no stretched empty panel.
+- Blocked squares use centered crossed markers, with a bilingual explanation.
+- The artwork is a local vector recreation of the supplied visual reference.

@@ -8,6 +8,7 @@ For any line, `git show <hash> --stat` lists the files it changed.
 
 | Date | Milestone |
 |---|---|
+| 2026-12-16 | Chess visual refresh with textured blue board, classic pieces, compact responsive picker and explained obstacle markers. |
 | 2026-12-16 | Live quiz: six more question types, homework games with a closing time, solo practice. |
 | 2026-12-16 | Math interactive steps for all 40 Math lessons; teacher notes for all 213 lessons. |
 | 2026-12-16 | Teacher word cards for students, privacy page, progress backup and restore. |
