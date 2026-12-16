@@ -1,4 +1,4 @@
-import { Award, Blocks, BookOpen, CircleHelp, ClipboardList, Flame, Radio, RotateCcw, Star, Telescope, Users, Zap } from 'lucide-react'
+import { Award, Blocks, BookOpen, CircleHelp, ClipboardList, Flame, Palette, Radio, RotateCcw, Star, Telescope, Users, Zap } from 'lucide-react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { useState, type ReactNode } from 'react'
 import { Link, Navigate } from 'react-router-dom'
@@ -183,16 +183,17 @@ export function StudentHome() {
         </div>
       </section>
 
-      <section className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+      <section className="mt-6 flex flex-wrap gap-3">
         {[
           { to: '/play', icon: Radio, label: L('লাইভ কুইজ', 'Live quiz'), color: 'text-berry' },
           { to: '/quizzes', icon: CircleHelp, label: L('সব কুইজ', 'All quizzes'), color: 'text-grape' },
           { to: '/grades', icon: ClipboardList, label: L('গ্রেডবুক', 'Gradebook'), color: 'text-leaf' },
           { to: '/explore', icon: Telescope, label: L('আরও জানি', 'Explore'), color: 'text-grape' },
           { to: '/stickers', icon: Award, label: L('স্টিকার বই', 'Stickers'), color: 'text-tiger' },
+          { to: '/drawings', icon: Palette, label: L('আমার ছবি', 'My drawings'), color: 'text-berry' },
           { to: '/parents', icon: Users, label: L('বড়দের জন্য', 'Grown-ups'), color: 'text-leaf' },
         ].map(({ to, icon: Icon, label, color }) => (
-          <Link key={to} to={to} className="lift flex items-center justify-center gap-2 whitespace-nowrap rounded-full bg-white px-3 py-3 text-lg font-bold shadow sm:px-4">
+          <Link key={to} to={to} className="lift flex grow basis-[calc(50%-0.375rem)] items-center justify-center gap-2 whitespace-nowrap rounded-full bg-white px-3 py-3 text-lg font-bold shadow sm:basis-[calc(25%-0.6rem)] sm:px-4">
             <Icon size={22} className={color} /> {label}
           </Link>
         ))}

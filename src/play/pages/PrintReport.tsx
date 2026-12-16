@@ -46,7 +46,7 @@ function Printable() {
   )
 
   return (
-    <div className="print-report mx-auto max-w-4xl bg-white p-8 text-base text-ink">
+    <div className="print-report mx-auto max-w-4xl bg-white p-4 text-base text-ink sm:p-8">
       <style>{`
         @media print {
           @page { size: A4; margin: 14mm; }
@@ -56,11 +56,11 @@ function Printable() {
           section { break-inside: avoid; }
         }
       `}</style>
-      <div className="no-print mb-6 flex flex-wrap items-center gap-2">
-        <Link to={`/play/reports/${id}`} className="lift flex items-center gap-2 rounded-full bg-cream px-5 py-2 text-lg font-bold shadow">
+      <div className="no-print mb-6 grid gap-2 sm:flex sm:items-center sm:justify-between">
+        <Link to={`/play/reports/${id}`} className="lift flex items-center justify-center gap-2 rounded-full bg-cream px-5 py-2 text-lg font-bold shadow">
           <ArrowLeft /> {L('ফলাফলে ফিরুন', 'Back to the report')}
         </Link>
-        <button className="lift flex items-center gap-2 rounded-full bg-tiger px-5 py-2 text-lg font-bold text-white shadow" onClick={() => print()}>
+        <button className="lift flex items-center justify-center gap-2 rounded-full bg-tiger px-5 py-2 text-lg font-bold text-white shadow" onClick={() => print()}>
           <Printer /> {L('প্রিন্ট বা PDF হিসেবে সংরক্ষণ', 'Print or save as PDF')}
         </button>
       </div>
@@ -75,7 +75,7 @@ function Printable() {
       </header>
 
       <section className="mt-6 grid gap-6 sm:grid-cols-2">
-        <table>
+        <table className="w-full">
           <tbody>
             {row(L('শিক্ষক', 'Instructor'), game.hostName || '-')}
             {row(L('শুরু', 'Started'), new Date(game.createdAt).toLocaleString())}
@@ -98,7 +98,7 @@ function Printable() {
         </table>
       </section>
 
-      <section className="mt-6 grid gap-6 sm:grid-cols-2">
+      <section className="mt-6 grid gap-6">
         <div>
           <h2 className="text-xl font-extrabold">{L('স্কোরের বিস্তার', 'Spread of scores')}</h2>
           <ScoreHistogram percents={players.map((p) => p.percent)} />
@@ -109,7 +109,7 @@ function Printable() {
         </div>
       </section>
 
-      <section className="mt-6">
+      <section className="mt-6 overflow-x-auto">
         <h2 className="text-xl font-extrabold">{L('র‍্যাংকিং', 'Rankings')}</h2>
         <table className="mt-2 w-full text-left">
           <thead>
@@ -158,7 +158,11 @@ function Printable() {
               {L('সঠিক উত্তর', 'Right answer')}: <b>{q.correctText}</b>
             </p>
           )}
-          {q.counts.length > 0 && <DistributionChart q={game.questions[q.q]} counts={q.counts} correct={q.correctIdx} />}
+          {q.counts.length > 0 && (
+            <div className="mt-3">
+              <DistributionChart q={game.questions[q.q]} counts={q.counts} correct={q.correctIdx} />
+            </div>
+          )}
           {q.commonWrong.length > 0 && (
             <p className="text-ink/70">
               {L('সাধারণ ভুল', 'Common wrong answers')}: {q.commonWrong.map((w) => `${w.text} (${w.n})`).join(', ')}

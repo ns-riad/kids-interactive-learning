@@ -27,6 +27,7 @@ import { Profiles } from './pages/Profiles'
 import { Quizzes } from './pages/Quizzes'
 import { Review } from './pages/Review'
 import { Stickers } from './pages/Stickers'
+import { DrawingPage, Drawings } from './pages/Drawings'
 import { Teach } from './pages/Teach'
 import { StudentHome } from './pages/StudentHome'
 import type { Lang } from './lib/types'
@@ -123,6 +124,8 @@ export default function App() {
             <Route key={p} path={p} element={<ToPreschool />} />
           ))}
           <Route path="/stickers" element={<Stickers />} />
+          <Route path="/drawings" element={<Drawings />} />
+          <Route path="/drawings/:bookId/:page" element={<DrawingPage />} />
           <Route path="/parents" element={<Parents />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

@@ -32,3 +32,20 @@ export const drawingKey = (kidId: string, bookId: string, page: number) => `${ki
 export const loadDrawing = (key: string) => run<Blob | undefined>('readonly', (s) => s.get(key)).catch(() => undefined)
 export const saveDrawing = (key: string, png: Blob) => run<void>('readwrite', (s) => s.put(png, key)).catch(() => undefined)
 export const deleteDrawing = (key: string) => run<void>('readwrite', (s) => s.delete(key)).catch(() => undefined)
+
+export type SavedDrawing = { key: string; bookId: string; page: number; png: Blob }
+
+/** Every drawing a child has saved, in no particular order. */
+export async function listDrawings(kidId: string): Promise<SavedDrawing[]> {
+  const prefix = `${kidId}:`
+  const range = IDBKeyRange.bound(prefix, prefix + '￿')
+  try {
+    const [keys, blobs] = await Promise.all([run<IDBValidKey[]>('readonly', (s) => s.getAllKeys(range)), run<Blob[]>('readonly', (s) => s.getAll(range))])
+    return keys.map((k, i) => {
+      const [, bookId, page] = String(k).split(':')
+      return { key: String(k), bookId, page: Number(page), png: blobs[i] }
+    })
+  } catch {
+    return []
+  }
+}

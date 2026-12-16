@@ -1,8 +1,9 @@
 import { ArrowRight, Volume2 } from 'lucide-react'
 import { motion } from 'framer-motion'
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useT } from '../i18n/useT'
 import { useStore } from '../lib/progress/ProgressContext'
+import { newSeed, withSeed } from '../lib/seeded'
 import { playTryAgain } from '../lib/sfx'
 import { useCelebrate } from './Celebrate'
 import { Mascot } from './Mascot'
@@ -34,17 +35,20 @@ export function Quiz({
   const { t } = useT()
   const celebrate = useCelebrate()
   const store = useStore()
-  const [round, setRound] = useState<QuizRound>(makeRound)
+  // The round is rebuilt from its seed whenever makeRound changes (a language switch), so the
+  // same question shows in the new language straight away.
+  const [seed, setSeed] = useState(newSeed)
+  const round = useMemo(() => withSeed(seed, makeRound), [seed, makeRound])
   const [wrong, setWrong] = useState<Set<string>>(new Set())
   const [solved, setSolved] = useState(false)
   const advance = useRef<number | undefined>(undefined)
 
   const next = useCallback(() => {
     window.clearTimeout(advance.current)
-    setRound(makeRound())
+    setSeed(newSeed())
     setWrong(new Set())
     setSolved(false)
-  }, [makeRound])
+  }, [])
 
   useEffect(() => {
     round.speakPrompt?.()

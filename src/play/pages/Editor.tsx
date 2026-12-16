@@ -250,36 +250,42 @@ function EditorInner({ initial, isNew }: { initial: QuizDoc; isNew: boolean }) {
           </label>
         </section>
 
-        {/* toolbar */}
-        <div className="flex flex-wrap items-center gap-2">
-          <button className={btnSoft} onClick={h.undo} disabled={!h.canUndo} aria-label={L('ফিরিয়ে নিন', 'Undo')} title="Ctrl+Z">
-            <Undo2 size={20} />
-          </button>
-          <button className={btnSoft} onClick={h.redo} disabled={!h.canRedo} aria-label={L('আবার করুন', 'Redo')} title="Ctrl+Shift+Z">
-            <Redo2 size={20} />
-          </button>
-          <button className={btnSoft} onClick={() => setPanel('academy')}>
-            <BookOpen size={20} /> {L('বইয়ের পাঠ থেকে', 'From book lessons')}
-          </button>
-          <button className={btnSoft} onClick={() => setPanel('file')}>
-            <FileSpreadsheet size={20} /> {L('CSV / Excel থেকে', 'From CSV or Excel')}
-          </button>
-          <button className={btnSoft} onClick={() => setPanel('settings')}>
-            <Settings2 size={20} /> {L('স্কোর ও সময়', 'Scoring and timing')}
-          </button>
-          <button className={btnSoft} onClick={() => setPanel('preview')} disabled={!q}>
-            <Eye size={20} /> {L('দেখে নিন', 'Preview')}
-          </button>
-          <span className="ml-auto text-ink/60" role="status">
-            {saved === 'saved' ? L('সংরক্ষিত', 'Saved') : saved === 'saving' ? L('সংরক্ষণ হচ্ছে...', 'Saving...') : saved === 'error' ? L('সংরক্ষণ হয়নি', 'Not saved') : L('পরিবর্তন আছে', 'Unsaved changes')}
-          </span>
-          <button className={btnSoft} onClick={() => void save(quiz)}>
-            <Save size={20} /> {L('সংরক্ষণ', 'Save')}
-          </button>
-          <button className={btnMain} disabled={!ready} onClick={() => setHosting(true)} title={!ready ? L('নাম দিন আর সব প্রশ্ন শেষ করুন', 'Add a title and finish every question') : ''}>
-            <Play size={20} /> {L('প্রকাশ ও লাইভ খেলা', 'Publish and host')}
-          </button>
-        </div>
+        {/* toolbar: tools on the first row; preview, save and host on the second */}
+        <section className="flex flex-col gap-3 rounded-[2rem] bg-white/70 p-3 shadow">
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+            <div className="grid grid-cols-2 gap-2">
+              <button className={`${btnSoft} px-3`} onClick={h.undo} disabled={!h.canUndo} aria-label={L('ফিরিয়ে নিন', 'Undo')} title="Ctrl+Z">
+                <Undo2 size={20} />
+              </button>
+              <button className={`${btnSoft} px-3`} onClick={h.redo} disabled={!h.canRedo} aria-label={L('আবার করুন', 'Redo')} title="Ctrl+Shift+Z">
+                <Redo2 size={20} />
+              </button>
+            </div>
+            <button className={`${btnSoft} px-3 text-base leading-snug sm:px-5 sm:text-lg sm:whitespace-nowrap`} onClick={() => setPanel('settings')}>
+              <Settings2 size={20} className="shrink-0" /> {L('স্কোর ও সময়', 'Scoring and timing')}
+            </button>
+            <button className={`${btnSoft} px-3 text-base leading-snug sm:px-5 sm:text-lg sm:whitespace-nowrap`} onClick={() => setPanel('academy')}>
+              <BookOpen size={20} className="shrink-0" /> {L('বইয়ের পাঠ থেকে', 'From book lessons')}
+            </button>
+            <button className={`${btnSoft} px-3 text-base leading-snug sm:px-5 sm:text-lg sm:whitespace-nowrap`} onClick={() => setPanel('file')}>
+              <FileSpreadsheet size={20} className="shrink-0" /> {L('CSV / Excel থেকে', 'From CSV or Excel')}
+            </button>
+          </div>
+          <div className="grid grid-cols-2 items-center gap-2 border-t border-ink/10 pt-3 sm:flex">
+            <span className="col-span-2 text-center text-ink/60 sm:mr-auto sm:text-left" role="status">
+              {saved === 'saved' ? L('সংরক্ষিত', 'Saved') : saved === 'saving' ? L('সংরক্ষণ হচ্ছে...', 'Saving...') : saved === 'error' ? L('সংরক্ষণ হয়নি', 'Not saved') : L('পরিবর্তন আছে', 'Unsaved changes')}
+            </span>
+            <button className={`${btnSoft} whitespace-nowrap`} onClick={() => setPanel('preview')} disabled={!q}>
+              <Eye size={20} className="shrink-0" /> {L('দেখে নিন', 'Preview')}
+            </button>
+            <button className={`${btnSoft} whitespace-nowrap`} onClick={() => void save(quiz)}>
+              <Save size={20} className="shrink-0" /> {L('সংরক্ষণ', 'Save')}
+            </button>
+            <button className={`${btnMain} col-span-2 whitespace-nowrap`} disabled={!ready} onClick={() => setHosting(true)} title={!ready ? L('নাম দিন আর সব প্রশ্ন শেষ করুন', 'Add a title and finish every question') : ''}>
+              <Play size={20} className="shrink-0" /> {L('প্রকাশ ও লাইভ খেলা', 'Publish and host')}
+            </button>
+          </div>
+        </section>
         {saved === 'error' && (
           <p className="-mt-2 mb-3 rounded-2xl bg-berry/10 p-3 text-lg text-berry" role="alert">
             {L('কুইজটি সংরক্ষণ করা গেল না: ', 'The quiz could not be saved: ')}
@@ -302,9 +308,9 @@ function EditorInner({ initial, isNew }: { initial: QuizDoc; isNew: boolean }) {
           </p>
         )}
 
-        <div className="grid gap-4 md:grid-cols-[17rem_1fr]">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-[17rem_minmax(0,1fr)]">
           {/* question list */}
-          <aside className="flex flex-col gap-2">
+          <aside className="flex min-w-0 flex-col gap-2">
             <ol className="flex flex-col gap-2">
               {quiz.questions.map((x, i) => (
                 <li key={x.id}>
@@ -418,10 +424,10 @@ function QuestionForm({
     })
 
   return (
-    <section className={`${card} flex flex-col gap-4`}>
+    <section className={`${card} flex min-w-0 flex-col gap-4`}>
       <div className="flex flex-wrap items-center gap-2">
         <h2 className="text-2xl font-extrabold">{L(`প্রশ্ন ${N(n)}`, `Question ${n}`)}</h2>
-        <select className={`${input} w-auto`} value={q.type} onChange={(e) => changeType(e.target.value as QType)} aria-label={L('প্রশ্নের ধরন', 'Question type')}>
+        <select className={`${input} w-auto min-w-0 max-w-full flex-1 sm:flex-none`} value={q.type} onChange={(e) => changeType(e.target.value as QType)} aria-label={L('প্রশ্নের ধরন', 'Question type')}>
           {(Object.keys(TYPE_LABELS) as QType[]).map((t) => (
             <option key={t} value={t}>
               {L(...TYPE_LABELS[t])}
@@ -488,7 +494,7 @@ function QuestionForm({
       </div>
 
       {hasOptions && (
-        <fieldset className="flex flex-col gap-2">
+        <fieldset className="flex min-w-0 flex-col gap-2">
           <legend className="mb-1 font-bold">
             {q.type === 'order' ? L('সঠিক ক্রমে লিখুন (খেলায় এলোমেলো দেখাবে)', 'Write them in the RIGHT order (players see them mixed up)') : q.type === 'poll' ? L('বিকল্প', 'Options') : L('উত্তর; সঠিকগুলোতে টিক দিন', 'Answers; tick the right ones')}
           </legend>
@@ -509,8 +515,9 @@ function QuestionForm({
                 {o.pic && <span className="rounded-lg bg-white/30 px-2 text-sm">{'emoji' in o.pic ? o.pic.emoji : L('বইয়ের ছবি', 'book picture')}</span>}
                 {(q.type === 'quiz' || q.type === 'multi') && (
                   <button
-                    className={`flex items-center gap-1 rounded-full px-3 py-1.5 font-bold ${right ? 'bg-white text-leaf' : 'bg-white/25'}`}
+                    className={`flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1.5 font-bold sm:px-3 ${right ? 'bg-white text-leaf' : 'bg-white/25'}`}
                     aria-pressed={right}
+                    aria-label={right ? L('সঠিক', 'Right') : L('ভুল', 'Wrong')}
                     onClick={() =>
                       onChange((x) => ({
                         ...x,
@@ -518,12 +525,12 @@ function QuestionForm({
                       }))
                     }
                   >
-                    <Check size={18} /> {right ? L('সঠিক', 'Right') : L('ভুল', 'Wrong')}
+                    <Check size={18} /> <span className="hidden sm:inline">{right ? L('সঠিক', 'Right') : L('ভুল', 'Wrong')}</span>
                   </button>
                 )}
                 {q.options.length > 2 && (
                   <button
-                    className="rounded-full bg-white/25 p-1.5"
+                    className="shrink-0 rounded-full bg-white/25 p-1.5"
                     onClick={() => onChange((x) => ({ ...x, options: x.options.filter((_, j) => j !== i), correct: x.correct.filter((c) => c !== i).map((c) => (c > i ? c - 1 : c)) }))}
                     aria-label={L('বিকল্পটি মুছুন', 'Remove this answer')}
                   >

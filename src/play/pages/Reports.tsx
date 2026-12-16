@@ -194,7 +194,7 @@ function ReportView() {
     <Page title={game.title} backTo="/play/reports">
       <div className="flex flex-col gap-4 py-4">
         <Exports game={game} tables={tables} />
-        <div className="flex flex-wrap gap-2" role="tablist">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="tablist">
           {(
             [
               ['summary', L('সারসংক্ষেপ', 'Summary')],
@@ -203,7 +203,7 @@ function ReportView() {
               ['responses', L('প্রতিটি উত্তর', 'Every answer')],
             ] as const
           ).map(([k, label]) => (
-            <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`rounded-full px-5 py-2 text-lg font-bold shadow ${tab === k ? 'bg-sky text-white' : 'bg-white'}`}>
+            <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`rounded-full px-4 py-2 text-lg font-bold shadow ${tab === k ? 'bg-sky text-white' : 'bg-white'}`}>
               {label}
             </button>
           ))}
@@ -270,7 +270,11 @@ function QuestionsTab({ game, report, table }: { game: GameDoc; report: Report; 
               {L('সঠিক উত্তর', 'Right answer')}: {q.correctText}
             </p>
           )}
-          {q.counts.length > 0 && <DistributionChart q={game.questions[q.q]} counts={q.counts} correct={q.correctIdx} />}
+          {q.counts.length > 0 && (
+            <div className="mt-4">
+              <DistributionChart q={game.questions[q.q]} counts={q.counts} correct={q.correctIdx} />
+            </div>
+          )}
           {q.commonWrong.length > 0 && (
             <p className="mt-2 text-ink/70">
               {L('সাধারণ ভুল', 'Common wrong answers')}: {q.commonWrong.map((w) => `${w.text} (${N(w.n)})`).join(', ')}
@@ -385,7 +389,7 @@ function Exports({ game, tables }: { game: GameDoc; tables: Table[] }) {
       <h2 className="flex items-center gap-2 text-xl font-extrabold">
         <Download /> {L('ডাউনলোড ও শেয়ার', 'Download and share')}
       </h2>
-      <div className="flex flex-wrap gap-2">
+      <div className="grid gap-2 sm:grid-cols-3">
         <button className={btnMain} disabled={!!busy} onClick={() => void xlsx()}>
           <FileSpreadsheet size={20} /> {busy === 'xlsx' ? L('তৈরি হচ্ছে...', 'Making...') : 'Excel (.xlsx)'}
         </button>
@@ -398,7 +402,7 @@ function Exports({ game, tables }: { game: GameDoc; tables: Table[] }) {
       </div>
       <details>
         <summary className="cursor-pointer text-lg font-bold">{L('আলাদা CSV ফাইল', 'Separate CSV files')}</summary>
-        <div className="mt-2 flex flex-wrap gap-2">
+        <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {tables.map((t) => (
             <button key={t.id} className={btnSoft} onClick={() => download(fileName(game.title, t.name, 'csv'), toCsv(t), 'text/csv;charset=utf-8')}>
               <FileText size={18} /> {t.name}
@@ -406,8 +410,8 @@ function Exports({ game, tables }: { game: GameDoc; tables: Table[] }) {
           ))}
         </div>
       </details>
-      <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-cream/60 p-3">
-        <span className="font-bold">Google Sheets</span>
+      <div className="flex flex-col gap-2 rounded-2xl bg-cream/60 p-3 sm:flex-row sm:flex-wrap sm:items-center">
+        <span className="font-bold sm:mr-auto">Google Sheets</span>
         {sheets.length > 0 && (
           <select className={`${input} w-auto`} value={target} onChange={(e) => setTarget(e.target.value)} aria-label={L('কোথায় পাঠাবেন', 'Where to send')}>
             <option value="">{L('নতুন স্প্রেডশিট', 'New spreadsheet')}</option>

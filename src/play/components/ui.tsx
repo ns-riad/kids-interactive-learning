@@ -117,24 +117,27 @@ export function DistributionChart({ q, counts, correct, big }: { q: PublicQuesti
   const labels = q.type === 'truefalse' ? ['True', 'False'] : q.options.map((o, i) => o.text || `#${i + 1}`)
   const max = Math.max(1, ...counts)
   return (
-    <div className="flex items-end justify-center gap-3" style={{ height: big ? 260 : 170 }} role="img" aria-label={labels.map((l, i) => `${l}: ${counts[i] ?? 0}`).join(', ')}>
+    <div className="flex items-start justify-center gap-2 sm:gap-3" role="img" aria-label={labels.map((l, i) => `${l}: ${counts[i] ?? 0}`).join(', ')}>
       {labels.map((label, i) => {
         const s = OPTION_STYLES[i % OPTION_STYLES.length]
         const right = correct?.includes(i)
         return (
-          <div key={i} className="flex w-20 flex-col items-center gap-1 sm:w-28">
-            <span className="text-2xl font-extrabold">{counts[i] ?? 0}</span>
-            <motion.div
-              initial={{ height: 0 }}
-              animate={{ height: `${((counts[i] ?? 0) / max) * (big ? 170 : 100)}px` }}
-              className={`w-full rounded-t-2xl ${s.bg} ${correct && !right ? 'opacity-35' : ''}`}
-              style={{ minHeight: 6 }}
-            />
+          <div key={i} className="flex min-w-0 max-w-28 flex-1 flex-col items-center">
+            {/* the bar area has a fixed height that holds the count and the tallest bar, so nothing rises into the text above */}
+            <div className="flex w-full flex-col items-center justify-end gap-1" style={{ height: big ? 210 : 140 }}>
+              <span className="text-2xl leading-none font-extrabold">{counts[i] ?? 0}</span>
+              <motion.div
+                initial={{ height: 0 }}
+                animate={{ height: `${((counts[i] ?? 0) / max) * (big ? 170 : 100)}px` }}
+                className={`w-full rounded-t-2xl ${s.bg} ${correct && !right ? 'opacity-35' : ''}`}
+                style={{ minHeight: 6 }}
+              />
+            </div>
             <span className={`flex w-full items-center justify-center gap-1 rounded-b-2xl ${s.bg} py-1 text-white ${correct && !right ? 'opacity-35' : ''}`}>
               <OptionBadge i={i} size={18} />
               {right && <span aria-label="right answer">✓</span>}
             </span>
-            <span className="line-clamp-2 text-center text-sm">{label}</span>
+            <span className="mt-1 line-clamp-2 w-full text-center text-sm leading-snug break-words">{label}</span>
           </div>
         )
       })}
