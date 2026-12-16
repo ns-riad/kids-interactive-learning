@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from 'framer-motion'
-import { Brush, Crown, Play, Star, Trophy } from 'lucide-react'
+import { Brush, Crown, Flag, Play, Star, Trophy } from 'lucide-react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { FloatingBackdrop } from '../../components/FloatingBackdrop'
 import { Page } from '../../components/Page'
@@ -52,27 +52,33 @@ export function LadderPage() {
             <p className="text-base opacity-80">{pick(g.how)}</p>
           </div>
         </div>
-        <div className="relative mt-4 flex flex-wrap items-center gap-3">
-          <span className="flex items-center gap-1 rounded-full bg-white/25 px-4 py-1.5 text-lg font-bold">
-            {finished ? <Trophy size={20} /> : null}
-            {finished ? L('সব ধাপ শেষ!', 'All levels done!') : L(`ধাপ ${N(next + 1)} / ${N(g.levels)}`, `Level ${next + 1} of ${g.levels}`)}
-          </span>
-          <span className="flex items-center gap-1 rounded-full bg-white/25 px-4 py-1.5 text-lg font-bold">
-            <Star size={20} fill="currentColor" /> {N(total)} / {N(g.levels * 3)}
-          </span>
-          <span className="flex items-center gap-1 rounded-full bg-white/25 px-4 py-1.5 text-lg font-bold">
-            <Crown size={20} /> {N(crowns)} / {N(ACTIVE_BANDS)}
-          </span>
+        <div className="relative mt-4 grid grid-cols-3 gap-2">
+          {(
+            [
+              [finished ? Trophy : Flag, L('ধাপ', 'Level'), finished ? L('সব শেষ', 'All done') : `${N(next + 1)}/${N(g.levels)}`],
+              [Star, L('তারা', 'Stars'), `${N(total)}/${N(g.levels * 3)}`],
+              [Crown, L('মুকুট', 'Crowns'), `${N(crowns)}/${N(ACTIVE_BANDS)}`],
+            ] as const
+          ).map(([StatIcon, label, value]) => (
+            <div key={label} className="flex min-w-0 flex-col items-center justify-center rounded-2xl bg-white/20 px-1 py-2 text-center">
+              <span className="flex items-center gap-1 text-sm leading-tight font-bold opacity-90">
+                <StatIcon size={15} fill={StatIcon === Star ? 'currentColor' : 'none'} /> {label}
+              </span>
+              <span className="text-xl leading-tight font-extrabold whitespace-nowrap tabular-nums">{value}</span>
+            </div>
+          ))}
+        </div>
+        <div className="relative mt-3 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
           {!finished && (
-            <span className="rounded-full bg-white/25 px-4 py-1.5 text-lg font-bold leading-snug">
+            <p className="min-w-0 flex-1 rounded-2xl bg-white/20 px-4 py-2 text-center text-base leading-snug font-bold sm:text-left">
               {pick(stageOf(g, next).title)} · {pick(g.topic(next))}
-            </span>
+            </p>
           )}
           <motion.button
-            whileHover={{ scale: 1.06, y: -3 }}
-            whileTap={{ scale: 0.95 }}
+            whileHover={{ scale: 1.04, y: -2 }}
+            whileTap={{ scale: 0.96 }}
             onClick={() => nav(`/explore/${g.id}/${playLevel}`)}
-            className="ml-auto flex items-center gap-2 rounded-full bg-white px-6 py-3 text-xl font-extrabold shadow-[0_5px_0_rgba(0,0,0,0.15)]"
+            className="flex shrink-0 items-center justify-center gap-2 rounded-full bg-white px-7 py-3 text-xl font-extrabold shadow-[0_5px_0_rgba(0,0,0,0.15)] sm:ml-auto"
             style={{ color: g.color }}
           >
             <Play size={24} fill="currentColor" /> {finished ? L('আবার খেলি', 'Play again') : !stars.some(Boolean) ? L('শুরু করি', 'Start') : L('চালিয়ে যাই', 'Continue')}

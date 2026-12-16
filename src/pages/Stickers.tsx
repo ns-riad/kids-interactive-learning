@@ -1,8 +1,9 @@
 import { motion } from 'framer-motion'
 import { Award, Lock, Star } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Page } from '../components/Page'
+import { RewardSpotlight } from '../components/RewardSpotlight'
 import { achievements, tierOf, TIERS, type Achievement } from '../content/achievements'
 import { albums, STICKER_COUNT, stickerPath, stickersUnlocked, starsToNext } from '../content/stickers'
 import { useT } from '../i18n/useT'
@@ -46,6 +47,10 @@ function StickerBook() {
   const stars = totalStars(useKid())
   const unlocked = stickersUnlocked(stars)
   const toNext = starsToNext(stars)
+  const [shown, setShown] = useState<number | null>(null)
+  const [shake, setShake] = useState<{ i: number; n: number } | null>(null)
+  const close = useCallback(() => setShown(null), [setShown])
+  const pickd = shown === null ? null : stickerPath[shown]
 
   return (
     <div className="flex flex-col gap-5 py-5">
@@ -86,18 +91,24 @@ function StickerBook() {
               <div className="grid grid-cols-5 gap-2">
                 {items.map((s, i) => {
                   const have = s.at <= stars
+                  const idx = stickerPath.indexOf(s)
+                  const shaking = shake?.i === idx
                   return (
-                    <motion.div
-                      key={s.sticker}
-                      initial={{ scale: 0.6, opacity: 0 }}
-                      animate={{ scale: 1, opacity: 1 }}
-                      transition={{ delay: Math.min(i, 14) * 0.015 }}
+                    <motion.button
+                      key={shaking ? `${s.sticker}-${shake.n}` : s.sticker}
+                      type="button"
+                      initial={shaking ? false : { scale: 0.6, opacity: 0 }}
+                      animate={shaking ? { x: [0, -6, 6, -4, 4, 0] } : { scale: 1, opacity: 1 }}
+                      transition={shaking ? { duration: 0.4 } : { delay: Math.min(i, 14) * 0.015 }}
                       whileHover={have ? { scale: 1.12, rotate: -6 } : undefined}
-                      className={`flex aspect-square items-center justify-center rounded-2xl ${have ? 'bg-cream/60 text-4xl shadow-sm sm:text-5xl' : 'bg-ink/5 text-ink/25'}`}
+                      whileTap={have ? { scale: 0.92 } : undefined}
+                      onClick={() => (have ? setShown(idx) : setShake({ i: idx, n: (shake?.n ?? 0) + 1 }))}
+                      className={`flex aspect-square items-center justify-center rounded-2xl ${have ? 'bg-cream/60 text-4xl shadow-sm sm:text-5xl' : 'cursor-default bg-ink/5 text-ink/25'}`}
                       title={have ? undefined : L(`${N(s.at)} তারায় খুলবে`, `Opens at ${s.at} stars`)}
+                      aria-label={have ? L(`স্টিকার ${N(idx + 1)}, বড় করে দেখো`, `Sticker ${idx + 1}, show it big`) : L(`${N(s.at)} তারায় খুলবে`, `Opens at ${s.at} stars`)}
                     >
                       {have ? <span className="emoji">{s.sticker}</span> : <span className="text-xl font-bold">?</span>}
-                    </motion.div>
+                    </motion.button>
                   )
                 })}
               </div>
@@ -110,6 +121,22 @@ function StickerBook() {
           )
         })}
       </div>
+
+      <RewardSpotlight
+        open={pickd !== null}
+        onClose={close}
+        glow="#ffcf4a"
+        won
+        visual={<span className="emoji block text-[9rem] leading-none drop-shadow-[0_8px_18px_rgba(0,0,0,0.25)] sm:text-[10rem]">{pickd?.sticker}</span>}
+      >
+        {pickd && (
+          <>
+            <p className="text-sm font-bold tracking-wide text-tiger uppercase">{pick(albums[pickd.album].title)}</p>
+            <p className="mt-1 text-2xl font-extrabold">{L(`স্টিকার ${N((shown ?? 0) + 1)} / ${N(STICKER_COUNT)}`, `Sticker ${(shown ?? 0) + 1} of ${STICKER_COUNT}`)}</p>
+            <p className="mt-1 text-ink/65">{L(`${N(pickd.at)}টি তারা পেয়ে খুলেছে`, `Won at ${pickd.at} stars`)}</p>
+          </>
+        )}
+      </RewardSpotlight>
     </div>
   )
 }
@@ -124,6 +151,8 @@ function Medals() {
     void listDrawings(activeId ?? 'guest').then((d) => setDrawings(d.length))
   }, [activeId])
 
+  const [shown, setShown] = useState<Achievement | null>(null)
+  const close = useCallback(() => setShown(null), [setShown])
   const list = achievements(kid, profile?.classNo ?? 1, drawings)
   const earned = list.reduce((n, a) => n + tierOf(a), 0)
   const classList = list.filter((a) => a.group === 'class')
@@ -141,53 +170,94 @@ function Medals() {
         <p className="text-xl font-extrabold">{L(`${N(list.length * TIERS.length)}টির মধ্যে ${N(earned)}টি পদক`, `${earned} of ${list.length * TIERS.length} medals`)}</p>
       </section>
 
-      <MedalGroup title={L(`${classLabel}: আমার বই`, `${classLabel}: my books`)} items={classList} />
-      <MedalGroup title={L('সব কিছুতে', 'Everything')} items={general} />
+      <MedalGroup title={L(`${classLabel}: আমার বই`, `${classLabel}: my books`)} items={classList} onOpen={setShown} />
+      <MedalGroup title={L('সব কিছুতে', 'Everything')} items={general} onOpen={setShown} />
+      <MedalSpotlight a={shown} onClose={close} />
     </div>
   )
 }
 
-function MedalGroup({ title, items }: { title: string; items: Achievement[] }) {
+function MedalGroup({ title, items, onOpen }: { title: string; items: Achievement[]; onOpen: (a: Achievement) => void }) {
   return (
     <section>
       <h2 className="mb-3 text-2xl font-extrabold">{title}</h2>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((a, i) => (
-          <MedalCard key={a.id} a={a} i={i} />
+          <MedalCard key={a.id} a={a} i={i} onOpen={() => onOpen(a)} />
         ))}
       </div>
     </section>
   )
 }
 
-function MedalCard({ a, i }: { a: Achievement; i: number }) {
+/** The round medal in the colour of the best tier won, grey before the first one. */
+function MedalBadge({ a, big = false }: { a: Achievement; big?: boolean }) {
+  const tier = tierOf(a)
+  const cur = tier > 0 ? TIERS[tier - 1] : null
+  const Icon = a.icon
+  return (
+    <motion.div
+      className={`flex shrink-0 items-center justify-center rounded-full font-extrabold ${big ? 'size-44 border-[12px] text-7xl' : 'size-20 border-[6px] text-3xl'}`}
+      style={
+        cur
+          ? {
+              background: `radial-gradient(circle at 32% 28%, ${cur.ring}, ${cur.color} 62%)`,
+              borderColor: cur.ring,
+              color: 'white',
+              boxShadow: big ? `0 0 0 6px ${cur.color}66, 0 0 48px ${cur.color}cc, 0 12px 30px rgba(0,0,0,.25)` : `0 4px 14px ${cur.color}55`,
+            }
+          : { background: '#f1ece6', borderColor: '#e6dfd7', color: 'rgba(43,26,16,.3)' }
+      }
+      animate={!big && tier === TIERS.length ? { rotate: [0, -6, 6, 0] } : undefined}
+      transition={{ repeat: Infinity, duration: 3, repeatDelay: 2 }}
+    >
+      {typeof Icon === 'string' ? <span className="leading-none">{Icon}</span> : <Icon size={big ? 80 : 34} strokeWidth={2.4} />}
+    </motion.div>
+  )
+}
+
+function useMedalText(a: Achievement) {
   const { L, N, pick } = useT()
+  const tier = tierOf(a)
+  const next = tier < a.goals.length ? a.goals[tier] : null
+  const fmt = (n: number) => `${N(n)}${a.percent ? '%' : ''}`
+  return next === null
+    ? L(`সব পদক! ${fmt(a.value)} ${a.percent ? '' : pick(a.unit)}`, `All medals! ${fmt(a.value)} ${a.percent ? '' : pick(a.unit)}`)
+    : a.percent
+      ? L(`${fmt(a.value)} শেষ · ${pick(TIERS[tier].name)} পদক ${fmt(next)}-এ`, `${fmt(a.value)} done · ${pick(TIERS[tier].name)} at ${fmt(next)}`)
+      : `${fmt(a.value)} / ${fmt(next)} ${pick(a.unit)}`
+}
+
+function TierStrip({ tier }: { tier: number }) {
+  const { L, N } = useT()
+  return (
+    <div className="mt-1.5 flex gap-1" aria-label={L(`${N(tier)}টি পদক`, `${tier} of 5 medals`)}>
+      {TIERS.map((t, k) => (
+        <span key={k} className="h-1.5 flex-1 rounded-full" style={{ background: k < tier ? t.color : 'rgba(43,26,16,.1)' }} />
+      ))}
+    </div>
+  )
+}
+
+function MedalCard({ a, i, onOpen }: { a: Achievement; i: number; onOpen: () => void }) {
+  const { L, pick } = useT()
   const tier = tierOf(a)
   const cur = tier > 0 ? TIERS[tier - 1] : null
   const next = tier < a.goals.length ? a.goals[tier] : null
   const from = tier > 0 ? a.goals[tier - 1] : 0
   const share = next === null ? 1 : Math.max(0, Math.min(1, (a.value - from) / (next - from)))
-  const fmt = (n: number) => `${N(n)}${a.percent ? '%' : ''}`
-  const Icon = a.icon
+  const text = useMedalText(a)
   return (
-    <motion.article
+    <motion.button
+      type="button"
+      onClick={onOpen}
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: Math.min(i, 9) * 0.04 }}
-      className="lift flex items-center gap-4 rounded-3xl bg-white p-4 shadow"
+      whileTap={{ scale: 0.97 }}
+      className="lift flex items-center gap-4 rounded-3xl bg-white p-4 text-left shadow"
     >
-      <motion.div
-        className="flex size-20 shrink-0 items-center justify-center rounded-full border-[6px] text-3xl font-extrabold"
-        style={
-          cur
-            ? { background: `radial-gradient(circle at 32% 28%, ${cur.ring}, ${cur.color} 62%)`, borderColor: cur.ring, color: 'white', boxShadow: `0 4px 14px ${cur.color}55` }
-            : { background: '#f1ece6', borderColor: '#e6dfd7', color: 'rgba(43,26,16,.3)' }
-        }
-        animate={tier === TIERS.length ? { rotate: [0, -6, 6, 0] } : undefined}
-        transition={{ repeat: Infinity, duration: 3, repeatDelay: 2 }}
-      >
-        {typeof Icon === 'string' ? <span className="leading-none">{Icon}</span> : <Icon size={34} strokeWidth={2.4} />}
-      </motion.div>
+      <MedalBadge a={a} />
       <div className="min-w-0 flex-1">
         <h3 className="truncate text-lg leading-snug font-extrabold">{pick(a.title)}</h3>
         <p className="text-sm font-bold" style={{ color: cur?.color ?? 'rgba(43,26,16,.5)' }}>
@@ -196,19 +266,38 @@ function MedalCard({ a, i }: { a: Achievement; i: number }) {
         <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-ink/10">
           <div className="h-full rounded-full transition-all" style={{ width: `${share * 100}%`, background: next === null ? TIERS[TIERS.length - 1].color : TIERS[tier].color }} />
         </div>
-        <p className="mt-1 text-sm text-ink/65">
-          {next === null
-            ? L(`সব পদক! ${fmt(a.value)} ${a.percent ? '' : pick(a.unit)}`, `All medals! ${fmt(a.value)} ${a.percent ? '' : pick(a.unit)}`)
-            : a.percent
-              ? L(`${fmt(a.value)} শেষ · ${pick(TIERS[tier].name)} পদক ${fmt(next)}-এ`, `${fmt(a.value)} done · ${pick(TIERS[tier].name)} at ${fmt(next)}`)
-              : `${fmt(a.value)} / ${fmt(next)} ${pick(a.unit)}`}
-        </p>
-        <div className="mt-1.5 flex gap-1" aria-label={L(`${N(tier)}টি পদক`, `${tier} of 5 medals`)}>
-          {TIERS.map((t, k) => (
-            <span key={k} className="h-1.5 flex-1 rounded-full" style={{ background: k < tier ? t.color : 'rgba(43,26,16,.1)' }} />
-          ))}
-        </div>
+        <p className="mt-1 text-sm text-ink/65">{text}</p>
+        <TierStrip tier={tier} />
       </div>
-    </motion.article>
+    </motion.button>
+  )
+}
+
+function MedalSpotlight({ a, onClose }: { a: Achievement | null; onClose: () => void }) {
+  const tier = a ? tierOf(a) : 0
+  const cur = tier > 0 ? TIERS[tier - 1] : null
+  return (
+    <RewardSpotlight open={a !== null} onClose={onClose} glow={cur?.color ?? '#ffffff'} won={tier > 0} visual={a ? <MedalBadge a={a} big /> : null}>
+      {a && <MedalSpotlightText a={a} />}
+    </RewardSpotlight>
+  )
+}
+
+function MedalSpotlightText({ a }: { a: Achievement }) {
+  const { L, pick } = useT()
+  const tier = tierOf(a)
+  const cur = tier > 0 ? TIERS[tier - 1] : null
+  const text = useMedalText(a)
+  return (
+    <>
+      <p className="text-sm font-bold tracking-wide uppercase" style={{ color: cur?.color ?? 'rgba(43,26,16,.5)' }}>
+        {cur ? L(`${pick(cur.name)} পদক`, `${pick(cur.name)} medal`) : L('এখনও পাওনি', 'Not yet')}
+      </p>
+      <p className="mt-1 text-2xl font-extrabold">{pick(a.title)}</p>
+      <p className="mt-1 text-ink/65">{text}</p>
+      <div className="mx-auto mt-2 max-w-56">
+        <TierStrip tier={tier} />
+      </div>
+    </>
   )
 }

@@ -1,4 +1,4 @@
-.chess-layout { display: grid; grid-template-columns: minmax(0, 1fr) 10rem; gap: 1.25rem; align-items: start; max-width: 44rem; margin-inline: auto; }
+.chess-layout { display: grid; grid-template-columns: minmax(0, 1fr) 10rem; gap: 1rem 1.25rem; align-items: start; max-width: 44rem; margin-inline: auto; }
 .chess-picker { grid-column: 2; grid-row: 2; align-self: start; border: 1px solid #dce2e4; border-radius: 1rem; background: #fff; padding: .75rem; }
 .chess-picker h2 { font-size: .95rem; margin-bottom: .5rem; }
 .chess-picker p { font-size: .8rem; line-height: 1.4; margin-bottom: .75rem; }
@@ -8,10 +8,10 @@
 .chess-choice > span:first-child { width: 3rem; height: 3rem; }
 .chess-choice > span:last-child { font-size: .75rem; }
 .chess-round { display: contents; }
-.chess-intro { grid-area: 1 / 1; text-align: center; }
-.chess-intro p + p { margin-top: .5rem; }
+/* Title, goal and the Restart button share one row above the board. */
+.chess-intro { grid-area: 1 / 1; display: flex; align-items: center; gap: .75rem; }
 .chess-footer { grid-area: 3 / 1; }
-.chess-footer > * + * { margin-top: .75rem; }
+.chess-footer > * + * { margin-top: .5rem; }
 .chess-board { grid-area: 2 / 1; display: grid; overflow: hidden; border-radius: .35rem; border: 5px solid #303934; box-shadow: 0 8px 24px #293c4720; }
 .chess-square { position: relative; display: grid; place-items: center; aspect-ratio: 1; min-width: 0; padding: 0; isolation: isolate; background-color: #d7e3e7; }
 .chess-square.dark { background-color: #7c9fb1; }
@@ -20,13 +20,22 @@
 .dark .chess-coordinate { color: #dce7eb; }
 .chess-obstacle { display: grid; place-items: center; width: 42%; height: 42%; border-radius: 22%; color: #dce6eb; background: linear-gradient(145deg,#657785,#364753); box-shadow: inset 0 1px 2px #ffffff50,0 2px 3px #283d4630; }
 .chess-obstacle svg { width: 60%; height: 60%; }
+/* On a large screen the board also stays within the window height. */
+@media (width >= 640px) {
+  .chess-board { width: min(100%, calc(100dvh - 23rem)); justify-self: center; }
+}
+/* Phones: title row, board, then the piece picker, all on one screen without scrolling.
+   The board takes what is left of the height after the bars above and below it. */
 @media (width < 640px) {
-  .chess-layout { grid-template-columns: 1fr; gap: .75rem; }
-  .chess-picker { grid-column: 1; grid-row: 4; padding: .75rem; }
-  .chess-choices { display: flex; justify-content: center; flex-wrap: wrap; }
-  .chess-choice { flex: 0 0 calc((100% - 2.5rem) / 6); min-width: 2.6rem; }
-  .chess-picker p { margin-bottom: .5rem; }
-  .chess-choice > span:first-child { width: 2.6rem; height: 2.6rem; }
+  .chess-layout { grid-template-columns: 1fr; gap: .6rem; }
+  .chess-intro { font-size: .95rem; }
+  .chess-intro p:first-child { font-size: 1.05rem; }
+  .chess-board { border-width: 3px; width: min(100%, calc(100dvh - 22.5rem)); justify-self: center; }
+  .chess-picker { grid-column: 1; grid-row: 4; padding: .5rem .6rem .6rem; }
+  .chess-picker h2 { display: inline; font-size: .9rem; margin: 0; }
+  .chess-picker p { display: inline; font-size: .75rem; margin: 0 0 0 .4rem; }
+  .chess-choices { display: flex; justify-content: center; flex-wrap: wrap; gap: .4rem; margin-top: .4rem; }
+  .chess-choice { flex: 0 0 calc((100% - 2rem) / 6); min-width: 2.6rem; padding: .25rem; }
+  .chess-choice > span:first-child { width: 2.4rem; height: 2.4rem; }
   .chess-choice > span:last-child { font-size: .65rem; }
-  .chess-board { border-width: 3px; }
 }

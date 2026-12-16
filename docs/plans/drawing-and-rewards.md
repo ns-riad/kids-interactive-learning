@@ -61,6 +61,10 @@ Part of the [master plan](../../MASTERPLAN.md). Last updated: 2026-12-15.
   - General medals: stars, days in a row, quizzes finished, perfect quizzes, points, questions learned well,
     game rounds, drawings.
   - A "New medal!" card appears the moment one is earned.
+- [x] Tap to show a reward big (2026-12-16): tapping a sticker or a medal brings it to the middle of the screen
+  with a spring, turning rays, a glow in its colour, sprinkles and the happy sound
+  (`src/components/RewardSpotlight.tsx`). A medal not yet won is shown quietly, without sprinkles; a locked
+  sticker wiggles. Closes with a tap, the close button or Escape.
 
 ### Not started
 

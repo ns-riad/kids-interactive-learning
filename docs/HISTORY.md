@@ -8,6 +8,7 @@ For any line, `git show <hash> --stat` lists the files it changed.
 
 | Date | Milestone |
 |---|---|
+| 2026-12-16 | Tap a sticker or medal to see it big with glow and sprinkles; chess and tangram fit on a phone screen; even game cards in both languages. |
 | 2026-12-16 | Plain chess board with aligned picker, centered Sudoku controls and interchangeable same-size tangram triangles with consistent previews. |
 | 2026-12-16 | Chess visual refresh with textured blue board, classic pieces, compact responsive picker and explained obstacle markers. |
 | 2026-12-16 | Live quiz: six more question types, homework games with a closing time, solo practice. |

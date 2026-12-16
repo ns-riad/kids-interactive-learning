@@ -76,3 +76,17 @@ not a full opponent game. Both award and save stars through the existing level f
   rotate to fit automatically; different triangle sizes remain distinct.
 - Tangram uses a compact two-column desktop picker and a three-column tray below
   the board on phones. Hints highlight the matching target as well as orienting the piece.
+
+## Phone fit and game cards (2026-12-16)
+
+- Game home card: level, stars and crowns are three equal tiles; the stage line and the Start or Continue
+  button sit in their own rows (button full width on phones), so English and Bangla line up the same way.
+  The English font was measured and is not the cause: at the same size Baloo Da 2 is narrower than Nunito,
+  Andika or Quicksand. The old card let chips wrap freely, which moved the button.
+- Level page header is smaller on phones (one chip row, shorter hint line).
+- Chess: Restart sits on the title row above the board. On phones the board is sized from the screen height,
+  so title, board and piece picker fit without scrolling (checked at 390x844 and 360x844). On desktop the
+  board also stays within the window height.
+- Tangram: piece previews are scaled between their own size and the largest piece, so small pieces are bigger
+  but still look smaller than big ones. Phones: shorter board, four pieces per row, Turn, Flip and Hint in one
+  row, all on one screen. Desktop: smaller board, wider piece panel (28rem) with three larger tiles per row.

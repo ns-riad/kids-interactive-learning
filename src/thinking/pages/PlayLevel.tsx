@@ -67,25 +67,25 @@ export function PlayLevel() {
 
   return (
     <Page title={pick(g.title)} backTo={`/explore/${g.id}`}>
-      <div className="mt-2 flex flex-wrap items-center gap-2">
-        <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} className="rounded-full px-4 py-1.5 text-xl font-extrabold text-white shadow" style={{ background: stage.color }}>
+      <div className="mt-1 flex flex-wrap items-center gap-2 sm:mt-2">
+        <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} className="rounded-full px-4 py-1 text-lg font-extrabold text-white shadow sm:py-1.5 sm:text-xl" style={{ background: stage.color }}>
           {L(`ধাপ ${N(level + 1)}`, `Level ${level + 1}`)}
         </motion.span>
-        <span className="rounded-full bg-white px-3 py-1.5 font-bold shadow">{pick(stage.title)}</span>
+        <span className="rounded-full bg-white px-3 py-1 font-bold shadow sm:py-1.5">{pick(stage.title)}</span>
         {best > 0 && (
-          <span className="flex items-center gap-1 rounded-full bg-white px-3 py-1.5 shadow">
+          <span className="flex items-center gap-1 rounded-full bg-white px-3 py-1 shadow sm:py-1.5">
             {L('সেরা', 'Best')} <StarRow stars={best} size={18} />
           </span>
         )}
       </div>
-      <p className="mt-3 flex items-center gap-2 text-xl">
-        <button onClick={() => void speak(hint, lang)} className="lift flex size-10 shrink-0 items-center justify-center rounded-full bg-sky text-white shadow" aria-label={L('শোনো', 'Listen')}>
+      <p className="mt-2 flex items-center gap-2 text-base leading-snug sm:mt-3 sm:text-xl">
+        <button onClick={() => void speak(hint, lang)} className="lift flex size-9 shrink-0 items-center justify-center rounded-full bg-sky text-white shadow sm:size-10" aria-label={L('শোনো', 'Listen')}>
           <Volume2 size={20} />
         </button>
         {hint}
       </p>
 
-      <div className="mt-4 pb-10">
+      <div className="mt-3 pb-4 sm:mt-4">
         <Board key={`${g.id}-${level}-${round}`} level={level} kidId={data.activeId ?? 'guest'} onFinish={finish} />
       </div>
 
