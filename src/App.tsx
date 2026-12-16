@@ -34,6 +34,8 @@ import type { Lang } from './lib/types'
 
 /** The live quiz, loaded only when someone opens /play. */
 const PlayRoutes = lazy(() => import('./play/PlayRoutes'))
+/** Thinking-game ladders (/explore/<game>), loaded when one is opened. */
+const ThinkingRoutes = lazy(() => import('./thinking/ThinkingRoutes'))
 
 // Stable references so quiz callbacks don't rebuild every render.
 const bnGroups = [banglaVowels, banglaConsonants]
@@ -83,6 +85,14 @@ export default function App() {
           <Route path="/quizzes" element={<Quizzes />} />
           <Route path="/grades" element={<Gradebook />} />
           <Route path="/explore" element={<Explore />} />
+          <Route
+            path="/explore/*"
+            element={
+              <Suspense fallback={<Page>{null}</Page>}>
+                <ThinkingRoutes />
+              </Suspense>
+            }
+          />
           <Route path="/teach" element={<Teach />} />
 
           <Route path="/preschool" element={<PreSchool />} />

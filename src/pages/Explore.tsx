@@ -1,9 +1,11 @@
-import { Brain, Castle, Lightbulb, Palette, Puzzle, Search, Shapes, Sigma, Telescope, type LucideIcon } from 'lucide-react'
-import { motion } from 'framer-motion'
+import { Brain, Castle, ChevronRight, Lightbulb, Puzzle, Search, Shapes, Star, Telescope, Trophy, type LucideIcon } from 'lucide-react'
+import { motion, useReducedMotion } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import { Page } from '../components/Page'
 import { books, lessonsOf } from '../content/curriculum'
 import { useT } from '../i18n/useT'
+import { useKid } from '../lib/progress/ProgressContext'
+import { GAMES, gameStars, nextLevel, stageOf } from '../thinking/ladder'
 import type { Bi } from '../lib/types'
 
 /** Games that stretch thinking, available now. */
@@ -17,9 +19,6 @@ const games: { to: string; icon: LucideIcon; title: Bi; body: Bi }[] = [
 const upcoming: { icon: LucideIcon; title: Bi }[] = [
   { icon: Castle, title: { bn: 'দাবা শিখি', en: 'Chess basics' } },
   { icon: Shapes, title: { bn: 'ট্যানগ্রাম', en: 'Tangram' } },
-  { icon: Sigma, title: { bn: 'মনে মনে অঙ্ক (অ্যাবাকাস)', en: 'Mental math (abacus)' } },
-  { icon: Puzzle, title: { bn: 'ছোট সুডোকু', en: 'Mini sudoku' } },
-  { icon: Palette, title: { bn: 'প্রতিসম ছবি আঁকি', en: 'Symmetry drawing' } },
 ]
 
 export function Explore() {
@@ -34,7 +33,13 @@ export function Explore() {
         <Telescope className="text-grape" /> {L('বইয়ের বাইরে একটু বেশি: ভাবতে, খুঁজতে আর বানাতে শিখি।', 'A step beyond the book: thinking, searching and making.')}
       </p>
 
-      <h2 className="mt-5 text-2xl font-extrabold">{L('মাথা খাটানোর খেলা', 'Thinking games')}</h2>
+      <h2 className="mt-5 flex items-center gap-2 text-2xl font-extrabold">
+        <Trophy className="text-sun" /> {L('ভাবনার সিঁড়ি', 'Thinking ladders')}
+      </h2>
+      <p className="text-lg text-ink/60">{L('ধাপে ধাপে উপরে উঠি। প্রতিবার নতুন ধাঁধা!', 'Climb level by level. A new puzzle every time!')}</p>
+      <Ladders />
+
+      <h2 className="mt-6 text-2xl font-extrabold">{L('আরও মাথা খাটানোর খেলা', 'More thinking games')}</h2>
       <div className="mt-3 grid gap-3 sm:grid-cols-3">
         {games.map(({ to, icon: Icon, title, body }) => (
           <motion.div key={to} whileHover={{ y: -4 }}>
@@ -79,5 +84,61 @@ export function Explore() {
         ))}
       </div>
     </Page>
+  )
+}
+
+/** A card per thinking-game ladder: where the child is, stars, and a bar to the top. */
+function Ladders() {
+  const { L, N, pick } = useT()
+  const kid = useKid()
+  const reduce = useReducedMotion()
+  return (
+    <div className="mt-3 grid gap-4 sm:grid-cols-3">
+      {GAMES.map((g, i) => {
+        const next = nextLevel(kid, g)
+        const done = next >= g.levels
+        const Icon = g.icon
+        return (
+          <motion.div
+            key={g.id}
+            initial={reduce ? false : { y: 24, opacity: 0 }}
+            animate={reduce ? { opacity: 1 } : { y: [0, -6, 0], opacity: 1 }}
+            transition={{ opacity: { delay: i * 0.1 }, y: reduce ? undefined : { duration: 3.6 + i * 0.5, repeat: Infinity, ease: 'easeInOut' } }}
+          >
+            <motion.div whileHover={{ scale: 1.04, rotate: i % 2 ? 1 : -1 }} whileTap={{ scale: 0.97 }}>
+              <Link to={`/explore/${g.id}`} className="group relative flex h-full flex-col gap-3 overflow-hidden rounded-[2rem] p-5 text-white shadow-[0_8px_0_rgba(0,0,0,0.12)]" style={{ background: g.color }}>
+                <span className="absolute -right-5 -top-5 opacity-20 transition-transform duration-500 group-hover:rotate-12 group-hover:scale-110" aria-hidden>
+                  <Icon size={120} />
+                </span>
+                <span className="relative flex items-center gap-3">
+                  <span className="flex size-14 items-center justify-center rounded-2xl bg-white/25 transition-transform group-hover:-rotate-12">
+                    <Icon size={30} />
+                  </span>
+                  <span className="text-2xl font-extrabold leading-tight">{pick(g.title)}</span>
+                </span>
+                <span className="relative text-base opacity-90">{pick(g.body)}</span>
+                <span className="relative mt-auto flex items-center justify-between text-lg font-bold">
+                  <span>{done ? L('সব ধাপ শেষ!', 'All done!') : `${L(`ধাপ ${N(next + 1)}`, `Level ${next + 1}`)} · ${pick(stageOf(g, next).title)}`}</span>
+                  <span className="flex items-center gap-1">
+                    <Star size={18} fill="currentColor" /> {N(gameStars(kid, g))}
+                  </span>
+                </span>
+                <span className="relative h-3 overflow-hidden rounded-full bg-white/30">
+                  <motion.span
+                    className="block h-full rounded-full bg-white"
+                    initial={reduce ? false : { width: 0 }}
+                    animate={{ width: `${(Math.min(next, g.levels) / g.levels) * 100}%` }}
+                    transition={{ duration: 1, delay: 0.3 + i * 0.1 }}
+                  />
+                </span>
+                <span className="relative flex items-center gap-1 self-end rounded-full bg-white px-4 py-1.5 text-lg font-extrabold transition-transform group-hover:translate-x-1" style={{ color: g.color }}>
+                  {next === 0 ? L('শুরু করি', 'Start') : done ? L('আবার খেলি', 'Play again') : L('চালিয়ে যাই', 'Continue')} <ChevronRight size={20} />
+                </span>
+              </Link>
+            </motion.div>
+          </motion.div>
+        )
+      })}
+    </div>
   )
 }
