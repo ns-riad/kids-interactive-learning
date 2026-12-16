@@ -105,8 +105,8 @@ function Classes({ classes, onChange }: { classes: ClassDoc[]; onChange: () => P
       </h2>
       <p className="mt-1 text-lg text-ink/70">
         {L(
-          'ক্লাস কোডটি শিশুর মা-বাবাকে দিন। তাঁরা "বড়দের জন্য" পাতায় শিশুর নামের নিচে কোডটি লিখলে শিশুটি আপনার শিক্ষার্থী হবে।',
-          'Give the class code to a child’s parent. When they type it under the child’s name on their "For grown-ups" page, the child becomes your student.',
+          'ক্লাস কোডটি শিশুর মা-বাবাকে দিন। তাঁরা "অভিভাবকের নিয়ন্ত্রণ" পাতায় শিশুর নামের নিচে কোডটি লিখলে শিশুটি আপনার শিক্ষার্থী হবে।',
+          'Give the class code to a child’s parent. When they type it under the child’s name on their "Parental Control" page, the child becomes your student.',
         )}
       </p>
       <ul className="mt-3 flex flex-col gap-2">

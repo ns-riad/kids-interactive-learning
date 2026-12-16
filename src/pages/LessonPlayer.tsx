@@ -95,7 +95,7 @@ function Player({ lesson }: { lesson: Lesson }) {
         <div className="mx-auto mt-10 flex max-w-md flex-col items-center gap-4 rounded-[2rem] bg-white p-6 text-center shadow">
           <Lock size={48} className="text-grape" />
           <p className="text-2xl font-bold">{L('আগের পাঠটি শেষ করলে এই পাঠ খুলবে।', 'Finish the lesson before this one to open it.')}</p>
-          <p className="text-lg text-ink/60">{L('বড়রা "বড়দের জন্য" পাতায় সব পাঠ খুলে দিতে পারেন।', 'Grown-ups can open all lessons in the grown-ups area.')}</p>
+          <p className="text-lg text-ink/60">{L('বড়রা "অভিভাবকের নিয়ন্ত্রণ" পাতায় সব পাঠ খুলে দিতে পারেন।', 'Grown-ups can open all lessons in Parental Control.')}</p>
           <Link to={back} className="lift rounded-full bg-tiger px-6 py-2 text-xl font-bold text-white shadow">{L('বইয়ে ফিরি', 'Back to the book')}</Link>
         </div>
       </Page>

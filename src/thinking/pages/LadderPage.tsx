@@ -4,7 +4,7 @@ import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { FloatingBackdrop } from '../../components/FloatingBackdrop'
 import { Page } from '../../components/Page'
 import { useT } from '../../i18n/useT'
-import { useKid, useProfile } from '../../lib/progress/ProgressContext'
+import { useKid, useProfile, useProgress } from '../../lib/progress/ProgressContext'
 import { LadderMap } from '../components/LadderMap'
 import { ACTIVE_BANDS } from '../bands'
 import { championsWon, gameById, gameStars, homeBand, isOpen, levelStars, nextLevel, stageOf } from '../ladder'
@@ -14,6 +14,7 @@ export function LadderPage() {
   const g = gameById(id)
   const { L, N, pick } = useT()
   const kid = useKid()
+  const { settings } = useProgress()
   const profile = useProfile()
   const nav = useNavigate()
   const reduce = useReducedMotion()
@@ -21,8 +22,8 @@ export function LadderPage() {
 
   const classNo = profile?.classNo ?? 0
   const home = homeBand(classNo)
-  const next = nextLevel(kid, g, classNo)
-  const open = Array.from({ length: g.levels }, (_, i) => isOpen(kid, g, i, classNo))
+  const next = nextLevel(kid, g, classNo, settings.openAllGameLevels)
+  const open = Array.from({ length: g.levels }, (_, i) => isOpen(kid, g, i, classNo, settings.openAllGameLevels))
   const crowns = championsWon(kid, g)
   const stars = Array.from({ length: g.levels }, (_, i) => levelStars(kid, g.id, i))
   const total = gameStars(kid, g)

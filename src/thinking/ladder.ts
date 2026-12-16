@@ -112,17 +112,18 @@ export const levelStars = (kid: KidProgress, game: GameId, level: number) => kid
 export const homeBand = (classNo = 0) => Math.max(0, Math.min(ACTIVE_BANDS - 1, classNo))
 
 /** Open: the first level of a band up to the child's class, or the level after one with a star. */
-export function isOpen(kid: KidProgress, g: ThinkGame, level: number, classNo = 0) {
+export function isOpen(kid: KidProgress, g: ThinkGame, level: number, classNo = 0, openAll = false) {
   if (level < 0 || level >= g.levels) return false
+  if (openAll) return true
   if (level % PER_BAND === 0 && level / PER_BAND <= homeBand(classNo)) return true
   return levelStars(kid, g.id, level - 1) > 0
 }
 
 /** The level to play next: the first open one without a star, from the child's own class onwards. */
-export function nextLevel(kid: KidProgress, g: ThinkGame, classNo = 0) {
+export function nextLevel(kid: KidProgress, g: ThinkGame, classNo = 0, openAll = false) {
   const from = homeBand(classNo) * PER_BAND
-  for (let i = from; i < g.levels; i++) if (!levelStars(kid, g.id, i) && isOpen(kid, g, i, classNo)) return i
-  for (let i = 0; i < from; i++) if (!levelStars(kid, g.id, i) && isOpen(kid, g, i, classNo)) return i
+  for (let i = from; i < g.levels; i++) if (!levelStars(kid, g.id, i) && isOpen(kid, g, i, classNo, openAll)) return i
+  for (let i = 0; i < from; i++) if (!levelStars(kid, g.id, i) && isOpen(kid, g, i, classNo, openAll)) return i
   return g.levels
 }
 

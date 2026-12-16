@@ -41,7 +41,7 @@ export function PlayLevel() {
   const [result, setResult] = useState<null | { stars: number; best: number; detail: string }>(null)
 
   if (!g || !Number.isInteger(level) || level < 0 || level >= g.levels) return <Navigate to="/explore" replace />
-  if (!isOpen(kid, g, level, data.profiles.find(p => p.id === data.activeId)?.classNo ?? 0)) return <Navigate to={`/explore/${g.id}`} replace />
+  if (!isOpen(kid, g, level, data.profiles.find(p => p.id === data.activeId)?.classNo ?? 0, data.settings.openAllGameLevels)) return <Navigate to={`/explore/${g.id}`} replace />
 
   const stage = stageOf(g, level)
   const best = levelStars(kid, g.id, level)

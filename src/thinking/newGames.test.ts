@@ -38,3 +38,22 @@ it('opens the correct class entry and marks each champion', () => {
     expect(g.topic(59).en).toContain('champion')
   }
 })
+
+it('parental override opens only available levels and preserves normal locks', () => {
+  const kid = emptyKid()
+  const game = GAMES[0]
+  expect(isOpen(kid, game, 59, 0, true)).toBe(true)
+  expect(isOpen(kid, game, 59, 0, false)).toBe(false)
+  expect(isOpen(kid, game, 60, 0, true)).toBe(false)
+  expect(kid.stars).toEqual({})
+})
+
+it('each selectable chess piece has a solvable puzzle in its band', () => {
+  CHESS_LEVELS.forEach((spec, level) => {
+    const choices = level < 20 ? ['R', 'B', 'K'] as const : level < 40 ? ['R', 'B', 'K', 'N'] as const : ['R', 'B', 'K', 'N', 'Q', 'P'] as const
+    for (const piece of choices) {
+      const puzzle = makeChess({ ...spec, pieces: [piece] }, makeRng(level + piece.charCodeAt(0)))
+      expect(fewestMoves(puzzle)).toBeGreaterThan(0)
+    }
+  })
+}, 20000)

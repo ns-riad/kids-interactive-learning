@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import { Page } from '../components/Page'
 import { books, lessonsOf } from '../content/curriculum'
 import { useT } from '../i18n/useT'
-import { useKid, useProfile } from '../lib/progress/ProgressContext'
+import { useKid, useProfile, useProgress } from '../lib/progress/ProgressContext'
 import { GAMES, gameStars, nextLevel, stageOf } from '../thinking/ladder'
 import type { Bi } from '../lib/types'
 
@@ -93,12 +93,13 @@ export function Explore() {
 function Ladders() {
   const { L, N, pick } = useT()
   const kid = useKid()
+  const { settings } = useProgress()
   const profile = useProfile()
   const reduce = useReducedMotion()
   return (
     <div className="mt-3 grid auto-rows-fr gap-4 sm:grid-cols-3">
       {GAMES.map((g, i) => {
-        const next = nextLevel(kid, g, profile?.classNo ?? 0)
+        const next = nextLevel(kid, g, profile?.classNo ?? 0, settings.openAllGameLevels)
         const done = next >= g.levels
         const Icon = g.icon
         return (

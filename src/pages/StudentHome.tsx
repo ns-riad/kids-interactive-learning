@@ -191,7 +191,7 @@ export function StudentHome() {
           { to: '/explore', icon: Telescope, label: L('আরও জানি', 'Explore'), color: 'text-grape' },
           { to: '/stickers', icon: Award, label: L('স্টিকার বই', 'Stickers'), color: 'text-tiger' },
           { to: '/drawings', icon: Palette, label: L('আমার ছবি', 'My drawings'), color: 'text-berry' },
-          { to: '/parents', icon: Users, label: L('বড়দের জন্য', 'Grown-ups'), color: 'text-leaf' },
+          { to: '/parents', icon: Users, label: L('অভিভাবকের নিয়ন্ত্রণ', 'Parental Control'), color: 'text-leaf' },
         ].map(({ to, icon: Icon, label, color }) => (
           <Link key={to} to={to} className="lift flex grow basis-[calc(50%-0.375rem)] items-center justify-center gap-2 whitespace-nowrap rounded-full bg-white px-3 py-3 text-lg font-bold shadow sm:basis-[calc(25%-0.6rem)] sm:px-4">
             <Icon size={22} className={color} /> {label}

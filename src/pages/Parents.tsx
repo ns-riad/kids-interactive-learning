@@ -21,7 +21,7 @@ import { ProfileForm } from './Profiles'
 export function Parents() {
   const { L } = useT()
   return (
-    <GrownUpGate title={L('বড়দের জন্য', 'For grown-ups')}>
+    <GrownUpGate title={L('অভিভাবকের নিয়ন্ত্রণ', 'Parental Control')}>
       <ParentDashboard />
     </GrownUpGate>
   )
@@ -40,7 +40,7 @@ function ParentDashboard() {
   const h2 = 'flex items-center gap-2 text-2xl font-extrabold'
 
   return (
-    <Page title={L('বড়দের জন্য', 'For grown-ups')} backTo="/">
+    <Page title={L('অভিভাবকের নিয়ন্ত্রণ', 'Parental Control')} backTo="/">
       <div className="grid gap-4 py-4 md:grid-cols-2">
         <details className={`${card} md:col-span-2`}>
           <summary className={`${h2} cursor-pointer`}>
@@ -168,6 +168,20 @@ function ParentDashboard() {
           >
             {data.settings.openAllLessons ? <LockOpen size={20} /> : <Lock size={20} />}
             {data.settings.openAllLessons ? L('সব পাঠ খোলা আছে', 'All lessons are open') : L('সব পাঠ খুলে দিন', 'Open all lessons')}
+          </button>
+        </section>
+
+        <section className={card}>
+          <h2 className={h2}><Settings2 className="text-grape" />{L('খেলার ধাপ', 'Game levels')}</h2>
+          <p className="text-lg text-ink/70">{L('সব ভাবনার সিঁড়ির ধাপ খুলুন, অথবা আবার ধাপে ধাপে খেলার নিয়ম চালু করুন। অর্জিত তারা থাকবে।', 'Unlock every available Thinking Ladder level, or restore normal progression. Earned stars are kept.')}</p>
+          <button
+            role="switch"
+            aria-checked={data.settings.openAllGameLevels}
+            onClick={() => store.updateSettings({ openAllGameLevels: !data.settings.openAllGameLevels })}
+            className="lift mt-3 flex items-center gap-2 rounded-full bg-cream px-5 py-3 text-lg font-bold shadow"
+          >
+            {data.settings.openAllGameLevels ? <LockOpen size={20}/> : <Lock size={20}/>}
+            {data.settings.openAllGameLevels ? L('সব ধাপ খোলা · নিয়ম ফিরিয়ে আনুন', 'All levels unlocked · Restore progression') : L('সব খেলার ধাপ খুলুন', 'Unlock all game levels')}
           </button>
         </section>
 

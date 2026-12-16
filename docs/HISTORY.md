@@ -8,6 +8,7 @@ For any line, `git show <hash> --stat` lists the files it changed.
 
 | Date | Milestone |
 |---|---|
+| 2026-12-16 | Coloured selectable chess pieces, centered move dots, tangram focus/colour fix and larger side controls, plus parental game-level unlock. |
 | 2026-12-15 | Thinking Ladders cards now stretch equally across rows in English and Bangla. |
 | 2026-12-15 | Explore gains playable Tangram and Chess, 60 levels per ladder with class champions, and three future creative activities. |
 | 2026-12-15 | Master plan, module plans and this history added. |

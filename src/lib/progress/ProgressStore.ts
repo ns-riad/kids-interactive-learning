@@ -68,6 +68,8 @@ export type Settings = {
   breakMinutes: number
   /** Let children open any lesson, not only the next one. */
   openAllLessons: boolean
+  /** Open every available Thinking Ladder level on this device. */
+  openAllGameLevels: boolean
 }
 
 export type ProgressData = {
@@ -124,7 +126,7 @@ export const emptyKid = (): KidProgress => ({
   log: [],
 })
 
-export const defaultSettings = (): Settings => ({ uiLang: 'bn', ageBand: null, breakMinutes: 20, openAllLessons: false })
+export const defaultSettings = (): Settings => ({ uiLang: 'bn', ageBand: null, breakMinutes: 20, openAllLessons: false, openAllGameLevels: false })
 
 export const emptyProgress = (): ProgressData => ({
   version: 2,

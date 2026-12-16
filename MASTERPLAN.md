@@ -4,7 +4,7 @@ The single place to see what this project is, what is done and what comes next.
 **Read this file first before any work**, then the module plan you will work on.
 **Update it in the same change** whenever you finish, start or re-plan something (see section 8, "How to work on this project").
 
-Last updated: 2026-12-15
+Last updated: 2026-12-16
 
 ---
 
@@ -79,7 +79,7 @@ stops midway, the plan file shows exactly what is finished. When a stream is don
 | D | Teacher word cards, privacy page, progress export | [accounts-and-teaching.md](docs/plans/accounts-and-teaching.md) |
 | E | Trace-the-dots on book pages, print a drawing, weekly goal | [drawing-and-rewards.md](docs/plans/drawing-and-rewards.md) |
 | F | Pre-School sorting game and first words for ages 1 to 3 | [preschool.md](docs/plans/preschool.md) |
-| (other) | Explore: five playable ladders, 60 levels each; equal-height bilingual cards; upper-class bands reserved | [explore.md](docs/plans/explore.md) |
+| (other) | Explore: five playable ladders, 60 levels each; coloured chess pieces, tangram side controls and parental level unlock; upper-class bands reserved | [explore.md](docs/plans/explore.md) |
 
 ## 5. Next up (in order)
 

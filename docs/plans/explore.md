@@ -1,6 +1,6 @@
 # Explore further (enrichment)
 
-Part of the [master plan](../../MASTERPLAN.md). Last updated: 2026-12-15.
+Part of the [master plan](../../MASTERPLAN.md). Last updated: 2026-12-16.
 
 Optional, harder challenges for curious children, in the spirit of East Asian enrichment: puzzles, mental maths,
 logic, chess and art. Always marked as optional, never needed to unlock lessons.
@@ -48,3 +48,13 @@ is in src/thinking/bands.ts. Coming soon shows route puzzles, bridge building an
 Tangram uses keyboard-accessible selection and tap placement, with rotation, flipping
 and hints. Free dragging is still a possible enhancement. Chess is a puzzle activity,
 not a full opponent game. Both award and save stars through the existing level flow.
+
+## Game controls (2026-12-16)
+
+- Chess move markers are centered. Original shaded vector pieces replace font glyphs.
+- Piece selection starts a new solvable puzzle. Rook, Bishop and King are offered in
+  Pre-School, Knight from Class 1, and Queen and Pawn from Class 2.
+- Tangram has larger piece previews in a side panel. Each placed polygon keeps the
+  selected piece's colour. SVG focus uses a thin stroke instead of the global outline.
+- Parental Control has a device setting to unlock all available ladder levels or restore
+  normal progression. This preserves stars and applies to both maps and direct routes.

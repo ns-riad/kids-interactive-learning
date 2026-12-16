@@ -1,0 +1,8 @@
+/* SVG outlines use the figure's units. The global four-pixel focus outline can
+   cover the whole figure, so keyboard focus follows the selected polygon. */
+.tangram-board polygon:focus { outline: none; }
+.tangram-board polygon:focus-visible {
+  stroke: var(--color-sky);
+  stroke-width: .06;
+}
+.tangram-board polygon { cursor: pointer; }
