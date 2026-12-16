@@ -32,6 +32,7 @@ import { Review } from './pages/Review'
 import { Stickers } from './pages/Stickers'
 import { DrawingPage, Drawings } from './pages/Drawings'
 import { Teach } from './pages/Teach'
+import { AboutDeveloper, WhatsNew } from './pages/SiteInfo'
 import { StudentHome } from './pages/StudentHome'
 import type { Lang } from './lib/types'
 import ThinkingRoutes from './thinking/ThinkingRoutes'
@@ -82,6 +83,8 @@ export default function App() {
         <TeachingBar />
         <Routes>
           <Route path="/" element={<StudentHome />} />
+          <Route path="/about" element={<AboutDeveloper />} />
+          <Route path="/whats-new" element={<WhatsNew />} />
           <Route path="/profiles" element={<Profiles />} />
           <Route path="/book/:bookId" element={<BookMap />} />
           <Route path="/book/:bookId/:no" element={<LessonPlayer />} />

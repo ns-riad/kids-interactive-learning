@@ -2,60 +2,54 @@
 
 Part of the [master plan](../../MASTERPLAN.md). Last updated: 2026-12-16.
 
-Status: planning only. These ideas are recorded for later review and implementation.
-The current homepage and game screens are unchanged by this plan.
+Status: implemented 2026-12-16. The optional moving ticker remains deferred.
 
 ## Desktop height
 
-- [ ] Reduce vertical space so the homepage, attribution and proposed footer fit within a typical desktop
-  viewport at default zoom. Check 1280x720, 1366x768 and 1440x900, in English and Bangla.
-- Start with `src/pages/StudentHome.tsx`: repeated section margins, card padding, 160px desktop book covers,
-  the two rows of shortcut links, the attribution margin and the 40px bottom padding all contribute to height.
-- Measure before adjusting. Consider a compact greeting/stats arrangement and a shorter weekly-goal card
-  on desktop. Keep text legible, controls comfortable and book covers recognizable.
-- Preserve the existing NCTB and ElevenLabs attribution. Keep the footer in normal document flow.
-- Allow scrolling on short windows, enlarged text and browser zoom. Do not force a fit by clipping content.
-- Verify all three class shelves, long learner names, review counts and weekly-goal states. Preserve mobile usability.
+- [x] Compact desktop home with greeting and stats side by side, weekly goal alongside Start and Review,
+  shorter book covers and a single row of shortcuts. Styling is scoped to the home at widths of 1024px and up.
+- [x] Homepage, footer and attribution fit at 1280x720, 1366x768 and 1440x900 in English and Bangla,
+  across Pre-School, Class 1 and Class 2 shelves, including long learner names and a completed weekly goal.
+- [x] Preserve NCTB and ElevenLabs attribution. Footer stays in normal document flow.
+- [x] Mobile and short windows retain normal scrolling. No fixed height or overflow clipping prevents access
+  to content when text is enlarged. Reflow checked at 640x360, equivalent to the layout viewport at 200% zoom
+  on a 1280x720 window, and at 390x844.
 
 ## Footer and developer identity
 
-- [ ] Add a compact footer with proposed wording: "© 2026 Khelaghor Kids · Developed by Md Nazmus Shakib Riad".
-- Keep textbook, voice and other third-party credits distinct from the site's own development credit.
-- [ ] Add fixed links: "About developer", "Contact developer", and "What's new" (latest features).
-- About: a short owner-provided biography and the purpose of the project. Do not invent credentials or links.
-- Contact: use an owner-selected public email address or profile link. The contact destination remains undecided.
-  A contact form and its data handling are outside this initial proposal.
-- Keep this information secondary to learning. Plan bilingual labels and a readable wrapping layout on mobile.
+- [x] Footer: "© 2026 Khelaghor Kids · Developed by Md Nazmus Shakib Riad".
+- [x] Bilingual About developer, Contact developer and What's new links.
+- [x] `/about` presents a concise biography and the learning site's purpose, plus personal-site and email links.
+- Source: [developer's personal site](https://ns-riad.github.io/), reviewed 2026-12-16. It describes Md Nazmus
+  Shakib as a Computer Engineering Ph.D. student at the University of Alabama in Huntsville, researching
+  reliable multimodal learning for autonomous systems. The displayed full name follows the owner's request.
+- Contact uses the public email listed there: `mdnazmus.shakib.cse@gmail.com`. No contact form or new data storage.
+- [x] Keep third-party content credits separate from the development credit.
 
-## Last updated
+## Last updated and releases
 
-- [ ] Show a small "Last updated: December 2026" label, localized in Bangla as well.
-- Use the date of the actual released site version from maintained release metadata. Do not use the visitor's
-  clock or imply that every page visit is an update. Keep the label accurate for the version cached offline.
-- A month and year are sufficient for the footer. The full release date can appear in What's new.
-- Decide the first published release entry and date during implementation. The date above is sample copy.
+- [x] Localized month/year footer label, backed by the bundled release date `2026-12-16`.
+- [x] `/whats-new` shows dated, bilingual notes with links to implemented features. A static homepage notice
+  highlights the thinking ladders and leads to the full list.
+- Source of truth: `src/content/site/releases.ts`. Update the date and family-facing notes together when
+  shipping a release. Do not derive the release date from the visitor's clock. Offline copies retain their own date.
+- Developer details also live in this file. Review the biography if the developer's role changes.
 
-## Latest features and optional news-style ticker
+## Optional news-style ticker
 
-- [ ] Create a small, curated, bilingual release list with dates and links to the relevant features.
-  Describe benefits for families instead of internal implementation details. Show only features already released.
-- Recommended starting design: a static one-line latest-feature notice with a "What's new" link.
-  Keep the full list in a separate page or accessible dialog so it does not increase homepage height.
-- [ ] Explore a news-style scrolling strip later as an optional alternative. It is not an approved implementation.
-  Keep About and Contact as stable links even if feature announcements move.
-- If a ticker is chosen: use a visible keyboard-accessible pause/resume control, stop motion for reduced-motion
-  preferences, and keep every announcement accessible as static text. Avoid repeated screen-reader announcements.
-- Automatically scrolling content lasting more than five seconds alongside other content needs a way to pause,
-  stop or hide it. Reference: [W3C Pause, Stop, Hide](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide).
-- Keep announcements on the homepage, outside active lessons and games. Confirm whether the extra movement
-  helps families before making it the default. Do not add a fixed banner that covers learning controls.
+- [ ] Review a moving announcement strip later. It is not part of the implemented homepage.
+- Start with the static notice and assess whether motion would actually help families.
+- If adopted, keep About and Contact fixed, provide a keyboard-accessible pause/resume control, respect
+  reduced-motion preferences and make all announcements readable as static text. Keep it outside games and lessons.
+- Reference: [W3C Pause, Stop, Hide](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide).
 
-## Proposed order
+## Files and verification
 
-1. Measure and tighten desktop spacing, including room for the planned footer.
-2. Add the developer credit, selected About/Contact destinations and release month/year.
-3. Add the curated What's new page and static notice.
-4. Review the optional ticker separately after checking readability, accessibility and available screen space.
-
-Implementation acceptance: check both languages, keyboard navigation, zoom and reduced motion, desktop heights
-above and a 390px phone. All learning actions and existing attribution remain reachable.
+- `src/pages/StudentHome.tsx`, `StudentHome.css`: home layout only.
+- `src/components/HomeFooter.tsx`: attribution, developer credit, stable links and latest-feature notice.
+- `src/pages/SiteInfo.tsx`: About and What's new pages, registered in `src/App.tsx`.
+- `src/content/site/releases.ts`: maintained release metadata and public developer links.
+- Regression: `BASE_URL=http://localhost:5276/ node tests/e2e/homepage.e2e.mjs`.
+  Covers both languages, three shelves, long nickname, completed weekly goal, desktop fit, small-window reflow,
+  mobile, reduced motion, link destinations and keyboard focus. Initial incomplete goal checked separately.
+- TypeScript/production build, unit tests and lint checked. Existing lint/build warnings remain.

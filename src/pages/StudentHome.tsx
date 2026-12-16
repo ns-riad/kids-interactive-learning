@@ -6,6 +6,8 @@ import { Avatar } from '../components/Avatar'
 import { Badge } from '../components/Badge'
 import { FloatingBackdrop } from '../components/FloatingBackdrop'
 import { Page } from '../components/Page'
+import { HomeFooter } from '../components/HomeFooter'
+import './StudentHome.css'
 import { WeeklyGoal } from '../components/WeeklyGoal'
 import { booksForClass, coverUrl, lessonById, quizItemById } from '../content/curriculum'
 import { modules } from '../content/activities'
@@ -51,63 +53,57 @@ export function StudentHome() {
   )
 
   return (
-    <Page className="pb-10">
+    <Page className="home-page pb-5">
       <FloatingBackdrop />
-      <section className="mt-2 flex items-center gap-3">
-        <Link to="/profiles" title={L('শিক্ষার্থী বদলাও', 'Switch learner')}>
-          <Avatar profile={profile} size={72} className="transition-transform hover:scale-110" />
-        </Link>
-        <div className="min-w-0">
-          <h2 className="truncate text-3xl font-extrabold">{L(`হ্যালো, ${profile.name || 'বন্ধু'}!`, `Hello, ${profile.name || 'friend'}!`)}</h2>
-          <p className="text-lg text-ink/60">{t('tagline')}</p>
-        </div>
-      </section>
+      <div className="home-summary">
+        <section className="mt-2 flex items-center gap-3">
+          <Link to="/profiles" title={L('শিক্ষার্থী বদলাও', 'Switch learner')}>
+            <Avatar profile={profile} size={72} className="transition-transform hover:scale-110" />
+          </Link>
+          <div className="min-w-0">
+            <h2 className="truncate text-3xl font-extrabold">{L(`হ্যালো, ${profile.name || 'বন্ধু'}!`, `Hello, ${profile.name || 'friend'}!`)}</h2>
+            <p className="text-lg text-ink/60">{t('tagline')}</p>
+          </div>
+        </section>
 
-      <section className="mt-4 grid grid-cols-3 gap-3">
-        {stat(<Flame size={26} className="text-berry" />, streak, L('দিনের ধারা', 'Day streak'))}
-        {stat(<Zap size={26} className="text-tiger" />, kid.xp, L('পয়েন্ট', 'Points'))}
-        {stat(<Star size={26} className="text-sun" fill="currentColor" />, totalStars(kid), L('তারা', 'Stars'))}
-      </section>
+        <section className="mt-4 grid grid-cols-3 gap-3">
+          {stat(<Flame size={26} className="text-berry" />, streak, L('দিনের ধারা', 'Day streak'))}
+          {stat(<Zap size={26} className="text-tiger" />, kid.xp, L('পয়েন্ট', 'Points'))}
+          {stat(<Star size={26} className="text-sun" fill="currentColor" />, totalStars(kid), L('তারা', 'Stars'))}
+        </section>
+      </div>
+      <div className="home-actions">
+        <WeeklyGoal />
 
-      <WeeklyGoal />
-
-      <section className="mt-4 grid gap-3 sm:grid-cols-2">
-        <MotionLink
-          to={cont ? `/book/${cont.book.id}/${cont.no}` : '/preschool'}
-          whileHover={{ y: -4 }}
-          className="flex items-center gap-3 rounded-[2rem] bg-tiger p-4 text-white shadow-[0_6px_0_rgba(0,0,0,0.12)]"
-        >
-          {cont ? <BookOpen size={40} className="shrink-0" /> : <Blocks size={40} className="shrink-0" />}
-          <span className="min-w-0">
-            <span className="block text-2xl font-extrabold">{last ? L('চালিয়ে যাই', 'Continue') : cont ? L('শুরু করি', 'Start') : L('খেলে শিখি', 'Play and learn')}</span>
-            <span className="block truncate text-lg opacity-90">{cont ? lessonTitle(cont, L, N, pick) : pick(classTitle(0))}</span>
-          </span>
-        </MotionLink>
-        <MotionLink
-          to="/review"
-          whileHover={{ y: -4 }}
-          className={`flex items-center gap-3 rounded-[2rem] p-4 shadow-[0_6px_0_rgba(0,0,0,0.12)] ${due ? 'bg-grape text-white' : 'bg-white'}`}
-        >
-          <RotateCcw size={40} className="shrink-0" />
-          <span>
-            <span className="block text-2xl font-extrabold">{L('আজকের অনুশীলন', 'Today’s review')}</span>
-            <span className="block text-lg opacity-90">
-              {due ? L(`${N(due)}টি প্রশ্ন অপেক্ষা করছে`, `${due} question${due > 1 ? 's' : ''} waiting`) : L('সব মনে আছে! দারুণ!', 'All remembered! Great!')}
+        <section className="mt-4 grid gap-3 sm:grid-cols-2">
+          <MotionLink
+            to={cont ? `/book/${cont.book.id}/${cont.no}` : '/preschool'}
+            whileHover={{ y: -4 }}
+            className="flex items-center gap-3 rounded-[2rem] bg-tiger p-4 text-white shadow-[0_6px_0_rgba(0,0,0,0.12)]"
+          >
+            {cont ? <BookOpen size={40} className="shrink-0" /> : <Blocks size={40} className="shrink-0" />}
+            <span className="min-w-0">
+              <span className="block text-2xl font-extrabold">{last ? L('চালিয়ে যাই', 'Continue') : cont ? L('শুরু করি', 'Start') : L('খেলে শিখি', 'Play and learn')}</span>
+              <span className="block truncate text-lg opacity-90">{cont ? lessonTitle(cont, L, N, pick) : pick(classTitle(0))}</span>
             </span>
-          </span>
-        </MotionLink>
-      </section>
-
-      <section className="mt-6">
+          </MotionLink>
+          <MotionLink to="/review" whileHover={{ y: -4 }} className={`flex items-center gap-3 rounded-[2rem] p-4 shadow-[0_6px_0_rgba(0,0,0,0.12)] ${due ? 'bg-grape text-white' : 'bg-white'}`}>
+            <RotateCcw size={40} className="shrink-0" />
+            <span>
+              <span className="block text-2xl font-extrabold">{L('আজকের অনুশীলন', 'Today’s review')}</span>
+              <span className="block text-lg opacity-90">
+                {due ? L(`${N(due)}টি প্রশ্ন অপেক্ষা করছে`, `${due} question${due > 1 ? 's' : ''} waiting`) : L('সব মনে আছে! দারুণ!', 'All remembered! Great!')}
+              </span>
+            </span>
+          </MotionLink>
+        </section>
+      </div>
+      <section className="home-shelf mt-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-2xl font-extrabold">{L('আমার বই', 'My books')}</h2>
           <div className="flex gap-2">
             {classNos.map((c) => (
-              <button
-                key={c}
-                onClick={() => setShelf(c)}
-                className={`lift rounded-full px-4 py-1.5 text-lg font-bold shadow ${shelf === c ? 'bg-ink text-white' : 'bg-white'}`}
-              >
+              <button key={c} onClick={() => setShelf(c)} className={`lift rounded-full px-4 py-1.5 text-lg font-bold shadow ${shelf === c ? 'bg-ink text-white' : 'bg-white'}`}>
                 {pick(classTitle(c))}
               </button>
             ))}
@@ -186,7 +182,7 @@ export function StudentHome() {
         </div>
       </section>
 
-      <section className="mt-6 flex flex-wrap gap-3">
+      <section className="home-shortcuts mt-6 flex flex-wrap gap-3">
         {[
           { to: '/play', icon: Radio, label: L('লাইভ কুইজ', 'Live quiz'), color: 'text-berry' },
           { to: '/quizzes', icon: CircleHelp, label: L('সব কুইজ', 'All quizzes'), color: 'text-grape' },
@@ -196,18 +192,17 @@ export function StudentHome() {
           { to: '/drawings', icon: Palette, label: L('আমার ছবি', 'My drawings'), color: 'text-berry' },
           { to: '/parents', icon: Users, label: L('অভিভাবকের নিয়ন্ত্রণ', 'Parental Control'), color: 'text-leaf' },
         ].map(({ to, icon: Icon, label, color }) => (
-          <Link key={to} to={to} className="lift flex grow basis-[calc(50%-0.375rem)] items-center justify-center gap-2 whitespace-nowrap rounded-full bg-white px-3 py-3 text-lg font-bold shadow sm:basis-[calc(25%-0.6rem)] sm:px-4">
+          <Link
+            key={to}
+            to={to}
+            className="lift flex grow basis-[calc(50%-0.375rem)] items-center justify-center gap-2 whitespace-nowrap rounded-full bg-white px-3 py-3 text-lg font-bold shadow sm:basis-[calc(25%-0.6rem)] sm:px-4"
+          >
             <Icon size={22} className={color} /> {label}
           </Link>
         ))}
       </section>
 
-      <p className="mt-6 text-center text-xs text-ink/45">
-        {L('বইয়ের পাতা: জাতীয় শিক্ষাক্রম ও পাঠ্যপুস্তক বোর্ড (এনসিটিবি)।', 'Book pages: National Curriculum and Textbook Board (NCTB).')} {t('voiceCredit')}{' '}
-        <a href="https://elevenlabs.io" target="_blank" rel="noreferrer" className="underline hover:text-ink/70">
-          ElevenLabs
-        </a>
-      </p>
+      <HomeFooter />
     </Page>
   )
 }

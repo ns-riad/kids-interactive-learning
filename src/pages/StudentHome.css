@@ -1,0 +1,108 @@
+/* Compact desktop home. Natural document flow preserves zoom and short-window scrolling. */
+@media (min-width: 1024px) {
+  .home-page {
+    padding-bottom: 0.75rem;
+  }
+  .home-summary {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    align-items: center;
+    margin-top: 0.5rem;
+  }
+  .home-summary > section {
+    margin-top: 0;
+  }
+  .home-summary > section:last-child > div {
+    padding-block: 0.35rem;
+  }
+  .home-actions {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr 1fr;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+  }
+  .home-actions > section {
+    margin-top: 0;
+  }
+  .home-actions > section:first-child {
+    padding: 0.75rem;
+    gap: 0.75rem;
+  }
+  .home-actions > section:last-child {
+    display: contents;
+  }
+  .home-actions > section:last-child > a {
+    padding: 0.75rem;
+  }
+  .home-actions > section:last-child > a > svg {
+    width: 28px;
+    height: 28px;
+  }
+  .home-actions > section:last-child > a span.block {
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+  .home-actions > section:last-child > a span.font-extrabold {
+    font-size: 1.25rem;
+  }
+  .home-shelf {
+    margin-top: 0.75rem;
+  }
+  .home-shelf a > span:first-child {
+    height: 4.5rem;
+  }
+  .home-shelf a {
+    gap: 0.5rem;
+  }
+  .home-shortcuts {
+    margin-top: 1rem;
+    gap: 0.5rem;
+  }
+  .home-shortcuts > a {
+    padding-block: 0.4rem;
+    min-height: 40px;
+  }
+  .home-footer {
+    margin-top: 0.75rem;
+    padding-top: 0.5rem;
+  }
+  .home-news {
+    padding-block: 0.25rem;
+    margin-bottom: 0.25rem;
+  }
+  .home-shortcuts {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+  .home-shortcuts > a {
+    padding-inline: 0.35rem;
+    gap: 0.3rem;
+    font-size: 0.9rem;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.2;
+  }
+  .home-shortcuts > a > svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+  }
+  .home-footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.25rem 1.25rem;
+  }
+  .home-news {
+    margin: 0;
+  }
+  .home-footer-credit {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: baseline;
+    gap: 0 1rem;
+  }
+}
