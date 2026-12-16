@@ -96,7 +96,7 @@ function Ladders() {
   const profile = useProfile()
   const reduce = useReducedMotion()
   return (
-    <div className="mt-3 grid gap-4 sm:grid-cols-3">
+    <div className="mt-3 grid auto-rows-fr gap-4 sm:grid-cols-3">
       {GAMES.map((g, i) => {
         const next = nextLevel(kid, g, profile?.classNo ?? 0)
         const done = next >= g.levels
@@ -104,11 +104,12 @@ function Ladders() {
         return (
           <motion.div
             key={g.id}
+            className="h-full"
             initial={reduce ? false : { y: 24, opacity: 0 }}
             animate={reduce ? { opacity: 1 } : { y: [0, -6, 0], opacity: 1 }}
             transition={{ opacity: { delay: i * 0.1 }, y: reduce ? undefined : { duration: 3.6 + i * 0.5, repeat: Infinity, ease: 'easeInOut' } }}
           >
-            <motion.div whileHover={{ scale: 1.04, rotate: i % 2 ? 1 : -1 }} whileTap={{ scale: 0.97 }}>
+            <motion.div className="h-full" whileHover={{ scale: 1.04, rotate: i % 2 ? 1 : -1 }} whileTap={{ scale: 0.97 }}>
               <Link to={`/explore/${g.id}`} className="group relative flex h-full flex-col gap-3 overflow-hidden rounded-[2rem] p-5 text-white shadow-[0_8px_0_rgba(0,0,0,0.12)]" style={{ background: g.color }}>
                 <span className="absolute -right-5 -top-5 opacity-20 transition-transform duration-500 group-hover:rotate-12 group-hover:scale-110" aria-hidden>
                   <Icon size={120} />

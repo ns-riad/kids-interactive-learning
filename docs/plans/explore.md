@@ -14,6 +14,8 @@ logic, chess and art. Always marked as optional, never needed to unlock lessons.
 
 ## Done
 
+- [x] Equal-height Thinking Ladders cards in both languages, including wrapped English text (2026-12-15).
+
 - [x] Explore page with three games: brain puzzles, what comes next, odd one out.
 - [x] "Coming soon" list on the page.
 - [x] Explore items for 4 Class 1 Bangla lessons.
