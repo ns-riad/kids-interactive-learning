@@ -1,7 +1,9 @@
 /**
- * Mini sudoku: 4x4 with shapes, then 4x4 with numbers, 6x6 and finally 9x9.
+ * Mini sudoku: 4x4 with shapes (Pre-school), then numbers, 6x6 (Classes 1 and 2) and 9x9 (Classes 3 to 5).
  * Every puzzle is new (a shuffled solved grid with clues taken away) and has exactly one answer.
  */
+import type { Bi } from '../../lib/types'
+import { LEVELS, place, step } from '../bands'
 import type { Rng } from '../rng'
 
 export type SudokuSpec = { n: 4 | 6 | 9; boxR: number; boxC: number; givens: number; shapes: boolean }
@@ -17,13 +19,29 @@ const S4 = { n: 4, boxR: 2, boxC: 2 } as const
 const S6 = { n: 6, boxR: 2, boxC: 3 } as const
 const S9 = { n: 9, boxR: 3, boxC: 3 } as const
 
-/** One entry per level, easiest first. */
-export const SUDOKU_LEVELS: SudokuSpec[] = [
-  ...[12, 11, 10, 9, 8].map((givens) => ({ ...S4, givens, shapes: true })),
-  ...[8, 7, 6, 6, 5].map((givens) => ({ ...S4, givens, shapes: false })),
-  ...[26, 24, 22, 20, 18, 16, 14].map((givens) => ({ ...S6, givens, shapes: false })),
-  ...[52, 48, 44, 40, 37, 34, 32, 30].map((givens) => ({ ...S9, givens, shapes: false })),
-]
+/** The spec for a level: shapes for Pre-school, then numbers, 6×6, and 9×9 with fewer and fewer clues. */
+export function sudokuLevel(level: number): SudokuSpec & { topic: Bi } {
+  const { band, j, t } = place(level)
+  const shapes4: Bi = { bn: 'আকারের ৪×৪', en: 'Shapes 4×4' }
+  switch (band) {
+    case 0:
+      return { ...S4, givens: step(14, 6, t), shapes: true, topic: shapes4 }
+    case 1:
+      return j < 10
+        ? { ...S4, givens: step(11, 5, j / 9), shapes: false, topic: { bn: 'সংখ্যার ৪×৪', en: 'Numbers 4×4' } }
+        : { ...S6, givens: step(32, 24, (j - 10) / 9), shapes: false, topic: { bn: 'সহজ ৬×৬', en: 'Easy 6×6' } }
+    case 2:
+      return { ...S6, givens: step(26, 13, t), shapes: false, topic: { bn: '৬×৬', en: '6×6' } }
+    case 3:
+      return { ...S9, givens: step(62, 44, t), shapes: false, topic: { bn: 'সহজ ৯×৯', en: 'Easy 9×9' } }
+    case 4:
+      return { ...S9, givens: step(46, 34, t), shapes: false, topic: { bn: '৯×৯', en: '9×9' } }
+    default:
+      return { ...S9, givens: step(36, 26, t), shapes: false, topic: { bn: 'কঠিন ৯×৯', en: 'Hard 9×9' } }
+  }
+}
+
+export const SUDOKU_LEVELS: SudokuSpec[] = Array.from({ length: LEVELS }, (_, i) => sudokuLevel(i))
 
 export const box = (spec: Pick<SudokuSpec, 'n' | 'boxR' | 'boxC'>, i: number) => {
   const r = Math.floor(i / spec.n)

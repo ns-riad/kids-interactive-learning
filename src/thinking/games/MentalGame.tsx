@@ -168,7 +168,7 @@ export function MentalGame({ level, kidId, onFinish }: GameProps) {
 
 /** The sum, with a box where the answer goes. */
 function Expr({ q, input }: { q: MathQ; input: string }) {
-  const { N } = useT()
+  const { N, pick } = useT()
   return (
     <span className="inline-flex flex-wrap items-center justify-center gap-x-3">
       {q.parts.map((p, i) =>
@@ -177,7 +177,7 @@ function Expr({ q, input }: { q: MathQ; input: string }) {
             {input ? N(Number(input)) : '?'}
           </span>
         ) : (
-          <span key={i}>{typeof p === 'number' ? N(p) : p}</span>
+          <span key={i}>{typeof p === 'number' ? N(p) : typeof p === 'string' ? p : pick(p)}</span>
         ),
       )}
     </span>

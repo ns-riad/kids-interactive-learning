@@ -1,19 +1,25 @@
 /**
  * The ladder: levels laid out on a winding snake path, row by row, turning at the ends.
+ * Each class band (5 rows of 4) starts under a banner and ends in a crowned champion level.
  * Done levels show their stars, the next level glows with the child's avatar, later ones are locked.
  */
 import { motion, useReducedMotion } from 'framer-motion'
-import { Lock, Star, Trophy } from 'lucide-react'
+import { Crown, Lock, Star, Trophy } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { Avatar } from '../../components/Avatar'
 import { useT } from '../../i18n/useT'
 import type { Profile } from '../../lib/progress/ProgressStore'
+import { ACTIVE_BANDS, BANDS, PER_BAND, place } from '../bands'
 import { stageOf, type ThinkGame } from '../ladder'
 
 const W = 400
 const ROW = 120
 const PAD_X = 52
-const PAD_TOP = 84
+const PAD_TOP = 120
+/** Extra space between class bands, for the band banner. */
+const GAP = 64
+const PER_ROW = 4
+const ROWS_PER_BAND = PER_BAND / PER_ROW
 
 type Point = { x: number; y: number }
 
@@ -25,10 +31,14 @@ function layout(count: number, perRow: number): Point[] {
     const col = i % perRow
     const x = PAD_X + (row % 2 === 0 ? col : perRow - 1 - col) * step
     // A gentle wave inside each row makes the path feel like a snake, not a grid.
-    const y = PAD_TOP + row * ROW + (col % 2 === 0 ? -10 : 10)
+    const band = Math.min(Math.floor(row / ROWS_PER_BAND), BANDS.length - 1)
+    const y = PAD_TOP + row * ROW + band * GAP + (col % 2 === 0 ? -10 : 10)
     return { x, y }
   })
 }
+
+/** Where the banner of a band sits: above its first row, in the gap. */
+const bannerY = (band: number) => PAD_TOP + band * (ROWS_PER_BAND * ROW + GAP) - (band === 0 ? 74 : (ROW + GAP) / 2)
 
 /** A smooth path through the points; at the end of a row it swings round the side. */
 function pathThrough(pts: Point[], perRow: number) {
@@ -40,7 +50,7 @@ function pathThrough(pts: Point[], perRow: number) {
     if (i % perRow === 0) {
       // Turning: bulge outwards past the edge.
       const side = a.x > W / 2 ? 1 : -1
-      const out = a.x + side * 46
+      const out = a.x + side * (b.y - a.y > ROW + 20 ? 56 : 46)
       d += ` C ${out} ${a.y}, ${out} ${b.y}, ${b.x} ${b.y}`
     } else {
       const mx = (a.x + b.x) / 2
@@ -54,6 +64,8 @@ export function LadderMap({
   game,
   stars,
   next,
+  open,
+  home,
   profile,
   onOpen,
 }: {
@@ -62,15 +74,19 @@ export function LadderMap({
   stars: number[]
   /** The level to play next (stars.length when all are done). */
   next: number
+  /** Which levels can be played. */
+  open: boolean[]
+  /** The child's own band (their class). */
+  home: number
   profile?: Pick<Profile, 'avatar' | 'color'>
   onOpen: (level: number) => void
 }) {
   const { L, N, pick } = useT()
   const reduce = useReducedMotion()
-  const perRow = 4
+  const perRow = PER_ROW
   const count = game.levels
   const pts = layout(count + 1, perRow) // one extra point: the trophy at the end
-  const H = PAD_TOP + Math.ceil((count + 1) / perRow) * ROW
+  const H = pts[count].y + ROW
   const full = pathThrough(pts, perRow)
   const done = pathThrough(pts.slice(0, Math.min(next, count) + 1), perRow)
   const currentRef = useRef<HTMLButtonElement>(null)
@@ -85,9 +101,9 @@ export function LadderMap({
     <div className="relative mx-auto w-full max-w-xl select-none" style={{ aspectRatio: `${W} / ${H}` }}>
       <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 h-full w-full" aria-hidden>
         <defs>
-          <linearGradient id={`trail-${game.id}`} x1="0" y1="0" x2="0" y2="1">
-            {game.stages.map((s) => (
-              <stop key={s.from} offset={`${(s.from / count) * 100}%`} stopColor={s.color} />
+          <linearGradient id={`trail-${game.id}`} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2={H}>
+            {game.stages.map((s, b) => (
+              <stop key={s.from} offset={Math.max(0, bannerY(b) / H)} stopColor={s.color} />
             ))}
           </linearGradient>
         </defs>
@@ -109,44 +125,53 @@ export function LadderMap({
         )}
       </svg>
 
-      {/* Stage names, at the first level of each stage. */}
-      {game.stages.map((s) => {
-        // Just above the bubble (its radius is 30 in map units).
-        const p = { ...pts[s.from], y: pts[s.from].y - 46 }
+      {/* A banner for each class band, above its first row. */}
+      {BANDS.slice(0, ACTIVE_BANDS).map((b, k) => {
+        const from = k * PER_BAND
+        if (from >= count) return null
+        let got = 0
+        for (let i = from; i < from + PER_BAND; i++) got += stars[i] ?? 0
+        const mine = k === home
         return (
-          <span
-            key={s.from}
-            className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full px-3 py-0.5 text-sm font-extrabold text-white shadow sm:text-base"
-            style={{ ...pct(p), background: s.color }}
+          <motion.div
+            key={b.classNo}
+            className="pointer-events-none absolute left-1/2 z-10 flex -translate-x-1/2 -translate-y-1/2 items-center gap-2 whitespace-nowrap rounded-full px-4 py-1.5 text-white shadow-md"
+            style={{ top: `${(bannerY(k) / H) * 100}%`, background: b.color }}
+            initial={reduce ? false : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
           >
-            {pick(s.title)}
-          </span>
+            <span className="text-base font-extrabold leading-snug sm:text-lg">{pick(b.title)}</span>
+            <span className="flex items-center gap-0.5 rounded-full bg-white/25 px-2 text-sm font-bold leading-snug">
+              <Star size={13} fill="currentColor" /> {N(got)}/{N(PER_BAND * 3)}
+            </span>
+            {mine && <span className="rounded-full bg-white px-2 text-sm font-extrabold leading-snug" style={{ color: b.color }}>{L('তোমার শ্রেণি', 'Your class')}</span>}
+          </motion.div>
         )
       })}
 
       {Array.from({ length: count }, (_, i) => {
         const p = pts[i]
         const st = stars[i] ?? 0
-        const open = i <= next
+        const canPlay = open[i] ?? false
         const isNext = i === next
         const color = stageOf(game, i).color
+        const champion = place(i).champion
         return (
           <motion.button
             key={i}
             ref={isNext ? currentRef : undefined}
-            disabled={!open}
+            disabled={!canPlay}
             onClick={() => onOpen(i)}
             initial={reduce ? false : { scale: 0, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ delay: reduce ? 0 : Math.min(i * 0.03, 0.8), type: 'spring', stiffness: 260, damping: 18 }}
-            whileHover={open ? { scale: 1.15, rotate: -4 } : undefined}
-            whileTap={open ? { scale: 0.9 } : undefined}
-            className="absolute flex aspect-square w-[15%] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-4 border-white text-xl font-extrabold shadow-[0_5px_0_rgba(0,0,0,0.15)] disabled:cursor-not-allowed sm:text-2xl"
-            style={{ ...pct(p), background: open ? color : '#e9e1d6', color: open ? 'white' : '#2b1a1066' }}
+            whileHover={canPlay ? { scale: 1.15, rotate: -4 } : undefined}
+            whileTap={canPlay ? { scale: 0.9 } : undefined}
+            className={`absolute flex aspect-square -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-4 text-xl font-extrabold shadow-[0_5px_0_rgba(0,0,0,0.15)] disabled:cursor-not-allowed sm:text-2xl ${champion ? 'w-[18%] border-sun' : 'w-[15%] border-white'}`}
+            style={{ ...pct(p), background: canPlay ? color : '#e9e1d6', color: canPlay ? 'white' : '#2b1a1066' }}
             aria-label={
-              open
-                ? L(`ধাপ ${N(i + 1)}, ${N(st)} তারা`, `Level ${i + 1}, ${st} stars`)
-                : L(`ধাপ ${N(i + 1)}, বন্ধ`, `Level ${i + 1}, locked`)
+              (champion ? L('চ্যাম্পিয়ন ', 'Champion ') : '') +
+              (canPlay ? L(`ধাপ ${N(i + 1)}, ${N(st)} তারা`, `level ${i + 1}, ${st} stars`) : L(`ধাপ ${N(i + 1)}, বন্ধ`, `level ${i + 1}, locked`))
             }
           >
             {isNext && !reduce && (
@@ -157,7 +182,16 @@ export function LadderMap({
                 transition={{ duration: 1.4, repeat: Infinity }}
               />
             )}
-            {open ? N(i + 1) : <Lock size={20} />}
+            {champion && (
+              <motion.span
+                className="pointer-events-none absolute -top-[42%] text-sun drop-shadow"
+                animate={reduce ? undefined : { y: [0, -4, 0], rotate: [0, -6, 6, 0] }}
+                transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
+              >
+                <Crown size={30} fill="currentColor" stroke="#2b1a10" strokeWidth={1.4} />
+              </motion.span>
+            )}
+            {canPlay ? N(i + 1) : <Lock size={20} />}
             {st > 0 && (
               <span className="absolute -bottom-3 flex">
                 {[1, 2, 3].map((k) => (

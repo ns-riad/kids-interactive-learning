@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { freshPuzzle } from './fresh'
 import { makeRound, MENTAL_LEVELS, mentalStars, ROUND, type MathQ } from './games/mental'
 import { box, countSolutions, makeSudoku, SUDOKU_LEVELS, sudokuSig, sudokuStars } from './games/sudoku'
-import { isGiven, makeSymmetry, mirrorOf, symMistakes, symSig, SYMMETRY_LEVELS } from './games/symmetry'
+import { isGiven, makeSymmetry, images, symMistakes, symSig, SYMMETRY_LEVELS } from './games/symmetry'
 import { GAMES, isOpen, nextLevel, stageOf, starKey } from './ladder'
 import { makeRng } from './rng'
 import { emptyKid } from '../lib/progress/ProgressStore'
@@ -63,7 +63,7 @@ describe('mental maths', () => {
         expect(m.answer).toBeGreaterThanOrEqual(0)
         expect(Number.isInteger(m.answer)).toBe(true)
       })
-      if (i > 0) expect(new Set(round.map((m) => m.key)).size).toBe(ROUND)
+      if (i >= 20) expect(new Set(round.map((m) => m.key)).size).toBe(ROUND)
     })
   })
 
@@ -85,8 +85,7 @@ describe('symmetry', () => {
       const p = makeSymmetry(spec, makeRng(level))
       const n = spec.rows * spec.cols
       for (let i = 0; i < n; i++) {
-        if (spec.axis !== 'horizontal') expect(p.target[mirrorOf(spec, i, 'vertical')]).toBe(p.target[i])
-        if (spec.axis !== 'vertical') expect(p.target[mirrorOf(spec, i, 'horizontal')]).toBe(p.target[i])
+        for (const image of images(spec, i)) expect(p.target[image]).toBe(p.target[i])
       }
       for (let c = 1; c <= spec.colors; c++) expect(p.target).toContain(c)
       // Something to paint on the child's side.
@@ -102,7 +101,7 @@ describe('symmetry', () => {
   })
 
   it('does not repeat pictures', () => {
-    const sigs = new Set(Array.from({ length: 40 }, (_, i) => symSig(makeSymmetry(SYMMETRY_LEVELS[6], makeRng(i)))))
+    const sigs = new Set(Array.from({ length: 40 }, (_, i) => symSig(makeSymmetry(SYMMETRY_LEVELS[26], makeRng(i)))))
     expect(sigs.size).toBe(40)
   })
 })

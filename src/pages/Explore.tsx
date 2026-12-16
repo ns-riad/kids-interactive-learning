@@ -1,10 +1,10 @@
-import { Brain, Castle, ChevronRight, Lightbulb, Puzzle, Search, Shapes, Star, Telescope, Trophy, type LucideIcon } from 'lucide-react'
+import { Brain, Route, ChevronRight, Lightbulb, Puzzle, Search, Blocks, Code, Star, Telescope, Trophy, type LucideIcon } from 'lucide-react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import { Page } from '../components/Page'
 import { books, lessonsOf } from '../content/curriculum'
 import { useT } from '../i18n/useT'
-import { useKid } from '../lib/progress/ProgressContext'
+import { useKid, useProfile } from '../lib/progress/ProgressContext'
 import { GAMES, gameStars, nextLevel, stageOf } from '../thinking/ladder'
 import type { Bi } from '../lib/types'
 
@@ -17,8 +17,9 @@ const games: { to: string; icon: LucideIcon; title: Bi; body: Bi }[] = [
 
 /** Tracks being built next (shown so families know what is coming). */
 const upcoming: { icon: LucideIcon; title: Bi }[] = [
-  { icon: Castle, title: { bn: 'দাবা শিখি', en: 'Chess basics' } },
-  { icon: Shapes, title: { bn: 'ট্যানগ্রাম', en: 'Tangram' } },
+  { icon: Route, title: { bn: 'পথের ধাঁধা', en: 'Route puzzles' } },
+  { icon: Blocks, title: { bn: 'সেতু বানাই', en: 'Bridge builder' } },
+  { icon: Code, title: { bn: 'কোড দিয়ে ছবি আঁকি', en: 'Code a picture' } },
 ]
 
 export function Explore() {
@@ -37,6 +38,7 @@ export function Explore() {
         <Trophy className="text-sun" /> {L('ভাবনার সিঁড়ি', 'Thinking ladders')}
       </h2>
       <p className="text-lg text-ink/60">{L('ধাপে ধাপে উপরে উঠি। প্রতিবার নতুন ধাঁধা!', 'Climb level by level. A new puzzle every time!')}</p>
+      <p className="mt-2 text-ink/60">{L('প্রতি শ্রেণিতে ২০ ধাপ। ২০, ৪০ ও ৬০ ধাপে চ্যাম্পিয়ন! তৃতীয় থেকে পঞ্চম শ্রেণির বই এলে ৬১–১২০ ধাপ যোগ হবে।', '20 levels per class. Champions at levels 20, 40 and 60! Levels 61–120 will follow when Class 3–5 books are added.')}</p>
       <Ladders />
 
       <h2 className="mt-6 text-2xl font-extrabold">{L('আরও মাথা খাটানোর খেলা', 'More thinking games')}</h2>
@@ -91,11 +93,12 @@ export function Explore() {
 function Ladders() {
   const { L, N, pick } = useT()
   const kid = useKid()
+  const profile = useProfile()
   const reduce = useReducedMotion()
   return (
     <div className="mt-3 grid gap-4 sm:grid-cols-3">
       {GAMES.map((g, i) => {
-        const next = nextLevel(kid, g)
+        const next = nextLevel(kid, g, profile?.classNo ?? 0)
         const done = next >= g.levels
         const Icon = g.icon
         return (

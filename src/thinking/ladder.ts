@@ -1,16 +1,22 @@
 /**
- * The thinking-game ladders: each game has numbered levels grouped into stages. A level opens once
- * the one before it has at least one star. Best stars per level are kept in the child's normal
- * star record (key "think-<game>-<level>"), so they sync with the account and count for stickers.
+ * The thinking-game ladders. Every ladder currently has 60 levels in class bands of 20 (Pre-school, then
+ * Class 1 and Class 2; future bands are reserved through Class 5 in bands.ts). The last level of a band is that class's champion level.
+ * A level opens once the one before it has a star, and the first level of every band up to the
+ * child's own class is open from the start, so an older child can begin at their class.
+ * Best stars per level are kept in the child's normal star record (key "think-<game>-<level>"),
+ * so they sync with the account and count for stickers.
  */
-import { Calculator, FlipHorizontal2, Grid3x3, type LucideIcon } from 'lucide-react'
+import { Calculator, ChessKnight, FlipHorizontal2, Grid3x3, Shapes, type LucideIcon } from 'lucide-react'
 import type { KidProgress } from '../lib/progress/ProgressStore'
 import type { Bi } from '../lib/types'
-import { MENTAL_LEVELS } from './games/mental'
-import { SUDOKU_LEVELS } from './games/sudoku'
-import { SYMMETRY_LEVELS } from './games/symmetry'
+import { ACTIVE_BANDS, BANDS, LEVELS, PER_BAND, place } from './bands'
+import { chessLevel } from './games/chess'
+import { mentalLevel } from './games/mental'
+import { sudokuLevel } from './games/sudoku'
+import { AXIS_TITLE, symmetryLevel } from './games/symmetry'
+import { tangramLevel } from './games/tangram'
 
-export type GameId = 'symmetry' | 'sudoku' | 'mental'
+export type GameId = 'symmetry' | 'sudoku' | 'mental' | 'tangram' | 'chess'
 
 export type Stage = { from: number; title: Bi; color: string }
 
@@ -23,7 +29,19 @@ export type ThinkGame = {
   how: Bi
   color: string
   levels: number
+  /** One stage per class band. */
   stages: Stage[]
+  /** What a level practises, shown on the level and the ladder. */
+  topic: (level: number) => Bi
+}
+
+const STAGES: Stage[] = BANDS.slice(0, ACTIVE_BANDS).map((b, i) => ({ from: i * PER_BAND, title: b.title, color: b.color }))
+
+const champ = (level: number, topic: Bi): Bi => {
+  const { band, champion } = place(level)
+  if (!champion) return topic
+  const s = BANDS[band].short
+  return { bn: `${s.bn} চ্যাম্পিয়ন`, en: `${s.en} champion` }
 }
 
 export const GAMES: ThinkGame[] = [
@@ -32,15 +50,11 @@ export const GAMES: ThinkGame[] = [
     icon: FlipHorizontal2,
     title: { bn: 'প্রতিসম ছবি আঁকি', en: 'Symmetry drawing' },
     body: { bn: 'আয়নার মতো উল্টো পাশটা রং করি', en: 'Paint the mirror half of a picture' },
-    how: { bn: 'ছবি বড় হয়, রং বাড়ে, আয়না শুয়ে পড়ে, শেষে দুটো আয়না।', en: 'Bigger pictures, more colours, a lying mirror, then two mirrors.' },
+    how: { bn: 'দাঁড়ানো আয়না, শোয়ানো আয়না, দুটো আয়না, কোনাকুনি আয়না, শেষে ঘোরানো ছবি।', en: 'A standing mirror, a lying mirror, two mirrors, a diagonal mirror, then half turns.' },
     color: '#8e6cf0',
-    levels: SYMMETRY_LEVELS.length,
-    stages: [
-      { from: 0, title: { bn: 'দাঁড়ানো আয়না', en: 'Standing mirror' }, color: '#8e6cf0' },
-      { from: 5, title: { bn: 'রঙিন ছবি', en: 'Colourful' }, color: '#4aa8ff' },
-      { from: 10, title: { bn: 'শোয়ানো আয়না', en: 'Lying mirror' }, color: '#3bb273' },
-      { from: 15, title: { bn: 'চার ভাগ', en: 'Four ways' }, color: '#ff8a3d' },
-    ],
+    levels: LEVELS,
+    stages: STAGES,
+    topic: (i) => champ(i, AXIS_TITLE[symmetryLevel(i).axis]),
   },
   {
     id: 'sudoku',
@@ -49,29 +63,42 @@ export const GAMES: ThinkGame[] = [
     body: { bn: 'প্রতি সারি, কলাম আর ঘরে সব একবার', en: 'Each row, column and box uses each one once' },
     how: { bn: 'আকার দিয়ে শুরু, তারপর সংখ্যা, ৬×৬ আর শেষে ৯×৯। সূত্র কমতে থাকে।', en: 'Shapes first, then numbers, 6×6 and finally 9×9, with fewer clues each time.' },
     color: '#4aa8ff',
-    levels: SUDOKU_LEVELS.length,
-    stages: [
-      { from: 0, title: { bn: 'আকারের ৪×৪', en: 'Shapes 4×4' }, color: '#3bb273' },
-      { from: 5, title: { bn: 'সংখ্যার ৪×৪', en: 'Numbers 4×4' }, color: '#4aa8ff' },
-      { from: 10, title: { bn: '৬×৬', en: '6×6' }, color: '#8e6cf0' },
-      { from: 17, title: { bn: '৯×৯', en: '9×9' }, color: '#e0526b' },
-    ],
+    levels: LEVELS,
+    stages: STAGES,
+    topic: (i) => champ(i, sudokuLevel(i).topic),
   },
   {
     id: 'mental',
     icon: Calculator,
     title: { bn: 'মনে মনে অঙ্ক', en: 'Mental maths' },
     body: { bn: 'ঘড়ির সাথে ১০টি দ্রুত অঙ্ক', en: 'Ten quick sums against the clock' },
-    how: { bn: '৫-এর মধ্যে যোগ থেকে ১০০ পর্যন্ত, গুণ, ভাগ আর মিশ্র অঙ্ক। সময়ও কমে।', en: 'From adding within 5 to sums up to 100, times tables, division and mixed, with less time.' },
+    how: { bn: 'বইয়ের মতো ধাপে ধাপে: ৫-এর মধ্যে যোগ থেকে নামতা, ভগ্নাংশ, ল.সা.গু., দশমিক আর শতকরা।', en: 'Step by step like the books: from adding within 5 to tables, fractions, LCM, decimals and percentages.' },
     color: '#ff8a3d',
-    levels: MENTAL_LEVELS.length,
-    stages: [
-      { from: 0, title: { bn: '১০-এর মধ্যে', en: 'Within 10' }, color: '#3bb273' },
-      { from: 5, title: { bn: '২০-এর মধ্যে', en: 'Within 20' }, color: '#4aa8ff' },
-      { from: 9, title: { bn: '১০০ পর্যন্ত', en: 'Up to 100' }, color: '#8e6cf0' },
-      { from: 12, title: { bn: 'গুণ ও ভাগ', en: 'Times and divide' }, color: '#ff8a3d' },
-      { from: 17, title: { bn: 'চ্যাম্পিয়ন', en: 'Champion' }, color: '#e0526b' },
-    ],
+    levels: LEVELS,
+    stages: STAGES,
+    topic: (i) => champ(i, mentalLevel(i).topic),
+  },
+  {
+    id: 'tangram',
+    icon: Shapes,
+    title: { bn: 'ট্যানগ্রাম', en: 'Tangram' },
+    body: { bn: 'সাতটি টুকরো দিয়ে ছায়াটা ভরাই', en: 'Fill the shadow with the seven pieces' },
+    how: { bn: 'দুই-তিনটি টুকরো থেকে সাতটি, দাগ মুছে যায়, টুকরো ঘোরাতে হয়।', en: 'From two or three pieces to all seven, the guide lines fade and pieces must be turned.' },
+    color: '#3bb273',
+    levels: LEVELS,
+    stages: STAGES,
+    topic: (i) => champ(i, tangramLevel(i).topic),
+  },
+  {
+    id: 'chess',
+    icon: ChessKnight,
+    title: { bn: 'দাবা শিখি', en: 'Chess steps' },
+    body: { bn: 'ঘুঁটির চাল, ধরা আর কিস্তিমাত', en: 'How pieces move, capture and checkmate' },
+    how: { bn: 'তারা কুড়িয়ে চাল শিখি, তারপর ঘুঁটি ধরি, নিরাপদ ঘরে চলি, শেষে এক চালে কিস্তিমাত।', en: 'Collect stars to learn the moves, then capture, stay safe and finally checkmate in one.' },
+    color: '#d18f00',
+    levels: LEVELS,
+    stages: STAGES,
+    topic: (i) => champ(i, chessLevel(i).topic),
   },
 ]
 
@@ -81,18 +108,33 @@ export const starKey = (game: GameId, level: number) => `think-${game}-${level}`
 
 export const levelStars = (kid: KidProgress, game: GameId, level: number) => kid.stars[starKey(game, level)] ?? 0
 
-/** The first level without a star (the one to play next); equals `levels` when all are done. */
-export function nextLevel(kid: KidProgress, g: ThinkGame) {
-  for (let i = 0; i < g.levels; i++) if (!levelStars(kid, g.id, i)) return i
+/** The band a child starts in: their class, kept inside the bands we have. */
+export const homeBand = (classNo = 0) => Math.max(0, Math.min(ACTIVE_BANDS - 1, classNo))
+
+/** Open: the first level of a band up to the child's class, or the level after one with a star. */
+export function isOpen(kid: KidProgress, g: ThinkGame, level: number, classNo = 0) {
+  if (level < 0 || level >= g.levels) return false
+  if (level % PER_BAND === 0 && level / PER_BAND <= homeBand(classNo)) return true
+  return levelStars(kid, g.id, level - 1) > 0
+}
+
+/** The level to play next: the first open one without a star, from the child's own class onwards. */
+export function nextLevel(kid: KidProgress, g: ThinkGame, classNo = 0) {
+  const from = homeBand(classNo) * PER_BAND
+  for (let i = from; i < g.levels; i++) if (!levelStars(kid, g.id, i) && isOpen(kid, g, i, classNo)) return i
+  for (let i = 0; i < from; i++) if (!levelStars(kid, g.id, i) && isOpen(kid, g, i, classNo)) return i
   return g.levels
 }
 
-export const isOpen = (kid: KidProgress, g: ThinkGame, level: number) => level === 0 || levelStars(kid, g.id, level - 1) > 0
-
 export const stageOf = (g: ThinkGame, level: number) => [...g.stages].reverse().find((s) => level >= s.from) ?? g.stages[0]
+
+export const isChampion = (level: number) => place(level).champion
 
 export function gameStars(kid: KidProgress, g: ThinkGame) {
   let total = 0
   for (let i = 0; i < g.levels; i++) total += levelStars(kid, g.id, i)
   return total
 }
+
+/** Champion levels won (any star on a band's last level). */
+export const championsWon = (kid: KidProgress, g: ThinkGame) => BANDS.filter((_, b) => levelStars(kid, g.id, b * PER_BAND + PER_BAND - 1) > 0).length

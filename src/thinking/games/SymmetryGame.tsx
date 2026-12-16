@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from 'framer-motion'
-import { Check, Eraser, RotateCcw } from 'lucide-react'
+import { Check, Eraser, RotateCcw, RotateCw } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useT } from '../../i18n/useT'
 import { playPop, playTryAgain } from '../../lib/sfx'
@@ -80,8 +80,23 @@ export function SymmetryGame({ level, kidId, onFinish }: GameProps) {
           })}
         </div>
         {/* The mirror line(s). */}
-        {axis !== 'horizontal' && <Mirror vertical reduce={reduce} />}
-        {axis !== 'vertical' && <Mirror vertical={false} reduce={reduce} />}
+        {(axis === 'vertical' || axis === 'both') && <Mirror vertical reduce={reduce} />}
+        {(axis === 'horizontal' || axis === 'both') && <Mirror vertical={false} reduce={reduce} />}
+        {axis === 'diagonal' && (
+          <svg className="pointer-events-none absolute inset-2" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
+            <motion.line x1="0" y1="0" x2="100" y2="100" stroke="#4aa8ff" strokeWidth="1.6" vectorEffect="non-scaling-stroke" style={{ filter: 'drop-shadow(0 0 4px #4aa8ff)' }} animate={reduce ? undefined : { opacity: [0.6, 1, 0.6] }} transition={{ duration: 2, repeat: Infinity }} />
+          </svg>
+        )}
+        {axis === 'turn' && (
+          <motion.span
+            aria-hidden
+            className="pointer-events-none absolute left-1/2 top-1/2 flex size-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-sky text-white shadow-lg"
+            animate={reduce ? undefined : { rotate: [0, 180] }}
+            transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut', repeatDelay: 0.6 }}
+          >
+            <RotateCw size={22} />
+          </motion.span>
+        )}
       </div>
 
       <div className="flex flex-wrap items-center justify-center gap-2">

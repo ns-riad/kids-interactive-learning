@@ -2,7 +2,7 @@
 
 The single place to see what this project is, what is done and what comes next.
 **Read this file first before any work**, then the module plan you will work on.
-**Update it in the same change** whenever you finish, start or re-plan something (see "How to work on this project").
+**Update it in the same change** whenever you finish, start or re-plan something (see section 8, "How to work on this project").
 
 Last updated: 2026-12-15
 
@@ -64,8 +64,24 @@ Plan files:
 | Explore further | [docs/plans/explore.md](docs/plans/explore.md) |
 | Live quiz | [plan](docs/academy-play/IMPLEMENTATION_PLAN.md), [progress](docs/academy-play/IMPLEMENTATION_PROGRESS.md), [architecture](docs/academy-play/ARCHITECTURE.md), [feature matrix](docs/academy-play/FEATURE_PARITY_MATRIX.md), [limitations](docs/academy-play/KNOWN_LIMITATIONS.md), [deployment](docs/academy-play/DEPLOYMENT.md), [security](docs/academy-play/SECURITY_AND_PRIVACY.md) |
 | Timeline of what was built | [docs/HISTORY.md](docs/HISTORY.md) |
+| Printable progress report (PDF, made from these files) | `npm run report` writes [docs/reports/progress-report.pdf](docs/reports/progress-report.pdf) |
 
-## 4. Next up (in order)
+## 4. Work in progress
+
+Started 2026-12-15, worked on in parallel. Each stream ticks items in its own plan file as it goes, so if work
+stops midway, the plan file shows exactly what is finished. When a stream is done, its line moves to "Done".
+
+| Stream | Scope | Progress kept in |
+|---|---|---|
+| A | Live quiz Phase 2b (more question types), then Phase 3 (homework and solo practice) | [IMPLEMENTATION_PROGRESS.md](docs/academy-play/IMPLEMENTATION_PROGRESS.md) |
+| B | Math interactive steps for Class 1 and 2 Math, and Math teacher notes | [textbooks.md](docs/plans/textbooks.md#math-interactive-steps) |
+| C | Teacher notes for every Bangla and English lesson | [teacher-notes.md](docs/plans/teacher-notes.md) |
+| D | Teacher word cards, privacy page, progress export | [accounts-and-teaching.md](docs/plans/accounts-and-teaching.md) |
+| E | Trace-the-dots on book pages, print a drawing, weekly goal | [drawing-and-rewards.md](docs/plans/drawing-and-rewards.md) |
+| F | Pre-School sorting game and first words for ages 1 to 3 | [preschool.md](docs/plans/preschool.md) |
+| (other) | Explore: five playable ladders, 60 levels each; upper-class bands reserved | [explore.md](docs/plans/explore.md) |
+
+## 5. Next up (in order)
 
 The owner may reorder this list. Take the top item that is not blocked.
 
@@ -85,7 +101,7 @@ The owner may reorder this list. Take the top item that is not blocked.
 8. **Trace-the-dots mode** on book drawing pages, with a "well done" check when the dots are covered.
    [drawing-and-rewards.md](docs/plans/drawing-and-rewards.md#not-started)
 
-## 5. Platform and app shell (done)
+## 6. Platform and app shell (done)
 
 - [x] Routes: `/` (learner home), `/profiles`, `/book/:bookId`, `/book/:bookId/:no` (lesson player), `/review`,
   `/quizzes`, `/grades`, `/explore`, `/teach`, `/preschool/...`, `/stickers`, `/drawings`, `/parents`, `/play/...`
@@ -100,7 +116,7 @@ The owner may reorder this list. Take the top item that is not blocked.
 - [x] Break reminder, sound check, fonts (BenSen Handwriting for Bangla).
 - [x] Responsive layouts checked on phone (390 px), tablet and desktop (1280 px) in both languages.
 
-## 6. Standing decisions and constraints
+## 7. Standing decisions and constraints
 
 - Free to use; stays on the free Firebase Spark plan (no Cloud Functions, no Cloud Storage: drawings are stored
   as Firestore documents). Anything needing a paid plan is written down as a limitation, with a free alternative.
@@ -111,7 +127,7 @@ The owner may reorder this list. Take the top item that is not blocked.
   hover and floating motion, Bangla text never clipped.
 - Site text, docs and comments never use the long em dash character.
 
-## 7. How to work on this project
+## 8. How to work on this project
 
 ### Before starting
 

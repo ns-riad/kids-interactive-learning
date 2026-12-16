@@ -9,6 +9,8 @@ import { useProgress, useStore } from '../../lib/progress/ProgressContext'
 import { activeKid } from '../../lib/progress/ProgressStore'
 import { speak } from '../../lib/speech'
 import { LevelFinish, StarRow } from '../components/LevelFinish'
+import { ChessGame } from '../games/ChessGame'
+import { TangramGame } from '../games/TangramGame'
 import { MentalGame } from '../games/MentalGame'
 import { SUDOKU_LEVELS } from '../games/sudoku'
 import { SudokuGame } from '../games/SudokuGame'
@@ -21,6 +23,8 @@ const BOARDS: Record<GameId, (p: GameProps) => ReactNode> = {
   symmetry: SymmetryGame,
   sudoku: SudokuGame,
   mental: MentalGame,
+  chess: ChessGame,
+  tangram: TangramGame,
 }
 
 export function PlayLevel() {
@@ -37,7 +41,7 @@ export function PlayLevel() {
   const [result, setResult] = useState<null | { stars: number; best: number; detail: string }>(null)
 
   if (!g || !Number.isInteger(level) || level < 0 || level >= g.levels) return <Navigate to="/explore" replace />
-  if (!isOpen(kid, g, level)) return <Navigate to={`/explore/${g.id}`} replace />
+  if (!isOpen(kid, g, level, data.profiles.find(p => p.id === data.activeId)?.classNo ?? 0)) return <Navigate to={`/explore/${g.id}`} replace />
 
   const stage = stageOf(g, level)
   const best = levelStars(kid, g.id, level)
@@ -101,6 +105,8 @@ export function PlayLevel() {
 }
 
 function instructions(game: GameId, level: number, L: (bn: string, en: string) => string) {
+  if (game === 'tangram') return L('টুকরো দিয়ে ছায়াটি পূরণ করো।', 'Fill the shadow with the pieces.')
+  if (game === 'chess') return L('ঘুঁটি বেছে একটি ঘরে ছোঁও।', 'Choose a piece, then tap a square.')
   if (game === 'sudoku') {
     const s = SUDOKU_LEVELS[level]
     return s.shapes

@@ -38,7 +38,7 @@ import { blankQuestion, newId, publish, TRUE_FALSE, validate } from '../engine/q
 import { defaultSettings, type GameSettings, type PointsMode, type QType, type Question, type QuizDoc } from '../engine/types'
 import { createGame, getQuiz, newQuizId, saveQuiz } from '../firebase/api'
 
-const TYPE_LABELS: Record<QType, [string, string]> = {
+const TYPE_LABELS: Partial<Record<QType, [string, string]>> = {
   quiz: ['কুইজ (একটি সঠিক)', 'Quiz (one answer)'],
   multi: ['একাধিক সঠিক', 'Multi-select'],
   truefalse: ['সত্য না মিথ্যা', 'True or false'],
@@ -323,7 +323,7 @@ function EditorInner({ initial, isNew }: { initial: QuizDoc; isNew: boolean }) {
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-bold">{x.prompt || L('(প্রশ্ন নেই)', '(no question yet)')}</span>
                       <span className="block text-sm opacity-80">
-                        {L(...TYPE_LABELS[x.type])} · {x.time === null ? '∞' : `${N(x.time)}s`}
+                        {L(...(TYPE_LABELS[x.type] ?? ['অসম্পূর্ণ ধরন', 'Unfinished type']))} · {x.time === null ? '∞' : `${N(x.time)}s`}
                       </span>
                     </span>
                     {issues[i].length > 0 && <span className="size-3 rounded-full bg-berry" title={issues[i].join(' ')} aria-label={L('অসম্পূর্ণ', 'Unfinished')} />}
@@ -382,7 +382,7 @@ function AddMenu({ onAdd }: { onAdd: (t: QType) => void }) {
                 setOpen(false)
               }}
             >
-              {L(...TYPE_LABELS[t])}
+              {L(...TYPE_LABELS[t]!)}
             </button>
           ))}
         </div>
@@ -430,7 +430,7 @@ function QuestionForm({
         <select className={`${input} w-auto min-w-0 max-w-full flex-1 sm:flex-none`} value={q.type} onChange={(e) => changeType(e.target.value as QType)} aria-label={L('প্রশ্নের ধরন', 'Question type')}>
           {(Object.keys(TYPE_LABELS) as QType[]).map((t) => (
             <option key={t} value={t}>
-              {L(...TYPE_LABELS[t])}
+              {L(...TYPE_LABELS[t]!)}
             </option>
           ))}
         </select>

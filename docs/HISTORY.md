@@ -8,6 +8,7 @@ For any line, `git show <hash> --stat` lists the files it changed.
 
 | Date | Milestone |
 |---|---|
+| 2026-12-15 | Explore gains playable Tangram and Chess, 60 levels per ladder with class champions, and three future creative activities. |
 | 2026-12-15 | Master plan, module plans and this history added. |
 | 2026-12-15 | Drawings sync to the cloud; 180 stickers in 12 albums; achievement medals. |
 | 2026-12-15 | My drawings gallery; games switch language mid-question; live quiz layout fixes. |

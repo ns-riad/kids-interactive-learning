@@ -32,7 +32,7 @@ const stepLabel = (s: PlayerStep, L: (bn: string, en: string) => string, pick: (
       return L('শেষ!', 'Done!')
     case 'step':
       if (s.step.title) return pick(s.step.title)
-      return { letters: L('বর্ণ শিখি', 'Letters'), words: L('শব্দ শিখি', 'Words'), read: L('পড়ি', 'Read'), trace: L('লিখি', 'Write'), draw: L('আঁকি ও রং করি', 'Draw and colour') }[s.step.kind]
+      return ({ letters: L('বর্ণ শিখি', 'Letters'), words: L('শব্দ শিখি', 'Words'), read: L('পড়ি', 'Read'), trace: L('লিখি', 'Write'), draw: L('আঁকি ও রং করি', 'Draw and colour') } as Partial<Record<Step['kind'], string>>)[s.step.kind] ?? L('অঙ্ক শিখি', 'Math practice')
   }
 }
 

@@ -1,12 +1,13 @@
 import { motion, useReducedMotion } from 'framer-motion'
-import { Brush, Play, Star, Trophy } from 'lucide-react'
+import { Brush, Crown, Play, Star, Trophy } from 'lucide-react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { FloatingBackdrop } from '../../components/FloatingBackdrop'
 import { Page } from '../../components/Page'
 import { useT } from '../../i18n/useT'
 import { useKid, useProfile } from '../../lib/progress/ProgressContext'
 import { LadderMap } from '../components/LadderMap'
-import { gameById, gameStars, levelStars, nextLevel, stageOf } from '../ladder'
+import { ACTIVE_BANDS } from '../bands'
+import { championsWon, gameById, gameStars, homeBand, isOpen, levelStars, nextLevel, stageOf } from '../ladder'
 
 export function LadderPage() {
   const { game: id } = useParams()
@@ -18,7 +19,11 @@ export function LadderPage() {
   const reduce = useReducedMotion()
   if (!g) return <Navigate to="/explore" replace />
 
-  const next = nextLevel(kid, g)
+  const classNo = profile?.classNo ?? 0
+  const home = homeBand(classNo)
+  const next = nextLevel(kid, g, classNo)
+  const open = Array.from({ length: g.levels }, (_, i) => isOpen(kid, g, i, classNo))
+  const crowns = championsWon(kid, g)
   const stars = Array.from({ length: g.levels }, (_, i) => levelStars(kid, g.id, i))
   const total = gameStars(kid, g)
   const Icon = g.icon
@@ -54,7 +59,14 @@ export function LadderPage() {
           <span className="flex items-center gap-1 rounded-full bg-white/25 px-4 py-1.5 text-lg font-bold">
             <Star size={20} fill="currentColor" /> {N(total)} / {N(g.levels * 3)}
           </span>
-          {!finished && <span className="rounded-full bg-white/25 px-4 py-1.5 text-lg font-bold">{pick(stageOf(g, next).title)}</span>}
+          <span className="flex items-center gap-1 rounded-full bg-white/25 px-4 py-1.5 text-lg font-bold">
+            <Crown size={20} /> {N(crowns)} / {N(ACTIVE_BANDS)}
+          </span>
+          {!finished && (
+            <span className="rounded-full bg-white/25 px-4 py-1.5 text-lg font-bold leading-snug">
+              {pick(stageOf(g, next).title)} · {pick(g.topic(next))}
+            </span>
+          )}
           <motion.button
             whileHover={{ scale: 1.06, y: -3 }}
             whileTap={{ scale: 0.95 }}
@@ -62,7 +74,7 @@ export function LadderPage() {
             className="ml-auto flex items-center gap-2 rounded-full bg-white px-6 py-3 text-xl font-extrabold shadow-[0_5px_0_rgba(0,0,0,0.15)]"
             style={{ color: g.color }}
           >
-            <Play size={24} fill="currentColor" /> {finished ? L('আবার খেলি', 'Play again') : next === 0 ? L('শুরু করি', 'Start') : L('চালিয়ে যাই', 'Continue')}
+            <Play size={24} fill="currentColor" /> {finished ? L('আবার খেলি', 'Play again') : !stars.some(Boolean) ? L('শুরু করি', 'Start') : L('চালিয়ে যাই', 'Continue')}
           </motion.button>
         </div>
       </section>
@@ -80,7 +92,7 @@ export function LadderPage() {
       )}
 
       <div className="mt-6 pb-8">
-        <LadderMap game={g} stars={stars} next={next} profile={profile} onOpen={(lv) => nav(`/explore/${g.id}/${lv}`)} />
+        <LadderMap game={g} stars={stars} next={next} open={open} home={home} profile={profile} onOpen={(lv) => nav(`/explore/${g.id}/${lv}`)} />
       </div>
     </Page>
   )
