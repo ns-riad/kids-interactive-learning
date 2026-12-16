@@ -1,5 +1,7 @@
 # Live quiz: implementation plan
 
+Part of the [master plan](../../MASTERPLAN.md). Status: Phase 1 done (2026-12-14); Phases 2b to 10 not started.
+
 The master prompt describes a very large learning platform. It is built in phases. Each phase must ship working
 and tested, and must keep the rest of Khelaghor working. Phase 1 is the live quiz described in the addendum; it is
 done (see `IMPLEMENTATION_PROGRESS.md`).

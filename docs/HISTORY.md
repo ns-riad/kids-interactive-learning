@@ -1,0 +1,58 @@
+# History: what was built, when
+
+Part of the [master plan](../MASTERPLAN.md). Newest milestones first; the full commit list is below.
+Add a line here in the same commit as every change (date, short hash after pushing, one-line summary).
+For any line, `git show <hash> --stat` lists the files it changed.
+
+## Milestones
+
+| Date | Milestone |
+|---|---|
+| 2026-12-15 | Master plan, module plans and this history added. |
+| 2026-12-15 | Drawings sync to the cloud; 180 stickers in 12 albums; achievement medals. |
+| 2026-12-15 | My drawings gallery; games switch language mid-question; live quiz layout fixes. |
+| 2026-12-15 | Eraser modes reworked; desktop reader with one control panel; English layout fixes. |
+| 2026-12-14 | Pre-School as a class with six graded quizzes; ages merged into 1-3 and 4-6. |
+| 2026-12-14 | Live quiz (Kahoot-style) Phase 1 at `/play`, with reports and exports. |
+| 2026-12-14 | Quizzes for every lesson of all six books; gradebook; reset that sticks across sync. |
+| 2026-12-14 | Accounts and sync with Firebase, class codes, teaching log and reports. |
+| 2026-12-14 | v2: textbook lessons, child profiles, spaced repetition, review, Play zone, Explore. |
+| 2026-12-14 | Page images of all six NCTB textbooks. |
+| 2026-12-14 | v1: Bangla, English and Math learning site with ElevenLabs voice clips. |
+
+## All commits (oldest first)
+
+| Date | Commit | Summary |
+|---|---|---|
+| 2026-12-14 | `71036f7` | Khelaghor Kids v1: Bangla, English and Math learning site for ages 1-10 |
+| 2026-12-14 | `c1459af` | Polish UI, fonts and voice reliability |
+| 2026-12-14 | `5f0d813` | Add ElevenLabs voice clips |
+| 2026-12-14 | `4efb07b` | Voice clips with ElevenLabs |
+| 2026-12-14 | `94288b7` | Add ElevenLabs voice clips (Jessica for Bangla, Alice for English) |
+| 2026-12-14 | `8cd1e8d` | Home page fits one phone screen; evenly spread watermark with drawings |
+| 2026-12-14 | `4857738` | English voice: Matilda (US) at 85% speed; per-language speed setting |
+| 2026-12-14 | `290a481` | Add textbook page images: c1-bangla |
+| 2026-12-14 | `c57182a` | Add textbook page images: c1-english |
+| 2026-12-14 | `ec516f9` | Add textbook page images: c1-math |
+| 2026-12-14 | `705efe9` | Add textbook page images: c2-bangla |
+| 2026-12-14 | `85d4e32` | Add textbook page images: c2-english |
+| 2026-12-14 | `a11b59e` | Add textbook page images: c2-math |
+| 2026-12-14 | `c44b5ca` | Khelaghor v2: textbook lessons, child profiles, spaced-repetition quizzes, review, Play zone and Explore |
+| 2026-12-14 | `c951058` | Manowar Matribhumi font: fix clipped one-line Bangla and dotted-circle signs |
+| 2026-12-14 | `fd028d3` | Bangla font: BenSen Handwriting (free), with AdorshoLipi and Nikosh ready to switch |
+| 2026-12-14 | `24b92fb` | Accounts and sync with Firebase, class codes, teaching log and reports |
+| 2026-12-14 | `db3a3dc` | Quiz history and gradebook; fix report and sign-up name after sync |
+| 2026-12-14 | `4c83ca5` | Quizzes for every lesson of all six books; eraser modes, redo, pinned drawing tools; collapsible gradebook; Teach now opens the lesson |
+| 2026-12-14 | `b029984` | Reset progress sticks across sync; gradebook shows the learner's class, collapsed; who-can-do-what card; Bangla voice for Class 1 Bangla quizzes |
+| 2026-12-14 | `b638800` | Pre-School as a class: home shelf before Class 1, learner class choice, game rounds graded and shown in the gradebook |
+| 2026-12-14 | `372943d` | Live quiz at /play: PIN, QR and link joining, synced play, scoring, reports with CSV, Excel, PDF and Google Sheets export; rules, unit and end-to-end tests; docs |
+| 2026-12-14 | `fe4881e` | Teach now includes Pre-School games; clearer Pre-School card counts (rhymes by rhyme, activities started, learned share) |
+| 2026-12-14 | `682a3ca` | Quiz editor: show why a save failed and why hosting is not available yet |
+| 2026-12-14 | `5a83d81` | Pre-School: merge ages 7-10 into 4-6; six graded quizzes (about 450 questions) with new picture words, in gradebook, all quizzes, review, teach and reports |
+| 2026-12-14 | `cc6066c` | Optimize mobile textbook reader and prevent accidental filling while scrolling |
+| 2026-12-14 | `a5d4048` | Improve desktop textbook layout and refine mobile drawing controls |
+| 2026-12-15 | `332eb02` | Eraser: clear Rub out / Whole shape switch, whole-shape erase by rubbing, no halo; desktop controls in one panel on the right |
+| 2026-12-15 | `c9f11b2` | English layout: Stickers label on home, equal-height Pre-School activity cards, compact phone page titles |
+| 2026-12-15 | `cb2cee5` | My drawings gallery; games switch language mid-question; live quiz editor, report and print layout fixes |
+| 2026-12-15 | `53529cb` | Sync drawings to the cloud; 180 stickers in 12 albums plus achievement medals; align live quiz editor toolbar on desktop |
+| 2026-12-15 | (this commit) | Master plan, module plans and history |

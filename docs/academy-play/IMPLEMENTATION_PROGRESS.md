@@ -1,5 +1,7 @@
 # Live quiz: implementation progress
 
+Part of the [master plan](../../MASTERPLAN.md).
+
 ## Phase 1: live quiz (complete)
 
 Built in `src/play/`, rules in `firestore.rules`, tests in `src/play/**/*.test.ts`, `tests/rules/` and `tests/e2e/`.
@@ -57,6 +59,13 @@ Built in `src/play/`, rules in `firestore.rules`, tests in `src/play/**/*.test.t
 ### Owner's one-time steps
 
 See `DEPLOYMENT.md`: turn on anonymous sign-in, deploy the rules, and (optionally) enable the Google Sheets API.
+
+## Fixes after Phase 1
+
+- 2026-12-14: the editor shows why a save failed and why hosting is not available yet.
+- 2026-12-15: editor toolbar in two aligned rows (four equal columns on desktop, two on phones); the editor fits
+  a phone screen; report download buttons and tabs in an even grid; answer charts no longer overlap the text
+  above them; bar charts keep a sensible size; the print page fits phones and stacks its charts.
 
 ## Next
 

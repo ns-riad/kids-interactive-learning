@@ -5,6 +5,9 @@ for Class 1 and Class 2 (Bangla, English, Math), with voice, games, quizzes that
 finds hard, progress for each child, and a Pre-School corner. Bangla first, international friendly. Works on
 phones, can be installed as an app, and works offline.
 
+**Plan and progress:** [MASTERPLAN.md](MASTERPLAN.md) (status of every module, what comes next, links to the
+module plans, how to work on the project). Timeline: [docs/HISTORY.md](docs/HISTORY.md).
+
 ## What's inside (version 2)
 
 | Area | What it does |
