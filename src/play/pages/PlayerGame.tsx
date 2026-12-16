@@ -8,7 +8,7 @@ import { useT } from '../../i18n/useT'
 import { playCorrect, playPop, playTryAgain } from '../../lib/sfx'
 import { speak } from '../../lib/speech'
 import { AnswerPad } from '../components/AnswerPad'
-import { Center, Leaderboard, Podium, ShowBox, TimerRing, useTick } from '../components/ui'
+import { Center, Leaderboard, Podium, ScoreCard, ShowBox, TimerRing, useTick } from '../components/ui'
 import { isValidAnswer } from '../engine/questions'
 import type { AnswerValue, Player } from '../engine/types'
 import { myAnswer, playerWatchBoard, playerWatchGame, submitAnswer, timeLeft, watchMe, type Board, type GameDoc } from '../firebase/api'
@@ -38,11 +38,7 @@ export function PlayerGame() {
     let offs: (() => void)[] = []
     void guestUid().then((u) => {
       setUid(u)
-      offs = [
-        playerWatchGame(id, setGame, () => setGame(null)),
-        watchMe(id, u, setMe),
-        playerWatchBoard(id, setBoard),
-      ]
+      offs = [playerWatchGame(id, setGame, () => setGame(null)), watchMe(id, u, setMe), playerWatchBoard(id, setBoard)]
     })
     const on = () => setOnline(true)
     const off = () => setOnline(false)
@@ -92,8 +88,22 @@ export function PlayerGame() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [revealedQ, board?.q])
 
-  if (game === undefined || me === undefined) return <Page title={L('লাইভ কুইজ', 'Live quiz')}><Center><p className="text-2xl">{L('সংযোগ হচ্ছে...', 'Connecting...')}</p></Center></Page>
-  if (game === null) return <Page title={L('লাইভ কুইজ', 'Live quiz')} backTo="/play"><Center><p className="text-2xl">{L('খেলাটি পাওয়া যায়নি।', 'Game not found.')}</p></Center></Page>
+  if (game === undefined || me === undefined)
+    return (
+      <Page title={L('লাইভ কুইজ', 'Live quiz')}>
+        <Center>
+          <p className="text-2xl">{L('সংযোগ হচ্ছে...', 'Connecting...')}</p>
+        </Center>
+      </Page>
+    )
+  if (game === null)
+    return (
+      <Page title={L('লাইভ কুইজ', 'Live quiz')} backTo="/play">
+        <Center>
+          <p className="text-2xl">{L('খেলাটি পাওয়া যায়নি।', 'Game not found.')}</p>
+        </Center>
+      </Page>
+    )
   if (me === null) return <Navigate to={`/play/join/${game.pin}`} replace />
   if (game.mode === 'homework' && me.approved && !me.removed)
     return (
@@ -121,7 +131,13 @@ export function PlayerGame() {
   }
 
   let body: ReactNode
-  if (me.removed) body = <Center><XCircle size={64} className="text-berry" /><p className="text-2xl">{L('শিক্ষক তোমাকে এই খেলা থেকে সরিয়ে দিয়েছেন।', 'The host removed you from this game.')}</p></Center>
+  if (me.removed)
+    body = (
+      <Center>
+        <XCircle size={64} className="text-berry" />
+        <p className="text-2xl">{L('শিক্ষক তোমাকে এই খেলা থেকে সরিয়ে দিয়েছেন।', 'The host removed you from this game.')}</p>
+      </Center>
+    )
   else if (!me.approved)
     body = (
       <Center>
@@ -161,15 +177,25 @@ export function PlayerGame() {
         <div className="flex items-start justify-center gap-2">
           <h1 className="text-center text-3xl font-extrabold">{question.prompt || (question.type === 'blanks' ? L('শূন্যস্থান পূরণ করো', 'Fill in the blanks') : '')}</h1>
           {question.say && (
-            <button className="lift shrink-0 rounded-full bg-white p-2 shadow" onClick={() => void speak(question.say!.text, question.say!.lang, question.say!.clip ? { clipId: question.say!.clip } : {})} aria-label={L('শোনো', 'Listen')}>
+            <button
+              className="lift shrink-0 rounded-full bg-white p-2 shadow"
+              onClick={() => void speak(question.say!.text, question.say!.lang, question.say!.clip ? { clipId: question.say!.clip } : {})}
+              aria-label={L('শোনো', 'Listen')}
+            >
               <Volume2 />
             </button>
           )}
         </div>
         <ShowBox q={question} />
-        {question.hint && !done && <p className="text-center text-lg text-ink/70">{L('ইঙ্গিত', 'Hint')}: {question.hint}</p>}
+        {question.hint && !done && (
+          <p className="text-center text-lg text-ink/70">
+            {L('ইঙ্গিত', 'Hint')}: {question.hint}
+          </p>
+        )}
         {phase === 'paused' ? (
-          <Center><p className="text-2xl">{L('শিক্ষক একটু থামিয়েছেন', 'The host paused the game')}</p></Center>
+          <Center>
+            <p className="text-2xl">{L('শিক্ষক একটু থামিয়েছেন', 'The host paused the game')}</p>
+          </Center>
         ) : done ? (
           <Center>
             <CheckCircle2 size={64} className="text-leaf" />
@@ -177,13 +203,22 @@ export function PlayerGame() {
             <p className="text-lg text-ink/70">{L('সবার উত্তরের অপেক্ষা...', 'Waiting for the others...')}</p>
           </Center>
         ) : late === q || left === 0 ? (
-          <Center><Clock size={64} className="text-berry" /><p className="text-2xl">{L('সময় শেষ!', 'Time is up!')}</p></Center>
+          <Center>
+            <Clock size={64} className="text-berry" />
+            <p className="text-2xl">{L('সময় শেষ!', 'Time is up!')}</p>
+          </Center>
         ) : (
           <AnswerPad key={q} q={question} onAnswer={(v) => void answer(v)} busy={busy} />
         )}
       </div>
     )
-  } else if (phase === 'locked') body = <Center><Clock size={64} className="text-sky" /><p className="text-2xl">{L('সময় শেষ! ফলাফল আসছে...', 'Time is up! Results coming...')}</p></Center>
+  } else if (phase === 'locked')
+    body = (
+      <Center>
+        <Clock size={64} className="text-sky" />
+        <p className="text-2xl">{L('সময় শেষ! ফলাফল আসছে...', 'Time is up! Results coming...')}</p>
+      </Center>
+    )
   else if (phase === 'reveal' && question) {
     const opinion = question.type === 'poll' || question.type === 'wordcloud'
     const fresh = board && board.q === q ? mine : undefined
@@ -208,12 +243,21 @@ export function PlayerGame() {
           <>
             <XCircle size={96} className="text-berry" />
             <p className="text-3xl font-extrabold">{L('এবার হয়নি, পরেরটায় হবে!', 'Not this time, next one!')}</p>
-            {fresh && fresh.last > 0 && <p className="text-2xl">+{N(fresh.last)} {L('(আংশিক)', '(partial)')}</p>}
+            {fresh && fresh.last > 0 && (
+              <p className="text-2xl">
+                +{N(fresh.last)} {L('(আংশিক)', '(partial)')}
+              </p>
+            )}
           </>
         )}
         {fresh && (
-          <p className="text-xl">
-            {L('মোট', 'Total')}: <b>{N(fresh.score)}</b> · {L('অবস্থান', 'Place')}: <b>{N(fresh.rank)}</b>
+          <p className="flex flex-wrap items-baseline justify-center gap-x-4 gap-y-1 text-xl">
+            <span className="whitespace-nowrap">
+              {L('মোট', 'Total')}: <b>{N(fresh.score)}</b>
+            </span>
+            <span className="whitespace-nowrap">
+              {L('অবস্থান', 'Place')}: <b>{N(fresh.rank)}</b>
+            </span>
           </p>
         )}
       </Center>
@@ -221,11 +265,7 @@ export function PlayerGame() {
   } else if (phase === 'leaderboard')
     body = (
       <div className="mx-auto flex max-w-lg flex-col gap-4 py-6">
-        {mine && (
-          <p className="text-center text-2xl">
-            {L('তোমার অবস্থান', 'Your place')}: <b>{N(mine.rank)}</b> · {N(mine.score)} {L('পয়েন্ট', 'points')}
-          </p>
-        )}
+        {mine && <ScoreCard score={mine.score} rank={mine.rank} players={board?.players} lang={lang} />}
         {game.game.leaderboard && board && <Leaderboard rows={board.top.slice(0, 5)} highlight={uid} lang={lang} />}
       </div>
     )
@@ -234,11 +274,7 @@ export function PlayerGame() {
       <div className="mx-auto flex max-w-xl flex-col gap-6 py-6 text-center">
         <h1 className="text-4xl font-extrabold">{L('খেলা শেষ!', 'Game over!')}</h1>
         {game.game.leaderboard && board && <Podium rows={board.top.slice(0, 3)} lang={lang} />}
-        {mine && (
-          <p className="text-2xl">
-            {L('তোমার অবস্থান', 'Your place')}: <b>{N(mine.rank)}</b> / {N(board!.players)} · {N(mine.score)} {L('পয়েন্ট', 'points')}
-          </p>
-        )}
+        {mine && <ScoreCard score={mine.score} rank={mine.rank} players={board?.players} lang={lang} />}
         <button className="lift self-center rounded-full bg-tiger px-6 py-3 text-xl font-bold text-white shadow" onClick={() => nav('/play')}>
           {L('আরেকটি খেলায় যোগ দাও', 'Join another game')}
         </button>

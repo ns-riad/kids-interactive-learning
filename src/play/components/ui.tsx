@@ -2,7 +2,7 @@
 import { importOrReload } from '../../lib/newVersion'
 import confetti from 'canvas-confetti'
 import { motion, useReducedMotion } from 'framer-motion'
-import { Cloud, Crown, Flower2, Leaf, Moon, Star, Sun, type LucideIcon } from 'lucide-react'
+import { Cloud, Crown, Flower2, Leaf, Medal, Moon, Star, Sun, Trophy, type LucideIcon } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { PicView } from '../../components/PicView'
 import type { Choice } from '../../content/curriculum/types'
@@ -168,11 +168,7 @@ export function Leaderboard({ rows, highlight, lang }: { rows: Ranked[]; highlig
   return (
     <ol className="flex flex-col gap-2">
       {rows.map((r) => (
-        <motion.li
-          layout
-          key={r.uid}
-          className={`flex items-center gap-3 rounded-2xl px-4 py-2 text-xl shadow-sm ${r.uid === highlight ? 'bg-sun' : 'bg-white'}`}
-        >
+        <motion.li layout key={r.uid} className={`flex items-center gap-3 rounded-2xl px-4 py-2 text-xl shadow-sm ${r.uid === highlight ? 'bg-sun' : 'bg-white'}`}>
           <span className="w-10 text-center text-2xl font-extrabold">{num(r.rank)}</span>
           <span className="min-w-0 flex-1 truncate font-bold">{r.nickname}</span>
           {r.last !== undefined && r.last > 0 && <span className="text-base text-leaf">+{num(r.last)}</span>}
@@ -213,6 +209,39 @@ export function Podium({ rows, lang }: { rows: Ranked[]; lang: 'bn' | 'en' }) {
           <div key={i} className="w-28 sm:w-40" />
         ),
       )}
+    </div>
+  )
+}
+
+/** A player's result: score and place as two even tiles that never break apart, in either language. */
+export function ScoreCard({ score, rank, players, lang }: { score: number; rank: number; players?: number; lang: 'bn' | 'en' }) {
+  const num = (n: number) => (lang === 'bn' ? toBnDigits(n) : String(n))
+  const L = (bn: string, en: string) => (lang === 'bn' ? bn : en)
+  const tile = 'flex min-w-0 flex-1 items-center gap-2 rounded-3xl bg-white px-3 py-3 shadow sm:gap-3 sm:px-4'
+  const icon = 'flex size-10 shrink-0 items-center justify-center rounded-full text-white shadow sm:size-12'
+  return (
+    <div className="mx-auto grid w-full max-w-md grid-cols-2 gap-3" data-score={score}>
+      <div className={tile}>
+        <span className={`${icon} bg-tiger`}>
+          <Trophy size={22} />
+        </span>
+        <span className="flex min-w-0 flex-col items-start leading-tight">
+          <span className="text-sm font-bold text-ink/60">{L('স্কোর', 'Score')}</span>
+          <span className="text-2xl font-extrabold whitespace-nowrap sm:text-3xl">{num(score)}</span>
+        </span>
+      </div>
+      <div className={tile}>
+        <span className={`${icon} bg-sky`}>
+          <Medal size={22} />
+        </span>
+        <span className="flex min-w-0 flex-col items-start leading-tight">
+          <span className="text-sm font-bold text-ink/60">{L('অবস্থান', 'Place')}</span>
+          <span className="whitespace-nowrap">
+            <span className="text-2xl font-extrabold sm:text-3xl">{num(rank)}</span>
+            {players ? <span className="text-base font-bold text-ink/60 sm:text-lg"> / {num(players)}</span> : null}
+          </span>
+        </span>
+      </div>
     </div>
   )
 }

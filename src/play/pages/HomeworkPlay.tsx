@@ -3,14 +3,14 @@
  * opened by the player (the server stamps the time), answered within its time limit, and then the next one.
  * The right answers stay with the host; scores appear once the host closes the homework and shares them.
  */
-import { BookCheck, CalendarClock, CheckCircle2, Clock, FastForward, Play, Trophy, Volume2 } from 'lucide-react'
+import { BookCheck, CalendarClock, CheckCircle2, Clock, FastForward, Play, Volume2 } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useT } from '../../i18n/useT'
 import { playPop } from '../../lib/sfx'
 import { speak } from '../../lib/speech'
 import { AnswerPad } from '../components/AnswerPad'
-import { btnMain, card, Center, ShowBox, TimerRing, useTick } from '../components/ui'
+import { btnMain, card, Center, ScoreCard, ShowBox, TimerRing, useTick } from '../components/ui'
 import { isValidAnswer } from '../engine/questions'
 import type { AnswerValue, Player } from '../engine/types'
 import { myAnswer, myStart, startHomeworkQuestion, submitHomeworkAnswer, type Board, type GameDoc, type Start } from '../firebase/api'
@@ -94,12 +94,7 @@ export function HomeworkPlay({ game, me, board, uid }: { game: GameDoc; me: Play
 
   const until = game.closesAt ? new Date(game.closesAt).toLocaleString(lang === 'bn' ? 'bn-BD' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : ''
   const mine = board?.all?.[uid]
-  const results =
-    game.state.phase === 'ended' && mine ? (
-      <p className="flex items-center gap-2 rounded-3xl bg-sun/50 px-5 py-3 text-2xl" data-score={mine.score}>
-        <Trophy className="text-tiger" /> {L('তোমার স্কোর', 'Your score')}: <b>{N(mine.score)}</b> · {L('অবস্থান', 'Place')}: <b>{N(mine.rank)}</b> / {N(board!.players)}
-      </p>
-    ) : null
+  const results = game.state.phase === 'ended' && mine ? <ScoreCard score={mine.score} rank={mine.rank} players={board!.players} lang={lang} /> : null
 
   let body: ReactNode
   if (step.kind === 'loading')

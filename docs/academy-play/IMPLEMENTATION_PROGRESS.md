@@ -125,6 +125,12 @@ Works on the free Spark plan: no Cloud Functions. The server's clock and the sec
 | Live end-to-end (`npm run test:e2e`) | Still passes, 46 checks |
 | Browser check | Library, hosting dialog and practice at 390 px and 1280 px in English and Bangla, switching language on the page: no horizontal overflow, no page errors |
 
+### Results card (2026-12-16)
+
+The player's score and place (homework results, end of a live game, leaderboard between questions) now
+show as two even tiles from one shared `ScoreCard` in `src/play/components/ui.tsx`. The place reads
+"1 / 1" and never breaks apart; checked at 360 px and 900 px in Bangla and English with 1 and 5 digit scores.
+
 ## Next
 
 Phase 3 leftovers (teacher-marked long answers, spaced repetition) or Phase 4 (game modes). See
