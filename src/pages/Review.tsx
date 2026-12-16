@@ -5,6 +5,7 @@ import { Mascot } from '../components/Mascot'
 import { Page } from '../components/Page'
 import { QuizSession } from '../components/QuizSession'
 import { quizItemById } from '../content/curriculum'
+import { cardQuizItemById } from '../lib/customCards'
 import type { QuizItem } from '../content/curriculum/types'
 import { useT } from '../i18n/useT'
 import { now } from '../lib/clock'
@@ -23,7 +24,8 @@ function pickItems(cards: Record<string, Card>, practice: boolean): QuizItem[] {
         .sort(([, a], [, b]) => a.box - b.box || b.lapses - a.lapses)
         .map(([id]) => id)
     : dueIds(cards, now(), 200)
-  return ids.map(quizItemById).filter((q): q is QuizItem => !!q).slice(0, SIZE)
+  // Teacher word cards come from the cards kept on this device.
+  return ids.map((id) => quizItemById(id) ?? cardQuizItemById(id)).filter((q): q is QuizItem => !!q).slice(0, SIZE)
 }
 
 export function Review() {

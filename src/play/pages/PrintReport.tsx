@@ -8,6 +8,8 @@ import { Link, useParams } from 'react-router-dom'
 import { useT } from '../../i18n/useT'
 import { BarChart, ScoreHistogram } from '../components/charts'
 import { HostGate } from '../components/HostGate'
+import { QuestionExtra } from '../components/NewTypes'
+import { promptText } from '../engine/questions'
 import { DistributionChart } from '../components/ui'
 import { loadGameData } from '../firebase/api'
 
@@ -152,7 +154,7 @@ function Printable() {
             {L('প্রশ্ন', 'Question')} {q.q + 1} · {q.difficulty !== 'n/a' && `${pct(q.correctPct)} ${L('সঠিক', 'right')} · `}
             {L('গড় সময়', 'avg time')} {sec(q.avgMs)} · {L('উত্তর দেয়নি', 'unanswered')} {q.unanswered}
           </p>
-          <h3 className="text-lg font-extrabold">{q.question.prompt}</h3>
+          <h3 className="text-lg font-extrabold">{promptText(q.question)}</h3>
           {q.correctText && (
             <p>
               {L('সঠিক উত্তর', 'Right answer')}: <b>{q.correctText}</b>
@@ -163,6 +165,7 @@ function Printable() {
               <DistributionChart q={game.questions[q.q]} counts={q.counts} correct={q.correctIdx} />
             </div>
           )}
+          <QuestionExtra row={q} answers={report.answers} />
           {q.commonWrong.length > 0 && (
             <p className="text-ink/70">
               {L('সাধারণ ভুল', 'Common wrong answers')}: {q.commonWrong.map((w) => `${w.text} (${w.n})`).join(', ')}

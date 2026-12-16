@@ -1,6 +1,6 @@
 # Live quiz: implementation plan
 
-Part of the [master plan](../../MASTERPLAN.md). Status: Phase 1 done (2026-12-14); Phases 2b to 10 not started.
+Part of the [master plan](../../MASTERPLAN.md). Status: Phase 1 done (2026-12-14); Phase 2b done (2026-12-16); Phase 3 homework and solo practice done (2026-12-16); the rest of Phase 3 and Phases 4 to 10 not started.
 
 The master prompt describes a very large learning platform. It is built in phases. Each phase must ship working
 and tested, and must keep the rest of Khelaghor working. Phase 1 is the live quiz described in the addendum; it is
@@ -21,17 +21,18 @@ done (see `IMPLEMENTATION_PROGRESS.md`).
 PIN, QR and link joining, lobby, synchronised play, scoring, leaderboard, podium, reports, CSV, Excel, PDF and
 Google Sheets export, quiz editor with imports from book lessons and CSV or Excel.
 
-## Phase 2b: more question types
+## Phase 2b: more question types (done 2026-12-16)
 
 Fill in the blanks, numerical answer, sentence completion, pair matching, drag-and-drop matching, classification,
 image hotspot and pin placement, audio questions. Each type needs: editor, validation, player and host views,
 marking (with partial credit where it makes sense), report columns and tests.
 
-## Phase 3: self-paced and study
+## Phase 3: self-paced and study (homework and solo practice done 2026-12-16)
 
-- Assign a quiz as homework: a link that is open for a set time, played alone, same report.
-- Solo practice of any quiz, and long-form or reflection answers marked by the teacher.
-- Live-quiz questions join the site's spaced-repetition review.
+- [x] Assign a quiz as homework: a link that is open for a set time, played alone, same report.
+- [x] Solo practice of any quiz.
+- [ ] Long-form or reflection answers marked by the teacher.
+- [ ] Live-quiz questions join the site's spaced-repetition review.
 
 ## Phase 4: game modes
 

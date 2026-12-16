@@ -21,8 +21,8 @@ path and a quiz, and a learning loop that brings back what the child got wrong.
 | Spaced repetition, grades | `src/lib/srs.ts`, `src/lib/grades.ts` |
 | Content checks | `src/content/curriculum/content.test.ts` |
 
-Lesson step kinds available today: `letters`, `words`, `read`, `trace`, `draw` (the book-page step comes first
-automatically). Each lesson ends with a quiz (6 to 10 questions picked from its bank).
+Lesson step kinds available today: `letters`, `words`, `read`, `trace`, `draw`, and 16 math kinds (see "Math
+interactive steps" below); the book-page step comes first automatically. Each lesson ends with a quiz (6 to 10 questions picked from its bank).
 
 ## Status per book
 
@@ -30,13 +30,13 @@ Counted from the code on 2026-12-15.
 
 | Book | Lessons | Steps | Quiz | Questions | Explore items | Teacher notes |
 |---|---|---|---|---|---|---|
-| Class 1 Bangla (`c1-bangla`) | 54 | 54 | 54 | 582 | 4 | 7 |
-| Class 1 English (`c1-english`) | 39 | 39 | 39 | 412 | 0 | 0 |
-| Class 1 Math (`c1-math`) | 18 | 3 | 18 | 208 | 0 | 2 |
-| Class 2 Bangla (`c2-bangla`) | 29 | 29 | 29 | 202 | 0 | 0 |
-| Class 2 English (`c2-english`) | 51 | 51 | 51 | 491 | 0 | 0 |
-| Class 2 Math (`c2-math`) | 22 | 1 | 22 | 186 | 0 | 1 |
-| **Total** | **213** | **176** | **213** | **2,081** | **4** | **10** |
+| Class 1 Bangla (`c1-bangla`) | 54 | 54 | 54 | 582 | 4 | 54 |
+| Class 1 English (`c1-english`) | 39 | 39 | 39 | 412 | 0 | 39 |
+| Class 1 Math (`c1-math`) | 18 | 18 | 18 | 208 | 0 | 18 |
+| Class 2 Bangla (`c2-bangla`) | 29 | 29 | 29 | 202 | 0 | 29 |
+| Class 2 English (`c2-english`) | 51 | 51 | 51 | 491 | 0 | 51 |
+| Class 2 Math (`c2-math`) | 22 | 22 | 22 | 186 | 0 | 22 |
+| **Total** | **213** | **213** | **213** | **2,081** | **4** | **213** |
 
 ## Done
 
@@ -47,6 +47,7 @@ Counted from the code on 2026-12-15.
 - [x] Mobile and desktop reader layouts, zoom, page turning, drawing mode on any page.
 - [x] Quizzes for every lesson of all six books (2,081 questions).
 - [x] Interactive steps for every Bangla and English lesson.
+- [x] Interactive steps for every Math lesson (16 math step kinds, 1 to 3 steps per lesson) (2026-12-15).
 - [x] Word bank for Bangla with word families per letter and category.
 - [x] Teach mode: a grown-up can open any lesson and log what was taught.
 
@@ -62,10 +63,42 @@ Counted from the code on 2026-12-15.
 
 ### Math interactive steps
 
-- [ ] New step kinds for Math: count objects, compare (more, fewer, equal), number line, add and take away with
-  objects, place value (tens and ones), shapes, money, time, measuring.
-- [ ] Use them in the 15 Class 1 Math lessons and 21 Class 2 Math lessons that have only book pages and a quiz.
-- [ ] Reuse the round makers in `src/modules/math/MathGames.tsx` where they fit.
+Components in `src/components/lesson/math/` (shared rounds, answer buttons and blocks in `kit.tsx`), step types
+`MathStep` in `types.ts`, default titles and the data check in `src/content/curriculum/mathSteps.ts`. Each step
+has a few rounds, speaks its prompt, gives gentle feedback and ends with "play again". Steps and teacher notes
+are at the end of `lessons/c1-math.ts` and `lessons/c2-math.ts`, one entry per lesson with its book pages.
+
+Step kinds:
+
+- [x] `count`: tap each object to count it, then pick the number (2026-12-15)
+- [x] `compare`: tap the picture that has more or fewer, or is bigger, taller, heavier (2026-12-15)
+- [x] `sign`: greater, less or equal, with objects or tens-and-ones blocks (2026-12-15)
+- [x] `numberLine`: a frog hops along a number line, one tap per hop (2026-12-15)
+- [x] `addTake`: add and take away with objects up to 20; with blocks above, making tens and breaking tens or
+  hundreds (2026-12-15)
+- [x] `bond`: number bonds, whole and two parts, one hidden (2026-12-15)
+- [x] `placeValue`: build a number with hundreds, tens and ones, or bundle loose sticks in tens (2026-12-15)
+- [x] `shapes`: find every round, three-cornered or four-cornered shape or thing (2026-12-15)
+- [x] `pattern`: fill the gaps of a row (picture patterns, number chains, number names, days, months) (2026-12-15)
+- [x] `money`: pay an exact amount with drawn taka coins and notes (2026-12-15)
+- [x] `clock`: read the clock, or set the hour hand (2026-12-15)
+- [x] `measure`: length with units, heavier on a balance, cups to fill a jug (2026-12-15)
+- [x] `groups`: the same number on each plate, repeated adding and times (2026-12-15)
+- [x] `pairs`: pair things two by two, even or odd (2026-12-15)
+- [x] `ordinal`: first to fifth from the left or the right (2026-12-15)
+- [x] `tally`: sort things into rows of tally marks, then find the most (2026-12-15)
+
+Lessons (1 to 3 math steps each, plus a teacher note):
+
+- [x] Class 1 Math lessons 1-6 (2026-12-15)
+- [x] Class 1 Math lessons 7-12 (2026-12-15)
+- [x] Class 1 Math lessons 13-18 (2026-12-15)
+- [x] Class 2 Math lessons 1-7 (unit 1, numbers and place value) (2026-12-15)
+- [x] Class 2 Math lessons 8-14 (adding, taking away, multiplying) (2026-12-15)
+- [x] Class 2 Math lessons 15-22 (shapes, patterns, measuring, money, data) (2026-12-15)
+- [x] `content.test.ts`: every math lesson has 1 to 3 math steps with valid data and a teacher note (2026-12-15)
+- [ ] Owner check: play each math lesson's steps against the printed pages.
+- [ ] Later: reuse the step components as free-play games in the Math module (`src/modules/math/MathGames.tsx`).
 
 ### Explore further per lesson
 
@@ -74,8 +107,9 @@ Counted from the code on 2026-12-15.
 
 ### Teacher notes
 
-- [ ] Short notes for the grown-up on each lesson: what to say, what to point at, a game to play away from the
-  screen. 10 of 213 lessons have them.
+- [x] Short notes for the grown-up on each lesson: what to say, what to point at, a game to play away from the
+  screen. 213 of 213 lessons have them (Bangla and English in [teacher-notes.md](teacher-notes.md), Math with
+  the Math steps above). (2026-12-16)
 
 ### Owner review
 

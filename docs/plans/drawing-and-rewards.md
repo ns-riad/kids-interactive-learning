@@ -29,9 +29,26 @@ Part of the [master plan](../../MASTERPLAN.md). Last updated: 2026-12-15.
 
 ### Not started
 
-- [ ] Trace-the-dots mode on book pages with a completion check (reuse the coverage logic of `TraceCanvas`).
 - [ ] Stickers placed on a drawing (drag a collected sticker onto the page).
-- [ ] Print a drawing directly.
+
+## Stream E (2026-12-15): trace, print, weekly goal
+
+- [x] Trace detection (2026-12-15): `src/lib/trace.ts` (tested) scores brush strokes against the page's printed
+  dotted or dark lines: share of the path on the lines, share of those line pixels still painted, traced length.
+- [x] Trace UI (2026-12-15): a "Trace" tool in the drawing tools (draws like the brush, all sizes), with a gentle
+  progress pill floating over the bottom of the page and a "Stay on the dots" hint; undo, eraser and clear lower it.
+- [x] Trace celebration (2026-12-15): "Well done!" with confetti and a sound once about 15% of the page height of
+  line is traced and covered; the first time on a page also gives one star. Then it starts again for the next line.
+- [x] Print from My drawings (2026-12-15): page plus colours on one A4 page with the book and page as a caption,
+  printed from a hidden frame (`src/lib/printDrawing.ts`, shared with "Save as a picture").
+- [x] Print from the drawing toolbar (2026-12-15): a labelled button in the desktop and tablet panel; phones print
+  from My drawings (the phone toolbar has no room).
+- [x] Weekly goal logic (2026-12-15): `src/lib/weeklyGoal.ts` (tested), 3 activities a week (week starts
+  Saturday) from the quiz log, lessons read to the end and games played; nothing new is stored.
+- [x] Weekly goal UI (2026-12-15): card on the learner home under the stats, with a progress ring, what is left and
+  the days left, a confetti cheer once a week when reached, and a weeks-reached badge linking to the Medals tab.
+- [x] Weekly medal (2026-12-15): "Weekly goals reached" in the Medals tab (1, 4, 10, 25, 52 weeks); the "New medal!"
+  card shows when a tier is reached.
 
 ## Rewards
 
@@ -48,4 +65,3 @@ Part of the [master plan](../../MASTERPLAN.md). Last updated: 2026-12-15.
 ### Not started
 
 - [ ] Avatar items unlocked by medals (hats, frames).
-- [ ] Weekly goal ("3 lessons this week") with a small reward.

@@ -30,15 +30,16 @@ import { AnswerPad } from '../components/AnswerPad'
 import { HostGate } from '../components/HostGate'
 import { HostSetup } from '../components/HostSetup'
 import { QuestionView } from '../components/QuestionView'
+import { TypeFields } from '../components/TypeEditors'
 import { btn, btnMain, btnSoft, card, input, OPTION_STYLES, OptionBadge, TimerRing } from '../components/ui'
 import { download } from '../export/csv'
 import { fromLesson, lessonsWithQuiz } from '../engine/fromAcademy'
 import { parseCsv, rowsToQuestions, templateCsv, xlsxRows } from '../engine/importRows'
-import { blankQuestion, newId, publish, TRUE_FALSE, validate } from '../engine/questions'
+import { blankQuestion, MAX_QUIZ_IMAGES, maxOptions, newId, publish, TRUE_FALSE, validate } from '../engine/questions'
 import { defaultSettings, type GameSettings, type PointsMode, type QType, type Question, type QuizDoc } from '../engine/types'
 import { createGame, getQuiz, newQuizId, saveQuiz } from '../firebase/api'
 
-const TYPE_LABELS: Partial<Record<QType, [string, string]>> = {
+const TYPE_LABELS: Record<QType, [string, string]> = {
   quiz: ['কুইজ (একটি সঠিক)', 'Quiz (one answer)'],
   multi: ['একাধিক সঠিক', 'Multi-select'],
   truefalse: ['সত্য না মিথ্যা', 'True or false'],
@@ -47,6 +48,12 @@ const TYPE_LABELS: Partial<Record<QType, [string, string]>> = {
   order: ['ক্রমে সাজাও', 'Put in order'],
   poll: ['মতামত (পোল)', 'Poll'],
   wordcloud: ['শব্দমেঘ', 'Word cloud'],
+  blanks: ['শূন্যস্থান পূরণ', 'Fill in the blanks'],
+  number: ['সংখ্যায় উত্তর', 'Number answer'],
+  match: ['মিল করো (জোড়া)', 'Match the pairs'],
+  classify: ['দলে ভাগ করো', 'Sort into groups'],
+  pin: ['ছবিতে পিন বসাও', 'Pin on a picture'],
+  audio: ['শুনে উত্তর দাও', 'Listen and answer'],
 }
 
 export function Editor() {
@@ -125,7 +132,10 @@ function EditorInner({ initial, isNew }: { initial: QuizDoc; isNew: boolean }) {
   const update = (f: (q: QuizDoc) => QuizDoc) => h.set(f)
   const setQ = (i: number, f: (q: Question) => Question) => update((z) => ({ ...z, questions: z.questions.map((q, j) => (j === i ? f(q) : q)) }))
   const issues = quiz.questions.map(validate)
-  const ready = issues.every((x) => !x.length) && quiz.questions.length > 0 && quiz.title.trim().length > 0
+  // Uploaded pictures are kept inside the quiz document, which Firestore limits to 1 MiB.
+  const imageBytes = quiz.questions.reduce((n, x) => n + (x.image?.length ?? 0), 0)
+  const tooBig = imageBytes > MAX_QUIZ_IMAGES
+  const ready = issues.every((x) => !x.length) && quiz.questions.length > 0 && quiz.title.trim().length > 0 && !tooBig
 
   const save = useCallback(
     async (q: QuizDoc) => {
@@ -209,13 +219,13 @@ function EditorInner({ initial, isNew }: { initial: QuizDoc; isNew: boolean }) {
     setSel(i + 1)
   }
 
-  const host = async (gs: GameSettings) => {
+  const host = async (gs: GameSettings, homeworkHours: number | null) => {
     setBusy(true)
     setError('')
     try {
       const q = { ...quiz, status: 'published' as const }
       await saveQuiz(q)
-      const id = await createGame(q, gs)
+      const id = await createGame(q, gs, homeworkHours)
       nav(`/play/host/${id}`)
     } catch (e) {
       setError(e instanceof Error && !('code' in e) ? e.message : authMessage(e, L))
@@ -297,7 +307,12 @@ function EditorInner({ initial, isNew }: { initial: QuizDoc; isNew: boolean }) {
               )}
           </p>
         )}
-        {!ready && (
+        {tooBig && (
+          <p className="-mt-2 mb-3 rounded-2xl bg-berry/10 p-3 text-lg text-berry" role="alert">
+            {L('এই কুইজে আপলোড করা ছবি খুব বেশি। কয়েকটি ছবি সরিয়ে দিন বা ইমোজি ব্যবহার করুন।', 'This quiz has too many uploaded pictures. Remove some, or use emoji pictures instead.')}
+          </p>
+        )}
+        {!ready && !tooBig && (
           <p className="-mt-2 mb-3 text-lg text-ink/70">
             {!quiz.title.trim()
               ? L('খেলাতে হলে উপরে কুইজের একটি নাম দিন।', 'To host, give the quiz a title at the top.')
@@ -321,9 +336,9 @@ function EditorInner({ initial, isNew }: { initial: QuizDoc; isNew: boolean }) {
                   >
                     <span className="font-extrabold">{N(i + 1)}</span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate font-bold">{x.prompt || L('(প্রশ্ন নেই)', '(no question yet)')}</span>
+                      <span className="block truncate font-bold">{x.prompt || x.cloze?.replace(/\[[^\]]*\]/g, '___') || L('(প্রশ্ন নেই)', '(no question yet)')}</span>
                       <span className="block text-sm opacity-80">
-                        {L(...(TYPE_LABELS[x.type] ?? ['অসম্পূর্ণ ধরন', 'Unfinished type']))} · {x.time === null ? '∞' : `${N(x.time)}s`}
+                        {L(...TYPE_LABELS[x.type])} · {x.time === null ? '∞' : `${N(x.time)}s`}
                       </span>
                     </span>
                     {issues[i].length > 0 && <span className="size-3 rounded-full bg-berry" title={issues[i].join(' ')} aria-label={L('অসম্পূর্ণ', 'Unfinished')} />}
@@ -358,7 +373,7 @@ function EditorInner({ initial, isNew }: { initial: QuizDoc; isNew: boolean }) {
       {panel === 'academy' && <AcademyImport time={quiz.settings.defaultTime} lang={quiz.lang} onAdd={addMany} onClose={() => setPanel(null)} />}
       {panel === 'file' && <FileImport time={quiz.settings.defaultTime} onAdd={addMany} onClose={() => setPanel(null)} />}
       {panel === 'preview' && q && <Preview q={q} onClose={() => setPanel(null)} />}
-      {hosting && <HostSetup title={quiz.title} busy={busy} error={error} onClose={() => setHosting(false)} onStart={(gs) => void host(gs)} />}
+      {hosting && <HostSetup title={quiz.title} busy={busy} error={error} onClose={() => setHosting(false)} onStart={(gs, hours) => void host(gs, hours)} />}
     </Page>
   )
 }
@@ -382,7 +397,7 @@ function AddMenu({ onAdd }: { onAdd: (t: QType) => void }) {
                 setOpen(false)
               }}
             >
-              {L(...TYPE_LABELS[t]!)}
+              {L(...TYPE_LABELS[t])}
             </button>
           ))}
         </div>
@@ -414,13 +429,26 @@ function QuestionForm({
 }) {
   const { L, N } = useT()
   const set = <K extends keyof Question>(k: K, v: Question[K]) => onChange((x) => ({ ...x, [k]: v }))
-  const hasOptions = ['quiz', 'multi', 'order', 'poll'].includes(q.type)
+  const hasOptions = ['quiz', 'multi', 'order', 'poll', 'audio'].includes(q.type)
+  const choice = q.type === 'quiz' || q.type === 'audio'
 
   const changeType = (type: QType) =>
     onChange((x) => {
       const b = blankQuestion(type, x.time)
-      const keep = ['quiz', 'multi', 'order', 'poll'].includes(type) && x.options.length >= 2 && x.type !== 'truefalse'
-      return { ...b, id: x.id, prompt: x.prompt, show: x.show, say: x.say, source: x.source, explanation: x.explanation, hint: x.hint, ...(keep ? { options: x.options, correct: type === 'quiz' || type === 'multi' ? x.correct.slice(0, type === 'quiz' ? 1 : undefined) : [] } : {}) }
+      const listLike = ['quiz', 'multi', 'order', 'poll', 'audio']
+      const keep = listLike.includes(type) && listLike.includes(x.type) && x.options.length >= 2
+      const marked = type === 'quiz' || type === 'multi' || type === 'audio'
+      return {
+        ...b,
+        id: x.id,
+        prompt: x.prompt,
+        show: x.show,
+        say: x.say ?? b.say,
+        source: x.source,
+        explanation: x.explanation,
+        hint: x.hint,
+        ...(keep ? { options: x.options, correct: marked ? (x.correct.length ? x.correct.slice(0, type === 'multi' ? undefined : 1) : [0]) : [] } : {}),
+      }
     })
 
   return (
@@ -430,7 +458,7 @@ function QuestionForm({
         <select className={`${input} w-auto min-w-0 max-w-full flex-1 sm:flex-none`} value={q.type} onChange={(e) => changeType(e.target.value as QType)} aria-label={L('প্রশ্নের ধরন', 'Question type')}>
           {(Object.keys(TYPE_LABELS) as QType[]).map((t) => (
             <option key={t} value={t}>
-              {L(...TYPE_LABELS[t]!)}
+              {L(...TYPE_LABELS[t])}
             </option>
           ))}
         </select>
@@ -513,7 +541,7 @@ function QuestionForm({
                   aria-label={L(`উত্তর ${N(i + 1)}`, `Answer ${i + 1}`)}
                 />
                 {o.pic && <span className="rounded-lg bg-white/30 px-2 text-sm">{'emoji' in o.pic ? o.pic.emoji : L('বইয়ের ছবি', 'book picture')}</span>}
-                {(q.type === 'quiz' || q.type === 'multi') && (
+                {(choice || q.type === 'multi') && (
                   <button
                     className={`flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1.5 font-bold sm:px-3 ${right ? 'bg-white text-leaf' : 'bg-white/25'}`}
                     aria-pressed={right}
@@ -521,7 +549,7 @@ function QuestionForm({
                     onClick={() =>
                       onChange((x) => ({
                         ...x,
-                        correct: x.type === 'quiz' ? (right && x.correct.length > 1 ? x.correct.filter((c) => c !== i) : right ? x.correct : [...x.correct, i].sort()) : right ? x.correct.filter((c) => c !== i) : [...x.correct, i].sort(),
+                        correct: x.type === 'quiz' || x.type === 'audio' ? (right && x.correct.length > 1 ? x.correct.filter((c) => c !== i) : right ? x.correct : [...x.correct, i].sort()) : right ? x.correct.filter((c) => c !== i) : [...x.correct, i].sort(),
                       }))
                     }
                   >
@@ -540,12 +568,12 @@ function QuestionForm({
               </div>
             )
           })}
-          {q.options.length < 6 && (
+          {q.options.length < maxOptions(q.type) && (
             <button className={`${btnSoft} self-start`} onClick={() => onChange((x) => ({ ...x, options: [...x.options, { text: '' }] }))}>
               <Plus size={18} /> {L('আরেকটি', 'Add another')}
             </button>
           )}
-          {q.type === 'quiz' && <p className="text-sm text-ink/60">{L('একাধিক টিক দিলে যেকোনোটি সঠিক ধরা হবে।', 'Tick more than one to accept any of them.')}</p>}
+          {choice && <p className="text-sm text-ink/60">{L('একাধিক টিক দিলে যেকোনোটি সঠিক ধরা হবে।', 'Tick more than one to accept any of them.')}</p>}
         </fieldset>
       )}
 
@@ -585,6 +613,8 @@ function QuestionForm({
           ))}
         </div>
       )}
+
+      <TypeFields q={q} onChange={onChange} />
 
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="flex flex-col gap-1 font-bold">

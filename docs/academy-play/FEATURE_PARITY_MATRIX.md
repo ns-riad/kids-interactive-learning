@@ -43,11 +43,14 @@ The user-facing app uses its own names and original visuals. It never refers to 
 | Ordering | Done |
 | Poll, word cloud | Done |
 | Pictures in questions and answers (from the books) | Done |
-| Fill in the blanks, numerical answer, sentence completion | Phase 2b |
-| Pair matching, drag-and-drop matching, classification | Phase 2b |
-| Image hotspot, image pin placement | Phase 2b |
+| Fill in the blanks, numerical answer, sentence completion | Done (sentence completion is a fill-in with one blank) |
+| Pair matching, classification | Done (tap to match and tap to sort; no dragging needed) |
+| Drag-and-drop matching | Partial: matching and sorting are done by tapping, which suits small hands and screen readers better |
+| Image pin placement | Done (emoji, book picture or a small uploaded picture) |
+| Image hotspot (choose one of several marked areas) | Later: a pin question with a large circle covers most uses |
 | Puzzle, memory | Phase 4 |
-| Audio recognition, video comprehension | Phase 2b (audio is already used across the site) |
+| Audio recognition (listen and answer) | Done (device speech, read aloud on every phone and the big screen) |
+| Video comprehension | Later (needs video hosting; not free on the current plan) |
 | Mathematical expressions | Phase 5 |
 | Long-form written answers, reflection, open-ended | Phase 3 |
 | Rating, Likert, confidence, brainstorming | Phase 8 |
@@ -87,7 +90,8 @@ The user-facing app uses its own names and original visuals. It never refers to 
 
 | Area (section) | Status |
 |---|---|
-| Study Zone: solo quizzes, flashcards, spaced repetition (12) | Site (the review page, quizzes and gradebook); live-quiz content in solo mode is Phase 3 |
+| Study Zone: solo quizzes, flashcards, spaced repetition (12) | Site (the review page, quizzes and gradebook); live quizzes can be practised alone (Done); in spaced repetition: Phase 3 |
+| Homework: a self-paced link open for a set time, same report (addendum, 12) | Done |
 | Adaptive learning engine (12) | Partial on the site (spaced repetition); Phase 3 |
 | Competitive, adventure, arcade, cooperative modes (11) | Phase 4 |
 | Presenter, discussion, device-free, shared-screen family modes (11, 18) | Phase 8 |

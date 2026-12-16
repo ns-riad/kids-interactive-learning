@@ -3,11 +3,12 @@
  * Each achievement has five goals: bronze, silver, gold, platinum and diamond.
  * "Class" achievements follow the books of the child's own class (or the Pre-School subjects).
  */
-import { Brain, CircleHelp, Flame, Gamepad2, Palette, Star, Target, Zap, type LucideIcon } from 'lucide-react'
+import { Brain, CalendarCheck, CircleHelp, Flame, Gamepad2, Palette, Star, Target, Zap, type LucideIcon } from 'lucide-react'
 import { modules } from './activities'
 import { booksForClass, lessonsOf } from './curriculum'
 import type { ClassNo } from './curriculum/types'
 import { moduleProgress } from '../lib/preschool'
+import { weeksReached } from '../lib/weeklyGoal'
 import type { KidProgress } from '../lib/progress/ProgressStore'
 import type { Bi } from '../lib/types'
 
@@ -83,6 +84,15 @@ export function achievements(kid: KidProgress, classNo: ClassNo, drawings: numbe
       unit: { bn: 'কুইজে সব প্রথমবারেই ঠিক', en: 'quizzes all right first time' },
       value: perfect,
       goals: [1, 5, 15, 40, 100],
+    },
+    {
+      id: 'weekly',
+      group: 'general',
+      icon: CalendarCheck,
+      title: { bn: 'সাপ্তাহিক লক্ষ্য পূরণ', en: 'Weekly goals reached' },
+      unit: { bn: 'সপ্তাহে লক্ষ্য পূরণ', en: 'weeks with the goal reached' },
+      value: weeksReached(kid),
+      goals: [1, 4, 10, 25, 52],
     },
     { id: 'xp', group: 'general', icon: Zap, title: { bn: 'পয়েন্টের পাহাড়', en: 'Point mountain' }, unit: { bn: 'পয়েন্ট', en: 'points' }, value: kid.xp, goals: [100, 500, 1500, 4000, 10000] },
     {

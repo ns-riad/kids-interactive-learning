@@ -1,11 +1,12 @@
-import { BarChart3, BookOpen, Info, ChevronRight, ClipboardList, GraduationCap, Lock, LockOpen, Pencil, Plus, Settings2, Timer, Trash2, Users, Volume2 } from 'lucide-react'
-import { useState } from 'react'
+import { BarChart3, BookOpen, Download, FileText, Info, ChevronRight, ClipboardList, GraduationCap, HardDriveDownload, Lock, LockOpen, Pencil, Plus, Settings2, Timer, Trash2, Upload, Users, Volume2 } from 'lucide-react'
+import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Avatar } from '../components/Avatar'
 import { AccountCard } from '../components/cloud/AccountCard'
 import { ChildClasses } from '../components/cloud/ChildClasses'
 import { GrownUpGate } from '../components/GrownUpGate'
 import { useCloud } from '../lib/cloud/CloudContext'
+import { cardQuizItemById } from '../lib/customCards'
 import { activityOfTeach } from '../lib/teaching'
 import { Page } from '../components/Page'
 import { SoundCheck } from '../components/SoundCheck'
@@ -14,6 +15,7 @@ import { classTitle, subjectStyle } from '../content/curriculum/subjects'
 import { useT } from '../i18n/useT'
 import { bookProgress } from '../lib/learning'
 import { useProgress, useStore } from '../lib/progress/ProgressContext'
+import { backupFileName, importBackup, makeBackup, parseBackup } from '../lib/progress/backup'
 import { emptyKid, type Profile } from '../lib/progress/ProgressStore'
 import { gradeFor } from '../lib/srs'
 import { ProfileForm } from './Profiles'
@@ -225,6 +227,9 @@ function ParentDashboard() {
                   'All progress stays on this device. Only a nickname is kept for each child, and nothing is sent anywhere.',
                 )}
           </p>
+          <Link to="/privacy" className="lift mt-3 inline-flex items-center gap-2 rounded-full bg-cream px-5 py-2 text-lg font-bold shadow">
+            <FileText size={20} /> {L('গোপনীয়তার কথা পড়ুন', 'Read the privacy note')}
+          </Link>
           {viewed && (
             <button
               onClick={() => {
@@ -247,8 +252,96 @@ function ParentDashboard() {
             </button>
           )}
         </section>
+
+        <BackupCard viewed={viewed} />
       </div>
     </Page>
+  )
+}
+
+/** Save a child's progress to a file, or bring one back (merged with this device). */
+function BackupCard({ viewed }: { viewed: Profile | undefined }) {
+  const { L } = useT()
+  const data = useProgress()
+  const store = useStore()
+  const file = useRef<HTMLInputElement>(null)
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
+
+  const download = () => {
+    if (!viewed) return
+    const b = makeBackup(viewed, data.kids[viewed.id] ?? emptyKid(), Date.now())
+    const url = URL.createObjectURL(new Blob([JSON.stringify(b, null, 1)], { type: 'application/json' }))
+    const a = document.createElement('a')
+    a.href = url
+    a.download = backupFileName(b)
+    a.click()
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+    setMsg({ ok: true, text: L('ফাইলটি ডাউনলোড হয়েছে। নিরাপদ জায়গায় রাখুন।', 'The file was downloaded. Keep it somewhere safe.') })
+  }
+
+  const upload = async (f: File) => {
+    setMsg(null)
+    let b
+    try {
+      b = parseBackup(await f.text())
+    } catch (e) {
+      const code = e instanceof Error ? e.message : ''
+      setMsg({
+        ok: false,
+        text:
+          code === 'newer-version'
+            ? L('ফাইলটি এই অ্যাপের নতুন সংস্করণে বানানো। পাতাটি নতুন করে খুলে আবার চেষ্টা করুন।', 'This file was made by a newer version of the app. Reload the page and try again.')
+            : L('এটি খেলাঘরের অগ্রগতির ফাইল নয়।', 'This is not a Khelaghor progress file.'),
+      })
+      return
+    }
+    const here = data.profiles.find((p) => p.id === b.profile.id)
+    const ask = here
+      ? L(
+          `ফাইলের অগ্রগতি ${here.name}-এর এখনকার অগ্রগতির সাথে মেলানো হবে। কিছু মুছবে না, ভালোটা থাকবে। এগোবেন?`,
+          `The file's progress will be merged with ${here.name}'s progress on this device. Nothing is erased; the better result of each is kept. Continue?`,
+        )
+      : L(`${b.profile.name || 'শিক্ষার্থী'} নতুন শিক্ষার্থী হিসেবে এই ডিভাইসে যোগ হবে। এগোবেন?`, `${b.profile.name || 'The learner'} will be added to this device as a new learner. Continue?`)
+    if (!confirm(ask)) return
+    const kid = data.kids[b.profile.id]
+    store.applyCloud([importBackup(b, here && kid ? { profile: here, progress: kid } : undefined)], [])
+    setMsg({ ok: true, text: L('অগ্রগতি ফিরিয়ে আনা হয়েছে।', 'The progress was brought back.') })
+  }
+
+  return (
+    <section className="rounded-[2rem] bg-white p-5 shadow">
+      <h2 className="flex items-center gap-2 text-2xl font-extrabold">
+        <HardDriveDownload className="text-leaf" /> {L('অগ্রগতির ব্যাকআপ', 'Progress backup')}
+      </h2>
+      <p className="text-lg text-ink/70">
+        {L(
+          'অ্যাকাউন্ট ছাড়াই শিশুর অগ্রগতি একটি ফাইলে রেখে দিন, পরে এই বা অন্য ডিভাইসে ফিরিয়ে আনুন। আঁকা ছবি ফাইলে থাকে না।',
+          'Keep a child’s progress in a file without an account, and bring it back later on this or another device. Drawings are not in the file.',
+        )}
+      </p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        {viewed && (
+          <button onClick={download} className="lift flex items-center gap-2 rounded-full bg-leaf px-5 py-2 text-lg font-bold text-white shadow">
+            <Download size={20} /> {L('ফাইলে রাখি', 'Save to a file')}: {viewed.name}
+          </button>
+        )}
+        <button onClick={() => file.current?.click()} className="lift flex items-center gap-2 rounded-full bg-cream px-5 py-2 text-lg font-bold shadow">
+          <Upload size={20} /> {L('ফাইল থেকে ফিরিয়ে আনি', 'Bring back from a file')}
+        </button>
+        <input
+          ref={file}
+          type="file"
+          accept="application/json,.json"
+          className="hidden"
+          onChange={(e) => {
+            const f = e.target.files?.[0]
+            e.target.value = ''
+            if (f) void upload(f)
+          }}
+        />
+      </div>
+      {msg && <p className={`mt-2 text-lg ${msg.ok ? 'text-leaf' : 'text-berry'}`}>{msg.text}</p>}
+    </section>
   )
 }
 
@@ -321,7 +414,7 @@ export function Report({ profile }: { profile: Profile }) {
         {hard.length === 0 && <p className="text-ink/60">{L('এখনো কিছু নেই।', 'Nothing yet.')}</p>}
         <ul>
           {hard.map(([id, c]) => {
-            const q = quizItemById(id)
+            const q = quizItemById(id) ?? cardQuizItemById(id)
             const l = lessonById(lessonIdOfItem(id))
             const game = activityOfTeach(lessonIdOfItem(id))
             if (!q) return null

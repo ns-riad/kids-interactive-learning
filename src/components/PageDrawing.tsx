@@ -1,20 +1,28 @@
-import { Brush, Eraser, PaintBucket, Redo2, Shapes, Trash2, Undo2 } from 'lucide-react'
+import confetti from 'canvas-confetti'
+import { AnimatePresence, motion } from 'framer-motion'
+import { Brush, Eraser, PaintBucket, Printer, Redo2, Shapes, Sparkles, Spline, Trash2, Undo2 } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { pageUrl } from '../content/curriculum'
 import type { Book } from '../content/curriculum/types'
 import { useT } from '../i18n/useT'
 import { deleteDrawing, drawingKey, loadDrawing, saveDrawing } from '../lib/drawings'
 import { eraseObject, floodFill, hexToRgb } from '../lib/floodFill'
-import { useProgress } from '../lib/progress/ProgressContext'
+import { printPicture } from '../lib/printDrawing'
+import { useKid, useProgress } from '../lib/progress/ProgressContext'
 import { playCorrect } from '../lib/sfx'
+import { traceDone, traceOffLine, traceProgress, traceScore, type TraceStroke } from '../lib/trace'
+import { useCelebrate } from './Celebrate'
 
 const COLORS = ['#e53935', '#ff8a3d', '#ffcf4a', '#3bb273', '#1b5e20', '#4aa8ff', '#1e3a8a', '#8e6cf0', '#f06292', '#8d5524', '#9e9e9e', '#212121']
 const SIZES = [10, 22, 40]
-type Tool = 'brush' | 'fill' | 'eraser'
+/** Trace: a brush that also checks how well the strokes follow the page's dotted lines. */
+type Tool = 'brush' | 'fill' | 'eraser' | 'trace'
 /** Stroke: rub out where the finger goes. Object: touch or rub over a shape or line to remove all of it. */
 type EraseMode = 'stroke' | 'object'
 const UNDO_LIMIT = 15
 const TAP_SLOP = 8 // CSS pixels
+/** How much line (a share of the page height) to trace before "Well done!". */
+const TRACE_LENGTH = 0.15
 
 /**
  * Draw and colour on a book page. The paint layer lies on top of the page with "multiply"
@@ -22,8 +30,10 @@ const TAP_SLOP = 8 // CSS pixels
  * The drawing is saved for each child and page.
  */
 export function PageDrawing({ book, page, overlay }: { book: Book; page: number; overlay?: ReactNode }) {
-  const { L } = useT()
+  const { L, N, pick } = useT()
   const { activeId } = useProgress()
+  const kid = useKid()
+  const celebrate = useCelebrate()
   const key = drawingKey(activeId ?? 'guest', book.id, page)
   const paintRef = useRef<HTMLCanvasElement>(null)
   const pagePixels = useRef<{
@@ -52,6 +62,12 @@ export function PageDrawing({ book, page, overlay }: { book: Book; page: number;
   const objectErase = tool === 'eraser' && eraseMode === 'object'
   /** Whether this touch of the whole-shape eraser removed anything (else no undo step). */
   const erased = useRef(false)
+  /** Strokes made with the trace tool since the last "Well done!". */
+  const traced = useRef<TraceStroke[]>([])
+  const [trace, setTrace] = useState<{ progress: number; offLine: boolean } | null>(null)
+  const [wellDone, setWellDone] = useState(false)
+  const wellDoneTimer = useRef<number | undefined>(undefined)
+  useEffect(() => () => window.clearTimeout(wellDoneTimer.current), [])
 
   // Load the page (for the outlines) and the saved drawing. The parent keys this component
   // by page, so state starts fresh for each page.
@@ -158,6 +174,7 @@ export function PageDrawing({ book, page, overlay }: { book: Book; page: number;
       erased.current = eraseShapeAt(p)
       return
     }
+    if (tool === 'trace') traced.current.push({ r: size / 2, pts: [p] })
     stroke(p, { x: p.x + 0.1, y: p.y + 0.1 })
   }
 
@@ -201,7 +218,10 @@ export function PageDrawing({ book, page, overlay }: { book: Book; page: number;
     // Rubbing with the whole-shape eraser removes every shape the finger passes over.
     if (objectErase) {
       if (eraseShapeAt(p)) erased.current = true
-    } else stroke(last.current, p)
+    } else {
+      stroke(last.current, p)
+      if (tool === 'trace') traced.current[traced.current.length - 1]?.pts.push(p)
+    }
     last.current = p
   }
 
@@ -212,9 +232,39 @@ export function PageDrawing({ book, page, overlay }: { book: Book; page: number;
     if (last.current) {
       if (objectErase && !erased.current) dropUndo()
       else scheduleSave()
+      if (tool === 'trace') checkTrace(true)
     }
     erased.current = false
     last.current = null
+  }
+
+  /** Scores the traced strokes; `cheer` lets a finished trace celebrate (only after a stroke). */
+  const checkTrace = (cheer: boolean) => {
+    const pg = pagePixels.current
+    const c = paintRef.current
+    if (!pg || !c || !traced.current.length) return
+    const paint = ctx().getImageData(0, 0, c.width, c.height).data
+    const score = traceScore(pg.data, paint, pg.w, pg.h, traced.current)
+    const need = pg.h * TRACE_LENGTH
+    if (cheer && traceDone(score, need)) {
+      traced.current = []
+      setTrace({ progress: 1, offLine: false })
+      // One star the first time a page is traced; after that a cheer only.
+      const id = `trace:${book.id}:${page}`
+      if (!kid.stars[id]) celebrate(id)
+      else {
+        playCorrect()
+        void confetti({ particleCount: 70, spread: 70, origin: { y: 0.6 }, colors: ['#ffcf4a', '#ff8a3d', '#3bb273', '#4aa8ff', '#e0526b', '#8e6cf0'], disableForReducedMotion: true })
+      }
+      setWellDone(true)
+      window.clearTimeout(wellDoneTimer.current)
+      wellDoneTimer.current = window.setTimeout(() => {
+        setWellDone(false)
+        if (!traced.current.length) setTrace({ progress: 0, offLine: false })
+      }, 2600)
+      return
+    }
+    setTrace({ progress: traceProgress(score, need), offLine: traceOffLine(score) })
   }
 
   const doUndo = () => {
@@ -223,6 +273,7 @@ export function PageDrawing({ book, page, overlay }: { book: Book; page: number;
       redo.current.push(snapshot())
       ctx().putImageData(prev, 0, 0)
       scheduleSave()
+      checkTrace(false)
     }
     setCanUndo(undo.current.length > 0)
     setCanRedo(redo.current.length > 0)
@@ -234,6 +285,7 @@ export function PageDrawing({ book, page, overlay }: { book: Book; page: number;
       undo.current.push(snapshot())
       ctx().putImageData(next, 0, 0)
       scheduleSave()
+      checkTrace(false)
     }
     setCanUndo(undo.current.length > 0)
     setCanRedo(redo.current.length > 0)
@@ -245,6 +297,13 @@ export function PageDrawing({ book, page, overlay }: { book: Book; page: number;
     const c = paintRef.current!
     ctx().clearRect(0, 0, c.width, c.height)
     void deleteDrawing(key)
+    traced.current = []
+    if (trace) setTrace({ progress: 0, offLine: false })
+  }
+
+  const print = () => {
+    const c = paintRef.current
+    if (c && ready) void printPicture(book, page, c, `${pick(book.title)} · ${L(`পৃষ্ঠা ${N(page)}`, `Page ${page}`)}`)
   }
 
   const round = 'lift flex h-10 w-10 shrink-0 items-center justify-center rounded-full shadow sm:h-11 sm:w-11'
@@ -253,6 +312,10 @@ export function PageDrawing({ book, page, overlay }: { book: Book; page: number;
       onClick={() => {
         setPalette(false)
         setTool(t)
+        if (t === 'trace' && tool !== 'trace') {
+          traced.current = []
+          setTrace({ progress: 0, offLine: false })
+        }
       }}
       data-tool={t}
       aria-label={label}
@@ -263,7 +326,7 @@ export function PageDrawing({ book, page, overlay }: { book: Book; page: number;
       {icon}
     </button>
   )
-  const sized = tool === 'brush' || (tool === 'eraser' && eraseMode === 'stroke')
+  const sized = tool === 'brush' || tool === 'trace' || (tool === 'eraser' && eraseMode === 'stroke')
   const colours = COLORS.map((c) => (
     <button
       key={c}
@@ -288,6 +351,7 @@ export function PageDrawing({ book, page, overlay }: { book: Book; page: number;
             {toolBtn('fill', <PaintBucket size={20} />, L('রং ঢালি', 'Fill'))}
             {toolBtn('brush', <Brush size={20} />, L('তুলি', 'Brush'))}
             {toolBtn('eraser', <Eraser size={20} />, L('রাবার', 'Eraser'))}
+            {toolBtn('trace', <Spline size={20} />, L('দাগ বুলাই', 'Trace'))}
             <span className="mx-0.5 h-6 w-px shrink-0 bg-ink/15" />
             {tool !== 'eraser' && (
               <button
@@ -341,6 +405,10 @@ export function PageDrawing({ book, page, overlay }: { book: Book; page: number;
             <button onClick={clear} aria-label={L('সব মুছি', 'Clear')} title={L('সব মুছি', 'Clear')} className={`drawing-history ${round} bg-white text-berry`}>
               <Trash2 size={20} />
             </button>
+            <button onClick={print} disabled={!ready} aria-label={L('প্রিন্ট করি', 'Print')} title={L('প্রিন্ট করি', 'Print')} className={`drawing-print ${round} bg-white disabled:opacity-30`}>
+              <Printer size={20} />
+              <span className="print-label hidden">{L('প্রিন্ট করি', 'Print')}</span>
+            </button>
           </div>
           {/* Colours: always shown on wider screens, from the swatch on phones. */}
           <div
@@ -357,9 +425,11 @@ export function PageDrawing({ book, page, overlay }: { book: Book; page: number;
             ? L('যে রং বা দাগটা মুছতে চাও, তার উপর ছুঁয়ে দাও বা ঘষে দাও।', 'Touch or rub over a colour or line to remove all of it.')
             : tool === 'eraser'
               ? L('আঙুল দিয়ে ঘষে মুছে দাও।', 'Rub out with your finger.')
-              : tool === 'fill'
-                ? L('যে জায়গায় রং দিতে চাও সেখানে ছুঁয়ে দাও। ফুটকি দেওয়া দাগ থাকলে আগে তুলি দিয়ে দাগের উপর আঁকো।', 'Tap a space to colour it. If the outline is dotted, trace it with the brush first.')
-                : L('আঙুল দিয়ে আঁকো।', 'Draw with your finger.')}
+              : tool === 'trace'
+                ? L('তুলি দিয়ে ফুটকি দেওয়া দাগের উপর আঁকো। ঠিকমতো বুলালে দাগটা ভরে উঠবে।', 'Draw over the dotted lines with the brush. The bar fills as you trace.')
+                : tool === 'fill'
+                  ? L('যে জায়গায় রং দিতে চাও সেখানে ছুঁয়ে দাও। ফুটকি দেওয়া দাগ থাকলে আগে তুলি দিয়ে দাগের উপর আঁকো।', 'Tap a space to colour it. If the outline is dotted, trace it with the brush first.')
+                  : L('আঙুল দিয়ে আঁকো।', 'Draw with your finger.')}
         </p>
       </div>
       <div className="book-viewport">
@@ -377,10 +447,52 @@ export function PageDrawing({ book, page, overlay }: { book: Book; page: number;
               // Fill lets a finger scroll the page; the other tools keep the finger for drawing.
               style={{ mixBlendMode: 'multiply', touchAction: tapTool ? 'pan-y pinch-zoom' : 'none' }}
             />
+            {tool === 'trace' && trace && ready && <TracePill progress={trace.progress} offLine={trace.offLine} wellDone={wellDone} />}
             {!ready && <div className="absolute inset-0 flex items-center justify-center bg-white/60 text-xl font-bold">{L('লোড হচ্ছে...', 'Loading...')}</div>}
           </div>
         </div>
       </div>
+    </div>
+  )
+}
+
+/** Floats over the bottom of the page while tracing: how far along, a gentle hint, and "Well done!". */
+function TracePill({ progress, offLine, wellDone }: { progress: number; offLine: boolean; wellDone: boolean }) {
+  const { L } = useT()
+  return (
+    <div className="trace-pill pointer-events-none absolute inset-x-0 bottom-2 z-[1] flex justify-center px-2" aria-live="polite">
+      <AnimatePresence mode="wait" initial={false}>
+        {wellDone ? (
+          <motion.div
+            key="done"
+            initial={{ scale: 0.6, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1, y: [0, -4, 0] }}
+            exit={{ scale: 0.8, opacity: 0 }}
+            transition={{ y: { repeat: Infinity, duration: 1.6, ease: 'easeInOut' } }}
+            className="flex items-center gap-2 rounded-full bg-leaf px-4 py-2 text-lg leading-snug font-extrabold text-white shadow-lg"
+          >
+            <Sparkles size={22} /> {L('দারুণ! খুব সুন্দর হয়েছে!', 'Well done! Lovely tracing!')}
+          </motion.div>
+        ) : (
+          <motion.div
+            key="bar"
+            initial={{ y: 8, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="flex w-full max-w-[17rem] items-center gap-2 rounded-full bg-white/90 px-3 py-1.5 shadow backdrop-blur"
+          >
+            <Spline size={18} className="shrink-0 text-grape" />
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-sm leading-snug font-bold">
+                {offLine ? L('ফুটকির উপর দিয়ে আঁকো', 'Stay on the dots') : progress > 0 ? L('বেশ হচ্ছে, চালিয়ে যাও!', 'Good, keep going!') : L('ফুটকির উপর দাগ বুলাও', 'Trace over the dots')}
+              </span>
+              <span className="mt-0.5 block h-2 overflow-hidden rounded-full bg-ink/10">
+                <span className="block h-full rounded-full bg-leaf transition-all duration-300" style={{ width: `${progress * 100}%` }} />
+              </span>
+            </span>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   )
 }

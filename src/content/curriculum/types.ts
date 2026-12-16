@@ -67,6 +67,56 @@ export type Step =
   | { kind: 'trace'; title?: Bi; glyphs: string[] }
   /** Draw and colour on book pages (printed page numbers). */
   | { kind: 'draw'; title?: Bi; pages: number[] }
+  | MathStep
+
+/** Shapes as the math books name them: round, three-cornered, four-cornered. */
+export type ShapeKind = 'round' | 'three' | 'four'
+/** One thing in a pattern row: a picture or word, a number (shown in the screen's digits) or text in both languages. */
+export type PatItem = string | number | Bi
+/** A measuring round: lay units along a thing, weigh two things, or pour cups into a jug. */
+export type MeasureRound =
+  | { type: 'length'; emoji: string; units: number; unit: Bi }
+  | { type: 'weigh'; left: string; right: string; heavier: 'left' | 'right' }
+  | { type: 'pour'; jug: string; cups: number }
+
+/**
+ * Interactive math steps (src/components/lesson/math). Each has a few rounds; numbers are
+ * shown in Bangla or English digits with the screen language.
+ */
+export type MathStep =
+  /** Tap each object to count it, then pick how many. */
+  | { kind: 'count'; title?: Bi; rounds: { emoji: string; n: number }[] }
+  /** Tap the picture that answers the question (more, fewer, bigger, taller, heavier...). `size` scales an emoji (1 = normal). */
+  | { kind: 'compare'; title?: Bi; rounds: { ask: Bi; items: { emoji: string; n?: number; size?: number }[]; answer: number }[] }
+  /** Pick >, < or = between two numbers, shown with objects or tens-and-ones blocks. */
+  | { kind: 'sign'; title?: Bi; rounds: { a: number; b: number; emoji?: string; blocks?: boolean }[] }
+  /** Hop along a number line: tap the next number `move` times (negative moves go back). */
+  | { kind: 'numberLine'; title?: Bi; rounds: { start: number; move: number; min: number; max: number }[] }
+  /** Put two groups together or take some away (objects up to 20, blocks above), then pick the answer. */
+  | { kind: 'addTake'; title?: Bi; rounds: { a: number; b: number; op: '+' | '-'; emoji?: string; story?: Bi }[] }
+  /** A number bond: a whole and its two parts, one of them hidden. */
+  | { kind: 'bond'; title?: Bi; rounds: { whole: number; parts: [number, number]; hide: 'whole' | 'left' | 'right' }[] }
+  /** Build a number with hundreds, tens and ones, or bundle loose sticks in tens. */
+  | { kind: 'placeValue'; title?: Bi; rounds: { n: number; mode: 'build' | 'bundle' }[] }
+  /** Find every shape of one kind among shapes and things. */
+  | { kind: 'shapes'; title?: Bi; rounds: { target: ShapeKind; items: (ShapeKind | { emoji: string; shape: ShapeKind })[] }[] }
+  /** Fill the empty places of a row (picture patterns, number chains, days). */
+  | { kind: 'pattern'; title?: Bi; rounds: { items: PatItem[]; hide: number[]; choices: PatItem[] }[] }
+  /** Pay an amount with taka coins and notes. */
+  | { kind: 'money'; title?: Bi; rounds: { target: number; use: number[] }[] }
+  /** Read the clock, or set the hour hand. */
+  | { kind: 'clock'; title?: Bi; rounds: { h: number; m?: 0 | 30; mode: 'read' | 'set' }[] }
+  /** Measure length with units, weigh on a balance, or pour cups. */
+  | { kind: 'measure'; title?: Bi; rounds: MeasureRound[] }
+  /** Put the same number of things on each plate (multiplying as adding again and again). */
+  | { kind: 'groups'; title?: Bi; rounds: { groups: number; each: number; emoji: string }[] }
+  /** Pair things up two by two to find even and odd numbers. */
+  | { kind: 'pairs'; title?: Bi; rounds: { n: number; emoji: string }[] }
+  /** Find who stands first, second, third... from the left or the right. */
+  | { kind: 'ordinal'; title?: Bi; line: string[]; rounds: { pos: number; from: 'left' | 'right' }[] }
+  /** Sort things into rows with tally marks, then find the most (or fewest). */
+  | { kind: 'tally'; title?: Bi; items: string[]; ask?: 'most' | 'fewest' }
+export type MathStepKind = MathStep['kind']
 
 /** An optional harder challenge linked to a lesson. */
 export type ExploreItem = { title: Bi; body: Bi; to?: string }

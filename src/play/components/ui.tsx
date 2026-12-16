@@ -50,7 +50,8 @@ export function OptionBadge({ i, size = 26 }: { i: number; size?: number }) {
 
 /** The question's picture or word, if it has one. */
 export function ShowBox({ q, big }: { q: PublicQuestion; big?: boolean }) {
-  if (!q.show) return null
+  // A pin question shows its picture as the board itself.
+  if (!q.show || q.type === 'pin') return null
   return (
     <div className="flex flex-col items-center gap-1">
       {q.show.pic && <PicView pic={q.show.pic} book={picBook(q)} className={big ? 'h-56 w-72' : 'h-36 w-48'} emojiClass={big ? 'text-9xl' : 'text-8xl'} />}

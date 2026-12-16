@@ -167,7 +167,7 @@ for (let i = 0; i < 4; i++) {
 }
 await check(true, 'first question typed (single answer, "আম" right)')
 
-log('   import questions from a CSV file (template: multi, true/false, typed, slider, order, poll)')
+log('   import questions from a CSV file (template: every type, including blanks, number, matching, sorting, pin and listening)')
 await clickText(host, /CSV \/ Excel থেকে|From CSV or Excel/)
 const tpl = await host.evaluate(async () => (await import('/src/play/engine/importRows.ts')).templateCsv())
 const csvPath = OUT + '/questions.csv'
@@ -186,7 +186,7 @@ await clickText(host, /টি প্রশ্ন যোগ করুন|Add \d+ 
 await sleep(300)
 await host.screenshot({ path: OUT + '/editor.png', fullPage: true })
 const listed = await host.$$eval('aside ol li', (l) => l.length)
-await check(listed >= 9, `quiz has ${listed} questions (1 typed + 7 from CSV + lesson questions)`)
+await check(listed >= 15, `quiz has ${listed} questions (1 typed + 13 from CSV + lesson questions)`)
 
 log('4. timers and scoring')
 await clickText(host, /স্কোর ও সময়|Scoring and timing/)
@@ -232,7 +232,10 @@ await check(link.startsWith(BASE + '#/play/join/'), 'the QR code encodes the rea
 const pinDoc = await getDocAdmin(`pins/${pin}`)
 await check(pinDoc?.gameId === gameId && pinDoc.active, 'the PIN points to the game on the server')
 const game0 = await getDocAdmin(`games/${gameId}`)
-await check(!JSON.stringify(game0.questions).includes('"correct"') && !JSON.stringify(game0.questions).includes('accepted'), 'the game the players can read holds no right answers')
+await check(
+  ['"correct"', 'accepted', '"cloze":', '"pairs":', '"target":', '"number":', 'পশ্চিম'].every((x) => !JSON.stringify(game0.questions).includes(x)),
+  'the game the players can read holds no right answers (no key, missing words, pairs, pin spot or number)',
+)
 await host.screenshot({ path: OUT + '/host-lobby.png' })
 
 // big screen
@@ -282,6 +285,7 @@ async function answer(p, q, k, right) {
   await p.waitForFunction(() => document.querySelector('[data-option], [data-submit], input[type=range]'), { timeout: 20000 })
   switch (q.type) {
     case 'quiz':
+    case 'audio':
     case 'truefalse': {
       const i = right ? k.correct[0] : [0, 1, 2, 3].find((x) => !k.correct.includes(x) && x < (q.type === 'truefalse' ? 2 : q.options.length))
       await p.$eval(`[data-option="${i}"]`, (b) => b.click())
@@ -305,6 +309,44 @@ async function answer(p, q, k, right) {
       await setValue(p, 'input[type=range]', String(right ? k.slider.answer : q.slider.max))
       await p.$eval('[data-submit]', (b) => b.click())
       return
+    case 'blanks': {
+      const n = k.blanks.length
+      for (let i = 0; i < n; i++) await setValue(p, `[data-blank="${i}"]`, right ? ` ${k.blanks[i].a[0]} ` : 'ভুল')
+      await p.$eval('[data-submit]', (b) => b.click())
+      return
+    }
+    case 'number': {
+      // The right answer is typed in Bangla digits: the pad reads them.
+      const bn = (x) => String(x).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[d])
+      await setValue(p, 'input[inputmode=decimal]', right ? bn(k.number.answer) : String(k.number.answer + 100))
+      await p.$eval('[data-submit]', (b) => b.click())
+      return
+    }
+    case 'match': {
+      const n = k.correct.length
+      for (let i = 0; i < n; i++) {
+        await p.$eval(`[data-left="${i}"]`, (b) => b.click())
+        await p.$eval(`[data-right="${right ? k.correct[i] : k.correct[(i + 1) % n]}"]`, (b) => b.click())
+      }
+      await p.$eval('[data-submit]', (b) => b.click())
+      return
+    }
+    case 'classify': {
+      const groups = q.groups.length
+      for (let i = 0; i < k.correct.length; i++) await p.$eval(`[data-item="${i}"] [data-group="${right ? k.correct[i] : (k.correct[i] + 1) % groups}"]`, (b) => b.click())
+      await p.$eval('[data-submit]', (b) => b.click())
+      return
+    }
+    case 'pin': {
+      const t = k.target
+      const board = await p.$('[data-board]')
+      const box = await board.boundingBox()
+      const x = right ? t.x : t.x > 50 ? 10 : 90
+      const y = right ? t.y : t.y > 50 ? 10 : 90
+      await board.click({ offset: { x: (box.width * x) / 100, y: (box.height * y) / 100 } })
+      await p.$eval('[data-submit]', (b) => b.click())
+      return
+    }
     case 'order': {
       if (right) {
         // Bring the right item to each place in turn with the arrow buttons.
@@ -388,6 +430,7 @@ for (let qi = 0; qi < qs.length; qi++) {
     { right: false, skip: qi === 3 }, // Mitu: wrong, and misses question 4
   ]
   plan.push(doing)
+  if (['blanks', 'number', 'match', 'classify', 'pin', 'audio'].includes(q.type)) await players[1].screenshot({ path: `${OUT}/player-${q.type}.png`, fullPage: true })
   // 10. each answers on their own device.
   if (qi === 0) {
     await answer(players[0], q, key[qi], true)
@@ -405,6 +448,10 @@ for (let qi = 0; qi < qs.length; qi++) {
   // 11. results and scores update live.
   await waitAttr(host, '[data-phase]', 'data-phase', (v) => v === 'reveal', 30000, 'reveal')
   for (const p of players) await waitAttr(p, '[data-phase]', 'data-phase', (v) => v === 'reveal', 15000, 'reveal')
+  if (['blanks', 'number', 'match', 'classify', 'pin', 'audio'].includes(q.type)) {
+    await sleep(600)
+    await screenPage.screenshot({ path: `${OUT}/screen-reveal-${q.type}.png` })
+  }
   if (qi === 0) {
     await players[0].waitForFunction(() => /সঠিক!|Correct!/.test(document.body.innerText), { timeout: 10000 })
     await check(true, 'the player who was right sees "Correct!" with points')

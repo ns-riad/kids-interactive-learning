@@ -10,6 +10,7 @@ import { Join } from './pages/Join'
 import { Library } from './pages/Library'
 import { PlayerGame } from './pages/PlayerGame'
 import { PlayHome } from './pages/PlayHome'
+import { Practice } from './pages/Practice'
 import { PrintReport } from './pages/PrintReport'
 import { ReportPage, Reports } from './pages/Reports'
 import { Screen } from './pages/Screen'
@@ -34,6 +35,7 @@ export default function PlayRoutes() {
       <Route path="reports" element={<Reports />} />
       <Route path="reports/:id" element={<ReportPage />} />
       <Route path="print/:id" element={<PrintReport />} />
+      <Route path="practice/:id" element={<Practice />} />
       {['bangla', 'bangla/*', 'english', 'english/*', 'math', 'math/*', 'rhymes', 'rhymes/*'].map((p) => (
         <Route key={p} path={p} element={<ToPreschool />} />
       ))}

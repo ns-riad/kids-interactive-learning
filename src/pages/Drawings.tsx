@@ -3,7 +3,7 @@
  * Open a drawing to keep colouring, save it as a picture, or delete it.
  */
 import { motion } from 'framer-motion'
-import { Download, Palette, PenLine, Trash2 } from 'lucide-react'
+import { Download, Palette, PenLine, Printer, Trash2 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { BookPageView } from '../components/BookPageView'
@@ -12,6 +12,7 @@ import { bookById, books, lessonsOf, pageUrl } from '../content/curriculum'
 import type { Book } from '../content/curriculum/types'
 import { useT } from '../i18n/useT'
 import { deleteDrawing, DRAWINGS_ARRIVED, listDrawings, type SavedDrawing } from '../lib/drawings'
+import { printPicture, savePicture } from '../lib/printDrawing'
 import { useProgress } from '../lib/progress/ProgressContext'
 
 type Shown = SavedDrawing & { url: string; book: Book }
@@ -110,7 +111,7 @@ export function Drawings() {
                             </button>
                           </div>
                         ) : (
-                          <div className="mt-auto grid grid-cols-3 gap-2">
+                          <div className="mt-auto grid grid-cols-4 gap-1.5 sm:gap-2">
                             <Link
                               to={`/drawings/${book.id}/${d.page}`}
                               className="flex items-center justify-center rounded-full bg-tiger py-2 text-white"
@@ -121,11 +122,19 @@ export function Drawings() {
                             </Link>
                             <button
                               className="flex items-center justify-center rounded-full bg-cream py-2"
-                              onClick={() => void saveAsPicture(book, d)}
+                              onClick={() => void savePicture(book, d.page, d.png)}
                               aria-label={L('ছবি হিসেবে সংরক্ষণ', 'Save as a picture')}
                               title={L('ছবি হিসেবে সংরক্ষণ', 'Save as a picture')}
                             >
                               <Download size={20} />
+                            </button>
+                            <button
+                              className="flex items-center justify-center rounded-full bg-cream py-2"
+                              onClick={() => void printPicture(book, d.page, d.png, `${pick(book.title)} · ${L(`পৃষ্ঠা ${N(d.page)}`, `Page ${d.page}`)}`)}
+                              aria-label={L('প্রিন্ট করি', 'Print')}
+                              title={L('প্রিন্ট করি', 'Print')}
+                            >
+                              <Printer size={20} />
                             </button>
                             <button
                               className="flex items-center justify-center rounded-full bg-cream py-2 text-berry"
@@ -168,37 +177,4 @@ export function DrawingPage() {
       </section>
     </Page>
   )
-}
-
-/** The page with the colours on top, as one PNG file. */
-async function saveAsPicture(book: Book, d: SavedDrawing) {
-  const load = (src: string) =>
-    new Promise<HTMLImageElement>((resolve, reject) => {
-      const img = new Image()
-      img.onload = () => resolve(img)
-      img.onerror = reject
-      img.src = src
-    })
-  const paintUrl = URL.createObjectURL(d.png)
-  try {
-    const [pageImg, paint] = await Promise.all([load(pageUrl(book, d.page)), load(paintUrl)])
-    const c = document.createElement('canvas')
-    c.width = pageImg.naturalWidth
-    c.height = pageImg.naturalHeight
-    const g = c.getContext('2d')!
-    g.fillStyle = '#fff'
-    g.fillRect(0, 0, c.width, c.height)
-    g.drawImage(pageImg, 0, 0)
-    g.globalCompositeOperation = 'multiply'
-    g.drawImage(paint, 0, 0, c.width, c.height)
-    const blob = await new Promise<Blob | null>((r) => c.toBlob(r, 'image/png'))
-    if (!blob) return
-    const a = document.createElement('a')
-    a.href = URL.createObjectURL(blob)
-    a.download = `${book.id}-page-${d.page}.png`
-    a.click()
-    setTimeout(() => URL.revokeObjectURL(a.href), 2000)
-  } finally {
-    URL.revokeObjectURL(paintUrl)
-  }
 }

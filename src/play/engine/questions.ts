@@ -1,5 +1,5 @@
 /** Checking, publishing and marking questions. Pure functions: no Firebase, no React. */
-import type { AnswerValue, KeyEntry, Option, PublicQuestion, QType, Question } from './types'
+import type { AnswerValue, KeyEntry, Option, PublicQuestion, QType, Question, Spot } from './types'
 
 export const TRUE_FALSE: Option[] = [{ text: 'সত্য / True' }, { text: 'মিথ্যা / False' }]
 
@@ -24,7 +24,76 @@ export function blankQuestion(type: QType, time: number | null = 20): Question {
       return { ...base, slider: { min: 0, max: 10, step: 1, answer: 5, margin: 0 } }
     case 'type':
       return { ...base, accepted: [''] }
+    case 'blanks':
+      return { ...base, cloze: '' }
+    case 'number':
+      return { ...base, number: { answer: 0, tolerance: 0 } }
+    case 'match':
+      return { ...base, options: [{ text: '' }, { text: '' }, { text: '' }], pairs: [{ text: '' }, { text: '' }, { text: '' }] }
+    case 'classify':
+      return { ...base, groups: ['', ''], options: [{ text: '' }, { text: '' }, { text: '' }, { text: '' }], correct: [0, 0, 1, 1] }
+    case 'pin':
+      return { ...base, target: { x: 50, y: 50, r: 12 } }
+    case 'audio':
+      return { ...base, options: [{ text: '' }, { text: '' }, { text: '' }], correct: [0], say: { text: '', lang: 'bn' } }
   }
+}
+
+/** Most answers or items a question may have. Sorting questions may have more items. */
+export const maxOptions = (type: QType) => (type === 'classify' ? 8 : 6)
+export const MAX_BLANKS = 6
+/** Longest word a player may type into one blank. */
+export const BLANK_LEN = 40
+
+/**
+ * Reads a fill-in-the-blanks text. Each blank is in square brackets and may list several accepted
+ * words: "The [sun|Sun] rises in the [east]." gives segments ["The ", " rises in the ", "."].
+ */
+export function parseCloze(text: string): { segments: string[]; blanks: string[][]; error?: string } {
+  const segments: string[] = []
+  const blanks: string[][] = []
+  let rest = text
+  for (;;) {
+    const open = rest.indexOf('[')
+    const close = rest.indexOf(']')
+    if (open < 0) {
+      if (close >= 0) return { segments, blanks, error: 'A "]" has no "[" before it.' }
+      segments.push(rest)
+      return { segments, blanks }
+    }
+    const end = rest.indexOf(']', open)
+    if (end < 0 || (close >= 0 && close < open)) return { segments, blanks, error: 'Every "[" needs a "]".' }
+    if (rest.slice(open + 1, end).includes('[')) return { segments, blanks, error: 'Blanks cannot be inside each other.' }
+    segments.push(rest.slice(0, open))
+    blanks.push(
+      rest
+        .slice(open + 1, end)
+        .split('|')
+        .map((w) => w.trim())
+        .filter(Boolean),
+    )
+    rest = rest.slice(end + 1)
+  }
+}
+
+/** Reads a typed number: Bangla digits, a decimal comma and a minus sign are all fine. */
+export function readNumber(s: string): number | null {
+  const t = s
+    .trim()
+    .replace(/[০-৯]/g, (d) => String(d.charCodeAt(0) - 0x09e6))
+    .replace(',', '.')
+    .replace(/^[−–]/, '-')
+  if (!/^-?\d*\.?\d+$|^-?\d+\.$/.test(t)) return null
+  const n = Number(t)
+  return Number.isFinite(n) ? n : null
+}
+
+/** The pin board is 4 wide by 3 high; x and y are percentages of its width and height. */
+export const BOARD_RATIO = 3 / 4
+
+/** Distance from a pin to the target, in percent of the board's width. */
+export function pinDistance(x: number, y: number, t: Spot): number {
+  return Math.hypot(x - t.x, (y - t.y) * BOARD_RATIO)
 }
 
 const filled = (o: Option) => Boolean(o.text?.trim() || o.pic)
@@ -32,7 +101,7 @@ const filled = (o: Option) => Boolean(o.text?.trim() || o.pic)
 /** Problems that stop a question from being played. Empty list = fine. */
 export function validate(q: Question): string[] {
   const p: string[] = []
-  if (!q.prompt.trim() && !q.show) p.push('Write the question.')
+  if (!q.prompt.trim() && !q.show && q.type !== 'blanks' && q.type !== 'pin') p.push('Write the question.')
   if (q.time !== null && (q.time < 5 || q.time > 600)) p.push('Time must be 5 to 600 seconds.')
   if (q.points === 'custom' && !(q.customPoints! >= 0 && q.customPoints! <= 10000)) p.push('Custom points must be 0 to 10000.')
   const opts = q.options.filter(filled).length
@@ -65,10 +134,63 @@ export function validate(q: Question): string[] {
     }
     case 'wordcloud':
       break
+    case 'blanks': {
+      const c = parseCloze(q.cloze ?? '')
+      if (c.error) p.push(c.error)
+      else if (!c.blanks.length) p.push('Put at least one missing word in [square brackets].')
+      else if (c.blanks.length > MAX_BLANKS) p.push(`At most ${MAX_BLANKS} blanks.`)
+      else if (c.blanks.some((b) => !b.length)) p.push('Write the right word inside every pair of brackets.')
+      else if (c.blanks.some((b) => b.some((w) => w.length > BLANK_LEN))) p.push(`A missing word may be at most ${BLANK_LEN} letters.`)
+      break
+    }
+    case 'number': {
+      const n = q.number
+      if (!n || !Number.isFinite(n.answer)) p.push('Write the right number.')
+      else if (!Number.isFinite(n.tolerance) || n.tolerance < 0) p.push('The allowed difference must be 0 or more.')
+      break
+    }
+    case 'match': {
+      const pairs = q.pairs ?? []
+      if (q.options.length < 2 || pairs.length !== q.options.length) p.push('Give at least 2 pairs.')
+      if (q.options.some((o) => !filled(o)) || pairs.some((o) => !filled(o))) p.push('Fill in both sides of every pair.')
+      const rights = pairs.map((o) => optionLabel(o, -1).trim().toLowerCase())
+      if (new Set(rights).size !== rights.length) p.push('Every right-hand item must be different.')
+      break
+    }
+    case 'classify': {
+      const groups = q.groups ?? []
+      if (groups.length < 2 || groups.length > 4) p.push('Make 2 to 4 groups.')
+      if (groups.some((g) => !g.trim())) p.push('Name every group.')
+      if (new Set(groups.map((g) => g.trim().toLowerCase())).size !== groups.length) p.push('Every group needs its own name.')
+      if (opts < 2) p.push('Give at least 2 items to sort.')
+      if (q.options.some((o) => !filled(o))) p.push('Fill in or remove the empty items.')
+      if (q.correct.length !== q.options.length || q.correct.some((g) => !Number.isInteger(g) || g < 0 || g >= groups.length)) p.push('Choose a group for every item.')
+      break
+    }
+    case 'pin': {
+      const t = q.target
+      if (!q.image && !q.show?.pic) p.push('Choose a picture.')
+      if (!t || !(t.x >= 0 && t.x <= 100 && t.y >= 0 && t.y <= 100)) p.push('Tap the picture to mark the right spot.')
+      else if (!(t.r >= 2 && t.r <= 50)) p.push('The spot size must be 2 to 50.')
+      if (q.image && q.image.length > MAX_IMAGE) p.push('The picture is too large.')
+      break
+    }
+    case 'audio':
+      if (!q.say?.text.trim()) p.push('Write what is read aloud.')
+      if (opts < 2) p.push('Give at least 2 answers.')
+      if (q.options.some((o) => !filled(o))) p.push('Fill in or remove the empty answers.')
+      if (!q.correct.length) p.push('Mark the right answer.')
+      if (q.correct.some((i) => i < 0 || i >= q.options.length)) p.push('A marked answer is missing.')
+      break
   }
-  if (q.options.length > 6) p.push('At most 6 answers.')
+  if (q.options.length > maxOptions(q.type)) p.push(`At most ${maxOptions(q.type)} answers.`)
   return p
 }
+
+/** Largest uploaded picture, as data URL characters (about 140 KB), so a quiz stays under Firestore's 1 MiB. */
+export const MAX_IMAGE = 190_000
+/** Largest total of uploaded pictures in one quiz. */
+export const MAX_QUIZ_IMAGES = 650_000
 
 /** A seeded shuffle, so every screen of one game shows the same order. */
 export function seededOrder(n: number, seed: number): number[] {
@@ -87,7 +209,7 @@ export function seededOrder(n: number, seed: number): number[] {
  * Options may be shuffled (always for ordering questions, so the right order is not given away).
  */
 export function publish(q: Question, shuffleAnswers: boolean, seed: number): { pub: PublicQuestion; key: KeyEntry } {
-  const shuffle = q.type === 'order' || (shuffleAnswers && (q.type === 'quiz' || q.type === 'multi'))
+  const shuffle = q.type === 'order' || (shuffleAnswers && (q.type === 'quiz' || q.type === 'multi' || q.type === 'audio' || q.type === 'classify'))
   let order = q.options.map((_, i) => i)
   if (shuffle) {
     order = seededOrder(q.options.length, seed)
@@ -98,8 +220,24 @@ export function publish(q: Question, shuffleAnswers: boolean, seed: number): { p
   // newIndex[old] = where the old option is now shown
   const newIndex: number[] = []
   order.forEach((old, now) => (newIndex[old] = now))
+  // Matching: the right-hand side is always mixed up, and never starts lined up with the left.
+  let rightOrder: number[] = []
+  if (q.type === 'match') {
+    const pairs = q.pairs ?? []
+    rightOrder = seededOrder(pairs.length, seed + 7919)
+    if (rightOrder.every((v, i) => v === i) && rightOrder.length > 1) rightOrder = [...rightOrder.slice(1), rightOrder[0]]
+  }
+  const rightIndex: number[] = []
+  rightOrder.forEach((old, now) => (rightIndex[old] = now))
   const correct =
-    q.type === 'order' ? q.options.map((_, old) => newIndex[old]) : q.correct.map((old) => newIndex[old] ?? old)
+    q.type === 'order'
+      ? q.options.map((_, old) => newIndex[old])
+      : q.type === 'classify'
+        ? order.map((old) => q.correct[old])
+        : q.type === 'match'
+          ? order.map((old) => rightIndex[old])
+          : q.correct.map((old) => newIndex[old] ?? old)
+  const cloze = q.type === 'blanks' ? parseCloze(q.cloze ?? '') : null
   const pub: PublicQuestion = {
     id: q.id,
     type: q.type,
@@ -112,12 +250,20 @@ export function publish(q: Question, shuffleAnswers: boolean, seed: number): { p
     ...(q.say ? { say: q.say } : {}),
     ...(q.hint ? { hint: q.hint } : {}),
     ...(q.source ? { source: q.source } : {}),
-    ...(q.slider ? { slider: { min: q.slider.min, max: q.slider.max, step: q.slider.step } } : {}),
+    ...(q.slider && q.type === 'slider' ? { slider: { min: q.slider.min, max: q.slider.max, step: q.slider.step } } : {}),
+    ...(cloze ? { segments: cloze.segments } : {}),
+    ...(q.type === 'number' && q.number?.unit ? { unit: q.number.unit } : {}),
+    ...(q.type === 'match' ? { right: rightOrder.map((i) => q.pairs![i]) } : {}),
+    ...(q.type === 'classify' ? { groups: (q.groups ?? []).map((g) => g.trim()) } : {}),
+    ...(q.type === 'pin' && q.image ? { image: q.image } : {}),
   }
   const key: KeyEntry = {
     correct,
     accepted: q.accepted.map((a) => a.trim()).filter(Boolean),
-    ...(q.slider ? { slider: { answer: q.slider.answer, margin: q.slider.margin } } : {}),
+    ...(q.slider && q.type === 'slider' ? { slider: { answer: q.slider.answer, margin: q.slider.margin } } : {}),
+    ...(cloze ? { blanks: cloze.blanks.map((a) => ({ a })) } : {}),
+    ...(q.type === 'number' && q.number ? { number: { answer: q.number.answer, tolerance: q.number.tolerance } } : {}),
+    ...(q.type === 'pin' && q.target ? { target: q.target } : {}),
     ...(q.explanation ? { explanation: q.explanation } : {}),
   }
   return { pub, key }
@@ -135,9 +281,35 @@ export function evaluate(q: PublicQuestion, key: KeyEntry, value: AnswerValue | 
   switch (q.type) {
     case 'quiz':
     case 'truefalse':
+    case 'audio':
       return typeof value === 'number' && key.correct.includes(value) ? { correct: true, fraction: 1 } : wrong
+    case 'blanks':
+    case 'match':
+    case 'classify': {
+      const parts = partMarks(q, key, value)
+      if (!parts || !parts.length) return wrong
+      const right = parts.filter(Boolean).length
+      if (right === parts.length) return { correct: true, fraction: 1 }
+      return partial ? { correct: false, fraction: right / parts.length } : wrong
+    }
+    case 'number': {
+      if (typeof value !== 'number' || !Number.isFinite(value) || !key.number) return wrong
+      const off = Math.abs(value - key.number.answer)
+      const tol = key.number.tolerance
+      if (off <= tol + 1e-9) return { correct: true, fraction: 1 }
+      // Half credit up to twice the allowed difference (only when some difference is allowed).
+      return partial && tol > 0 && off <= 2 * tol + 1e-9 ? { correct: false, fraction: 0.5 } : wrong
+    }
+    case 'pin': {
+      if (!isPoint(value) || !key.target) return wrong
+      const d = pinDistance(value[0], value[1], key.target)
+      const r = key.target.r
+      if (d <= r) return { correct: true, fraction: 1 }
+      // Near misses: from half credit at the edge down to none at twice the distance.
+      return partial && d < 2 * r ? { correct: false, fraction: Math.round(((2 * r - d) / r) * 50) / 100 } : wrong
+    }
     case 'multi': {
-      if (!Array.isArray(value)) return wrong
+      if (!isIntList(value)) return wrong
       const picked = new Set(value)
       const right = new Set(key.correct)
       const allRight = picked.size === right.size && [...picked].every((v) => right.has(v))
@@ -149,7 +321,7 @@ export function evaluate(q: PublicQuestion, key: KeyEntry, value: AnswerValue | 
       return { correct: false, fraction: Math.max(0, hits) / right.size }
     }
     case 'order': {
-      if (!Array.isArray(value) || value.length !== key.correct.length) return wrong
+      if (!isIntList(value) || value.length !== key.correct.length) return wrong
       // value[i] = option shown at index value[i] was put in place i. key.correct[i] = the option that belongs in place i.
       const inPlace = value.filter((v, i) => v === key.correct[i]).length
       if (inPlace === key.correct.length) return { correct: true, fraction: 1 }
@@ -174,17 +346,54 @@ export function evaluate(q: PublicQuestion, key: KeyEntry, value: AnswerValue | 
   }
 }
 
+const isIntList = (v: unknown): v is number[] => Array.isArray(v) && v.every((x) => Number.isInteger(x))
+
+const isPoint = (v: unknown): v is [number, number] =>
+  Array.isArray(v) && v.length === 2 && v.every((n) => typeof n === 'number' && Number.isFinite(n) && n >= 0 && n <= 100)
+
+/**
+ * Right or wrong for each part of a many-part answer: each blank, each pair, each sorted item.
+ * Null for other types or a malformed answer.
+ */
+export function partMarks(q: PublicQuestion, key: KeyEntry, value: AnswerValue | undefined): boolean[] | null {
+  if (!Array.isArray(value)) return null
+  if (q.type === 'blanks') {
+    const blanks = key.blanks ?? []
+    if (value.length !== blanks.length) return null
+    return blanks.map((b, i) => typeof value[i] === 'string' && b.a.some((a) => normalizeText(a) === normalizeText(value[i] as string)))
+  }
+  if (q.type === 'match' || q.type === 'classify') {
+    if (value.length !== key.correct.length) return null
+    return key.correct.map((c, i) => value[i] === c)
+  }
+  return null
+}
+
 /** Is this a well-formed answer for the question? Used before sending. */
 export function isValidAnswer(q: PublicQuestion, v: AnswerValue): boolean {
+  const ints = (a: unknown, n: number, below: number) => Array.isArray(a) && a.length === n && a.every((i) => Number.isInteger(i) && i >= 0 && i < below)
   switch (q.type) {
+    case 'blanks': {
+      const n = (q.segments?.length ?? 1) - 1
+      return Array.isArray(v) && v.length === n && v.every((w) => typeof w === 'string' && w.length <= BLANK_LEN) && v.some((w) => (w as string).trim())
+    }
+    case 'number':
+      return typeof v === 'number' && Number.isFinite(v)
+    case 'match':
+      return ints(v, q.options.length, q.right?.length ?? 0) && new Set(v as number[]).size === q.options.length
+    case 'classify':
+      return ints(v, q.options.length, q.groups?.length ?? 0)
+    case 'pin':
+      return isPoint(v)
     case 'quiz':
     case 'truefalse':
+    case 'audio':
     case 'poll':
       return Number.isInteger(v) && (v as number) >= 0 && (v as number) < (q.type === 'truefalse' ? 2 : q.options.length)
     case 'multi':
-      return Array.isArray(v) && v.length > 0 && v.every((i) => Number.isInteger(i) && i >= 0 && i < q.options.length)
+      return isIntList(v) && v.length > 0 && v.every((i) => i >= 0 && i < q.options.length)
     case 'order':
-      return Array.isArray(v) && v.length === q.options.length && new Set(v).size === v.length
+      return isIntList(v) && v.length === q.options.length && v.every((i) => i >= 0 && i < q.options.length) && new Set(v).size === v.length
     case 'type':
     case 'wordcloud':
       return typeof v === 'string' && v.trim().length > 0 && v.length <= 60
@@ -192,6 +401,9 @@ export function isValidAnswer(q: PublicQuestion, v: AnswerValue): boolean {
       return typeof v === 'number' && !!q.slider && v >= q.slider.min && v <= q.slider.max
   }
 }
+
+/** The question as text for reports: a fill-in question without its own wording shows its text with gaps. */
+export const promptText = (q: Pick<PublicQuestion, 'prompt' | 'segments'>) => q.prompt || (q.segments ? q.segments.join('___') : '')
 
 /** An option as text: its words, else its emoji, else its number. */
 export function optionLabel(o: Option | undefined, i: number): string {
@@ -208,11 +420,22 @@ export function answerText(q: PublicQuestion, v: AnswerValue | undefined): strin
     case 'quiz':
     case 'truefalse':
     case 'poll':
+    case 'audio':
       return typeof v === 'number' ? (q.type === 'truefalse' ? ['True', 'False'][v] ?? '' : opt(v)) : ''
+    case 'blanks':
+      return Array.isArray(v) ? v.map((w) => (typeof w === 'string' && w.trim() ? w.trim() : '_')).join(' | ') : ''
+    case 'number':
+      return typeof v === 'number' ? `${v}${q.unit ? ` ${q.unit}` : ''}` : ''
+    case 'match':
+      return Array.isArray(v) ? v.map((r, i) => `${opt(i)} = ${typeof r === 'number' ? optionLabel(q.right?.[r], r) : '?'}`).join('; ') : ''
+    case 'classify':
+      return Array.isArray(v) ? v.map((g, i) => `${opt(i)}: ${typeof g === 'number' ? (q.groups?.[g] ?? '?') : '?'}`).join('; ') : ''
+    case 'pin':
+      return isPoint(v) ? `(${Math.round(v[0])}, ${Math.round(v[1])})` : ''
     case 'multi':
-      return Array.isArray(v) ? v.map(opt).join(' | ') : ''
+      return isIntList(v) ? v.map(opt).join(' | ') : ''
     case 'order':
-      return Array.isArray(v) ? v.map(opt).join(' > ') : ''
+      return isIntList(v) ? v.map(opt).join(' > ') : ''
     default:
       return String(v)
   }
@@ -229,6 +452,15 @@ export function correctText(q: PublicQuestion, key: KeyEntry): string {
       return answerText(q, key.correct)
     case 'multi':
       return answerText(q, key.correct)
+    case 'match':
+    case 'classify':
+      return answerText(q, key.correct)
+    case 'blanks':
+      return (key.blanks ?? []).map((b) => b.a.join(' / ')).join(' | ')
+    case 'number':
+      return key.number ? `${key.number.answer}${key.number.tolerance ? ` ± ${key.number.tolerance}` : ''}${q.unit ? ` ${q.unit}` : ''}` : ''
+    case 'pin':
+      return key.target ? `(${Math.round(key.target.x)}, ${Math.round(key.target.y)}) ± ${Math.round(key.target.r)}` : ''
     case 'poll':
     case 'wordcloud':
       return ''

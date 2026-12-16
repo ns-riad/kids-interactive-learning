@@ -131,7 +131,10 @@ service cloud.firestore {
 
       allow get: if signedIn();
       allow list: if grownUp() && resource.data.hostUid == me();
-      allow create: if grownUp() && request.resource.data.hostUid == me();
+      // Homework stays open for at most a week (and a day of slack).
+      allow create: if grownUp() && request.resource.data.hostUid == me()
+        && (request.resource.data.get('mode', 'live') != 'homework'
+          || (request.resource.data.closesAt is timestamp && request.resource.data.closesAt <= request.time + duration.value(8, 'd')));
       allow update: if grownUp() && resource.data.hostUid == me() && request.resource.data.hostUid == me();
       allow delete: if grownUp() && resource.data.hostUid == me();
 
@@ -153,7 +156,8 @@ service cloud.firestore {
         function canJoin(g) {
           return g.state.phase != 'ended' && (g.state.phase == 'lobby' || g.game.lateJoin == true)
             && g.locked == false && (g.game.guests == true || !isAnon())
-            && request.time < g.createdAt + duration.value(1, 'd');
+            && ((g.get('mode', 'live') != 'homework' && request.time < g.createdAt + duration.value(1, 'd'))
+              || (g.get('mode', 'live') == 'homework' && request.time < g.closesAt));
         }
         function validPlayer(d, g) {
           return d.keys().hasOnly(['uid', 'nickname', 'studentId', 'custom', 'joinedAt', 'approved', 'removed'])
@@ -172,9 +176,31 @@ service cloud.firestore {
         allow delete: if isHost();
       }
 
+      // Homework: when each player opened each question, stamped once with the server's time.
+      match /starts/{startId} {
+        function validStart(d, g, p) {
+          return g.get('mode', 'live') == 'homework' && g.state.phase != 'ended' && request.time < g.closesAt
+            && startId == me() + '_' + string(d.q)
+            && d.keys().hasOnly(['uid', 'q', 'at']) && d.uid == me() && d.at == request.time
+            && d.q is int && d.q >= 0 && d.q < g.questions.size()
+            && p.approved == true && p.removed == false;
+        }
+        allow get: if signedIn() && (startId.matches(me() + '_[0-9]+') || isHost());
+        allow list, delete: if isHost();
+        allow create: if signedIn() && validStart(request.resource.data, game(),
+          get(/databases/$(database)/documents/games/$(gameId)/players/$(me())).data);
+      }
+
       match /answers/{answerId} {
+        // A list item: a number, or a word of at most 40 letters (one blank of a fill-in question).
+        function item(v, i) {
+          return v.size() <= i || v[i] is int || v[i] is float || (v[i] is string && v[i].size() <= 40);
+        }
+        // A number, a typed answer, or a list of at most 8 numbers or short words (sorting has up to 8 items).
         function validValue(v) {
-          return (v is int || v is float) || (v is string && v.size() <= 60) || (v is list && v.size() <= 6);
+          return (v is int || v is float) || (v is string && v.size() <= 60)
+            || (v is list && v.size() <= 8 && item(v, 0) && item(v, 1) && item(v, 2) && item(v, 3)
+              && item(v, 4) && item(v, 5) && item(v, 6) && item(v, 7));
         }
         function onTime(s) {
           return s.leftMs == null || request.time <= s.anchor + duration.value(int(s.leftMs) + 500, 'ms');
@@ -188,14 +214,70 @@ service cloud.firestore {
             && d.at == request.time && d.anchor == g.state.anchor && d.usedMs == g.state.usedMs
             && onTime(g.state);
         }
+        // Homework: each player opens each question themselves (see /starts); the answer is timed from that
+        // start and must arrive within the question's time limit and before the homework closes.
+        function validHomework(d, g, p) {
+          let s = get(/databases/$(database)/documents/games/$(gameId)/starts/$(answerId)).data;
+          let limit = g.questions[d.q].time;
+          return g.get('mode', 'live') == 'homework' && g.state.phase != 'ended'
+            && answerId == me() + '_' + string(d.q)
+            && d.keys().hasOnly(['uid', 'q', 'value', 'at', 'anchor', 'usedMs'])
+            && d.uid == me() && validValue(d.value)
+            && p.approved == true && p.removed == false
+            && d.at == request.time && request.time < g.closesAt
+            && d.anchor == s.at && d.usedMs == 0
+            && (limit == null || request.time <= s.at + duration.value(int(limit) * 1000 + 1500, 'ms'));
+        }
         // A player may check their own answers (also ones not sent yet, after a reload).
         allow get: if signedIn() && (answerId.matches(me() + '_[0-9]+') || isHost());
         allow list: if isHost();
         // Once only (no update), for the open question, stamped with the server's time.
-        allow create: if signedIn() && validAnswer(request.resource.data, game(),
-          get(/databases/$(database)/documents/games/$(gameId)/players/$(me())).data);
+        allow create: if signedIn() && (validAnswer(request.resource.data, game(),
+            get(/databases/$(database)/documents/games/$(gameId)/players/$(me())).data)
+          || validHomework(request.resource.data, game(),
+            get(/databases/$(database)/documents/games/$(gameId)/players/$(me())).data));
         allow delete: if isHost();
       }
+    }
+
+    // ---------- Teacher word cards ----------
+    // customCards/{id}: a word card a grown-up added to a lesson. Its maker and every grown-up who
+    // shares a child with the maker (the child's own grown-up, the teachers of the child's classes)
+    // may read it. cardLinks/{ownerUid_readerUid} names that shared child, so a query can be checked.
+    function cardReader(owner) {
+      let link = /databases/$(database)/documents/cardLinks/$(owner + '_' + me());
+      return exists(link)
+        && get(/databases/$(database)/documents/children/$(get(link).data.childId)).data.memberUids.hasAll([me(), owner]);
+    }
+
+    match /customCards/{cardId} {
+      function validCard(d) {
+        return d.keys().hasOnly(['ownerUid', 'lessonId', 'word', 'meaning', 'emoji', 'lang', 'createdAt'])
+          && d.ownerUid == me()
+          && d.lessonId is string && d.lessonId.matches('^[a-z0-9-]{1,20}:[0-9]{1,3}$')
+          && d.word is string && d.word.size() >= 1 && d.word.size() <= 40
+          && (!('meaning' in d) || (d.meaning is string && d.meaning.size() <= 80))
+          && (!('emoji' in d) || (d.emoji is string && d.emoji.size() >= 1 && d.emoji.size() <= 16))
+          && d.lang in ['bn', 'en']
+          && d.createdAt is int;
+      }
+      allow read: if grownUp() && (resource.data.ownerUid == me() || cardReader(resource.data.ownerUid));
+      allow create: if grownUp() && validCard(request.resource.data);
+      allow update: if grownUp() && resource.data.ownerUid == me() && validCard(request.resource.data);
+      allow delete: if grownUp() && resource.data.ownerUid == me();
+    }
+
+    match /cardLinks/{linkId} {
+      allow get: if grownUp() && resource.data.readerUid == me();
+      allow create, update: if grownUp()
+        && request.resource.data.keys().hasOnly(['ownerUid', 'readerUid', 'childId'])
+        && request.resource.data.readerUid == me()
+        && request.resource.data.ownerUid is string
+        && linkId == request.resource.data.ownerUid + '_' + me()
+        && request.resource.data.childId is string
+        && get(/databases/$(database)/documents/children/$(request.resource.data.childId)).data.memberUids
+          .hasAll([me(), request.resource.data.ownerUid]);
+      allow delete: if grownUp() && resource.data.readerUid == me();
     }
   }
 }

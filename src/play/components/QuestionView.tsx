@@ -3,24 +3,48 @@ import { Volume2 } from 'lucide-react'
 import { speak } from '../../lib/speech'
 import { useT } from '../../i18n/useT'
 import type { PublicQuestion, Reveal } from '../engine/types'
+import { BlanksView, ClassifyView, ListenButton, MatchView, PinBoard } from './NewTypes'
 import { DistributionChart, OPTION_STYLES, OptionBadge, OptionContent, ShowBox, WordCloud } from './ui'
 
 export function QuestionView({ q, reveal, big }: { q: PublicQuestion; reveal?: Reveal | null; big?: boolean }) {
   const { L, N } = useT()
   const opts = q.type === 'truefalse' ? [{ text: L('সত্য', 'True') }, { text: L('মিথ্যা', 'False') }] : q.options
-  const showOptions = ['quiz', 'multi', 'truefalse', 'poll', 'order'].includes(q.type)
+  const showOptions = ['quiz', 'multi', 'truefalse', 'poll', 'order', 'audio'].includes(q.type)
   return (
     <div className="flex flex-col items-center gap-4">
       <div className="flex items-start gap-3">
-        <h2 className={`text-center font-extrabold ${big ? 'text-5xl' : 'text-3xl'}`}>{q.prompt}</h2>
-        {q.say && (
+        <h2 className={`text-center font-extrabold ${big ? 'text-5xl' : 'text-3xl'}`}>{q.prompt || (q.type === 'blanks' ? L('শূন্যস্থান পূরণ করো', 'Fill in the blanks') : '')}</h2>
+        {q.say && q.type !== 'audio' && (
           <button className="lift shrink-0 rounded-full bg-white p-2 shadow" onClick={() => void speak(q.say!.text, q.say!.lang, q.say!.clip ? { clipId: q.say!.clip } : {})} aria-label={L('শোনো', 'Listen')}>
             <Volume2 />
           </button>
         )}
       </div>
       <ShowBox q={q} big={big} />
-      {reveal && reveal.q !== undefined && (q.type === 'quiz' || q.type === 'multi' || q.type === 'truefalse' || q.type === 'poll') && (
+      {q.type === 'audio' && <ListenButton q={q} big={big} />}
+      {q.type === 'blanks' && <BlanksView q={q} reveal={reveal} big={big} />}
+      {q.type === 'match' && <MatchView q={q} reveal={reveal} big={big} />}
+      {q.type === 'classify' && <ClassifyView q={q} reveal={reveal} big={big} />}
+      {q.type === 'pin' && (
+        <div className={`w-full ${big ? 'max-w-3xl' : 'max-w-xl'}`}>
+          <PinBoard q={q} target={reveal?.target} pins={reveal?.pins} label={q.prompt} />
+        </div>
+      )}
+      {reveal && q.type === 'number' && reveal.number && (
+        <p className="text-4xl font-extrabold text-leaf">
+          {L('সঠিক উত্তর', 'Answer')}: {N(reveal.number.answer)}
+          {reveal.number.tolerance ? ` ± ${N(reveal.number.tolerance)}` : ''}
+          {q.unit ? ` ${q.unit}` : ''}
+        </p>
+      )}
+      {reveal && q.type === 'number' && reveal.words && reveal.words.length > 0 && <WordCloud words={reveal.words} />}
+      {!reveal && q.type === 'number' && q.unit && <p className="text-2xl text-ink/70">{L('একক', 'Unit')}: {q.unit}</p>}
+      {reveal && (q.type === 'pin' || q.type === 'blanks' || q.type === 'match' || q.type === 'classify' || q.type === 'number') && (
+        <p className="text-2xl font-bold">
+          {L(`${N(reveal.counts[0] ?? 0)} জন / ${N(reveal.answered)} জন পুরো ঠিক`, `${reveal.counts[0] ?? 0} of ${reveal.answered} fully right`)}
+        </p>
+      )}
+      {reveal && reveal.q !== undefined && (q.type === 'quiz' || q.type === 'multi' || q.type === 'truefalse' || q.type === 'poll' || q.type === 'audio') && (
         <DistributionChart q={q} counts={reveal.counts} correct={q.type === 'poll' ? undefined : reveal.correct} big={big} />
       )}
       {reveal && reveal.words && <WordCloud words={reveal.words} />}

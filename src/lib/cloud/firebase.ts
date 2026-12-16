@@ -7,6 +7,8 @@
  *   classes/{code}      { teacherUid, teacherName, name, createdAt }
  *   sessions/{id}       { teacherUid, at, minutes, childIds[], childNames[], lessonIds[], note }
  *   children/{childId}/drawings/{bookId_page}  { bookId, page, at, saved, png? (bytes), gone? }
+ *   customCards/{id}    { ownerUid, lessonId, word, meaning?, emoji?, lang, createdAt }
+ *   cardLinks/{ownerUid_readerUid}  { ownerUid, readerUid, childId }
  */
 import { initializeApp } from 'firebase/app'
 import {
@@ -44,6 +46,7 @@ import {
   where,
   writeBatch,
 } from 'firebase/firestore'
+import type { CustomCard } from '../customCards'
 import type { KidProgress, Profile } from '../progress/ProgressStore'
 import { firebaseConfig } from './config'
 import { mergeKid } from './merge'
@@ -246,3 +249,38 @@ export async function mySessions(): Promise<Session[]> {
 }
 
 export const deleteSession = (id: string) => deleteDoc(doc(db, 'sessions', id))
+
+// ---- teacher word cards ----
+// customCards/{id}: a word card a grown-up added to a lesson. cardLinks/{ownerUid_readerUid}
+// says which shared child lets a grown-up read another grown-up's cards; the rules check that
+// the child still links both of them.
+export type CardInput = { lessonId: string; word: string; meaning?: string; emoji?: string; lang: 'bn' | 'en' }
+
+const toCard = (id: string, x: Omit<CustomCard, 'id'>): CustomCard => ({ ...x, id })
+
+export async function cardsOf(ownerUid: string): Promise<CustomCard[]> {
+  const snap = await getDocs(query(collection(db, 'customCards'), where('ownerUid', '==', ownerUid)))
+  return snap.docs.map((d) => toCard(d.id, d.data() as Omit<CustomCard, 'id'>))
+}
+
+/** Adds a card (no id) or changes one of this grown-up's cards. */
+export async function saveCard(input: CardInput, id?: string, createdAt?: number): Promise<CustomCard> {
+  const me = uid()
+  const data: Omit<CustomCard, 'id'> = {
+    ownerUid: me,
+    lessonId: input.lessonId,
+    word: input.word,
+    lang: input.lang,
+    createdAt: createdAt ?? Date.now(),
+    ...(input.meaning ? { meaning: input.meaning } : {}),
+    ...(input.emoji ? { emoji: input.emoji } : {}),
+  }
+  const ref = id ? doc(db, 'customCards', id) : doc(collection(db, 'customCards'))
+  await setDoc(ref, data)
+  return toCard(ref.id, data)
+}
+
+export const deleteCard = (id: string) => deleteDoc(doc(db, 'customCards', id))
+
+/** Lets this grown-up read `ownerUid`'s cards, through a child linked to both. */
+export const linkCards = (ownerUid: string, childId: string) => setDoc(doc(db, 'cardLinks', `${ownerUid}_${uid()}`), { ownerUid, readerUid: uid(), childId })

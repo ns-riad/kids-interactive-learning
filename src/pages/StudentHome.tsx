@@ -6,6 +6,7 @@ import { Avatar } from '../components/Avatar'
 import { Badge } from '../components/Badge'
 import { FloatingBackdrop } from '../components/FloatingBackdrop'
 import { Page } from '../components/Page'
+import { WeeklyGoal } from '../components/WeeklyGoal'
 import { booksForClass, coverUrl, lessonById, quizItemById } from '../content/curriculum'
 import { modules } from '../content/activities'
 import { classNos, classTitle, subjectStyle } from '../content/curriculum/subjects'
@@ -67,6 +68,8 @@ export function StudentHome() {
         {stat(<Zap size={26} className="text-tiger" />, kid.xp, L('পয়েন্ট', 'Points'))}
         {stat(<Star size={26} className="text-sun" fill="currentColor" />, totalStars(kid), L('তারা', 'Stars'))}
       </section>
+
+      <WeeklyGoal />
 
       <section className="mt-4 grid gap-3 sm:grid-cols-2">
         <MotionLink

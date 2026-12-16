@@ -35,9 +35,11 @@ import {
   times,
   timesGroups,
   whichShape,
+  W,
   wordOf,
 } from '../mathGen'
-import type { LessonContent } from '../types'
+import type { Bi } from '../../../lib/types'
+import type { LessonContent, Step } from '../types'
 
 const P = (no: number) => `c2-math:${no}`
 /** The animals on page 34 of the book, left to right. */
@@ -270,4 +272,367 @@ const L: Record<number, LessonContent> = {
   },
 }
 
-export const c2MathLessons = L
+
+// ---------------- Interactive steps, following the book's pages ----------------
+
+const t = (bn: string, en: string): Bi => ({ bn, en })
+const enOnes = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine']
+const enTens = ['', 'ten', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety']
+/** A number from 21 to 100 written in words, in both languages. */
+const words = (n: number): Bi => ({ bn: W(n), en: n === 100 ? 'one hundred' : n % 10 ? `${enTens[Math.floor(n / 10)]}-${enOnes[n % 10]}` : enTens[n / 10] })
+
+const days: Bi[] = [
+  t('শনিবার', 'Saturday'),
+  t('রবিবার', 'Sunday'),
+  t('সোমবার', 'Monday'),
+  t('মঙ্গলবার', 'Tuesday'),
+  t('বুধবার', 'Wednesday'),
+  t('বৃহস্পতিবার', 'Thursday'),
+  t('শুক্রবার', 'Friday'),
+]
+const months: Bi[] = [
+  t('বৈশাখ', 'Boishakh'),
+  t('জ্যৈষ্ঠ', 'Joishtho'),
+  t('আষাঢ়', 'Asharh'),
+  t('শ্রাবণ', 'Srabon'),
+  t('ভাদ্র', 'Bhadro'),
+  t('আশ্বিন', 'Ashwin'),
+]
+
+const steps: Record<number, Step[]> = {
+  // pages 1 to 7: number names from 21 to 100
+  1: [
+    {
+      kind: 'pattern',
+      title: t('সংখ্যার নাম', 'Number names'),
+      rounds: [
+        { items: [words(28), words(29), words(30)], hide: [1], choices: [words(29), words(39), words(92)] },
+        { items: [words(48), words(49), words(50)], hide: [1], choices: [words(49), words(59), words(94)] },
+        { items: [words(70), words(80), words(90), words(100)], hide: [2], choices: [words(90), words(19), words(99)] },
+      ],
+    },
+    { kind: 'placeValue', rounds: [{ n: 29, mode: 'build' }, { n: 47, mode: 'build' }, { n: 66, mode: 'build' }, { n: 88, mode: 'build' }] },
+  ],
+  // pages 8 to 13: count by making tens, skip counting
+  2: [
+    { kind: 'placeValue', title: t('দশের দল বানিয়ে গুনি', 'Count by making tens'), rounds: [{ n: 23, mode: 'bundle' }, { n: 31, mode: 'bundle' }, { n: 45, mode: 'bundle' }] },
+    {
+      kind: 'pattern',
+      title: t('লাফিয়ে গুনি', 'Skip counting'),
+      rounds: [
+        { items: [2, 4, 6, 8, 10, 12, 14], hide: [2, 5], choices: [6, 7, 12, 13] },
+        { items: [5, 10, 15, 20, 25, 30], hide: [3, 5], choices: [20, 25, 30, 35] },
+        { items: [10, 20, 30, 40, 50, 60], hide: [1, 4], choices: [20, 50, 21, 55] },
+        { items: [90, 80, 70, 60, 50], hide: [2, 4], choices: [50, 70, 75, 40] },
+      ],
+    },
+  ],
+  // pages 14 to 16: comparing tens first, then ones
+  3: [
+    {
+      kind: 'sign',
+      rounds: [
+        { a: 62, b: 45, blocks: true },
+        { a: 38, b: 83, blocks: true },
+        { a: 57, b: 57, blocks: true },
+        { a: 71, b: 69, blocks: true },
+        { a: 90, b: 19, blocks: true },
+      ],
+    },
+  ],
+  // pages 17 to 21: sticks in bundles, tens and ones
+  4: [
+    {
+      kind: 'placeValue',
+      rounds: [
+        { n: 14, mode: 'bundle' },
+        { n: 23, mode: 'bundle' },
+        { n: 56, mode: 'build' },
+        { n: 83, mode: 'build' },
+        { n: 70, mode: 'build' },
+      ],
+    },
+  ],
+  // pages 22 to 24: hundreds, tens and ones to compare bigger numbers
+  5: [
+    { kind: 'placeValue', title: t('শতক, দশক, একক', 'Hundreds, tens, ones'), rounds: [{ n: 245, mode: 'build' }, { n: 306, mode: 'build' }, { n: 460, mode: 'build' }] },
+    {
+      kind: 'sign',
+      rounds: [
+        { a: 460, b: 630, blocks: true },
+        { a: 562, b: 548, blocks: true },
+        { a: 47, b: 74, blocks: true },
+        { a: 309, b: 390, blocks: true },
+      ],
+    },
+  ],
+  // pages 25 to 33: pairs of two, even and odd, number patterns
+  6: [
+    {
+      kind: 'pairs',
+      rounds: [
+        { n: 12, emoji: '🍃' },
+        { n: 13, emoji: '🍃' },
+        { n: 9, emoji: '🐟' },
+        { n: 16, emoji: '🍎' },
+        { n: 7, emoji: '⭐' },
+      ],
+    },
+    {
+      kind: 'pattern',
+      rounds: [
+        { items: [2, 4, 6, 8, 10, 12], hide: [3, 5], choices: [8, 9, 12, 13] },
+        { items: [1, 3, 5, 7, 9, 11], hide: [2, 4], choices: [5, 6, 9, 10] },
+        { items: [3, 6, 9, 12, 15, 18], hide: [3, 5], choices: [12, 13, 18, 19] },
+      ],
+    },
+  ],
+  // pages 34 to 39: first to fifth, from the left and from the right
+  7: [
+    {
+      kind: 'ordinal',
+      line: lineUp,
+      rounds: [
+        { pos: 2, from: 'left' },
+        { pos: 1, from: 'right' },
+        { pos: 5, from: 'right' },
+        { pos: 4, from: 'left' },
+        { pos: 3, from: 'right' },
+      ],
+    },
+  ],
+  // pages 40 to 45: adding two-digit numbers with tens and ones
+  8: [
+    {
+      kind: 'addTake',
+      rounds: [
+        { a: 43, b: 32, op: '+', story: t('রাফির ৪৩টি কার্ড, তুলির ৩২টি কার্ড। দুজনের কার্ড একত্র করলে কয়টি হবে?', 'Rafi has 43 cards and Tuli has 32. How many cards together?') },
+        { a: 24, b: 35, op: '+' },
+        { a: 46, b: 28, op: '+' },
+        { a: 57, b: 19, op: '+' },
+      ],
+    },
+  ],
+  // pages 46 to 52: taking away, breaking a ten when needed
+  9: [
+    {
+      kind: 'addTake',
+      rounds: [
+        { a: 36, b: 13, op: '-', story: t('মিনার ৩৬টি কাগজ ছিল। সে ১৩টি রাজুকে দিল। মিনার কাছে কয়টি রইল?', 'Mina had 36 sheets of paper. She gave 13 to Raju. How many are left?') },
+        { a: 52, b: 27, op: '-' },
+        { a: 70, b: 34, op: '-' },
+        { a: 63, b: 18, op: '-' },
+      ],
+    },
+  ],
+  // pages 53 to 54: adding and taking away undo each other
+  10: [
+    {
+      kind: 'bond',
+      rounds: [
+        { whole: 11, parts: [6, 5], hide: 'whole' },
+        { whole: 42, parts: [25, 17], hide: 'left' },
+        { whole: 50, parts: [38, 12], hide: 'right' },
+        { whole: 70, parts: [40, 30], hide: 'left' },
+        { whole: 60, parts: [45, 15], hide: 'right' },
+      ],
+    },
+  ],
+  // pages 55 to 63: adding tens, making a hundred
+  11: [
+    {
+      kind: 'addTake',
+      rounds: [
+        { a: 70, b: 50, op: '+', story: t('তুলির ৭০টি গল্পের বই ছিল। বইমেলা থেকে সে আরও ৫০টি কিনল। মোট কয়টি বই হলো?', 'Tuli had 70 story books. She bought 50 more at the book fair. How many books now?') },
+        { a: 80, b: 50, op: '+' },
+        { a: 100, b: 300, op: '+' },
+        { a: 140, b: 20, op: '+' },
+      ],
+    },
+  ],
+  // pages 64 to 68: taking away tens, breaking a hundred
+  12: [
+    {
+      kind: 'addTake',
+      rounds: [
+        { a: 120, b: 50, op: '-' },
+        { a: 170, b: 40, op: '-' },
+        { a: 500, b: 200, op: '-' },
+        { a: 220, b: 50, op: '-' },
+      ],
+    },
+  ],
+  // pages 69 to 72: word problems
+  13: [
+    {
+      kind: 'addTake',
+      title: t('গল্পে যোগ-বিয়োগ', 'Story sums'),
+      rounds: [
+        { a: 45, b: 38, op: '+', story: t('বাবা ৪৫ টাকার চাল আর ৩৮ টাকার ডাল কিনলেন। মোট কত টাকা লাগল?', 'Father bought rice for 45 taka and lentils for 38 taka. How much in all?') },
+        { a: 52, b: 17, op: '-', story: t('একটি বাসে ৫২ জন যাত্রী ছিল। ১৭ জন নেমে গেল। বাসে কতজন রইল?', 'A bus had 52 passengers. 17 got off. How many are still on the bus?') },
+        { a: 24, b: 19, op: '+', story: t('মিঠুর ২৪টি গরু আর ১৯টি ছাগল আছে। মোট কয়টি পশু?', 'Mithu has 24 cows and 19 goats. How many animals in all?') },
+        { a: 96, b: 58, op: '-', story: t('বইয়ে ৯৬ পৃষ্ঠা। মিলি ৫৮ পৃষ্ঠা পড়েছে। আর কত পৃষ্ঠা বাকি?', 'A book has 96 pages. Mili has read 58. How many pages are left?') },
+      ],
+    },
+  ],
+  // pages 73 to 101: plates with the same number on each, tables
+  14: [
+    {
+      kind: 'groups',
+      rounds: [
+        { groups: 5, each: 4, emoji: '🐟' },
+        { groups: 5, each: 3, emoji: '🥔' },
+        { groups: 4, each: 5, emoji: '🍎' },
+        { groups: 6, each: 2, emoji: '🍌' },
+      ],
+    },
+    {
+      kind: 'pattern',
+      title: t('নামতা', 'Times tables'),
+      rounds: [
+        { items: [5, 10, 15, 20, 25, 30, 35, 40, 45, 50], hide: [3, 6, 8], choices: [20, 21, 35, 36, 45] },
+        { items: [4, 8, 12, 16, 20, 24, 28], hide: [2, 5], choices: [12, 14, 24, 26] },
+      ],
+    },
+  ],
+  // pages 102 to 104: round, three-cornered and four-cornered things around us
+  15: [
+    {
+      kind: 'shapes',
+      rounds: [
+        { target: 'round', items: [{ emoji: '⚽', shape: 'round' }, { emoji: '🎲', shape: 'four' }, 'three', { emoji: '🍊', shape: 'round' }, 'four', 'round', { emoji: '📕', shape: 'four' }, 'three'] },
+        { target: 'four', items: ['four', { emoji: '🧱', shape: 'four' }, 'round', 'three', { emoji: '🖼️', shape: 'four' }, { emoji: '🍩', shape: 'round' }, 'four', 'three'] },
+        { target: 'three', items: ['three', { emoji: '📐', shape: 'three' }, 'four', 'round', { emoji: '🍕', shape: 'three' }, { emoji: '🪟', shape: 'four' }, 'three', 'round'] },
+      ],
+    },
+  ],
+  // pages 105 to 106: zebra crossing and other patterns
+  16: [
+    {
+      kind: 'pattern',
+      rounds: [
+        { items: ['⬛', '⬜', '⬛', '⬜', '⬛', '⬜', '⬛', '⬜'], hide: [6, 7], choices: ['⬛', '⬜', '🟥'] },
+        { items: ['🔺', '⚪', '⚪', '🔺', '⚪', '⚪', '🔺', '⚪'], hide: [5, 7], choices: ['🔺', '⚪', '🟦'] },
+        { items: [4, 8, 12, 16, 20], hide: [3, 4], choices: [14, 16, 20, 24] },
+        { items: [50, 45, 40, 35, 30], hide: [2, 4], choices: [30, 35, 40, 45] },
+      ],
+    },
+  ],
+  // pages 107 to 110: comparing and measuring length
+  17: [
+    {
+      kind: 'compare',
+      rounds: [
+        { ask: t('কার পেনসিল লম্বা?', 'Whose pencil is longer?'), items: [{ emoji: '✏️', size: 1.6 }, { emoji: '✏️', size: 0.8 }], answer: 0 },
+        { ask: t('কোনটি বেশি লম্বা?', 'Which one is longer?'), items: [{ emoji: '🐛', size: 0.9 }, { emoji: '🐍', size: 1.6 }], answer: 1 },
+      ],
+    },
+    {
+      kind: 'measure',
+      rounds: [
+        { type: 'length', emoji: '🖍️', units: 4, unit: t('ক্লিপ', 'clips') },
+        { type: 'length', emoji: '📘', units: 7, unit: t('ক্লিপ', 'clips') },
+        { type: 'length', emoji: '✏️', units: 9, unit: t('সেন্টিমিটার', 'centimetres') },
+      ],
+    },
+  ],
+  // pages 111 to 113: heavier and lighter on a balance
+  18: [
+    {
+      kind: 'measure',
+      rounds: [
+        { type: 'weigh', left: '🖊️', right: '📕', heavier: 'right' },
+        { type: 'weigh', left: '🍉', right: '🍒', heavier: 'left' },
+        { type: 'weigh', left: '🎈', right: '🧱', heavier: 'right' },
+        { type: 'weigh', left: '🎃', right: '🍋', heavier: 'left' },
+      ],
+    },
+  ],
+  // pages 114 to 116: which holds more, filling with cups
+  19: [
+    {
+      kind: 'measure',
+      rounds: [
+        { type: 'pour', jug: '🫙', cups: 4 },
+        { type: 'pour', jug: '🪣', cups: 8 },
+        { type: 'pour', jug: '🍶', cups: 3 },
+      ],
+    },
+    {
+      kind: 'compare',
+      rounds: [
+        { ask: t('কোনটিতে বেশি পানি ধরে?', 'Which holds more water?'), items: [{ emoji: '🪣' }, { emoji: '🥛', size: 0.7 }], answer: 0 },
+        { ask: t('কোনটিতে কম পানি ধরে?', 'Which holds less water?'), items: [{ emoji: '🫖', size: 1.3 }, { emoji: '☕', size: 0.7 }], answer: 1 },
+      ],
+    },
+  ],
+  // pages 117 to 120: reading the clock, days and months
+  20: [
+    {
+      kind: 'clock',
+      rounds: [
+        { h: 3, mode: 'read' },
+        { h: 9, mode: 'read' },
+        { h: 12, mode: 'read' },
+        { h: 7, mode: 'set' },
+        { h: 4, mode: 'set' },
+      ],
+    },
+    {
+      kind: 'pattern',
+      title: t('সপ্তাহের দিন ও মাস', 'Days and months'),
+      rounds: [
+        { items: days, hide: [2, 5], choices: [days[2], days[5], days[0]] },
+        { items: [days[5], days[6], days[0]], hide: [2], choices: [days[0], days[4], days[1]] },
+        { items: months, hide: [1, 4], choices: [months[1], months[4], months[3]] },
+      ],
+    },
+  ],
+  // pages 121 to 124: taka coins and notes
+  21: [
+    {
+      kind: 'money',
+      rounds: [
+        { target: 35, use: [5, 10, 20] },
+        { target: 75, use: [5, 10, 20, 50] },
+        { target: 150, use: [10, 20, 50, 100] },
+        { target: 250, use: [50, 100, 200] },
+        { target: 600, use: [100, 200, 500] },
+      ],
+    },
+  ],
+  // pages 125 to 127: sorting with tally marks
+  22: [
+    { kind: 'tally', items: ['🥭', '🍌', '🍎', '🥭', '🍎', '🍌', '🥭', '🍌', '🥭', '🍎', '🍌', '🥭'] },
+    { kind: 'tally', title: t('রাস্তার গাড়ি গুনি', 'Count the traffic'), items: ['🚌', '🚗', '🚕', '🚗', '🚗', '🚌', '🚗', '🚕', '🚗', '🚌', '🚗'] },
+  ],
+}
+
+/** Notes for the grown-up: what to say, what to point at, one thing to do away from the screen. */
+const notes: Record<number, Bi> = {
+  2: t('বইয়ের ফুলের ছবিতে দশটি করে দাগ দিয়ে ঘিরে দল বানাতে বলুন। বাড়িতে চাল বা ডালের দানা দশটি করে দলে রেখে গুনুন।', 'Ask the child to circle the flowers in the book in groups of ten. At home, put rice or lentil grains in groups of ten and count them.'),
+  3: t('বইয়ের দশের ব্লক দেখিয়ে বলুন: আগে দশের দল তুলনা করি, সমান হলে একক। দুটি সংখ্যা কাগজে লিখে কোনটি বড় তা খেলার ছলে জিজ্ঞেস করুন।', 'Point at the tens blocks: compare the tens first, and the ones only if the tens are equal. Write two numbers on paper and ask which is bigger.'),
+  4: t('বইয়ের কাঠির বান্ডিল আর খোলা কাঠি দেখিয়ে বলুন: "১ দশক ও ৪ একক"। দেশলাই কাঠি বা কাঠি রাবার দিয়ে বেঁধে নিজেরা বান্ডিল বানান।', 'Point at the bundles and loose sticks: "1 ten and 4 ones". Make your own bundles of sticks with a rubber band.'),
+  5: t('আগে শতকের ঘর, তারপর দশক, তারপর একক তুলনা করার কথা বইয়ের সংলাপ ধরে পড়ুন। তিন অঙ্কের দুটি সংখ্যা কার্ডে লিখে কে বড় খেলুন।', 'Read the book’s dialogue: compare hundreds first, then tens, then ones. Write two three-digit numbers on cards and play "which is bigger".'),
+  6: t('বইয়ের পাতায় দুটি দুটি করে গোল দাগ দিতে বলুন; কেউ একা থাকলে সংখ্যাটি বিজোড়। জুতা বা মোজা জোড়ায় জোড়ায় সাজিয়ে দেখান।', 'Ask the child to circle the leaves two by two: if one is left alone, the number is odd. Sort shoes or socks into pairs at home.'),
+  7: t('বাম দিক আর ডান দিকের তীর দেখিয়ে প্রাণীগুলোর অবস্থান বলান। পরিবারের সবাই লাইনে দাঁড়িয়ে "কে তৃতীয়?" খেলুন।', 'Point at the left and right arrows and name each animal’s place. Line up the family and play "who is third?".'),
+  8: t('বইয়ের কার্ডের ছবিতে দশের প্যাকেট আর আলাদা কার্ড দেখান: দশকের সাথে দশক, এককের সাথে একক যোগ। কাগজের দশের প্যাকেট বানিয়ে যোগ করুন।', 'Point at the packs of ten and single cards: tens add to tens, ones to ones. Make paper packs of ten and add with them.'),
+  9: t('একক কম পড়লে একটি দশ ভেঙে নেওয়ার ছবিটি আঙুল দিয়ে দেখান। কাঠির বান্ডিল খুলে দিয়ে বিয়োগ করে দেখান।', 'Point at the picture where a ten is broken because there are not enough ones. Untie a bundle of sticks and take away to show it.'),
+  10: t('আমের ছবি দেখিয়ে বলুন: বিক্রি হওয়া আর থেকে যাওয়া আম যোগ করলে প্রথমের সংখ্যা পাই। একটি যোগ দিয়ে দুটি বিয়োগ বানিয়ে খেলুন।', 'Point at the mangoes: the ones sold plus the ones left make the number at the start. Turn one addition into two subtractions together.'),
+  11: t('বইয়ের দশের প্যাকেট গুনে দেখান যে দশটি দশ মিলে একশো। টাকার নোট বা প্যাকেট দিয়ে ৭০ + ৫০ করে দেখান।', 'Count the packs of ten in the book and show that ten tens make a hundred. Show 70 + 50 with packs or notes.'),
+  12: t('১২০ থেকে ৫০ সরানোর ছবিটি দেখিয়ে বলুন: দশের প্যাকেট এক এক করে সরাই। দশের প্যাকেট দিয়ে দোকান খেলুন।', 'Point at taking 50 away from 120: we take away packs of ten one by one. Play shop with packs of ten.'),
+  13: t('গল্পটি জোরে পড়ে জিজ্ঞেস করুন: বাড়বে না কমবে? তারপর যোগ বা বিয়োগ ঠিক করুন। বাজারের দাম নিয়ে নিজেরা একটি গল্প বানান।', 'Read the story aloud and ask: will it get bigger or smaller? Then choose add or take away. Make up a story with market prices together.'),
+  14: t('বইয়ের থালার ছবি দেখিয়ে বলুন: ৫টি থালায় ৪টি করে মাছ, ৪ + ৪ + ৪ + ৪ + ৪ = ৪ × ৫। বাটিতে সমান সংখ্যক বিস্কুট রেখে গুণ করে দেখান।', 'Point at the plates: 5 plates with 4 fish each, 4 + 4 + 4 + 4 + 4 = 4 × 5. Put the same number of biscuits in bowls and multiply.'),
+  15: t('বইয়ের বল, বই আর পিরামিড দেখিয়ে আকৃতির নাম বলান। ঘরে গোল, তিনকোনা আর চারকোনা জিনিস খুঁজে আলাদা করুন।', 'Point at the ball, the book and the pyramid and name their shapes. Find round, three-cornered and four-cornered things at home and sort them.'),
+  16: t('জেব্রা ক্রসিং আর জেব্রার শরীরের সাদাকালো ডোরা দেখিয়ে বলুন কী বারবার আসছে। রঙিন কাগজ বা বোতাম দিয়ে নিজেদের প্যাটার্ন বানান।', 'Point at the zebra crossing and the zebra’s stripes and ask what repeats. Make your own patterns with coloured paper or buttons.'),
+  17: t('দুটি পেনসিল পাশাপাশি রেখে কোনটি লম্বা দেখান, তারপর ক্লিপ বা স্কেল দিয়ে মাপুন। বই আর জ্যামিতি বাক্স মেপে দেখুন।', 'Lay two pencils side by side to see which is longer, then measure with clips or a ruler. Measure a book and a geometry box.'),
+  18: t('দুই হাতে দুটি জিনিস ধরে কোনটি ভারী অনুমান করতে বলুন। বাজারের দাঁড়িপাল্লা বা রান্নাঘরের মাপনি দেখিয়ে কেজির কথা বলুন।', 'Let the child hold two things, one in each hand, and guess which is heavier. Show a market balance or kitchen scale and talk about kilograms.'),
+  19: t('বইয়ের তিনটি পদ্ধতি দেখিয়ে বলুন কীভাবে বোঝা যায় কোন বোতলে বেশি পানি। একটি গ্লাস দিয়ে জগ ভরতে কয় গ্লাস লাগে গুনে দেখুন।', 'Show the book’s three ways to tell which bottle holds more. Count how many glasses of water fill a jug.'),
+  20: t('ঘণ্টার কাঁটা আর মিনিটের কাঁটা দেখিয়ে কয়টা বাজে বলান। বাড়ির ঘড়িতে প্রতি ঘণ্টায় সময় জিজ্ঞেস করুন, আর আজ কী বার তা বলান।', 'Point at the hour hand and the minute hand and read the time. Ask the time on the home clock every hour, and ask what day it is today.'),
+  21: t('বইয়ের কয়েন ও নোটের ছবি দেখে নাম বলান, তারপর আসল টাকা দেখান। খেলনা দোকানে দাম লিখে টাকা দিয়ে কিনতে আর ফেরত দিতে দিন।', 'Name the coins and notes in the book, then show real money. Play shop with prices, paying and giving change.'),
+  22: t('ফলের ছবি এক এক করে গুনে ট্যালি দাগ টানুন: চারটি দাগের উপর পঞ্চমটি আড়াআড়ি। জানালা দিয়ে গাড়ি দেখে ট্যালি দাগ দিয়ে গুনুন।', 'Count the fruit one by one with tally marks: four lines, then the fifth across them. Count cars from a window with tally marks.'),
+}
+
+export const c2MathLessons: Record<number, LessonContent> = Object.fromEntries(
+  Object.entries(L).map(([no, c]) => [no, { ...c, steps: [...c.steps, ...(steps[Number(no)] ?? [])], teacherNotes: c.teacherNotes ?? notes[Number(no)] }]),
+)

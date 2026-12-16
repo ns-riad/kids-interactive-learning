@@ -4,7 +4,7 @@
  * `lessons` lists textbook lessons it helps with: they show it as "Practise more".
  * Quizzes (`quiz: true`) are graded like lesson quizzes; their questions are in content/preschool-quiz.ts.
  */
-import { Apple, Brain, CircleHelp, Ear, Image, Music, PenLine, Plus, Puzzle, Search, Shapes, type LucideIcon } from 'lucide-react'
+import { Apple, Baby, Brain, CircleHelp, Ear, Image, Music, PenLine, Plus, Puzzle, Search, Shapes, ShoppingBasket, type LucideIcon } from 'lucide-react'
 import type { AgeBand, Bi } from '../lib/types'
 
 /** An activity's badge: a short text (a letter or number) or a line icon. */
@@ -37,6 +37,7 @@ export const activities: Activity[] = [
   { id: 'bn-vowels', module: 'bangla', path: '/preschool/bangla/vowels', icon: 'অ', title: { bn: 'স্বরবর্ণ', en: 'Vowels' }, ages: ['1-3', '4-6'], lessons: ['c1-bangla:10', 'c1-bangla:11', 'c1-bangla:12', 'c1-bangla:13', 'c1-bangla:14', 'c1-bangla:15', 'c1-bangla:16'] },
   { id: 'bn-consonants', module: 'bangla', path: '/preschool/bangla/consonants', icon: 'ক', title: { bn: 'ব্যঞ্জনবর্ণ', en: 'Consonants' }, ages: ['1-3', '4-6'], lessons: ['c1-bangla:19', 'c1-bangla:20', 'c1-bangla:23', 'c1-bangla:24', 'c1-bangla:26', 'c1-bangla:30', 'c1-bangla:32', 'c1-bangla:33', 'c1-bangla:39'] },
   { id: 'bn-numbers', module: 'bangla', path: '/preschool/bangla/numbers', icon: '১', title: { bn: 'বাংলা সংখ্যা', en: 'Bangla numbers' }, ages: ['1-3', '4-6'], lessons: ['c1-bangla:51', 'c1-math:3', 'c1-math:6'] },
+  { id: 'bn-words', module: 'bangla', path: '/preschool/bangla/words', icon: Baby, title: { bn: 'প্রথম শব্দ', en: 'First words' }, ages: ['1-3'] },
   { id: 'bn-trace', module: 'bangla', path: '/preschool/bangla/trace', icon: PenLine, title: { bn: 'বর্ণ লিখি', en: 'Trace letters' }, ages: ['4-6'], lessons: ['c1-bangla:10', 'c1-bangla:11', 'c1-bangla:12', 'c1-bangla:13', 'c1-bangla:14', 'c1-bangla:15', 'c1-bangla:16', 'c1-bangla:19', 'c1-bangla:20', 'c1-bangla:23', 'c1-bangla:24', 'c1-bangla:26', 'c1-bangla:30', 'c1-bangla:32', 'c1-bangla:33', 'c1-bangla:39'] },
   { id: 'bn-find', module: 'bangla', path: '/preschool/bangla/find', icon: Ear, title: { bn: 'শুনে খুঁজি', en: 'Hear & find' }, ages: ['4-6'], lessons: ['c1-bangla:16', 'c1-bangla:39'] },
   { id: 'bn-picture', module: 'bangla', path: '/preschool/bangla/picture', icon: Image, title: { bn: 'ছবি দেখে বর্ণ', en: 'Picture → letter' }, ages: ['4-6'], lessons: ['c1-bangla:35', 'c1-bangla:39'] },
@@ -45,6 +46,7 @@ export const activities: Activity[] = [
   { id: 'q-bn-numbers', module: 'bangla', path: '/preschool/quiz/q-bn-numbers', icon: CircleHelp, title: { bn: 'সংখ্যার কুইজ', en: 'Numbers quiz' }, ages: ['4-6'], quiz: true },
   // English
   { id: 'en-letters', module: 'english', path: '/preschool/english/letters', icon: 'A', title: { bn: 'A থেকে Z', en: 'A to Z' }, ages: ['1-3', '4-6'], lessons: ['c1-english:7', 'c1-english:8', 'c1-english:9', 'c1-english:10', 'c1-english:11', 'c1-english:12', 'c1-english:13', 'c1-english:14', 'c1-english:15', 'c1-english:16', 'c1-english:17', 'c1-english:18', 'c1-english:19', 'c1-english:20', 'c1-english:21', 'c1-english:22', 'c1-english:23', 'c1-english:24', 'c1-english:25', 'c1-english:26', 'c1-english:27'] },
+  { id: 'en-words', module: 'english', path: '/preschool/english/words', icon: Baby, title: { bn: 'প্রথম ইংরেজি শব্দ', en: 'First words' }, ages: ['1-3'] },
   { id: 'en-trace', module: 'english', path: '/preschool/english/trace', icon: PenLine, title: { bn: 'ইংরেজি লিখি', en: 'Trace letters' }, ages: ['4-6'], lessons: ['c1-english:7', 'c1-english:8', 'c1-english:9', 'c1-english:10', 'c1-english:11', 'c1-english:12', 'c1-english:13', 'c1-english:14', 'c1-english:15', 'c1-english:16', 'c1-english:17', 'c1-english:18', 'c1-english:19', 'c1-english:20', 'c1-english:21', 'c1-english:22', 'c1-english:23', 'c1-english:24', 'c1-english:25', 'c1-english:26', 'c1-english:27'] },
   { id: 'en-find', module: 'english', path: '/preschool/english/find', icon: Ear, title: { bn: 'শুনে খুঁজি', en: 'Hear & find' }, ages: ['4-6'], lessons: ['c1-english:27'] },
   { id: 'en-picture', module: 'english', path: '/preschool/english/picture', icon: Image, title: { bn: 'ছবি দেখে বর্ণ', en: 'Picture → letter' }, ages: ['4-6'], lessons: ['c1-english:27', 'c2-english:4', 'c2-english:6', 'c2-english:9', 'c2-english:11', 'c2-english:13'] },
@@ -52,6 +54,7 @@ export const activities: Activity[] = [
   // Math
   { id: 'math-count', module: 'math', path: '/preschool/math/count', icon: Apple, title: { bn: 'গুনে দেখি', en: 'Let’s count' }, ages: ['1-3', '4-6'], lessons: ['c1-math:2', 'c1-math:3', 'c1-math:6'] },
   { id: 'math-shapes', module: 'math', path: '/preschool/math/shapes', icon: Shapes, title: { bn: 'আকার চিনি', en: 'Shapes' }, ages: ['1-3', '4-6'], lessons: ['c1-math:12', 'c2-math:15'] },
+  { id: 'math-sort', module: 'math', path: '/preschool/math/sort', icon: ShoppingBasket, title: { bn: 'ঝুড়িতে সাজাই', en: 'Sort into baskets' }, ages: ['1-3', '4-6'], lessons: ['c1-math:12'] },
   { id: 'math-patterns', module: 'math', path: '/preschool/math/patterns', icon: Puzzle, title: { bn: 'এরপর কী?', en: 'What comes next?' }, ages: ['4-6'], lessons: ['c1-math:13', 'c2-math:16'] },
   { id: 'math-add', module: 'math', path: '/preschool/math/add', icon: Plus, title: { bn: 'যোগ-বিয়োগ', en: 'Add & take away' }, ages: ['4-6'], lessons: ['c1-math:4', 'c1-math:5', 'c1-math:7', 'c1-math:8', 'c1-math:15', 'c1-math:16'] },
   { id: 'math-odd', module: 'math', path: '/preschool/math/odd', icon: Search, title: { bn: 'কোনটি আলাদা?', en: 'Odd one out' }, ages: ['4-6'], lessons: ['c1-math:1'] },

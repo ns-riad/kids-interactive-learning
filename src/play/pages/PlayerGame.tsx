@@ -13,6 +13,7 @@ import { isValidAnswer } from '../engine/questions'
 import type { AnswerValue, Player } from '../engine/types'
 import { myAnswer, playerWatchBoard, playerWatchGame, submitAnswer, timeLeft, watchMe, type Board, type GameDoc } from '../firebase/api'
 import { guestUid } from '../firebase/playApp'
+import { HomeworkPlay } from './HomeworkPlay'
 import { offsetKey } from './Join'
 
 export function PlayerGame() {
@@ -94,6 +95,12 @@ export function PlayerGame() {
   if (game === undefined || me === undefined) return <Page title={L('লাইভ কুইজ', 'Live quiz')}><Center><p className="text-2xl">{L('সংযোগ হচ্ছে...', 'Connecting...')}</p></Center></Page>
   if (game === null) return <Page title={L('লাইভ কুইজ', 'Live quiz')} backTo="/play"><Center><p className="text-2xl">{L('খেলাটি পাওয়া যায়নি।', 'Game not found.')}</p></Center></Page>
   if (me === null) return <Navigate to={`/play/join/${game.pin}`} replace />
+  if (game.mode === 'homework' && me.approved && !me.removed)
+    return (
+      <Page title={game.title} backTo="/play">
+        <HomeworkPlay game={game} me={me} board={board} uid={uid} />
+      </Page>
+    )
 
   const serverNow = Date.now() + (offset.current ?? 0)
   const left = timeLeft(game.state, serverNow)
@@ -152,7 +159,7 @@ export function PlayerGame() {
           {phase === 'paused' ? <PauseCircle size={56} className="text-grape" aria-label={L('থামানো', 'Paused')} /> : <TimerRing left={left} total={total} size={72} />}
         </div>
         <div className="flex items-start justify-center gap-2">
-          <h1 className="text-center text-3xl font-extrabold">{question.prompt}</h1>
+          <h1 className="text-center text-3xl font-extrabold">{question.prompt || (question.type === 'blanks' ? L('শূন্যস্থান পূরণ করো', 'Fill in the blanks') : '')}</h1>
           {question.say && (
             <button className="lift shrink-0 rounded-full bg-white p-2 shadow" onClick={() => void speak(question.say!.text, question.say!.lang, question.say!.clip ? { clipId: question.say!.clip } : {})} aria-label={L('শোনো', 'Listen')}>
               <Volume2 />

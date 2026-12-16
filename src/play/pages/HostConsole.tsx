@@ -36,6 +36,7 @@ import { joinUrl } from '../engine/names'
 import type { Player } from '../engine/types'
 import {
   addTime,
+  closeHomework,
   createGame,
   endGame,
   getQuiz,
@@ -43,6 +44,7 @@ import {
   openQuestion,
   pauseQuestion,
   publishBoard,
+  reportOf,
   resumeQuestion,
   revealQuestion,
   setPlayer,
@@ -124,6 +126,8 @@ function Console() {
 
   if (g === undefined) return <Page title={L('লাইভ খেলা', 'Host a game')}><Center><p className="text-2xl">{L('লোড হচ্ছে...', 'Loading...')}</p></Center></Page>
   if (g === null) return <Page title={L('লাইভ খেলা', 'Host a game')} backTo="/play/library"><Center><p className="text-2xl">{h.error || L('খেলাটি পাওয়া যায়নি।', 'Game not found.')}</p></Center></Page>
+
+  if (g.mode === 'homework') return <HomeworkConsole g={g} h={h} />
 
   const last = q >= g.questions.length - 1
   function next() {
@@ -347,5 +351,112 @@ function Toggles({ g }: { g: GameDoc }) {
       {t('leaderboard', L('স্কোর তালিকা', 'Leaderboard'))}
       {t('autoAdvance', L('নিজে থেকে এগোবে', 'Move on automatically'))}
     </div>
+  )
+}
+
+/** Homework: the invite, the closing time, everyone's progress so far, and closing it to share the scores. */
+function HomeworkConsole({ g, h }: { g: GameDoc; h: ReturnType<typeof useHostGame> }) {
+  const { L, N, lang } = useT()
+  const [copied, setCopied] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
+  const link = joinUrl(g.pin)
+  const ended = g.state.phase === 'ended'
+  const open = !ended && (g.closesAt === null || h.serverNow() < g.closesAt)
+  const report = h.keys ? reportOf(g, h.keys, h.players, h.answers) : null
+  const total = g.questions.length
+  const until = g.closesAt ? new Date(g.closesAt).toLocaleString(lang === 'bn' ? 'bn-BD' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : ''
+  const close = async () => {
+    if (!h.keys || !confirm(L('এখনই বন্ধ করে সবাইকে স্কোর জানাবেন?', 'Close it now and share the scores with the players?'))) return
+    setBusy(true)
+    try {
+      await closeHomework(g, h.keys, h.players, h.answers)
+    } catch (e) {
+      setErr(authMessage(e, L))
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <Page title={g.title} backTo="/play/library">
+      <div className="flex flex-col gap-4 py-4" data-phase={g.state.phase} data-homework data-players={h.active.length}>
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="rounded-2xl bg-white px-4 py-2 text-lg shadow">
+            {L('পিন', 'PIN')} <b className="font-mono text-2xl tracking-widest">{g.pin}</b>
+          </span>
+          <span className="flex items-center gap-1 rounded-2xl bg-white px-4 py-2 text-lg shadow">
+            <Users size={20} /> {N(h.active.length)}
+          </span>
+          <span className={`rounded-2xl px-4 py-2 text-lg shadow ${open ? 'bg-leaf/15' : 'bg-ink/10'}`} role="status">
+            {open ? L(`বাড়ির কাজ খোলা: ${until} পর্যন্ত`, `Homework open until ${until}`) : L('বাড়ির কাজ বন্ধ', 'Homework closed')}
+          </span>
+        </div>
+        {(err || h.error) && (
+          <p className="text-lg text-berry" role="alert">
+            {err || h.error}
+          </p>
+        )}
+        <div className="grid gap-4 md:grid-cols-[auto_1fr]">
+          <section className={`${card} flex flex-col items-center gap-3 text-center`}>
+            <p className="text-lg">{L('এই লিংক বা পিন শিক্ষার্থীদের দিন', 'Give the players this link or PIN')}</p>
+            <QrCode text={link} size={200} />
+            <p className="max-w-60 text-sm break-all text-ink/70">{link}</p>
+            <button
+              className={btnSoft}
+              onClick={() => {
+                void navigator.clipboard?.writeText(link)
+                setCopied(true)
+              }}
+            >
+              {copied ? <Check size={20} /> : <Copy size={20} />} {copied ? L('কপি হয়েছে', 'Copied') : L('আমন্ত্রণ লিংক কপি', 'Copy invite link')}
+            </button>
+          </section>
+          <section className={`${card} flex min-w-0 flex-col gap-3`}>
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="flex-1 text-2xl font-extrabold">{L('কে কতদূর', 'Progress')}</h2>
+              {!ended && (
+                <button className={btnMain} disabled={busy || !h.keys} onClick={() => void close()}>
+                  <Flag size={20} /> {L('বন্ধ করে স্কোর জানান', 'Close and share scores')}
+                </button>
+              )}
+              <Link to={`/play/reports/${g.id}`} className={btnSoft}>
+                <BarChart3 size={20} /> {L('পুরো ফলাফল', 'Full report')}
+              </Link>
+            </div>
+            {!h.active.length && <p className="text-lg text-ink/60">{L('এখনো কেউ যোগ দেয়নি।', 'Nobody has joined yet.')}</p>}
+            {report && h.active.length > 0 && (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-lg">
+                  <thead>
+                    <tr className="border-b border-ink/10 text-ink/60">
+                      <th className="p-2">{L('খেলোয়াড়', 'Player')}</th>
+                      <th className="p-2">{L('উত্তর', 'Answered')}</th>
+                      <th className="p-2">{L('স্কোর', 'Score')}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {report.players
+                      .filter((p) => !p.removed)
+                      .map((p) => {
+                        const done = report.answers.filter((a) => a.uid === p.uid && a.answered).length
+                        return (
+                          <tr key={p.uid} className="border-b border-ink/5" data-progress={done}>
+                            <td className="p-2 font-bold">{p.nickname}</td>
+                            <td className="p-2">
+                              {N(done)} / {N(total)}
+                            </td>
+                            <td className="p-2">{N(p.score)}</td>
+                          </tr>
+                        )
+                      })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+        </div>
+        {ended && h.board && <Podium rows={h.board.top.slice(0, 3)} lang={lang} />}
+      </div>
+    </Page>
   )
 }

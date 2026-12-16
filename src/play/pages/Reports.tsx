@@ -10,6 +10,8 @@ import { authMessage } from '../../components/cloud/authMessage'
 import { useT } from '../../i18n/useT'
 import { BarChart, ScoreHistogram } from '../components/charts'
 import { HostGate } from '../components/HostGate'
+import { QuestionExtra } from '../components/NewTypes'
+import { promptText } from '../engine/questions'
 import { DistributionChart, btnMain, btnSoft, card, input } from '../components/ui'
 import type { Report } from '../engine/score'
 import { download, fileName, toCombinedCsv, toCsv } from '../export/csv'
@@ -101,7 +103,10 @@ function ReportList() {
                   aria-label={L('তুলনার জন্য বাছুন', 'Pick to compare')}
                 />
                 <div className="min-w-0 flex-1">
-                  <p className="text-xl font-bold">{g.title}</p>
+                  <p className="text-xl font-bold">
+                    {g.title}
+                    {g.mode === 'homework' && <span className="ml-2 rounded-full bg-sky/20 px-2 py-0.5 text-sm font-bold text-sky">{L('বাড়ির কাজ', 'Homework')}</span>}
+                  </p>
                   <p className="text-ink/60">
                     {new Date(g.createdAt).toLocaleString()} · {L('পিন', 'PIN')} {g.pin} · {L(`${N(g.played)}টি প্রশ্ন খেলা হয়েছে`, `${g.played} questions played`)} ·{' '}
                     {g.state.phase === 'ended' ? L('শেষ', 'Ended') : L('চলছে', 'In progress')}
@@ -264,7 +269,7 @@ function QuestionsTab({ game, report, table }: { game: GameDoc; report: Report; 
             {L(`প্রশ্ন ${N(q.q + 1)}`, `Question ${q.q + 1}`)} · {q.difficulty !== 'n/a' && `${pct(q.correctPct)} ${L('সঠিক', 'right')} · `}
             {L('গড় সময়', 'avg time')} {sec(q.avgMs)}
           </p>
-          <h3 className="text-2xl font-extrabold">{q.question.prompt}</h3>
+          <h3 className="text-2xl font-extrabold">{promptText(q.question)}</h3>
           {q.correctText && (
             <p className="text-lg text-leaf">
               {L('সঠিক উত্তর', 'Right answer')}: {q.correctText}
@@ -275,6 +280,7 @@ function QuestionsTab({ game, report, table }: { game: GameDoc; report: Report; 
               <DistributionChart q={game.questions[q.q]} counts={q.counts} correct={q.correctIdx} />
             </div>
           )}
+          <QuestionExtra row={q} answers={report.answers} />
           {q.commonWrong.length > 0 && (
             <p className="mt-2 text-ink/70">
               {L('সাধারণ ভুল', 'Common wrong answers')}: {q.commonWrong.map((w) => `${w.text} (${N(w.n)})`).join(', ')}

@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion'
 import { Award, Lock, Star } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { Page } from '../components/Page'
 import { achievements, tierOf, TIERS, type Achievement } from '../content/achievements'
 import { albums, STICKER_COUNT, stickerPath, stickersUnlocked, starsToNext } from '../content/stickers'
@@ -13,7 +14,8 @@ type Tab = 'stickers' | 'medals'
 
 export function Stickers() {
   const { L } = useT()
-  const [tab, setTab] = useState<Tab>('stickers')
+  const [params] = useSearchParams()
+  const [tab, setTab] = useState<Tab>(params.get('tab') === 'medals' ? 'medals' : 'stickers')
   return (
     <Page title={L('পুরস্কার', 'Rewards')} backTo="/">
       <div className="mx-auto mt-3 grid max-w-md grid-cols-2 gap-2 rounded-full bg-white/70 p-1.5 shadow" role="tablist">

@@ -13,6 +13,7 @@ import { LetterTrace } from '../../modules/letters/LetterTrace'
 import { BookPageView } from '../BookPageView'
 import { PicView } from '../PicView'
 import { bookById } from '../../content/curriculum'
+import { MathStepView } from './math/MathStepView'
 
 const tileColors = ['bg-tiger', 'bg-sky', 'bg-leaf', 'bg-berry', 'bg-grape']
 
@@ -29,6 +30,8 @@ export function StepView({ step, lessonId, book, lang }: { step: Step; lessonId:
       return <TraceStep step={step} lessonId={lessonId} lang={lang} />
     case 'draw':
       return <BookPageView book={bookById(book)!} pages={step.pages} startDrawing />
+    default:
+      return <MathStepView step={step} lessonId={lessonId} />
   }
 }
 

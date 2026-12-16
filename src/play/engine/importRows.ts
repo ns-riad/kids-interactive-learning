@@ -1,14 +1,21 @@
 /**
  * Questions from a spreadsheet (CSV or Excel). One row per question, with a header row:
  *   Type | Question | Option 1..6 | Correct | Time | Points | Accepted | Explanation | Hint | Min | Max | Step | Answer | Margin
- * Type: quiz, multi, truefalse, type, slider, order, poll, wordcloud.
+ *   | Option 7 | Option 8 | Text | Unit | Groups | Say | Say language | Picture | Pin X | Pin Y | Pin size
+ * Type: quiz, multi, truefalse, type, slider, order, poll, wordcloud, blanks, number, match, classify, pin, audio.
  * Correct: option numbers from 1, e.g. "2" or "1;3"; for truefalse "true" or "false".
  * Order questions: list the options in the right order.
+ * blanks: Text holds the sentence with [missing words] (or the Question itself, if it has brackets).
+ * number: Answer and Margin (the allowed difference), optional Unit.
+ * match: each option is "left = right".
+ * classify: Groups is "Fruit;Vegetable"; each option is "item = group name or number".
+ * pin: Picture is an emoji; Pin X and Pin Y are percentages of the width and height, Pin size likewise.
+ * audio: Say is read aloud (Say language bn or en); options and Correct as for quiz.
  */
 import { blankQuestion, TRUE_FALSE, validate } from './questions'
 import type { PointsMode, QType, Question } from './types'
 
-export const TEMPLATE_HEADERS = ['Type', 'Question', 'Option 1', 'Option 2', 'Option 3', 'Option 4', 'Option 5', 'Option 6', 'Correct', 'Time', 'Points', 'Accepted', 'Explanation', 'Hint', 'Min', 'Max', 'Step', 'Answer', 'Margin']
+export const TEMPLATE_HEADERS = ['Type', 'Question', 'Option 1', 'Option 2', 'Option 3', 'Option 4', 'Option 5', 'Option 6', 'Correct', 'Time', 'Points', 'Accepted', 'Explanation', 'Hint', 'Min', 'Max', 'Step', 'Answer', 'Margin', 'Option 7', 'Option 8', 'Text', 'Unit', 'Groups', 'Say', 'Say language', 'Picture', 'Pin X', 'Pin Y', 'Pin size']
 
 export const TEMPLATE_ROWS: string[][] = [
   ['quiz', 'কোনটি ফল?', 'আম', 'ইট', 'কলম', 'জুতা', '', '', '1', '20', 'standard', '', 'আম একটি ফল।', '', '', '', '', '', ''],
@@ -18,6 +25,12 @@ export const TEMPLATE_ROWS: string[][] = [
   ['slider', 'How many legs does a spider have?', '', '', '', '', '', '', '', '20', 'standard', '', '', '', '0', '12', '1', '8', '0'],
   ['order', 'Put the numbers in order', '১', '২', '৩', '৪', '', '', '', '30', 'standard', '', '', '', '', '', '', '', ''],
   ['poll', 'Which game do you like best?', 'Football', 'Cricket', 'Chess', '', '', '', '', '20', 'none', '', '', '', '', '', '', '', ''],
+  ['blanks', 'শূন্যস্থান পূরণ করো', '', '', '', '', '', '', '', '30', 'standard', '', '', '', '', '', '', '', '', '', '', 'সূর্য [পূর্ব] দিকে ওঠে আর [পশ্চিম] দিকে অস্ত যায়।'],
+  ['number', 'How many days are in a week?', '', '', '', '', '', '', '', '20', 'standard', '', '', '', '', '', '', '7', '0', '', '', '', 'days'],
+  ['match', 'Match the animal to its baby', 'Cat = Kitten', 'Dog = Puppy', 'Cow = Calf', '', '', '', '', '30', 'standard'],
+  ['classify', 'ফল না সবজি?', 'আম = ফল', 'আলু = সবজি', 'কলা = ফল', 'বেগুন = সবজি', '', '', '', '40', 'standard', '', '', '', '', '', '', '', '', '', '', '', '', 'ফল;সবজি'],
+  ['pin', "Tap the elephant's trunk", '', '', '', '', '', '', '', '20', 'standard', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '🐘', '30', '60', '12'],
+  ['audio', 'Which word did you hear?', 'আম', 'জাম', 'কলা', '', '', '', '1', '20', 'standard', '', '', '', '', '', '', '', '', '', '', '', '', '', 'আম', 'bn'],
 ]
 
 /** Reads CSV text (quotes, commas and new lines inside quotes, and a byte-order mark). */
@@ -59,11 +72,20 @@ const TYPES: Record<string, QType> = {
   multi: 'multi', 'multi-select': 'multi', multiselect: 'multi',
   truefalse: 'truefalse', 'true/false': 'truefalse', tf: 'truefalse',
   type: 'type', 'type answer': 'type', text: 'type', short: 'type',
-  slider: 'slider', number: 'slider',
+  slider: 'slider',
+  number: 'number',
   order: 'order', puzzle: 'order', sequence: 'order',
   poll: 'poll', wordcloud: 'wordcloud', 'word cloud': 'wordcloud',
+  blanks: 'blanks', 'fill in the blanks': 'blanks', fill: 'blanks', cloze: 'blanks', sentence: 'blanks',
+  numeric: 'number', 'number answer': 'number', numerical: 'number',
+  match: 'match', matching: 'match', pairs: 'match',
+  classify: 'classify', sort: 'classify', groups: 'classify', classification: 'classify',
+  pin: 'pin', 'pin on picture': 'pin', hotspot: 'pin',
+  audio: 'audio', listen: 'audio',
 }
 const POINTS: Record<string, PointsMode> = { standard: 'standard', double: 'double', none: 'none', '0': 'none', '2x': 'double' }
+
+const digits = (s: string) => s.replace(/[০-৯]/g, (d) => String(d.charCodeAt(0) - 0x09e6))
 
 export type ImportResult = { questions: Question[]; problems: { row: number; message: string }[] }
 
@@ -76,7 +98,7 @@ export function rowsToQuestions(rows: string[][], defaultTime: number): ImportRe
   if (col('question') < 0) return { questions: [], problems: [{ row: 1, message: 'No "Question" column. Use the template.' }] }
   const get = (r: string[], name: string) => (col(name) >= 0 ? (r[col(name)] ?? '').trim() : '')
   const num = (r: string[], name: string) => {
-    const v = get(r, name).replace(/[০-৯]/g, (d) => String(d.charCodeAt(0) - 0x09e6))
+    const v = digits(get(r, name))
     return v === '' ? undefined : Number(v)
   }
 
@@ -91,13 +113,50 @@ export function rowsToQuestions(rows: string[][], defaultTime: number): ImportRe
     const timeRaw = get(r, 'time').toLowerCase()
     const time = timeRaw === 'none' || timeRaw === 'unlimited' || timeRaw === '0' ? null : (num(r, 'time') ?? defaultTime)
     const q: Question = { ...blankQuestion(type, time), prompt: get(r, 'question') }
-    const options = [1, 2, 3, 4, 5, 6].map((n) => get(r, `option ${n}`)).filter(Boolean)
-    if (type === 'quiz' || type === 'multi' || type === 'order' || type === 'poll') q.options = options.map((text) => ({ text }))
+    const options = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => get(r, `option ${n}`)).filter(Boolean)
+    if (type === 'quiz' || type === 'multi' || type === 'order' || type === 'poll' || type === 'audio') q.options = options.map((text) => ({ text }))
+    const split = (cell: string) => {
+      const at = cell.indexOf('=')
+      return at < 0 ? [cell.trim(), ''] : [cell.slice(0, at).trim(), cell.slice(at + 1).trim()]
+    }
+    if (type === 'match') {
+      const pairs = options.map(split)
+      q.options = pairs.map(([l]) => ({ text: l }))
+      q.pairs = pairs.map(([, rr]) => ({ text: rr }))
+    }
+    if (type === 'classify') {
+      q.groups = get(r, 'groups').split(/[;|]/).map((g) => g.trim()).filter(Boolean)
+      const items = options.map(split)
+      q.options = items.map(([l]) => ({ text: l }))
+      q.correct = items.map(([, g]) => {
+        const byName = q.groups!.findIndex((x) => x.toLowerCase() === g.toLowerCase())
+        const byNo = Number(digits(g)) - 1
+        return byName >= 0 ? byName : Number.isInteger(byNo) ? byNo : -1
+      })
+    }
+    if (type === 'blanks') {
+      const text = get(r, 'text')
+      if (text) q.cloze = text
+      else {
+        q.cloze = q.prompt
+        q.prompt = ''
+      }
+    }
+    if (type === 'number') q.number = { answer: num(r, 'answer') ?? NaN, tolerance: num(r, 'margin') ?? 0, ...(get(r, 'unit') ? { unit: get(r, 'unit') } : {}) }
+    if (type === 'pin') {
+      const pic = get(r, 'picture')
+      if (pic) q.show = { pic: { emoji: pic } }
+      q.target = { x: num(r, 'pin x') ?? NaN, y: num(r, 'pin y') ?? NaN, r: num(r, 'pin size') ?? 12 }
+    }
+    if (type === 'audio') {
+      const lang = get(r, 'say language').toLowerCase()
+      q.say = { text: get(r, 'say'), lang: lang === 'en' || lang === 'english' ? 'en' : 'bn' }
+    }
     if (type === 'truefalse') {
       q.options = TRUE_FALSE
       const c = get(r, 'correct').toLowerCase()
       q.correct = ['false', 'f', '2', 'মিথ্যা', 'no'].includes(c) ? [1] : [0]
-    } else if (type === 'quiz' || type === 'multi') {
+    } else if (type === 'quiz' || type === 'multi' || type === 'audio') {
       q.correct = get(r, 'correct')
         .split(/[;,| ]+/)
         .filter(Boolean)

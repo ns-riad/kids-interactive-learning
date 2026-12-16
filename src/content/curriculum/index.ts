@@ -9,6 +9,7 @@ import { c2EnglishLessons } from './lessons/c2-english'
 import { c2MathLessons } from './lessons/c2-math'
 import type { Book, BookId, ClassNo, Lesson, LessonContent, QuizItem } from './types'
 import { preschoolQuizzes } from '../preschool-quiz'
+import { teacherNotes } from './notes'
 
 export { books }
 
@@ -28,6 +29,9 @@ export const booksForClass = (classNo: ClassNo) => books.filter((b) => b.classNo
 
 const lessonCache = new Map<BookId, Lesson[]>()
 
+/** Adds the book's teacher note to a lesson that has none written in its lesson file. */
+const withNotes = (c: LessonContent | undefined, notes: LessonContent['teacherNotes']): LessonContent | undefined => (c && notes && !c.teacherNotes ? { ...c, teacherNotes: notes } : c)
+
 /** All lessons of a book, with page ranges and interactive content resolved. */
 export function lessonsOf(book: Book): Lesson[] {
   const cached = lessonCache.get(book.id)
@@ -45,7 +49,7 @@ export function lessonsOf(book: Book): Lesson[] {
       unit: entry.unit ? book.units?.[entry.unit - 1] : undefined,
       unitLesson: entry.unitLesson,
       pages,
-      content: content[book.id]?.[entry.no],
+      content: withNotes(content[book.id]?.[entry.no], teacherNotes[book.id]?.[entry.no]),
     }
   })
   lessonCache.set(book.id, list)

@@ -8,7 +8,21 @@
  */
 import type { Choice, Say } from '../../content/curriculum/types'
 
-export type QType = 'quiz' | 'multi' | 'truefalse' | 'type' | 'slider' | 'order' | 'poll' | 'wordcloud'
+export type QType =
+  | 'quiz'
+  | 'multi'
+  | 'truefalse'
+  | 'type'
+  | 'slider'
+  | 'order'
+  | 'poll'
+  | 'wordcloud'
+  | 'blanks'
+  | 'number'
+  | 'match'
+  | 'classify'
+  | 'pin'
+  | 'audio'
 
 /** Question types that give points. Polls and word clouds only collect opinions. */
 export const SCORED: Record<QType, boolean> = {
@@ -20,7 +34,16 @@ export const SCORED: Record<QType, boolean> = {
   order: true,
   poll: false,
   wordcloud: false,
+  blanks: true,
+  number: true,
+  match: true,
+  classify: true,
+  pin: true,
+  audio: true,
 }
+
+/** A point on a picture, in percent of its width (x) and height (y), with a radius in percent of the width. */
+export type Spot = { x: number; y: number; r: number }
 
 export type PointsMode = 'standard' | 'double' | 'none' | 'custom'
 
@@ -35,14 +58,32 @@ export type Question = {
   show?: Choice
   /** Read aloud with the Listen button. */
   say?: Say
-  /** quiz, multi, poll: the options. order: the options in the RIGHT order. truefalse: ignored. */
+  /**
+   * quiz, multi, poll, audio: the options. order: the options in the RIGHT order. truefalse: ignored.
+   * match: the left side of each pair. classify: the items to sort.
+   */
   options: Option[]
-  /** quiz: one or more accepted options. multi: exactly the options to pick. truefalse: [0] true or [1] false. */
+  /**
+   * quiz, audio: one or more accepted options. multi: exactly the options to pick. truefalse: [0] true or [1] false.
+   * classify: the group of each item.
+   */
   correct: number[]
   /** type: accepted answers (case and spaces are ignored). */
   accepted: string[]
   /** slider: range, step, right value and how far off still counts. */
   slider?: { min: number; max: number; step: number; answer: number; margin: number }
+  /** blanks: the text with each missing word in square brackets, e.g. "The [sun|Sun] rises in the [east]." */
+  cloze?: string
+  /** number: the right value, how far off still counts, and an optional unit shown next to the box. */
+  number?: { answer: number; tolerance: number; unit?: string }
+  /** match: the right side of each pair (pairs[i] goes with options[i]). */
+  pairs?: Option[]
+  /** classify: the group names (2 to 4). */
+  groups?: string[]
+  /** pin: an uploaded picture (a small JPEG data URL), else the emoji or book picture in `show`. */
+  image?: string
+  /** pin: where on the picture the right spot is. */
+  target?: Spot
   /** Seconds to answer; null = no limit (no speed bonus then). */
   time: number | null
   points: PointsMode
@@ -107,20 +148,40 @@ export type QuizDoc = {
 // ---------- running games ----------
 
 /** What players see of a question: no right answers. Order questions show options shuffled. */
-export type PublicQuestion = Omit<Question, 'correct' | 'accepted' | 'slider' | 'explanation'> & {
+export type PublicQuestion = Omit<Question, 'correct' | 'accepted' | 'slider' | 'explanation' | 'cloze' | 'number' | 'pairs' | 'target'> & {
   slider?: { min: number; max: number; step: number }
+  /** blanks: the text around the blanks (one more piece than blanks). */
+  segments?: string[]
+  /** number: the unit shown next to the box. */
+  unit?: string
+  /** match: the right side, mixed up. */
+  right?: Option[]
 }
 
 /** The right answers of one question, kept where only the host can read them. */
 export type KeyEntry = {
+  /** match: for each left item, the right item (as shown) that goes with it. classify: the group of each item as shown. */
   correct: number[]
   accepted: string[]
   slider?: { answer: number; margin: number }
+  /** blanks: accepted words per blank (Firestore cannot store a list of lists, hence the objects). */
+  blanks?: { a: string[] }[]
+  number?: { answer: number; tolerance: number }
+  target?: Spot
   explanation?: string
 }
 
-/** An answer as sent by a player. */
-export type AnswerValue = number | number[] | string
+/**
+ * An answer as sent by a player. blanks: a word per blank. match: the right item picked for each left item.
+ * classify: the group picked for each item. pin: [x, y] in percent.
+ */
+export type AnswerValue = number | number[] | string | string[]
+
+/** live: the host runs the questions for everyone. homework: open for a set time, each player at their own pace. */
+export type GameMode = 'live' | 'homework'
+
+/** How long a homework link stays open, in hours. */
+export const HOMEWORK_HOURS = [1, 24, 72, 168] as const
 
 export type IdentityMode = 'generated' | 'nickname' | 'studentId'
 
@@ -179,10 +240,17 @@ export type Reveal = {
   accepted: string[]
   sliderAnswer?: number
   explanation?: string
-  /** quiz/multi/truefalse/poll: count per option. order: count of fully right. */
+  /** quiz/multi/truefalse/poll/audio: count per option. Other scored types: count of fully right. */
   counts: number[]
   answered: number
   words?: { text: string; n: number }[]
+  blanks?: { a: string[] }[]
+  number?: { answer: number; tolerance: number }
+  target?: Spot
+  /** pin: where players put their pins (at most 200). */
+  pins?: { x: number; y: number }[]
+  /** match, classify, blanks: share right (0 to 100) per pair, item or blank. */
+  parts?: number[]
 }
 
 export type Player = {

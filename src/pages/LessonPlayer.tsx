@@ -4,26 +4,31 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { BookPageView } from '../components/BookPageView'
 import { StepView } from '../components/lesson/Steps'
+import { TeacherCardsStep } from '../components/lesson/TeacherCards'
 import { Mascot } from '../components/Mascot'
 import { Page } from '../components/Page'
 import { QuizSession } from '../components/QuizSession'
 import { activities } from '../content/activities'
 import { bookById, lessonsOf } from '../content/curriculum'
 import type { Lesson, QuizItem, Step } from '../content/curriculum/types'
+import { isMathStep, mathStepLabels } from '../content/curriculum/mathSteps'
 import { useT } from '../i18n/useT'
 import { now } from '../lib/clock'
+import { cardQuizItems, cardsFor, useCardCache } from '../lib/customCards'
 import { isUnlocked, lessonTitle } from '../lib/learning'
 import { useTeaching } from '../lib/teaching'
 import { useKid, useProgress, useStore } from '../lib/progress/ProgressContext'
 import { stopSpeaking } from '../lib/speech'
 import { pickSession } from '../lib/srs'
 
-type PlayerStep = { kind: 'pages' } | { kind: 'step'; step: Step } | { kind: 'quiz' } | { kind: 'explore' } | { kind: 'done' }
+type PlayerStep = { kind: 'pages' } | { kind: 'step'; step: Step } | { kind: 'teacher' } | { kind: 'quiz' } | { kind: 'explore' } | { kind: 'done' }
 
 const stepLabel = (s: PlayerStep, L: (bn: string, en: string) => string, pick: (b: { bn: string; en: string }) => string) => {
   switch (s.kind) {
     case 'pages':
       return L('বইয়ের পাতা', 'Book pages')
+    case 'teacher':
+      return L('শিক্ষকের কাছ থেকে', 'From your teacher')
     case 'quiz':
       return L('খেলি ও যাচাই করি', 'Quiz')
     case 'explore':
@@ -32,7 +37,7 @@ const stepLabel = (s: PlayerStep, L: (bn: string, en: string) => string, pick: (
       return L('শেষ!', 'Done!')
     case 'step':
       if (s.step.title) return pick(s.step.title)
-      return ({ letters: L('বর্ণ শিখি', 'Letters'), words: L('শব্দ শিখি', 'Words'), read: L('পড়ি', 'Read'), trace: L('লিখি', 'Write'), draw: L('আঁকি ও রং করি', 'Draw and colour') } as Partial<Record<Step['kind'], string>>)[s.step.kind] ?? L('অঙ্ক শিখি', 'Math practice')
+      return ({ letters: L('বর্ণ শিখি', 'Letters'), words: L('শব্দ শিখি', 'Words'), read: L('পড়ি', 'Read'), trace: L('লিখি', 'Write'), draw: L('আঁকি ও রং করি', 'Draw and colour') } as Partial<Record<Step['kind'], string>>)[s.step.kind] ?? (isMathStep(s.step) ? pick(mathStepLabels[s.step.kind]) : L('অঙ্ক শিখি', 'Math practice'))
   }
 }
 
@@ -47,7 +52,7 @@ export function LessonPlayer() {
 
 function Player({ lesson }: { lesson: Lesson }) {
   const { L, N, pick } = useT()
-  const { settings } = useProgress()
+  const { settings, activeId } = useProgress()
   const kid = useKid()
   const teaching = useTeaching()
   const store = useStore()
@@ -55,28 +60,33 @@ function Player({ lesson }: { lesson: Lesson }) {
   const { book, content } = lesson
   const [params] = useSearchParams()
   const [quizRun, setQuizRun] = useState(0)
+  // Word cards a teacher or parent added to this lesson (kept on the device).
+  const cardCache = useCardCache()
+  const cards = useMemo(() => cardsFor(cardCache, lesson.id, activeId), [cardCache, lesson.id, activeId])
+  const quiz = useMemo(() => [...(content?.quiz ?? []), ...cardQuizItems(cards)], [content, cards])
 
   const steps = useMemo<PlayerStep[]>(
     () => [
       { kind: 'pages' },
       ...(content?.steps ?? []).map((step) => ({ kind: 'step' as const, step })),
-      ...(content?.quiz?.length ? [{ kind: 'quiz' as const }] : []),
+      ...(cards.length ? [{ kind: 'teacher' as const }] : []),
+      ...(quiz.length ? [{ kind: 'quiz' as const }] : []),
       ...(content?.explore?.length ? [{ kind: 'explore' as const }] : []),
       { kind: 'done' },
     ],
-    [content],
+    [content, cards.length, quiz.length],
   )
   const quizIndex = steps.findIndex((s) => s.kind === 'quiz')
   const [notesOpen, setNotesOpen] = useState(false)
   // ?step=quiz opens the quiz straight away.
   const [index, setIndex] = useState(() => (params.get('step') === 'quiz' && quizIndex > 0 ? quizIndex : 0))
-  const current = steps[index]
+  const current = steps[Math.min(index, steps.length - 1)]
   const reader = current.kind === 'pages' || (current.kind === 'step' && current.step.kind === 'draw')
 
   useEffect(() => store.openedLesson(lesson.id), [store, lesson.id])
   useEffect(() => {
-    if (current.kind === 'done' && !content?.quiz?.length) store.finishReading(lesson.id)
-  }, [current.kind, content, store, lesson.id])
+    if (current.kind === 'done' && !quiz.length) store.finishReading(lesson.id)
+  }, [current.kind, quiz.length, store, lesson.id])
 
   const go = (i: number) => {
     stopSpeaking()
@@ -152,10 +162,12 @@ function Player({ lesson }: { lesson: Lesson }) {
 
         {current.kind === 'step' && <StepView step={current.step} lessonId={lesson.id} book={book.id} lang={book.lang} />}
 
+        {current.kind === 'teacher' && <TeacherCardsStep cards={cards} lessonId={lesson.id} />}
+
         {current.kind === 'quiz' && (
           <LessonQuiz
             key={quizRun}
-            all={content!.quiz!}
+            all={quiz}
             lessonId={lesson.id}
             onRestart={() => setQuizRun((r) => r + 1)}
             onDone={() => go(quizIndex + 1)}
@@ -274,7 +286,13 @@ function LessonQuiz({ all, lessonId, onDone, onRestart }: { all: QuizItem[]; les
   const kid = useKid()
   const [items] = useState(() => {
     const byId = new Map(all.map((q) => [q.id, q]))
-    return pickSession(all.map((q) => q.id), kid.cards, now(), 8).map((id) => byId.get(id)!)
+    // Teacher word cards (ids "<lesson>:t-<card>") always get a few of the places.
+    const isCard = (q: QuizItem) => q.id.includes(':t-')
+    const book = all.filter((q) => !isCard(q)).map((q) => q.id)
+    const cards = all.filter(isCard).map((q) => q.id)
+    const nCards = Math.min(cards.length, book.length ? 3 : 8)
+    const ids = [...pickSession(book, kid.cards, now(), 8 - nCards), ...pickSession(cards, kid.cards, now(), nCards)]
+    return (nCards ? ids.sort(() => Math.random() - 0.5) : ids).map((id) => byId.get(id)!)
   })
   return <QuizSession items={items} lessonId={lessonId} onDone={onDone} onRestart={onRestart} />
 }

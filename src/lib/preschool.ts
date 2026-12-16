@@ -7,13 +7,17 @@
 import { activities, modules, type Activity, type ModuleId } from '../content/activities'
 import { banglaConsonants, banglaVowels } from '../content/bangla-alphabet'
 import { englishLetters } from '../content/english-alphabet'
+import { firstWords } from '../content/first-words'
 import { numbers } from '../content/numbers'
 import { rhymes } from '../content/rhymes'
 import type { KidProgress } from './progress/ProgressStore'
 import { gradeFor, type Grade } from './srs'
 
-/** Card activities: the key prefix of their "seen" marks and how many cards there are. */
-const cards: Record<string, { prefix: string; total: number }> = {
+/**
+ * Card activities: the key prefix of their "seen" marks and how many cards there are.
+ * `game`: the activity also has a graded game (First words: gallery plus "find the picture").
+ */
+const cards: Record<string, { prefix: string; total: number; game?: true }> = {
   'bn-vowels': { prefix: 'bn-vowels:', total: banglaVowels.length },
   'bn-consonants': { prefix: 'bn-consonants:', total: banglaConsonants.length },
   'bn-trace': { prefix: 'bn-trace:', total: banglaVowels.length + banglaConsonants.length },
@@ -21,6 +25,8 @@ const cards: Record<string, { prefix: string; total: number }> = {
   'en-letters': { prefix: 'en-letters:', total: englishLetters.length },
   'en-trace': { prefix: 'en-trace:', total: englishLetters.length },
   rhymes: { prefix: 'rhyme:', total: rhymes.length },
+  'bn-words': { prefix: 'bn-words:', total: firstWords.length, game: true },
+  'en-words': { prefix: 'en-words:', total: firstWords.length, game: true },
 }
 
 export type ActivityGrade = {
@@ -114,11 +120,18 @@ export function preschoolGrade(kid: KidProgress): PreschoolGrade {
 /** Solved rounds after which a question game counts as fully played on the home cards. */
 export const GAME_GOAL = 10
 
-/** How far one activity is, 0..1: cards opened, quiz stars out of 3, or solved rounds out of GAME_GOAL. */
+/**
+ * How far one activity is, 0..1: cards opened, quiz stars out of 3, or solved rounds out of GAME_GOAL.
+ * Cards with a game (First words) count both halves: cards opened and game rounds.
+ */
 export function activityShare(g: ActivityGrade) {
   if (g.activity.quiz) return g.stars / 3
-  if (g.total) return (g.seen ?? 0) / g.total
-  return Math.min(g.rounds, GAME_GOAL) / GAME_GOAL
+  const game = Math.min(g.rounds, GAME_GOAL) / GAME_GOAL
+  if (g.total) {
+    const opened = (g.seen ?? 0) / g.total
+    return cards[g.activity.id]?.game ? (opened + game) / 2 : opened
+  }
+  return game
 }
 
 /**

@@ -1,5 +1,5 @@
 /** /play/library: the teacher's quizzes, in folders, ready to edit, copy or host. */
-import { BarChart3, Copy, Folder, Pencil, Play, Plus, Search, Trash2 } from 'lucide-react'
+import { BarChart3, Copy, Dumbbell, Folder, Pencil, Play, Plus, Search, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Page } from '../../components/Page'
@@ -41,12 +41,12 @@ function LibraryInner() {
     (q) => (folder === null || q.folder === folder) && (!search || q.title.toLowerCase().includes(search.toLowerCase())),
   )
 
-  const host = async (gs: GameSettings) => {
+  const host = async (gs: GameSettings, homeworkHours: number | null) => {
     if (!hosting) return
     setBusy(true)
     setError('')
     try {
-      const id = await createGame(hosting, gs)
+      const id = await createGame(hosting, gs, homeworkHours)
       nav(`/play/host/${id}`)
     } catch (e) {
       setError(e instanceof Error && !('code' in e) ? e.message : authMessage(e, L))
@@ -104,8 +104,13 @@ function LibraryInner() {
                   </p>
                   <div className="mt-1 flex flex-wrap gap-2">
                     <button className={btnMain} disabled={!ready} onClick={() => setHosting(q)}>
-                      <Play size={20} /> {L('লাইভ খেলুন', 'Host live')}
+                      <Play size={20} /> {L('খেলান বা বাড়ির কাজ দিন', 'Host or set as homework')}
                     </button>
+                    {ready > 0 && (
+                      <Link to={`/play/practice/${q.id}`} className={btnSoft}>
+                        <Dumbbell size={20} /> {L('একা অনুশীলন', 'Practise alone')}
+                      </Link>
+                    )}
                     <Link to={`/play/edit/${q.id}`} className={btnSoft}>
                       <Pencil size={20} /> {L('সম্পাদনা', 'Edit')}
                     </Link>
@@ -134,7 +139,7 @@ function LibraryInner() {
           </ul>
         )}
       </div>
-      {hosting && <HostSetup title={hosting.title} busy={busy} error={error} onClose={() => setHosting(null)} onStart={(gs) => void host(gs)} />}
+      {hosting && <HostSetup title={hosting.title} busy={busy} error={error} onClose={() => setHosting(null)} onStart={(gs, hours) => void host(gs, hours)} />}
     </Page>
   )
 }

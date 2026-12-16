@@ -89,6 +89,12 @@ function NameStep({ game, onJoined }: { game: GameDoc; onJoined: () => void }) {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
+  if (game.mode === 'homework' && game.closesAt !== null && Date.now() > game.closesAt)
+    return (
+      <Center>
+        <p className="text-2xl">{L('এই বাড়ির কাজ বন্ধ হয়ে গেছে।', 'This homework has closed.')}</p>
+      </Center>
+    )
   if (game.state.phase === 'ended') return <Center><p className="text-2xl">{L('এই খেলাটি শেষ হয়ে গেছে।', 'This game has ended.')}</p></Center>
 
   const join = async () => {

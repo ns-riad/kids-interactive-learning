@@ -93,6 +93,21 @@ d('live quiz rules', () => {
     await assertFails(answer('kid', 0))
   })
 
+  it('accepts answers of the newer question types and refuses oversized ones', async () => {
+    for (const ok of [['sun', 'east', ''], [0, 1, 0, 1, 1, 0, 0, 1], [33.5, 60.1]]) {
+      await env.clearFirestore()
+      await seed({})
+      await assertSucceeds(answer('kid', 0, { value: ok })) // blanks, sorting 8 items, a pin
+    }
+    await env.clearFirestore()
+    await seed({})
+    await assertFails(answer('kid', 0, { value: [0, 1, 0, 1, 1, 0, 0, 1, 0] })) // too many items
+    await assertFails(answer('kid', 0, { value: ['x'.repeat(41)] })) // a blank too long
+    await assertFails(answer('kid', 0, { value: [{ a: 1 }] })) // objects in the list
+    await assertFails(answer('kid', 0, { value: [1, 'ok', true] })) // other kinds of value
+    await assertSucceeds(answer('kid', 0, { value: [1, 'ok'] }))
+  })
+
   it('refuses answers from someone who has not joined, or was removed', async () => {
     await seed({})
     await assertFails(answer('stranger', 0))
@@ -172,6 +187,81 @@ d('live quiz rules', () => {
     await assertSucceeds(setDoc(doc(teacher(), 'quizzes/q1'), { id: 'q1', ownerUid: 'teacher', title: 'T' }))
     await assertFails(getDoc(doc(teacher('t2'), 'quizzes/q1')))
     await assertFails(getDoc(doc(anon('kid'), 'quizzes/q1')))
+  })
+
+  describe('homework', () => {
+    const hw = (over: Record<string, unknown> = {}) =>
+      seed(
+        { phase: 'lobby', anchor: null, leftMs: null },
+        { mode: 'homework', closesAt: Timestamp.fromMillis(Date.now() + 3_600_000), questions: [{ time: 20 }, { time: null }], ...over },
+      )
+    const start = (uid: string, q: number, over: Record<string, unknown> = {}) =>
+      setDoc(doc(anon(uid), `games/g1/starts/${uid}_${q}`), { uid, q, at: serverTimestamp(), ...over })
+    const startAt = async (q: number) => {
+      let at: Timestamp | null = null
+      await env.withSecurityRulesDisabled(async (ctx) => {
+        at = (await getDoc(doc(ctx.firestore(), `games/g1/starts/kid_${q}`))).data()?.at ?? null
+      })
+      return at!
+    }
+    const hwAnswer = async (q: number, over: Record<string, unknown> = {}) =>
+      setDoc(doc(anon('kid'), `games/g1/answers/kid_${q}`), { uid: 'kid', q, value: 1, at: serverTimestamp(), anchor: await startAt(q), usedMs: 0, ...over })
+
+    it('lets a player open each question once and answer it in time, at their own pace', async () => {
+      await hw()
+      await assertSucceeds(start('kid', 1))
+      await assertFails(start('kid', 1)) // the start cannot be moved
+      await assertSucceeds(hwAnswer(1))
+      await assertFails(hwAnswer(1, { value: 0 })) // once only
+      await assertSucceeds(start('kid', 0))
+      await assertSucceeds(hwAnswer(0))
+    })
+
+    it('refuses an answer without a start, with a made-up start, or after the time limit', async () => {
+      await hw()
+      await assertFails(setDoc(doc(anon('kid'), 'games/g1/answers/kid_0'), { uid: 'kid', q: 0, value: 1, at: serverTimestamp(), anchor: Timestamp.now(), usedMs: 0 }))
+      await assertSucceeds(start('kid', 0))
+      await assertFails(hwAnswer(0, { anchor: Timestamp.fromMillis(Date.now() + 60_000) }))
+      await assertFails(hwAnswer(0, { usedMs: 5 }))
+      await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), 'games/g1/starts/kid_0'), { uid: 'kid', q: 0, at: Timestamp.fromMillis(Date.now() - 60_000) }))
+      await assertFails(hwAnswer(0)) // 20 s limit, opened a minute ago
+    })
+
+    it('refuses starts that are forged, for missing questions, or after the homework closed', async () => {
+      await hw()
+      await assertFails(start('kid', 0, { at: Timestamp.fromMillis(Date.now() - 60_000) }))
+      await assertFails(start('kid', 5))
+      await assertFails(setDoc(doc(anon('kid'), 'games/g1/starts/other_0'), { uid: 'other', q: 0, at: serverTimestamp() }))
+      await assertFails(start('stranger', 0))
+      await env.clearFirestore()
+      await hw({ closesAt: Timestamp.fromMillis(Date.now() - 1000) })
+      await assertFails(start('kid', 0))
+    })
+
+    it('refuses answers after the homework closed, and keeps live answers to live games', async () => {
+      await hw()
+      await assertSucceeds(start('kid', 0))
+      await env.withSecurityRulesDisabled((ctx) => updateDoc(doc(ctx.firestore(), 'games/g1'), { closesAt: Timestamp.fromMillis(Date.now() - 1000) }))
+      await assertFails(hwAnswer(0))
+      await env.clearFirestore()
+      await seed({}) // a live game: no starts
+      await assertFails(start('kid', 0))
+    })
+
+    it('lets players join while it is open, even days later, and not after', async () => {
+      await hw({ createdAt: Timestamp.fromMillis(Date.now() - 3 * 86_400_000) })
+      await assertSucceeds(setDoc(doc(anon('late'), 'games/g1/players/late'), { uid: 'late', nickname: 'Late', studentId: '', custom: '', joinedAt: serverTimestamp(), approved: true, removed: false }))
+      await env.clearFirestore()
+      await hw({ closesAt: Timestamp.fromMillis(Date.now() - 1000) })
+      await assertFails(setDoc(doc(anon('late'), 'games/g1/players/late'), { uid: 'late', nickname: 'Late', studentId: '', custom: '', joinedAt: serverTimestamp(), approved: true, removed: false }))
+    })
+
+    it('lets a host set homework open for at most about a week', async () => {
+      const base = { hostUid: 'teacher', mode: 'homework', state: { phase: 'lobby' } }
+      await assertSucceeds(setDoc(doc(teacher(), 'games/h1'), { ...base, closesAt: Timestamp.fromMillis(Date.now() + 7 * 86_400_000) }))
+      await assertFails(setDoc(doc(teacher(), 'games/h2'), { ...base, closesAt: Timestamp.fromMillis(Date.now() + 30 * 86_400_000) }))
+      await assertFails(setDoc(doc(teacher(), 'games/h3'), { ...base }))
+    })
   })
 
   it('checks the test itself', () => expect(host).toBeTruthy())

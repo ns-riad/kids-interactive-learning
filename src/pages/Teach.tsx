@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Avatar } from '../components/Avatar'
 import { AccountCard } from '../components/cloud/AccountCard'
+import { WordCards } from '../components/cloud/WordCards'
 import { authMessage } from '../components/cloud/authMessage'
 import { GrownUpGate } from '../components/GrownUpGate'
 import { Page } from '../components/Page'
@@ -81,6 +82,7 @@ function TeachRoom() {
           <Classes classes={classes} onChange={reload} />
           <Delivery sessions={sessions} onChange={reload} />
           <Students />
+          <WordCards />
         </div>
       )}
     </Page>

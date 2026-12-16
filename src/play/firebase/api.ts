@@ -35,6 +35,7 @@ import { buildReport, type Report } from '../engine/score'
 import type {
   Answer,
   AnswerValue,
+  GameMode,
   GameSettings,
   GameState,
   KeyEntry,
@@ -75,6 +76,9 @@ export type GameDoc = {
   qStartedAt: number | null
   /** The raw server time of state.anchor: answers must copy it exactly. */
   anchorTs: Timestamp | null
+  mode: GameMode
+  /** Homework: when the link closes (server time). */
+  closesAt: number | null
 }
 
 function toGame(id: string, d: DocumentData): GameDoc {
@@ -98,6 +102,8 @@ function toGame(id: string, d: DocumentData): GameDoc {
     endedAt: ms(d.endedAt),
     qStartedAt: ms(d.qStartedAt),
     anchorTs: d.state.anchor instanceof Timestamp ? d.state.anchor : null,
+    mode: d.mode === 'homework' ? 'homework' : 'live',
+    closesAt: ms(d.closesAt),
   }
 }
 
@@ -171,8 +177,13 @@ export const deleteQuiz = (id: string) => deleteDoc(doc(hostDb(), 'quizzes', id)
 
 export const newQuizId = () => doc(collection(hostDb(), 'quizzes')).id
 
-/** Starts a new game from a quiz: picks a free PIN and saves the questions (answers kept apart). */
-export async function createGame(quiz: QuizDoc, gs: GameSettings): Promise<string> {
+/**
+ * Starts a new game from a quiz: picks a free PIN and saves the questions (answers kept apart).
+ * With `homeworkHours` it is homework instead: open for that long, each player at their own pace.
+ */
+export async function createGame(quiz: QuizDoc, gsIn: GameSettings, homeworkHours: number | null = null): Promise<string> {
+  // Homework has no host steering it: everyone is let in, at any time while it is open.
+  const gs = homeworkHours ? { ...gsIn, approve: false, lateJoin: true, autoAdvance: false } : gsIn
   const u = me()
   const db = hostDb()
   const seed = Math.floor(Math.random() * 2 ** 31)
@@ -202,7 +213,8 @@ export async function createGame(quiz: QuizDoc, gs: GameSettings): Promise<strin
         game: gs,
         state: { phase: 'lobby', q: 0, anchor: null, leftMs: null, usedMs: 0 },
         locked: false,
-        played: 0,
+        played: homeworkHours ? parts.length : 0,
+        ...(homeworkHours ? { mode: 'homework', closesAt: Timestamp.fromMillis(Date.now() + homeworkHours * 3_600_000) } : {}),
         reveal: null,
         logs: [],
         createdAt: serverTimestamp(),
@@ -326,6 +338,13 @@ export function boardOf(report: Report, q: number): Board {
   return { q, players: ranked.length, top: ranked.slice(0, 10).map((p) => all[p.uid]), all }
 }
 
+/** Where players put their pins, for the reveal (at most 200, so the game document stays small). */
+export const pinsOf = (values: unknown[]) =>
+  values
+    .filter((v): v is number[] => Array.isArray(v) && v.length === 2 && v.every((n) => typeof n === 'number'))
+    .slice(0, 200)
+    .map(([x, y]) => ({ x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 }))
+
 /** Shows the right answer and how everyone answered, and publishes the scores. */
 export async function revealQuestion(g: GameDoc, keys: KeyEntry[], players: Player[], answers: Answer[]) {
   const q = g.state.q
@@ -334,7 +353,7 @@ export async function revealQuestion(g: GameDoc, keys: KeyEntry[], players: Play
   const key = keys[q]
   const qq = g.questions[q]
   const words =
-    qq.type === 'wordcloud' || qq.type === 'type'
+    qq.type === 'wordcloud' || qq.type === 'type' || qq.type === 'number'
       ? (() => {
           const m = new Map<string, number>()
           for (const a of report.answers) if (a.q === q && a.answered && a.text) m.set(a.text.trim().toLowerCase(), (m.get(a.text.trim().toLowerCase()) ?? 0) + 1)
@@ -347,9 +366,14 @@ export async function revealQuestion(g: GameDoc, keys: KeyEntry[], players: Play
     accepted: key?.accepted ?? [],
     ...(key?.slider ? { sliderAnswer: key.slider.answer } : {}),
     ...(key?.explanation ? { explanation: key.explanation } : {}),
-    counts: qq.type === 'order' ? [row?.correctCount ?? 0] : row?.counts ?? [],
+    counts: row?.counts.length ? row.counts : [row?.correctCount ?? 0],
     answered: row?.answered ?? 0,
     ...(words ? { words } : {}),
+    ...(key?.blanks ? { blanks: key.blanks } : {}),
+    ...(key?.number ? { number: key.number } : {}),
+    ...(key?.target ? { target: key.target } : {}),
+    ...(qq.type === 'pin' ? { pins: pinsOf(report.answers.filter((a) => a.q === q && a.answered).map((a) => a.value)) } : {}),
+    ...(row?.parts.length ? { parts: row.parts.map((p) => Math.round(p)) } : {}),
   }
   await setDoc(doc(hostDb(), 'games', g.id, 'board', 'live'), boardOf(report, q))
   await updateGame(g.id, { reveal, state: { ...g.state, phase: 'reveal' } })
@@ -393,8 +417,12 @@ export async function loadGameData(id: string) {
 
 export async function deleteGame(g: GameDoc) {
   const db = hostDb()
-  const [ps, as] = await Promise.all([getDocs(collection(db, 'games', g.id, 'players')), getDocs(collection(db, 'games', g.id, 'answers'))])
-  await Promise.all([...ps.docs, ...as.docs].map((d) => deleteDoc(d.ref)))
+  const [ps, as, ss] = await Promise.all([
+    getDocs(collection(db, 'games', g.id, 'players')),
+    getDocs(collection(db, 'games', g.id, 'answers')),
+    g.mode === 'homework' ? getDocs(collection(db, 'games', g.id, 'starts')) : Promise.resolve({ docs: [] as { ref: ReturnType<typeof doc> }[] }),
+  ])
+  await Promise.all([...ps.docs, ...as.docs, ...ss.docs].map((d) => deleteDoc(d.ref)))
   await Promise.all([
     deleteDoc(doc(db, 'games', g.id, 'secret', 'key')).catch(() => {}),
     deleteDoc(doc(db, 'games', g.id, 'board', 'live')).catch(() => {}),
@@ -473,4 +501,58 @@ export async function submitAnswer(g: GameDoc, value: AnswerValue) {
     anchor: g.anchorTs,
     usedMs: g.state.usedMs,
   })
+}
+
+// ---------- homework (self-paced) ----------
+
+/** A homework question's start, as the server stamped it: the answer copies `ts` and is timed from it. */
+export type Start = { q: number; ts: Timestamp; ms: number }
+
+const startOf = (q: number, d: DocumentData | undefined): Start | null => (d?.at instanceof Timestamp ? { q, ts: d.at, ms: d.at.toMillis() } : null)
+
+/** This player's start of a homework question, if they opened it before. */
+export async function myStart(gameId: string, q: number): Promise<Start | null> {
+  const uid = await guestUid()
+  try {
+    const s = await getDoc(doc(playApp().db, 'games', gameId, 'starts', `${uid}_${q}`))
+    return s.exists() ? startOf(q, s.data()) : null
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Opens a homework question for this player: the server stamps the time once (a reload keeps it).
+ * Returns the start and the clock offset measured on the way.
+ */
+export async function startHomeworkQuestion(gameId: string, q: number): Promise<{ start: Start; offset: number | null }> {
+  const before = await myStart(gameId, q)
+  if (before) return { start: before, offset: null }
+  const uid = await guestUid()
+  const ref = doc(playApp().db, 'games', gameId, 'starts', `${uid}_${q}`)
+  const sent = Date.now()
+  await setDoc(ref, { uid, q, at: serverTimestamp() })
+  const s = await getDoc(ref)
+  const start = startOf(q, s.data())
+  if (!start) throw new Error('No start time')
+  return { start, offset: offsetFrom(start.ms, sent, Date.now()) }
+}
+
+/** Sends a homework answer, timed from the question's own start. */
+export async function submitHomeworkAnswer(g: GameDoc, start: Start, value: AnswerValue) {
+  const uid = await guestUid()
+  await setDoc(doc(playApp().db, 'games', g.id, 'answers', `${uid}_${start.q}`), {
+    uid,
+    q: start.q,
+    value,
+    at: serverTimestamp(),
+    anchor: start.ts,
+    usedMs: 0,
+  })
+}
+
+/** Closes homework now: no more answers, the scores are shared with the players. */
+export async function closeHomework(g: GameDoc, keys: KeyEntry[], players: Player[], answers: Answer[]) {
+  await updateGame(g.id, { closesAt: serverTimestamp() })
+  await endGame({ ...g, state: { ...g.state, q: Math.max(0, g.questions.length - 1) } }, keys, players, answers)
 }

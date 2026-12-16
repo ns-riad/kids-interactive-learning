@@ -12,7 +12,9 @@
     "pages": "node scripts/extract-pages.mjs",
     "test": "vitest run",
     "test:rules": "npx -y firebase-tools@13.35.1 emulators:exec --only firestore --project demo-khelaghor \"vitest run tests/rules\"",
-    "test:e2e": "node tests/e2e/live-quiz.e2e.mjs"
+    "test:e2e": "node tests/e2e/live-quiz.e2e.mjs",
+    "test:e2e:homework": "node tests/e2e/homework.e2e.mjs",
+    "report": "node scripts/progress-report.mjs"
   },
   "dependencies": {
     "@fontsource/baloo-da-2": "^5.3.1",

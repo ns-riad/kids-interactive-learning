@@ -67,6 +67,65 @@ See `DEPLOYMENT.md`: turn on anonymous sign-in, deploy the rules, and (optionall
   a phone screen; report download buttons and tabs in an even grid; answer charts no longer overlap the text
   above them; bar charts keep a sensible size; the print page fits phones and stacks its charts.
 
+## Phase 2b: more question types (complete, 2026-12-16)
+
+Each type has: editor fields with validation (`components/TypeEditors.tsx`), a player view and a host and
+big-screen view with its own reveal (`components/NewTypes.tsx`), marking with partial credit in the pure engine
+(`engine/questions.ts`), report columns, spreadsheet import (`engine/importRows.ts`, template updated) and unit
+tests (`engine/newtypes.test.ts`). The end-to-end test plays every new type.
+
+- [x] 2026-12-16 Fill in the blanks: typed, up to 6 blanks, several accepted words per blank (`[sun|Sun]`); also covers sentence completion. Credit per blank.
+- [x] 2026-12-16 Numerical answer: typed number (Bangla digits and a decimal comma accepted), allowed difference, optional unit; half credit up to twice the difference. Distinct from the slider.
+- [x] 2026-12-16 Pair matching: tap a left item, then its match; the right side is always mixed up and never starts lined up. Credit per pair.
+- [x] 2026-12-16 Sorting into groups: 2 to 4 groups, up to 8 items, a group chosen for each item. Credit per item.
+- [x] 2026-12-16 Pin on a picture: an emoji, a book picture or a small uploaded picture (shrunk to a JPEG of at most about 140 KB and kept in the quiz; a quiz may hold about 650 KB of pictures, inside Firestore's 1 MiB). The board is always 4 by 3 so a spot is the same place on every screen; arrow keys move the pin. Fading credit just outside the circle. The reveal shows the circle and every player's pin.
+- [x] 2026-12-16 Listen and answer (audio): the text is read aloud with the device voice (`speak()`) on every phone and on the big screen when the question opens, with a big Listen button; answered like a quiz.
+- [x] 2026-12-16 Firestore rules: answer lists may hold up to 8 items, each a number or a word of at most 40 letters (no objects, no long text); rules tests added.
+
+Report additions: a "Right per part" column in Question Analysis (each blank, pair or item, or the average
+distance for number and pin questions); the report page and print page show the same per part, and pin
+questions show a picture with every pin.
+
+### Verification (2026-12-16)
+
+| Check | Result |
+|---|---|
+| Unit tests (`npx vitest run src/play`) | 56 passed (21 new for the six types, the import template and the report) |
+| Rules tests (`tests/rules/play.rules.test.ts`) | 17 passed (1 new: answers of the new types, oversized lists, long words, objects) |
+| End-to-end (`npm run test:e2e`) | Passed, 46 checks, no page errors; 19 questions including all six new types, each answered right and wrong |
+| Browser check | Editor, player preview and big-screen preview of every new type at 390 px and 1280 px, Bangla and English: no horizontal overflow, no page errors |
+
+## Phase 3: homework and solo practice (2026-12-16)
+
+Works on the free Spark plan: no Cloud Functions. The server's clock and the security rules time each answer.
+
+- [x] 2026-12-16 Homework: in the hosting dialog choose "Homework" and how long it stays open (1 hour, 1, 3 or
+  7 days). Players join with the same PIN, QR code or link, at any time while it is open, and play alone at their
+  own pace. Each question is opened by the player (`games/{id}/starts/{uid}_{q}`, stamped once with the server's
+  time); the answer must arrive within that question's time limit (plus 1.5 s) and before the homework closes.
+  A reload lands back on the same question with its clock still running. The host sees each player's progress
+  and score so far, can close it early, and closing shares everyone's score and place with the players. The
+  report, CSV, Excel, PDF and Google Sheets export are the same as for a live game (the summary says
+  "Homework (self-paced)"). The right answers stay in the host-only key, so players get no right/wrong
+  feedback during homework.
+- [x] 2026-12-16 Solo practice: "Practise alone" on each quiz in the library plays it on this device (for
+  example a parent handing the phone to a child): every answer is marked at once with the right answer and
+  explanation, with points, partial credit and a summary at the end. Nothing is saved.
+- [ ] Long-form or reflection answers marked by the teacher (not started)
+- [ ] Live-quiz questions in the site's spaced-repetition review (not started; needs the child's profile link
+  from Phase 7)
+
+### Verification (2026-12-16)
+
+| Check | Result |
+|---|---|
+| Unit tests (`npx vitest run src/play`) | 59 passed (3 new for practice) |
+| Rules tests (`tests/rules/play.rules.test.ts`) | 23 passed (6 new for homework: own-pace answers, forged or missing starts, time limit, closing, late joining, at most a week) |
+| Homework end-to-end (`node tests/e2e/homework.e2e.mjs`, same setup as the live test) | Passed, 20 checks, no page errors: hosting as homework, two players at their own pace, a question timing out, a late answer refused by the server, a reload mid-way, host progress, closing and shared scores, the report, joining after closing refused, solo practice right, wrong and summary |
+| Live end-to-end (`npm run test:e2e`) | Still passes, 46 checks |
+| Browser check | Library, hosting dialog and practice at 390 px and 1280 px in English and Bangla, switching language on the page: no horizontal overflow, no page errors |
+
 ## Next
 
-Phase 2b (more question types). See `IMPLEMENTATION_PLAN.md`.
+Phase 3 leftovers (teacher-marked long answers, spaced repetition) or Phase 4 (game modes). See
+`IMPLEMENTATION_PLAN.md`.

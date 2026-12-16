@@ -1,7 +1,9 @@
 /** /play/screen/:id: full-screen view for a projector or TV. It only shows; the host console controls. */
 import { Maximize, Users } from 'lucide-react'
 import { motion } from 'framer-motion'
+import { useEffect } from 'react'
 import { useParams } from 'react-router-dom'
+import { speak } from '../../lib/speech'
 import { useT } from '../../i18n/useT'
 import { HostGate } from '../components/HostGate'
 import { QuestionView } from '../components/QuestionView'
@@ -24,6 +26,13 @@ function BigScreen() {
   const { L, N, lang } = useT()
   const { game: g, active, board, answeredNow, serverNow } = useHostGame(id)
   useTick(250)
+  // A listening question is read aloud for the whole room when it opens.
+  const opened = g?.state.phase === 'question' ? g.state.q : -1
+  const say = g && opened >= 0 && g.questions[opened]?.type === 'audio' ? g.questions[opened].say : undefined
+  useEffect(() => {
+    if (say?.text) void speak(say.text, say.lang, say.clip ? { clipId: say.clip } : {})
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [opened])
   if (!g) return <Center><p className="text-3xl">{g === null ? L('খেলাটি পাওয়া যায়নি।', 'Game not found.') : L('লোড হচ্ছে...', 'Loading...')}</p></Center>
 
   const phase = g.state.phase

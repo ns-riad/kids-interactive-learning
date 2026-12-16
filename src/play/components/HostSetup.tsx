@@ -1,8 +1,8 @@
 /** Choices made before hosting: who may join and how the game runs. */
-import { Play, X } from 'lucide-react'
+import { CalendarClock, Play, Radio, X } from 'lucide-react'
 import { useState } from 'react'
 import { useT } from '../../i18n/useT'
-import { defaultGameSettings, type GameSettings, type IdentityMode } from '../engine/types'
+import { defaultGameSettings, HOMEWORK_HOURS, type GameSettings, type IdentityMode } from '../engine/types'
 import { btnMain, btnSoft, input } from './ui'
 
 const STORE = 'khelaghor-play-game-settings'
@@ -14,9 +14,25 @@ export const lastGameSettings = (): GameSettings => {
   }
 }
 
-export function HostSetup({ title, onStart, onClose, busy, error }: { title: string; onStart: (gs: GameSettings) => void; onClose: () => void; busy: boolean; error: string }) {
-  const { L } = useT()
+export function HostSetup({
+  title,
+  onStart,
+  onClose,
+  busy,
+  error,
+}: {
+  title: string
+  /** `homeworkHours` is null for a live game, else how long the homework stays open. */
+  onStart: (gs: GameSettings, homeworkHours: number | null) => void
+  onClose: () => void
+  busy: boolean
+  error: string
+}) {
+  const { L, N } = useT()
   const [gs, setGs] = useState<GameSettings>(lastGameSettings)
+  const [homework, setHomework] = useState(false)
+  const [hours, setHours] = useState<number>(24)
+  const hoursLabel = (h: number) => (h < 24 ? L(`${N(h)} ঘণ্টা`, `${h} hour${h > 1 ? 's' : ''}`) : L(`${N(h / 24)} দিন`, `${h / 24} day${h > 24 ? 's' : ''}`))
   const set = <K extends keyof GameSettings>(k: K, v: GameSettings[K]) => setGs((g) => ({ ...g, [k]: v }))
   const toggle = (k: keyof GameSettings, label: string, help: string) => (
     <label className="flex items-start gap-3 rounded-2xl bg-cream/60 p-3">
@@ -37,6 +53,36 @@ export function HostSetup({ title, onStart, onClose, busy, error }: { title: str
           </button>
         </div>
         <div className="mt-4 grid gap-3">
+          <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={L('কীভাবে খেলা হবে', 'How it is played')}>
+            {[false, true].map((hw) => (
+              <button
+                key={String(hw)}
+                role="radio"
+                aria-checked={homework === hw}
+                data-mode={hw ? 'homework' : 'live'}
+                onClick={() => setHomework(hw)}
+                className={`flex flex-col items-center gap-1 rounded-2xl p-3 text-center shadow-sm ${homework === hw ? 'bg-sky text-white' : 'bg-cream/70'}`}
+              >
+                {hw ? <CalendarClock /> : <Radio />}
+                <b className="text-lg leading-snug">{hw ? L('বাড়ির কাজ', 'Homework') : L('লাইভ খেলা', 'Live game')}</b>
+                <span className="text-sm leading-snug opacity-80">
+                  {hw ? L('নির্দিষ্ট সময় খোলা, যে যার মতো খেলবে', 'Open for a set time, each at their own pace') : L('সবাই একসাথে, আপনি চালাবেন', 'Everyone together, you lead')}
+                </span>
+              </button>
+            ))}
+          </div>
+          {homework && (
+            <label className="flex flex-col gap-1 text-lg font-bold">
+              {L('কতক্ষণ খোলা থাকবে', 'Open for')}
+              <select className={input} value={hours} onChange={(e) => setHours(Number(e.target.value))} data-hours>
+                {HOMEWORK_HOURS.map((h) => (
+                  <option key={h} value={h}>
+                    {hoursLabel(h)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           <label className="flex flex-col gap-1 text-lg font-bold">
             {L('খেলোয়াড়দের পরিচয়', 'How players are named')}
             <select className={input} value={gs.identity} onChange={(e) => set('identity', e.target.value as IdentityMode)}>
@@ -50,13 +96,21 @@ export function HostSetup({ title, onStart, onClose, busy, error }: { title: str
             <input className={input} value={gs.customField} maxLength={30} onChange={(e) => set('customField', e.target.value)} />
           </label>
           {toggle('guests', L('অতিথিরা যোগ দিতে পারবে', 'Guests can join'), L('পিন জানলে যে কেউ অ্যাকাউন্ট ছাড়া যোগ দিতে পারবে।', 'Anyone with the PIN can join without an account.'))}
-          {toggle('approve', L('ঢোকার আগে অনুমতি লাগবে', 'Approve each player'), L('আপনি অনুমতি দিলে তবেই খেলোয়াড় খেলতে পারবে।', 'Players wait until you let them in.'))}
-          {toggle('lateJoin', L('দেরিতে যোগ দেওয়া যাবে', 'Allow late joining'), L('খেলা শুরুর পরেও যোগ দেওয়া যাবে।', 'Players can join after the game starts.'))}
-          {toggle('leaderboard', L('স্কোর তালিকা দেখাও', 'Show the leaderboard'), L('প্রশ্নের মাঝে সেরা খেলোয়াড়দের দেখাও।', 'Show the top players between questions.'))}
-          {toggle('lockWhenAllAnswered', L('সবাই উত্তর দিলে প্রশ্ন বন্ধ', 'Close when everyone has answered'), L('সময় শেষের আগেই ফলাফল দেখাও।', 'Show results without waiting for the timer.'))}
-          {toggle('autoAdvance', L('নিজে থেকে এগোবে', 'Move on automatically'), L('ফলাফল আর স্কোর কয়েক সেকেন্ড দেখিয়ে পরের প্রশ্নে যাবে।', 'Show results and scores for a few seconds, then go on.'))}
+          {!homework && (
+            <>
+              {toggle('approve', L('ঢোকার আগে অনুমতি লাগবে', 'Approve each player'), L('আপনি অনুমতি দিলে তবেই খেলোয়াড় খেলতে পারবে।', 'Players wait until you let them in.'))}
+              {toggle('lateJoin', L('দেরিতে যোগ দেওয়া যাবে', 'Allow late joining'), L('খেলা শুরুর পরেও যোগ দেওয়া যাবে।', 'Players can join after the game starts.'))}
+              {toggle('leaderboard', L('স্কোর তালিকা দেখাও', 'Show the leaderboard'), L('প্রশ্নের মাঝে সেরা খেলোয়াড়দের দেখাও।', 'Show the top players between questions.'))}
+              {toggle('lockWhenAllAnswered', L('সবাই উত্তর দিলে প্রশ্ন বন্ধ', 'Close when everyone has answered'), L('সময় শেষের আগেই ফলাফল দেখাও।', 'Show results without waiting for the timer.'))}
+              {toggle('autoAdvance', L('নিজে থেকে এগোবে', 'Move on automatically'), L('ফলাফল আর স্কোর কয়েক সেকেন্ড দেখিয়ে পরের প্রশ্নে যাবে।', 'Show results and scores for a few seconds, then go on.'))}
+            </>
+          )}
         </div>
-        {error && <p className="mt-3 text-lg text-berry" role="alert">{error}</p>}
+        {error && (
+          <p className="mt-3 text-lg text-berry" role="alert">
+            {error}
+          </p>
+        )}
         <div className="mt-5 flex justify-end gap-3">
           <button className={btnSoft} onClick={onClose}>
             {L('বাতিল', 'Cancel')}
@@ -66,10 +120,10 @@ export function HostSetup({ title, onStart, onClose, busy, error }: { title: str
             disabled={busy}
             onClick={() => {
               localStorage.setItem(STORE, JSON.stringify(gs))
-              onStart(gs)
+              onStart(gs, homework ? hours : null)
             }}
           >
-            <Play /> {busy ? L('তৈরি হচ্ছে...', 'Setting up...') : L('খেলা শুরু করুন', 'Host now')}
+            <Play /> {busy ? L('তৈরি হচ্ছে...', 'Setting up...') : homework ? L('বাড়ির কাজ দিন', 'Set homework') : L('খেলা শুরু করুন', 'Host now')}
           </button>
         </div>
       </div>

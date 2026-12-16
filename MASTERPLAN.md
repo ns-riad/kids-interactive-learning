@@ -35,21 +35,26 @@ Khelaghor Kids
 │   ├── Book pages, reader, lesson player ................. [x]
 │   ├── Quizzes for every lesson (2,081 questions) ........ [x]
 │   ├── Interactive steps: Bangla, English (all lessons) .. [x]
-│   ├── Interactive steps: Math (4 of 40 lessons) ......... [~]
+│   ├── Interactive steps: Math (40 of 40 lessons) ........ [x]
 │   ├── Explore-further items per lesson (4 of 213) ....... [~]
-│   ├── Teacher notes per lesson (10 of 213) .............. [~]
+│   ├── Teacher notes per lesson (213 of 213) ............. [x]  docs/plans/teacher-notes.md
 │   └── Owner check of text against the printed books ..... [ ]
 ├── Learning engine: spaced repetition, review, grades .... [x]  docs/plans/textbooks.md#learning-engine
 ├── Pre-School (class 0) .................................. [x]  docs/plans/preschool.md
+│   └── Sorting game, first words for ages 1 to 3 ......... [x]
 ├── Accounts, sync, teaching area, reports ................ [x]  docs/plans/accounts-and-teaching.md
-│   └── Teacher's own word cards for a lesson ............. [ ]
+│   ├── Teacher's own word cards for a lesson ............. [x]
+│   └── Privacy page, progress backup and restore ......... [x]
 ├── Drawing on book pages and My drawings ................. [x]  docs/plans/drawing-and-rewards.md
+│   └── Trace-the-dots, print a drawing, weekly goal ...... [x]
 ├── Rewards: 180 stickers, achievement medals ............. [x]  docs/plans/drawing-and-rewards.md#rewards
 ├── Voice (ElevenLabs clips and device voice) ............. [~]  docs/plans/voice.md
 ├── Explore further (enrichment track) .................... [~]  docs/plans/explore.md
 └── Live quiz (Kahoot-style, /play) ....................... [~]  docs/academy-play/IMPLEMENTATION_PLAN.md
     ├── Phase 1: live game, reports, exports .............. [x]  docs/academy-play/IMPLEMENTATION_PROGRESS.md
-    └── Phases 2b to 10 ................................... [ ]
+    ├── Phase 2b: six more question types ................. [x]
+    ├── Phase 3: homework and solo practice ............... [~]
+    └── Phases 4 to 10 .................................... [ ]
 ```
 
 Plan files:
@@ -57,6 +62,7 @@ Plan files:
 | Module | Plan and progress |
 |---|---|
 | Textbooks, lessons, learning engine | [docs/plans/textbooks.md](docs/plans/textbooks.md) |
+| Teacher notes per lesson | [docs/plans/teacher-notes.md](docs/plans/teacher-notes.md) |
 | Pre-School | [docs/plans/preschool.md](docs/plans/preschool.md) |
 | Accounts, sync, teaching, reports | [docs/plans/accounts-and-teaching.md](docs/plans/accounts-and-teaching.md) |
 | Drawing, My drawings, stickers, medals | [docs/plans/drawing-and-rewards.md](docs/plans/drawing-and-rewards.md) |
@@ -69,37 +75,40 @@ Plan files:
 ## 4. Work in progress
 
 Started 2026-12-15, worked on in parallel. Each stream ticks items in its own plan file as it goes, so if work
-stops midway, the plan file shows exactly what is finished. When a stream is done, its line moves to "Done".
+stops midway, the plan file shows exactly what is finished. When a stream is done, its line moves to "Done" below.
 
 | Stream | Scope | Progress kept in |
 |---|---|---|
-| A | Live quiz Phase 2b (more question types), then Phase 3 (homework and solo practice) | [IMPLEMENTATION_PROGRESS.md](docs/academy-play/IMPLEMENTATION_PROGRESS.md) |
-| B | Math interactive steps for Class 1 and 2 Math, and Math teacher notes | [textbooks.md](docs/plans/textbooks.md#math-interactive-steps) |
-| C | Teacher notes for every Bangla and English lesson | [teacher-notes.md](docs/plans/teacher-notes.md) |
-| D | Teacher word cards, privacy page, progress export | [accounts-and-teaching.md](docs/plans/accounts-and-teaching.md) |
-| E | Trace-the-dots on book pages, print a drawing, weekly goal | [drawing-and-rewards.md](docs/plans/drawing-and-rewards.md) |
-| F | Pre-School sorting game and first words for ages 1 to 3 | [preschool.md](docs/plans/preschool.md) |
 | (other) | Explore: five playable ladders, 60 levels each; coloured chess pieces, tangram side controls and parental level unlock; upper-class bands reserved | [explore.md](docs/plans/explore.md) |
+
+Done in this round (2026-12-16):
+
+| Stream | Result | Plan |
+|---|---|---|
+| A | Live quiz: fill in the blanks, number answer, pair matching, sorting into groups, pin on a picture, listen and answer; homework games with a closing time; solo practice | [IMPLEMENTATION_PROGRESS.md](docs/academy-play/IMPLEMENTATION_PROGRESS.md) |
+| B | Math interactive steps for all 40 Class 1 and 2 Math lessons (16 step kinds), Math teacher notes | [textbooks.md](docs/plans/textbooks.md#math-interactive-steps) |
+| C | Teacher notes for all 173 Bangla and English lessons | [teacher-notes.md](docs/plans/teacher-notes.md) |
+| D | Teacher word cards shown to linked students, privacy page, progress backup and restore | [accounts-and-teaching.md](docs/plans/accounts-and-teaching.md) |
+| E | Trace-the-dots on book pages, print a drawing, weekly goal with a medal | [drawing-and-rewards.md](docs/plans/drawing-and-rewards.md) |
+| F | Pre-School sorting game and first words (family, body, home) for ages 1 to 3 | [preschool.md](docs/plans/preschool.md) |
 
 ## 5. Next up (in order)
 
 The owner may reorder this list. Take the top item that is not blocked.
 
-1. **Math interactive steps** for Class 1 and Class 2 Math: counting, comparing, number line, adding with
-   objects, shapes, money and time (36 lessons have only the book pages and the quiz).
-   [textbooks.md: Math steps](docs/plans/textbooks.md#math-interactive-steps)
-2. **Explore further content**: 1 to 3 harder, optional challenges per lesson, and the first Explore games
-   (4x4 sudoku, tangram, mental maths with beads, chess basics). [explore.md](docs/plans/explore.md)
-3. **Owner check of lesson text** against the printed books, book by book (blocked on the owner's time; a
-   checklist per book is prepared first). [textbooks.md: review](docs/plans/textbooks.md#owner-review)
+1. **Owner check of lessons** against the printed books, book by book: lesson text, words and quiz answers, and
+   now also the Math steps on each page. [textbooks.md: review](docs/plans/textbooks.md#owner-review)
+2. **Deploy the Firestore rules** after this round (new `customCards` and `cardLinks` rules for word cards; homework games and tighter answer checks for the live quiz):
+   `npx firebase-tools deploy --only firestore:rules --project kids-learning-academy-efd6e`.
+3. **Explore further content**: 1 to 3 harder, optional challenges per lesson, bead-frame mental maths,
+   step-by-step drawing, magic squares. Owned by the Explore work. [explore.md](docs/plans/explore.md)
 4. **Pre-School quiz voice clips** (231 clips, about 7,100 characters): blocked on the ElevenLabs monthly
    quota. Run `npm run voices -- --book=preschool --quiz` when it resets. [voice.md](docs/plans/voice.md)
-5. **Teacher's own word cards** added to a lesson and shown to their students.
-   [accounts-and-teaching.md](docs/plans/accounts-and-teaching.md#teacher-word-cards)
-6. **More teacher notes** for lessons (10 of 213 have them).
-7. **Live quiz Phase 2b**: more question types. [IMPLEMENTATION_PLAN.md](docs/academy-play/IMPLEMENTATION_PLAN.md)
-8. **Trace-the-dots mode** on book drawing pages, with a "well done" check when the dots are covered.
-   [drawing-and-rewards.md](docs/plans/drawing-and-rewards.md#not-started)
+5. **Live quiz next**: rest of Phase 3 (teacher-marked long answers; live quiz questions into spaced
+   repetition, which needs the Phase 7 link from a player to a child), then Phases 4 to 10.
+   [IMPLEMENTATION_PLAN.md](docs/academy-play/IMPLEMENTATION_PLAN.md)
+6. **Small extras**: stickers placed on a drawing, avatar items unlocked by medals, tap a word on the book page
+   to hear it, English dialogue step with two voices.
 
 ## 6. Platform and app shell (done)
 

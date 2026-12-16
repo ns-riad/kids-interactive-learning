@@ -23,6 +23,8 @@ children/{childId}                         ownerUid, memberUids[], classCodes[],
 children/{childId}/drawings/{bookId_page}  bookId, page, at, saved, png (bytes) or gone
 classes/{code}                             teacherUid, teacherName, name, createdAt
 sessions/{id}                              teacherUid, at, minutes, childIds[], childNames[], lessonIds[], note
+customCards/{id}                           ownerUid, lessonId, word, meaning?, emoji?, lang, createdAt
+cardLinks/{ownerUid}_{readerUid}           ownerUid, readerUid, childId (a child linked to both grown-ups)
 games/... (live quiz)                      see docs/academy-play/ARCHITECTURE.md
 ```
 
@@ -44,11 +46,29 @@ games/... (live quiz)                      see docs/academy-play/ARCHITECTURE.md
 
 ### Teacher word cards
 
-- [ ] A teacher adds their own word card (word, picture or emoji, optional voice by the device) to a lesson; their
-  linked students see it in that lesson and its quiz. Needs a `customCards` collection and rules.
+A teacher (or a parent) adds their own word card (word, optional meaning, an emoji picture, spoken by the device
+voice) to a lesson; every child linked to them sees it in that lesson, its quiz and the daily review. Any grown-up
+who shares a child with the card's maker may read it: a `cardLinks` document names the shared child and the rules
+check that the child still links both. Cards are read once per grown-up on sync (at most every 10 minutes) and
+kept on the device (`src/lib/customCards.ts`), so they work offline.
+
+- [x] Data and rules: `customCards`, `cardLinks` (2026-12-15)
+- [x] Rules tests: `tests/rules/cards.rules.test.ts` (2026-12-15)
+- [x] Teaching UI: add, edit, delete cards per lesson (2026-12-15)
+- [x] Lesson step "From your teacher" (2026-12-15)
+- [x] Quiz and daily review questions (stable ids `<lessonId>:t-<cardId>`) (2026-12-15)
+- [x] Offline cache, refreshed on sync (2026-12-15)
+
+### Privacy note
+
+- [x] Privacy page for parents (`/privacy`, `src/pages/Privacy.tsx`), linked from the grown-ups page, Bangla and English (2026-12-15).
+
+### Progress backup
+
+- [x] Export a child's progress as a JSON file (backup without an account; drawings not included) (2026-12-15).
+- [x] Import a backup file, with a confirm: a learner already on the device is merged with `mergeKid`, a new one is
+  added (`src/lib/progress/backup.ts`) (2026-12-15).
 
 ### Other
 
-- [ ] A short privacy note page for parents (what is stored, where, how to delete).
 - [ ] Parent view of live-quiz results for their child (live quiz Phase 7).
-- [ ] Export a child's progress as a file (backup without an account).

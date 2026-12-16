@@ -38,6 +38,10 @@ A player writes `games/{id}/answers/{uid}_{q}` once:
 { uid, q, value, at: serverTimestamp(), anchor: <state.anchor as read>, usedMs: <state.usedMs> }
 ```
 
+`value` is a number (choice, slider, number answer), a short text (typed answer, word cloud) or a list of at
+most 8 numbers or words of at most 40 letters (multi-select, ordering, the words of a fill-in, the match for each
+pair, the group for each item, or a pin's `[x, y]` in percent of the picture).
+
 The rules check that the question is open, that `anchor` and `usedMs` match the current state (so the answer
 belongs to this run of the clock), that `at` is the server's time, and that it arrived before
 `anchor + leftMs + 500 ms`. Response time = `usedMs + (at - anchor)`, measured entirely on the server's clock.
@@ -69,3 +73,16 @@ If the host's tab reloads, it reads the state and carries on from there.
 Each player listens to the game document and the board document. A class of 30 playing 15 questions uses a few
 thousand reads, well inside the free daily quota. The design is meant for a class or a family, roughly up to 100
 players; larger games have not been load-tested.
+
+## Homework (self-paced)
+
+A homework game has `mode: 'homework'` and `closesAt` (server time, at most about a week ahead). The host does
+not run the phases: `state.phase` stays `lobby` until the host closes it (`ended`). Each player:
+
+1. joins as for a live game (allowed until `closesAt`);
+2. opens question `q` by creating `games/{id}/starts/{uid}_{q}` with `at: serverTimestamp()` (once only);
+3. answers with `anchor` = that start time and `usedMs: 0`; the rules check the start, the question's time limit
+   (`questions[q].time` seconds plus 1.5 s) and `closesAt`.
+
+Response time = `at - anchor`, again on the server's clock. Closing writes `closesAt` = now, publishes the board
+and ends the game, so players see their score and place.

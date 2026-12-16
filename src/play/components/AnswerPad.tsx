@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useT } from '../../i18n/useT'
 import { isValidAnswer } from '../engine/questions'
 import type { AnswerValue, PublicQuestion } from '../engine/types'
+import { BlanksPad, ClassifyPad, ListenButton, MatchPad, NumberPad, PinPad } from './NewTypes'
 import { btnMain, input, OPTION_STYLES, OptionBadge, OptionContent } from './ui'
 
 export function AnswerPad({ q, onAnswer, busy }: { q: PublicQuestion; onAnswer: (v: AnswerValue) => void; busy: boolean }) {
@@ -21,6 +22,23 @@ export function AnswerPad({ q, onAnswer, busy }: { q: PublicQuestion; onAnswer: 
       return <Slider q={q} onAnswer={onAnswer} busy={busy} />
     case 'order':
       return <Order q={q} onAnswer={onAnswer} busy={busy} />
+    case 'blanks':
+      return <BlanksPad q={q} onAnswer={onAnswer} busy={busy} />
+    case 'number':
+      return <NumberPad q={q} onAnswer={onAnswer} busy={busy} />
+    case 'match':
+      return <MatchPad q={q} onAnswer={onAnswer} busy={busy} />
+    case 'classify':
+      return <ClassifyPad q={q} onAnswer={onAnswer} busy={busy} />
+    case 'pin':
+      return <PinPad q={q} onAnswer={onAnswer} busy={busy} />
+    case 'audio':
+      return (
+        <div className="flex flex-col gap-4">
+          <ListenButton q={q} />
+          <Tiles q={q} onPick={(i) => onAnswer(i)} busy={busy} />
+        </div>
+      )
   }
 }
 

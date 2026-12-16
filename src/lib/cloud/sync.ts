@@ -7,6 +7,7 @@
  * learners are read from the account and merged in.
  */
 import { DRAWING_CHANGED, DRAWINGS_ARRIVED, drawingMeta, forgetKidDrawings, listDrawings, loadDrawing, markSynced, takeFromCloud } from '../drawings'
+import { clearCards, loadCards, storeCards, type CustomCard } from '../customCards'
 import type { KidProgress, Profile, ProgressStore } from '../progress/ProgressStore'
 import type * as FB from './firebase'
 import { fingerprint, mergeKid } from './merge'
@@ -18,6 +19,8 @@ const DRAWING_DELAY = 8000
 /** Firestore documents hold at most 1 MiB; a drawing bigger than this is shrunk for the account. */
 const MAX_DRAWING_BYTES = 700_000
 const PULL_GAP = 60_000
+/** Word cards from teachers change rarely: read them at most this often (or when a child is linked to someone new). */
+const CARDS_GAP = 10 * 60_000
 
 /** What this device remembers about the account and each learner's copy in it. */
 export type CloudMeta = {
@@ -32,9 +35,11 @@ export type CloudMeta = {
   synced: Record<string, string>
   /** Server time of the newest drawing read from the account, per learner. */
   drawingsSeen: Record<string, number>
+  /** Word cards: the child through which this grown-up may read each other grown-up's cards. */
+  cardLinks: Record<string, string>
 }
 
-const emptyMeta = (): CloudMeta => ({ wanted: false, uid: null, link: {}, owner: {}, classCodes: {}, synced: {}, drawingsSeen: {} })
+const emptyMeta = (): CloudMeta => ({ wanted: false, uid: null, link: {}, owner: {}, classCodes: {}, synced: {}, drawingsSeen: {}, cardLinks: {} })
 
 export function loadMeta(): CloudMeta {
   try {
@@ -67,6 +72,7 @@ const fp = (profile: Profile, progress: KidProgress) => fingerprint({ profile, p
 
 export function createSync(store: ProgressStore, fb: typeof FB, uid: string, onState: (s: SyncState) => void) {
   let meta = loadMeta()
+  if (meta.uid !== uid) meta.cardLinks = {}
   meta.uid = uid
   meta.wanted = true
   saveMeta(meta)
@@ -182,6 +188,39 @@ export function createSync(store: ProgressStore, fb: typeof FB, uid: string, onS
     if (arrived) window.dispatchEvent(new Event(DRAWINGS_ARRIVED))
   }
 
+  /**
+   * Reads the word cards of every grown-up linked to a child on this device (their own and
+   * the teachers'), one query per grown-up, and keeps them on the device for offline use.
+   */
+  async function syncCards(remote: FB.ChildDoc[]) {
+    const owners: Record<string, string[]> = {}
+    for (const r of remote) owners[r.profile.id] = r.memberUids
+    const prev = loadCards()
+    if (fingerprint(prev.owners) === fingerprint(owners) && Date.now() - prev.at < CARDS_GAP) return
+    const fetched: Record<string, CustomCard[]> = {}
+    for (const o of new Set(Object.values(owners).flat())) {
+      try {
+        if (o !== uid) {
+          const child = remote.find((r) => r.memberUids.includes(o) && r.memberUids.includes(uid))
+          if (!child) continue
+          if (meta.cardLinks[o] !== child.profile.id) {
+            await fb.linkCards(o, child.profile.id)
+            meta.cardLinks[o] = child.profile.id
+            saveMeta(meta)
+          }
+        }
+        fetched[o] = await fb.cardsOf(o)
+      } catch (e) {
+        if ((e as { code?: string }).code !== 'permission-denied') throw e
+        // The link went stale (a class was left): make it again next time.
+        delete meta.cardLinks[o]
+        saveMeta(meta)
+        fetched[o] = []
+      }
+    }
+    storeCards(owners, fetched)
+  }
+
   let lastPull = 0
   /** Reads the account, merges it into this device, then saves what is newer here. */
   async function pull() {
@@ -211,6 +250,7 @@ export function createSync(store: ProgressStore, fb: typeof FB, uid: string, onS
     store.applyCloud(upsert, remove)
     await push()
     await syncDrawings()
+    await syncCards(remote)
   }
 
   // ---- watch the device ----
@@ -308,7 +348,9 @@ export function afterSignOut(store: ProgressStore, uid: string, removeOwn: boole
   }
   meta.uid = null
   meta.wanted = false
+  meta.cardLinks = {}
   saveMeta(meta)
+  clearCards()
   store.applyCloud([], remove)
 }
 

@@ -7,6 +7,7 @@ import { banglaConsonants, banglaVowels } from '../bangla-alphabet'
 import { englishLetters } from '../english-alphabet'
 import { bnQuizWords, enQuizWords, preschoolQuizzes } from '../preschool-quiz'
 import { books, lessonsOf, quizItemById } from './index'
+import { checkMathStep, isMathStep } from './mathSteps'
 import type { Book, Choice, Pic } from './types'
 
 const publicDir = join(__dirname, '../../../public')
@@ -109,5 +110,24 @@ describe('Pre-School quizzes', () => {
 
   it('are found by the daily review', () => {
     for (const [, items] of all) for (const q of items) expect(quizItemById(q.id)).toBe(q)
+  })
+})
+
+describe('math lessons', () => {
+  const math = books.filter((b) => b.subject === 'math').flatMap((b) => lessonsOf(b))
+
+  it('every math lesson has 1 to 3 interactive math steps and a teacher note', () => {
+    for (const l of math) {
+      const n = (l.content?.steps ?? []).filter(isMathStep).length
+      expect(n, `${l.id} math steps`).toBeGreaterThanOrEqual(1)
+      expect(n, `${l.id} math steps`).toBeLessThanOrEqual(3)
+      expect(l.content?.teacherNotes?.bn, `${l.id} teacher note`).toBeTruthy()
+      expect(l.content?.teacherNotes?.en, `${l.id} teacher note`).toBeTruthy()
+    }
+  })
+
+  it('math step data is valid', () => {
+    const problems = math.flatMap((l) => (l.content?.steps ?? []).filter(isMathStep).flatMap((s) => checkMathStep(s).map((p) => `${l.id} ${p}`)))
+    expect(problems).toEqual([])
   })
 })

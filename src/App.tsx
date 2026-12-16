@@ -15,12 +15,15 @@ import { HearAndFind, PictureToLetter } from './modules/letters/LetterQuizzes'
 import { LetterTrace } from './modules/letters/LetterTrace'
 import { AddGame, CountGame, OddOneOutGame, PatternsGame, PuzzleGame, ShapesGame } from './modules/math/MathGames'
 import { RhymeList, RhymePlayer } from './modules/rhymes/Rhymes'
+import { SortGame } from './modules/math/SortGame'
+import { FirstWords } from './modules/words/FirstWords'
 import { BookMap } from './pages/BookMap'
 import { Explore } from './pages/Explore'
 import { Gradebook } from './pages/Gradebook'
 import { LessonPlayer } from './pages/LessonPlayer'
 import { ModuleHub } from './pages/ModuleHub'
 import { Parents } from './pages/Parents'
+import { Privacy } from './pages/Privacy'
 import { PreSchool } from './pages/PreSchool'
 import { PreschoolQuiz } from './pages/PreschoolQuiz'
 import { Profiles } from './pages/Profiles'
@@ -104,12 +107,14 @@ export default function App() {
           <Route path="/preschool/bangla/trace" element={<Activity id="bn-trace" voice="bn"><LetterTrace items={bnAll} lang="bn" activityId="bn-trace" /></Activity>} />
           <Route path="/preschool/bangla/find" element={<Activity id="bn-find" voice="bn"><HearAndFind groups={bnGroups} lang="bn" activityId="bn-find" /></Activity>} />
           <Route path="/preschool/bangla/picture" element={<Activity id="bn-picture" voice="bn"><PictureToLetter groups={bnGroups} lang="bn" activityId="bn-picture" /></Activity>} />
+          <Route path="/preschool/bangla/words" element={<Activity id="bn-words" voice="bn"><FirstWords lang="bn" activityId="bn-words" /></Activity>} />
 
           <Route path="/preschool/english" element={<ModuleHub moduleId="english" />} />
           <Route path="/preschool/english/letters" element={<Activity id="en-letters" voice="en"><LetterGallery items={englishLetters} lang="en" activityId="en-letters" /></Activity>} />
           <Route path="/preschool/english/trace" element={<Activity id="en-trace" voice="en"><LetterTrace items={englishLetters} lang="en" activityId="en-trace" /></Activity>} />
           <Route path="/preschool/english/find" element={<Activity id="en-find" voice="en"><HearAndFind groups={enGroups} lang="en" activityId="en-find" /></Activity>} />
           <Route path="/preschool/english/picture" element={<Activity id="en-picture" voice="en"><PictureToLetter groups={enGroups} lang="en" activityId="en-picture" /></Activity>} />
+          <Route path="/preschool/english/words" element={<Activity id="en-words" voice="en"><FirstWords lang="en" activityId="en-words" /></Activity>} />
 
           <Route path="/preschool/math" element={<ModuleHub moduleId="math" />} />
           <Route path="/preschool/math/count" element={<Activity id="math-count"><CountGame /></Activity>} />
@@ -118,6 +123,7 @@ export default function App() {
           <Route path="/preschool/math/add" element={<Activity id="math-add"><AddGame /></Activity>} />
           <Route path="/preschool/math/odd" element={<Activity id="math-odd"><OddOneOutGame /></Activity>} />
           <Route path="/preschool/math/puzzle" element={<Activity id="math-puzzle"><PuzzleGame /></Activity>} />
+          <Route path="/preschool/math/sort" element={<Activity id="math-sort"><SortGame /></Activity>} />
 
           <Route path="/preschool/quiz/:id" element={<PreschoolQuiz />} />
           <Route path="/preschool/rhymes" element={<RhymeList />} />
@@ -137,6 +143,7 @@ export default function App() {
           <Route path="/drawings" element={<Drawings />} />
           <Route path="/drawings/:bookId/:page" element={<DrawingPage />} />
           <Route path="/parents" element={<Parents />} />
+          <Route path="/privacy" element={<Privacy />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </CelebrationProvider>

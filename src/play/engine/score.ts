@@ -2,8 +2,8 @@
  * Scoring and the game report. Everything is worked out again from the stored answers, so the
  * live leaderboard, the report page and every export always agree with the saved data.
  */
-import { answerText, correctText, evaluate } from './questions'
-import { SCORED, type Answer, type KeyEntry, type Player, type PublicQuestion, type QuestionLog, type QuizSettings } from './types'
+import { answerText, correctText, evaluate, partMarks, pinDistance } from './questions'
+import { SCORED, type Answer, type KeyEntry, type Player, type PublicQuestion, type QuestionLog, type QuizSettings, type Spot } from './types'
 
 export const BASE_POINTS = 1000
 const STREAK_STEP = 100
@@ -112,6 +112,12 @@ export type QuestionRow = {
   pointsAwarded: number
   /** How many got full, part, or no credit. */
   partial: { full: number; part: number; none: number }
+  /** Blanks, matching, sorting: percent of answers with each blank, pair or item right. */
+  parts: number[]
+  /** Numerical answer and pin: average distance from the right value or spot (pin: percent of the picture width). */
+  avgOff: number | null
+  /** Pin: the right spot (from the key), to draw on the report. */
+  target?: Spot
   skipped: boolean
 }
 
@@ -278,20 +284,31 @@ export function buildReport(input: ReportInput): Report {
     const counts =
       q.type === 'truefalse'
         ? [0, 1].map((o) => ans.filter((r) => r.value === o).length)
-        : q.type === 'quiz' || q.type === 'poll'
+        : q.type === 'quiz' || q.type === 'poll' || q.type === 'audio'
           ? q.options.map((_, o) => ans.filter((r) => r.value === o).length)
           : q.type === 'multi'
-            ? q.options.map((_, o) => ans.filter((r) => Array.isArray(r.value) && r.value.includes(o)).length)
+            ? q.options.map((_, o) => ans.filter((r) => Array.isArray(r.value) && (r.value as unknown[]).includes(o)).length)
             : []
     const wrongTexts = new Map<string, number>()
     for (const r of ans) if (!r.correct && r.text) wrongTexts.set(r.text, (wrongTexts.get(r.text) ?? 0) + 1)
     const scored = SCORED[q.type]
     const pct = (correctCount / n) * 100
+    const marks = ans.map((r) => partMarks(q, keys[i] ?? { correct: [], accepted: [] }, r.value)).filter((m): m is boolean[] => !!m)
+    const partCount = q.type === 'blanks' ? (keys[i]?.blanks?.length ?? 0) : q.type === 'match' || q.type === 'classify' ? q.options.length : 0
+    const parts = Array.from({ length: partCount }, (_, k) => (ans.length ? (marks.filter((m) => m[k]).length / ans.length) * 100 : 0))
+    const offs = ans
+      .map((r) => {
+        const k = keys[i]
+        if (q.type === 'number' && typeof r.value === 'number' && k?.number) return Math.abs(r.value - k.number.answer)
+        if (q.type === 'pin' && Array.isArray(r.value) && r.value.length === 2 && k?.target) return pinDistance(Number(r.value[0]), Number(r.value[1]), k.target)
+        return null
+      })
+      .filter((x): x is number => x !== null && Number.isFinite(x))
     return {
       q: i,
       question: q,
       correctText: correctText(q, keys[i]),
-      correctIdx: ['quiz', 'multi', 'truefalse'].includes(q.type) ? keys[i]?.correct ?? [] : [],
+      correctIdx: ['quiz', 'multi', 'truefalse', 'audio'].includes(q.type) ? keys[i]?.correct ?? [] : [],
       answered: ans.length,
       correctCount: scored ? correctCount : 0,
       wrongCount: scored ? wrongCount : 0,
@@ -311,6 +328,9 @@ export function buildReport(input: ReportInput): Report {
         part: rs.filter((r) => r.fraction > 0 && r.fraction < 1).length,
         none: rs.filter((r) => r.fraction <= 0).length,
       },
+      parts,
+      avgOff: offs.length ? mean(offs) : null,
+      ...(keys[i]?.target ? { target: keys[i].target } : {}),
       skipped: false,
     }
   })

@@ -20,7 +20,7 @@ timer; the host gets live results and, afterwards, a full report with CSV, Excel
 | `src/play/engine/` | Pure logic with unit tests: types, question validation and marking, scoring and reports, PINs and names, import from book lessons and from CSV/Excel. No Firebase, no React. |
 | `src/play/firebase/` | `playApp.ts` (a second Firebase app for guests) and `api.ts` (every read, write and listener). |
 | `src/play/export/` | Report tables, CSV, Excel (exceljs, loaded on demand), Google Sheets (REST). |
-| `src/play/components/` | Shared UI: answer tiles and inputs, question view, timer, charts, leaderboard, podium, QR code, host setup dialog, sign-in gate. |
+| `src/play/components/` | Shared UI: answer tiles and inputs, question view, timer, charts, leaderboard, podium, QR code, host setup dialog, sign-in gate. `NewTypes.tsx` has the player, host and report views of the Phase 2b types and `TypeEditors.tsx` their editor fields. |
 | `src/play/pages/` | One file per screen (see below). |
 | `src/play/PlayRoutes.tsx` | Routes under `/play`, loaded lazily from `src/App.tsx`. |
 | `tests/rules/` | Firestore rules tests (emulator). |
@@ -39,6 +39,7 @@ timer; the host gets live results and, afterwards, a full report with CSV, Excel
 | `/play/screen/:id` | host | Projector view, opened in a new window |
 | `/play/reports`, `/play/reports/:id` | host | Past games, one game's report and downloads |
 | `/play/print/:id` | host | Printable report ("Save as PDF") |
+| `/play/practice/:id` | host | Solo practice of one of their quizzes on this device |
 
 Entry points: a **Live quiz** card in the teacher's room (`/teach`) and a **Live quiz** button on the child's home.
 
@@ -59,6 +60,7 @@ Entry points: a **Live quiz** card in the teacher's room (`/teach`) and a **Live
 | `games/{id}/secret/key` | host | host | The answer key |
 | `games/{id}/players/{uid}` | that player (join), host (approve/remove) | that player, host | Nickname, optional ID, approved, removed |
 | `games/{id}/answers/{uid}_{q}` | that player, once | that player, host | Value, server time, the question's clock anchor |
+| `games/{id}/starts/{uid}_{q}` | that player, once (homework only) | that player, host | When the player opened the question (server time) |
 | `games/{id}/board/live` | host | anyone signed in | Ranks and points shown to players |
 
 The report is never stored. `buildReport()` in `engine/score.ts` works it out from the stored answers each time,
@@ -69,7 +71,8 @@ so the live board, report page, CSV, Excel, PDF and Sheets always agree.
 - Speed scoring: a right answer scores from 1000 (instant) down to 500 (at the buzzer); "accuracy" scoring gives
   the full 1000. No time limit means no speed part.
 - Per question: standard, double, none, or a custom number of points.
-- Options: partial credit (multi-select, slider margin, ordering), negative marking, streak bonus (+100 for each
+- Options: partial credit (multi-select, slider margin, ordering, each blank, pair or sorted item, number
+  answers up to twice the allowed difference, pins just outside the circle), negative marking, streak bonus (+100 for each
   answer right in a row, at most +500).
 - Score % is out of the best possible total, streak bonus included. Equal scores share a rank.
 

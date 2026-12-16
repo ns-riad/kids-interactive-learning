@@ -2,7 +2,7 @@
  * The report as tables. CSV, Excel and Google Sheets all use these, so every export shows the
  * same numbers as the report page (all worked out from the stored answers by buildReport).
  */
-import { optionLabel } from '../engine/questions'
+import { optionLabel, promptText } from '../engine/questions'
 import type { Report } from '../engine/score'
 import { SCORED, type QType } from '../engine/types'
 import type { GameDoc } from '../firebase/api'
@@ -21,6 +21,25 @@ const typeName: Record<QType, string> = {
   order: 'Put in order',
   poll: 'Poll',
   wordcloud: 'Word cloud',
+  blanks: 'Fill in the blanks',
+  number: 'Number answer',
+  match: 'Matching pairs',
+  classify: 'Sort into groups',
+  pin: 'Pin on picture',
+  audio: 'Listen and answer',
+}
+
+/** Per-part results of a many-part question, e.g. "Blank 1: 80%; Blank 2: 40%". */
+export function partsText(q: Report['questions'][number]): string {
+  const t = q.question.type
+  if (q.avgOff !== null) return `Average distance from the answer: ${round1(q.avgOff)}${t === 'pin' ? '% of the picture width' : ''}`
+  if (!q.parts.length) return ''
+  return q.parts
+    .map((p, i) => {
+      const label = t === 'blanks' ? `Blank ${i + 1}` : optionLabel(q.question.options[i], i)
+      return `${label}: ${round1(p)}%`
+    })
+    .join('; ')
 }
 
 const sec = (msv: number | null) => (msv === null ? null : Math.round(msv / 100) / 10)
@@ -45,6 +64,8 @@ export function reportTables(g: GameDoc, r: Report): Table[] {
       ['Quiz', g.title],
       ['Instructor', g.hostName],
       ['Game PIN', g.pin],
+      ['Mode', g.mode === 'homework' ? 'Homework (self-paced)' : 'Live'],
+      ...(g.mode === 'homework' ? [['Open until', date(g.closesAt)?.toLocaleString() ?? ''] as Cell[]] : []),
       ['Started', date(started)?.toLocaleString() ?? ''],
       ['Ended', date(g.endedAt)?.toLocaleString() ?? 'Not ended'],
       ['Duration (minutes)', durationMs ? Math.round(durationMs / 600) / 100 : null],
@@ -131,11 +152,12 @@ export function reportTables(g: GameDoc, r: Report): Table[] {
       col('Common wrong answers', 'text', 30),
       col('Points awarded', 'int', 12),
       col('Full / part / no credit', 'text', 18),
+      col('Right per part', 'text', 30),
       col('Source lesson', 'text', 16),
     ],
     rows: r.questions.map((q) => [
       q.q + 1,
-      q.question.prompt,
+      promptText(q.question),
       typeName[q.question.type],
       q.correctText,
       q.answered,
@@ -149,6 +171,7 @@ export function reportTables(g: GameDoc, r: Report): Table[] {
       q.commonWrong.map((w) => `${w.text} (${w.n})`).join('; '),
       q.pointsAwarded,
       `${q.partial.full} / ${q.partial.part} / ${q.partial.none}`,
+      partsText(q),
       q.question.source?.lessonId ?? '',
     ]),
   }
@@ -175,7 +198,7 @@ export function reportTables(g: GameDoc, r: Report): Table[] {
         return [
           nick.get(a.uid) ?? a.uid,
           a.q + 1,
-          q.prompt,
+          promptText(q),
           a.answered ? a.text : '(no answer)',
           SCORED[q.type] ? (a.correct ? 'Yes' : 'No') : '',
           round1(a.fraction * 100),
@@ -202,7 +225,7 @@ export function reportTables(g: GameDoc, r: Report): Table[] {
       const labels = q.question.type === 'truefalse' ? ['True', 'False'] : q.question.options.map((o, i) => optionLabel(o, i))
       return labels.map((label, i) => [
         q.q + 1,
-        q.question.prompt,
+        promptText(q.question),
         label,
         q.correctIdx.includes(i) ? 'Yes' : '',
         q.counts[i] ?? 0,
@@ -230,8 +253,8 @@ function insightRows(r: Report, g: GameDoc): Cell[][] {
   const hard = [...scored].sort((a, b) => a.correctPct - b.correctPct).slice(0, 3).filter((q) => q.correctPct < 60)
   const easy = [...scored].sort((a, b) => b.correctPct - a.correctPct).slice(0, 3).filter((q) => q.correctPct >= 80)
   for (const q of hard)
-    out.push([`Needs review: question ${q.q + 1}`, `${round1(q.correctPct)}% right. "${q.question.prompt}"${q.commonWrong[0] ? `. Most common wrong answer: ${q.commonWrong[0].text}` : ''}`])
-  for (const q of easy) out.push([`Well understood: question ${q.q + 1}`, `${round1(q.correctPct)}% right. "${q.question.prompt}"`])
+    out.push([`Needs review: question ${q.q + 1}`, `${round1(q.correctPct)}% right. "${promptText(q.question)}"${q.commonWrong[0] ? `. Most common wrong answer: ${q.commonWrong[0].text}` : ''}`])
+  for (const q of easy) out.push([`Well understood: question ${q.q + 1}`, `${round1(q.correctPct)}% right. "${promptText(q.question)}"`])
   const mark = g.settings.passPercent || 50
   const support = r.players.filter((p) => !p.removed && p.percent < mark)
   if (support.length) out.push([`Below ${mark}%`, support.map((p) => `${p.nickname} (${round1(p.percent)}%)`).join(', ')])
