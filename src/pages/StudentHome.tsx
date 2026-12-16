@@ -194,13 +194,12 @@ export function StudentHome() {
           to="/explore"
           whileHover={reduce ? undefined : { y: -3, scale: 1.02 }}
           whileTap={{ scale: 0.97 }}
-          className="home-creative flex basis-full items-center justify-center gap-2 overflow-hidden rounded-full bg-gradient-to-r from-grape via-[#7a6cf0] to-sky px-4 py-3 text-lg font-extrabold whitespace-nowrap text-white shadow-[0_6px_18px_rgba(142,108,240,0.45)]"
+          className="home-creative flex grow basis-[calc(50%-0.375rem)] items-center justify-center gap-2 rounded-full bg-gradient-to-r from-grape to-sky px-3 py-3 text-lg font-extrabold whitespace-nowrap text-white shadow-[0_6px_18px_rgba(142,108,240,0.45)] sm:basis-[calc(25%-0.6rem)] sm:px-4"
         >
           <motion.span className="flex" animate={reduce ? undefined : { rotate: [0, -10, 10, 0], y: [0, -2, 0] }} transition={{ duration: 3, repeat: Infinity, repeatDelay: 1.5 }}>
-            <Puzzle size={22} />
+            <Puzzle size={22} className="shrink-0" />
           </motion.span>
-          <span>{L('সৃজনশীল জগৎ', 'Creative zone')}</span>
-          <span className="home-creative-hint min-w-0 truncate text-sm font-bold text-white/85">{L('দাবা, ট্যানগ্রাম, সুডোকু', 'chess, tangram, sudoku')}</span>
+          {L('সৃজনশীল জগৎ', 'Creative zone')}
         </MotionLink>
         {[
           { to: '/play', icon: Radio, label: L('লাইভ কুইজ', 'Live quiz'), color: 'text-berry' },
@@ -213,7 +212,7 @@ export function StudentHome() {
           <Link
             key={to}
             to={to}
-            className="lift flex grow basis-[calc(50%-0.375rem)] items-center justify-center gap-2 whitespace-nowrap rounded-full bg-white px-3 py-3 text-lg font-bold shadow sm:basis-[calc(33.33%-0.5rem)] sm:px-4"
+            className="lift flex grow basis-[calc(50%-0.375rem)] items-center justify-center gap-2 whitespace-nowrap rounded-full bg-white px-3 py-3 text-lg font-bold shadow sm:basis-[calc(25%-0.6rem)] sm:px-4"
           >
             <Icon size={22} className={color} /> {label}
           </Link>

@@ -47,7 +47,7 @@ export function AboutDeveloper() {
             <h2 className="mt-1 text-2xl leading-tight font-extrabold sm:text-3xl">{pick(developer.name)}</h2>
             <p className="mt-2 flex items-center gap-2 text-base font-bold text-ink/80">
               <GraduationCap size={20} className="shrink-0 text-grape" aria-hidden />
-              {L('কম্পিউটার ইঞ্জিনিয়ারিংয়ে পিএইচডি গবেষক', 'Ph.D. student, Computer Engineering')}
+              {L('পিএইচডি গবেষক, কম্পিউটার ইঞ্জিনিয়ারিং', 'Ph.D. student, Computer Engineering')}
             </p>
             <p className="mt-0.5 pl-7 text-base text-ink/65">University of Alabama in Huntsville</p>
 

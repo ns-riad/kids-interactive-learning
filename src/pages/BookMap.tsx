@@ -42,15 +42,20 @@ export function BookMap() {
               {L('কুইজের প্রশ্ন ভালোভাবে শেখা:', 'Quiz questions learned well:')} {N(Math.round(prog.mastery * 100))}%
             </p>
           )}
-          <Link
-            to={`/book/${book.id}/${upNext.no}`}
-            className={`lift mt-1 flex w-fit items-center gap-2 rounded-full ${style.bg} px-5 py-2 text-xl font-bold text-white shadow`}
-          >
-            <BookOpen size={22} /> {prog.done ? L('চালিয়ে যাই', 'Continue') : L('শুরু করি', 'Start')}
-          </Link>
-          <Link to="/grades" className="flex w-fit items-center gap-1 text-lg font-bold underline-offset-4 hover:underline">
-            <ClipboardList size={20} /> {L('গ্রেডবুক দেখি', 'See the gradebook')}
-          </Link>
+          <div className="mt-1 grid max-w-md grid-cols-2 gap-2">
+            <Link
+              to={`/book/${book.id}/${upNext.no}`}
+              className={`lift flex items-center justify-center gap-1.5 rounded-full ${style.bg} px-3 py-2.5 text-base font-bold whitespace-nowrap text-white shadow sm:gap-2 sm:text-xl`}
+            >
+              <BookOpen size={20} className="shrink-0" /> {prog.done ? L('চালিয়ে যাই', 'Continue') : L('শুরু করি', 'Start')}
+            </Link>
+            <Link
+              to="/grades"
+              className="lift flex items-center justify-center gap-1.5 rounded-full border-2 border-ink/10 bg-white px-3 py-2 text-base font-bold whitespace-nowrap shadow-sm sm:gap-2 sm:text-xl"
+            >
+              <ClipboardList size={20} className="shrink-0" /> {L('গ্রেডবুক', 'Gradebook')}
+            </Link>
+          </div>
         </div>
       </section>
 

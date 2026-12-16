@@ -120,3 +120,8 @@ Lessons (1 to 3 math steps each, plus a teacher note):
 
 - [ ] Tap a word on the book page to hear it (hotspots on page images).
 - [ ] Dialogue step for English (two voices).
+
+### Book page buttons (2026-12-16)
+
+- [x] On each book page, Start or Continue and Gradebook sit side by side as two equal buttons (filled and
+  outlined), on phones and desktop, instead of a button with a text link on the next line.

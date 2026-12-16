@@ -40,15 +40,15 @@ Status: implemented 2026-12-16. The optional moving ticker remains deferred.
 - [x] "Explore" (আরও জানি) is renamed **Creative zone / সৃজনশীল জগৎ**, on the home shortcut and as the
   `/explore` page title, because it holds the thinking games (chess, tangram, sudoku, symmetry, mental maths)
   that are a main attraction beside the textbooks. The per-lesson "Explore further" step keeps its name.
-- [x] It is the first shortcut, with a purple-to-blue gradient, white text and a gently moving puzzle icon;
-  twice as wide on desktop, a full row on phones with the hint "chess, tangram, sudoku" when there is room.
+- [x] It is the first shortcut, the same size as the others, with a purple-to-blue gradient, white text and a
+  gently moving puzzle icon.
 
 ## Footer and developer identity
 
-- [x] Footer simplified (2026-12-16): one credit line, "What's new · © 2026 Khelaghor Kids · Developed by
-  **Md Nazmus Shakib Riad** · Last updated: December 2026", then the NCTB and ElevenLabs credits. What's new
-  comes first. The name is a blue link to `/about` (biography and contact), in Bangla মোঃ নাজমুস সাকিব রিয়াদ.
-  Separators are plain " · " with normal spacing; on phones they are hidden and the parts wrap as whole pieces.
+- [x] Footer (2026-12-16): one centred line, "© 2026 Khelaghor Kids · Developed by **Md Nazmus Shakib Riad** ·
+  Last updated: December 2026 · What's new", then the NCTB and ElevenLabs credits in small print. On phones it
+  stacks, centred. The name is a blue link to `/about` (biography and contact), in Bangla মোঃ নাজমুস সাকিব রিয়াদ.
+  A two-sided layout was tried and dropped: it looked unnatural.
 - [x] `/about` is a visiting card: the developer's photo (`public/images/developer.webp`, 560px, 26 KB, from
   the owner) on a navy panel, name, role, university, website and email, then the short biography and the
   site's purpose. Bangla and English, phone and desktop.
