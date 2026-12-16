@@ -36,9 +36,11 @@ import { AboutDeveloper, WhatsNew } from './pages/SiteInfo'
 import { StudentHome } from './pages/StudentHome'
 import type { Lang } from './lib/types'
 import ThinkingRoutes from './thinking/ThinkingRoutes'
+import { PageGuard, PageLoading } from './components/PageGuard'
+import { importOrReload } from './lib/newVersion'
 
 /** The live quiz, loaded only when someone opens /play. */
-const PlayRoutes = lazy(() => import('./play/PlayRoutes'))
+const PlayRoutes = lazy(() => importOrReload(() => import('./play/PlayRoutes')))
 
 // Stable references so quiz callbacks don't rebuild every render.
 const bnGroups = [banglaVowels, banglaConsonants]
@@ -81,6 +83,7 @@ export default function App() {
         <BreakReminder />
         <ScrollToTop />
         <TeachingBar />
+        <PageGuard>
         <Routes>
           <Route path="/" element={<StudentHome />} />
           <Route path="/about" element={<AboutDeveloper />} />
@@ -128,7 +131,7 @@ export default function App() {
           <Route
             path="/play/*"
             element={
-              <Suspense fallback={<Page>{null}</Page>}>
+              <Suspense fallback={<PageLoading />}>
                 <PlayRoutes />
               </Suspense>
             }
@@ -143,6 +146,7 @@ export default function App() {
           <Route path="/privacy" element={<Privacy />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+        </PageGuard>
       </CelebrationProvider>
     </HashRouter>
   )

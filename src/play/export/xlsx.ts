@@ -4,6 +4,7 @@
  * Note: exceljs cannot draw native Excel charts; the printable report has the charts, and the
  * percentage columns here get coloured data bars instead.
  */
+import { importOrReload } from '../../lib/newVersion'
 import { safeText } from './csv'
 import type { Table } from './tables'
 
@@ -11,7 +12,7 @@ const HEADER_FILL = 'FFFF8A3D' // the site's tiger orange
 const STRIPE_FILL = 'FFFFF8EC' // cream
 
 export async function buildWorkbook(tables: Table[], meta: { title: string; author: string }): Promise<ArrayBuffer> {
-  const ExcelJS = (await import('exceljs')).default
+  const ExcelJS = (await importOrReload(() => import('exceljs'))).default
   const wb = new ExcelJS.Workbook()
   wb.creator = meta.author || 'Khelaghor'
   wb.title = meta.title
@@ -72,7 +73,7 @@ export async function buildWorkbook(tables: Table[], meta: { title: string; auth
 
 /** Reads a workbook back (used by the tests to check the file is real and the numbers match). */
 export async function readWorkbook(data: ArrayBuffer) {
-  const ExcelJS = (await import('exceljs')).default
+  const ExcelJS = (await importOrReload(() => import('exceljs'))).default
   const wb = new ExcelJS.Workbook()
   await wb.xlsx.load(data)
   return wb

@@ -8,6 +8,18 @@
     <meta name="theme-color" content="#ff8a3d" />
     <meta name="description" content="Learn Bangla, English and Math with joy, for kids aged 1 to 10." />
     <title>খেলাঘর</title>
+    <script>
+      // Right after a new version is published, a cached copy of this page can point to code files that
+      // were replaced. If one of them fails to load, reload once (at most every 30 seconds) for the new copy.
+      addEventListener('error', function (e) {
+        var t = e.target
+        if (!t || (t.tagName !== 'SCRIPT' && t.tagName !== 'LINK') || !/\/assets\//.test(t.src || t.href || '')) return
+        var last = Number(sessionStorage.getItem('khelaghor.versionReload') || 0)
+        if (Date.now() - last < 30000) return
+        sessionStorage.setItem('khelaghor.versionReload', String(Date.now()))
+        location.reload()
+      }, true)
+    </script>
   </head>
   <body>
     <div id="root"></div>

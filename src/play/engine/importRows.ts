@@ -12,6 +12,7 @@
  * pin: Picture is an emoji; Pin X and Pin Y are percentages of the width and height, Pin size likewise.
  * audio: Say is read aloud (Say language bn or en); options and Correct as for quiz.
  */
+import { importOrReload } from '../../lib/newVersion'
 import { blankQuestion, TRUE_FALSE, validate } from './questions'
 import type { PointsMode, QType, Question } from './types'
 
@@ -190,7 +191,7 @@ export function templateCsv(): string {
 
 /** Rows of the first sheet of an Excel file, as text. */
 export async function xlsxRows(data: ArrayBuffer): Promise<string[][]> {
-  const ExcelJS = (await import('exceljs')).default
+  const ExcelJS = (await importOrReload(() => import('exceljs'))).default
   const wb = new ExcelJS.Workbook()
   await wb.xlsx.load(data)
   const ws = wb.worksheets[0]

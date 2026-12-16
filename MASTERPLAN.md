@@ -129,6 +129,13 @@ The owner may reorder this list. Take the top item that is not blocked.
 - [x] Break reminder, sound check, fonts (BenSen Handwriting for Bangla).
 - [x] Compact desktop homepage, including Class 1/2 book cards that adapt to window height, with a bottom-aligned attributed developer footer, release month/year, `/about` and `/whats-new`.
 - [x] Explore game routes load with the app; shared thinking activities return to their originating hub.
+- [x] New releases never leave a blank page (2026-12-16). Each build renames its code files, so a page still
+  running the previous version (often from the offline cache) can ask for a file that is gone. On-demand code
+  (live quiz, Firebase, Excel and QR libraries) loads through `importOrReload` (`src/lib/newVersion.ts`): if the
+  file is missing it lets the service worker fetch the new version and reloads once (at most every 30 s). A
+  small script in `index.html` does the same if the main code file is missing (a stale cached page). Any other
+  page error shows a friendly Reload / Home card (`src/components/PageGuard.tsx`), and the live quiz shows
+  "Opening…" while it downloads. Checked by publishing a second build while an old page was open.
 - [x] Responsive layouts checked on phone (390 px), tablet and desktop (1280 px) in both languages.
 
 ## 7. Standing decisions and constraints

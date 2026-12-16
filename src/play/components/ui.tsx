@@ -1,4 +1,5 @@
 /** Shared pieces of the live quiz screens, in the site's own colours and shapes. */
+import { importOrReload } from '../../lib/newVersion'
 import confetti from 'canvas-confetti'
 import { motion, useReducedMotion } from 'framer-motion'
 import { Cloud, Crown, Flower2, Leaf, Moon, Star, Sun, type LucideIcon } from 'lucide-react'
@@ -94,7 +95,7 @@ export function QrCode({ text, size = 220 }: { text: string; size?: number }) {
   const [svg, setSvg] = useState('')
   useEffect(() => {
     let live = true
-    void import('qrcode').then((QR) =>
+    void importOrReload(() => import('qrcode')).then((QR) =>
       QR.toString(text, { type: 'svg', margin: 1, errorCorrectionLevel: 'M', color: { dark: '#2b1a10', light: '#ffffff' } }).then((s) => live && setSvg(s)),
     )
     return () => {

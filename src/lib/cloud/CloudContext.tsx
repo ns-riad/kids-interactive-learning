@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { useStore } from '../progress/ProgressContext'
 import type * as FB from './firebase'
 import { afterSignOut, createSync, loadMeta, type SyncEngine, type SyncState } from './sync'
+import { importOrReload } from '../newVersion'
 
 type Status = 'loading' | 'signedOut' | 'signedIn'
 
@@ -18,7 +19,12 @@ type Cloud = {
 const Ctx = createContext<Cloud | null>(null)
 
 let fbModule: Promise<typeof FB> | null = null
-const loadFb = () => (fbModule ??= import('./firebase'))
+// A failed download is not remembered, so the next sign-in tries again (or reloads into a new version).
+const loadFb = () =>
+  (fbModule ??= importOrReload(() => import('./firebase')).catch((e: unknown) => {
+    fbModule = null
+    throw e
+  }))
 
 export function CloudProvider({ children }: { children: ReactNode }) {
   const store = useStore()
