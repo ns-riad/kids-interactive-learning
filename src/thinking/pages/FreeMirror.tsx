@@ -107,7 +107,7 @@ export function FreeMirror() {
   return (
     <Page title={L('আয়নায় আঁকি', 'Mirror drawing')} backTo="/explore/symmetry" className="lg:pb-10">
       <div className="mirror-fit">
-        <p className="mt-1 text-center text-sm leading-snug text-ink/70 sm:mt-2 sm:text-lg">{L('একদিকে আঁকো, আয়না বাকিটা এঁকে দেবে।', 'Draw on one side and the mirrors draw the rest.')}</p>
+        <p className="play-hint mt-1 text-center text-sm leading-snug text-ink/70 sm:mt-2 sm:text-lg">{L('একদিকে আঁকো, আয়না বাকিটা এঁকে দেবে।', 'Draw on one side and the mirrors draw the rest.')}</p>
         <div className="mx-auto mt-2 grid w-full max-w-xl grid-cols-3 gap-2 sm:mt-3" role="group" aria-label={L('আয়না', 'Mirrors')}>
           {modes.map(({ m, name, count }) => (
             <button

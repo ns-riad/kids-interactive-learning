@@ -9,6 +9,7 @@ For any line, `git show <hash> --stat` lists the files it changed.
 | Date | Milestone |
 |---|---|
 | 2026-12-16 | Fix blank pages after a new release: reload once into the new version, friendly error card, loading indicator. |
+| 2026-12-16 | Creative zone on phones: safe bottom gap for rounded corners and the swipe bar; instruction line below the game controls. |
 | 2026-12-16 | Footer as one centred line with What's new at the end; Creative zone back to normal size; even Continue and Gradebook buttons on book pages. |
 | 2026-12-16 | Explore renamed Creative zone and highlighted first on the home; footer reordered with What's new first; developer name in Bangla. |
 | 2026-12-16 | One-line footer with the developer's name linking to a visiting-card About page with photo; home size balanced on large screens. |

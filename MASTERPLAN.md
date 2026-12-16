@@ -129,6 +129,7 @@ The owner may reorder this list. Take the top item that is not blocked.
 - [x] Break reminder, sound check, fonts (BenSen Handwriting for Bangla).
 - [x] Compact desktop homepage, including Class 1/2 book cards that adapt to window height, with a bottom-aligned attributed developer footer, release month/year, `/about` and `/whats-new`.
 - [x] Explore game routes load with the app; shared thinking activities return to their originating hub.
+- [x] Creative zone games on phones keep a safe bottom gap and show the instruction below the controls (2026-12-16).
 - [x] New releases never leave a blank page (2026-12-16). Each build renames its code files, so a page still
   running the previous version (often from the offline cache) can ask for a file that is gone. On-demand code
   (live quiz, Firebase, Excel and QR libraries) loads through `importOrReload` (`src/lib/newVersion.ts`): if the

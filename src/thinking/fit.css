@@ -3,8 +3,12 @@
  * their size and the board takes the height that is left, so a child never scrolls between the
  * board and its controls. `.fit-stage` is that leftover space; a square board inside it uses
  * `.fit-square`, which is as big as the smaller of the stage's width and height.
+ * The page ends a little above the screen's bottom edge (more on phones with rounded corners and a
+ * swipe bar, through env(safe-area-inset-bottom)), and the instruction line moves below the
+ * controls, so the controls sit higher and stay clear of the corners.
  * Larger screens keep the normal page flow.
  */
+:root { --fit-bottom: max(1.25rem, calc(env(safe-area-inset-bottom) + .75rem)); }
 .fit-square { width: min(100%, var(--fit-max, 32rem)); }
 /* Symmetry grid: --cell is the desktop size; phones work it out from the stage (p-2 = 1rem, gap-1). */
 .sym-grid { grid-template-columns: repeat(var(--cols), var(--cell)); }
@@ -15,9 +19,11 @@
     flex-direction: column;
     height: calc(100dvh - var(--topbar-h, 4rem));
     min-height: 26rem;
-    padding-bottom: .5rem;
+    padding-bottom: var(--fit-bottom);
   }
   .play-fit > .play-board { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; margin-top: .5rem; }
+  .play-fit > .play-hint { order: 1; margin-top: .5rem; font-size: .9rem; }
+  .play-fit > .play-hint > button { width: 2rem; height: 2rem; }
   .fit-col { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; gap: .5rem; }
   .fit-stage { flex: 1 1 auto; min-height: 9rem; container-type: size; display: grid; place-items: center; }
   .fit-square { width: min(100cqw, 100cqh); }
@@ -31,7 +37,8 @@
 
 /* Mirror drawing page: same idea, the canvas takes what the mode buttons and tools leave. */
 @media (width < 1024px) {
-  .mirror-fit { display: flex; flex-direction: column; height: calc(100dvh - var(--topbar-h, 4rem)); min-height: 26rem; padding-bottom: .5rem; }
+  .mirror-fit { display: flex; flex-direction: column; height: calc(100dvh - var(--topbar-h, 4rem)); min-height: 26rem; padding-bottom: var(--fit-bottom); }
+  .mirror-fit > .play-hint { order: 1; margin-top: .5rem; }
   .mirror-body { flex: 1 1 auto; min-height: 0; }
   .mirror-body > .fit-stage { flex: 1 1 auto; min-height: 9rem; container-type: size; display: grid; place-items: center; }
   .mirror-body .fit-square { width: min(100cqw, 100cqh); }

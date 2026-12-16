@@ -80,7 +80,7 @@ export function PlayLevel() {
           </span>
         )}
       </div>
-      <p className="mt-2 flex items-center gap-2 text-base leading-snug sm:mt-3 sm:text-xl">
+      <p className="play-hint mt-2 flex items-center gap-2 text-base leading-snug sm:mt-3 sm:text-xl">
         <button onClick={() => void speak(hint, lang)} className="lift flex size-9 shrink-0 items-center justify-center rounded-full bg-sky text-white shadow sm:size-10" aria-label={L('শোনো', 'Listen')}>
           <Volume2 size={20} />
         </button>

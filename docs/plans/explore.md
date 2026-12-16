@@ -101,6 +101,9 @@ not a full opponent game. Both award and save stars through the existing level f
 - Mirror drawing: the three mirror choices are an even row of buttons (name, then "2 copies" and so on) that
   cannot spill onto a second line; colours are one row and brush sizes, Eraser, Clear and Save another, and the
   canvas fills the rest.
+- Phones keep a bottom gap of at least 1.25rem (more on phones with rounded corners and a swipe bar, via
+  `env(safe-area-inset-bottom)`), and the instruction line sits below the controls, so the controls are
+  never cut by the corners or covered by the swipe bar (2026-12-16).
 - Top bar on phones: tighter spacing and a title that scales with the screen, so game names stay on one line.
 - Checked with Safari's engine (WebKit) and Chrome at iPhone 17 (402x770 visible), Pixel 9 (412x830),
   iPhone SE (375x560) and a small Android (360x640), in Bangla and English: no page scrolls and no button
