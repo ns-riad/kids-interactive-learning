@@ -69,7 +69,7 @@ export function TopBar({ title, backTo }: { title?: string; backTo?: string }) {
         </span>
       </Link>
 
-      <h1 className="line-clamp-2 min-w-0 flex-1 px-1 py-1 text-center text-[clamp(.95rem,4vw,1.125rem)] leading-tight font-extrabold sm:text-3xl sm:leading-snug">
+      <h1 className="line-clamp-2 min-w-0 flex-1 px-1 py-1 text-center text-balance text-[clamp(.95rem,4vw,1.125rem)] leading-tight font-extrabold sm:text-3xl sm:leading-snug">
         {title}
       </h1>
 

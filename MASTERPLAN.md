@@ -126,7 +126,8 @@ The owner may reorder this list. Take the top item that is not blocked.
   including questions in progress.
 - [x] Grown-up gate (a sum) in front of grown-up areas.
 - [x] PWA: precached app, book pages cached on first view (`book-pages` runtime cache).
-- [x] Break reminder, sound check, fonts (BenSen Handwriting for Bangla).
+- [x] Break reminder, sound check, fonts (BenSen Handwriting for Bangla; English in Comic Sans MS, with the free
+  look-alike Comic Neue bundled for phones and tablets that lack it, 2026-12-16).
 - [x] Compact desktop homepage, including Class 1/2 book cards that adapt to window height, with a bottom-aligned attributed developer footer, release month/year, `/about` and `/whats-new`.
 - [x] Explore game routes load with the app; shared thinking activities return to their originating hub.
 - [x] Creative zone games on phones keep a safe bottom gap and show the instruction below the controls (2026-12-16).

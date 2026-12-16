@@ -6,7 +6,8 @@
 - **Fonts:** Baloo Da 2 by Ek Type, SIL Open Font License 1.1 (via @fontsource/baloo-da-2).
   BenSen Handwriting by Subrata Sen and AdorshoLipi by Partha Sarathi Pal, both GNU GPL v2 or later.
   Nikosh by the Bangladesh Election Commission Secretariat (Bangla glyphs by Jowad Kazi),
-  CC BY-NC-ND 3.0.
+  CC BY-NC-ND 3.0. English: Comic Sans MS where the device has it; elsewhere Comic Neue by Craig Rozynski,
+  SIL Open Font License 1.1 (via @fontsource/comic-neue).
 - **Pictures:** crops of the NCTB textbook pages, and the device's built-in colour emoji (Apple, Google Noto, Microsoft Segoe). Version 2 can
   replace them with custom illustrations or OpenMoji (CC BY-SA 4.0, credit required if used).
 - **Rhymes:** traditional Bengali লোকছড়া and traditional English nursery rhymes (public domain);

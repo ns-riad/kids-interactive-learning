@@ -23,6 +23,10 @@
  * If a file is missing, the next font in the list is used, so the site never breaks.
  * unicode-range limits a font to Bangla letters, so English text keeps using
  * the Latin font (--font-latin).
+ *
+ * ENGLISH FONT: Comic Sans MS where the device has it (Windows, Mac). Phones and
+ * tablets do not, so they get Comic Neue (SIL Open Font License, bundled through
+ * @fontsource/comic-neue), which looks almost the same.
  */
 
 @font-face {
@@ -57,7 +61,8 @@
 }
 
 :root {
-  /* The first font here is the one you see. Baloo Da 2 is the always-available backup. */
-  --font-bangla: "BenSen Handwriting", "Baloo Da 2";
-  --font-latin: "Baloo Da 2";
+  /* The first font here is the one you see. Baloo Da 2 (in index.css) is the always-available backup.
+     Keep Latin-only fonts out of --font-bangla: a font that has Latin letters would take over English. */
+  --font-bangla: "BenSen Handwriting";
+  --font-latin: "Comic Sans MS", "Comic Neue";
 }
