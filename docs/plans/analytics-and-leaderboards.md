@@ -1,0 +1,300 @@
+# Analytics, activity history and leaderboards (future work)
+
+Part of the [master plan](../../MASTERPLAN.md). Status: **planned, not started** (designed 2026-12-16).
+
+This file is the full design, written so that any developer or coding assistant can implement it phase by
+phase without the original discussion. Tick the checkboxes in section 12 as work is done, and update
+MASTERPLAN.md and docs/HISTORY.md in the same change.
+
+---
+
+## 1. Goal
+
+Before the public link is shared widely, the site administrator (the owner) wants to see:
+
+- how many people visit, how often, from where (country and district) and on which devices;
+- which classes, books, lessons, quizzes and Creative zone games are used most;
+- every child's progress and scores, and the questions children get wrong most often;
+- an audit trail: when and from which device or account each child profile was created or changed;
+- later, **leaderboards and ratings** (class-wise, subject-wise, quiz and Creative zone, global and local),
+  in the spirit of chess.com or competitive programming sites, so learning feels like a friendly game.
+
+Activity history must survive a progress reset ("clear progress" in Parental control). Raw history is kept
+for 90 days so the free database does not fill up; summaries are kept forever.
+
+## 2. Owner decisions (2026-12-16)
+
+| Question | Decision |
+|---|---|
+| Collect data for people already using the site? | Yes. Backfill everything that still exists (section 6). |
+| Monitor a child name even if nothing else is entered? | Yes. Every profile created, including guests on a device with no sign-in, is registered (section 5). |
+| Opt-out switch? | No. Only the data listed on the privacy page is collected. Wherever a child profile is created, a link to the privacy page is shown. |
+| Extra profile fields | Age (years), country (default Bangladesh), district (one of the 64 districts). No birth date, no full name, no GPS or IP location. |
+| Hide small districts in public views? | No. Districts are always shown, even with a single child. |
+| Leaderboards | Children are included by default (nickname and avatar only). A grown-up can hide a child in Parental control. |
+| Raw history retention | 90 days (owner may change to 30; see open questions). |
+| Unique ID per child | Yes: a short public student code (section 4). |
+
+Note kept for the record: laws in some countries (EU GDPR, US COPPA) expect parents to be told before a
+child's data is collected. The privacy link at profile creation is that notice, so it must never be removed.
+A grown-up can still ask for a child's data to be deleted through the contact link on the privacy page, and
+the admin can do it from the dashboard (section 9, Students tab).
+
+This replaces the old standing rule "a nickname and an avatar only" in MASTERPLAN.md section 7 once phase A
+ships. "No Firebase Analytics" stays: this design uses plain Firestore documents, not the Analytics SDK.
+
+## 3. Feasibility
+
+**GitHub Pages is not a blocker.** Pages only serves the files. The app already talks to Firestore
+straight from the browser (progress sync in `src/lib/cloud/sync.ts`, the live quiz in `src/play/firebase/`).
+Analytics uses the same path.
+
+**The free Spark plan is the real limit:**
+
+| Spark quota (per day unless noted) | Limit | Plan for it |
+|---|---|---|
+| Firestore document writes | 20,000 | One session document per visit, written 3 to 5 times (batched, never one write per answer). Fits about 4,000 visits a day next to existing sync. |
+| Firestore document reads | 50,000 | The dashboard reads precomputed summary documents (tens of reads), and pages long tables by 50. |
+| Firestore deletes | 20,000 | The daily job deletes about one day of expired sessions at a time. |
+| Stored data | 1 GiB total | Compact sessions (about 2 KB each): 90 days at 5,000 visits a day is about 0.9 GiB. If the site grows beyond this, see "When it outgrows the free plan". |
+| Cloud Functions | not available | Replaced by a scheduled **GitHub Actions** job (free for a public repository) that runs `firebase-admin` once a day (section 8). |
+
+**When it outgrows the free plan** (more than about 4,000 visits a day): either switch the Firebase
+project to Blaze (pay as you go; set a budget alert, cost is small at this size), or move raw sessions to
+Cloudflare D1 / Workers (larger free tier) and keep Firestore for accounts. Decide when the numbers show it.
+
+**Optional, no Firestore cost:** Cloudflare Web Analytics (free, cookieless, one script tag) for raw page
+views, countries, browsers and referrers, including people who never open a child profile.
+
+**Cheating:** anything the browser writes can be faked by a determined person. Mitigations:
+
+- Firestore rules cap each session's numbers (for example at most 500 answers per session, XP growth
+  bounded by answers).
+- Leaderboards and ratings are computed by the daily job from sessions, not written by the browser.
+- Live quiz scores are already checked by rules on the server, so they are the most trustworthy category.
+- The admin can hide a child from boards (section 9, Leaderboards tab).
+
+## 4. Identity
+
+- **Install ID**: Firebase anonymous auth per browser. The live quiz already does this
+  (`guestUid()` in `src/play/firebase/playApp.ts`); analytics reuses the same anonymous user, or the
+  grown-up's uid when signed in. Stored as `installId` on every session.
+- **Child ID**: the existing `Profile.id` (`src/lib/progress/ProgressStore.ts`), already unique and
+  already used as the Firestore id in `children/{id}`.
+- **Student code**: a short public code made from the child id, for example `KG-7Q4M-2X` (Crockford
+  base32, no confusable letters). Shown in Parental control and in the admin dashboard; a grown-up can
+  type it on another device to link the same child.
+
+## 5. Student registry
+
+`students/{childId}`: one document per child ever created on any device, signed in or not.
+
+```js
+{
+  code: 'KG-7Q4M-2X',
+  nickname: 'Inaya', avatar: 'cat', color: '#ff8a3d', classNo: 1,
+  age: 5,                 // optional, set by a grown-up
+  country: 'BD',          // default
+  district: 'Dhaka',      // optional, one of the 64 districts
+  createdAt: 1765900000000,
+  createdBy: { installId: 'anon-uid', accountUid: null, device: 'phone', os: 'iOS', lang: 'bn', appVersion: '2026-12-16' },
+  accountUid: null,       // filled when a grown-up signs in and syncs
+  hideFromBoards: false,
+  lastSeenAt: 1765990000000,
+  totals: { sessions: 12, xp: 840, answers: 310, right: 262, lessonsDone: 9, levelsCleared: 14 },
+  history: [              // profile changes, kept forever (capped at 200 entries)
+    { at: 1765900000000, type: 'created', by: 'anon-uid' },
+    { at: 1765950000000, type: 'renamed', from: 'Inu', to: 'Inaya', by: 'anon-uid' },
+    { at: 1765960000000, type: 'classChanged', from: 0, to: 1 },
+    { at: 1765970000000, type: 'progressReset' },
+  ],
+  deleted: false          // a deleted profile stays here, marked, so the audit trail survives
+}
+```
+
+- Written when a profile is added, edited, reset or removed (hook into `addProfile`, `updateProfile`,
+  `removeProfile` and the reset action of the store). `lastSeenAt` and `totals` are updated by the daily
+  job, not by the browser, to save writes.
+- The profile form (`src/pages/Profiles*` / welcome screen) gets optional age, country and district fields
+  and a visible link: "What we keep and why" to the privacy page.
+
+## 6. Backfill of existing users
+
+Past visits were never logged, so visit counts start from the day phase B ships. Everything else that still
+exists is brought in:
+
+1. **Signed-in children** already have `children/{id}` documents with `profile` and `progress` (quiz `log`,
+   `lessons`, spaced-repetition `cards` with `seen` and `lapses` per item, Pre-School `play`, `stars`
+   including Creative zone level stars, `xp`, `streak`). A one-time admin script
+   (`scripts/analytics/backfill.mjs`) reads them and writes `students/{id}` plus summary totals. Live quiz
+   `games`, `players` and `answers` documents are read the same way.
+2. **Guest children** live only in their device's localStorage (`khelaghor.progress.v2`). The first time a
+   device opens the new version, it sends one backfill document per child
+   (`analytics_backfill/{childId}`): the profile, quiz log, lessons, per-item seen and lapses, Pre-School
+   results and Creative zone stars. A flag in localStorage makes sure this happens once.
+3. Progress that was cleared before this ships cannot be recovered.
+
+## 7. Activity logging (sessions and events)
+
+### Sessions
+
+`analytics_sessions/{sessionId}`: one per visit per child (a new session after 30 minutes of inactivity or
+a child switch).
+
+```js
+{
+  installId: 'anon-uid', childId: 'k1' /* or null before a child is picked */, accountUid: null,
+  startedAt: 1765990000000, lastAt: 1765991200000, expireAt: <Timestamp startedAt + 90 days>,
+  appVersion: '2026-12-16', lang: 'bn', device: 'phone', os: 'Android', screen: '412x915', country: 'BD',
+  routes: { 'home': 3, 'book': 2, 'lesson': 4, 'explore': 1, 'play': 0 },
+  lessons: { 'c1-bangla:19': { opened: 1, done: 1, stars: 3 } },
+  quizzes: [{ lessonId: 'c1-bangla:19', asked: 8, firstTry: 7, xp: 75, ms: 210000 }],
+  items: { 'c1-bangla:19:ka-word-koi': [1, 0], 'c1-math:3:sum-4': [0, 2] },   // [right, wrong]
+  wrongPicks: { 'c1-math:3:sum-4': { '5': 2 } },                              // most common wrong answers
+  games: { 'chess': { plays: 3, cleared: [0, 1], stars: 5, ms: 340000 } },
+  preschool: { 'sort': { rounds: 6, firstTry: 5 } },
+  live: [{ gameId: 'g1', mode: 'homework', score: 1250, rank: 1, players: 1 }],
+  events: 37
+}
+```
+
+- Built in memory and in localStorage while the child plays, written at most every 3 minutes and when the
+  page is hidden (`visibilitychange`), so a visit costs 3 to 5 writes. Works offline: the queue waits.
+- Hook points: wrap the `ProgressStore` methods (`answer`, `finishQuiz`, `finishReading`, `openedLesson`,
+  `playRound`, `addStar`), route changes in `src/App.tsx`, Creative zone `finish` in
+  `src/thinking/pages/PlayLevel.tsx`, and live quiz results in `src/play/pages/PlayerGame.tsx` /
+  `HomeworkPlay.tsx`. One new module, `src/lib/analytics/`, owns all of it; pages call nothing directly.
+- Sessions are separate from `children/{id}`, so clearing progress never erases them.
+- The analytics module loads Firebase lazily, like `CloudContext` does (`importOrReload` in
+  `src/lib/newVersion.ts`), so the first page load stays fast.
+
+### Events (activity feed)
+
+`analytics_events/{id}`: small typed events for the admin activity log, with `expireAt` (90 days):
+`profileCreated`, `profileEdited`, `progressReset`, `profileDeleted`, `signIn`, `lessonDone`, `quizDone`,
+`levelCleared`, `liveHosted`, `liveJoined`, `homeworkDone`. Only milestone events, never single answers, and
+written together with the session flush (a batched write counts per document, so keep this list short).
+Profile events are also copied into `students/{id}.history`, so they never expire.
+
+### Firestore rules (sketch)
+
+```
+match /students/{childId} {
+  allow create: if signedIn() && request.resource.data.createdBy.installId == me() && validStudent(...);
+  allow update: if signedIn() && (createdByMe() || isAccountOwner()) && onlyProfileFieldsChanged();
+  allow read: if isAdmin() || createdByMe() || isAccountOwner();
+}
+match /analytics_sessions/{id} {
+  allow create, update: if signedIn() && request.resource.data.installId == me() && withinCaps();
+  allow read: if isAdmin();
+}
+match /analytics_events/{id} { allow create: if signedIn() && ...; allow read: if isAdmin(); }
+match /analytics_daily/{doc=**}, /analytics_items/{doc=**} { allow read: if isAdmin(); allow write: if false; }
+match /leaderboards/{id} { allow read: if true; allow write: if false; }   // written by the daily job only
+match /admins/{uid} { allow read: if me() == uid; allow write: if false; } // set by hand in the console
+function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(me())); }
+```
+
+Add rules tests next to `tests/rules/` and run them with the emulator, as the live quiz does.
+
+## 8. Daily job (replaces Cloud Functions)
+
+`.github/workflows/analytics.yml`: scheduled once a day (for example 21:00 UTC, 03:00 in Bangladesh), plus
+a manual "Run workflow" button. It runs `node scripts/analytics/rollup.mjs` with a service-account key
+stored as a repository secret (`FIREBASE_SERVICE_ACCOUNT`). The Firebase Admin SDK works on the free plan.
+
+The job:
+
+1. Reads yesterday's sessions and events.
+2. Writes `analytics_daily/{YYYY-MM-DD}`: visits, sessions, unique installs and children, new vs
+   returning, minutes, answers and accuracy, all broken down by class, book, subject, game, district, age,
+   language, device, OS, app version and hour of the day.
+3. Updates `analytics_items/{itemId}` (attempts, wrong count, wrong rate, most chosen wrong answers) and one
+   `analytics_items_top` document with the 200 most-missed items.
+4. Updates `students/{id}.totals` and `lastSeenAt`.
+5. Rebuilds `analytics_rolling/last90` (one document with the totals for the last 90 days, so the dashboard
+   overview costs one read) and the leaderboards (section 10).
+6. Deletes sessions and events older than 90 days. (Firestore TTL policies on `expireAt` can do this
+   instead once confirmed to work on the project's plan; keep the job's delete as the fallback.)
+7. Writes `analytics_system/lastRun` with counts, reads and writes used, and any errors, shown on the
+   System tab.
+
+## 9. Admin dashboard (`#/admin`)
+
+**Access:** only for uids listed in `admins/{uid}` (created by hand in the Firebase console). The route is
+lazy-loaded with `importOrReload`, like the live quiz, so children never download it. Anyone else sees
+"Not found".
+
+**Style:** professional and interactive; follows the site look (lucide icons, no decorative emoji) and
+good chart practice: one value axis per chart, fixed colours per series (a class or game keeps its colour
+everywhere), recessive grid, hover tooltips on every chart, a "table" toggle under each chart, light and
+dark mode, both languages. Charts: Recharts (or similar), installed only for this route.
+
+**Global controls (one row on top, used by every tab):** date range (7 days, 30 days, 90 days, all time,
+custom), class, subject, district, age, language, device, and "compare with previous period". Every table
+can be sorted, searched and paged, and every chart and table exports to CSV. Clicking a student, item,
+district or game opens a detail drawer.
+
+| Tab | Contents |
+|---|---|
+| 1. Overview | Stat tiles with sparklines and change vs previous period: total students, new today / this week, daily, weekly and monthly active, sessions, average session length, questions answered, accuracy. Visits over time (line). Activity by weekday and hour (heatmap). Devices, OS, languages and app versions in use. |
+| 2. Audience | New vs returning (stacked bars). Weekly retention cohort table. Age bands (bars). Class split. Countries. District table and a Bangladesh district map (needs a free GeoJSON of the 64 districts). Visits per student (histogram). |
+| 3. Students | Registry table: code, nickname, avatar, class, age, district, created at, created on (device, guest or account), grown-up account, last seen, sessions, XP, streak, accuracy. Detail drawer: profile history (created, renamed, class changed, reset, deleted), session timeline, progress per book, most-missed items, Creative zone levels, live quiz results. Admin actions: hide from boards, delete all data. |
+| 4. Activity log | Newest-first feed of events with time, student, device and details. Filter by event type, student and date. Paged by 50. |
+| 5. Learning | Per book: lessons opened vs finished (funnel) and average stars per lesson. Grade distribution per class and subject. Review cards due vs done. Most and least used lessons. |
+| 6. Questions | Most-missed items with the wrong answers chosen most. Accuracy by question type and by subject. Item difficulty scatter (attempts vs wrong rate). Click an item to see the question as children see it. |
+| 7. Creative zone | Plays per game. Highest level reached (distribution) and drop-off level per game. Average stars per level. Time per level. |
+| 8. Live quiz and homework | Games hosted, players per game, homework completion, average scores, top hosts. |
+| 9. Leaderboards | Current boards per category and scope, with a "hide this child" action. |
+| 10. System | Daily reads, writes and storage against the Spark limits (from the job's counters). Last job run, status and errors. Rows purged by retention. |
+
+**Read budget:** tabs 1, 2 and 5 to 9 read summary documents only (1 rolling document plus up to 90 daily
+documents for a 90-day chart, under 100 reads per view). Tabs 3 and 4 read `students` and
+`analytics_events` directly, paged by 50, and cache the list for the browser session. One admin using the
+dashboard daily stays far below 50,000 reads.
+
+## 10. Leaderboards and ratings
+
+- **Periods:** this week, this month, all time.
+- **Categories:** overall XP; per class; per subject (Bangla, English, Math); per Creative zone game (chess,
+  sudoku, tangram, symmetry, mental math); live quiz.
+- **Scopes:** global, country, district, a teacher's class (`classes/{code}`), and later friends.
+- **Shown to children:** top 20 plus the child's own rank and the two names around it; nickname and avatar
+  only; children whose grown-up chose "hide" are left out.
+- **Storage:** `leaderboards/{period}_{category}_{scope}` documents, rebuilt by the daily job (so a child's
+  rank updates once a day; the live quiz keeps its own instant in-game board).
+- **Ratings (later, phase F):** Elo-style rating per category, like chess.com. Each question and each
+  Creative zone level gets its own difficulty rating; a right answer on a hard item raises the child's
+  rating more. The item ratings also make the "most-missed" analysis fairer. Titles and badges by rating
+  band (for example Bronze, Silver, Gold) reuse the sticker and medal system in `src/content/`.
+- **Competitions (later):** weekly challenges per class with a small medal for the top 10.
+
+## 11. Privacy page changes (ship with phase A)
+
+`src/pages/Privacy.tsx` must list, in both languages: nickname, avatar, class, optional age, country and
+district; the anonymous device id; device type, OS, language and app version; pages opened, lessons,
+quizzes, answers (right or wrong), games and live quiz results; that raw activity is deleted after 90 days
+and summaries are kept; that nicknames can appear on leaderboards unless a grown-up hides them; how to ask
+for deletion. No IP addresses, GPS, birth dates, photos or full names are stored.
+
+## 12. Phases and acceptance checks
+
+| Phase | Work | Done when |
+|---|---|---|
+| [ ] A | Student registry (every profile, guests included), age, country and district fields, student code, privacy page and link on the profile form, one-time backfill (device and admin script), rules and rules tests | A new guest profile appears in `students` within a minute; renaming and resetting add history entries; backfill imports an existing signed-in child; rules tests pass |
+| [ ] B | Session logging module `src/lib/analytics/`, events feed, offline queue, caps in rules | One visit with a lesson, a quiz and a chess level makes one session with 3 to 5 writes; works after going offline and back; no visible slowdown on first load |
+| [ ] C | Daily GitHub Actions job: rollups, item stats, student totals, retention delete, system report | A manual run fills `analytics_daily` for yesterday and deletes a test session older than 90 days |
+| [ ] D | Admin dashboard, all 10 tabs, filters, CSV export, drill-downs | Admin sees real numbers; a non-admin gets "Not found"; each tab view costs under 100 reads |
+| [ ] E | Leaderboards for children (home and Creative zone), hide switch in Parental control | Boards show top 20 and own rank in both languages; a hidden child never appears |
+| [ ] F | Ratings and weekly competitions | Ratings move as expected on a test set; badges appear |
+
+Checks for every phase: `npx tsc -b`, `npm run lint`, `npx vitest run`, `npm run build`, rules tests with
+the emulator, and a phone and desktop look in both languages.
+
+## 13. Open questions for the owner
+
+1. Keep raw history 90 days, or 30 days to save space?
+2. Add Cloudflare Web Analytics for page views of visitors who never create a child?
+3. Global boards from day one, or start with class and district boards?
+4. Show the student code to children, or only to grown-ups?
+5. Move to Blaze when the free limits get close, or move raw sessions to Cloudflare D1?

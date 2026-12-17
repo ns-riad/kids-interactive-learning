@@ -51,6 +51,7 @@ Khelaghor Kids
 ├── Rewards: 180 stickers, achievement medals ............. [x]  docs/plans/drawing-and-rewards.md#rewards
 ├── Voice (ElevenLabs clips and device voice) ............. [~]  docs/plans/voice.md
 ├── Explore further (enrichment track) .................... [~]  docs/plans/explore.md
+├── Analytics, activity history, leaderboards ............ [ ]  docs/plans/analytics-and-leaderboards.md
 └── Live quiz (Kahoot-style, /play) ....................... [~]  docs/academy-play/IMPLEMENTATION_PLAN.md
     ├── Phase 1: live game, reports, exports .............. [x]  docs/academy-play/IMPLEMENTATION_PROGRESS.md
     ├── Phase 2b: six more question types ................. [x]
@@ -70,6 +71,7 @@ Plan files:
 | Drawing, My drawings, stickers, medals | [docs/plans/drawing-and-rewards.md](docs/plans/drawing-and-rewards.md) |
 | Voice | [docs/plans/voice.md](docs/plans/voice.md) |
 | Explore further | [docs/plans/explore.md](docs/plans/explore.md) |
+| Analytics, admin dashboard, leaderboards (planned) | [docs/plans/analytics-and-leaderboards.md](docs/plans/analytics-and-leaderboards.md) |
 | Live quiz | [plan](docs/academy-play/IMPLEMENTATION_PLAN.md), [progress](docs/academy-play/IMPLEMENTATION_PROGRESS.md), [architecture](docs/academy-play/ARCHITECTURE.md), [feature matrix](docs/academy-play/FEATURE_PARITY_MATRIX.md), [limitations](docs/academy-play/KNOWN_LIMITATIONS.md), [deployment](docs/academy-play/DEPLOYMENT.md), [security](docs/academy-play/SECURITY_AND_PRIVACY.md) |
 | Timeline of what was built | [docs/HISTORY.md](docs/HISTORY.md) |
 | Printable progress report (PDF, made from these files) | `npm run report` writes [docs/reports/progress-report.pdf](docs/reports/progress-report.pdf) |
@@ -145,7 +147,10 @@ The owner may reorder this list. Take the top item that is not blocked.
 - Free to use; stays on the free Firebase Spark plan (no Cloud Functions, no Cloud Storage: drawings are stored
   as Firestore documents). Anything needing a paid plan is written down as a limitation, with a free alternative.
 - Children never sign in and never give personal data: a nickname and an avatar only. Grown-ups sign in.
-- No Firebase Analytics.
+  Planned change (owner approved 2026-12-16, takes effect when phase A of
+  [analytics-and-leaderboards.md](docs/plans/analytics-and-leaderboards.md) ships): also optional age, country
+  and district, every profile registered for the admin, activity history kept 90 days, as the privacy page lists.
+- No Firebase Analytics (the planned admin statistics use plain Firestore documents, not the Analytics SDK).
 - Book page images are NCTB's, credited on the home page and in `CREDITS.md`.
 - Professional look: lucide icons, no decorative emoji in the interface chrome (stickers are content), gentle
   hover and floating motion, Bangla text never clipped.
