@@ -1,5 +1,7 @@
 /** What every dashboard tab shares: the period picked in the filter row, and layout pieces. */
 import { createContext, useContext, type ReactNode } from 'react'
+import { Avatar } from '../components/Avatar'
+import type { AvatarId } from '../lib/progress/ProgressStore'
 import type { Daily, Rolling } from './data'
 
 export type Preset = '7' | '30' | '90' | 'all' | 'custom'
@@ -29,4 +31,9 @@ export function Grid({ children, cols = 2 }: { children: ReactNode; cols?: 2 | 3
 /** A note under a section, for what the data cannot show. */
 export function Note({ children }: { children: ReactNode }) {
   return <p className="mt-2 mb-4 text-xs text-[var(--text-secondary)]">{children}</p>
+}
+
+/** A learner's picture (their animal on their colour), small, for tables. */
+export function Pic({ avatar, color, size = 22 }: { avatar: string; color: string; size?: number }) {
+  return <Avatar profile={{ avatar: avatar as AvatarId, color: color || '#9aa3ad' }} size={size} className="align-middle shadow-none" />
 }

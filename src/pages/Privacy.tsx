@@ -69,6 +69,12 @@ export function Privacy() {
               'Only the site’s administrator sees this, to understand how many children learn here and which lessons or questions are hard. The record of changes stays even when progress is reset. There are no adverts, and nothing is sold or given to anyone.',
             )}
           </p>
+          <p>
+            {L(
+              'লিডারবোর্ডে অন্য শিক্ষার্থীরা শুধু ডাকনাম, ছবি, শ্রেণি আর পয়েন্ট দেখতে পায় (সব শিক্ষার্থী, দেশ বা জেলা অনুযায়ী)। বয়স, জেলার নাম বা কোড দেখানো হয় না। অভিভাবকের নিয়ন্ত্রণে "লিডারবোর্ডে দেখাও" বন্ধ করলে পরের দিন থেকে নাম আর দেখা যায় না।',
+              'On the leaderboards other learners see only the nickname, picture, class and points (for everyone, a country or a district). Age, the district name and the code are not shown. Turning off "Show on the leaderboards" in Parental control removes the name from the next day on.',
+            )}
+          </p>
         </Part>
 
         <Part icon={<HardDrive className="text-sky" />} title={L('এই ডিভাইসে যা থাকে', 'What stays on this device')}>

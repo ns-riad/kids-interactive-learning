@@ -26,6 +26,8 @@ export type Profile = {
   country?: string
   /** A Bangladesh district (English name), when the country is Bangladesh. */
   district?: string
+  /** Set by a grown-up in Parental control: leave this learner out of the leaderboards. */
+  hideFromBoards?: boolean
 }
 
 export type LessonResult = {

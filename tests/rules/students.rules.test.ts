@@ -71,6 +71,23 @@ d('student registry rules', { timeout: 20000 }, () => {
     )
   })
 
+  it('leaderboards: a grown-up hides a learner from the device; only the admin sets adminHidden', async () => {
+    await assertSucceeds(updateDoc(doc(anon('dev1'), 'students/k1'), { hidden: true, devices: arrayUnion('dev1'), updatedAt: serverTimestamp() }))
+    await assertFails(updateDoc(doc(anon('dev1'), 'students/k1'), { hidden: 'yes', devices: arrayUnion('dev1'), updatedAt: serverTimestamp() }))
+    await assertFails(updateDoc(doc(anon('dev1'), 'students/k1'), { adminHidden: false, devices: arrayUnion('dev1'), updatedAt: serverTimestamp() }))
+    await assertFails(updateDoc(doc(grown('parent'), 'students/k1'), { adminHidden: true }))
+    await assertSucceeds(updateDoc(doc(grown('boss'), 'students/k1'), { adminHidden: true }))
+    await assertFails(updateDoc(doc(grown('boss'), 'students/k1'), { nickname: 'x' }))
+  })
+
+  it('leaderboards: any device reads a board, nobody writes one', async () => {
+    await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), 'leaderboards/week_all'), { period: 'week', boards: {} }))
+    await assertSucceeds(getDoc(doc(anon('dev9'), 'leaderboards/week_all')))
+    await assertFails(getDocs(collection(anon('dev9'), 'leaderboards')))
+    await assertFails(setDoc(doc(anon('dev9'), 'leaderboards/week_all'), { period: 'week', boards: {} }))
+    await assertFails(setDoc(doc(grown('boss'), 'leaderboards/week_all'), { period: 'week', boards: {} }))
+  })
+
   it('a second device joins by adding itself', async () => {
     await assertSucceeds(updateDoc(doc(anon('dev3'), 'students/k1'), { devices: arrayUnion('dev3'), history: arrayUnion({ type: 'seenOnDevice', at: 3, by: 'dev3' }), updatedAt: serverTimestamp() }))
   })

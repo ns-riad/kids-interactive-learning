@@ -55,7 +55,8 @@ Khelaghor Kids
 │   ├── Phase A: student registry, profile details, backfill [x]
 │   ├── Phase B: activity sessions (visits, answers, games) [x]
 │   ├── Phase C: daily summaries, totals, 90-day cleanup ... [x]
-│   └── Phase D: admin dashboard at #/admin (10 tabs) ..... [x]
+│   ├── Phase D: admin dashboard at #/admin (10 tabs) ..... [x]
+│   └── Phase E: leaderboards, hide switch, admin hide .... [x]
 └── Live quiz (Kahoot-style, /play) ....................... [~]  docs/academy-play/IMPLEMENTATION_PLAN.md
     ├── Phase 1: live game, reports, exports .............. [x]  docs/academy-play/IMPLEMENTATION_PROGRESS.md
     ├── Phase 2b: six more question types ................. [x]
@@ -75,7 +76,7 @@ Plan files:
 | Drawing, My drawings, stickers, medals | [docs/plans/drawing-and-rewards.md](docs/plans/drawing-and-rewards.md) |
 | Voice | [docs/plans/voice.md](docs/plans/voice.md) |
 | Explore further | [docs/plans/explore.md](docs/plans/explore.md) |
-| Analytics, admin dashboard, leaderboards (phases A to D done) | [docs/plans/analytics-and-leaderboards.md](docs/plans/analytics-and-leaderboards.md) |
+| Analytics, admin dashboard, leaderboards (phases A to E done) | [docs/plans/analytics-and-leaderboards.md](docs/plans/analytics-and-leaderboards.md) |
 | Live quiz | [plan](docs/academy-play/IMPLEMENTATION_PLAN.md), [progress](docs/academy-play/IMPLEMENTATION_PROGRESS.md), [architecture](docs/academy-play/ARCHITECTURE.md), [feature matrix](docs/academy-play/FEATURE_PARITY_MATRIX.md), [limitations](docs/academy-play/KNOWN_LIMITATIONS.md), [deployment](docs/academy-play/DEPLOYMENT.md), [security](docs/academy-play/SECURITY_AND_PRIVACY.md) |
 | Timeline of what was built | [docs/HISTORY.md](docs/HISTORY.md) |
 | Printable progress report (PDF, made from these files) | `npm run report` writes [docs/reports/progress-report.pdf](docs/reports/progress-report.pdf) |
@@ -106,9 +107,9 @@ The owner may reorder this list. Take the top item that is not blocked.
 
 1. **Owner check of lessons** against the printed books, book by book: lesson text, words and quiz answers, and
    now also the Math steps on each page. [textbooks.md: review](docs/plans/textbooks.md#owner-review)
-2. **Deploy the Firestore rules** with this release (analytics phase D lets the admin delete a learner's backfill), add
+2. **Deploy the Firestore rules** with this release (analytics phase E adds the leaderboards and the hide switches), add
    the `FIREBASE_SERVICE_ACCOUNT` secret for the daily job, make yourself admin and run the account backfill: steps in [analytics-and-leaderboards.md, owner setup](docs/plans/analytics-and-leaderboards.md#owner-setup-once).
-   Then open `#/admin` to see the statistics ([phase D](docs/plans/analytics-and-leaderboards.md#17-phase-d-as-built-2026-12-16)).
+   Then open `#/admin` to see the statistics ([phase D](docs/plans/analytics-and-leaderboards.md#17-phase-d-as-built-2026-12-16)); the first leaderboards appear after the next nightly run ([phase E](docs/plans/analytics-and-leaderboards.md#18-phase-e-as-built-2026-12-17)).
    `npx -y firebase-tools@13.35.1 deploy --only firestore:rules --project kids-learning-academy-efd6e`.
 3. **Explore further content**: 1 to 3 harder, optional challenges per lesson, bead-frame mental maths,
    step-by-step drawing, magic squares. Owned by the Explore work. [explore.md](docs/plans/explore.md)

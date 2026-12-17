@@ -1,4 +1,4 @@
-import { Award, Blocks, BookOpen, CircleHelp, ClipboardList, Flame, Palette, Puzzle, Radio, RotateCcw, Star, Users, Zap } from 'lucide-react'
+import { Award, Blocks, BookOpen, CircleHelp, ClipboardList, Flame, Palette, Puzzle, Radio, RotateCcw, Star, Trophy, Users, Zap } from 'lucide-react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, Navigate } from 'react-router-dom'
@@ -206,6 +206,7 @@ export function StudentHome() {
           { to: '/quizzes', icon: CircleHelp, label: L('সব কুইজ', 'All quizzes'), color: 'text-grape' },
           { to: '/grades', icon: ClipboardList, label: L('গ্রেডবুক', 'Gradebook'), color: 'text-leaf' },
           { to: '/stickers', icon: Award, label: L('স্টিকার বই', 'Stickers'), color: 'text-tiger' },
+          { to: '/leaderboards', icon: Trophy, label: L('লিডারবোর্ড', 'Leaderboards'), color: 'text-sky' },
           { to: '/drawings', icon: Palette, label: L('আমার ছবি', 'My drawings'), color: 'text-berry' },
           { to: '/parents', icon: Users, label: L('অভিভাবকের নিয়ন্ত্রণ', 'Parental Control'), color: 'text-leaf' },
         ].map(({ to, icon: Icon, label, color }) => (

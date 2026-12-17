@@ -24,9 +24,7 @@ const upcoming: { icon: LucideIcon; title: Bi }[] = [
 
 export function Explore() {
   const { L, pick, N } = useT()
-  const fromLessons = books.flatMap((b) =>
-    lessonsOf(b).flatMap((l) => (l.content?.explore ?? []).map((e, i) => ({ key: `${l.id}-${i}`, lesson: l, e }))),
-  )
+  const fromLessons = books.flatMap((b) => lessonsOf(b).flatMap((l) => (l.content?.explore ?? []).map((e, i) => ({ key: `${l.id}-${i}`, lesson: l, e }))))
 
   return (
     <Page title={L('সৃজনশীল জগৎ', 'Creative zone')} backTo="/">
@@ -37,8 +35,18 @@ export function Explore() {
       <h2 className="mt-5 flex items-center gap-2 text-2xl font-extrabold">
         <Trophy className="text-sun" /> {L('ভাবনার সিঁড়ি', 'Thinking ladders')}
       </h2>
-      <p className="text-lg text-ink/60">{L('ধাপে ধাপে উপরে উঠি। প্রতিবার নতুন ধাঁধা!', 'Climb level by level. A new puzzle every time!')}</p>
-      <p className="mt-2 text-ink/60">{L('প্রতি শ্রেণিতে ২০ ধাপ। ২০, ৪০ ও ৬০ ধাপে চ্যাম্পিয়ন! তৃতীয় থেকে পঞ্চম শ্রেণির বই এলে ৬১–১২০ ধাপ যোগ হবে।', '20 levels per class. Champions at levels 20, 40 and 60! Levels 61–120 will follow when Class 3–5 books are added.')}</p>
+      <p className="text-lg text-ink/60">
+        {L('ধাপে ধাপে উপরে উঠি। প্রতিবার নতুন ধাঁধা!', 'Climb level by level. A new puzzle every time!')}{' '}
+        <Link to={`/leaderboards?cat=game-${GAMES[0].id}`} className="inline-flex items-center gap-1 font-bold whitespace-nowrap text-grape hover:underline">
+          <Trophy size={18} className="text-sun" /> {L('লিডারবোর্ড দেখি', 'See the leaderboards')}
+        </Link>
+      </p>
+      <p className="mt-2 text-ink/60">
+        {L(
+          'প্রতি শ্রেণিতে ২০ ধাপ। ২০, ৪০ ও ৬০ ধাপে চ্যাম্পিয়ন! তৃতীয় থেকে পঞ্চম শ্রেণির বই এলে ৬১–১২০ ধাপ যোগ হবে।',
+          '20 levels per class. Champions at levels 20, 40 and 60! Levels 61–120 will follow when Class 3–5 books are added.',
+        )}
+      </p>
       <Ladders />
 
       <h2 className="mt-6 text-2xl font-extrabold">{L('আরও মাথা খাটানোর খেলা', 'More thinking games')}</h2>
@@ -111,7 +119,11 @@ function Ladders() {
             transition={{ opacity: { delay: i * 0.1 }, y: reduce ? undefined : { duration: 3.6 + i * 0.5, repeat: Infinity, ease: 'easeInOut' } }}
           >
             <motion.div className="h-full" whileHover={{ scale: 1.04, rotate: i % 2 ? 1 : -1 }} whileTap={{ scale: 0.97 }}>
-              <Link to={`/explore/${g.id}`} className="group relative flex h-full flex-col gap-3 overflow-hidden rounded-[2rem] p-5 text-white shadow-[0_8px_0_rgba(0,0,0,0.12)]" style={{ background: g.color }}>
+              <Link
+                to={`/explore/${g.id}`}
+                className="group relative flex h-full flex-col gap-3 overflow-hidden rounded-[2rem] p-5 text-white shadow-[0_8px_0_rgba(0,0,0,0.12)]"
+                style={{ background: g.color }}
+              >
                 <span className="absolute -right-5 -top-5 opacity-20 transition-transform duration-500 group-hover:rotate-12 group-hover:scale-110" aria-hidden>
                   <Icon size={120} />
                 </span>
@@ -136,7 +148,10 @@ function Ladders() {
                     transition={{ duration: 1, delay: 0.3 + i * 0.1 }}
                   />
                 </span>
-                <span className="relative flex items-center gap-1 self-end rounded-full bg-white px-4 py-1.5 text-lg font-extrabold transition-transform group-hover:translate-x-1" style={{ color: g.color }}>
+                <span
+                  className="relative flex items-center gap-1 self-end rounded-full bg-white px-4 py-1.5 text-lg font-extrabold transition-transform group-hover:translate-x-1"
+                  style={{ color: g.color }}
+                >
                   {next === 0 ? L('শুরু করি', 'Start') : done ? L('আবার খেলি', 'Play again') : L('চালিয়ে যাই', 'Continue')} <ChevronRight size={20} />
                 </span>
               </Link>

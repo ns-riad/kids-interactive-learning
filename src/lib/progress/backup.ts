@@ -44,6 +44,7 @@ export function parseBackup(text: string): Backup {
     ...(typeof p.age === 'number' && Number.isInteger(p.age) && p.age >= 1 && p.age <= 18 ? { age: p.age } : {}),
     ...(typeof p.country === 'string' && /^[A-Z]{2}$|^OTHER$/.test(p.country) ? { country: p.country } : {}),
     ...(typeof p.district === 'string' && p.district.length <= 40 ? { district: p.district } : {}),
+    ...(p.hideFromBoards === true ? { hideFromBoards: true } : {}),
   }
   const base = emptyKid()
   const progress: KidProgress = {

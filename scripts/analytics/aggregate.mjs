@@ -3,6 +3,8 @@
  * unit-tested (src/lib/analytics/aggregate.test.ts). Days are Bangladesh days (UTC+6, no summer time).
  * The design is in docs/plans/analytics-and-leaderboards.md, sections 8 and 16.
  */
+import { subjectOf } from './boards.mjs'
+
 export const TZ_OFFSET = 6 * 3600_000
 export const DAY = 86_400_000
 /** A session longer than this (a tab left open) counts as this long. */
@@ -102,11 +104,14 @@ export function aggregateDay(date, sessions, students) {
     }
     d.lessonsDone += lessonsDone
     let xp = 0
+    const subj = {}
     for (const q of s.quizzes ?? []) {
       d.quizzes++
       d.quizAsked += q.asked ?? 0
       d.quizFirstTry += q.firstTry ?? 0
       xp += q.xp ?? 0
+      const sub = subjectOf(q.lessonId)
+      if (sub) subj[sub] = (subj[sub] ?? 0) + (q.xp ?? 0)
     }
     d.xp += xp
     d.answers += s.answers ?? 0
@@ -114,15 +119,17 @@ export function aggregateDay(date, sessions, students) {
     for (const [id, [r, w]] of Object.entries(s.items ?? {})) pair(d.items, id, r, w)
     for (const [id, picks] of Object.entries(s.wrong ?? {})) for (const [c, n] of Object.entries(picks)) inc((d.wrong[id] ??= {}), c, n)
     let cleared = 0
+    const stars = {}
     for (const [game, g] of Object.entries(s.games ?? {})) {
       const G = (d.games[game] ??= { started: {}, cleared: {}, stars: 0, ms: 0 })
       for (const [lvl, n] of Object.entries(g.started ?? {})) {
         inc(G.started, lvl, n)
         d.levelsStarted += n
       }
-      for (const [lvl, stars] of Object.entries(g.cleared ?? {})) {
+      for (const [lvl, n] of Object.entries(g.cleared ?? {})) {
         inc(G.cleared, lvl)
-        G.stars += stars
+        G.stars += n
+        stars[game] = (stars[game] ?? 0) + n
         cleared++
       }
       G.ms += g.ms ?? 0
@@ -140,7 +147,19 @@ export function aggregateDay(date, sessions, students) {
 
     if (s.childId) {
       children.add(s.childId)
-      const c = (perChild[s.childId] ??= { sessions: 0, minutes: 0, answers: 0, right: 0, xp: 0, quizzes: 0, lessonsDone: 0, levelsCleared: 0, liveResults: 0, lastSeenAt: 0 })
+      const c = (perChild[s.childId] ??= {
+        sessions: 0,
+        minutes: 0,
+        answers: 0,
+        right: 0,
+        xp: 0,
+        quizzes: 0,
+        lessonsDone: 0,
+        levelsCleared: 0,
+        liveResults: 0,
+        lastSeenAt: 0,
+        board: { xp: 0, subj: {}, stars: {}, live: 0 },
+      })
       c.sessions++
       c.minutes += ms / 60_000
       c.answers += s.answers ?? 0
@@ -150,6 +169,11 @@ export function aggregateDay(date, sessions, students) {
       c.lessonsDone += lessonsDone
       c.levelsCleared += cleared
       c.liveResults += (s.live ?? []).length
+      // Scores for the leaderboards (boards.mjs): kept apart from the totals.
+      c.board.xp += xp
+      for (const [k, v] of Object.entries(subj)) c.board.subj[k] = (c.board.subj[k] ?? 0) + v
+      for (const [k, v] of Object.entries(stars)) c.board.stars[k] = (c.board.stars[k] ?? 0) + v
+      for (const r of s.live ?? []) c.board.live += r.score ?? 0
       c.lastSeenAt = Math.max(c.lastSeenAt, s.lastAt ?? s.startedAt)
     }
   }

@@ -86,6 +86,16 @@ export function LadderPage() {
         </div>
       </section>
 
+      <Link to={`/leaderboards?cat=game-${g.id}`} className="lift mt-3 flex items-center gap-3 rounded-[2rem] bg-white p-4 shadow">
+        <span className="flex size-12 items-center justify-center rounded-full bg-sun text-ink">
+          <Trophy />
+        </span>
+        <span>
+          <span className="block text-xl font-extrabold">{L('লিডারবোর্ড', 'Leaderboard')}</span>
+          <span className="block text-ink/60">{L('এই খেলায় এই সপ্তাহে কে কত তারা পেল', 'Who earned the most stars in this game this week')}</span>
+        </span>
+      </Link>
+
       {g.id === 'symmetry' && (
         <Link to="/explore/symmetry/free" className="lift mt-3 flex items-center gap-3 rounded-[2rem] bg-white p-4 shadow">
           <span className="flex size-12 items-center justify-center rounded-full bg-grape text-white">

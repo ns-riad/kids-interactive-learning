@@ -59,6 +59,7 @@ describe('daily analytics sums', () => {
     expect(d.childrenBy.district).toEqual({ Dhaka: 1, 'not set': 1 })
     expect(d.childrenBy.country).toEqual({ BD: 1, IT: 1 })
     expect(perChild.k1).toMatchObject({ sessions: 1, minutes: 10, answers: 2, right: 1, xp: 70, quizzes: 1, lessonsDone: 1, levelsCleared: 1, liveResults: 1 })
+    expect(perChild.k1.board.xp).toBe(70)
   })
 
   it('a tab left open counts as at most 3 hours', () => {

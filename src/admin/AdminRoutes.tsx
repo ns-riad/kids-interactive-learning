@@ -4,12 +4,31 @@
  * period and a compare switch) scopes every chart below it. The design is in
  * docs/plans/analytics-and-leaderboards.md, sections 9 and 17.
  */
-import { Activity as ActivityIcon, BookOpen, ChartLine, CircleHelp, Gauge, Home, LoaderCircle, Puzzle, RefreshCw, Server, ShieldAlert, Trophy, Users, UserSearch, Radio } from 'lucide-react'
+import {
+  Activity as ActivityIcon,
+  BookOpen,
+  ChartLine,
+  CircleHelp,
+  Gauge,
+  Home,
+  Languages,
+  LoaderCircle,
+  LogOut,
+  Puzzle,
+  RefreshCw,
+  Server,
+  ShieldAlert,
+  Trophy,
+  Users,
+  UserSearch,
+  Radio,
+} from 'lucide-react'
 import { Suspense, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link, NavLink, Navigate, Route, Routes } from 'react-router-dom'
 import { AccountCard } from '../components/cloud/AccountCard'
 import { useT } from '../i18n/useT'
 import { useCloud } from '../lib/cloud/CloudContext'
+import { useStore } from '../lib/progress/ProgressContext'
 import './admin.css'
 import { addDays, clearCache, dayOf, daysBetween, isAdmin, loadDaily, loadRolling, rangeOf, type Daily, type Rolling } from './data'
 import { dateLabel, toBn } from './labels'
@@ -145,7 +164,44 @@ export default function AdminRoutes() {
 }
 
 function Centered({ children }: { children: ReactNode }) {
-  return <div className="admin-root flex items-center justify-center p-6">{children}</div>
+  return (
+    <div className="admin-root relative flex items-center justify-center p-6">
+      <div className="absolute top-3 right-3 flex gap-2">
+        <AccountActions />
+      </div>
+      {children}
+    </div>
+  )
+}
+
+/** Language switch (the site's own setting) and, when signed in, sign out with the account shown. */
+function AccountActions() {
+  const { L, lang } = useT()
+  const store = useStore()
+  const cloud = useCloud()
+  const [busy, setBusy] = useState(false)
+  const btn = 'inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-white px-2 py-1 text-xs hover:bg-[var(--page-plane)] disabled:opacity-50'
+  return (
+    <>
+      <button onClick={() => store.updateSettings({ uiLang: lang === 'bn' ? 'en' : 'bn' })} className={btn} title={L('ভাষা বদলাও', 'Change language')} lang={lang === 'bn' ? 'en' : 'bn'}>
+        <Languages size={14} /> {lang === 'bn' ? 'English' : 'বাংলা'}
+      </button>
+      {cloud.user && (
+        <button
+          disabled={busy}
+          onClick={() => {
+            setBusy(true)
+            void cloud.signOut(false).finally(() => setBusy(false))
+          }}
+          className={btn}
+          title={cloud.user.email}
+        >
+          <LogOut size={14} /> {L('সাইন আউট', 'Sign out')}
+          <span className="hidden max-w-40 truncate text-[var(--text-secondary)] sm:inline">({cloud.user.email || cloud.user.name})</span>
+        </button>
+      )}
+    </>
+  )
 }
 
 function Dashboard() {
@@ -187,6 +243,7 @@ function Dashboard() {
             >
               <RefreshCw size={14} /> {L('আবার পড়ো', 'Reload')}
             </button>
+            <AccountActions />
           </div>
           <nav className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4" aria-label={L('বিভাগ', 'Sections')}>
             {TABS.map((t) => (

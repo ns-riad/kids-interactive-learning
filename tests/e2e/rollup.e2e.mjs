@@ -114,11 +114,16 @@ check(r90.days >= 1 && r90.sessions === 3 && r90.active.learnersAll === 2 && r90
 check(!(await db.doc('analytics_sessions/s5expired').get()).exists, 'the expired session was deleted')
 check((await db.doc('analytics_sessions/s4today').get()).exists, "today's session is left for tomorrow")
 const sys = (await db.doc('analytics_system/lastRun').get()).data()
+check(k1.periods?.week?.xp === 45 && k1.periods.all.xp === 45 && k1.periods.week.subj.math === 45, `leaderboard scores kept on the learner ${JSON.stringify(k1.periods?.week)}`)
+const wk = (await db.doc('leaderboards/week_all').get()).data()
+check(wk && wk.boards.xp.total === 2 && wk.boards.xp.top[0].n === 'Inaya' && wk.boards.xp.ladder.s[0] === 45, 'weekly board for everyone, with a ladder')
+check((await db.doc('leaderboards/month_d-Dhaka').get()).exists && (await db.doc('leaderboards/all_d-Sylhet').get()).exists, 'boards per district and period')
 check(sys.deletes === 1 && sys.counts.students === 2 && sys.errors.length === 0 && sys.estimatedStorageMB >= 0, `run report (reads ${sys.reads}, writes ${sys.writes}, deletes ${sys.deletes})`)
 
 log('Second run: nothing added twice')
 console.log(run().trim().split('\n')[0].replace(/^/, '    '))
 check((await db.doc('students/k1').get()).data().totals.sessions === 1, 'learner totals unchanged')
+check((await db.doc('students/k1').get()).data().periods.week.xp === 45, 'leaderboard scores unchanged')
 check((await db.doc('analytics_totals/overall').get()).data().sessions === 3, 'all-time totals unchanged')
 
 log('Forced re-run of the day after a late session arrives')

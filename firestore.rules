@@ -291,7 +291,7 @@ service cloud.firestore {
     }
 
     match /students/{childId} {
-      function profileKeys() { return ['code', 'nickname', 'avatar', 'color', 'classNo', 'age', 'country', 'district', 'deleted', 'devices', 'history', 'updatedAt']; }
+      function profileKeys() { return ['code', 'nickname', 'avatar', 'color', 'classNo', 'age', 'country', 'district', 'hidden', 'deleted', 'devices', 'history', 'updatedAt']; }
       function validStudent(d) {
         return childId.matches('^[A-Za-z0-9_-]{1,40}$')
           && d.code is string && d.code.size() <= 12
@@ -302,6 +302,7 @@ service cloud.firestore {
           && (!('age' in d) || d.age == null || (d.age is int && d.age >= 1 && d.age <= 18))
           && d.country is string && d.country.size() <= 8
           && (!('district' in d) || d.district == null || (d.district is string && d.district.size() <= 40))
+          && (!('hidden' in d) || d.hidden is bool)
           && d.deleted is bool
           && d.devices is list && d.devices.size() <= 50
           && d.history is list && d.history.size() <= 200
@@ -324,6 +325,16 @@ service cloud.firestore {
         && request.resource.data.devices.hasAll(resource.data.devices)
         && request.resource.data.history.size() >= resource.data.history.size()
         && validStudent(request.resource.data);
+      // The administrator may hide an unsuitable nickname from the leaderboards, and nothing else.
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['adminHidden'])
+        && request.resource.data.adminHidden is bool;
+    }
+
+    // Leaderboards (phase E): written by the daily job, read by any device (nickname, avatar, class and
+    // score only; children whose grown-up chose to hide them are left out).
+    match /leaderboards/{boardId} {
+      allow get: if signedIn();
     }
 
     // Activity sessions (phase B): one document per visit and learner, written whole a few times per

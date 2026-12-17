@@ -7,11 +7,13 @@
  * missed):
  *   analytics_daily/{YYYY-MM-DD}   the day's totals and breakdowns (kept for good)
  *   students/{id}.totals           per learner: active days, sessions, minutes, answers, xp, ...
+ *   students/{id}.periods          per learner: week, month and all-time scores for the leaderboards
  *   analytics_totals/items         first-try right and wrong per quiz item, all time, and wrong picks
  *   analytics_totals/overall       all-time totals
  * Then, every run:
  *   analytics_rolling/last90       the last 90 days summed into one document (one read for the dashboard)
  *   analytics_totals/missed        the 200 most-missed items
+ *   leaderboards/{period}_{scope}  week, month and all-time boards for everyone, each country and district
  *   deletes analytics_sessions past their expireAt (90 days)
  *   analytics_system/lastRun       what this run read, wrote and deleted, document counts, storage estimate
  *
@@ -23,6 +25,7 @@
 import { applicationDefault, initializeApp } from 'firebase-admin/app'
 import { FieldValue, getFirestore } from 'firebase-admin/firestore'
 import { aggregateDay, DAY, dayOf, dayRange, mergeSum, mostMissed, yesterday } from './aggregate.mjs'
+import { addDay, buildBoards } from './boards.mjs'
 
 const args = Object.fromEntries(process.argv.slice(2).map((a) => a.replace(/^--/, '').split('=')))
 const DRY = 'dry-run' in args
@@ -96,9 +99,10 @@ async function runDay(date) {
   let n = 0
   for (const [id, c] of Object.entries(perChild)) {
     if (!students[id]) continue // a learner not registered yet (its device has not sent it)
-    const { lastSeenAt, ...sums } = c
+    const { lastSeenAt, board, ...sums } = c
     const totals = Object.fromEntries(Object.entries(sums).map(([k, v]) => [`totals.${k}`, FieldValue.increment(v)]))
-    batch.update(db.doc(`students/${id}`), { ...totals, 'totals.days': FieldValue.increment(1), lastSeenAt: Math.max(lastSeenAt, students[id].lastSeenAt ?? 0) })
+    const periods = addDay(students[id].periods, board, date, students[id].totals?.xp ?? 0)
+    batch.update(db.doc(`students/${id}`), { ...totals, 'totals.days': FieldValue.increment(1), lastSeenAt: Math.max(lastSeenAt, students[id].lastSeenAt ?? 0), periods })
     if (++n % 400 === 0) {
       await batch.commit()
       batch = db.batch()
@@ -164,6 +168,34 @@ async function rolling() {
   report.writes += 2
 }
 
+/** Ranks every learner who is not hidden and writes the board documents (about 3 per place). */
+async function boards() {
+  const q = await db.collection('students').get()
+  report.reads += Math.max(1, q.size)
+  const date = report.days[report.days.length - 1]?.date ?? yesterday(t0)
+  const docs = buildBoards(
+    q.docs.map((d) => ({ id: d.id, ...d.data() })),
+    date,
+  )
+  const old = await db.collection('leaderboards').listDocuments()
+  const keep = new Set(docs.map((d) => d.id))
+  const gone = old.filter((r) => !keep.has(r.id))
+  if (DRY) return log(`would write ${docs.length} boards, remove ${gone.length}`)
+  for (let i = 0; i < docs.length; i += 400) {
+    const b = db.batch()
+    for (const { id, ...d } of docs.slice(i, i + 400)) b.set(db.doc(`leaderboards/${id}`), { ...d, date, updatedAt: FieldValue.serverTimestamp() })
+    await b.commit()
+  }
+  report.writes += docs.length
+  if (gone.length) {
+    const b = db.batch()
+    gone.slice(0, 400).forEach((r) => b.delete(r))
+    await b.commit()
+    report.deletes += Math.min(400, gone.length)
+  }
+  report.boards = docs.length
+}
+
 async function purge() {
   const now = new Date(t0)
   while (report.deletes < MAX_DELETES) {
@@ -183,7 +215,7 @@ async function purge() {
 }
 
 async function system() {
-  const names = ['students', 'analytics_sessions', 'analytics_backfill', 'analytics_daily', 'children', 'games']
+  const names = ['students', 'analytics_sessions', 'analytics_backfill', 'analytics_daily', 'leaderboards', 'children', 'games']
   const counts = {}
   for (const c of names) {
     counts[c] = (await db.collection(c).count().get()).data().count
@@ -219,6 +251,7 @@ try {
     }
   }
   await rolling()
+  await boards()
   await purge()
 } catch (e) {
   report.errors.push(e.message)

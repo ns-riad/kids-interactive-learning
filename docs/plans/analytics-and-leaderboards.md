@@ -285,7 +285,7 @@ for deletion. No IP addresses, GPS, birth dates, photos or full names are stored
 | [x] B | Session logging module `src/lib/analytics/`, events feed, offline queue, caps in rules | One visit with a lesson, a quiz and a chess level makes one session with 3 to 5 writes; works after going offline and back; no visible slowdown on first load |
 | [x] C | Daily GitHub Actions job: rollups, item stats, student totals, retention delete, system report | A manual run fills `analytics_daily` for yesterday and deletes a test session older than 90 days |
 | [x] D | Admin dashboard, all 10 tabs, filters, CSV export, drill-downs (as built: section 17) | Admin sees real numbers; a non-admin gets "Not found"; each tab view costs under 100 reads |
-| [ ] E | Leaderboards for children (home and Creative zone), hide switch in Parental control | Boards show top 20 and own rank in both languages; a hidden child never appears |
+| [x] E | Leaderboards for children (home and Creative zone), hide switch in Parental control (as built: section 18) | Boards show top 20 and own rank in both languages; a hidden child never appears |
 | [ ] F | Ratings and weekly competitions | Ratings move as expected on a test set; badges appear |
 
 Checks for every phase: `npx tsc -b`, `npm run lint`, `npx vitest run`, `npm run build`, rules tests with
@@ -535,3 +535,56 @@ errors.
    `npx -y firebase-tools@13.35.1 deploy --only firestore:rules --project kids-learning-academy-efd6e`.
 2. Open `https://<site>/#/admin`, sign in with the account whose uid is in `admins`. Numbers appear after
    the daily job has run at least once (System tab shows its last run).
+
+## 18. Phase E as built (2026-12-17)
+
+| Piece | Where |
+|---|---|
+| Week (Monday to Sunday, Bangladesh days), month and all-time scores per learner, the ranking, places and the score ladder (pure, unit-tested) | `scripts/analytics/boards.mjs` (tests: `src/lib/analytics/boards.test.ts`) |
+| Per-learner board scores of a day: XP, XP per subject, Creative zone stars per game, live quiz points | `scripts/analytics/aggregate.mjs` (`perChild[id].board`) |
+| Keeping the scores on `students/{id}.periods` and writing the boards each run | `scripts/analytics/rollup.mjs` (`boards()`) |
+| Children's page `#/leaderboards` (links on the home page, in Creative zone and on every game's ladder page) | `src/pages/Leaderboards.tsx`, `src/lib/analytics/boardMath.ts`, `src/lib/analytics/boardsCloud.ts` |
+| "Show on the leaderboards" switch per learner in Parental control (on by default) | `src/pages/Parents.tsx`, `Profile.hideFromBoards`, registry field `hidden` |
+| Admin: the boards children see with a Hide action, the hidden learners list, hide or show in the learner drawer | `src/admin/tabs/Leaderboards.tsx`, `src/admin/tabs/Students.tsx` |
+| Rules: boards readable by any device (anonymous sign-in), written only by the job; `hidden` writable by the device; `adminHidden` only by the admin | `firestore.rules`, `tests/rules/students.rules.test.ts` |
+
+**Documents:**
+
+| Document | What is in it |
+|---|---|
+| `students/{id}.periods` | `week`, `month`, `all`: `{ key, xp, subj {bangla, english, math}, stars {game: n}, live }`. A new week or month starts from zero; all time started from the learner's XP total |
+| `leaderboards/{period}_{scope}` | period `week`, `month` or `all`; scope `all`, `c-<country>` or `d-<district>` (letters and digits only). `key` (week's Monday, month or "all"), `date` (last day counted), `learners`, and `boards` per category: `xp`, `class0` to `class2`, `bangla`, `english`, `math`, `game-<id>`, `live`. Each board: `total`, `top` (20 entries: `rank`, `k` student code, `n` nickname, `a` avatar, `c` colour, `cl` class, `s` score) and `ladder` (`s` scores high to low, `n` learners per score, at most 200 rows; merged past that, then `exact` is false) |
+
+**How a child's place is found:** two reads per view: the board, and the learner's own
+`students/{id}` (its `periods`). Place = 1 + learners on the ladder with a higher score; learners with
+the same score share a place. The page highlights the learner's own row by student code.
+
+**Left out of every board:** deleted learners, learners a grown-up hid (`hidden`), learners the admin
+hid (`adminHidden`), and anyone with no points in that period and category. Places with no learner
+left have their documents removed.
+
+**Cost per nightly run:** one read per registered learner, about 3 writes per place (3 periods for
+everyone, each country and each district with a learner: about 200 at most for Bangladesh), plus one
+listing of the old boards. Each board is about 5 to 50 KB.
+
+**Different from the plan (section 10):**
+
+- No "two names around" the learner: the ladder gives the learner's place and the total without storing
+  everyone's names. A teacher's class as a place, and friends, come later.
+- Places from day one: everyone, country and district (open question 3).
+- The live quiz keeps its own instant in-game board; the daily board adds up live quiz and homework
+  points.
+
+**Checks run:** unit tests 211 passed (4 new for boards, 1 for the hide switch in the registry); rules
+tests 56 passed; `tests/e2e/rollup.e2e.mjs` now also checks the learner's scores, the weekly board with
+its ladder, district boards and that a second run adds nothing; a look at `#/leaderboards` on a phone
+width in Bangla and English (week, month, all time; everyone, country, district; a game) and at the
+admin tab against the emulator with 48 sample learners, one hidden by a grown-up and left out of every
+board.
+
+### Owner steps for phase E
+
+1. Deploy the rules (boards readable, the hide switch, the admin hide):
+   `npx -y firebase-tools@13.35.1 deploy --only firestore:rules --project kids-learning-academy-efd6e`.
+2. The next nightly run (or Actions > Daily statistics > Run workflow) writes the first boards. Until
+   then the page says "Nobody here yet".

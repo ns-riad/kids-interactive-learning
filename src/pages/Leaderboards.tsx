@@ -1,0 +1,209 @@
+import { motion, useReducedMotion } from 'framer-motion'
+import { Calendar, CloudOff, EyeOff, LoaderCircle, Medal, Trophy } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { Avatar } from '../components/Avatar'
+import { Page } from '../components/Page'
+import { classTitle } from '../content/curriculum/subjects'
+import { countries, districts } from '../content/site/places'
+import { useT } from '../i18n/useT'
+import { studentCode } from '../lib/analytics/studentCode'
+import { myScore as scoreOf, rankOn, type BoardDoc, type Mine } from '../lib/analytics/boardMath'
+import { useProfile } from '../lib/progress/ProgressContext'
+import type { AvatarId } from '../lib/progress/ProgressStore'
+import type { ClassNo } from '../content/curriculum/types'
+import { importOrReload } from '../lib/newVersion'
+import { GAMES } from '../thinking/ladder'
+import type { Bi } from '../lib/types'
+
+type Cat = { id: string; title: Bi; unit: 'xp' | 'stars' | 'points' }
+const PERIODS: { id: string; title: Bi }[] = [
+  { id: 'week', title: { bn: 'এই সপ্তাহ', en: 'This week' } },
+  { id: 'month', title: { bn: 'এই মাস', en: 'This month' } },
+  { id: 'all', title: { bn: 'সব সময়', en: 'All time' } },
+]
+const MEDALS = ['#f5b301', '#9aa6b2', '#c77b3f']
+
+const cloud = () => importOrReload(() => import('../lib/analytics/boardsCloud'))
+
+/**
+ * Leaderboards for children: the top 20 and the learner's own place, by week, month or all time, for
+ * everyone, their country or their district, overall or by class, subject, Creative zone game or live
+ * quiz. Nickname and picture only. Updated once a night by the daily job.
+ */
+export function Leaderboards() {
+  const { L, pick, N, lang } = useT()
+  const reduce = useReducedMotion()
+  const profile = useProfile()
+  const [params, setParams] = useSearchParams()
+  const classNo = profile?.classNo ?? 1
+  const cats: Cat[] = [
+    { id: 'xp', title: { bn: 'সব মিলিয়ে', en: 'Overall' }, unit: 'xp' },
+    { id: `class${classNo}`, title: { bn: `আমার শ্রেণি (${classTitle(classNo as ClassNo).bn})`, en: `My class (${classTitle(classNo as ClassNo).en})` }, unit: 'xp' },
+    { id: 'bangla', title: { bn: 'বাংলা', en: 'Bangla' }, unit: 'xp' },
+    { id: 'english', title: { bn: 'ইংরেজি', en: 'English' }, unit: 'xp' },
+    { id: 'math', title: { bn: 'গণিত', en: 'Math' }, unit: 'xp' },
+    ...GAMES.map((g): Cat => ({ id: `game-${g.id}`, title: g.title, unit: 'stars' })),
+    { id: 'live', title: { bn: 'লাইভ কুইজ', en: 'Live quiz' }, unit: 'points' },
+  ]
+  const cat = cats.find((c) => c.id === params.get('cat')) ?? cats[0]
+  const period = PERIODS.find((p) => p.id === params.get('period'))?.id ?? 'week'
+  const country = profile?.country ?? 'BD'
+  const district = country === 'BD' ? profile?.district : undefined
+  const scopes = [
+    { id: 'all', title: { bn: 'সবাই', en: 'Everyone' } },
+    { id: `c-${country.replace(/[^A-Za-z0-9]+/g, '_')}`, title: countries.find((c) => c.code === country)?.name ?? { bn: country, en: country } },
+    ...(district ? [{ id: `d-${district.replace(/[^A-Za-z0-9]+/g, '_')}`, title: districts.find((d) => d.en === district) ?? { bn: district, en: district } }] : []),
+  ]
+  const scope = scopes.find((s) => s.id === params.get('scope'))?.id ?? 'all'
+  const set = (k: string, v: string) =>
+    setParams(
+      (p) => {
+        p.set(k, v)
+        return p
+      },
+      { replace: true },
+    )
+
+  const [state, setState] = useState<{ key: string; board: BoardDoc | null; mine: Mine | null } | { key: string; error: true } | null>(null)
+  const want = `${period}_${scope}`
+  useEffect(() => {
+    let live = true
+    cloud()
+      .then((c) => Promise.all([c.loadBoard(period, scope), profile ? c.loadMine(profile.id).catch(() => null) : null]))
+      .then(([board, mine]) => live && setState({ key: want, board, mine }))
+      .catch(() => live && setState({ key: want, error: true }))
+    return () => {
+      live = false
+    }
+  }, [want, period, scope, profile])
+
+  const loading = !state || state.key !== want
+  const board = state && 'board' in state ? state.board : null
+  const b = board?.boards[cat.id]
+  const unit = (n: number) => (cat.unit === 'xp' ? `${N(n)} XP` : cat.unit === 'stars' ? L(`${N(n)} তারা`, `${n} ${n === 1 ? 'star' : 'stars'}`) : L(`${N(n)} পয়েন্ট`, `${n} points`))
+  const me = profile ? studentCode(profile.id) : null
+  const mine = state && 'mine' in state ? state.mine : null
+  const hidden = !!(profile?.hideFromBoards || mine?.hidden || mine?.adminHidden)
+  const myScore = board && profile ? scoreOf(mine, period, board.key, cat.id, profile.classNo) : 0
+  const myRank = b && myScore > 0 ? rankOn(b.ladder, myScore) : null
+
+  const since = (() => {
+    if (!board) return ''
+    if (board.period === 'week')
+      return L(
+        `${new Date(board.key + 'T00:00:00Z').toLocaleDateString('bn-BD', { day: 'numeric', month: 'long', timeZone: 'UTC' })} থেকে শুরু হওয়া সপ্তাহ`,
+        `Week starting ${new Date(board.key + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' })}`,
+      )
+    if (board.period === 'month') return new Date(board.key + '-01T00:00:00Z').toLocaleDateString(lang === 'bn' ? 'bn-BD' : 'en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+    return L('শুরু থেকে আজ পর্যন্ত', 'Since the start')
+  })()
+  const updated = board?.date ? new Date(board.date + 'T00:00:00Z').toLocaleDateString(lang === 'bn' ? 'bn-BD' : 'en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' }) : null
+
+  const chip = (on: boolean) => `lift shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-lg font-bold shadow ${on ? 'bg-grape text-white' : 'bg-white'}`
+  return (
+    <Page title={L('লিডারবোর্ড', 'Leaderboards')} backTo="/">
+      <div className="mt-3 flex flex-wrap justify-center gap-2" role="radiogroup" aria-label={L('সময়', 'Period')}>
+        {PERIODS.map((p) => (
+          <button key={p.id} role="radio" aria-checked={period === p.id} onClick={() => set('period', p.id)} className={chip(period === p.id)}>
+            {pick(p.title)}
+          </button>
+        ))}
+      </div>
+      <div className="mt-2 flex flex-wrap justify-center gap-2" role="radiogroup" aria-label={L('কোথায়', 'Where')}>
+        {scopes.map((s) => (
+          <button key={s.id} role="radio" aria-checked={scope === s.id} onClick={() => set('scope', s.id)} className={chip(scope === s.id)}>
+            {pick(s.title)}
+          </button>
+        ))}
+      </div>
+      <div className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 py-2" role="radiogroup" aria-label={L('কিসের লিডারবোর্ড', 'Which board')}>
+        {cats.map((c) => (
+          <button key={c.id} role="radio" aria-checked={cat.id === c.id} onClick={() => set('cat', c.id)} className={chip(cat.id === c.id).replace('bg-grape', 'bg-sky')}>
+            {pick(c.title)}
+          </button>
+        ))}
+      </div>
+
+      {loading ? (
+        <LoaderCircle className="mx-auto mt-10 animate-spin text-grape" size={36} />
+      ) : state && 'error' in state ? (
+        <div className="mx-auto mt-6 max-w-md rounded-[2rem] bg-white p-6 text-center shadow">
+          <CloudOff className="mx-auto text-berry" size={36} />
+          <p className="mt-2 text-xl font-bold">{L('লিডারবোর্ড দেখতে ইন্টারনেট লাগবে।', 'The leaderboards need the internet.')}</p>
+        </div>
+      ) : (
+        <>
+          {profile && (
+            <section className="mt-3 flex items-center gap-3 rounded-[2rem] bg-gradient-to-r from-grape to-sky p-4 text-white shadow-lg">
+              <Avatar profile={profile} size={52} />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-xl font-extrabold">{profile.name || L('তুমি', 'You')}</p>
+                <p className="text-lg">
+                  {hidden ? (
+                    <span className="inline-flex items-center gap-1">
+                      <EyeOff size={18} /> {L('তোমার নাম লিডারবোর্ডে দেখানো হয় না।', 'Your name is not shown on the leaderboards.')}
+                    </span>
+                  ) : myRank ? (
+                    L(
+                      `${N(b?.total ?? 0)} জনের মধ্যে ${b?.exact ? '' : 'প্রায় '}${N(myRank)} নম্বরে · ${unit(myScore)}`,
+                      `Place ${b?.exact ? '' : 'about '}${myRank} of ${b?.total ?? 0} · ${unit(myScore)}`,
+                    )
+                  ) : (
+                    L('এখনো পয়েন্ট নেই। একটি কুইজ বা খেলা শেষ করো, কাল এখানে দেখা যাবে!', 'No points yet. Finish a quiz or a game and see yourself here tomorrow!')
+                  )}
+                </p>
+              </div>
+              {myRank && myRank <= 3 && !hidden && <Medal size={40} style={{ color: MEDALS[myRank - 1] }} />}
+            </section>
+          )}
+
+          <section className="mt-3 rounded-[2rem] bg-white p-4 shadow">
+            <h2 className="flex items-center gap-2 text-2xl font-extrabold">
+              <Trophy className="text-sun" /> {pick(cat.title)}
+            </h2>
+            <p className="flex items-center gap-1 text-base text-ink/60">
+              <Calendar size={16} /> {since}
+            </p>
+            {!b ? (
+              <p className="py-8 text-center text-xl text-ink/60">{L('এখানে এখনো কেউ নেই। প্রথম হও তুমিই!', 'Nobody here yet. You could be the first!')}</p>
+            ) : (
+              <ol className="mt-3 flex flex-col gap-2">
+                {b.top.map((e, i) => {
+                  const isMe = e.k === me && !hidden
+                  return (
+                    <motion.li
+                      key={`${e.k}-${i}`}
+                      initial={reduce ? false : { opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: Math.min(i, 10) * 0.03 }}
+                      className={`flex items-center gap-3 rounded-2xl px-3 py-2 ${isMe ? 'bg-sun/30 ring-2 ring-sun' : i < 3 ? 'bg-cream' : 'bg-cream/50'}`}
+                    >
+                      <span className="flex w-10 shrink-0 justify-center text-xl font-extrabold tabular-nums">
+                        {e.rank <= 3 ? <Medal size={30} style={{ color: MEDALS[e.rank - 1] }} aria-label={N(e.rank)} /> : N(e.rank)}
+                      </span>
+                      <Avatar profile={{ avatar: e.a as AvatarId, color: e.c }} size={40} />
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-xl font-bold">
+                          {e.n || L('শিক্ষার্থী', 'Learner')}
+                          {isMe && <span className="ml-1 text-base text-ink/60">({L('তুমি', 'you')})</span>}
+                        </span>
+                        <span className="block text-sm text-ink/60">{pick(classTitle(e.cl as ClassNo))}</span>
+                      </span>
+                      <span className="shrink-0 text-lg font-extrabold whitespace-nowrap tabular-nums">{unit(e.s)}</span>
+                    </motion.li>
+                  )
+                })}
+              </ol>
+            )}
+          </section>
+          <p className="mt-3 text-center text-base text-ink/60">
+            {L('প্রতি রাতে একবার হালনাগাদ হয়', 'Updated once every night')}
+            {updated ? L(` (শেষ হিসাব: ${updated})`, ` (last counted: ${updated})`) : ''}.{' '}
+            {L('শুধু ডাকনাম আর ছবি দেখানো হয়; অভিভাবক চাইলে অভিভাবকের নিয়ন্ত্রণ থেকে নাম লুকাতে পারেন।', 'Only nicknames and pictures are shown; a grown-up can hide a name in Parental control.')}
+          </p>
+        </>
+      )}
+    </Page>
+  )
+}

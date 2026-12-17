@@ -8,6 +8,7 @@ For any line, `git show <hash> --stat` lists the files it changed.
 
 | Date | Milestone |
 |---|---|
+| 2026-12-17 | Analytics phase E: leaderboards for children (this week, this month, all time; everyone, country, district; overall, class, subject, each Creative zone game, live quiz) with their own place, a show-on-leaderboards switch in Parental control, admin hide; admin dashboard sign out, language switch and learner pictures. |
 | 2026-12-16 | Shortened the footer brand from Khelaghor Kids to Khelaghor. |
 | 2026-12-16 | Fix blank pages after a new release: reload once into the new version, friendly error card, loading indicator. |
 | 2026-12-16 | Creative zone on phones: safe bottom gap for rounded corners and the swipe bar; instruction line below the game controls. |

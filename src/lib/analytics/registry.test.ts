@@ -60,6 +60,11 @@ describe('student registry', () => {
   it('edited lists only the fields that changed', () => {
     const a = toFields(prof())
     expect(changeEvents(a, { ...a, color: '#000' }, 1)).toEqual([{ type: 'edited', at: 1, fields: ['color'] }])
+    // The leaderboard switch: learners known from before it existed count as shown.
+    const { hidden: _h, ...old } = a
+    void _h
+    expect(changeEvents(old as typeof a, { ...a, hidden: false }, 1)).toEqual([])
+    expect(changeEvents(a, { ...a, hidden: true }, 1)).toEqual([{ type: 'edited', at: 1, fields: ['hidden'] }])
   })
 
   it('backfill keeps asked and wrong counts per item', () => {

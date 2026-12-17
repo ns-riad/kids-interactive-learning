@@ -8,7 +8,8 @@
  * documents; the learner list reads every registered learner once per session; the activity log 50
  * sessions a page.
  */
-import { collection, deleteDoc, doc, getDoc, getDocs, limit, orderBy, query, startAfter, where, writeBatch, type QueryDocumentSnapshot } from 'firebase/firestore'
+import { collection, deleteDoc, doc, getDoc, getDocs, limit, orderBy, query, startAfter, updateDoc, where, writeBatch, type QueryDocumentSnapshot } from 'firebase/firestore'
+import type { BoardDoc } from '../lib/analytics/boardMath'
 import { fbDb as db } from '../lib/cloud/firebase'
 
 // ---------- types (what the daily job writes) ----------
@@ -65,6 +66,9 @@ export type Student = {
   devices: string[]
   history: HistoryEvent[]
   deleted: boolean
+  /** Hidden from the leaderboards by a grown-up (Parental control) or by the administrator. */
+  hidden?: boolean
+  adminHidden?: boolean
   lastSeenAt?: number
   totals?: Partial<Record<'days' | 'sessions' | 'minutes' | 'answers' | 'right' | 'xp' | 'quizzes' | 'lessonsDone' | 'levelsCleared' | 'liveResults', number>>
 }
@@ -210,6 +214,17 @@ export async function deleteLearnerData(childId: string) {
   }
   await deleteDoc(doc(db, 'students', childId))
   clearCache()
+}
+
+/** One leaderboard document (period and place), as the children see it. */
+export const loadBoard = (period: string, scope: string) => one<BoardDoc>(`leaderboards/${period}_${scope}`)
+
+/** Hides a nickname from the leaderboards (or shows it again); the boards change at the next nightly run. */
+export async function setAdminHidden(id: string, hidden: boolean) {
+  await updateDoc(doc(db, 'students', id), { adminHidden: hidden })
+  const list = (await cache.get('students')) as Student[] | undefined
+  const s = list?.find((x) => x.id === id)
+  if (s) s.adminHidden = hidden
 }
 
 // ---------- dates and sums ----------

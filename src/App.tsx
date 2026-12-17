@@ -37,6 +37,7 @@ import { StudentHome } from './pages/StudentHome'
 import type { Lang } from './lib/types'
 import ThinkingRoutes from './thinking/ThinkingRoutes'
 import { PageGuard, PageLoading } from './components/PageGuard'
+import { Leaderboards } from './pages/Leaderboards'
 import { importOrReload } from './lib/newVersion'
 import { activity } from './lib/analytics/activity'
 
@@ -276,6 +277,7 @@ export default function App() {
             {['/bangla/*', '/english/*', '/math/*', '/rhymes/*', '/bangla', '/english', '/math', '/rhymes'].map((p) => (
               <Route key={p} path={p} element={<ToPreschool />} />
             ))}
+            <Route path="/leaderboards" element={<Leaderboards />} />
             <Route path="/stickers" element={<Stickers />} />
             <Route path="/drawings" element={<Drawings />} />
             <Route path="/drawings/:bookId/:page" element={<DrawingPage />} />

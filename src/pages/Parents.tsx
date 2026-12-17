@@ -15,6 +15,7 @@ import {
   Settings2,
   Timer,
   Trash2,
+  Trophy,
   Upload,
   Users,
   Volume2,
@@ -142,6 +143,11 @@ function ParentDashboard() {
                   </button>
                 </div>
                 <ChildClasses childId={p.id} name={p.name} />
+                <label className="mt-2 flex cursor-pointer items-center gap-2 px-1 text-base">
+                  <input type="checkbox" checked={!p.hideFromBoards} onChange={(e) => store.updateProfile(p.id, { hideFromBoards: !e.target.checked })} className="size-5 shrink-0 accent-leaf" />
+                  <Trophy size={18} className="shrink-0 text-sun" />
+                  <span>{L('লিডারবোর্ডে দেখাও (শুধু ডাকনাম আর ছবি)', 'Show on the leaderboards (nickname and picture only)')}</span>
+                </label>
                 {editing === p.id && (
                   <ProfileForm
                     initial={p}

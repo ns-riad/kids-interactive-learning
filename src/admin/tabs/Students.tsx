@@ -1,9 +1,9 @@
 import { LoaderCircle, Trash2, X } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useT } from '../../i18n/useT'
-import { Grid } from '../shell'
+import { Grid, Pic } from '../shell'
 import { BarList, DataTable, Empty, useFmt, type Col } from '../charts'
-import { deleteLearnerData, loadLearner, type SessionDoc, type Student } from '../data'
+import { deleteLearnerData, loadLearner, setAdminHidden, type SessionDoc, type Student } from '../data'
 import { bookShort, classLabel, countryName, districtName, eventLabel, gameName, itemInfo, lessonName, timeLabel } from '../labels'
 import { useStudents } from './util'
 
@@ -42,7 +42,7 @@ export default function Students() {
       value: (s) => s.nickname,
       render: (s) => (
         <span className="inline-flex items-center gap-1.5">
-          <span aria-hidden>{s.avatar}</span>
+          <Pic avatar={s.avatar} color={s.color} />
           {s.nickname}
           {s.deleted && <span className="rounded bg-[var(--page-plane)] px-1 text-[10px] text-[var(--text-secondary)]">{L('মোছা', 'deleted')}</span>}
         </span>
@@ -146,6 +146,8 @@ function Drawer({ s, onClose, onDeleted }: { s: Student; onClose: () => void; on
   } | null>(null)
   const [err, setErr] = useState<string | null>(null)
   const [deleting, setDeleting] = useState(false)
+  const [hiddenNow, setHiddenNow] = useState<boolean | null>(null)
+  const adminHidden = hiddenNow ?? !!s.adminHidden
 
   useEffect(() => {
     loadLearner(s.id)
@@ -198,9 +200,7 @@ function Drawer({ s, onClose, onDeleted }: { s: Student; onClose: () => void; on
     <div className="fixed inset-0 z-50 flex justify-end bg-black/30" onClick={onClose}>
       <aside role="dialog" aria-modal="true" aria-label={s.nickname} className="h-full w-full max-w-2xl overflow-y-auto bg-[var(--page-plane)] p-4 shadow-xl" onClick={(e) => e.stopPropagation()}>
         <header className="mb-4 flex items-start gap-3">
-          <span className="grid size-12 shrink-0 place-items-center rounded-full text-2xl" style={{ background: s.color || 'var(--grid)' }} aria-hidden>
-            {s.avatar}
-          </span>
+          <Pic avatar={s.avatar} color={s.color} size={48} />
           <div className="min-w-0 flex-1">
             <h2 className="text-xl font-semibold">{s.nickname}</h2>
             <p className="text-sm text-[var(--text-secondary)]">
@@ -248,6 +248,21 @@ function Drawer({ s, onClose, onDeleted }: { s: Student; onClose: () => void; on
             <dd className="font-mono text-xs">{s.accountUid ?? L('নেই (অতিথি)', 'none (guest)')}</dd>
             <dt className="text-[var(--text-secondary)]">{L('যন্ত্র', 'Devices')}</dt>
             <dd>{f.digits(String(s.devices?.length ?? 0))}</dd>
+            <dt className="text-[var(--text-secondary)]">{L('লিডারবোর্ড', 'Leaderboards')}</dt>
+            <dd className="flex flex-wrap items-center gap-2">
+              {s.hidden ? L('অভিভাবক লুকিয়েছেন', 'Hidden by a grown-up') : adminHidden ? L('অ্যাডমিন লুকিয়েছেন', 'Hidden by the admin') : L('দেখানো হয়', 'Shown')}
+              <button
+                onClick={() => {
+                  const v = !adminHidden
+                  setAdminHidden(s.id, v)
+                    .then(() => setHiddenNow(v))
+                    .catch((e: Error) => setErr(e.message))
+                }}
+                className="rounded-lg border border-[var(--border)] bg-white px-2 py-0.5 text-xs hover:bg-[var(--page-plane)]"
+              >
+                {adminHidden ? L('আবার দেখাও', 'Show again') : L('নাম লুকাও', 'Hide nickname')}
+              </button>
+            </dd>
             <dt className="text-[var(--text-secondary)]">{L('শেষ দেখা', 'Last seen')}</dt>
             <dd>{s.lastSeenAt ? timeLabel(s.lastSeenAt, lang) : '–'}</dd>
           </dl>
