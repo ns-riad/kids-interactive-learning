@@ -125,5 +125,5 @@ Status: implemented 2026-12-16. The optional moving ticker remains deferred.
 - [x] Desktop hover (2026-12-17, `src/lib/hoverEffects.ts`, mouse only, off with reduced motion): every navigation
   bar is a `.drop-nav` (top bar, class tabs under My books, Achievements and picture tabs, Leaderboards period
   switch, live quiz report tabs, admin sections). A clear glass drop with a grey rim follows the pointer, takes the
-  shape of the item under it and glides slowly between items, soft and faint on the way. No effects on cards.
+  shape of the item under it and glides quickly (about 0.36 s) between items, soft and faint on the way. No effects on cards.
 - [x] `scrollbar-gutter: stable` on the page, so it does not jump sideways when the scrollbar comes or goes.

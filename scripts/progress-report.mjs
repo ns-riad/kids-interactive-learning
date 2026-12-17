@@ -62,7 +62,7 @@ const plans = planFiles.map(checklist).filter((p) => p.items.length)
 // ---------- master plan ----------
 const master = read('MASTERPLAN.md')
 const updated = (master.match(/Last updated: ([0-9-]+)/) ?? [, ''])[1]
-const tree = (master.match(/```\nKhelaghor Kids\n([\s\S]*?)```/) ?? [, ''])[1]
+const tree = (master.match(/```\nKhelaghor(?: Kids)?\n([\s\S]*?)```/) ?? [, ''])[1]
   .split('\n')
   .filter(Boolean)
   .map((line) => {
@@ -153,7 +153,7 @@ const doneLists = plans
   .join('')
 
 const html = `<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Khelaghor Kids: progress report</title>
+<html lang="en"><head><meta charset="utf-8"><title>Khelaghor: progress report</title>
 <style>
   @page { size: A4; margin: 14mm 14mm 16mm; }
   :root { --ink:#191919; --muted:#666; --line:#e6e2dc; --track:#ece8e2; --fill:#257de0; --ok:#008a17; --part:#b86e00; --todo:#8a8a8a; --accent:#f47230; }
@@ -206,8 +206,8 @@ const html = `<!DOCTYPE html>
   .pagebreak { break-before: page; }
   footer { margin-top: 8mm; color: var(--muted); font-size: 8.5pt; }
 </style></head><body>
-<h1>Khelaghor Kids</h1>
-<p class="lead">Progress report, ${esc(updated || new Date().toISOString().slice(0, 10))}. Interactive NCTB textbooks for Class 1 and 2, Pre-School, teaching tools and a live classroom quiz.</p>
+<h1>Khelaghor</h1>
+<p class="lead">Progress report, ${esc(updated || new Date().toISOString().slice(0, 10))}. Interactive NCTB textbooks for Class 1 to 3, Pre-School, teaching tools and a live classroom quiz.</p>
 
 <div class="tiles">
   <div class="tile"><div class="v">${modDone} / ${modules.length}</div><div class="l">modules finished</div></div>

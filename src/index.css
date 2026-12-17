@@ -74,7 +74,7 @@ button {
  * Glass drop (src/lib/hoverEffects.ts), desktop with a mouse only and never with reduced motion: in a
  * .drop-nav bar (top bar, class tabs, tab and period switches, admin sections) a drop of clear glass follows
  * the pointer and settles on the item under it. Clear glass with a grey rim, a bright inner edge and a soft
- * sheen; it glides slowly and goes soft and faint while it travels, then comes back into focus.
+ * sheen; it glides quickly and goes soft and faint while it travels, then comes back into focus.
  * Kept in the components layer so layout utilities (absolute, sr-only, hidden) still win.
  */
 @layer components {
@@ -110,15 +110,15 @@ button {
         0 10px 24px -10px rgb(43 26 16 / 0.38);
       opacity: 0;
       filter: blur(3px);
-      --glide: 720ms cubic-bezier(0.45, 0, 0.2, 1);
+      --glide: 360ms cubic-bezier(0.4, 0, 0.2, 1);
       transition:
         transform var(--glide),
         width var(--glide),
         height var(--glide),
         border-radius var(--glide),
-        --drop 600ms ease,
-        opacity 520ms ease,
-        filter 520ms ease;
+        --drop 300ms ease,
+        opacity 260ms ease,
+        filter 260ms ease;
     }
     /* Soft sheen across the upper half, as on a glass bead. */
     .drop-blob::before {
@@ -141,8 +141,8 @@ button {
     /* First arrival in a bar: appear in place, without gliding in from where it last was. */
     .drop-blob.snap {
       transition:
-        opacity 520ms ease,
-        filter 520ms ease;
+        opacity 260ms ease,
+        filter 260ms ease;
     }
   }
 }

@@ -276,9 +276,31 @@ function Player({ lesson }: { lesson: Lesson }) {
         )}
       </motion.section>
 
-      {/* Step navigation (the quiz moves on by itself). On a step with several book pages the main button turns
-          the page and only moves on after the last one; "Next part" beside it skips ahead. On a desktop the
-          extra buttons sit in the panel beside the page (.reader-jumps) instead of this row. */}
+      {/* Step navigation. On a step with several book pages the main button turns the page and only moves on
+          after the last one; "Next part" beside it skips ahead. On a desktop the extra buttons sit in the panel
+          beside the page (.reader-jumps) instead of this row. The quiz moves on by itself when finished, and
+          here offers only Back and a quiet button to skip it. */}
+      {current.kind === 'quiz' && (
+        <div className="lesson-actions flex items-center justify-between gap-2 pb-6">
+          <button
+            onClick={() => go(index - 1)}
+            aria-label={L('আগে', 'Back')}
+            title={L('আগে', 'Back')}
+            className="lift flex items-center gap-2 rounded-full bg-white px-4 py-3 text-xl font-bold shadow sm:px-5"
+          >
+            <ArrowLeft size={22} /> <span className="hidden sm:inline">{L('আগে', 'Back')}</span>
+          </button>
+          <button
+            onClick={() => go(index + 1)}
+            title={
+              nextStep?.kind === 'done' ? L('কুইজ বাদ দিয়ে শেষ করো', 'Skip the quiz and finish') : `${L('কুইজ বাদ দিয়ে পরের অংশ', 'Skip the quiz')}: ${nextStep ? stepLabel(nextStep, L, pick) : ''}`
+            }
+            className="lift flex items-center gap-2 rounded-full bg-white px-4 py-3 text-xl font-bold whitespace-nowrap shadow sm:px-5 [&>svg]:shrink-0"
+          >
+            {nextStep?.kind === 'done' ? L('শেষ', 'Finish') : L('পরের অংশ', 'Next part')} <SkipForward size={22} />
+          </button>
+        </div>
+      )}
       {current.kind !== 'done' && current.kind !== 'quiz' && (
         <div className="lesson-actions flex items-center justify-between gap-2 pb-6">
           <button

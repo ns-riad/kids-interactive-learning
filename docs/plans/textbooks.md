@@ -64,7 +64,8 @@ Add one complete book at a time using the existing reader, activities, quiz, pro
   and turns the page; on the last page it becomes "Next part" (or "Finish"). Beside it a skip button goes straight
   to the next part, and Back turns back a page first. On a desktop the notes, Quiz and "Next part" (with the next
   part's name) sit in a card in the side panel; on phones they are round icon buttons in the bottom row. The panel's
-  page arrows and the main button share one page number.
+  page arrows and the main button share one page number. The quiz has Back and a quiet skip button ("Next part",
+  or "Finish" when the quiz is last); skipping does not count the lesson as finished or open the next one.
 - [x] Quiz answers fill the full width on a desktop: one column per answer up to four (rows of 3 or 4 beyond), and a
   row that is not full is centred, on phones too (`.quiz-choices`).
 - [x] Mobile and desktop reader layouts, zoom, page turning, drawing mode on any page.

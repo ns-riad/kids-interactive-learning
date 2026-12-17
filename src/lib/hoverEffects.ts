@@ -4,7 +4,7 @@
  *
  * In a bar marked .drop-nav (the top bar, the class tabs, tab and period switches, admin sections) a drop
  * of clear glass follows the pointer. Over an item it settles to fit the item, with the faintest tint of a
- * new colour; between items it shrinks back to a small drop. Moving to another item it glides slowly and
+ * new colour; between items it shrinks back to a small drop. Moving to another item it glides quickly and
  * goes soft and faint on the way, then comes back into focus. data-drop-pad on the bar sets how far the
  * drop reaches around an item (in px).
  *
@@ -13,7 +13,7 @@
 
 const DROP_COLOURS = ['#ffd9b8', '#cfe7ff', '#cdf2dc', '#ffd6e0', '#e3dbff', '#fff0b3']
 const ITEMS = 'a, button, label, [role="tab"]'
-const SETTLE_MS = 380
+const SETTLE_MS = 200
 
 type DropState = { blob: HTMLSpanElement; item: Element | null; shown: boolean; timer: number }
 
