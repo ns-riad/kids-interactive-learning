@@ -9,6 +9,15 @@ const base = process.env.BASE_PATH ?? '/'
 
 export default defineConfig({
   base,
+  build: {
+    rolldownOptions: {
+      output: {
+        // The Firebase SDK is shared by sign-in, the live quiz and the student registry. Keep it in its
+        // own "firebase" file, which is fetched when first needed (see globIgnores below), not up front.
+        manualChunks: (id) => (/node_modules\/(firebase|@firebase)\//.test(id) ? 'firebase' : undefined),
+      },
+    },
+  },
   plugins: [
     react(),
     tailwindcss(),

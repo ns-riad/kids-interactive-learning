@@ -51,7 +51,8 @@ Khelaghor Kids
 ├── Rewards: 180 stickers, achievement medals ............. [x]  docs/plans/drawing-and-rewards.md#rewards
 ├── Voice (ElevenLabs clips and device voice) ............. [~]  docs/plans/voice.md
 ├── Explore further (enrichment track) .................... [~]  docs/plans/explore.md
-├── Analytics, activity history, leaderboards ............ [ ]  docs/plans/analytics-and-leaderboards.md
+├── Analytics, activity history, leaderboards ............ [~]  docs/plans/analytics-and-leaderboards.md
+│   └── Phase A: student registry, profile details, backfill [x]
 └── Live quiz (Kahoot-style, /play) ....................... [~]  docs/academy-play/IMPLEMENTATION_PLAN.md
     ├── Phase 1: live game, reports, exports .............. [x]  docs/academy-play/IMPLEMENTATION_PROGRESS.md
     ├── Phase 2b: six more question types ................. [x]
@@ -71,7 +72,7 @@ Plan files:
 | Drawing, My drawings, stickers, medals | [docs/plans/drawing-and-rewards.md](docs/plans/drawing-and-rewards.md) |
 | Voice | [docs/plans/voice.md](docs/plans/voice.md) |
 | Explore further | [docs/plans/explore.md](docs/plans/explore.md) |
-| Analytics, admin dashboard, leaderboards (planned) | [docs/plans/analytics-and-leaderboards.md](docs/plans/analytics-and-leaderboards.md) |
+| Analytics, admin dashboard, leaderboards (phase A done) | [docs/plans/analytics-and-leaderboards.md](docs/plans/analytics-and-leaderboards.md) |
 | Live quiz | [plan](docs/academy-play/IMPLEMENTATION_PLAN.md), [progress](docs/academy-play/IMPLEMENTATION_PROGRESS.md), [architecture](docs/academy-play/ARCHITECTURE.md), [feature matrix](docs/academy-play/FEATURE_PARITY_MATRIX.md), [limitations](docs/academy-play/KNOWN_LIMITATIONS.md), [deployment](docs/academy-play/DEPLOYMENT.md), [security](docs/academy-play/SECURITY_AND_PRIVACY.md) |
 | Timeline of what was built | [docs/HISTORY.md](docs/HISTORY.md) |
 | Printable progress report (PDF, made from these files) | `npm run report` writes [docs/reports/progress-report.pdf](docs/reports/progress-report.pdf) |
@@ -102,8 +103,9 @@ The owner may reorder this list. Take the top item that is not blocked.
 
 1. **Owner check of lessons** against the printed books, book by book: lesson text, words and quiz answers, and
    now also the Math steps on each page. [textbooks.md: review](docs/plans/textbooks.md#owner-review)
-2. **Deploy the Firestore rules** after this round (new `customCards` and `cardLinks` rules for word cards; homework games and tighter answer checks for the live quiz):
-   `npx firebase-tools deploy --only firestore:rules --project kids-learning-academy-efd6e`.
+2. **Deploy the Firestore rules** with this release (student registry for analytics phase A), make yourself
+   admin and run the account backfill: steps in [analytics-and-leaderboards.md, owner setup](docs/plans/analytics-and-leaderboards.md#owner-setup-once).
+   `npx -y firebase-tools@13.35.1 deploy --only firestore:rules --project kids-learning-academy-efd6e`.
 3. **Explore further content**: 1 to 3 harder, optional challenges per lesson, bead-frame mental maths,
    step-by-step drawing, magic squares. Owned by the Explore work. [explore.md](docs/plans/explore.md)
 4. **Pre-School quiz voice clips** (231 clips, about 7,100 characters): blocked on the ElevenLabs monthly
@@ -147,9 +149,9 @@ The owner may reorder this list. Take the top item that is not blocked.
 - Free to use; stays on the free Firebase Spark plan (no Cloud Functions, no Cloud Storage: drawings are stored
   as Firestore documents). Anything needing a paid plan is written down as a limitation, with a free alternative.
 - Children never sign in and never give personal data: a nickname and an avatar only. Grown-ups sign in.
-  Planned change (owner approved 2026-12-16, takes effect when phase A of
-  [analytics-and-leaderboards.md](docs/plans/analytics-and-leaderboards.md) ships): also optional age, country
-  and district, every profile registered for the admin, activity history kept 90 days, as the privacy page lists.
+  Changed by the owner on 2026-12-16 (phase A of [analytics-and-leaderboards.md](docs/plans/analytics-and-leaderboards.md)):
+  a grown-up may also give an age, country and district; every learner is registered for the site's
+  administrator, with a history of changes, as the privacy page lists. Raw activity (phase B) will be kept 90 days.
 - No Firebase Analytics (the planned admin statistics use plain Firestore documents, not the Analytics SDK).
 - Book page images are NCTB's, credited on the home page and in `CREDITS.md`.
 - Professional look: lucide icons, no decorative emoji in the interface chrome (stickers are content), gentle

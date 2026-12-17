@@ -1,4 +1,4 @@
-import { Check, Plus } from 'lucide-react'
+import { Check, Plus, ShieldCheck } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -6,6 +6,7 @@ import { Avatar, avatarIcons } from '../components/Avatar'
 import { Mascot } from '../components/Mascot'
 import { Page } from '../components/Page'
 import { classNos, classTitle } from '../content/curriculum/subjects'
+import { ages, countries, DEFAULT_COUNTRY, districtsByDivision } from '../content/site/places'
 import { useT } from '../i18n/useT'
 import { useProgress, useStore } from '../lib/progress/ProgressContext'
 import { avatarColors, avatarIds, type Profile } from '../lib/progress/ProgressStore'
@@ -71,10 +72,13 @@ export function Profiles() {
 
 type Draft = Omit<Profile, 'id' | 'createdAt'>
 
+const field = 'flex flex-col gap-1 text-lg font-bold'
+const select = 'w-full rounded-2xl border-2 border-ink/15 bg-white px-3 py-2 text-lg font-normal leading-normal focus:border-sky focus:outline-none'
+
 /** Name, picture, colour and class for a learner. Only a first name or nickname is asked for. */
 export function ProfileForm({ initial, onSave, saveLabel }: { initial?: Draft; onSave: (p: Draft) => void; saveLabel?: string }) {
-  const { L, pick } = useT()
-  const [p, setP] = useState<Draft>(initial ?? { name: '', avatar: 'cat', color: avatarColors[0], classNo: 1 })
+  const { L, N, pick } = useT()
+  const [p, setP] = useState<Draft>(initial ?? { name: '', avatar: 'cat', color: avatarColors[0], classNo: 1, country: DEFAULT_COUNTRY })
   const set = (patch: Partial<Draft>) => setP((x) => ({ ...x, ...patch }))
   const chip = (on: boolean) => `lift rounded-full px-5 py-2 text-xl font-bold shadow ${on ? 'bg-tiger text-white' : 'bg-white'}`
 
@@ -83,7 +87,8 @@ export function ProfileForm({ initial, onSave, saveLabel }: { initial?: Draft; o
       className="mt-4 flex flex-col gap-5 rounded-[2rem] bg-white p-5 shadow"
       onSubmit={(e) => {
         e.preventDefault()
-        onSave({ ...p, name: p.name.trim().slice(0, 20) })
+        const country = p.country ?? DEFAULT_COUNTRY
+        onSave({ ...p, name: p.name.trim().slice(0, 20), country, district: country === 'BD' ? p.district : undefined })
       }}
     >
       <div className="flex justify-center">
@@ -91,14 +96,7 @@ export function ProfileForm({ initial, onSave, saveLabel }: { initial?: Draft; o
       </div>
       <label className="flex flex-col gap-1 text-xl font-bold">
         {L('নাম বা ডাকনাম', 'Name or nickname')}
-        <input
-          value={p.name}
-          onChange={(e) => set({ name: e.target.value })}
-          maxLength={20}
-          required
-          className="rounded-2xl border-2 border-ink/15 px-4 py-2 text-2xl font-normal"
-          autoFocus
-        />
+        <input value={p.name} onChange={(e) => set({ name: e.target.value })} maxLength={20} required className="rounded-2xl border-2 border-ink/15 px-4 py-2 text-2xl font-normal" autoFocus />
         <span className="text-sm font-normal text-ink/55">{L('শুধু ডাকনাম দিন, পুরো নাম নয়।', 'A first name or nickname only, never a full name.')}</span>
       </label>
       <fieldset>
@@ -147,7 +145,56 @@ export function ProfileForm({ initial, onSave, saveLabel }: { initial?: Draft; o
           ))}
         </div>
       </fieldset>
+      <div role="group" aria-labelledby="more-details" className="rounded-3xl bg-cream/70 p-4">
+        <h3 id="more-details" className="text-xl font-bold">
+          {L('আরও কিছু তথ্য (ইচ্ছা হলে)', 'A little more (optional)')}
+        </h3>
+        <p className="mb-3 text-sm text-ink/60">{L('বড়রা পূরণ করবেন।', 'For a grown-up to fill in.')}</p>
+        <div className="grid gap-3 sm:grid-cols-3">
+          <label className={field}>
+            {L('বয়স', 'Age')}
+            <select value={p.age ?? ''} onChange={(e) => set({ age: e.target.value ? Number(e.target.value) : undefined })} className={select}>
+              <option value="">{L('বলতে চাই না', 'Not set')}</option>
+              {ages.map((a) => (
+                <option key={a} value={a}>
+                  {L(`${N(a)} বছর`, `${a} ${a === 1 ? 'year' : 'years'}`)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className={field}>
+            {L('দেশ', 'Country')}
+            <select value={p.country ?? DEFAULT_COUNTRY} onChange={(e) => set({ country: e.target.value })} className={select}>
+              {countries.map((c) => (
+                <option key={c.code} value={c.code}>
+                  {pick(c.name)}
+                </option>
+              ))}
+            </select>
+          </label>
+          {(p.country ?? DEFAULT_COUNTRY) === 'BD' && (
+            <label className={field}>
+              {L('জেলা', 'District')}
+              <select value={p.district ?? ''} onChange={(e) => set({ district: e.target.value || undefined })} className={select}>
+                <option value="">{L('বলতে চাই না', 'Not set')}</option>
+                {districtsByDivision.map((dv) => (
+                  <optgroup key={dv.division.en} label={L(`${dv.division.bn} বিভাগ`, `${dv.division.en} division`)}>
+                    {dv.districts.map((dt) => (
+                      <option key={dt.en} value={dt.en}>
+                        {pick(dt)}
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
+              </select>
+            </label>
+          )}
+        </div>
+      </div>
       <button className="lift rounded-full bg-leaf px-6 py-3 text-2xl font-bold text-white shadow">{saveLabel ?? L('শুরু করি', 'Let’s start')}</button>
+      <a href="#/privacy" target="_blank" rel="noopener" className="-mt-2 inline-flex items-center justify-center gap-1.5 self-center text-base text-sky underline underline-offset-4 hover:text-ink">
+        <ShieldCheck size={18} /> {L('আমরা কী তথ্য রাখি আর কেন', 'What we keep and why')}
+      </a>
     </form>
   )
 }

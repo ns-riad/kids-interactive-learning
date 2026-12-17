@@ -279,5 +279,64 @@ service cloud.firestore {
           .hasAll([me(), request.resource.data.ownerUid]);
       allow delete: if grownUp() && resource.data.readerUid == me();
     }
+
+    // ---------- Student registry and admin statistics (docs/plans/analytics-and-leaderboards.md) ----------
+    // Every learner made on any device is registered here for the site's administrator, through the
+    // device's anonymous sign-in (its "install id"). Learner ids are long and random, so only the
+    // devices and grown-ups that hold a learner know its id. Admins are listed by hand in admins/{uid}.
+    function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(me())); }
+
+    match /admins/{uid} {
+      allow get: if signedIn() && me() == uid;
+    }
+
+    match /students/{childId} {
+      function profileKeys() { return ['code', 'nickname', 'avatar', 'color', 'classNo', 'age', 'country', 'district', 'deleted', 'devices', 'history', 'updatedAt']; }
+      function validStudent(d) {
+        return childId.matches('^[A-Za-z0-9_-]{1,40}$')
+          && d.code is string && d.code.size() <= 12
+          && d.nickname is string && d.nickname.size() <= 40
+          && d.avatar is string && d.avatar.size() <= 20
+          && d.color is string && d.color.size() <= 12
+          && d.classNo is int && d.classNo >= 0 && d.classNo <= 12
+          && (!('age' in d) || d.age == null || (d.age is int && d.age >= 1 && d.age <= 18))
+          && d.country is string && d.country.size() <= 8
+          && (!('district' in d) || d.district == null || (d.district is string && d.district.size() <= 40))
+          && d.deleted is bool
+          && d.devices is list && d.devices.size() <= 50
+          && d.history is list && d.history.size() <= 200
+          && d.updatedAt == request.time;
+      }
+      allow get: if signedIn();
+      allow list, delete: if isAdmin();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(profileKeys().concat(['createdAt', 'createdBy']))
+        && request.resource.data.createdAt is int
+        && request.resource.data.createdBy is map
+        && request.resource.data.createdBy.installId == me()
+        && request.resource.data.devices == [me()]
+        && validStudent(request.resource.data);
+      // Any device holding the learner may update the profile fields; it adds itself to devices, and
+      // the device list and the history only grow. Totals and the account link come from the admin job.
+      allow update: if signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(profileKeys())
+        && me() in request.resource.data.devices
+        && request.resource.data.devices.hasAll(resource.data.devices)
+        && request.resource.data.history.size() >= resource.data.history.size()
+        && validStudent(request.resource.data);
+    }
+
+    // One summary per learner and device of the progress saved before the registry existed. Written once.
+    match /analytics_backfill/{docId} {
+      allow get: if signedIn() && (resource == null || resource.data.installId == me() || isAdmin());
+      allow list: if isAdmin();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['childId', 'installId', 'at', 'appVersion', 'progress'])
+        && request.resource.data.installId == me()
+        && request.resource.data.childId is string
+        && docId == request.resource.data.childId + '_' + me()
+        && request.resource.data.at == request.time
+        && request.resource.data.progress is map;
+    }
   }
 }

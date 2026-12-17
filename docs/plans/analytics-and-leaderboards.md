@@ -1,6 +1,6 @@
 # Analytics, activity history and leaderboards (future work)
 
-Part of the [master plan](../../MASTERPLAN.md). Status: **planned, not started** (designed 2026-12-16).
+Part of the [master plan](../../MASTERPLAN.md). Status: **phase A done** (2026-12-16); phases B to F planned. See section 14 for what phase A built.
 
 This file is the full design, written so that any developer or coding assistant can implement it phase by
 phase without the original discussion. Tick the checkboxes in section 12 as work is done, and update
@@ -130,7 +130,7 @@ exists is brought in:
    `games`, `players` and `answers` documents are read the same way.
 2. **Guest children** live only in their device's localStorage (`khelaghor.progress.v2`). The first time a
    device opens the new version, it sends one backfill document per child
-   (`analytics_backfill/{childId}`): the profile, quiz log, lessons, per-item seen and lapses, Pre-School
+   (`analytics_backfill/{childId}_{installId}`): the profile, quiz log, lessons, per-item seen and lapses, Pre-School
    results and Creative zone stars. A flag in localStorage makes sure this happens once.
 3. Progress that was cleared before this ships cannot be recovered.
 
@@ -281,7 +281,7 @@ for deletion. No IP addresses, GPS, birth dates, photos or full names are stored
 
 | Phase | Work | Done when |
 |---|---|---|
-| [ ] A | Student registry (every profile, guests included), age, country and district fields, student code, privacy page and link on the profile form, one-time backfill (device and admin script), rules and rules tests | A new guest profile appears in `students` within a minute; renaming and resetting add history entries; backfill imports an existing signed-in child; rules tests pass |
+| [x] A | Student registry (every profile, guests included), age, country and district fields, student code, privacy page and link on the profile form, one-time backfill (device and admin script), rules and rules tests | A new guest profile appears in `students` within a minute; renaming and resetting add history entries; backfill imports an existing signed-in child; rules tests pass |
 | [ ] B | Session logging module `src/lib/analytics/`, events feed, offline queue, caps in rules | One visit with a lesson, a quiz and a chess level makes one session with 3 to 5 writes; works after going offline and back; no visible slowdown on first load |
 | [ ] C | Daily GitHub Actions job: rollups, item stats, student totals, retention delete, system report | A manual run fills `analytics_daily` for yesterday and deletes a test session older than 90 days |
 | [ ] D | Admin dashboard, all 10 tabs, filters, CSV export, drill-downs | Admin sees real numbers; a non-admin gets "Not found"; each tab view costs under 100 reads |
@@ -298,3 +298,66 @@ the emulator, and a phone and desktop look in both languages.
 3. Global boards from day one, or start with class and district boards?
 4. Show the student code to children, or only to grown-ups?
 5. Move to Blaze when the free limits get close, or move raw sessions to Cloudflare D1?
+
+## 14. Phase A as built (2026-12-16)
+
+What exists now, and where:
+
+| Piece | Where |
+|---|---|
+| Registry queue and change detection (no Firebase code; works offline; started in `src/main.tsx`) | `src/lib/analytics/registry.ts` |
+| Sending the queue (anonymous sign-in of the live quiz app, one write per learner, loaded only when there is something to send) | `src/lib/analytics/registryCloud.ts` |
+| Student code `KG-XXXX-XX` (made from the learner id, same on every device; the admin scripts use the copy in `scripts/analytics/studentCode.mjs`, kept equal by a unit test) | `src/lib/analytics/studentCode.ts` |
+| Countries (Bangladesh first) and the 64 districts by division, in both languages | `src/content/site/places.ts` |
+| `Profile.age`, `Profile.country`, `Profile.district` (optional; also read from backups) | `src/lib/progress/ProgressStore.ts`, `backup.ts` |
+| Learner form: "A little more (optional)" with age, country and district, and a "What we keep and why" link to the privacy page | `src/pages/Profiles.tsx` |
+| Student code shown next to each learner on the grown-ups page; a real delete is marked with `willDelete(id)` (a teacher unlinking a student is not a delete) | `src/pages/Parents.tsx` |
+| Privacy page: what is kept, the "Site statistics" section, who sees it, and how to ask for full removal | `src/pages/Privacy.tsx` |
+| Rules for `admins`, `students`, `analytics_backfill` | `firestore.rules` |
+| Admin backfill of learners saved in accounts (`children/*`), dry run by default | `scripts/analytics/backfill.mjs` |
+
+**History events** in `students/{id}.history`: `registered` (first run of this version on a device),
+`created`, `seenOnDevice` (the learner arrived from an account or another device), `renamed`,
+`classChanged`, `edited` (with the field names), `progressReset`, `deleted`. Each carries `at`, `by` (the
+install id) and `device`. The list is capped at 200; when full, only the important events are added.
+
+**What the client writes** (rules enforce it): on create, `createdBy.installId` must be the writer's own
+anonymous uid and `devices` exactly `[uid]`; on update, only profile fields, `devices`, `history`,
+`deleted` and `updatedAt` may change, the writer must be in `devices`, and `devices` and `history` may
+only grow. `accountUid`, `teacherCount`, `totals`, `lastSeenAt` and `hideFromBoards` are written by the
+admin scripts only. A device-side registry entry is read back with `get` (ids are long and random);
+listing all students needs `admins/{uid}`.
+
+**When it runs:** on the published site and with the emulators (`VITE_FIREBASE_EMULATOR=1`). Plain local
+development (`npm run dev`) sends nothing, so test learners never reach the real database.
+
+**Bundle:** the Firebase SDK is pinned to its own `firebase-*.js` file (`build.rolldownOptions` in
+`vite.config.ts`), which is fetched when first needed and not precached. A device downloads it only when it
+has registry updates to send (the first visit after this release, then only when a learner changes).
+
+### Owner setup (once)
+
+1. Deploy the new rules: `npx -y firebase-tools@13.35.1 deploy --only firestore:rules --project kids-learning-academy-efd6e`.
+   Until then, devices keep their registry updates queued and send them later; nothing breaks.
+2. Make yourself admin: sign in on the site with your Google account, copy your user UID from Firebase
+   console > Authentication > Users, then in Firestore create the document `admins/<your UID>` with any
+   field (for example `note: "owner"`).
+3. Backfill learners saved in accounts: Firebase console > Project settings > Service accounts >
+   Generate new private key. Save the file **outside** the project folder. Then:
+   `GOOGLE_APPLICATION_CREDENTIALS=/path/to/key.json node scripts/analytics/backfill.mjs` (dry run),
+   and the same with `--write`. Learners kept only on devices register themselves on their next visit.
+
+### Checks run
+
+- Rules tests with the emulator (`npm run test:rules`): 48 passed, 10 of them new for the registry.
+- Unit tests: student code (shape, spread, same as the script), 64 districts, change detection, backfill.
+- `tests/e2e/registry.e2e.mjs` against the emulators: an existing learner registers with its progress
+  summary; a new learner from the form is created with age and district; a rename and a reset made while
+  the site was closed are caught on the next visit; a second device joins; the admin script registers and
+  links an account learner. The live quiz and homework end-to-end tests still pass.
+
+### Not done in phase A (moved to later phases)
+
+- Linking the same child across devices by typing the student code (phase B or E).
+- The "hide from leaderboards" switch (phase E).
+- Reading `students` in an admin screen (phase D). Until then, use the Firebase console.

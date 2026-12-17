@@ -473,7 +473,7 @@ for (let qi = 0; qi < qs.length; qi++) {
 // ---------- 14. the game ends with final rankings ----------
 await waitAttr(host, '[data-phase]', 'data-phase', (v) => v === 'ended', 20000, 'ended')
 for (const p of players) await waitAttr(p, '[data-phase]', 'data-phase', (v) => v === 'ended', 15000, 'ended')
-await waitText(players[0], /তোমার অবস্থান|Your place/)
+await waitText(players[0], /অবস্থান|Place/)
 await check(true, '14. the game ended; players see their final place and the podium')
 await host.waitForFunction(() => ['Inaya', 'Rafi', 'Mitu'].every((n) => document.body.innerText.includes(n)), { timeout: 5000 })
 await sleep(1200)

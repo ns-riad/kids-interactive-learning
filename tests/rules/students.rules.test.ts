@@ -1,0 +1,119 @@
+/**
+ * Security rules for the student registry and the one-time backfill, run against the Firestore emulator:
+ *   npm run test:rules
+ * Skipped by plain `npm test` (no emulator there).
+ */
+import { assertFails, assertSucceeds, initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/rules-unit-testing'
+import { arrayUnion, collection, deleteDoc, doc, getDoc, getDocs, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore'
+import { readFileSync } from 'node:fs'
+import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest'
+
+const host = process.env.FIRESTORE_EMULATOR_HOST
+const d = host ? describe : describe.skip
+
+let env: RulesTestEnvironment
+const anon = (uid: string) => env.authenticatedContext(uid, { firebase: { sign_in_provider: 'anonymous' } }).firestore()
+const grown = (uid: string) => env.authenticatedContext(uid, { firebase: { sign_in_provider: 'google.com' } }).firestore()
+
+const fields = { code: 'KG-7Q4M-2X', nickname: 'Inaya', avatar: 'cat', color: '#ff8a3d', classNo: 1, age: 5, country: 'BD', district: 'Dhaka' }
+const student = (installId: string, over: Record<string, unknown> = {}) => ({
+  ...fields,
+  createdAt: 1765900000000,
+  createdBy: { installId, device: 'phone', os: 'iOS', lang: 'bn', appVersion: '2026-12-16', screen: '402x874' },
+  devices: [installId],
+  history: [{ type: 'created', at: 1765900000000, by: installId, device: 'phone' }],
+  deleted: false,
+  updatedAt: serverTimestamp(),
+  ...over,
+})
+
+d('student registry rules', { timeout: 20000 }, () => {
+  beforeAll(async () => {
+    const [h, p] = host!.split(':')
+    env = await initializeTestEnvironment({ projectId: 'demo-khelaghor-students', firestore: { rules: readFileSync('firestore.rules', 'utf8'), host: h, port: Number(p) } })
+  })
+  afterAll(() => env.cleanup())
+  beforeEach(async () => {
+    await env.clearFirestore()
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore()
+      await setDoc(doc(db, 'admins/boss'), { note: 'site owner' })
+      await setDoc(doc(db, 'students/k1'), { ...student('dev1'), updatedAt: new Date() })
+    })
+  })
+
+  it('a device registers a new learner with no account', async () => {
+    await assertSucceeds(setDoc(doc(anon('dev2'), 'students/k2'), student('dev2')))
+  })
+
+  it('a learner with only a nickname is fine (no age or district)', async () => {
+    await assertSucceeds(setDoc(doc(anon('dev2'), 'students/k3'), student('dev2', { age: null, district: null })))
+  })
+
+  it('nobody registers in another device’s name or with a bad shape', async () => {
+    await assertFails(setDoc(doc(anon('dev2'), 'students/k4'), student('dev1')))
+    await assertFails(setDoc(doc(anon('dev2'), 'students/k4'), student('dev2', { devices: ['dev2', 'dev9'] })))
+    await assertFails(setDoc(doc(anon('dev2'), 'students/k4'), student('dev2', { age: 40 })))
+    await assertFails(setDoc(doc(anon('dev2'), 'students/k4'), student('dev2', { nickname: 'x'.repeat(41) })))
+    await assertFails(setDoc(doc(anon('dev2'), 'students/k4'), student('dev2', { accountUid: 'someone' })))
+    await assertFails(setDoc(doc(anon('dev2'), 'students/k4'), student('dev2', { updatedAt: 5 })))
+  })
+
+  it('a device holding the learner renames it and adds history', async () => {
+    const db = anon('dev1')
+    await assertSucceeds(
+      updateDoc(doc(db, 'students/k1'), {
+        nickname: 'Inu',
+        devices: arrayUnion('dev1'),
+        history: arrayUnion({ type: 'renamed', at: 2, from: 'Inaya', to: 'Inu', by: 'dev1' }),
+        updatedAt: serverTimestamp(),
+      }),
+    )
+  })
+
+  it('a second device joins by adding itself', async () => {
+    await assertSucceeds(updateDoc(doc(anon('dev3'), 'students/k1'), { devices: arrayUnion('dev3'), history: arrayUnion({ type: 'seenOnDevice', at: 3, by: 'dev3' }), updatedAt: serverTimestamp() }))
+  })
+
+  it('history and devices never shrink; created fields and admin fields never change', async () => {
+    const db = anon('dev1')
+    await assertFails(updateDoc(doc(db, 'students/k1'), { history: [], updatedAt: serverTimestamp() }))
+    await assertFails(updateDoc(doc(db, 'students/k1'), { devices: [], updatedAt: serverTimestamp() }))
+    await assertFails(updateDoc(doc(db, 'students/k1'), { createdAt: 1, updatedAt: serverTimestamp() }))
+    await assertFails(updateDoc(doc(db, 'students/k1'), { createdBy: { installId: 'dev1' }, updatedAt: serverTimestamp() }))
+    await assertFails(updateDoc(doc(db, 'students/k1'), { accountUid: 'x', updatedAt: serverTimestamp() }))
+  })
+
+  it('a device must name itself in devices to update', async () => {
+    await assertFails(updateDoc(doc(anon('dev4'), 'students/k1'), { nickname: 'Hacked', updatedAt: serverTimestamp() }))
+  })
+
+  it('reads: one learner by id for anyone signed in; the full list and deleting only for an admin', async () => {
+    await assertSucceeds(getDoc(doc(anon('dev5'), 'students/k1')))
+    await assertFails(getDocs(collection(anon('dev1'), 'students')))
+    await assertFails(getDocs(collection(grown('parent'), 'students')))
+    await assertSucceeds(getDocs(collection(grown('boss'), 'students')))
+    await assertFails(deleteDoc(doc(anon('dev1'), 'students/k1')))
+    await assertSucceeds(deleteDoc(doc(grown('boss'), 'students/k1')))
+  })
+
+  it('a grown-up checks whether they are an admin, but cannot make themselves one', async () => {
+    await assertSucceeds(getDoc(doc(grown('boss'), 'admins/boss')))
+    await assertSucceeds(getDoc(doc(grown('parent'), 'admins/parent')))
+    await assertFails(getDoc(doc(grown('parent'), 'admins/boss')))
+    await assertFails(setDoc(doc(grown('parent'), 'admins/parent'), { note: 'me' }))
+  })
+
+  it('backfill: written once by its own device, read back by it and the admin', async () => {
+    const db = anon('dev1')
+    const ref = doc(db, 'analytics_backfill/k1_dev1')
+    await assertSucceeds(getDoc(ref))
+    await assertSucceeds(setDoc(ref, { childId: 'k1', installId: 'dev1', at: serverTimestamp(), appVersion: '2026-12-16', progress: { xp: 40 } }))
+    await assertSucceeds(getDoc(ref))
+    await assertFails(setDoc(ref, { childId: 'k1', installId: 'dev1', at: serverTimestamp(), appVersion: '2026-12-16', progress: { xp: 9999 } }))
+    await assertFails(getDoc(doc(anon('dev2'), 'analytics_backfill/k1_dev1')))
+    await assertSucceeds(getDoc(doc(grown('boss'), 'analytics_backfill/k1_dev1')))
+    await assertFails(setDoc(doc(anon('dev2'), 'analytics_backfill/k1_dev1'), { childId: 'k1', installId: 'dev2', at: serverTimestamp(), appVersion: 'x', progress: {} }))
+    await assertFails(getDocs(collection(anon('dev1'), 'analytics_backfill')))
+  })
+})

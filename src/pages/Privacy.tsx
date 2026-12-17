@@ -1,8 +1,9 @@
-import { Cloud, HardDrive, Layers, ShieldCheck, Trash2, UserRound } from 'lucide-react'
+import { BarChart3, Cloud, HardDrive, Layers, Mail, ShieldCheck, Trash2, UserRound } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { Page } from '../components/Page'
 import { useT } from '../i18n/useT'
+import { developer } from '../content/site/releases'
 
 function Part({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) {
   return (
@@ -23,16 +24,43 @@ export function Privacy() {
       <div className="grid gap-4 py-4 md:grid-cols-2">
         <p className="rounded-[2rem] bg-white/70 p-5 text-lg leading-relaxed shadow md:col-span-2">
           {L(
-            'খেলাঘর কিডস বিনামূল্যে, বিজ্ঞাপন ছাড়া। শিশুদের কোনো অ্যাকাউন্ট লাগে না, আর আমরা শিশুর কাছ থেকে কোনো ব্যক্তিগত তথ্য চাই না। এখানে সহজ ভাষায় লেখা আছে কী রাখা হয়, কোথায় রাখা হয় আর কীভাবে মোছা যায়।',
-            'Khelaghor Kids is free and has no adverts. Children never need an account, and we never ask a child for personal details. Here is, in plain words, what is kept, where, and how to delete it.',
+            'খেলাঘর কিডস বিনামূল্যে, বিজ্ঞাপন ছাড়া। শিশুদের কোনো অ্যাকাউন্ট লাগে না। কতজন শিশু শিখছে আর কোন পাঠ কাজে লাগছে তা বুঝে সাইটটি আরও ভালো করতে আমরা অল্প কিছু তথ্য রাখি। এখানে সহজ ভাষায় লেখা আছে কী রাখা হয়, কোথায় রাখা হয়, কে দেখে আর কীভাবে মোছা যায়।',
+            'Khelaghor Kids is free and has no adverts. Children never need an account. To see how many children learn here and which lessons help, and so make the site better, we keep a small set of details. Here is, in plain words, what is kept, where, who sees it and how to delete it.',
           )}
         </p>
 
-        <Part icon={<UserRound className="text-grape" />} title={L('শিশুর শুধু ডাকনাম', 'Nicknames only')}>
+        <Part icon={<UserRound className="text-grape" />} title={L('প্রতিটি শিশুর যা রাখা হয়', 'What we keep about each child')}>
           <p>
             {L(
-              'প্রতিটি শিশুর জন্য শুধু একটি ডাকনাম, একটি ছবি (প্রাণী), একটি রং আর শ্রেণি রাখা হয়। পুরো নাম, জন্মদিন, ঠিকানা, ফোন নম্বর বা শিশুর ছবি কখনো চাওয়া হয় না। অনুগ্রহ করে পুরো নাম লিখবেন না।',
-              'For each child we keep only a nickname, a picture (an animal), a colour and the class. We never ask for a full name, birthday, address, phone number or a photo of the child. Please do not type a full name.',
+              'একটি ডাকনাম, একটি ছবি (প্রাণী), একটি রং আর শ্রেণি। বড়রা চাইলে বয়স (বছরে), দেশ (শুরুতে বাংলাদেশ) আর জেলাও দিতে পারেন। প্রতিটি শিশু একটি শিক্ষার্থী কোড পায় (যেমন KG-7Q4M-2X)।',
+              'A nickname, a picture (an animal), a colour and the class. A grown-up may also add the age (in years), the country (Bangladesh to start with) and the district. Each child gets a student code (such as KG-7Q4M-2X).',
+            )}
+          </p>
+          <p>
+            {L(
+              'পুরো নাম, জন্মদিন, ঠিকানা, ফোন নম্বর, শিশুর ছবি, জিপিএস অবস্থান বা আইপি ঠিকানা কখনো চাওয়া বা রাখা হয় না। অনুগ্রহ করে পুরো নাম লিখবেন না।',
+              'We never ask for or keep a full name, birthday, address, phone number, a photo of the child, GPS location or IP address. Please do not type a full name.',
+            )}
+          </p>
+        </Part>
+
+        <Part icon={<BarChart3 className="text-tiger" />} title={L('সাইটের পরিসংখ্যান', 'Site statistics')}>
+          <p>
+            {L(
+              'কোনো শিক্ষার্থী যোগ করলে, বদলালে, অগ্রগতি মুছলে বা শিক্ষার্থী মুছে ফেললে, ওপরের তথ্যগুলো আমাদের ডেটাবেসে (গুগলের ফায়ারবেস) পাঠানো হয়, সাইন ইন না করলেও। সঙ্গে যায় কখন হলো, এই ব্রাউজারের একটি নামহীন আইডি, ডিভাইসের ধরন (ফোন, ট্যাবলেট বা কম্পিউটার), অপারেটিং সিস্টেম, ভাষা আর সাইটের সংস্করণ।',
+              'When a learner is added, changed, has their progress reset or is deleted, the details above are sent to our database (Google Firebase), even without signing in. With them go the time, an anonymous id for this browser, the kind of device (phone, tablet or computer), its operating system, the language and the site version.',
+            )}
+          </p>
+          <p>
+            {L(
+              'এই নিয়ম চালুর আগে থেকে যে শিক্ষার্থীরা এই ডিভাইসে আছে, তাদের এ পর্যন্ত অগ্রগতির (পয়েন্ট, পাঠ, কুইজের ফল, কোন প্রশ্নে ভুল হয়েছে, খেলার তারা) একটি সারাংশ একবার পাঠানো হয়।',
+              'For learners already on this device before this started, a one-time summary of their progress so far (points, lessons, quiz results, which questions were missed, game stars) is sent once.',
+            )}
+          </p>
+          <p>
+            {L(
+              'এই তথ্য শুধু সাইটের পরিচালক দেখেন, কতজন শিখছে আর কোন পাঠ বা প্রশ্ন কঠিন তা বুঝতে। অগ্রগতি মুছলেও কী কী বদলেছে তার হিসাব থেকে যায়। কোনো বিজ্ঞাপন নেই, আর তথ্য কারও কাছে বিক্রি বা দেওয়া হয় না।',
+              'Only the site’s administrator sees this, to understand how many children learn here and which lessons or questions are hard. The record of changes stays even when progress is reset. There are no adverts, and nothing is sold or given to anyone.',
             )}
           </p>
         </Part>
@@ -40,8 +68,8 @@ export function Privacy() {
         <Part icon={<HardDrive className="text-sky" />} title={L('এই ডিভাইসে যা থাকে', 'What stays on this device')}>
           <p>
             {L(
-              'তারা, পয়েন্ট, শেষ করা পাঠ, কুইজের ফল, কোন প্রশ্ন আবার আসবে, আঁকা ছবি আর সেটিংস এই ব্রাউজারেই থাকে। সাইন ইন না করলে কিছুই কোথাও পাঠানো হয় না।',
-              'Stars, points, finished lessons, quiz results, which questions come back for review, drawings and settings stay in this browser. Without signing in, nothing is sent anywhere.',
+              'তারা, পয়েন্ট, শেষ করা পাঠ, কুইজের ফল, কোন প্রশ্ন আবার আসবে, আঁকা ছবি আর সেটিংস এই ব্রাউজারেই থাকে। সাইন ইন না করলে শুধু ওপরের "সাইটের পরিসংখ্যান" অংশের তথ্য পাঠানো হয়।',
+              'Stars, points, finished lessons, quiz results, which questions come back for review, drawings and settings stay in this browser. Without signing in, only the details under "Site statistics" above are sent.',
             )}
           </p>
           <p>
@@ -74,6 +102,7 @@ export function Privacy() {
               'Only the child’s own grown-ups, and the teacher of any class you linked the child to with a class code. A teacher can see progress but cannot delete the child or move them to another class. After leaving a class, the teacher can no longer see it.',
             )}
           </p>
+          <p>{L('সাইটের পরিচালক শিক্ষার্থীর তালিকা আর পরিসংখ্যান দেখতে পান।', 'The site’s administrator can see the list of learners and the statistics.')}</p>
           <p className="flex gap-2">
             <Layers size={22} className="mt-1 shrink-0 text-grape" />
             <span>
@@ -98,6 +127,15 @@ export function Privacy() {
                 'শিক্ষার্থীর পাশে মোছার বোতাম চাপলে শিশু আর তার আঁকা ছবিসহ সব তথ্য সব ডিভাইস আর অ্যাকাউন্ট থেকে মুছে যায়।',
                 'The delete button next to a learner removes the child and all their data, drawings included, from every device and the account.',
               )}
+            </li>
+            <li>
+              {L(
+                'শিক্ষার্থী বা অগ্রগতি মুছলেও সাইটের পরিসংখ্যানে শিক্ষার্থীর ডাকনাম আর কী কী বদলেছে তার হিসাব থেকে যায়। সেটিও পুরোপুরি মুছতে চাইলে শিক্ষার্থী কোডসহ আমাদের লিখুন:',
+                'Deleting a learner or their progress keeps the nickname and the record of changes in the site statistics. To have that removed completely too, write to us with the student code:',
+              )}{' '}
+              <a href={`mailto:${developer.email}`} className="inline-flex items-center gap-1 font-bold text-sky underline underline-offset-4">
+                <Mail size={18} /> {developer.email}
+              </a>
             </li>
             <li>
               {L(

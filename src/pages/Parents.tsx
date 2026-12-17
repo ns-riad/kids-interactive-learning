@@ -1,4 +1,24 @@
-import { BarChart3, BookOpen, Download, FileText, Info, ChevronRight, ClipboardList, GraduationCap, HardDriveDownload, Lock, LockOpen, Pencil, Plus, Settings2, Timer, Trash2, Upload, Users, Volume2 } from 'lucide-react'
+import {
+  BarChart3,
+  BookOpen,
+  Download,
+  FileText,
+  Info,
+  ChevronRight,
+  ClipboardList,
+  GraduationCap,
+  HardDriveDownload,
+  Lock,
+  LockOpen,
+  Pencil,
+  Plus,
+  Settings2,
+  Timer,
+  Trash2,
+  Upload,
+  Users,
+  Volume2,
+} from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Avatar } from '../components/Avatar'
@@ -6,6 +26,8 @@ import { AccountCard } from '../components/cloud/AccountCard'
 import { ChildClasses } from '../components/cloud/ChildClasses'
 import { GrownUpGate } from '../components/GrownUpGate'
 import { useCloud } from '../lib/cloud/CloudContext'
+import { willDelete } from '../lib/analytics/registry'
+import { studentCode } from '../lib/analytics/studentCode'
 import { cardQuizItemById } from '../lib/customCards'
 import { activityOfTeach } from '../lib/teaching'
 import { Page } from '../components/Page'
@@ -61,12 +83,7 @@ function ParentDashboard() {
                 'A learner sees their own class first but can open the other class too. The gradebook shows their class plus any book they have tried.',
               )}
             </li>
-            <li>
-              {L(
-                'এই বড়দের ঘর একটা যোগের অঙ্ক দিয়ে আটকানো, যাতে ছোটরা ভুল করে কিছু বদলে না ফেলে।',
-                'This grown-up area is behind a sum, so young children do not change settings by mistake.',
-              )}
-            </li>
+            <li>{L('এই বড়দের ঘর একটা যোগের অঙ্ক দিয়ে আটকানো, যাতে ছোটরা ভুল করে কিছু বদলে না ফেলে।', 'This grown-up area is behind a sum, so young children do not change settings by mistake.')}</li>
             <li>
               {L(
                 'বাবা-মা বা শিক্ষক সাইন ইন করলে অগ্রগতি অ্যাকাউন্টে জমা হয় আর অন্য ডিভাইসে মেলে। শিক্ষক ক্লাস কোড বানান, পড়ান আর সব শিক্ষার্থীর রিপোর্ট দেখেন। শিশুদের কোনো অ্যাকাউন্ট লাগে না।',
@@ -80,9 +97,7 @@ function ParentDashboard() {
           <GraduationCap size={44} className="shrink-0 text-grape" />
           <span className="flex-1">
             <span className="block text-2xl font-extrabold">{L('শিক্ষকের ঘর', 'Teaching')}</span>
-            <span className="block text-lg text-ink/70">
-              {L('ক্লাস কোড, আজ পড়ানো, পড়ানোর হিসাব আর শিক্ষার্থীদের অগ্রগতি।', 'Class codes, teach now, a teaching log and your students’ progress.')}
-            </span>
+            <span className="block text-lg text-ink/70">{L('ক্লাস কোড, আজ পড়ানো, পড়ানোর হিসাব আর শিক্ষার্থীদের অগ্রগতি।', 'Class codes, teach now, a teaching log and your students’ progress.')}</span>
           </span>
           <ChevronRight className="shrink-0" />
         </Link>
@@ -97,7 +112,12 @@ function ParentDashboard() {
                   <Avatar profile={p} size={44} />
                   <span className="flex-1">
                     <span className="block text-xl font-bold">{p.name || L('শিক্ষার্থী', 'Learner')}</span>
-                    <span className="block text-sm text-ink/60">{pick(classTitle(p.classNo))}</span>
+                    <span className="block text-sm text-ink/60">
+                      {pick(classTitle(p.classNo))} ·{' '}
+                      <span title={L('শিক্ষার্থী কোড', 'Student code')} className="font-mono tracking-wide whitespace-nowrap">
+                        {studentCode(p.id)}
+                      </span>
+                    </span>
                   </span>
                   <button onClick={() => setEditing(editing === p.id ? null : p.id)} className="lift rounded-full bg-white p-2 shadow" aria-label={L('বদলাও', 'Edit')}>
                     <Pencil size={18} />
@@ -111,7 +131,9 @@ function ParentDashboard() {
                           : owner
                             ? L(`${p.name}-এর সব অগ্রগতি সব ডিভাইস আর অ্যাকাউন্ট থেকে মুছে যাবে। মুছবেন?`, `Delete ${p.name} and all their progress on every device and in the account?`)
                             : L(`${p.name}-এর সব অগ্রগতি মুছে যাবে। মুছবেন?`, `Delete ${p.name} and all their progress?`)
-                      if (confirm(msg)) store.removeProfile(p.id)
+                      if (!confirm(msg)) return
+                      if (!owner || owner === cloud.user?.uid) willDelete(p.id)
+                      store.removeProfile(p.id)
                     }}
                     className="lift rounded-full bg-white p-2 text-berry shadow"
                     aria-label={L('মুছুন', 'Delete')}
@@ -174,15 +196,23 @@ function ParentDashboard() {
         </section>
 
         <section className={card}>
-          <h2 className={h2}><Settings2 className="text-grape" />{L('খেলার ধাপ', 'Game levels')}</h2>
-          <p className="text-lg text-ink/70">{L('সব ভাবনার সিঁড়ির ধাপ খুলুন, অথবা আবার ধাপে ধাপে খেলার নিয়ম চালু করুন। অর্জিত তারা থাকবে।', 'Unlock every available Thinking Ladder level, or restore normal progression. Earned stars are kept.')}</p>
+          <h2 className={h2}>
+            <Settings2 className="text-grape" />
+            {L('খেলার ধাপ', 'Game levels')}
+          </h2>
+          <p className="text-lg text-ink/70">
+            {L(
+              'সব ভাবনার সিঁড়ির ধাপ খুলুন, অথবা আবার ধাপে ধাপে খেলার নিয়ম চালু করুন। অর্জিত তারা থাকবে।',
+              'Unlock every available Thinking Ladder level, or restore normal progression. Earned stars are kept.',
+            )}
+          </p>
           <button
             role="switch"
             aria-checked={data.settings.openAllGameLevels}
             onClick={() => store.updateSettings({ openAllGameLevels: !data.settings.openAllGameLevels })}
             className="lift mt-3 flex items-center gap-2 rounded-full bg-cream px-5 py-3 text-lg font-bold shadow"
           >
-            {data.settings.openAllGameLevels ? <LockOpen size={20}/> : <Lock size={20}/>}
+            {data.settings.openAllGameLevels ? <LockOpen size={20} /> : <Lock size={20} />}
             {data.settings.openAllGameLevels ? L('সব ধাপ খোলা · নিয়ম ফিরিয়ে আনুন', 'All levels unlocked · Restore progression') : L('সব খেলার ধাপ খুলুন', 'Unlock all game levels')}
           </button>
         </section>
@@ -360,23 +390,41 @@ export function Report({ profile }: { profile: Profile }) {
   return (
     <div className="mt-3 flex flex-col gap-4">
       <div className="grid grid-cols-3 gap-2 text-center">
-        <div className="rounded-2xl bg-cream p-2"><b className="block text-2xl">{N(kid.xp)}</b><span className="text-sm">{L('পয়েন্ট', 'Points')}</span></div>
-        <div className="rounded-2xl bg-cream p-2"><b className="block text-2xl">{N(Object.keys(kid.lessons).length)}</b><span className="text-sm">{L('পাঠ শেষ', 'Lessons done')}</span></div>
-        <div className="rounded-2xl bg-cream p-2"><b className="block text-2xl">{N(Object.keys(kid.cards).length)}</b><span className="text-sm">{L('প্রশ্ন দেখা', 'Questions seen')}</span></div>
+        <div className="rounded-2xl bg-cream p-2">
+          <b className="block text-2xl">{N(kid.xp)}</b>
+          <span className="text-sm">{L('পয়েন্ট', 'Points')}</span>
+        </div>
+        <div className="rounded-2xl bg-cream p-2">
+          <b className="block text-2xl">{N(Object.keys(kid.lessons).length)}</b>
+          <span className="text-sm">{L('পাঠ শেষ', 'Lessons done')}</span>
+        </div>
+        <div className="rounded-2xl bg-cream p-2">
+          <b className="block text-2xl">{N(Object.keys(kid.cards).length)}</b>
+          <span className="text-sm">{L('প্রশ্ন দেখা', 'Questions seen')}</span>
+        </div>
       </div>
 
       <div>
-        <h3 className="flex items-center gap-2 text-xl font-bold"><BookOpen size={20} /> {L('বই', 'Books')}</h3>
+        <h3 className="flex items-center gap-2 text-xl font-bold">
+          <BookOpen size={20} /> {L('বই', 'Books')}
+        </h3>
         {books.map((b) => {
           const p = bookProgress(b, kid)
           const s = subjectStyle[b.subject]
           return (
             <div key={b.id} className="mt-2">
               <div className="flex justify-between text-lg">
-                <span>{pick(s.title)} · {pick(classTitle(b.classNo))}</span>
+                <span>
+                  {pick(s.title)} · {pick(classTitle(b.classNo))}
+                </span>
                 <span>
                   {N(p.done)}/{N(p.total)}
-                  {p.mastery !== null && p.mastery > 0 && <span className="text-ink/50"> · {L('শেখা', 'learned')} {N(Math.round(p.mastery * 100))}%</span>}
+                  {p.mastery !== null && p.mastery > 0 && (
+                    <span className="text-ink/50">
+                      {' '}
+                      · {L('শেখা', 'learned')} {N(Math.round(p.mastery * 100))}%
+                    </span>
+                  )}
                 </span>
               </div>
               <div className="h-3 overflow-hidden rounded-full bg-cream">
@@ -401,8 +449,12 @@ export function Report({ profile }: { profile: Profile }) {
             const acc = r.asked ? r.firstTry / r.asked : 0
             return (
               <li key={i} className="flex justify-between gap-2 border-b border-ink/5 py-1 text-lg">
-                <span className="truncate">{date(r.at)} · {l ? pick(l.title) : game ? `${pick(classTitle(0))}: ${pick(game.title)}` : L('দৈনিক অনুশীলন', 'Daily review')}</span>
-                <span className="shrink-0 font-bold">{N(r.firstTry)}/{N(r.asked)} · {gradeFor(acc)}</span>
+                <span className="truncate">
+                  {date(r.at)} · {l ? pick(l.title) : game ? `${pick(classTitle(0))}: ${pick(game.title)}` : L('দৈনিক অনুশীলন', 'Daily review')}
+                </span>
+                <span className="shrink-0 font-bold">
+                  {N(r.firstTry)}/{N(r.asked)} · {gradeFor(acc)}
+                </span>
               </li>
             )
           })}
@@ -421,7 +473,10 @@ export function Report({ profile }: { profile: Profile }) {
             return (
               <li key={id} className="flex justify-between gap-2 border-b border-ink/5 py-1 text-lg">
                 <span className="truncate">{q.show?.text ?? q.choices[q.answer].text ?? pick(q.prompt)}</span>
-                <span className="shrink-0 text-ink/60">{l ? L(`পাঠ ${N(l.no)}`, `Lesson ${l.no}`) : game ? pick(game.title) : ''} · {N(c.lapses)}{L('বার ভুল', ' misses')}</span>
+                <span className="shrink-0 text-ink/60">
+                  {l ? L(`পাঠ ${N(l.no)}`, `Lesson ${l.no}`) : game ? pick(game.title) : ''} · {N(c.lapses)}
+                  {L('বার ভুল', ' misses')}
+                </span>
               </li>
             )
           })}

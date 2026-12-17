@@ -20,6 +20,12 @@ export type Profile = {
   color: string
   classNo: ClassNo
   createdAt: number
+  /** Optional, set by a grown-up: age in years. */
+  age?: number
+  /** ISO country code, or "OTHER". Bangladesh when not set. */
+  country?: string
+  /** A Bangladesh district (English name), when the country is Bangladesh. */
+  district?: string
 }
 
 export type LessonResult = {
