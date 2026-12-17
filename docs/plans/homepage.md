@@ -95,3 +95,11 @@ Status: implemented 2026-12-16. The optional moving ticker remains deferred.
 - [x] Desktop shortcuts use four equal columns and two rows, with at least 48px height, larger text and icons.
 - [x] Cover sizes reserve room for the extra row. Short desktop windows use horizontal Pre-School cards too.
 - [x] Checked all class shelves in both languages, short desktop windows, large screens and mobile.
+
+- [x] Developer description paragraphs use justified alignment in both languages (2026-12-16).
+
+- [x] Rewrote the research biography from the developer's [homepage](https://ns-riad.github.io/) and
+  [research page](https://ns-riad.github.io/research/): multimodal reliability, sensor degradation, topological
+  analysis and mixed-autonomy traffic, at a balanced technical level. Updated both languages.
+- [x] Clarified Khelaghor's purpose: curiosity, creative reasoning, healthy competition and foundations for
+  future mathematics olympiads, chess and other intellectual competitions, with learning beyond textbooks.

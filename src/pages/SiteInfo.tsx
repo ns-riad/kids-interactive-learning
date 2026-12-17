@@ -79,18 +79,18 @@ export function AboutDeveloper() {
           initial={reduce ? false : { opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.15 }}
-          className="rounded-[2rem] bg-white/85 p-6 text-lg leading-relaxed shadow-sm sm:p-8"
+          className="rounded-[2rem] bg-white/85 p-6 text-justify text-lg leading-relaxed shadow-sm sm:p-8"
         >
           <p>
             {L(
-              'মোঃ নাজমুস সাকিব রিয়াদ যুক্তরাষ্ট্রের University of Alabama in Huntsville-এ Computer Engineering-এ পিএইচডি করছেন। তাঁর গবেষণা নির্ভরযোগ্য কৃত্রিম বুদ্ধিমত্তা ও স্বয়ংক্রিয় ব্যবস্থায় বিভিন্ন ধরনের তথ্য একসঙ্গে ব্যবহার করা নিয়ে।',
-              'Md Nazmus Shakib Riad is a Ph.D. student in Computer Engineering at the University of Alabama in Huntsville. His research explores reliable machine learning and combining different kinds of data for autonomous systems.',
+              'মোঃ নাজমুস সাকিব রিয়াদ University of Alabama in Huntsville-এর AARC Lab-এ Computer Engineering-এ পিএইচডি গবেষণা করছেন। তাঁর গবেষণার মূল বিষয় স্বয়ংক্রিয় ও সাইবার-ফিজিক্যাল ব্যবস্থার জন্য নির্ভরযোগ্য মাল্টিমোডাল মেশিন লার্নিং। ক্যামেরা, LiDAR ও অন্যান্য সেন্সরের তথ্য একত্র করে তৈরি মডেল কীভাবে কোনো সেন্সর অকার্যকর হলে, তথ্যে ত্রুটি থাকলে বা অপরিচিত পরিবেশেও নির্ভরযোগ্য থাকতে পারে, তিনি তা নিয়ে কাজ করেন। টপোলজিক্যাল ডেটা অ্যানালিসিস ব্যবহার করে তিনি মডেলের শেখা উপস্থাপনার গঠন ও পরিবর্তন বিশ্লেষণ করেন এবং কোন পূর্বাভাস বিশ্বাসযোগ্য নয়, তা শনাক্ত করার উপায় খোঁজেন। বাস্তব ড্রাইভিং ডেটা ও সিমুলেশনের পাশাপাশি তাঁর কাজের মধ্যে রয়েছে মানবচালিত ও স্বয়ংক্রিয় যানবাহনের মিশ্র সড়কে গাড়ির অনুসরণ আচরণ এবং যানপ্রবাহের স্থিতিশীলতা।',
+              'Md Nazmus Shakib Riad is pursuing a Ph.D. in Computer Engineering at the University of Alabama in Huntsville’s AARC Lab. His research focuses on reliable multimodal machine learning for autonomous and cyber-physical systems. He studies how models combining camera, LiDAR and other sensor data can remain dependable when sensors fail, inputs become corrupted or conditions differ from those encountered during training. Using topological data analysis, he examines the structure of learned representations and ways to identify unreliable predictions. His work brings together real-world driving data and simulation, and also explores car-following behaviour and traffic stability when human-driven and automated vehicles share the road.',
             )}
           </p>
           <p className="mt-4">
             {L(
-              'খেলাঘর শিশুদের বাংলা, ইংরেজি ও গণিত শেখার একটি বিনামূল্যের জায়গা। এখানে বই, খেলা, আঁকা ও ধাঁধা দিয়ে পরিবারের সঙ্গে শেখা যায়।',
-              'Khelaghor is a free place for children to learn Bangla, English and maths through books, games, drawing and puzzles, together with their families.',
+              'খেলাঘরের লক্ষ্য ছোটবেলা থেকেই শিশুদের কৌতূহল, সৃজনশীলতা ও স্বাধীনভাবে চিন্তা করার অভ্যাস গড়ে তোলা। পাঠ্যবইয়ের শেখার সঙ্গে ধাঁধা, দাবা, আঁকা ও যুক্তিভিত্তিক চ্যালেঞ্জ মিলিয়ে এটি শিশুদের প্রশ্ন করতে, বিভিন্ন সমাধান খুঁজতে, নিজের ভাবনা ব্যাখ্যা করতে এবং ভুল থেকে শিখতে উৎসাহ দেয়। ধাপে ধাপে কঠিন কাজ ও সুস্থ প্রতিযোগিতার মাধ্যমে লক্ষ্য হলো তাদের ধৈর্য, আত্মবিশ্বাস এবং সমস্যা সমাধানের দক্ষতা বাড়ানো। এভাবেই খেলাঘর গণিত অলিম্পিয়াড, দাবা ও অন্যান্য মেধাভিত্তিক প্রতিযোগিতার ভবিষ্যৎ প্রস্তুতির ভিত গড়তে চায়, পাশাপাশি পাঠ্যবইয়ের বাইরেও শেখার আনন্দ ধরে রাখতে চায়।',
+              'Khelaghor aims to nurture curiosity, creativity and independent thinking from an early age. By combining textbook learning with puzzles, chess, drawing and reasoning challenges, it encourages children to ask questions, explore different solutions, explain their thinking and learn from mistakes. Gradually harder activities and healthy competition are intended to build persistence, confidence and problem-solving skills. The goal is to lay foundations for future mathematics olympiads, chess tournaments and other intellectual competitions, while keeping the joy of discovery and learning beyond the textbook at the heart of the experience.',
             )}
           </p>
         </motion.section>
