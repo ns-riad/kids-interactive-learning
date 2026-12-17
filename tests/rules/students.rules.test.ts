@@ -50,6 +50,13 @@ d('student registry rules', { timeout: 20000 }, () => {
     await assertSucceeds(setDoc(doc(anon('dev2'), 'students/k3'), student('dev2', { age: null, district: null })))
   })
 
+  it('a learner may carry a small photo; anything else in that field is refused', async () => {
+    await assertSucceeds(setDoc(doc(anon('dev2'), 'students/k5'), student('dev2', { photo: 'data:image/webp;base64,UklGRiQAAABXRUJQ' })))
+    await assertSucceeds(setDoc(doc(anon('dev2'), 'students/k6'), student('dev2', { photo: null })))
+    await assertFails(setDoc(doc(anon('dev2'), 'students/k7'), student('dev2', { photo: 'https://example.com/a.png' })))
+    await assertFails(setDoc(doc(anon('dev2'), 'students/k7'), student('dev2', { photo: 'data:image/webp;base64,' + 'A'.repeat(60000) })))
+  })
+
   it('nobody registers in another device’s name or with a bad shape', async () => {
     await assertFails(setDoc(doc(anon('dev2'), 'students/k4'), student('dev1')))
     await assertFails(setDoc(doc(anon('dev2'), 'students/k4'), student('dev2', { devices: ['dev2', 'dev9'] })))

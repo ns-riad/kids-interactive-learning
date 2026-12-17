@@ -43,7 +43,6 @@ import { backupFileName, importBackup, makeBackup, parseBackup } from '../lib/pr
 import { emptyKid, type Profile } from '../lib/progress/ProgressStore'
 import { gradeFor } from '../lib/srs'
 import { ProfileForm } from './Profiles'
-import { setPhoto } from '../lib/progress/photos'
 
 export function Parents() {
   const { L } = useT()
@@ -137,7 +136,6 @@ function ParentDashboard() {
                       if (!confirm(msg)) return
                       if (!owner || owner === cloud.user?.uid) willDelete(p.id)
                       store.removeProfile(p.id)
-                      setPhoto(p.id, null)
                     }}
                     className="lift rounded-full bg-white p-2 text-berry shadow"
                     aria-label={L('মুছুন', 'Delete')}
@@ -152,9 +150,8 @@ function ParentDashboard() {
                     id={p.id}
                     initial={p}
                     saveLabel={L('রাখুন', 'Save')}
-                    onSave={(patch, photo) => {
+                    onSave={(patch) => {
                       store.updateProfile(p.id, patch)
-                      setPhoto(p.id, photo)
                       setEditing(null)
                     }}
                   />

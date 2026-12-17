@@ -94,7 +94,7 @@ export default function ActivityLog() {
       render: (r) =>
         who(r) ? (
           <span className="whitespace-nowrap">
-            <Pic avatar={who(r)!.avatar} color={who(r)!.color} /> {who(r)!.nickname} <span className="font-mono text-xs text-[var(--text-secondary)]">{who(r)!.code}</span>
+            <Pic avatar={who(r)!.avatar} color={who(r)!.color} photo={who(r)!.photo} /> {who(r)!.nickname} <span className="font-mono text-xs text-[var(--text-secondary)]">{who(r)!.code}</span>
           </span>
         ) : (
           <span className="text-[var(--text-secondary)]">{r.childId ? L('মোছা শিক্ষার্থী', 'Deleted learner') : L('শিক্ষার্থী বাছাই হয়নি', 'No learner picked')}</span>

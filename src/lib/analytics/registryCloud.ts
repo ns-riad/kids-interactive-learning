@@ -27,7 +27,8 @@ export async function sendOps(ops: Op[], device: DeviceInfo) {
     const ref = doc(db, 'students', childId)
     const snap = await getDoc(ref)
     const isDeleted = events.some((e) => e.type === 'deleted')
-    const fields = { code: studentCode(childId), ...last.fields }
+    // A deleted learner keeps the nickname and history for the site statistics, but not the photo.
+    const fields = { code: studentCode(childId), ...last.fields, ...(isDeleted ? { photo: null } : {}) }
 
     if (!snap.exists()) {
       // A learner deleted before it ever reached the registry is still recorded, marked deleted.

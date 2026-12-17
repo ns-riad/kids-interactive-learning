@@ -24,7 +24,7 @@ describe('progress backup', () => {
   })
 
   it('keeps only known fields and a short name', () => {
-    const b = parseBackup(JSON.stringify({ ...makeBackup({ ...profile, name: 'x'.repeat(80), avatar: 'dragon' as Profile['avatar'] }, progress(), 0), extra: 1 }))
+    const b = parseBackup(JSON.stringify({ ...makeBackup({ ...profile, name: 'x'.repeat(80), avatar: 'griffin' as Profile['avatar'] }, progress(), 0), extra: 1 }))
     expect(b.profile.name).toHaveLength(40)
     expect(b.profile.avatar).toBe('cat')
     expect(Object.keys(b.progress).sort()).toEqual(Object.keys(emptyKid()).sort())

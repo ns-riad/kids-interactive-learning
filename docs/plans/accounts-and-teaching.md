@@ -43,10 +43,15 @@ games/... (live quiz)                      see docs/academy-play/ARCHITECTURE.md
 - [x] Signing out removes other families' students from the device; the grown-up chooses about their own.
 - [x] Profiles and pictures (2026-12-17): tapping a learner's picture opens `#/profile` (change name, picture and
   class; buttons to switch learner or add one). The picture library opens from the picture itself as a sheet:
-  24 colour emoji animals (the same art as the stickers; the first 8 ids are the old ones, so saved profiles
-  keep their picture) on 6 background colours, or a photo from the device, cut to a 256 by 256 square and shown
-  round. The photo is kept in `khelaghor.photos` on that device only (`src/lib/progress/photos.ts`): never synced,
-  never sent to the registry, never on leaderboards; the privacy page says so.
+  48 colour pictures (Noto Emoji SVGs bundled in `public/emoji`, the same art as the stickers; the first 8 ids
+  are the old ones, so saved profiles keep their picture) on 6 background colours, or a photo from the device,
+  cut to a 256 by 256 square (WebP, at most 60,000 characters) and shown round.
+- [x] Learner photo synced (2026-12-17, owner decision): the photo is part of the profile
+  (`src/lib/progress/photo.ts`), synced with the account and stored in the learner registry
+  (`students/{id}.photo`, checked by the Firestore rules) so the owner can tell same-name learners apart. It is
+  never on leaderboards or shown to other learners, and it is removed from the registry when the learner is
+  deleted. The privacy page says so. Photos kept only on the device by the earlier version move into the profile
+  once. More identifying fields may become required later.
 
 ## Not done
 

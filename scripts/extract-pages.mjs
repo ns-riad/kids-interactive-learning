@@ -23,6 +23,7 @@ const books = {
   'c2-bangla': 'books/class2/Class-2, Bangla_compressed.pdf',
   'c2-english': 'books/class2/english_compressed.pdf',
   'c2-math': 'books/class2/Class-2, Math_compressed.pdf',
+  'c3-bangla': 'books/class3/Class-3, Bangla combine _compressed.pdf',
 }
 
 const args = process.argv.slice(2)

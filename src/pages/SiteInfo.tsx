@@ -38,7 +38,7 @@ export function AboutDeveloper() {
               transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
             />
             <span className="flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-sm font-bold backdrop-blur">
-              <img src={logo} alt="" className="size-5" /> Khelaghor Kids
+              <img src={logo} alt="" className="size-5" /> Khelaghor
             </span>
           </div>
 
@@ -110,9 +110,7 @@ export function WhatsNew() {
             <time dateTime={note.date} className="text-sm text-ink/60">
               {formatReleaseDate(note.date, lang, true)}
             </time>
-            <h2 className="mt-1 flex items-center gap-2 text-xl font-extrabold">
-              {pick(note.title)}
-            </h2>
+            <h2 className="mt-1 flex items-center gap-2 text-xl font-extrabold">{pick(note.title)}</h2>
             <p className="mt-2 text-lg">{pick(note.body)}</p>
             <Link to={note.to} className="mt-3 inline-flex items-center gap-1 rounded-lg py-1 font-bold text-grape hover:underline">
               {L('দেখি', 'Take a look')} <ArrowUpRight size={18} />

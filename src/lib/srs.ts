@@ -80,9 +80,21 @@ export const XP_AFTER_RETRY = 5
 /** 1 to 3 stars for a finished quiz, by the share of questions right on the first try. */
 export const starsFor = (accuracy: number) => (accuracy >= 0.9 ? 3 : accuracy >= 0.6 ? 2 : 1)
 
-export type Grade = 'A' | 'B' | 'C' | 'D'
-export const gradeFor = (accuracy: number): Grade =>
-  accuracy >= 0.9 ? 'A' : accuracy >= 0.75 ? 'B' : accuracy >= 0.6 ? 'C' : 'D'
+/** Bangladeshi letter grades: A+ 80 to 100, A 70 to 79, A- 60 to 69, B 50 to 59, C 40 to 49, D 33 to 39, F below 33. */
+export type Grade = 'A+' | 'A' | 'A-' | 'B' | 'C' | 'D' | 'F'
+export const gradeBands: { grade: Grade; from: number }[] = [
+  { grade: 'A+', from: 80 },
+  { grade: 'A', from: 70 },
+  { grade: 'A-', from: 60 },
+  { grade: 'B', from: 50 },
+  { grade: 'C', from: 40 },
+  { grade: 'D', from: 33 },
+  { grade: 'F', from: 0 },
+]
+export const gradeFor = (accuracy: number): Grade => {
+  const pct = Math.round(accuracy * 100)
+  return (gradeBands.find((b) => pct >= b.from) ?? gradeBands[gradeBands.length - 1]).grade
+}
 
 /** Local calendar day, e.g. "2026-12-14". */
 export function dayKey(t: number): string {

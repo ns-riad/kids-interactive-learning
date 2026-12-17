@@ -32,7 +32,7 @@ export function TopBar({ title, backTo }: { title?: string; backTo?: string }) {
   }, [])
 
   return (
-    <header ref={ref} className="sticky top-0 z-20 flex items-center gap-1.5 bg-cream/85 px-3 py-2 backdrop-blur sm:gap-2 sm:px-6">
+    <header ref={ref} data-drop-pad="5" className="drop-nav sticky top-0 z-20 flex items-center gap-1.5 bg-cream/85 px-3 py-2 backdrop-blur sm:gap-2 sm:px-6">
       {nested && (
         <button
           onClick={() => {
@@ -48,30 +48,12 @@ export function TopBar({ title, backTo }: { title?: string; backTo?: string }) {
       )}
 
       {/* The logo and name always lead home. */}
-      <Link
-        to="/"
-        onClick={stopSpeaking}
-        className="group flex shrink-0 items-center gap-2 rounded-full py-1 sm:pr-2"
-        aria-label={t('home')}
-        title={t('home')}
-      >
-        <img
-          src={logo}
-          alt=""
-          className="h-11 w-11 transition-transform duration-300 group-hover:-rotate-12 group-hover:scale-110"
-        />
-        <span
-          className={`text-2xl font-extrabold text-tiger transition-colors group-hover:text-berry sm:text-3xl ${
-            nested ? 'hidden md:inline' : ''
-          }`}
-        >
-          {t('appName')}
-        </span>
+      <Link to="/" onClick={stopSpeaking} className="group flex shrink-0 items-center gap-2 rounded-full py-1 sm:pr-2" aria-label={t('home')} title={t('home')}>
+        <img src={logo} alt="" className="h-11 w-11 transition-transform duration-300 group-hover:-rotate-12 group-hover:scale-110" />
+        <span className={`text-2xl font-extrabold text-tiger transition-colors group-hover:text-berry sm:text-3xl ${nested ? 'hidden md:inline' : ''}`}>{t('appName')}</span>
       </Link>
 
-      <h1 className="line-clamp-2 min-w-0 flex-1 px-1 py-1 text-center text-balance text-[clamp(.95rem,4vw,1.125rem)] leading-tight font-extrabold sm:text-3xl sm:leading-snug">
-        {title}
-      </h1>
+      <h1 className="line-clamp-2 min-w-0 flex-1 px-1 py-1 text-center text-balance text-[clamp(.95rem,4vw,1.125rem)] leading-tight font-extrabold sm:text-3xl sm:leading-snug">{title}</h1>
 
       {profile && (
         <Link to="/profile" onClick={stopSpeaking} className="hidden shrink-0 sm:block" title={profile.name} aria-label={profile.name}>

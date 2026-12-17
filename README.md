@@ -1,7 +1,7 @@
 # খেলাঘর (Khelaghor Kids)
 
 A free learning website for children: an **interactive version of the Bangladesh NCTB textbooks**
-for Class 1 and Class 2 (Bangla, English, Math), with voice, games, quizzes that remember what a child
+for Class 1 and Class 2 (Bangla, English, Math) and Class 3 (Bangla), with voice, games, quizzes that remember what a child
 finds hard, progress for each child, and a Pre-School corner. Bangla first, international friendly. Works on
 phones, can be installed as an app, and works offline.
 
@@ -13,7 +13,7 @@ module plans, how to work on the project). Timeline: [docs/HISTORY.md](docs/HIST
 | Area | What it does |
 |---|---|
 | Learners | Several children on one device ("Who is learning today?"), each with their own stars, points, streak and progress. Only a nickname is kept. |
-| Books | All 6 textbooks, every lesson in book order, with the real book pages (zoom, swipe). Lessons open one after another (grown-ups can open all). |
+| Books | All 7 textbooks, every lesson in book order, with the real book pages (zoom, swipe). Lessons open one after another (grown-ups can open all). |
 | Lessons | Book pages you can draw and colour on (tap to fill a shape, brush, eraser that rubs out or removes a whole shape, undo and redo, tools that stay in view while scrolling; saved on the device), then interactive steps (letter cards with the book's own pictures, word cards by category, read-along lines, tracing), a quiz, "explore further" challenges, and stars. |
 | Quizzes | Wrong answers come back a few questions later, and again on later days (spaced repetition, Leitner boxes 1, 3, 7, 16, 35 days). Points, 1 to 3 stars, grade A to D. |
 | Today's review | The questions due today, weakest first. |
@@ -25,12 +25,12 @@ module plans, how to work on the project). Timeline: [docs/HISTORY.md](docs/HIST
 | Teaching | Any signed-in grown-up can open a class and share its code; a parent types the code under their child's name and the teacher then sees that child's progress. "Teach now" picks the children and lessons, opens the first lesson (all lessons open while teaching, with a small bar to move between them and finish), then logs the session; "What I taught" shows minutes, sessions and how much of each book was covered. |
 | Grown-ups | Behind a sum: learners, a progress report per child (books, recent quizzes, hard questions), open all lessons, break reminder, sound check. |
 
-Every lesson of all six books has a quiz (about 2,000 questions), written from the book's own words,
+Every lesson of all seven books has a quiz (2,226 questions), written from the book's own words,
 dialogues, rhymes, poems and stories:
 
 - **Bangla:** Class 1 (all 54 lessons: letters with the book's sentences, কার signs, poems such as
   মামার বাড়ি, ভোর হলো, ছুটি, the stories, numbers in words) and Class 2 (all 29 lessons: stories,
-  poems, যুক্তবর্ণ, ফলা and রেফ, the six seasons, নববর্ষ, the national poet).
+  poems, যুক্তবর্ণ, ফলা and রেফ, the six seasons, নববর্ষ, the national poet), plus Class 3 (all 29 lessons: stories, poems, language practice, creative writing and form reading).
 - **English:** Class 1 (all 39 lessons: greetings, the alphabet with the book's words, numbers,
   classroom instructions, animal sounds, family) and Class 2 (all 51 lessons: dialogues, words for
   every letter, numbers to 30, days, colours, shapes, road signs, family texts, two stories).
@@ -58,9 +58,9 @@ e.g. `http://localhost:5173/?now=+1d#/review`.
 
 **Textbooks** live in [`src/content/curriculum/`](src/content/curriculum/):
 
-- `books.ts`: the 6 books and their tables of contents (lesson titles and printed start pages).
+- `books.ts`: the 7 books and their tables of contents (lesson titles and printed start pages).
 - `lessons/<book>.ts` (`c1-bangla.ts` and `c1-bangla-2.ts`, `c1-english.ts`, `c1-math.ts`,
-  `c2-bangla.ts`, `c2-english.ts`, `c2-math.ts`): the interactive layer of each lesson, by lesson
+  `c2-bangla.ts`, `c2-english.ts`, `c2-math.ts`, `c3-bangla.ts`): the interactive layer of each lesson, by lesson
   number: `steps` (letters, words, read, trace, draw), `quiz`, `explore`, `teacherNotes`.
 - Question helpers: `build.ts` (`Q`, the general builder), `banglaGen.ts`, `englishGen.ts`,
   `mathGen.ts` and `quizBuilders.ts` (word bank). A question's `id` must never change once
@@ -72,7 +72,7 @@ e.g. `http://localhost:5173/?now=+1d#/review`.
 `npm test` checks that every lesson page exists, every lesson has a quiz of at least 5 questions,
 quiz ids are unique and answers are valid.
 
-**Book pages:** the PDFs go in `books/class1/` and `books/class2/` (not uploaded to git). Run
+**Book pages:** the PDFs go in `books/class1/`, `books/class2/` and `books/class3/` (not uploaded to git). Run
 `npm run pages` (needs `brew install ghostscript imagemagick`) to make the WebP pages in
 `public/books/<bookId>/`, numbered by PDF page. Each book's `pdfPageOffset` converts printed page
 numbers.

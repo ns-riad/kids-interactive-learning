@@ -1,13 +1,13 @@
-@import "tailwindcss";
-@import "@fontsource/baloo-da-2/400.css";
-@import "@fontsource/baloo-da-2/600.css";
-@import "@fontsource/baloo-da-2/800.css";
-@import "@fontsource/comic-neue/latin-400.css";
-@import "@fontsource/comic-neue/latin-700.css";
-@import "./fonts.css";
+@import 'tailwindcss';
+@import '@fontsource/baloo-da-2/400.css';
+@import '@fontsource/baloo-da-2/600.css';
+@import '@fontsource/baloo-da-2/800.css';
+@import '@fontsource/comic-neue/latin-400.css';
+@import '@fontsource/comic-neue/latin-700.css';
+@import './fonts.css';
 
 @theme {
-  --font-kid: var(--font-bangla), var(--font-latin), "Baloo Da 2", "Noto Sans Bengali", system-ui, sans-serif;
+  --font-kid: var(--font-bangla), var(--font-latin), 'Baloo Da 2', 'Noto Sans Bengali', system-ui, sans-serif;
 
   /* Bangla vowel signs reach above and below the letter, so big text needs room. */
   --text-3xl--line-height: 1.4;
@@ -27,46 +27,183 @@
   --color-ink: #2b1a10;
 }
 
-html, body, #root { min-height: 100%; }
+html,
+body,
+#root {
+  min-height: 100%;
+}
 
 body {
   margin: 0;
   font-family: var(--font-kid);
   color: var(--color-ink);
-  background:
-    radial-gradient(circle at 10% 0%, #fff1c9 0, transparent 40%),
-    radial-gradient(circle at 100% 100%, #ffe3d3 0, transparent 45%),
-    var(--color-cream);
+  background: radial-gradient(circle at 10% 0%, #fff1c9 0, transparent 40%), radial-gradient(circle at 100% 100%, #ffe3d3 0, transparent 45%), var(--color-cream);
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior: none;
 }
 
-button { font-family: inherit; cursor: pointer; touch-action: manipulation; }
+button {
+  font-family: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
 
 /* Gentle lift on hover for anything clickable that uses .lift */
 @utility lift {
-  transition: transform 180ms ease, box-shadow 180ms ease, filter 180ms ease;
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    filter 180ms ease;
   &:hover {
     transform: translateY(-3px);
     box-shadow: 0 10px 22px -8px rgb(43 26 16 / 0.28);
     filter: brightness(1.04);
   }
-  &:active { transform: translateY(1px) scale(0.98); }
+  &:active {
+    transform: translateY(1px) scale(0.98);
+  }
+}
+
+/*
+ * Desktop hover effects (src/lib/hoverEffects.ts), for a mouse only and never with reduced motion.
+ * Water waves: soft rings spread out from the pointer on .lift and .liquid cards and buttons; warm orange
+ * on light surfaces, white on coloured ones. Drop: in a .drop-nav bar a light coloured drop follows the
+ * pointer and pops out to fit the item under it.
+ */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  :where(.lift, .liquid):not(.absolute):not(.fixed):not(.sticky) {
+    position: relative;
+  }
+  :where(.lift, .liquid) {
+    isolation: isolate;
+  }
+  .wave-box {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+    --wave: #ff8a3d;
+  }
+  :is(.text-white, [class*='bg-gradient']) > .wave-box {
+    --wave: #fff;
+  }
+  .wave {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    background: radial-gradient(
+      circle closest-side,
+      color-mix(in srgb, var(--wave) 7%, transparent) 0%,
+      transparent 56%,
+      color-mix(in srgb, var(--wave) 30%, transparent) 66%,
+      transparent 72%,
+      color-mix(in srgb, var(--wave) 18%, transparent) 82%,
+      transparent 87%,
+      color-mix(in srgb, var(--wave) 10%, transparent) 95%,
+      transparent 100%
+    );
+    transform: scale(0.05);
+    will-change: transform, opacity;
+    animation: wave-out 1500ms cubic-bezier(0.3, 0.55, 0.4, 1) forwards;
+  }
+  @keyframes wave-out {
+    0% {
+      transform: scale(0.05);
+      opacity: 1;
+    }
+    55% {
+      opacity: 0.75;
+    }
+    100% {
+      transform: scale(1);
+      opacity: 0;
+    }
+  }
+
+  .drop-nav {
+    isolation: isolate;
+  }
+  .drop-nav:not(.sticky):not(.absolute):not(.fixed) {
+    position: relative;
+  }
+  .drop-nav > :not(.drop-blob) {
+    position: relative;
+    z-index: 1;
+  }
+  .drop-blob {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    width: 26px;
+    height: 26px;
+    border-radius: 9999px;
+    pointer-events: none;
+    background: radial-gradient(120% 120% at 35% 30%, color-mix(in srgb, var(--drop, #ffd9b8) 55%, #fff), var(--drop, #ffd9b8));
+    box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--drop, #ffd9b8) 90%, #000 10%);
+    opacity: 0;
+    transition:
+      transform 420ms cubic-bezier(0.34, 1.45, 0.5, 1),
+      width 420ms cubic-bezier(0.34, 1.45, 0.5, 1),
+      height 420ms cubic-bezier(0.34, 1.45, 0.5, 1),
+      background-color 300ms ease,
+      --drop 300ms ease,
+      opacity 260ms ease;
+  }
+  .drop-blob.on {
+    opacity: 1;
+  }
+  .drop-blob.pop {
+    animation: drop-pop 460ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes drop-pop {
+    0% {
+      scale: 0.82 0.9;
+    }
+    45% {
+      scale: 1.06 0.96;
+    }
+    70% {
+      scale: 0.98 1.03;
+    }
+    100% {
+      scale: 1 1;
+    }
+  }
+}
+@property --drop {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: #ffd9b8;
 }
 
 /* Emoji pictures: one consistent family so pictures look alike */
-.emoji { font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; line-height: 1; }
+.emoji {
+  font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
+  line-height: 1;
+}
 
 /* One-line text that ends in "..." clips at its box. Bangla vowel signs (ি ী ু ূ)
    reach above and below the line, so give the clip box room without moving
    the layout. Elements that set their own vertical padding keep it. */
-.truncate:not([class*="py-"]) {
+.truncate:not([class*='py-']) {
   padding-block: 0.2em;
   margin-block: -0.2em;
 }
 
-:focus-visible { outline: 4px solid var(--color-sky); outline-offset: 3px; border-radius: 1rem; }
+:focus-visible {
+  outline: 4px solid var(--color-sky);
+  outline-offset: 3px;
+  border-radius: 1rem;
+}
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

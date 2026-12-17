@@ -1,9 +1,11 @@
-import { motion } from 'framer-motion'
-import { Award, CloudOff, Flag, Gauge, Lock, Star } from 'lucide-react'
+import { motion, useReducedMotion } from 'framer-motion'
+import { Award, CloudOff, Flag, Gauge, Lock, Star, type LucideIcon } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Page } from '../components/Page'
 import { RewardSpotlight } from '../components/RewardSpotlight'
+import { Emoji } from '../components/Emoji'
+import { MedalArt } from '../components/MedalArt'
 import { achievements, tierOf, TIERS, type Achievement } from '../content/achievements'
 import { albums, STICKER_COUNT, stickerPath, stickersUnlocked, starsToNext } from '../content/stickers'
 import { useT } from '../i18n/useT'
@@ -113,7 +115,7 @@ function StickerBook() {
                       title={have ? undefined : L(`${N(s.at)} তারায় খুলবে`, `Opens at ${s.at} stars`)}
                       aria-label={have ? L(`স্টিকার ${N(idx + 1)}, বড় করে দেখো`, `Sticker ${idx + 1}, show it big`) : L(`${N(s.at)} তারায় খুলবে`, `Opens at ${s.at} stars`)}
                     >
-                      {have ? <span className="emoji">{s.sticker}</span> : <span className="text-xl font-bold">?</span>}
+                      {have ? <Emoji char={s.sticker} className="size-[72%]" /> : <span className="text-xl font-bold">?</span>}
                     </motion.button>
                   )
                 })}
@@ -133,7 +135,7 @@ function StickerBook() {
         onClose={close}
         glow="#ffcf4a"
         won
-        visual={<span className="emoji block text-[9rem] leading-none drop-shadow-[0_8px_18px_rgba(0,0,0,0.25)] sm:text-[10rem]">{pickd?.sticker}</span>}
+        visual={pickd ? <Emoji char={pickd.sticker} className="size-40 drop-shadow-[0_8px_18px_rgba(0,0,0,0.25)] sm:size-52" /> : null}
       >
         {pickd && (
           <>
@@ -221,14 +223,7 @@ function CloudMedals({ childId }: { childId: string }) {
   const ratings = RATED.flatMap((c) => (mine?.ratings?.[c.id] ? [{ ...c, ...mine.ratings[c.id] }] : []))
   const awards = [...(mine?.awards ?? [])].sort((a, b) => b.week.localeCompare(a.week) || a.place - b.place)
   const week = (key: string) => new Date(key + 'T00:00:00Z').toLocaleDateString(lang === 'bn' ? 'bn-BD' : 'en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' })
-  const disc = (t: (typeof TIERS)[number], child: React.ReactNode) => (
-    <span
-      className="flex size-16 shrink-0 items-center justify-center rounded-full border-[5px] text-2xl font-extrabold text-white"
-      style={{ background: `radial-gradient(circle at 32% 28%, ${t.ring}, ${t.color} 62%)`, borderColor: t.ring, boxShadow: `0 4px 14px ${t.color}55` }}
-    >
-      {child}
-    </span>
-  )
+  const disc = (tier: number, emblem: LucideIcon | string) => <MedalArt tier={tier} emblem={emblem} size={60} className="shrink-0" />
   return (
     <>
       <section>
@@ -258,13 +253,7 @@ function CloudMedals({ childId }: { childId: string }) {
                   transition={{ delay: Math.min(i, 9) * 0.04 }}
                   className="lift flex items-center gap-4 rounded-3xl bg-white p-4 shadow"
                 >
-                  {settled ? (
-                    disc(t, <Gauge size={30} strokeWidth={2.4} />)
-                  ) : (
-                    <span className="flex size-16 shrink-0 items-center justify-center rounded-full border-[5px] border-[#e6dfd7] bg-[#f1ece6] text-ink/30">
-                      <Gauge size={30} />
-                    </span>
-                  )}
+                  {settled ? disc(bandOf(c.r), Gauge) : disc(-1, Gauge)}
                   <div className="min-w-0 flex-1">
                     <h3 className="truncate text-lg leading-snug font-extrabold">{pick(c.title)}</h3>
                     {settled ? (
@@ -295,7 +284,6 @@ function CloudMedals({ childId }: { childId: string }) {
         ) : (
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {awards.map((a, i) => {
-              const t = TIERS[PLACE_TIER(a.place)]
               const cl = Number(a.cat.replace('class', '')) as ClassNo
               return (
                 <motion.div
@@ -305,7 +293,7 @@ function CloudMedals({ childId }: { childId: string }) {
                   transition={{ delay: Math.min(i, 9) * 0.04 }}
                   className="lift flex items-center gap-4 rounded-3xl bg-white p-4 shadow"
                 >
-                  {disc(t, N(a.place))}
+                  {disc(PLACE_TIER(a.place), N(a.place))}
                   <div className="min-w-0 flex-1">
                     <h3 className="text-lg leading-snug font-extrabold">{L(`${N(a.of)} জনের মধ্যে ${N(a.place)} নম্বর`, `Place ${a.place} of ${a.of}`)}</h3>
                     <p className="text-sm text-ink/65">
@@ -338,25 +326,15 @@ function MedalGroup({ title, items, onOpen }: { title: string; items: Achievemen
 /** The round medal in the colour of the best tier won, grey before the first one. */
 function MedalBadge({ a, big = false }: { a: Achievement; big?: boolean }) {
   const tier = tierOf(a)
-  const cur = tier > 0 ? TIERS[tier - 1] : null
-  const Icon = a.icon
+  const reduce = useReducedMotion()
   return (
     <motion.div
-      className={`flex shrink-0 items-center justify-center rounded-full font-extrabold ${big ? 'size-44 border-[12px] text-7xl' : 'size-20 border-[6px] text-3xl'}`}
-      style={
-        cur
-          ? {
-              background: `radial-gradient(circle at 32% 28%, ${cur.ring}, ${cur.color} 62%)`,
-              borderColor: cur.ring,
-              color: 'white',
-              boxShadow: big ? `0 0 0 6px ${cur.color}66, 0 0 48px ${cur.color}cc, 0 12px 30px rgba(0,0,0,.25)` : `0 4px 14px ${cur.color}55`,
-            }
-          : { background: '#f1ece6', borderColor: '#e6dfd7', color: 'rgba(43,26,16,.3)' }
-      }
-      animate={!big && tier === TIERS.length ? { rotate: [0, -6, 6, 0] } : undefined}
+      className="shrink-0"
+      animate={!big && !reduce && tier === TIERS.length ? { rotate: [0, -6, 6, 0] } : undefined}
       transition={{ repeat: Infinity, duration: 3, repeatDelay: 2 }}
+      style={{ transformOrigin: '50% 0%' }}
     >
-      {typeof Icon === 'string' ? <span className="leading-none">{Icon}</span> : <Icon size={big ? 80 : 34} strokeWidth={2.4} />}
+      <MedalArt tier={tier - 1} emblem={a.icon} size={big ? 190 : 72} shine={big} className={big ? 'drop-shadow-[0_14px_30px_rgba(0,0,0,0.25)]' : ''} />
     </motion.div>
   )
 }

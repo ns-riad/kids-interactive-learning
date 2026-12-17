@@ -34,6 +34,6 @@ export function Note({ children }: { children: ReactNode }) {
 }
 
 /** A learner's picture (their animal on their colour), small, for tables. */
-export function Pic({ avatar, color, size = 22 }: { avatar: string; color: string; size?: number }) {
-  return <Avatar profile={{ avatar: avatar as AvatarId, color: color || '#9aa3ad' }} size={size} className="align-middle shadow-none" />
+export function Pic({ avatar, color, photo, size = 22 }: { avatar: string; color: string; photo?: string | null; size?: number }) {
+  return <Avatar profile={{ avatar: avatar as AvatarId, color: color || '#9aa3ad', photo: photo ?? undefined }} size={size} className="align-middle shadow-none" />
 }

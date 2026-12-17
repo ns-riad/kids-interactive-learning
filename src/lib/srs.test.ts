@@ -73,7 +73,9 @@ describe('mastery, stars and grades', () => {
 
   it('gives stars and grades by first-try accuracy', () => {
     expect([starsFor(1), starsFor(0.75), starsFor(0.3)]).toEqual([3, 2, 1])
-    expect([gradeFor(0.95), gradeFor(0.8), gradeFor(0.6), gradeFor(0.5)]).toEqual(['A', 'B', 'C', 'D'])
+    expect([gradeFor(1), gradeFor(0.8), gradeFor(0.79), gradeFor(0.7), gradeFor(0.65), gradeFor(0.5), gradeFor(0.45), gradeFor(0.33), gradeFor(0.32), gradeFor(0)]).toEqual([
+      'A+', 'A+', 'A', 'A', 'A-', 'B', 'C', 'D', 'F', 'F',
+    ])
   })
 })
 

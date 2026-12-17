@@ -60,6 +60,8 @@ export type Student = {
   age: number | null
   country: string
   district: string | null
+  /** The grown-up's photo of the learner, if one was added. */
+  photo?: string | null
   createdAt: number
   createdBy?: { installId?: string | null; accountUid?: string | null; device?: string; os?: string; lang?: string; appVersion?: string; source?: string }
   accountUid?: string | null

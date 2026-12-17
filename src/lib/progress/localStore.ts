@@ -1,13 +1,7 @@
 import { now } from '../clock'
+import { takeDevicePhotos } from './photo'
 import { bumpStreak, review, starsFor, XP_AFTER_RETRY, XP_FIRST_TRY } from '../srs'
-import {
-  defaultSettings,
-  emptyKid,
-  emptyProgress,
-  type KidProgress,
-  type ProgressData,
-  type ProgressStore,
-} from './ProgressStore'
+import { defaultSettings, emptyKid, emptyProgress, type KidProgress, type ProgressData, type ProgressStore } from './ProgressStore'
 
 const KEY = 'khelaghor.progress.v2'
 const V1_KEY = 'khelaghor.progress.v1'
@@ -38,7 +32,10 @@ function load(): ProgressData {
       const settings = { ...defaultSettings(), ...parsed.settings }
       // The 7 to 10 group was merged into 4 to 6.
       if ((settings.ageBand as string) === '7-10') settings.ageBand = '4-6'
-      return { ...emptyProgress(), ...parsed, kids, settings }
+      // Photos first kept on the device only now belong to the profile.
+      const photos = takeDevicePhotos()
+      const profiles = (parsed.profiles ?? []).map((p) => (photos[p.id] && !p.photo ? { ...p, photo: photos[p.id] } : p))
+      return { ...emptyProgress(), ...parsed, profiles, kids, settings }
     }
     const old = localStorage.getItem(V1_KEY)
     if (old) return migrateV1(JSON.parse(old) as V1, now())

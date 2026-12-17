@@ -4,6 +4,8 @@ import { Award } from 'lucide-react'
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { achievements, tierOf, TIERS } from '../content/achievements'
 import { stickerPath, stickersUnlocked } from '../content/stickers'
+import { Emoji } from './Emoji'
+import { MedalArt } from './MedalArt'
 import { useT } from '../i18n/useT'
 import type { Bi } from '../lib/types'
 import { useStore } from '../lib/progress/ProgressContext'
@@ -85,7 +87,7 @@ export function CelebrationProvider({ children }: { children: ReactNode }) {
             exit={{ scale: 0, opacity: 0 }}
             className="fixed inset-x-0 top-1/3 z-50 mx-auto flex w-72 flex-col items-center gap-2 rounded-[2rem] bg-white p-6 shadow-2xl"
           >
-            <span className="emoji text-8xl">{sticker}</span>
+            <Emoji char={sticker} className="size-28" />
             <span className="text-2xl font-extrabold text-tiger">{t('newSticker')}</span>
           </motion.button>
         )}
@@ -97,12 +99,7 @@ export function CelebrationProvider({ children }: { children: ReactNode }) {
             exit={{ scale: 0, opacity: 0 }}
             className="fixed inset-x-0 top-1/3 z-50 mx-auto flex w-72 flex-col items-center gap-2 rounded-[2rem] bg-white p-6 text-center shadow-2xl"
           >
-            <span
-              className="flex size-24 items-center justify-center rounded-full border-8 text-3xl font-extrabold text-white"
-              style={{ background: TIERS[medal.tier - 1].color, borderColor: TIERS[medal.tier - 1].ring }}
-            >
-              <Award size={44} strokeWidth={2.4} />
-            </span>
+            <MedalArt tier={medal.tier - 1} emblem={Award} size={110} shine />
             <span className="text-xl font-extrabold" style={{ color: TIERS[medal.tier - 1].color }}>
               {L('নতুন পদক!', 'New medal!')} {pick(TIERS[medal.tier - 1].name)}
             </span>

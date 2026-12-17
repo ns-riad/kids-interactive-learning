@@ -1,8 +1,8 @@
 # Textbooks, lessons and the learning engine
 
-Part of the [master plan](../../MASTERPLAN.md). Last updated: 2026-12-15.
+Part of the [master plan](../../MASTERPLAN.md). Last updated: 2026-12-17.
 
-The six NCTB textbooks as an interactive book: every page in book order, every lesson with a short learning
+The seven NCTB textbooks as an interactive book: every page in book order, every lesson with a short learning
 path and a quiz, and a learning loop that brings back what the child got wrong.
 
 ## Where things are
@@ -22,11 +22,11 @@ path and a quiz, and a learning loop that brings back what the child got wrong.
 | Content checks | `src/content/curriculum/content.test.ts` |
 
 Lesson step kinds available today: `letters`, `words`, `read`, `trace`, `draw`, and 16 math kinds (see "Math
-interactive steps" below); the book-page step comes first automatically. Each lesson ends with a quiz (6 to 10 questions picked from its bank).
+interactive steps" below); the book-page step comes first automatically. Each lesson ends with a quiz (up to 10 questions picked from its bank; at least 5 per lesson).
 
 ## Status per book
 
-Counted from the code on 2026-12-15.
+Counted from the code on 2026-12-17.
 
 | Book | Lessons | Steps | Quiz | Questions | Explore items | Teacher notes |
 |---|---|---|---|---|---|---|
@@ -36,16 +36,32 @@ Counted from the code on 2026-12-15.
 | Class 2 Bangla (`c2-bangla`) | 29 | 29 | 29 | 202 | 0 | 29 |
 | Class 2 English (`c2-english`) | 51 | 51 | 51 | 491 | 0 | 51 |
 | Class 2 Math (`c2-math`) | 22 | 22 | 22 | 186 | 0 | 22 |
-| **Total** | **213** | **213** | **213** | **2,081** | **4** | **213** |
+| Class 3 Bangla (`c3-bangla`) | 29 | 29 | 29 | 145 | 0 | 29 |
+| **Total** | **242** | **242** | **242** | **2,226** | **4** | **242** |
+
+## Class 3 rollout (2026-12-17)
+
+Add one complete book at a time using the existing reader, activities, quiz, progress and parent-note flow.
+
+- [x] Bangla (`c3-bangla`): all 29 numbered lessons, 145 questions, reading and speaking activities, vowel-sign tracing, writing on the final exercises, and bilingual parent notes.
+- [x] Extracted 110 WebP pages from `books/class3/Class-3, Bangla combine _compressed.pdf`. PDF page 10 is printed page 1; printed pages 99-100 are the glossary, accessible with the last lesson. The back cover is not a lesson.
+- [x] Checked the contents page, page boundaries and question source material in the supplied 2026 edition. Companion summaries and practice prompts are original text, clearly separate from the scanned source pages.
+- [x] Class 3 appears automatically on the home bookshelf; its Bangla lessons use the existing quizzes, Gradebook and review index.
+- [x] Type checking, content and parent-note tests, lint and production build. Browser checks at 390 px and 1280 px in both interface languages.
+- [ ] English next: inspect the unit/lesson structure and page offset, extract images, then author activities, quizzes and notes.
+- [ ] Math next: check the chapter boundaries, then reuse appropriate interactive math steps with chapter-specific questions and notes.
+- [ ] Science next: introduce a Science subject and its bilingual label/style alongside its complete book content.
+- [ ] Owner review of Class 3 Bangla against the printed book.
+- [ ] Optional recorded voices for Class 3 Bangla; device speech is the current fallback. Do not spend voice quota during book import.
 
 ## Done
 
-- [x] Page images for all six books (627 pages), lazy-loaded and cached for offline use.
-- [x] Table of contents for all six books; every lesson opens its book pages.
+- [x] Page images for all seven books (737 PDF page images), lazy-loaded and cached for offline use.
+- [x] Table of contents for all seven books; every lesson opens its book pages.
 - [x] Book map with progress and stars per lesson; lessons unlock in order (a grown-up can open all).
 - [x] Lesson player: book pages, steps, quiz, result (stars, points, grade).
 - [x] Mobile and desktop reader layouts, zoom, page turning, drawing mode on any page.
-- [x] Quizzes for every lesson of all six books (2,081 questions).
+- [x] Quizzes for every lesson of all seven books (2,226 questions).
 - [x] Interactive steps for every Bangla and English lesson.
 - [x] Interactive steps for every Math lesson (16 math step kinds, 1 to 3 steps per lesson) (2026-12-15).
 - [x] Word bank for Bangla with word families per letter and category.
@@ -55,7 +71,8 @@ Counted from the code on 2026-12-15.
 
 - [x] Leitner spaced repetition (boxes 0 to 5); wrong answers come back 2 to 3 questions later and on later days.
 - [x] Daily review across all books (`/review`), practice mode when nothing is due.
-- [x] Points, stars (1 to 3 per lesson), streaks, grades (A 90%+, B 75%+, C 60%+).
+- [x] Points, stars (1 to 3 per lesson), streaks, grades. Since 2026-12-17 the Bangladeshi letter grades: A+ 80 to 100, A 70 to 79, A- 60 to 69, B 50 to 59,
+  C 40 to 49, D 33 to 39, F 0 to 32 (`gradeBands` in `src/lib/srs.ts`; the Gradebook shows the scale).
 - [x] Gradebook (`/grades`) for the learner's class, all quizzes page (`/quizzes`), quiz history.
 - [x] Reset that also clears the copy in the account.
 
@@ -108,7 +125,7 @@ Lessons (1 to 3 math steps each, plus a teacher note):
 ### Teacher notes
 
 - [x] Short notes for the grown-up on each lesson: what to say, what to point at, a game to play away from the
-  screen. 213 of 213 lessons have them (Bangla and English in [teacher-notes.md](teacher-notes.md), Math with
+  screen. 242 of 242 lessons have them (Bangla and English in [teacher-notes.md](teacher-notes.md), Math with
   the Math steps above). (2026-12-16)
 
 ### Owner review

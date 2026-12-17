@@ -114,6 +114,7 @@ The owner may reorder this list. Take the top item that is not blocked.
    the `FIREBASE_SERVICE_ACCOUNT` secret for the daily job, make yourself admin and run the account backfill: steps in [analytics-and-leaderboards.md, owner setup](docs/plans/analytics-and-leaderboards.md#owner-setup-once).
    Then open `#/admin` to see the statistics ([phase D](docs/plans/analytics-and-leaderboards.md#17-phase-d-as-built-2026-12-16)); the first leaderboards appear after the next nightly run ([phase E](docs/plans/analytics-and-leaderboards.md#18-phase-e-as-built-2026-12-17)), and ratings from then on ([phase F](docs/plans/analytics-and-leaderboards.md#19-phase-f-as-built-2026-12-17)).
    `npx -y firebase-tools@13.35.1 deploy --only firestore:rules --project kids-learning-academy-efd6e`.
+   The same deploy lets the optional learner photo reach the learner registry ([accounts-and-teaching.md](docs/plans/accounts-and-teaching.md)).
 3. **Explore further content**: 1 to 3 harder, optional challenges per lesson, bead-frame mental maths,
    step-by-step drawing, magic squares. Owned by the Explore work. [explore.md](docs/plans/explore.md)
 4. **Pre-School quiz voice clips** (231 clips, about 7,100 characters): blocked on the ElevenLabs monthly

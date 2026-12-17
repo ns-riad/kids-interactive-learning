@@ -7,6 +7,7 @@ import { createLocalStore } from './lib/progress/localStore'
 import { CloudProvider } from './lib/cloud/CloudContext'
 import { startRegistry } from './lib/analytics/registry'
 import { startActivity } from './lib/analytics/activity'
+import { startHoverEffects } from './lib/hoverEffects'
 
 // Progress lives on the device; CloudProvider copies it to a grown-up's account when they sign in.
 const store = createLocalStore()
@@ -18,6 +19,8 @@ store.subscribe(() => {
 startRegistry(store)
 // Records what each visit does (pages, lessons, answers, games) for the same statistics.
 startActivity(store)
+
+startHoverEffects()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

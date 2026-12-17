@@ -5,6 +5,7 @@
  */
 import { mergeKid } from '../cloud/merge'
 import { avatarIds, emptyKid, type KidProgress, type Profile } from './ProgressStore'
+import { isPhoto } from './photo'
 
 export type Backup = { app: 'khelaghor'; kind: 'child-progress'; version: 1; exportedAt: number; profile: Profile; progress: KidProgress }
 
@@ -45,6 +46,7 @@ export function parseBackup(text: string): Backup {
     ...(typeof p.country === 'string' && /^[A-Z]{2}$|^OTHER$/.test(p.country) ? { country: p.country } : {}),
     ...(typeof p.district === 'string' && p.district.length <= 40 ? { district: p.district } : {}),
     ...(p.hideFromBoards === true ? { hideFromBoards: true } : {}),
+    ...(isPhoto(p.photo) ? { photo: p.photo } : {}),
   }
   const base = emptyKid()
   const progress: KidProgress = {

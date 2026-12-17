@@ -11,10 +11,19 @@ export const developer = {
 export const releaseNotes: { date: string; title: Bi; body: Bi; to: string }[] = [
   {
     date: releaseDate,
+    title: { en: 'Real medals and school grades', bn: 'আসল পদক আর স্কুলের গ্রেড' },
+    body: {
+      en: 'Medals now look like real medals, stickers stay sharp when you tap them, and the Gradebook uses the school letter grades from A+ to F.',
+      bn: 'পদকগুলো এখন আসল পদকের মতো, স্টিকারে চাপ দিলে বড় হয়েও ঝকঝকে থাকে, আর গ্রেডবুকে স্কুলের মতো A+ থেকে F পর্যন্ত গ্রেড।',
+    },
+    to: '/grades',
+  },
+  {
+    date: releaseDate,
     title: { en: 'New pictures and My profile', bn: 'নতুন ছবি আর আমার প্রোফাইল' },
     body: {
-      en: 'Tap your picture to open your profile. Choose from 24 colourful animals, or a grown-up can add a photo that stays on this device only.',
-      bn: 'নিজের ছবিতে চাপ দিলে প্রোফাইল খোলে। ২৪টি রঙিন প্রাণী থেকে ছবি বাছো, অথবা বড়রা একটি নিজের ছবি দিতে পারেন, যা শুধু এই ডিভাইসেই থাকে।',
+      en: 'Tap your picture to open your profile. Choose from 48 colourful pictures, or a grown-up can add a photo. The photo is never shown on leaderboards.',
+      bn: 'নিজের ছবিতে চাপ দিলে প্রোফাইল খোলে। ৪৮টি রঙিন ছবি থেকে বাছো, অথবা বড়রা একটি নিজের ছবি দিতে পারেন। নিজের ছবি কখনো লিডারবোর্ডে দেখানো হয় না।',
     },
     to: '/profile',
   },

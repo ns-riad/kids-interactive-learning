@@ -8,6 +8,7 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
+    "emoji": "node scripts/fetch-emoji.mjs",
     "voices": "node scripts/generate-voices.mjs",
     "pages": "node scripts/extract-pages.mjs",
     "test": "vitest run",

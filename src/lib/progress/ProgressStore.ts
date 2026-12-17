@@ -34,6 +34,30 @@ export const avatarIds = [
   'butterfly',
   'elephant',
   'peacock',
+  'chick',
+  'hamster',
+  'pig',
+  'cow',
+  'horse',
+  'zebra',
+  'giraffe',
+  'hedgehog',
+  'sloth',
+  'otter',
+  'whale',
+  'shark',
+  'crab',
+  'ladybug',
+  'bee',
+  'parrot',
+  'flamingo',
+  'swan',
+  'dinosaur',
+  'trex',
+  'dragon',
+  'robot',
+  'alien',
+  'sunflower',
 ] as const
 export type AvatarId = (typeof avatarIds)[number]
 export const avatarColors = ['#ff8a3d', '#4aa8ff', '#3bb273', '#e0526b', '#8e6cf0', '#e8a400'] as const
@@ -52,6 +76,12 @@ export type Profile = {
   country?: string
   /** A Bangladesh district (English name), when the country is Bangladesh. */
   district?: string
+  /**
+   * Optional photo chosen by a grown-up: a 256 by 256 WebP or JPEG data URL (about 10 to 30 KB). It syncs with
+   * the account and is kept in the registry so the site owner can tell learners with the same name apart.
+   * Leaderboards never show it.
+   */
+  photo?: string
   /** Set by a grown-up in Parental control: leave this learner out of the leaderboards. */
   hideFromBoards?: boolean
 }

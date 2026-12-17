@@ -1,45 +1,23 @@
-import { useSyncExternalStore } from 'react'
-
 /**
- * A learner's own photo, chosen by a grown-up. It stays on this device only: it is never synced to an
- * account, never sent to the site and never shown on leaderboards (those use the chosen cartoon picture).
+ * Learner photos. A photo chosen by a grown-up is part of the learner's profile (see Profile.photo).
+ * The first version kept photos on the device only, in their own storage key: `takeDevicePhotos` hands
+ * those over once so they move into the profiles.
  */
-const KEY = 'khelaghor.photos'
-const listeners = new Set<() => void>()
-let cache: Record<string, string> | null = null
+const OLD_KEY = 'khelaghor.photos'
 
-function read(): Record<string, string> {
-  if (cache) return cache
+export function takeDevicePhotos(): Record<string, string> {
   try {
-    cache = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Record<string, string>
+    const raw = localStorage.getItem(OLD_KEY)
+    if (!raw) return {}
+    localStorage.removeItem(OLD_KEY)
+    return JSON.parse(raw) as Record<string, string>
   } catch {
-    cache = {}
+    return {}
   }
-  return cache
 }
 
-export function setPhoto(id: string, dataUrl: string | null) {
-  const next = { ...read() }
-  if (dataUrl) next[id] = dataUrl
-  else delete next[id]
-  cache = next
-  try {
-    localStorage.setItem(KEY, JSON.stringify(next))
-  } catch {
-    /* storage full: the photo is kept for this visit only */
-  }
-  listeners.forEach((l) => l())
-}
-
-const subscribe = (l: () => void) => {
-  listeners.add(l)
-  return () => listeners.delete(l)
-}
-
-/** The photo for a learner on this device, if any. */
-export function usePhoto(id: string | undefined) {
-  return useSyncExternalStore(subscribe, () => (id ? read()[id] : undefined))
-}
+/** A photo as stored: a WebP or JPEG data URL of at most about 60 KB (the registry rules allow 60,000 characters). */
+export const isPhoto = (x: unknown): x is string => typeof x === 'string' && x.length <= 60000 && /^data:image\/(webp|jpeg);base64,[A-Za-z0-9+/=]+$/.test(x)
 
 /** Crops the middle square of an image file and shrinks it to 256 by 256, as a small WebP (JPEG where WebP is missing). */
 export async function squarePhoto(file: File, size = 256): Promise<string> {

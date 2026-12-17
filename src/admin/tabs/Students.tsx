@@ -44,7 +44,7 @@ export default function Students() {
       value: (s) => s.nickname,
       render: (s) => (
         <span className="inline-flex items-center gap-1.5">
-          <Pic avatar={s.avatar} color={s.color} />
+          <Pic avatar={s.avatar} color={s.color} photo={s.photo} />
           {s.nickname}
           {s.deleted && <span className="rounded bg-[var(--page-plane)] px-1 text-[10px] text-[var(--text-secondary)]">{L('মোছা', 'deleted')}</span>}
         </span>
@@ -219,7 +219,7 @@ function Drawer({ s, onClose, onDeleted }: { s: Student; onClose: () => void; on
     <div className="fixed inset-0 z-50 flex justify-end bg-black/30" onClick={onClose}>
       <aside role="dialog" aria-modal="true" aria-label={s.nickname} className="h-full w-full max-w-2xl overflow-y-auto bg-[var(--page-plane)] p-4 shadow-xl" onClick={(e) => e.stopPropagation()}>
         <header className="mb-4 flex items-start gap-3">
-          <Pic avatar={s.avatar} color={s.color} size={48} />
+          <Pic avatar={s.avatar} color={s.color} photo={s.photo} size={48} />
           <div className="min-w-0 flex-1">
             <h2 className="text-xl font-semibold">{s.nickname}</h2>
             <p className="text-sm text-[var(--text-secondary)]">

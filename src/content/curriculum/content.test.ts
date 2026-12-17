@@ -131,3 +131,28 @@ describe('math lessons', () => {
     expect(problems).toEqual([])
   })
 })
+
+
+describe('Class 3 Bangla source edition', () => {
+  const book = books.find((b) => b.id === 'c3-bangla')!
+  it('maps the printed pages after nine front-matter pages and retains the glossary', () => {
+    expect(book.classNo).toBe(3)
+    expect(book.pdfPageOffset).toBe(9)
+    expect(book.pdfPages).toBe(110)
+    const lessons = lessonsOf(book)
+    expect(lessons).toHaveLength(29)
+    expect(lessons[0].pages).toEqual([1, 2])
+    expect(lessons[14].title.bn).toBe('হার-জিতের গল্প')
+    expect(lessons[14].pages).toEqual([49, 50, 51, 52, 53, 54])
+    expect(lessons[28].pages).toEqual([97, 98, 99, 100])
+    expect(lessons.flatMap((l) => l.pages)).toEqual(Array.from({ length: 100 }, (_, i) => i + 1))
+  })
+  it('keeps writing activities within their lesson pages and questions available for review', () => {
+    for (const lesson of lessonsOf(book)) {
+      for (const step of lesson.content!.steps) {
+        if (step.kind === 'draw') for (const page of step.pages) expect(lesson.pages).toContain(page)
+      }
+      for (const question of lesson.content!.quiz!) expect(quizItemById(question.id)).toBe(question)
+    }
+  })
+})

@@ -2,9 +2,10 @@ import { Camera, Check, ImagePlus, Smile, Trash2, X } from 'lucide-react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useRef, useState } from 'react'
 import { useT } from '../i18n/useT'
-import { squarePhoto } from '../lib/progress/photos'
+import { squarePhoto } from '../lib/progress/photo'
 import { avatarColors, avatarIds, type AvatarId } from '../lib/progress/ProgressStore'
-import { avatarBackground, avatarEmoji } from './Avatar'
+import { avatarBackground, avatarEmoji } from '../content/avatars'
+import { Emoji } from './Emoji'
 
 export type PictureChoice = { avatar: AvatarId; color: string; photo: string | null }
 
@@ -71,7 +72,7 @@ export function AvatarPicker({ value, onDone, onClose }: { value: PictureChoice;
               <img src={v.photo} alt="" className="size-28 rounded-full object-cover shadow" />
             ) : (
               <span className="flex size-28 items-center justify-center rounded-full shadow" style={{ background: avatarBackground(v.color) }}>
-                <span className="emoji text-[4.25rem]">{avatarEmoji[v.avatar]}</span>
+                <Emoji char={avatarEmoji[v.avatar]} size={76} />
               </span>
             )}
           </div>
@@ -93,7 +94,7 @@ export function AvatarPicker({ value, onDone, onClose }: { value: PictureChoice;
 
           {tab === 'pictures' ? (
             <>
-              <div className="grid w-full grid-cols-6 gap-2">
+              <div className="grid w-full grid-cols-6 gap-2 sm:grid-cols-8">
                 {avatarIds.map((a) => (
                   <button
                     key={a}
@@ -103,7 +104,7 @@ export function AvatarPicker({ value, onDone, onClose }: { value: PictureChoice;
                     aria-pressed={v.avatar === a}
                     className={`lift flex aspect-square w-full items-center justify-center rounded-2xl transition-shadow ${v.avatar === a ? 'bg-tiger/15 ring-4 ring-tiger' : 'bg-cream/80'}`}
                   >
-                    <span className="emoji text-[clamp(1.8rem,8.5vw,2.4rem)]">{avatarEmoji[a]}</span>
+                    <Emoji char={avatarEmoji[a]} className="size-[68%]" />
                   </button>
                 ))}
               </div>
@@ -155,8 +156,8 @@ export function AvatarPicker({ value, onDone, onClose }: { value: PictureChoice;
               )}
               <p className="text-sm text-ink/60">
                 {L(
-                  'ছবিটি মাঝখান থেকে চৌকো করে কেটে গোল করে দেখানো হয়। এটি শুধু এই ডিভাইসে থাকে: কোথাও পাঠানো হয় না, লিডারবোর্ডেও দেখা যায় না। বড়রা বাছবেন।',
-                  'The photo is cut to a square from the middle and shown round. It stays on this device only: it is never sent anywhere or shown on leaderboards. For a grown-up to choose.',
+                  'ছবিটি মাঝখান থেকে চৌকো করে কেটে ছোট করা হয় আর গোল করে দেখানো হয়। এটি শিক্ষার্থীর তথ্যের সাথে রাখা হয়, যাতে একই নামের দুজনকে আলাদা চেনা যায়। লিডারবোর্ডে কখনো দেখানো হয় না। বড়রা বাছবেন।',
+                  'The photo is cut to a small square from the middle and shown round. It is kept with the learner’s details so two learners with the same name can be told apart. It is never shown on leaderboards. For a grown-up to choose.',
                 )}
               </p>
             </div>

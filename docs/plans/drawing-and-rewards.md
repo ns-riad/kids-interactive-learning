@@ -67,6 +67,10 @@ Part of the [master plan](../../MASTERPLAN.md). Last updated: 2026-12-15.
   with a spring, turning rays, a glow in its colour, sprinkles and the happy sound
   (`src/components/RewardSpotlight.tsx`). A medal not yet won is shown quietly, without sprinkles; a locked
   sticker wiggles. Closes with a tap, the close button or Escape.
+- [x] Sharp art (2026-12-17): stickers and pictures are Noto Emoji SVGs bundled in `public/emoji`
+  (`npm run emoji` fetches any missing ones; `src/components/Emoji.tsx`), so a zoomed sticker stays sharp.
+  Medals are drawn by `src/components/MedalArt.tsx`: ribbon, milled rim, metal per tier (bronze to diamond),
+  laurel, embossed emblem and a gleam when zoomed; ratings and weekly awards use the same art.
 
 ### Not started
 

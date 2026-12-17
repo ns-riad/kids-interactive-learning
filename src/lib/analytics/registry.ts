@@ -34,6 +34,8 @@ export type StudentFields = {
   district: string | null
   /** Left out of the leaderboards (Parental control). */
   hidden: boolean
+  /** The grown-up's photo of the learner, if any (never on leaderboards). */
+  photo: string | null
 }
 
 export type HistoryEvent =
@@ -69,6 +71,7 @@ export const toFields = (p: Profile): StudentFields => ({
   country: p.country ?? 'BD',
   district: p.district ?? null,
   hidden: !!p.hideFromBoards,
+  photo: p.photo ?? null,
 })
 
 export function toBackfill(k: KidProgress): Backfill {
@@ -93,6 +96,8 @@ export function changeEvents(before: StudentFields, after: StudentFields, at: nu
   if (before.nickname !== after.nickname) out.push({ type: 'renamed', at, from: before.nickname, to: after.nickname })
   if (before.classNo !== after.classNo) out.push({ type: 'classChanged', at, from: before.classNo, to: after.classNo })
   const other: string[] = (['avatar', 'color', 'age', 'country', 'district'] as const).filter((f) => before[f] !== after[f])
+  // Learners registered before photos have no photo field: that is the same as none.
+  if ((before.photo ?? null) !== after.photo) other.push('photo')
   // Learners known before the leaderboards have no "hidden" yet: that is the same as shown.
   if ((before.hidden ?? false) !== after.hidden) other.push('hidden')
   if (other.length) out.push({ type: 'edited', at, fields: [...other] })

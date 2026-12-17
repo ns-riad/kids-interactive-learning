@@ -1,6 +1,6 @@
 # Teacher notes
 
-Part of the [master plan](../../MASTERPLAN.md). Last updated: 2026-12-16.
+Part of the [master plan](../../MASTERPLAN.md). Last updated: 2026-12-17.
 
 A short note for the grown-up on every lesson of the Bangla and English books: what to say or ask, what to
 point at on the page, and one simple activity away from the screen. Each note has a Bangla and an English
@@ -52,3 +52,9 @@ version and opens from the person button on the book-page step of the lesson pla
 
 - [x] Test: every lesson of the four books has a Bangla and an English note, with no long dash, in `src/content/curriculum/notes/notes.test.ts` (2026-12-16)
 - [x] Note seen in the lesson player in the browser (Bangla 390 px, English 1280 px; 2026-12-16)
+
+### Class 3 Bangla (`c3-bangla`, 29 lessons)
+
+- [x] Notes for all 29 lessons in Bangla and English, stored alongside their activities in `lessons/c3-bangla.ts` (2026-12-17).
+- [x] Guidance for discussion, creative writing, respectful inclusion and safe offline practice; the last lesson explains the glossary and uses fictional details for form practice.
+- [x] Included in the bilingual teacher-note coverage checks (2026-12-17).

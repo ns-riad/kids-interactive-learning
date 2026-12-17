@@ -291,7 +291,7 @@ service cloud.firestore {
     }
 
     match /students/{childId} {
-      function profileKeys() { return ['code', 'nickname', 'avatar', 'color', 'classNo', 'age', 'country', 'district', 'hidden', 'deleted', 'devices', 'history', 'updatedAt']; }
+      function profileKeys() { return ['code', 'nickname', 'avatar', 'color', 'classNo', 'age', 'country', 'district', 'hidden', 'photo', 'deleted', 'devices', 'history', 'updatedAt']; }
       function validStudent(d) {
         return childId.matches('^[A-Za-z0-9_-]{1,40}$')
           && d.code is string && d.code.size() <= 12
@@ -303,6 +303,7 @@ service cloud.firestore {
           && d.country is string && d.country.size() <= 8
           && (!('district' in d) || d.district == null || (d.district is string && d.district.size() <= 40))
           && (!('hidden' in d) || d.hidden is bool)
+          && (!('photo' in d) || d.photo == null || (d.photo is string && d.photo.size() <= 60000 && d.photo.matches('^data:image/(webp|jpeg);base64,[A-Za-z0-9+/=]+$')))
           && d.deleted is bool
           && d.devices is list && d.devices.size() <= 50
           && d.history is list && d.history.size() <= 200

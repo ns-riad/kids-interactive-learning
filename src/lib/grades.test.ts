@@ -17,20 +17,20 @@ describe('grades', () => {
   it('lists the tries of one quiz, newest first', () => {
     const t = attemptsFor(kid, 'c1-bangla:19')
     expect(t.map((x) => x.at)).toEqual([3, 1])
-    expect(t[1].grade).toBe('C')
+    expect(t[1].grade).toBe('A-')
     expect(attemptsFor(kid, null)).toHaveLength(1)
   })
 
   it('sums a lesson’s points and keeps best and latest grade', () => {
     const g = lessonGrade(kid, lessonById('c1-bangla:19')!)
-    expect(g).toMatchObject({ tries: 2, points: 140, bestGrade: 'A', lastGrade: 'A' })
+    expect(g).toMatchObject({ tries: 2, points: 140, bestGrade: 'A+', lastGrade: 'A+' })
   })
 
   it('averages the best score of tried lessons for the book', () => {
     const b = bookGrade(kid, bookById('c1-bangla')!)
     expect(b.attempted).toBe(1)
     expect(b.points).toBe(140)
-    expect(b.grade).toBe('A')
+    expect(b.grade).toBe('A+')
     expect(b.withQuiz).toBeGreaterThan(10)
   })
 })

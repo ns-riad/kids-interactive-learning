@@ -1,7 +1,7 @@
 import { Pencil, Plus, ShieldCheck, UserPlus, Users } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { useState } from 'react'
-import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { Avatar } from '../components/Avatar'
 import { AvatarPicker } from '../components/AvatarPicker'
 import { Mascot } from '../components/Mascot'
@@ -10,7 +10,6 @@ import { classNos, classTitle } from '../content/curriculum/subjects'
 import { ages, countries, DEFAULT_COUNTRY, districtsByDivision } from '../content/site/places'
 import { useT } from '../i18n/useT'
 import { useProfile, useProgress, useStore } from '../lib/progress/ProgressContext'
-import { setPhoto, usePhoto } from '../lib/progress/photos'
 import { avatarColors, type Profile } from '../lib/progress/ProgressStore'
 
 /** "Who is learning?": pick a child, or add one. */
@@ -20,17 +19,18 @@ export function Profiles() {
   const store = useStore()
   const navigate = useNavigate()
   const [params] = useSearchParams()
-  const [adding, setAdding] = useState(profiles.length === 0 || params.get('add') === '1')
+  const { state } = useLocation() as { state: { from?: string } | null }
+  // The form has its own address (?add=1), so the back button and the phone's back gesture leave it.
+  const adding = profiles.length === 0 || params.get('add') === '1'
 
   if (adding) {
     return (
-      <Page title={L('নতুন শিক্ষার্থী', 'New learner')} backTo={profiles.length ? '/profiles' : undefined}>
+      <Page title={L('নতুন শিক্ষার্থী', 'New learner')} backTo={profiles.length ? (state?.from ?? '/profiles') : undefined}>
         <div className="mx-auto max-w-xl py-4">
           {profiles.length === 0 && <Mascot size={100} say={L('স্বাগতম! তোমার নাম কী?', 'Welcome! What is your name?')} className="mx-auto" />}
           <ProfileForm
-            onSave={(p, photo) => {
-              const id = store.addProfile(p)
-              if (photo) setPhoto(id, photo)
+            onSave={(p) => {
+              store.addProfile(p)
               navigate('/')
             }}
           />
@@ -63,7 +63,7 @@ export function Profiles() {
         <motion.button
           whileHover={{ y: -6 }}
           whileTap={{ scale: 0.95 }}
-          onClick={() => setAdding(true)}
+          onClick={() => navigate('/profiles?add=1', { state: { from: '/profiles' } })}
           className="flex flex-col items-center justify-center gap-2 rounded-[2rem] border-4 border-dashed border-ink/15 p-5 text-ink/60"
         >
           <Plus size={56} />
@@ -89,7 +89,7 @@ export function MyProfile() {
           <Link to="/profiles" className={link}>
             <Users size={20} className="shrink-0 text-sky" /> {L('শিক্ষার্থী বদলাও', 'Switch learner')}
           </Link>
-          <Link to="/profiles?add=1" className={link}>
+          <Link to="/profiles?add=1" state={{ from: '/profile' }} className={link}>
             <UserPlus size={20} className="shrink-0 text-leaf" /> {L('নতুন শিক্ষার্থী', 'Add a learner')}
           </Link>
         </div>
@@ -98,9 +98,8 @@ export function MyProfile() {
           id={profile.id}
           initial={profile}
           saveLabel={L('রাখুন', 'Save')}
-          onSave={(patch, photo) => {
+          onSave={(patch) => {
             store.updateProfile(profile.id, patch)
-            setPhoto(profile.id, photo)
             navigate('/')
           }}
         />
@@ -115,13 +114,10 @@ const field = 'flex flex-col gap-1 text-lg font-bold'
 const select = 'w-full rounded-2xl border-2 border-ink/15 bg-white px-3 py-2 text-lg font-normal leading-normal focus:border-sky focus:outline-none'
 
 /** Name, picture, colour and class for a learner. Only a first name or nickname is asked for. */
-export function ProfileForm({ id, initial, onSave, saveLabel }: { id?: string; initial?: Draft; onSave: (p: Draft, photo: string | null) => void; saveLabel?: string }) {
+export function ProfileForm({ id, initial, onSave, saveLabel }: { id?: string; initial?: Draft; onSave: (p: Draft) => void; saveLabel?: string }) {
   const { L, N, pick } = useT()
   const [p, setP] = useState<Draft>(initial ?? { name: '', avatar: 'tiger', color: avatarColors[0], classNo: 1, country: DEFAULT_COUNTRY })
-  const saved = usePhoto(id)
-  // undefined: keep the saved photo; null: no photo; a string: the new photo.
-  const [photoDraft, setPhotoDraft] = useState<string | null | undefined>(undefined)
-  const photo = photoDraft === undefined ? (saved ?? null) : photoDraft
+  const photo = p.photo ?? null
   const [picking, setPicking] = useState(false)
   const set = (patch: Partial<Draft>) => setP((x) => ({ ...x, ...patch }))
   const chip = (on: boolean) => `lift w-full rounded-full px-2 py-2 text-center text-xl leading-snug font-bold shadow ${on ? 'bg-tiger text-white' : 'bg-white'}`
@@ -132,7 +128,7 @@ export function ProfileForm({ id, initial, onSave, saveLabel }: { id?: string; i
       onSubmit={(e) => {
         e.preventDefault()
         const country = p.country ?? DEFAULT_COUNTRY
-        onSave({ ...p, name: p.name.trim().slice(0, 20), country, district: country === 'BD' ? p.district : undefined }, photo)
+        onSave({ ...p, name: p.name.trim().slice(0, 20), country, district: country === 'BD' ? p.district : undefined })
       }}
     >
       {/* The picture library opens from the picture itself, keeping the form short. */}
@@ -152,8 +148,7 @@ export function ProfileForm({ id, initial, onSave, saveLabel }: { id?: string; i
           value={{ avatar: p.avatar, color: p.color, photo }}
           onClose={() => setPicking(false)}
           onDone={(v) => {
-            set({ avatar: v.avatar, color: v.color })
-            setPhotoDraft(v.photo)
+            set({ avatar: v.avatar, color: v.color, photo: v.photo ?? undefined })
             setPicking(false)
           }}
         />

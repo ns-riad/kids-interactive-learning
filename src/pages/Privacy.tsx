@@ -24,8 +24,8 @@ export function Privacy() {
       <div className="grid gap-4 py-4 md:grid-cols-2">
         <p className="rounded-[2rem] bg-white/70 p-5 text-lg leading-relaxed shadow md:col-span-2">
           {L(
-            'খেলাঘর কিডস বিনামূল্যে, বিজ্ঞাপন ছাড়া। শিশুদের কোনো অ্যাকাউন্ট লাগে না। কতজন শিশু শিখছে আর কোন পাঠ কাজে লাগছে তা বুঝে সাইটটি আরও ভালো করতে আমরা অল্প কিছু তথ্য রাখি। এখানে সহজ ভাষায় লেখা আছে কী রাখা হয়, কোথায় রাখা হয়, কে দেখে আর কীভাবে মোছা যায়।',
-            'Khelaghor Kids is free and has no adverts. Children never need an account. To see how many children learn here and which lessons help, and so make the site better, we keep a small set of details. Here is, in plain words, what is kept, where, who sees it and how to delete it.',
+            'খেলাঘর বিনামূল্যে, বিজ্ঞাপন ছাড়া। শিশুদের কোনো অ্যাকাউন্ট লাগে না। কতজন শিশু শিখছে আর কোন পাঠ কাজে লাগছে তা বুঝে সাইটটি আরও ভালো করতে আমরা অল্প কিছু তথ্য রাখি। এখানে সহজ ভাষায় লেখা আছে কী রাখা হয়, কোথায় রাখা হয়, কে দেখে আর কীভাবে মোছা যায়।',
+            'Khelaghor is free and has no adverts. Children never need an account. To see how many children learn here and which lessons help, and so make the site better, we keep a small set of details. Here is, in plain words, what is kept, where, who sees it and how to delete it.',
           )}
         </p>
 
@@ -38,8 +38,8 @@ export function Privacy() {
           </p>
           <p>
             {L(
-              'পুরো নাম, জন্মদিন, ঠিকানা, ফোন নম্বর, জিপিএস অবস্থান বা আইপি ঠিকানা কখনো চাওয়া বা রাখা হয় না। বড়রা চাইলে শিশুর প্রোফাইলে একটি নিজের ছবি বসাতে পারেন, কিন্তু সেটি শুধু এই ডিভাইসেই থাকে: আমরা তা পাই না, অ্যাকাউন্টে যায় না, লিডারবোর্ডেও দেখা যায় না। অনুগ্রহ করে পুরো নাম লিখবেন না।',
-              'We never ask for or keep a full name, birthday, address, phone number, GPS location or IP address. A grown-up may put a photo on a child’s profile, but it stays on that device only: we never receive it, it is not saved to the account and it is not shown on leaderboards. Please do not type a full name.',
+              'পুরো নাম, জন্মদিন, ঠিকানা, ফোন নম্বর, জিপিএস অবস্থান বা আইপি ঠিকানা কখনো চাওয়া বা রাখা হয় না। বড়রা চাইলে শিশুর প্রোফাইলে একটি ছবি দিতে পারেন (ঐচ্ছিক)। ছবিটি ছোট চৌকো আকারে শিক্ষার্থীর তথ্যের সাথে রাখা হয়: সাইন ইন করলে অ্যাকাউন্টে আর সাইটের শিক্ষার্থী তালিকায়, যাতে পরিচালক একই নামের দুজনকে আলাদা চিনতে পারেন। লিডারবোর্ডে বা অন্য কোনো শিক্ষার্থীকে ছবি কখনো দেখানো হয় না, আর শিক্ষার্থী মুছলে ছবিও মুছে যায়। অনুগ্রহ করে পুরো নাম লিখবেন না।',
+              'We never ask for or keep a full name, birthday, address, phone number, GPS location or IP address. A grown-up may add a photo to a child’s profile (optional). It is kept as a small square with the learner’s details: in the account when signed in, and in the site’s learner list, so the site owner can tell two learners with the same name apart. It is never shown on leaderboards or to other learners, and it is deleted with the learner. Please do not type a full name.',
             )}
           </p>
         </Part>

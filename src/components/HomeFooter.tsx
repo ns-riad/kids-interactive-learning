@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { useT } from '../i18n/useT'
 import { developer, formatReleaseDate, releaseDate } from '../content/site/releases'
@@ -11,6 +12,23 @@ const link = 'font-bold text-sky-700 underline decoration-sky-700/40 underline-o
  */
 export function HomeFooter() {
   const { L, t, lang, N, pick } = useT()
+  // The dot after "© 2026 Khelaghor" shows only while the developer credit sits on the same line; on a
+  // narrow phone in English the credit drops to its own line and the dot would hang at the end.
+  const sep = useRef<HTMLSpanElement>(null)
+  useLayoutEffect(() => {
+    const d = sep.current
+    const a = d?.previousElementSibling as HTMLElement | null
+    const b = d?.nextElementSibling as HTMLElement | null
+    if (!d || !a || !b) return
+    const fit = () => {
+      d.style.display = ''
+      if (a.offsetTop !== b.offsetTop) d.style.display = 'none'
+    }
+    fit()
+    const ro = new ResizeObserver(fit)
+    ro.observe(d.parentElement!)
+    return () => ro.disconnect()
+  }, [lang])
   const dot = (
     <span aria-hidden className="mx-2 text-ink/35">
       ·
@@ -21,7 +39,7 @@ export function HomeFooter() {
       <div className="flex flex-col items-center gap-1 text-center md:flex-row md:flex-wrap md:justify-center md:gap-0">
         <p className="flex flex-wrap justify-center gap-x-2 md:block">
           <span className="whitespace-nowrap">© {N(2026)} Khelaghor</span>
-          <span aria-hidden className="hidden text-ink/35 md:mx-2 md:inline">
+          <span ref={sep} aria-hidden className="text-ink/35 md:mx-2">
             ·
           </span>
           <span className="whitespace-nowrap">

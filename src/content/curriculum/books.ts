@@ -285,4 +285,47 @@ const c2English: Book = {
   ...c2EnglishToc,
 }
 
-export const books: Book[] = [c1Bangla, c1English, c1Math, c2Bangla, c2English, c2Math]
+/** Class 3 Bangla, 2026: nine front-matter pages; glossary follows lesson 29. */
+const c3Bangla: Book = {
+  id: 'c3-bangla',
+  classNo: 3,
+  subject: 'bangla',
+  lang: 'bn',
+  title: { bn: 'আমার বাংলা বই', en: 'My Bangla Book' },
+  pdfPageOffset: 9,
+  pdfPages: 110,
+  lastPage: 100,
+  toc: lessons([
+    [1, 'আমাদের কথা', 'About us'],
+    [3, 'আমাদের পরিবার ও আমাদের প্রতিবেশী', 'Our family and neighbours'],
+    [6, 'ময়লার বাকসো', 'The rubbish bin'],
+    [12, 'আবার পড়ি কারচিহ্ন', 'Revisiting vowel signs'],
+    [15, 'আবার পড়ি ফলাচিহ্ন', 'Revisiting consonant forms'],
+    [19, 'দেখে বুঝে কাজ করি', 'Look, understand and act'],
+    [20, 'ঘাসফড়িং আর পিঁপড়ার গল্প', 'The grasshopper and the ant'],
+    [23, 'আমি হব', 'What I will be'],
+    [26, 'ব্যাঙের সাজা', 'The frog’s punishment'],
+    [31, 'বাক্য পড়ি ও লিখি', 'Read and write sentences'],
+    [32, 'আনন্দের দিন', 'A joyful day'],
+    [37, 'বালুচরে একদিন', 'A day on the river sandbank'],
+    [42, 'আমাদের গ্রাম', 'Our village'],
+    [45, 'নদীর দেশ', 'Land of rivers'],
+    [49, 'হার-জিতের গল্প', 'A story of winning and losing'],
+    [55, 'হাসি', 'Laughter'],
+    [58, 'আমাদের উৎসব', 'Our festivals'],
+    [62, 'রাষ্ট্রভাষা বাংলা চাই', 'We want Bangla as a state language'],
+    [65, 'আজিকার শিশু', 'Children of today'],
+    [69, 'ঢাকাই মসলিন', 'Dhakai muslin'],
+    [72, 'হজরত আবু বকর (রা)', 'Hazrat Abu Bakr (Ra)'],
+    [76, 'আমার পণ', 'My pledge'],
+    [80, 'মানব জয়ের গল্প', 'The story of Nicholas'],
+    [83, 'তালগাছ', 'The palm tree'],
+    [86, 'রবীন্দ্রনাথ ঠাকুরের ছেলেবেলা', 'Rabindranath Tagore’s childhood'],
+    [89, 'আদর্শ ছেলে', 'The ideal child'],
+    [92, 'মুক্তিযুদ্ধে রাজারবাগ', 'Rajarbagh in the Liberation War'],
+    [95, 'নিজের মতো লিখি', 'Write in our own way'],
+    [97, 'প্রতিযোগিতায় নাম লিখি', 'Sign up for a competition'],
+  ]),
+}
+
+export const books: Book[] = [c1Bangla, c1English, c1Math, c2Bangla, c2English, c2Math, c3Bangla]

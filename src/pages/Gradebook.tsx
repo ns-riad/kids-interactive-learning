@@ -14,7 +14,7 @@ import { lessonTitle } from '../lib/learning'
 import { preschoolGrade, type ActivityGrade } from '../lib/preschool'
 import { useProgress } from '../lib/progress/ProgressContext'
 import { emptyKid, type Profile } from '../lib/progress/ProgressStore'
-import { gradeFor, type Grade } from '../lib/srs'
+import { gradeBands, gradeFor, type Grade } from '../lib/srs'
 
 /**
  * The gradebook: for every book, unit and lesson, how many tries, the best and latest grade,
@@ -170,6 +170,21 @@ export function Gradebook() {
         </button>
       )}
 
+      {/* The Bangladeshi grading scale, seven grades in one even row. */}
+      <section className="mt-6 rounded-[2rem] bg-white p-4 shadow">
+        <h2 className="mb-3 text-lg font-extrabold">{L('গ্রেডের হিসাব (নম্বর %)', 'Grade scale (marks %)')}</h2>
+        <ul className="grid grid-cols-7 gap-1 sm:gap-3">
+          {gradeBands.map((b, i) => (
+            <li key={b.grade} className="flex flex-col items-center gap-1 rounded-2xl bg-cream/60 py-2 text-center">
+              <GradeBadge grade={b.grade} size={34} />
+              <span className="text-xs leading-tight font-bold whitespace-nowrap text-ink/70 sm:text-sm">
+                {N(b.from)}–{N(i === 0 ? 100 : gradeBands[i - 1].from - 1)}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       {review.length > 0 && (
         <section className="mt-6">
           <h2 className="mb-2 text-2xl font-extrabold">{L('দৈনিক অনুশীলন', 'Daily review')}</h2>
@@ -224,7 +239,7 @@ function BookHeader({
 
 /** Choose whose grades to see: one even button that opens a list, however many learners there are. */
 function LearnerPicker({ profiles, current, onPick }: { profiles: Profile[]; current: string | null; onPick: (id: string) => void }) {
-  const { L } = useT()
+  const { L, N, pick } = useT()
   const [open, setOpen] = useState(false)
   const box = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -240,22 +255,45 @@ function LearnerPicker({ profiles, current, onPick }: { profiles: Profile[]; cur
   }, [open])
   const me = profiles.find((p) => p.id === current) ?? profiles[0]
   const name = (p: Profile) => p.name || L('শিক্ষার্থী', 'Learner')
+  const many = profiles.length > 1
+  // How many learners are in each class, for the right end of the bar.
+  const perClass = [...profiles.reduce((m, p) => m.set(p.classNo, (m.get(p.classNo) ?? 0) + 1), new Map<Profile['classNo'], number>())].sort((a, b) => Number(a[0]) - Number(b[0]))
   return (
-    <div ref={box} className="relative mt-3 w-full sm:max-w-sm">
-      <span className="mb-1 block text-sm font-bold text-ink/60">{L('কার গ্রেড দেখবে?', 'Whose grades?')}</span>
-      <button
-        type="button"
-        onClick={() => setOpen(!open)}
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        className="lift flex w-full items-center gap-3 rounded-full bg-white py-1.5 pl-1.5 pr-4 text-left text-lg font-bold shadow"
-      >
-        <Avatar profile={me} size={36} />
-        <span className="min-w-0 flex-1 truncate">{name(me)}</span>
-        <ChevronDown size={22} className={`shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
-      </button>
+    <div ref={box} className="relative mt-3">
+      {/* One full-width bar: the question and the learner count, the chosen learner, then learners per class. */}
+      <div className="flex items-center gap-3 rounded-[2rem] bg-white p-1.5 pl-5 shadow sm:gap-4">
+        <span className="flex shrink-0 flex-col leading-tight">
+          <span className="text-base font-bold text-ink/70">{L('কার গ্রেড?', 'Whose grades?')}</span>
+          <span className="text-sm text-ink/50">{L(`${N(profiles.length)} জন শিক্ষার্থী`, `${profiles.length} learner${many ? 's' : ''}`)}</span>
+        </span>
+        <span aria-hidden className="h-9 w-px shrink-0 bg-ink/10" />
+        <button
+          type="button"
+          onClick={() => setOpen(!open)}
+          aria-haspopup="listbox"
+          aria-expanded={open}
+          className={`lift flex min-w-0 flex-1 items-center gap-3 rounded-full bg-cream/80 py-1 pl-1 pr-3 text-left ${many ? 'md:max-w-sm md:flex-none' : ''}`}
+        >
+          <Avatar profile={me} size={40} />
+          <span className="flex min-w-0 flex-1 flex-col leading-tight">
+            <span className="truncate text-lg font-bold">{name(me)}</span>
+            <span className="truncate text-sm text-ink/60">{pick(classTitle(me.classNo))}</span>
+          </span>
+          <ChevronDown size={22} className={`shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
+        </button>
+        {many && (
+          <span className="ml-auto hidden min-w-0 flex-wrap justify-end gap-1.5 pr-2 md:flex" aria-label={L('শ্রেণি অনুযায়ী শিক্ষার্থী', 'Learners per class')}>
+            {perClass.map(([c, n]) => (
+              <span key={String(c)} className="flex items-center gap-1.5 rounded-full bg-cream/70 py-1 pl-3 pr-1 text-sm font-bold whitespace-nowrap text-ink/70">
+                {pick(classTitle(c))}
+                <span className="grid h-6 min-w-6 place-items-center rounded-full bg-white px-1.5 text-ink">{N(n)}</span>
+              </span>
+            ))}
+          </span>
+        )}
+      </div>
       {open && (
-        <ul role="listbox" className="absolute z-20 mt-2 max-h-80 w-full overflow-y-auto rounded-3xl bg-white p-1.5 shadow-lg">
+        <ul role="listbox" className="absolute z-20 mt-2 grid max-h-96 w-full grid-cols-1 gap-1.5 overflow-y-auto rounded-3xl bg-white p-2 shadow-lg sm:grid-cols-2 lg:grid-cols-3">
           {profiles.map((p) => (
             <li key={p.id}>
               <button
@@ -269,7 +307,10 @@ function LearnerPicker({ profiles, current, onPick }: { profiles: Profile[]; cur
                 className={`flex w-full items-center gap-3 rounded-full py-1.5 pl-1.5 pr-4 text-left text-lg font-bold ${p.id === me.id ? 'bg-ink text-white' : 'hover:bg-cream'}`}
               >
                 <Avatar profile={p} size={32} />
-                <span className="min-w-0 flex-1 truncate">{name(p)}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate">{name(p)}</span>
+                  <span className={`block text-sm font-normal ${p.id === me.id ? 'text-white/70' : 'text-ink/55'}`}>{pick(classTitle(p.classNo))}</span>
+                </span>
                 {p.id === me.id && <Check size={20} className="shrink-0" />}
               </button>
             </li>

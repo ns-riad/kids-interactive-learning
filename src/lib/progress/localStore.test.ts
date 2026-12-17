@@ -59,7 +59,7 @@ describe('local store', () => {
     expect(kid.xp).toBe(25)
     const g = preschoolGrade(kid)
     expect(g.tried).toBe(2)
-    expect(g.grade).toBe('C')
+    expect(g.grade).toBe('A-')
     const vowels = g.modules.find((m) => m.id === 'bangla')!.rows.find((r) => r.activity.id === 'bn-vowels')!
     expect(vowels.seen).toBe(1)
   })
