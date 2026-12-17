@@ -11,19 +11,27 @@ import './BookPageView.css'
  * The real textbook pages of a lesson, one at a time.
  * Tap the page (or the zoom button) to see it larger; swipe or use the arrows to turn pages.
  * "Draw and colour" turns the page into a colouring page (see PageDrawing).
+ * The lesson player may hold the page number (index, onIndex) so its own buttons can turn pages too.
  */
-export function BookPageView({ book, pages, startDrawing = false }: { book: Book; pages: number[]; startDrawing?: boolean }) {
+export function BookPageView({ book, pages, startDrawing = false, index, onIndex }: { book: Book; pages: number[]; startDrawing?: boolean; index?: number; onIndex?: (i: number) => void }) {
   const { L, N } = useT()
-  const [i, setI] = useState(0)
+  const [own, setOwn] = useState(0)
+  const i = Math.min(Math.max(index ?? own, 0), pages.length - 1)
+  const setI = onIndex ?? setOwn
   const [zoom, setZoom] = useState(false)
   const [drawing, setDrawing] = useState(startDrawing)
+  // Turn direction for the slide, also when the page is turned from outside.
   const [dir, setDir] = useState(1)
+  const [prev, setPrev] = useState(i)
+  if (i !== prev) {
+    setPrev(i)
+    setDir(i > prev ? 1 : -1)
+  }
   const page = pages[i]
 
   const go = (d: number) => {
     const n = i + d
     if (n < 0 || n >= pages.length) return
-    setDir(d)
     setI(n)
   }
 
@@ -45,7 +53,11 @@ export function BookPageView({ book, pages, startDrawing = false }: { book: Book
         )}
         <span className="flex h-9 items-center rounded-full bg-white/85 px-3 text-sm font-bold shadow backdrop-blur">
           {L('পৃ.', 'p.')} {N(page)}
-          {pages.length > 1 && <span className="ml-1 text-ink/50">{N(i + 1)}/{N(pages.length)}</span>}
+          {pages.length > 1 && (
+            <span className="ml-1 text-ink/50">
+              {N(i + 1)}/{N(pages.length)}
+            </span>
+          )}
         </span>
         {pages.length > 1 && (
           <button className={`${pill} w-9`} onClick={() => go(1)} disabled={i === pages.length - 1} aria-label={L('পরের পৃষ্ঠা', 'Next page')}>

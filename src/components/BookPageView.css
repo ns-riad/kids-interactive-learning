@@ -1,6 +1,23 @@
 .lesson-reader .lesson-actions { justify-content: center; }
 .lesson-reader .lesson-actions > button:disabled { display: none; }
 
+/* Extra ways on (notes, quiz, next part). Under the page they are compact; the panel on a desktop
+   (.reader-jumps) shows them in full. */
+.jump-label, .jump-next, .reader-jumps { display: none; }
+@media (width < 40rem) {
+  .lesson-reader .lesson-actions, .lesson-jumps { gap: .375rem; }
+  .lesson-reader .lesson-actions > button:first-child { width: 2.75rem; padding: 0; justify-content: center; }
+  .lesson-jumps .jump-text { display: none; }
+  .lesson-reader .lesson-jumps :is(.jump-skip, .jump-quiz, .jump-notes) { width: 2.75rem; padding: 0; }
+  .lesson-reader .lesson-actions button { flex-shrink: 0; }
+  @media (width < 24rem) {
+    .lesson-reader .lesson-actions, .lesson-jumps { gap: .25rem; }
+    .lesson-reader .lesson-actions > button:first-child,
+    .lesson-reader .lesson-jumps :is(.jump-skip, .jump-quiz, .jump-notes) { width: 2.5rem; height: 2.5rem; }
+    .lesson-reader .lesson-actions > button:last-child { padding-inline: .75rem; font-size: 1rem; }
+  }
+}
+
 /* Desktop: the page on the left, and ONE panel on its right holding everything else
    (steps, page turning, read or draw, drawing tools and colours). */
 @media (width >= 64rem) {
@@ -19,14 +36,14 @@
   .lesson-reader section {
     display: grid;
     grid-template-columns: minmax(0, 1fr) var(--panel);
-    grid-template-rows: auto auto 1fr;
+    grid-template-rows: auto auto auto 1fr;
     column-gap: 1.5rem;
     align-items: start;
   }
   .reader-pages, .book-drawing, .book-viewport, .book-sheet, .drawing-panel { display: contents; }
   .book-paper {
     grid-column: 1;
-    grid-row: 1 / 4;
+    grid-row: 1 / 5;
     justify-self: center;
     max-width: 100%;
   }
@@ -62,9 +79,36 @@
   .book-controls > div:last-child button { width: 100%; height: 2.5rem; gap: .5rem; font-size: 1rem; font-weight: bold; }
   .book-controls > div:last-child button span { display: inline; }
 
-  /* Panel, part 2: drawing tools and colours, under the first card. */
-  .drawing-tools {
+  /* Panel, part 2: notes, quiz and the next part, in a card under the first. */
+  .lesson-reader .lesson-jumps { display: none; }
+  .reader-jumps {
     grid-area: 3 / 2;
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    margin-top: .75rem;
+    padding: 1rem;
+    border-radius: 1.5rem;
+    background: white;
+    box-shadow: 0 4px 12px rgb(43 26 16 / .1);
+  }
+  .reader-jumps button {
+    width: 100%;
+    min-height: 2.5rem;
+    height: auto;
+    padding: .375rem 1rem;
+    font-size: 1rem;
+    line-height: 1.2;
+    box-shadow: none;
+  }
+  .reader-jumps .jump-label { display: inline; }
+  .reader-jumps .jump-notes:not([aria-expanded="true"]), .reader-jumps .jump-skip { background: var(--color-cream); }
+  .reader-jumps .jump-skip { flex-wrap: wrap; column-gap: .375rem; row-gap: 0; }
+  .reader-jumps .jump-next { display: block; flex-basis: 100%; font-size: .8125rem; font-weight: normal; opacity: .65; }
+
+  /* Panel, part 3: drawing tools and colours, under the cards. */
+  .drawing-tools {
+    grid-area: 4 / 2;
     position: static;
     margin-top: .75rem;
     padding: 1rem;
@@ -91,12 +135,10 @@
   }
   .book-drawing > .drawing-panel > p { display: none; }
 
-  /* Quiz and Next centred under the page, not under page and panel. */
+  /* Back and the main button centred under the page, not under page and panel. */
   .lesson-reader .lesson-actions { padding: .75rem calc(var(--panel) + 1.5rem) .75rem 0; }
-  .lesson-reader .lesson-actions > span { position: relative; }
-  .lesson-reader .lesson-actions [aria-controls="teacher-notes"] { position: absolute; right: calc(100% + .5rem); }
   .reader-pages > p {
-    grid-area: 1 / 1 / 4;
+    grid-area: 1 / 1 / 5;
     align-self: end;
     z-index: 1;
     max-height: 45dvh;

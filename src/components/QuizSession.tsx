@@ -1,6 +1,6 @@
 import { ArrowRight, RotateCcw, Star, Volume2, Zap } from 'lucide-react'
 import { motion } from 'framer-motion'
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import type { BookId, Choice, QuizItem } from '../content/curriculum/types'
 import { useT } from '../i18n/useT'
 import { attemptsFor } from '../lib/grades'
@@ -15,6 +15,9 @@ import { PicView } from './PicView'
 import { shuffle } from './Quiz'
 import { QuizHistory } from './QuizHistory'
 import { activity } from '../lib/analytics/activity'
+
+/** Answer columns on a wider screen: one row for up to 4 answers, then rows of 3 or 4. */
+const choiceColumns = (n: number) => (n <= 4 ? Math.max(n, 2) : n % 3 === 0 || n === 5 ? 3 : 4)
 
 const bookOf = (item: QuizItem) => item.id.split(':')[0] as BookId
 
@@ -188,7 +191,8 @@ export function QuizSession({
           </button>
         )}
       </div>
-      <div className={`grid w-full gap-3 sm:gap-4 ${item.choices.length <= 2 ? 'grid-cols-2' : 'grid-cols-2 sm:grid-cols-4'}`}>
+      {/* As many columns as answers (up to 4, then rows of 3 or 4) across the full width; a row that is not full is centred. */}
+      <div className="quiz-choices w-full" style={{ '--n': choiceColumns(item.choices.length) } as CSSProperties}>
         {order.map((ci) => {
           const isWrong = wrong.has(ci)
           const isRight = solved && ci === item.answer

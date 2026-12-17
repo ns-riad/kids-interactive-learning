@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, BookOpen, Check, CircleHelp, Gamepad2, Lightbulb, Lock, Star, Telescope, UserRound } from 'lucide-react'
+import { ArrowLeft, ArrowRight, BookOpen, Check, CircleHelp, Gamepad2, Lightbulb, Lock, SkipForward, Star, Telescope, UserRound } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
@@ -37,7 +37,13 @@ const stepLabel = (s: PlayerStep, L: (bn: string, en: string) => string, pick: (
       return L('শেষ!', 'Done!')
     case 'step':
       if (s.step.title) return pick(s.step.title)
-      return ({ letters: L('বর্ণ শিখি', 'Letters'), words: L('শব্দ শিখি', 'Words'), read: L('পড়ি', 'Read'), trace: L('লিখি', 'Write'), draw: L('আঁকি ও রং করি', 'Draw and colour') } as Partial<Record<Step['kind'], string>>)[s.step.kind] ?? (isMathStep(s.step) ? pick(mathStepLabels[s.step.kind]) : L('অঙ্ক শিখি', 'Math practice'))
+      return (
+        (
+          { letters: L('বর্ণ শিখি', 'Letters'), words: L('শব্দ শিখি', 'Words'), read: L('পড়ি', 'Read'), trace: L('লিখি', 'Write'), draw: L('আঁকি ও রং করি', 'Draw and colour') } as Partial<
+            Record<Step['kind'], string>
+          >
+        )[s.step.kind] ?? (isMathStep(s.step) ? pick(mathStepLabels[s.step.kind]) : L('অঙ্ক শিখি', 'Math practice'))
+      )
   }
 }
 
@@ -82,6 +88,12 @@ function Player({ lesson }: { lesson: Lesson }) {
   const [index, setIndex] = useState(() => (params.get('step') === 'quiz' && quizIndex > 0 ? quizIndex : 0))
   const current = steps[Math.min(index, steps.length - 1)]
   const reader = current.kind === 'pages' || (current.kind === 'step' && current.step.kind === 'draw')
+  // Book pages shown in a step (the lesson pages, or the pages of a drawing step), turned by the main button.
+  const pagesOf = (s: PlayerStep | undefined) => (s?.kind === 'pages' ? lesson.pages : s?.kind === 'step' && s.step.kind === 'draw' ? s.step.pages : [])
+  const [pageI, setPageI] = useState(0)
+  const pageCount = pagesOf(current).length
+  const pageAt = Math.min(pageI, Math.max(0, pageCount - 1))
+  const morePages = pageAt < pageCount - 1
 
   useEffect(() => store.openedLesson(lesson.id), [store, lesson.id])
   useEffect(() => {
@@ -91,7 +103,10 @@ function Player({ lesson }: { lesson: Lesson }) {
   const go = (i: number) => {
     stopSpeaking()
     setNotesOpen(false)
-    setIndex(Math.max(0, Math.min(steps.length - 1, i)))
+    const to = Math.max(0, Math.min(steps.length - 1, i))
+    // Coming back to a step with pages opens its last page; going forward starts at the first.
+    setPageI(to < index ? Math.max(0, pagesOf(steps[to]).length - 1) : 0)
+    setIndex(to)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
@@ -106,7 +121,9 @@ function Player({ lesson }: { lesson: Lesson }) {
           <Lock size={48} className="text-grape" />
           <p className="text-2xl font-bold">{L('আগের পাঠটি শেষ করলে এই পাঠ খুলবে।', 'Finish the lesson before this one to open it.')}</p>
           <p className="text-lg text-ink/60">{L('বড়রা "অভিভাবকের নিয়ন্ত্রণ" পাতায় সব পাঠ খুলে দিতে পারেন।', 'Grown-ups can open all lessons in Parental Control.')}</p>
-          <Link to={back} className="lift rounded-full bg-tiger px-6 py-2 text-xl font-bold text-white shadow">{L('বইয়ে ফিরি', 'Back to the book')}</Link>
+          <Link to={back} className="lift rounded-full bg-tiger px-6 py-2 text-xl font-bold text-white shadow">
+            {L('বইয়ে ফিরি', 'Back to the book')}
+          </Link>
         </div>
       </Page>
     )
@@ -135,6 +152,43 @@ function Player({ lesson }: { lesson: Lesson }) {
     </div>
   )
 
+  const nextStep = steps[index + 1]
+  // Extra ways on from a step with pages: notes for the grown-up, straight to the quiz, or skip to the next part.
+  const jumpBtn = 'lift flex items-center justify-center gap-2 rounded-full font-bold shadow [&>svg]:shrink-0'
+  const jumps = [
+    current.kind === 'pages' && content?.teacherNotes && (
+      <button
+        key="notes"
+        onClick={() => setNotesOpen((o) => !o)}
+        aria-expanded={notesOpen}
+        aria-controls="teacher-notes"
+        aria-label={L('শিক্ষক ও অভিভাবকের জন্য', 'For the teacher or parent')}
+        title={L('শিক্ষক ও অভিভাবকের জন্য', 'For the teacher or parent')}
+        className={`jump-notes ${jumpBtn} h-12 w-12 ${notesOpen ? 'bg-grape text-white' : 'bg-white text-grape'}`}
+      >
+        <UserRound size={22} /> <span className="jump-label">{L('বড়দের জন্য', 'For grown-ups')}</span>
+      </button>
+    ),
+    current.kind === 'pages' && quizIndex > 0 && (
+      <button key="quiz" onClick={() => go(quizIndex)} aria-label={L('কুইজ', 'Quiz')} className={`jump-quiz ${jumpBtn} bg-grape px-4 py-3 text-xl text-white sm:px-5`}>
+        <CircleHelp size={22} /> <span className="jump-text">{L('কুইজ', 'Quiz')}</span>
+      </button>
+    ),
+    morePages && nextStep && !(current.kind === 'pages' && nextStep.kind === 'quiz') && (
+      <button
+        key="skip"
+        onClick={() => go(index + 1)}
+        aria-label={nextStep.kind === 'done' ? L('শেষ', 'Finish') : `${L('পরের অংশ', 'Next part')}: ${stepLabel(nextStep, L, pick)}`}
+        title={nextStep.kind === 'done' ? L('শেষ', 'Finish') : `${L('পরের অংশ', 'Next part')}: ${stepLabel(nextStep, L, pick)}`}
+        className={`jump-skip ${jumpBtn} bg-white px-4 py-3 text-xl whitespace-nowrap sm:px-5`}
+      >
+        {nextStep.kind === 'done' ? <Check size={22} /> : <SkipForward size={22} />}
+        <span className="jump-text">{nextStep.kind === 'done' ? L('শেষ', 'Finish') : L('পরের অংশ', 'Next part')}</span>
+        {nextStep.kind !== 'done' && <span className="jump-next">{stepLabel(nextStep, L, pick)}</span>}
+      </button>
+    ),
+  ].filter(Boolean)
+
   return (
     <Page title={title} backTo={back} className={reader ? `lesson-reader pb-10 ${teaching ? 'is-teaching' : ''}` : undefined}>
       {!reader && progress}
@@ -143,7 +197,7 @@ function Player({ lesson }: { lesson: Lesson }) {
         {reader && progress}
         {current.kind === 'pages' && (
           <div className="reader-pages flex flex-col gap-3">
-            <BookPageView book={book} pages={lesson.pages} />
+            <BookPageView book={book} pages={lesson.pages} index={pageAt} onIndex={setPageI} />
             {notesOpen && content?.teacherNotes && (
               <p id="teacher-notes" className="rounded-3xl bg-white p-4 text-lg shadow">
                 <b className="flex items-center gap-2 text-grape">
@@ -160,19 +214,12 @@ function Player({ lesson }: { lesson: Lesson }) {
           </div>
         )}
 
-        {current.kind === 'step' && <StepView step={current.step} lessonId={lesson.id} book={book.id} lang={book.lang} />}
+        {current.kind === 'step' && <StepView step={current.step} lessonId={lesson.id} book={book.id} lang={book.lang} page={pageAt} onPage={setPageI} />}
+        {reader && jumps.length > 0 && <div className="reader-jumps">{jumps}</div>}
 
         {current.kind === 'teacher' && <TeacherCardsStep cards={cards} lessonId={lesson.id} />}
 
-        {current.kind === 'quiz' && (
-          <LessonQuiz
-            key={quizRun}
-            all={quiz}
-            lessonId={lesson.id}
-            onRestart={() => setQuizRun((r) => r + 1)}
-            onDone={() => go(quizIndex + 1)}
-          />
-        )}
+        {current.kind === 'quiz' && <LessonQuiz key={quizRun} all={quiz} lessonId={lesson.id} onRestart={() => setQuizRun((r) => r + 1)} onDone={() => go(quizIndex + 1)} />}
 
         {current.kind === 'explore' && (
           <div className="flex flex-col gap-3">
@@ -220,10 +267,7 @@ function Player({ lesson }: { lesson: Lesson }) {
                 <BookOpen size={22} /> {L('বইয়ের তালিকা', 'All lessons')}
               </Link>
               {nextL && (
-                <button
-                  onClick={() => navigate(`/book/${book.id}/${nextL.no}`)}
-                  className="lift flex items-center gap-2 rounded-full bg-tiger px-6 py-3 text-xl font-bold text-white shadow"
-                >
+                <button onClick={() => navigate(`/book/${book.id}/${nextL.no}`)} className="lift flex items-center gap-2 rounded-full bg-tiger px-6 py-3 text-xl font-bold text-white shadow">
                   {L('পরের পাঠ', 'Next lesson')} <ArrowRight size={22} />
                 </button>
               )}
@@ -232,46 +276,36 @@ function Player({ lesson }: { lesson: Lesson }) {
         )}
       </motion.section>
 
-      {/* Step navigation (the quiz moves on by itself) */}
+      {/* Step navigation (the quiz moves on by itself). On a step with several book pages the main button turns
+          the page and only moves on after the last one; "Next part" beside it skips ahead. On a desktop the
+          extra buttons sit in the panel beside the page (.reader-jumps) instead of this row. */}
       {current.kind !== 'done' && current.kind !== 'quiz' && (
         <div className="lesson-actions flex items-center justify-between gap-2 pb-6">
           <button
-            onClick={() => go(index - 1)}
-            disabled={index === 0}
-            aria-label={L('আগে', 'Back')}
+            onClick={() => (pageAt > 0 ? setPageI(pageAt - 1) : go(index - 1))}
+            disabled={index === 0 && pageAt === 0}
+            aria-label={pageAt > 0 ? L('আগের পৃষ্ঠা', 'Previous page') : L('আগে', 'Back')}
+            title={pageAt > 0 ? L('আগের পৃষ্ঠা', 'Previous page') : L('আগে', 'Back')}
             className="lift flex items-center gap-2 rounded-full bg-white px-4 py-3 text-xl font-bold shadow disabled:invisible sm:px-5"
           >
             <ArrowLeft size={22} /> <span className="hidden sm:inline">{L('আগে', 'Back')}</span>
           </button>
-          {current.kind === 'pages' && (
-            <span className="flex items-center gap-2">
-              {content?.teacherNotes && (
-                <button
-                  onClick={() => setNotesOpen((o) => !o)}
-                  aria-expanded={notesOpen}
-                  aria-controls="teacher-notes"
-                  aria-label={L('শিক্ষক ও অভিভাবকের জন্য', 'For the teacher or parent')}
-                  title={L('শিক্ষক ও অভিভাবকের জন্য', 'For the teacher or parent')}
-                  className={`lift flex h-12 w-12 items-center justify-center rounded-full shadow ${notesOpen ? 'bg-grape text-white' : 'bg-white text-grape'}`}
-                >
-                  <UserRound size={22} />
-                </button>
-              )}
-              {quizIndex > 0 && (
-                <button onClick={() => go(quizIndex)} className="lift flex items-center gap-2 rounded-full bg-grape px-4 py-3 text-xl font-bold text-white shadow sm:px-5">
-                  <CircleHelp size={22} /> {L('কুইজ', 'Quiz')}
-                </button>
-              )}
-            </span>
-          )}
-          <button onClick={() => go(index + 1)} className="lift flex items-center gap-2 rounded-full bg-tiger px-5 py-3 sm:px-6 text-xl font-bold text-white shadow">
-            {steps[index + 1]?.kind === 'done' ? (
+          {jumps.length > 0 && <span className="lesson-jumps flex items-center gap-2">{jumps}</span>}
+          <button
+            onClick={() => (morePages ? setPageI(pageAt + 1) : go(index + 1))}
+            className="lift flex items-center gap-2 rounded-full bg-tiger px-5 py-3 text-xl font-bold whitespace-nowrap text-white shadow sm:px-6"
+          >
+            {morePages ? (
+              <>
+                {L('পরের পৃষ্ঠা', 'Next page')} <ArrowRight size={22} />
+              </>
+            ) : nextStep?.kind === 'done' ? (
               <>
                 <Check size={22} /> {L('শেষ', 'Finish')}
               </>
             ) : (
               <>
-                {L('পরে', 'Next')} <ArrowRight size={22} />
+                {L('পরের অংশ', 'Next part')} <ArrowRight size={22} />
               </>
             )}
           </button>

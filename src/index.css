@@ -152,6 +152,27 @@ button {
   initial-value: #ffd9b8;
 }
 
+/* Quiz answers (QuizSession): two across on a phone, --n across on a wider screen, always the full width;
+   a row that is not full is centred. */
+.quiz-choices {
+  --c: 2;
+  --g: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--g);
+}
+.quiz-choices > * {
+  flex: 0 0 calc((100% - (var(--c) - 1) * var(--g)) / var(--c));
+  min-width: 0;
+}
+@media (width >= 40rem) {
+  .quiz-choices {
+    --c: var(--n, 4);
+    --g: 1rem;
+  }
+}
+
 /* Emoji pictures: one consistent family so pictures look alike */
 .emoji {
   font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;

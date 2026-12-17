@@ -18,7 +18,7 @@ import { MathStepView } from './math/MathStepView'
 const tileColors = ['bg-tiger', 'bg-sky', 'bg-leaf', 'bg-berry', 'bg-grape']
 
 /** One interactive step of a lesson. */
-export function StepView({ step, lessonId, book, lang }: { step: Step; lessonId: string; book: BookId; lang: Lang }) {
+export function StepView({ step, lessonId, book, lang, page, onPage }: { step: Step; lessonId: string; book: BookId; lang: Lang; page?: number; onPage?: (i: number) => void }) {
   switch (step.kind) {
     case 'letters':
       return <LettersStep step={step} lessonId={lessonId} book={book} lang={lang} />
@@ -29,7 +29,7 @@ export function StepView({ step, lessonId, book, lang }: { step: Step; lessonId:
     case 'trace':
       return <TraceStep step={step} lessonId={lessonId} lang={lang} />
     case 'draw':
-      return <BookPageView book={bookById(book)!} pages={step.pages} startDrawing />
+      return <BookPageView book={bookById(book)!} pages={step.pages} startDrawing index={page} onIndex={onPage} />
     default:
       return <MathStepView step={step} lessonId={lessonId} />
   }
@@ -59,9 +59,7 @@ function LettersStep({ step, lessonId, book, lang }: { step: Extract<Step, { kin
             whileTap={{ scale: 0.97 }}
             className={`lift flex items-center gap-4 rounded-3xl bg-white p-3 text-left shadow ${active === l.letter ? 'ring-4 ring-sun' : ''}`}
           >
-            <span className={`${tileColors[i % tileColors.length]} flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl text-5xl font-extrabold text-white`}>
-              {l.letter}
-            </span>
+            <span className={`${tileColors[i % tileColors.length]} flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl text-5xl font-extrabold text-white`}>{l.letter}</span>
             {pic && <PicView pic={pic} book={book} className="h-20 w-24" emojiClass="text-5xl" />}
             <span className="flex min-w-0 flex-col">
               <span className="text-3xl font-extrabold">{l.word}</span>
@@ -114,10 +112,13 @@ function ReadStep({ step, lang }: { step: Extract<Step, { kind: 'read' }>; lang:
   const [playing, setPlaying] = useState(false)
   const stop = useRef(false)
 
-  useEffect(() => () => {
-    stop.current = true
-    stopSpeaking()
-  }, [])
+  useEffect(
+    () => () => {
+      stop.current = true
+      stopSpeaking()
+    },
+    [],
+  )
 
   const playAll = async () => {
     if (playing) {

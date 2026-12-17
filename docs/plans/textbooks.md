@@ -60,6 +60,13 @@ Add one complete book at a time using the existing reader, activities, quiz, pro
 - [x] Table of contents for all seven books; every lesson opens its book pages.
 - [x] Book map with progress and stars per lesson; lessons unlock in order (a grown-up can open all).
 - [x] Lesson player: book pages, steps, quiz, result (stars, points, grade).
+- [x] Page and part buttons (2026-12-17): on a step with several book pages the main orange button reads "Next page"
+  and turns the page; on the last page it becomes "Next part" (or "Finish"). Beside it a skip button goes straight
+  to the next part, and Back turns back a page first. On a desktop the notes, Quiz and "Next part" (with the next
+  part's name) sit in a card in the side panel; on phones they are round icon buttons in the bottom row. The panel's
+  page arrows and the main button share one page number.
+- [x] Quiz answers fill the full width on a desktop: one column per answer up to four (rows of 3 or 4 beyond), and a
+  row that is not full is centred, on phones too (`.quiz-choices`).
 - [x] Mobile and desktop reader layouts, zoom, page turning, drawing mode on any page.
 - [x] Quizzes for every lesson of all seven books (2,226 questions).
 - [x] Interactive steps for every Bangla and English lesson.
