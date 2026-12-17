@@ -25,7 +25,7 @@ export function Quizzes() {
 
       <section className="mt-6">
         <h2 className="text-2xl font-extrabold text-sky">{pick(classTitle(0))}</h2>
-        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
           {activities
             .filter((a) => a.quiz)
             .map((a) => {
@@ -61,7 +61,7 @@ export function Quizzes() {
             <h2 className={`text-2xl font-extrabold ${s.text}`}>
               {pick(s.title)} · {pick(classTitle(book.classNo))}
             </h2>
-            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
               {withQuiz.map((l) => {
                 const open = isUnlocked(l, kid, settings)
                 const m = lessonMastery(l, kid) ?? 0

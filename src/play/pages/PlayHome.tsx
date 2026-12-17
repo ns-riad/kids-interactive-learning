@@ -31,7 +31,6 @@ export function PlayHome() {
             onChange={(e) => setPin(cleanPin(e.target.value))}
             placeholder="123456"
             aria-label={L('গেম পিন', 'Game PIN')}
-            autoFocus
           />
           <button className={`${btnMain} text-2xl`} disabled={!isPin(cleanPin(pin))}>
             <LogIn /> {L('যোগ দাও', 'Join')}

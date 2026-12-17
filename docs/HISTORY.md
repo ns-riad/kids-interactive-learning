@@ -8,6 +8,7 @@ For any line, `git show <hash> --stat` lists the files it changed.
 
 | Date | Milestone |
 |---|---|
+| 2026-12-17 | UI consistency in both languages: Stickers page renamed Achievements; home shortcuts reordered by use in an even grid; classes up to Class 5; even class, picture and colour pickers; Gradebook learner dropdown and grade circle kept on the title line; Creative zone header tidied; Live quiz PIN no longer opens the phone keyboard; report rows rebuilt; All quizzes no longer scrolls sideways on phones. |
 | 2026-12-17 | Leaderboards: a grown-up can no longer hide a name alone. Parental control sends a request to hide, the site owner approves or declines it in the dashboard (new Requests to hide list), and only the owner's decision hides a name. Earlier switched-off learners become pending requests. |
 | 2026-12-17 | What's new lists the leaderboards, ratings and weekly challenge medals (release date 17 December); the progress report now reads phase tables, so it shows analytics phases A to F, and the analytics plan lists its optional extras not built yet. |
 | 2026-12-16 | Rewrote the bilingual developer research biography from the personal site and clarified Khelaghor’s creative-thinking and competition-readiness mission. |

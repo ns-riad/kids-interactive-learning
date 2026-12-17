@@ -30,7 +30,11 @@ export function StudentHome() {
   const kid = useKid()
   const reduce = useReducedMotion()
   const profile = data.profiles.find((p) => p.id === data.activeId)
-  const [shelf, setShelf] = useState<ClassNo>(profile?.classNo ?? 1)
+  // The shelf offers Pre-School and every class that has books; a learner in a class whose books are
+  // not added yet (Class 3 to 5) starts on the highest class that has them.
+  const shelves = classNos.filter((c) => c === 0 || booksForClass(c).length > 0)
+  const ownClass = profile?.classNo ?? 1
+  const [shelf, setShelf] = useState<ClassNo>(shelves.includes(ownClass) ? ownClass : shelves[shelves.length - 1])
 
   // On large screens the home grows with the window (see StudentHome.css, html.home-scale).
   useEffect(() => {
@@ -108,13 +112,18 @@ export function StudentHome() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-2xl font-extrabold">{L('আমার বই', 'My books')}</h2>
           <div className="flex gap-2">
-            {classNos.map((c) => (
+            {shelves.map((c) => (
               <button key={c} onClick={() => setShelf(c)} className={`lift rounded-full px-4 py-1.5 text-lg font-bold shadow ${shelf === c ? 'bg-ink text-white' : 'bg-white'}`}>
                 {pick(classTitle(c))}
               </button>
             ))}
           </div>
         </div>
+        {!shelves.includes(profile.classNo) && (
+          <p className="mt-2 rounded-2xl bg-white/80 px-4 py-2 text-base text-ink/70 shadow-sm">
+            {L(`${classTitle(profile.classNo).bn}র বই শীঘ্রই আসছে। ততক্ষণ এই বইগুলো দিয়ে শিখি।`, `${classTitle(profile.classNo).en} books are coming soon. Until then, learn with these books.`)}
+          </p>
+        )}
         {shelf === 0 && (
           <div className="home-preschool mt-3 grid grid-cols-1 gap-4 sm:grid-cols-4">
             {modules.map((m, i) => {
@@ -188,34 +197,31 @@ export function StudentHome() {
         </div>
       </section>
 
-      <section className="home-shortcuts mt-6 flex flex-wrap gap-3">
+      <section className="home-shortcuts mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {/* The creative zone (chess, tangram, sudoku, symmetry, mental maths) is a main attraction: first and highlighted. */}
         <MotionLink
           to="/explore"
           whileHover={reduce ? undefined : { y: -3, scale: 1.02 }}
           whileTap={{ scale: 0.97 }}
-          className="home-creative flex grow basis-[calc(50%-0.375rem)] items-center justify-center gap-2 rounded-full bg-gradient-to-r from-grape to-sky px-3 py-3 text-lg font-extrabold whitespace-nowrap text-white shadow-[0_6px_18px_rgba(142,108,240,0.45)] sm:basis-[calc(25%-0.6rem)] sm:px-4"
+          className="home-creative flex min-h-14 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-grape to-sky px-3 py-2 text-center text-lg leading-tight font-extrabold text-white shadow-[0_6px_18px_rgba(142,108,240,0.45)] sm:px-4"
         >
           <motion.span className="flex" animate={reduce ? undefined : { rotate: [0, -10, 10, 0], y: [0, -2, 0] }} transition={{ duration: 3, repeat: Infinity, repeatDelay: 1.5 }}>
             <Puzzle size={22} className="shrink-0" />
           </motion.span>
           {L('সৃজনশীল জগৎ', 'Creative zone')}
         </MotionLink>
+        {/* Most used first; the live quiz (mostly for teachers) and the grown-ups' area come last. */}
         {[
-          { to: '/play', icon: Radio, label: L('লাইভ কুইজ', 'Live quiz'), color: 'text-berry' },
+          { to: '/achievements', icon: Award, label: L('অর্জন', 'Achievements'), color: 'text-tiger' },
           { to: '/quizzes', icon: CircleHelp, label: L('সব কুইজ', 'All quizzes'), color: 'text-grape' },
-          { to: '/grades', icon: ClipboardList, label: L('গ্রেডবুক', 'Gradebook'), color: 'text-leaf' },
-          { to: '/stickers', icon: Award, label: L('স্টিকার বই', 'Stickers'), color: 'text-tiger' },
           { to: '/leaderboards', icon: Trophy, label: L('লিডারবোর্ড', 'Leaderboards'), color: 'text-sky' },
+          { to: '/grades', icon: ClipboardList, label: L('গ্রেডবুক', 'Gradebook'), color: 'text-leaf' },
           { to: '/drawings', icon: Palette, label: L('আমার ছবি', 'My drawings'), color: 'text-berry' },
+          { to: '/play', icon: Radio, label: L('লাইভ কুইজ', 'Live quiz'), color: 'text-berry' },
           { to: '/parents', icon: Users, label: L('অভিভাবকের নিয়ন্ত্রণ', 'Parental Control'), color: 'text-leaf' },
         ].map(({ to, icon: Icon, label, color }) => (
-          <Link
-            key={to}
-            to={to}
-            className="lift flex grow basis-[calc(50%-0.375rem)] items-center justify-center gap-2 whitespace-nowrap rounded-full bg-white px-3 py-3 text-lg font-bold shadow sm:basis-[calc(25%-0.6rem)] sm:px-4"
-          >
-            <Icon size={22} className={color} /> {label}
+          <Link key={to} to={to} className="lift flex min-h-14 items-center justify-center gap-2 rounded-full bg-white px-3 py-2 text-center text-lg leading-tight font-bold shadow sm:px-4">
+            <Icon size={22} className={`shrink-0 ${color}`} /> {label}
           </Link>
         ))}
       </section>

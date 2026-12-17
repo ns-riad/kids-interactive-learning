@@ -1,4 +1,4 @@
-import { Brain, Route, ChevronRight, Lightbulb, Puzzle, Search, Blocks, Code, Star, Telescope, Trophy, type LucideIcon } from 'lucide-react'
+import { Brain, Route, ChevronRight, Layers, Lightbulb, Medal, Puzzle, Search, Blocks, Code, Star, Telescope, TrendingUp, Trophy, type LucideIcon } from 'lucide-react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import { Page } from '../components/Page'
@@ -15,6 +15,13 @@ const games: { to: string; icon: LucideIcon; title: Bi; body: Bi }[] = [
   { to: '/preschool/math/odd', icon: Search, title: { bn: 'কোনটি আলাদা?', en: 'Odd one out' }, body: { bn: 'মিল আর অমিল খুঁজি', en: 'Find what does not belong' } },
 ]
 
+/** How the thinking ladders work, shown as three short facts. */
+const ladderFacts: { icon: LucideIcon; text: Bi }[] = [
+  { icon: TrendingUp, text: { bn: 'ধাপে ধাপে উপরে উঠি', en: 'Climb level by level' } },
+  { icon: Layers, text: { bn: 'প্রতি শ্রেণিতে ২০ ধাপ', en: '20 levels per class' } },
+  { icon: Medal, text: { bn: '২০, ৪০, ৬০ ধাপে চ্যাম্পিয়ন', en: 'Champion at 20, 40, 60' } },
+]
+
 /** Tracks being built next (shown so families know what is coming). */
 const upcoming: { icon: LucideIcon; title: Bi }[] = [
   { icon: Route, title: { bn: 'পথের ধাঁধা', en: 'Route puzzles' } },
@@ -28,25 +35,35 @@ export function Explore() {
 
   return (
     <Page title={L('সৃজনশীল জগৎ', 'Creative zone')} backTo="/">
-      <p className="mt-2 flex items-center justify-center gap-2 text-center text-lg text-ink/70">
-        <Telescope className="text-grape" /> {L('বইয়ের বাইরে একটু বেশি: ভাবতে, খুঁজতে আর বানাতে শিখি।', 'A step beyond the book: thinking, searching and making.')}
+      <p className="mt-2 flex items-center justify-center gap-2 text-center text-base text-ink/70 sm:text-lg">
+        <Telescope className="shrink-0 text-grape" /> {L('বইয়ের বাইরে: ভাবি, খুঁজি আর বানাই।', 'Beyond the book: think, search, make.')}
       </p>
 
-      <h2 className="mt-5 flex items-center gap-2 text-2xl font-extrabold">
-        <Trophy className="text-sun" /> {L('ভাবনার সিঁড়ি', 'Thinking ladders')}
-      </h2>
-      <p className="text-lg text-ink/60">
-        {L('ধাপে ধাপে উপরে উঠি। প্রতিবার নতুন ধাঁধা!', 'Climb level by level. A new puzzle every time!')}{' '}
-        <Link to={`/leaderboards?cat=game-${GAMES[0].id}`} className="inline-flex items-center gap-1 font-bold whitespace-nowrap text-grape hover:underline">
-          <Trophy size={18} className="text-sun" /> {L('লিডারবোর্ড দেখি', 'See the leaderboards')}
+      <div className="mt-5 flex items-center justify-between gap-3">
+        <h2 className="flex items-center gap-2 text-2xl font-extrabold">
+          <Trophy className="shrink-0 text-sun" /> {L('ভাবনার সিঁড়ি', 'Thinking ladders')}
+        </h2>
+        <Link
+          to={`/leaderboards?cat=game-${GAMES[0].id}`}
+          aria-label={L('লিডারবোর্ড', 'Leaderboards')}
+          title={L('লিডারবোর্ড', 'Leaderboards')}
+          className="lift flex size-11 shrink-0 items-center justify-center gap-1.5 rounded-full bg-white text-base font-bold whitespace-nowrap text-grape shadow sm:size-auto sm:px-4 sm:py-2"
+        >
+          <Trophy size={20} className="text-sun" /> <span className="hidden sm:inline">{L('লিডারবোর্ড', 'Leaderboards')}</span>
         </Link>
-      </p>
-      <p className="mt-2 text-ink/60">
-        {L(
-          'প্রতি শ্রেণিতে ২০ ধাপ। ২০, ৪০ ও ৬০ ধাপে চ্যাম্পিয়ন! তৃতীয় থেকে পঞ্চম শ্রেণির বই এলে ৬১–১২০ ধাপ যোগ হবে।',
-          '20 levels per class. Champions at levels 20, 40 and 60! Levels 61–120 will follow when Class 3–5 books are added.',
-        )}
-      </p>
+      </div>
+      {/* How the ladders work, in three equal tiles instead of paragraphs. */}
+      <ul className="mt-3 grid grid-cols-3 gap-2 sm:gap-3">
+        {ladderFacts.map(({ icon: Icon, text }) => (
+          <li
+            key={text.en}
+            className="flex flex-col items-center justify-center gap-1 rounded-2xl bg-white/80 px-2 py-2.5 text-center text-sm leading-snug font-bold text-ink/70 shadow-sm sm:flex-row sm:gap-2 sm:text-base"
+          >
+            <Icon size={20} className="shrink-0 text-grape" />
+            <span>{pick(text)}</span>
+          </li>
+        ))}
+      </ul>
       <Ladders />
 
       <h2 className="mt-6 text-2xl font-extrabold">{L('আরও মাথা খাটানোর খেলা', 'More thinking games')}</h2>

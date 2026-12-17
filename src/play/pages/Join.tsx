@@ -66,7 +66,6 @@ export function Join() {
             value={pin}
             onChange={(e) => setPin(cleanPin(e.target.value))}
             aria-label={L('গেম পিন', 'Game PIN')}
-            autoFocus={!pinParam}
           />
           {error && <p className="text-lg text-berry" role="alert">{error}</p>}
           <button className={`${btnMain} text-2xl`} disabled={!isPin(pin) || looking}>

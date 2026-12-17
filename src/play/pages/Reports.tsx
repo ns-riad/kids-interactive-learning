@@ -2,7 +2,7 @@
  * /play/reports: every game this grown-up hosted, with search, dates and comparison.
  * /play/reports/:id: one game's full report, tables, charts and downloads.
  */
-import { BarChart3, Download, ExternalLink, FileSpreadsheet, FileText, Printer, Search, Table2, Trash2, Unplug } from 'lucide-react'
+import { BarChart3, Download, ExternalLink, FileSpreadsheet, FileText, Play, Printer, Search, Table2, Trash2, Unplug } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Page } from '../../components/Page'
@@ -42,7 +42,7 @@ export function ReportPage() {
 }
 
 function ReportList() {
-  const { L, N } = useT()
+  const { L, N, lang } = useT()
   const [games, setGames] = useState<GameDoc[] | null>(null)
   const [search, setSearch] = useState('')
   const [from, setFrom] = useState('')
@@ -94,39 +94,51 @@ function ReportList() {
         ) : (
           <ul className="flex flex-col gap-2">
             {shown.map((g) => (
-              <li key={g.id} className={`${card} flex flex-wrap items-center gap-3 py-3`}>
-                <input
-                  type="checkbox"
-                  className="size-5 accent-tiger"
-                  checked={picked.includes(g.id)}
-                  onChange={(e) => setPicked((p) => (e.target.checked ? [...p, g.id] : p.filter((x) => x !== g.id)))}
-                  aria-label={L('তুলনার জন্য বাছুন', 'Pick to compare')}
-                />
-                <div className="min-w-0 flex-1">
-                  <p className="text-xl font-bold">
-                    {g.title}
-                    {g.mode === 'homework' && <span className="ml-2 rounded-full bg-sky/20 px-2 py-0.5 text-sm font-bold text-sky">{L('বাড়ির কাজ', 'Homework')}</span>}
-                  </p>
-                  <p className="text-ink/60">
-                    {new Date(g.createdAt).toLocaleString()} · {L('পিন', 'PIN')} {g.pin} · {L(`${N(g.played)}টি প্রশ্ন খেলা হয়েছে`, `${g.played} questions played`)} ·{' '}
-                    {g.state.phase === 'ended' ? L('শেষ', 'Ended') : L('চলছে', 'In progress')}
-                  </p>
+              <li key={g.id} className={`${card} flex flex-col gap-3 py-4 sm:flex-row sm:items-center`}>
+                {/* Top line: pick box, title and details, delete. Actions sit below on a phone and at the end on a wide screen. */}
+                <div className="flex min-w-0 flex-1 items-start gap-3">
+                  <input
+                    type="checkbox"
+                    className="mt-1.5 size-5 shrink-0 accent-tiger"
+                    checked={picked.includes(g.id)}
+                    onChange={(e) => setPicked((p) => (e.target.checked ? [...p, g.id] : p.filter((x) => x !== g.id)))}
+                    aria-label={L('তুলনার জন্য বাছুন', 'Pick to compare')}
+                  />
+                  <div className="min-w-0 flex-1">
+                    <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xl font-bold">
+                      <span className="min-w-0 break-words">{g.title}</span>
+                      {g.mode === 'homework' && <span className="rounded-full bg-sky/20 px-2 py-0.5 text-sm font-bold text-sky">{L('বাড়ির কাজ', 'Homework')}</span>}
+                      <span className={`rounded-full px-2 py-0.5 text-sm font-bold ${g.state.phase === 'ended' ? 'bg-ink/10 text-ink/60' : 'bg-leaf/20 text-leaf'}`}>
+                        {g.state.phase === 'ended' ? L('শেষ', 'Ended') : L('চলছে', 'In progress')}
+                      </span>
+                    </p>
+                    <p className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-base text-ink/60">
+                      <span className="whitespace-nowrap">{new Date(g.createdAt).toLocaleString(lang === 'bn' ? 'bn-BD' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' })}</span>
+                      <span className="whitespace-nowrap">
+                        {L('পিন', 'PIN')} {g.pin}
+                      </span>
+                      <span className="whitespace-nowrap">{L(`${N(g.played)}টি প্রশ্ন খেলা হয়েছে`, `${g.played} questions played`)}</span>
+                    </p>
+                  </div>
+                  <button
+                    className="lift flex size-10 shrink-0 items-center justify-center rounded-full bg-white text-berry shadow"
+                    onClick={() => confirm(L('এই খেলার সব ফলাফল মুছবেন?', 'Delete all results of this game?')) && void deleteGame(g).then(load)}
+                    aria-label={L('মুছুন', 'Delete')}
+                    title={L('মুছুন', 'Delete')}
+                  >
+                    <Trash2 size={20} />
+                  </button>
                 </div>
-                <Link to={`/play/reports/${g.id}`} className={btnMain}>
-                  <BarChart3 size={20} /> {L('ফলাফল', 'Report')}
-                </Link>
-                {g.state.phase !== 'ended' && (
-                  <Link to={`/play/host/${g.id}`} className={btnSoft}>
-                    {L('খেলায় ফিরুন', 'Back to game')}
+                <div className={`grid gap-2 sm:flex sm:shrink-0 ${g.state.phase !== 'ended' ? 'grid-cols-2' : 'grid-cols-1'}`}>
+                  <Link to={`/play/reports/${g.id}`} className={`${btnMain} whitespace-nowrap`}>
+                    <BarChart3 size={20} /> {L('ফলাফল', 'Report')}
                   </Link>
-                )}
-                <button
-                  className={`${btnSoft} text-berry`}
-                  onClick={() => confirm(L('এই খেলার সব ফলাফল মুছবেন?', 'Delete all results of this game?')) && void deleteGame(g).then(load)}
-                  aria-label={L('মুছুন', 'Delete')}
-                >
-                  <Trash2 size={20} />
-                </button>
+                  {g.state.phase !== 'ended' && (
+                    <Link to={`/play/host/${g.id}`} className={`${btnSoft} whitespace-nowrap`}>
+                      <Play size={20} /> {L('খেলায় ফিরুন', 'Back to game')}
+                    </Link>
+                  )}
+                </div>
               </li>
             ))}
           </ul>
@@ -189,10 +201,18 @@ function ReportView() {
   const [tab, setTab] = useState<'summary' | 'players' | 'questions' | 'responses'>('summary')
   useEffect(() => {
     const L = (bn: string, en: string) => (lang === 'bn' ? bn : en)
-    loadGameData(id).then((d) => (d ? setData(d) : setError(L('খেলাটি পাওয়া যায়নি।', 'Game not found.'))), (e) => setError(authMessage(e, L)))
+    loadGameData(id).then(
+      (d) => (d ? setData(d) : setError(L('খেলাটি পাওয়া যায়নি।', 'Game not found.'))),
+      (e) => setError(authMessage(e, L)),
+    )
   }, [id, lang])
   const tables = useMemo(() => (data ? reportTables(data.game, data.report) : []), [data])
-  if (!data) return <Page title={L('ফলাফল', 'Report')} backTo="/play/reports"><p className="py-6 text-xl">{error || L('লোড হচ্ছে...', 'Loading...')}</p></Page>
+  if (!data)
+    return (
+      <Page title={L('ফলাফল', 'Report')} backTo="/play/reports">
+        <p className="py-6 text-xl">{error || L('লোড হচ্ছে...', 'Loading...')}</p>
+      </Page>
+    )
   const { game, report } = data
 
   return (
@@ -208,7 +228,13 @@ function ReportView() {
               ['responses', L('প্রতিটি উত্তর', 'Every answer')],
             ] as const
           ).map(([k, label]) => (
-            <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`rounded-full px-4 py-2 text-lg font-bold shadow ${tab === k ? 'bg-sky text-white' : 'bg-white'}`}>
+            <button
+              key={k}
+              role="tab"
+              aria-selected={tab === k}
+              onClick={() => setTab(k)}
+              className={`rounded-full px-4 py-2 text-lg font-bold shadow ${tab === k ? 'bg-sky text-white' : 'bg-white'}`}
+            >
               {label}
             </button>
           ))}
@@ -300,7 +326,16 @@ function DataTable({ table, filterColumn }: { table: Table; filterColumn?: numbe
   const [search, setSearch] = useState('')
   const [only, setOnly] = useState('')
   const options = filterColumn !== undefined ? [...new Set(table.rows.map((r) => String(r[filterColumn])))] : []
-  let rows = table.rows.filter((r) => (!search || r.some((c) => String(c ?? '').toLowerCase().includes(search.toLowerCase()))) && (!only || String(r[filterColumn!]) === only))
+  let rows = table.rows.filter(
+    (r) =>
+      (!search ||
+        r.some((c) =>
+          String(c ?? '')
+            .toLowerCase()
+            .includes(search.toLowerCase()),
+        )) &&
+      (!only || String(r[filterColumn!]) === only),
+  )
   if (sort) {
     const cmp = (a: Cell, b: Cell) => (typeof a === 'number' && typeof b === 'number' ? a - b : String(a ?? '').localeCompare(String(b ?? '')))
     rows = [...rows].sort((a, b) => cmp(a[sort.col], b[sort.col]) * sort.dir)
@@ -445,9 +480,7 @@ function Exports({ game, tables }: { game: GameDoc; tables: Table[] }) {
             <Unplug size={20} /> {L('বিচ্ছিন্ন করুন', 'Disconnect')} ({email})
           </button>
         )}
-        <span className="w-full text-sm text-ink/60">
-          {L('Excel ফাইলটিও Google Sheets-এ খোলা যায়।', 'The Excel file also opens in Google Sheets.')}
-        </span>
+        <span className="w-full text-sm text-ink/60">{L('Excel ফাইলটিও Google Sheets-এ খোলা যায়।', 'The Excel file also opens in Google Sheets.')}</span>
       </div>
       {msg && (
         <p className={`text-lg ${msg.bad ? 'text-berry' : 'text-leaf'}`} role="status">

@@ -278,6 +278,8 @@ export default function App() {
               <Route key={p} path={p} element={<ToPreschool />} />
             ))}
             <Route path="/leaderboards" element={<Leaderboards />} />
+            <Route path="/achievements" element={<Stickers />} />
+            {/* Older links and installed shortcuts still open the achievements page. */}
             <Route path="/stickers" element={<Stickers />} />
             <Route path="/drawings" element={<Drawings />} />
             <Route path="/drawings/:bookId/:page" element={<DrawingPage />} />

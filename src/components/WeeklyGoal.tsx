@@ -98,7 +98,7 @@ export function WeeklyGoal() {
       </div>
       {weeks > 0 && (
         <Link
-          to="/stickers?tab=medals"
+          to="/achievements?tab=medals"
           className="lift flex shrink-0 flex-col items-center rounded-2xl bg-white px-3 py-2 text-center shadow-sm"
           title={L('সাপ্তাহিক লক্ষ্য পূরণ', 'Weekly goals reached')}
         >

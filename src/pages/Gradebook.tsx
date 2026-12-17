@@ -1,5 +1,5 @@
-import { ChevronDown, ChevronRight, CircleHelp, Play, RotateCcw, Star, Trophy, Zap } from 'lucide-react'
-import { Fragment, useState } from 'react'
+import { Check, ChevronDown, ChevronRight, CircleHelp, Play, RotateCcw, Star, Trophy, Zap } from 'lucide-react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Avatar } from '../components/Avatar'
 import { GradeBadge } from '../components/GradeBadge'
@@ -13,8 +13,8 @@ import { attemptsFor, bookGrade, type LessonGrade } from '../lib/grades'
 import { lessonTitle } from '../lib/learning'
 import { preschoolGrade, type ActivityGrade } from '../lib/preschool'
 import { useProgress } from '../lib/progress/ProgressContext'
-import { emptyKid } from '../lib/progress/ProgressStore'
-import { gradeFor } from '../lib/srs'
+import { emptyKid, type Profile } from '../lib/progress/ProgressStore'
+import { gradeFor, type Grade } from '../lib/srs'
 
 /**
  * The gradebook: for every book, unit and lesson, how many tries, the best and latest grade,
@@ -51,19 +51,7 @@ export function Gradebook() {
 
   return (
     <Page title={L('গ্রেডবুক', 'Gradebook')} backTo="/">
-      {data.profiles.length > 1 && (
-        <div className="mt-3 flex flex-wrap gap-2">
-          {data.profiles.map((p) => (
-            <button
-              key={p.id}
-              onClick={() => setParams({ kid: p.id }, { replace: true })}
-              className={`flex items-center gap-2 rounded-full py-1 pl-1 pr-4 text-lg font-bold shadow ${p.id === kidId ? 'bg-ink text-white' : 'bg-white'}`}
-            >
-              <Avatar profile={p} size={30} /> {p.name || L('শিক্ষার্থী', 'Learner')}
-            </button>
-          ))}
-        </div>
-      )}
+      {data.profiles.length > 1 && <LearnerPicker profiles={data.profiles} current={kidId} onPick={(id) => setParams({ kid: id }, { replace: true })} />}
 
       <section className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Tile icon={<Trophy className="text-sun" />} label={L('সব মিলিয়ে গ্রেড', 'Overall grade')}>
@@ -90,20 +78,16 @@ export function Gradebook() {
 
       {showPre && (
         <section className="mt-6 overflow-hidden rounded-[2rem] bg-white shadow">
-          <button
-            onClick={() => setOpened((o) => ({ ...o, preschool: !isOpen('preschool') }))}
-            aria-expanded={isOpen('preschool')}
-            className="flex w-full flex-wrap items-center gap-3 bg-sky p-4 text-left text-white"
-          >
-            {isOpen('preschool') ? <ChevronDown size={26} className="shrink-0" /> : <ChevronRight size={26} className="shrink-0" />}
-            <h2 className="flex-1 text-2xl font-extrabold">{pick(classTitle(0))}</h2>
-            <span className="text-lg font-bold">{L(`${N(pre.total)}টি খেলার ${N(pre.tried)}টি শুরু`, `${pre.tried}/${pre.total} activities started`)}</span>
-            {pre.average !== null && <span className="text-lg font-bold">{N(Math.round(pre.average * 100))}%</span>}
-            <span className="flex items-center gap-1 text-lg font-bold">
-              <Zap size={18} /> {N(pre.points)}
-            </span>
-            <GradeBadge grade={pre.grade} size={40} />
-          </button>
+          <BookHeader
+            open={isOpen('preschool')}
+            onToggle={() => setOpened((o) => ({ ...o, preschool: !isOpen('preschool') }))}
+            bg="bg-sky"
+            title={pick(classTitle(0))}
+            count={L(`${N(pre.total)}টি খেলার ${N(pre.tried)}টি শুরু`, `${pre.tried}/${pre.total} activities started`)}
+            average={pre.average}
+            points={pre.points}
+            grade={pre.grade}
+          />
           {isOpen('preschool') && (
             <>
               <div className="hidden grid-cols-[1fr_5rem_5rem_4rem_5rem_4rem] gap-2 border-b border-ink/10 px-4 py-2 text-sm font-bold text-ink/60 sm:grid">
@@ -134,22 +118,16 @@ export function Gradebook() {
         let unitShown: number | undefined
         return (
           <section key={g.book.id} className="mt-6 overflow-hidden rounded-[2rem] bg-white shadow">
-            <button
-              onClick={() => setOpened((o) => ({ ...o, [g.book.id]: !isOpen(g.book.id) }))}
-              aria-expanded={isOpen(g.book.id)}
-              className={`flex w-full flex-wrap items-center gap-3 p-4 text-left ${s.bg} text-white`}
-            >
-              {isOpen(g.book.id) ? <ChevronDown size={26} className="shrink-0" /> : <ChevronRight size={26} className="shrink-0" />}
-              <h2 className="flex-1 text-2xl font-extrabold">
-                {pick(s.title)} · {pick(classTitle(g.book.classNo))}
-              </h2>
-              <span className="text-lg font-bold">{L(`${N(g.attempted)}/${N(g.withQuiz)} পাঠের কুইজ`, `${g.attempted}/${g.withQuiz} lesson quizzes`)}</span>
-              {g.average !== null && <span className="text-lg font-bold">{N(Math.round(g.average * 100))}%</span>}
-              <span className="flex items-center gap-1 text-lg font-bold">
-                <Zap size={18} /> {N(g.points)}
-              </span>
-              <GradeBadge grade={g.grade} size={40} />
-            </button>
+            <BookHeader
+              open={isOpen(g.book.id)}
+              onToggle={() => setOpened((o) => ({ ...o, [g.book.id]: !isOpen(g.book.id) }))}
+              bg={s.bg}
+              title={`${pick(s.title)} · ${pick(classTitle(g.book.classNo))}`}
+              count={L(`${N(g.attempted)}/${N(g.withQuiz)} পাঠের কুইজ`, `${g.attempted}/${g.withQuiz} lesson quizzes`)}
+              average={g.average}
+              points={g.points}
+              grade={g.grade}
+            />
             {isOpen(g.book.id) && (
               <>
                 <div className="hidden grid-cols-[1fr_4rem_5rem_4rem_5rem_4rem] gap-2 border-b border-ink/10 px-4 py-2 text-sm font-bold text-ink/60 sm:grid">
@@ -199,6 +177,106 @@ export function Gradebook() {
         </section>
       )}
     </Page>
+  )
+}
+
+/**
+ * A subject's bar: the title and the grade on the first line, the counts on the second, so the grade
+ * never wraps away from the title in either language.
+ */
+function BookHeader({
+  open,
+  onToggle,
+  bg,
+  title,
+  count,
+  average,
+  points,
+  grade,
+}: {
+  open: boolean
+  onToggle: () => void
+  bg: string
+  title: string
+  count: string
+  average: number | null
+  points: number
+  grade: Grade | null
+}) {
+  const { N } = useT()
+  return (
+    <button onClick={onToggle} aria-expanded={open} className={`grid w-full grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-1 p-4 text-left text-white ${bg}`}>
+      {open ? <ChevronDown size={26} /> : <ChevronRight size={26} />}
+      <h2 className="min-w-0 text-2xl font-extrabold leading-snug">{title}</h2>
+      <span className="row-span-2 flex items-center">
+        <GradeBadge grade={grade} size={40} />
+      </span>
+      <span className="col-start-2 flex flex-wrap items-center gap-x-4 gap-y-0.5 text-base font-bold opacity-95">
+        <span>{count}</span>
+        {average !== null && <span>{N(Math.round(average * 100))}%</span>}
+        <span className="flex items-center gap-1">
+          <Zap size={16} /> {N(points)}
+        </span>
+      </span>
+    </button>
+  )
+}
+
+/** Choose whose grades to see: one even button that opens a list, however many learners there are. */
+function LearnerPicker({ profiles, current, onPick }: { profiles: Profile[]; current: string | null; onPick: (id: string) => void }) {
+  const { L } = useT()
+  const [open, setOpen] = useState(false)
+  const box = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!open) return
+    const close = (e: PointerEvent) => !box.current?.contains(e.target as Node) && setOpen(false)
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    document.addEventListener('pointerdown', close)
+    document.addEventListener('keydown', esc)
+    return () => {
+      document.removeEventListener('pointerdown', close)
+      document.removeEventListener('keydown', esc)
+    }
+  }, [open])
+  const me = profiles.find((p) => p.id === current) ?? profiles[0]
+  const name = (p: Profile) => p.name || L('শিক্ষার্থী', 'Learner')
+  return (
+    <div ref={box} className="relative mt-3 w-full sm:max-w-sm">
+      <span className="mb-1 block text-sm font-bold text-ink/60">{L('কার গ্রেড দেখবে?', 'Whose grades?')}</span>
+      <button
+        type="button"
+        onClick={() => setOpen(!open)}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        className="lift flex w-full items-center gap-3 rounded-full bg-white py-1.5 pl-1.5 pr-4 text-left text-lg font-bold shadow"
+      >
+        <Avatar profile={me} size={36} />
+        <span className="min-w-0 flex-1 truncate">{name(me)}</span>
+        <ChevronDown size={22} className={`shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
+      </button>
+      {open && (
+        <ul role="listbox" className="absolute z-20 mt-2 max-h-80 w-full overflow-y-auto rounded-3xl bg-white p-1.5 shadow-lg">
+          {profiles.map((p) => (
+            <li key={p.id}>
+              <button
+                type="button"
+                role="option"
+                aria-selected={p.id === me.id}
+                onClick={() => {
+                  onPick(p.id)
+                  setOpen(false)
+                }}
+                className={`flex w-full items-center gap-3 rounded-full py-1.5 pl-1.5 pr-4 text-left text-lg font-bold ${p.id === me.id ? 'bg-ink text-white' : 'hover:bg-cream'}`}
+              >
+                <Avatar profile={p} size={32} />
+                <span className="min-w-0 flex-1 truncate">{name(p)}</span>
+                {p.id === me.id && <Check size={20} className="shrink-0" />}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   )
 }
 

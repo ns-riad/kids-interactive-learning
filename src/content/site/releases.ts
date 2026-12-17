@@ -11,6 +11,15 @@ export const developer = {
 export const releaseNotes: { date: string; title: Bi; body: Bi; to: string }[] = [
   {
     date: releaseDate,
+    title: { en: 'Achievements, and classes up to 5', bn: 'অর্জন পাতা, আর পঞ্চম শ্রেণি পর্যন্ত' },
+    body: {
+      en: 'Stickers and medals now live together on the Achievements page, the home shortcuts are in a clearer order, and a learner can now be in any class up to Class 5.',
+      bn: 'স্টিকার আর পদক এখন একসাথে অর্জন পাতায়, হোমের বোতামগুলো আরও সহজ ক্রমে সাজানো, আর শিক্ষার্থী এখন পঞ্চম শ্রেণি পর্যন্ত যেকোনো শ্রেণি বাছতে পারে।',
+    },
+    to: '/achievements',
+  },
+  {
+    date: releaseDate,
     title: { en: 'See where you stand', bn: 'লিডারবোর্ডে নিজের জায়গা দেখো' },
     body: {
       en: 'Leaderboards for this week, this month and all time: for everyone, your country and your district, by subject and by game. Only nicknames and pictures are shown.',
@@ -22,8 +31,8 @@ export const releaseNotes: { date: string; title: Bi; body: Bi; to: string }[] =
     date: releaseDate,
     title: { en: 'Ratings like chess', bn: 'দাবার মতো রেটিং' },
     body: {
-      en: 'Every quiz question and puzzle level now counts towards a rating, and a right answer to a hard question counts more. Find your ratings on the Medals page.',
-      bn: 'প্রতিটি কুইজের প্রশ্ন আর খেলার ধাপ এখন রেটিংয়ে যোগ হয়; কঠিন প্রশ্নে ঠিক উত্তর দিলে বেশি বাড়ে। নিজের রেটিং পদকের পাতায় দেখো।',
+      en: 'Every quiz question and puzzle level now counts towards a rating, and a right answer to a hard question counts more. Find your ratings on the Achievements page, under Medals.',
+      bn: 'প্রতিটি কুইজের প্রশ্ন আর খেলার ধাপ এখন রেটিংয়ে যোগ হয়; কঠিন প্রশ্নে ঠিক উত্তর দিলে বেশি বাড়ে। নিজের রেটিং অর্জন পাতার পদক অংশে দেখো।',
     },
     to: '/leaderboards?mode=rating',
   },
@@ -31,10 +40,10 @@ export const releaseNotes: { date: string; title: Bi; body: Bi; to: string }[] =
     date: releaseDate,
     title: { en: 'Weekly challenge medals', bn: 'সাপ্তাহিক চ্যালেঞ্জের পদক' },
     body: {
-      en: 'The top 10 of each class by Sunday night win a medal for the sticker book.',
-      bn: 'রবিবার রাতের হিসাবে প্রতিটি শ্রেণির প্রথম ১০ জন স্টিকার বইয়ের জন্য একটি পদক পায়।',
+      en: 'The top 10 of each class by Sunday night win a medal, kept on the Achievements page.',
+      bn: 'রবিবার রাতের হিসাবে প্রতিটি শ্রেণির প্রথম ১০ জন একটি পদক পায়, যা অর্জন পাতায় থাকে।',
     },
-    to: '/stickers?tab=medals',
+    to: '/achievements?tab=medals',
   },
   {
     date: '2026-12-16',
@@ -64,7 +73,7 @@ export const releaseNotes: { date: string; title: Bi; body: Bi; to: string }[] =
     date: '2026-12-16',
     title: { en: 'Celebrate your learning', bn: 'শেখার আনন্দ উদ্‌যাপন' },
     body: { en: 'Tap a sticker or medal for a closer look, and work towards your weekly learning goal.', bn: 'স্টিকার বা পদকে চাপ দিয়ে বড় করে দেখো, আর সপ্তাহের শেখার লক্ষ্য পূরণ করো।' },
-    to: '/stickers',
+    to: '/achievements',
   },
 ]
 export function formatReleaseDate(date: string, lang: 'bn' | 'en', full = false) {

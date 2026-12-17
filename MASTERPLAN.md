@@ -4,7 +4,7 @@ The single place to see what this project is, what is done and what comes next.
 **Read this file first before any work**, then the module plan you will work on.
 **Update it in the same change** whenever you finish, start or re-plan something (see section 8, "How to work on this project").
 
-Last updated: 2026-12-17
+Last updated: 2026-12-17 (UI consistency round)
 
 ---
 
@@ -48,7 +48,7 @@ Khelaghor Kids
 │   └── Privacy page, progress backup and restore ......... [x]
 ├── Drawing on book pages and My drawings ................. [x]  docs/plans/drawing-and-rewards.md
 │   └── Trace-the-dots, print a drawing, weekly goal ...... [x]
-├── Rewards: 180 stickers, achievement medals ............. [x]  docs/plans/drawing-and-rewards.md#rewards
+├── Rewards: Achievements page (180 stickers, medals) ..... [x]  docs/plans/drawing-and-rewards.md#rewards
 ├── Voice (ElevenLabs clips and device voice) ............. [~]  docs/plans/voice.md
 ├── Explore further (enrichment track) .................... [~]  docs/plans/explore.md
 ├── Analytics, activity history, leaderboards ............ [x]  docs/plans/analytics-and-leaderboards.md
@@ -127,7 +127,7 @@ The owner may reorder this list. Take the top item that is not blocked.
 ## 6. Platform and app shell (done)
 
 - [x] Routes: `/` (learner home), `/profiles`, `/book/:bookId`, `/book/:bookId/:no` (lesson player), `/review`,
-  `/quizzes`, `/grades`, `/explore`, `/teach`, `/preschool/...`, `/stickers`, `/drawings`, `/parents`, `/play/...`
+  `/quizzes`, `/grades`, `/explore`, `/teach`, `/preschool/...`, `/achievements` (old `/stickers` still works), `/drawings`, `/parents`, `/play/...`
   (live quiz, lazy-loaded). Old v1 routes redirect.
 - [x] Child profiles on the device (nickname and avatar only), several children per device.
 - [x] Progress store v2 in localStorage (`khelaghor.progress.v2`) with migration from v1. Shape: see
@@ -150,6 +150,11 @@ The owner may reorder this list. Take the top item that is not blocked.
   page error shows a friendly Reload / Home card (`src/components/PageGuard.tsx`), and the live quiz shows
   "Opening…" while it downloads. Checked by publishing a second build while an old page was open.
 - [x] Responsive layouts checked on phone (390 px), tablet and desktop (1280 px) in both languages.
+- [x] UI consistency round (2026-12-17): learners can be in any class up to Class 5 (books for 3 to 5 come
+  later); even grids for class, picture and colour choices; Gradebook learner dropdown and two-line subject
+  bars; Creative zone header as three fact tiles; Live quiz PIN box no longer opens the keyboard; tidy report
+  rows; no sideways scrolling on All quizzes; short English leaderboard period names. Phone and desktop checked
+  in both languages with the same component sizes.
 
 ## 7. Standing decisions and constraints
 

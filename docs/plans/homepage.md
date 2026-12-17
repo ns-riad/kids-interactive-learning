@@ -96,6 +96,15 @@ Status: implemented 2026-12-16. The optional moving ticker remains deferred.
 - [x] Cover sizes reserve room for the extra row. Short desktop windows use horizontal Pre-School cards too.
 - [x] Checked all class shelves in both languages, short desktop windows, large screens and mobile.
 
+## Shortcut order and even layout (2026-12-17)
+
+- [x] Order by use, as the owner set it: Creative zone, Achievements, All quizzes, Leaderboards, Gradebook,
+  My drawings, Live quiz (mostly for teachers), Parental control.
+- [x] Phones use a fixed two-column grid (four even rows); labels may wrap to two lines inside their button, so
+  English and Bangla give the same layout. Desktop keeps two rows of four.
+- [x] The shelf offers Pre-School and every class that has books. A learner in Class 3 to 5 starts on the
+  highest class with books and sees a short "books coming soon" line.
+
 - [x] Developer description paragraphs use justified alignment in both languages (2026-12-16).
 
 - [x] Rewrote the research biography from the developer's [homepage](https://ns-riad.github.io/) and

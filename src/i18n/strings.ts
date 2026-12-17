@@ -7,7 +7,7 @@ export const strings = {
   back: { bn: 'ফিরে যাই', en: 'Back' },
   home: { bn: 'হোম', en: 'Home' },
   stars: { bn: 'তারা', en: 'Stars' },
-  stickers: { bn: 'স্টিকার বই', en: 'Sticker book' },
+  stickers: { bn: 'অর্জন: স্টিকার ও পদক', en: 'Achievements: stickers and medals' },
   parents: { bn: 'অভিভাবকের নিয়ন্ত্রণ', en: 'Parental Control' },
   tapToHear: { bn: 'শুনতে ছুঁয়ে দাও', en: 'Tap to hear' },
   wellDone: { bn: 'দারুণ!', en: 'Well done!' },

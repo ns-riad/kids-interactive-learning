@@ -53,6 +53,8 @@ Part of the [master plan](../../MASTERPLAN.md). Last updated: 2026-12-15.
 ## Rewards
 
 - [x] Stars for right answers; streaks; points.
+- [x] Renamed (2026-12-17): the page holding the sticker book and the medals is "Achievements" ("অর্জন"), at
+  `#/achievements`; the old `#/stickers` link still opens it.
 - [x] Sticker book (2026-12-15): 180 stickers in 12 themed albums of 15. The first 30 stickers keep their old
   place and price (5 stars), later albums cost 6 to 15 stars each, about 1,700 stars for the full book. A test
   guards the first 30.

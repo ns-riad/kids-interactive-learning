@@ -39,7 +39,7 @@ export function parseBackup(text: string): Backup {
     name: typeof p.name === 'string' ? p.name.slice(0, 40) : '',
     avatar: avatarIds.includes(p.avatar as Profile['avatar']) ? (p.avatar as Profile['avatar']) : 'cat',
     color: typeof p.color === 'string' && /^#[0-9a-fA-F]{3,8}$/.test(p.color) ? p.color : '#ff8a3d',
-    classNo: p.classNo === 0 || p.classNo === 1 || p.classNo === 2 ? p.classNo : 1,
+    classNo: typeof p.classNo === 'number' && Number.isInteger(p.classNo) && p.classNo >= 0 && p.classNo <= 5 ? (p.classNo as Profile['classNo']) : 1,
     createdAt: typeof p.createdAt === 'number' ? p.createdAt : 0,
     ...(typeof p.age === 'number' && Number.isInteger(p.age) && p.age >= 1 && p.age <= 18 ? { age: p.age } : {}),
     ...(typeof p.country === 'string' && /^[A-Z]{2}$|^OTHER$/.test(p.country) ? { country: p.country } : {}),

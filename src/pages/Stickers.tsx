@@ -24,7 +24,7 @@ export function Stickers() {
   const [params] = useSearchParams()
   const [tab, setTab] = useState<Tab>(params.get('tab') === 'medals' ? 'medals' : 'stickers')
   return (
-    <Page title={L('পুরস্কার', 'Rewards')} backTo="/">
+    <Page title={L('অর্জন', 'Achievements')} backTo="/">
       <div className="mx-auto mt-3 grid max-w-md grid-cols-2 gap-2 rounded-full bg-white/70 p-1.5 shadow" role="tablist">
         {(
           [

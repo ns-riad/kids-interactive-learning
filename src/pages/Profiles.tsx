@@ -80,7 +80,7 @@ export function ProfileForm({ initial, onSave, saveLabel }: { initial?: Draft; o
   const { L, N, pick } = useT()
   const [p, setP] = useState<Draft>(initial ?? { name: '', avatar: 'cat', color: avatarColors[0], classNo: 1, country: DEFAULT_COUNTRY })
   const set = (patch: Partial<Draft>) => setP((x) => ({ ...x, ...patch }))
-  const chip = (on: boolean) => `lift rounded-full px-5 py-2 text-xl font-bold shadow ${on ? 'bg-tiger text-white' : 'bg-white'}`
+  const chip = (on: boolean) => `lift w-full rounded-full px-2 py-2 text-center text-xl leading-snug font-bold shadow ${on ? 'bg-tiger text-white' : 'bg-white'}`
 
   return (
     <form
@@ -101,7 +101,7 @@ export function ProfileForm({ initial, onSave, saveLabel }: { initial?: Draft; o
       </label>
       <fieldset>
         <legend className="mb-2 text-xl font-bold">{L('ছবি', 'Picture')}</legend>
-        <div className="flex flex-wrap gap-2">
+        <div className="grid w-fit grid-cols-4 gap-2 sm:grid-cols-8">
           {avatarIds.map((a) => {
             const Icon = avatarIcons[a]
             return (
@@ -120,7 +120,7 @@ export function ProfileForm({ initial, onSave, saveLabel }: { initial?: Draft; o
       </fieldset>
       <fieldset>
         <legend className="mb-2 text-xl font-bold">{L('রং', 'Colour')}</legend>
-        <div className="flex flex-wrap gap-2">
+        <div className="grid w-fit grid-cols-6 gap-2">
           {avatarColors.map((c) => (
             <button
               type="button"
@@ -137,9 +137,10 @@ export function ProfileForm({ initial, onSave, saveLabel }: { initial?: Draft; o
       </fieldset>
       <fieldset>
         <legend className="mb-2 text-xl font-bold">{L('কোন শ্রেণি?', 'Which class?')}</legend>
-        <div className="flex flex-wrap gap-2">
+        {/* Six classes in equal cells: two per row on a phone, three on a wider screen. */}
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {classNos.map((c) => (
-            <button key={c} type="button" className={chip(p.classNo === c)} onClick={() => set({ classNo: c })}>
+            <button key={c} type="button" aria-pressed={p.classNo === c} className={chip(p.classNo === c)} onClick={() => set({ classNo: c })}>
               {pick(classTitle(c))}
             </button>
           ))}

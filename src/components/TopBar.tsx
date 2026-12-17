@@ -79,7 +79,7 @@ export function TopBar({ title, backTo }: { title?: string; backTo?: string }) {
         </Link>
       )}
       <Link
-        to="/stickers"
+        to="/achievements"
         className="lift flex h-12 shrink-0 items-center gap-1.5 rounded-full bg-sun px-3 text-xl font-bold shadow sm:px-4"
         aria-label={`${t('stars')}: ${stars}`}
         title={t('stickers')}

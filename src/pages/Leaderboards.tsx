@@ -20,8 +20,8 @@ import type { Bi } from '../lib/types'
 
 type Cat = { id: string; title: Bi; unit: 'xp' | 'stars' | 'points' | 'rating' }
 const PERIODS: { id: string; title: Bi }[] = [
-  { id: 'week', title: { bn: 'এই সপ্তাহ', en: 'This week' } },
-  { id: 'month', title: { bn: 'এই মাস', en: 'This month' } },
+  { id: 'week', title: { bn: 'এই সপ্তাহ', en: 'Week' } },
+  { id: 'month', title: { bn: 'এই মাস', en: 'Month' } },
   { id: 'all', title: { bn: 'সব সময়', en: 'All time' } },
 ]
 const MEDALS = ['#f5b301', '#9aa6b2', '#c77b3f']
@@ -196,8 +196,8 @@ export function Leaderboards() {
               <p className="text-lg">
                 <b>{L('সাপ্তাহিক চ্যালেঞ্জ:', 'Weekly challenge:')}</b>{' '}
                 {L(
-                  'রবিবার রাতের হিসাবে প্রতিটি শ্রেণির প্রথম ১০ জন একটি পদক পাবে। পদকগুলো স্টিকার বইয়ের পদক পাতায় থাকবে।',
-                  'the top 10 of each class by Sunday night win a medal. Find your medals in the sticker book.',
+                  'রবিবার রাতের হিসাবে প্রতিটি শ্রেণির প্রথম ১০ জন একটি পদক পাবে। পদকগুলো অর্জন পাতার পদক অংশে থাকবে।',
+                  'the top 10 of each class by Sunday night win a medal. Find your medals under Achievements.',
                 )}{' '}
                 {cat.id !== `class${classNo}` && (
                   <button onClick={() => set('cat', `class${classNo}`)} className="font-bold text-grape underline underline-offset-4">
