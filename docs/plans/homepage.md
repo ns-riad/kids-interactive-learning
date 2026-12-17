@@ -45,7 +45,7 @@ Status: implemented 2026-12-16. The optional moving ticker remains deferred.
 
 ## Footer and developer identity
 
-- [x] Footer (2026-12-16): one centred line, "© 2026 Khelaghor Kids · Developed by **Md Nazmus Shakib Riad** ·
+- [x] Footer (2026-12-16): one centred line, "© 2026 Khelaghor · Developed by **Md Nazmus Shakib Riad** ·
   Last updated: December 2026 · What's new", then the NCTB and ElevenLabs credits in small print. On phones it
   stacks, centred. The name is a blue link to `/about` (biography and contact), in Bangla মোঃ নাজমুস সাকিব রিয়াদ.
   A two-sided layout was tried and dropped: it looked unnatural.
@@ -53,7 +53,7 @@ Status: implemented 2026-12-16. The optional moving ticker remains deferred.
   the owner) on a navy panel, name, role, university, website and email, then the short biography and the
   site's purpose. Bangla and English, phone and desktop.
 
-- [x] Footer: "© 2026 Khelaghor Kids · Developed by Md Nazmus Shakib Riad".
+- [x] Footer: "© 2026 Khelaghor · Developed by Md Nazmus Shakib Riad".
 - [x] Bilingual About developer, Contact developer and What's new links.
 - [x] `/about` presents a concise biography and the learning site's purpose, plus personal-site and email links.
 - Source: [developer's personal site](https://ns-riad.github.io/), reviewed 2026-12-16. It describes Md Nazmus

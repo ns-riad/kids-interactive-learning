@@ -5,7 +5,7 @@ import { developer, formatReleaseDate, releaseDate } from '../content/site/relea
 const link = 'font-bold text-sky-700 underline decoration-sky-700/40 underline-offset-2 hover:text-sky-800 hover:decoration-sky-800'
 
 /**
- * Footer: one centred line, "© 2026 Khelaghor Kids · Developed by … · Last updated … · What's new"
+ * Footer: one centred line, "© 2026 Khelaghor · Developed by … · Last updated … · What's new"
  * (stacked on phones), then the content credits in small print.
  * The developer's name links to the About page (biography and contact).
  */
@@ -20,7 +20,7 @@ export function HomeFooter() {
     <footer className="home-footer mt-5 border-t border-ink/10 pt-3 text-sm text-ink/70">
       <div className="flex flex-col items-center gap-1 text-center md:flex-row md:flex-wrap md:justify-center md:gap-0">
         <p className="flex flex-wrap justify-center gap-x-2 md:block">
-          <span className="whitespace-nowrap">© {N(2026)} Khelaghor Kids</span>
+          <span className="whitespace-nowrap">© {N(2026)} Khelaghor</span>
           <span aria-hidden className="hidden text-ink/35 md:mx-2 md:inline">
             ·
           </span>
