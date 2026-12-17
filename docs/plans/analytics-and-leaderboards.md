@@ -274,7 +274,7 @@ dashboard daily stays far below 50,000 reads.
 `src/pages/Privacy.tsx` must list, in both languages: nickname, avatar, class, optional age, country and
 district; the anonymous device id; device type, OS, language and app version; pages opened, lessons,
 quizzes, answers (right or wrong), games and live quiz results; that raw activity is deleted after 90 days
-and summaries are kept; that nicknames can appear on leaderboards unless a grown-up hides them; how to ask
+and summaries are kept; that nicknames appear on leaderboards, and a grown-up may ask the site owner to hide one; how to ask
 for deletion. No IP addresses, GPS, birth dates, photos or full names are stored.
 
 ## 12. Phases and acceptance checks
@@ -544,7 +544,7 @@ errors.
 | Per-learner board scores of a day: XP, XP per subject, Creative zone stars per game, live quiz points | `scripts/analytics/aggregate.mjs` (`perChild[id].board`) |
 | Keeping the scores on `students/{id}.periods` and writing the boards each run | `scripts/analytics/rollup.mjs` (`boards()`) |
 | Children's page `#/leaderboards` (links on the home page, in Creative zone and on every game's ladder page) | `src/pages/Leaderboards.tsx`, `src/lib/analytics/boardMath.ts`, `src/lib/analytics/boardsCloud.ts` |
-| "Show on the leaderboards" switch per learner in Parental control (on by default) | `src/pages/Parents.tsx`, `Profile.hideFromBoards`, registry field `hidden` |
+| "Show on the leaderboards" switch per learner in Parental control (on by default; replaced on 2026-12-17 by a request the owner approves, section 21) | `src/pages/Parents.tsx`, `Profile.hideFromBoards`, registry field `hidden` |
 | Admin: the boards children see with a Hide action, the hidden learners list, hide or show in the learner drawer | `src/admin/tabs/Leaderboards.tsx`, `src/admin/tabs/Students.tsx` |
 | Rules: boards readable by any device (anonymous sign-in), written only by the job; `hidden` writable by the device; `adminHidden` only by the admin | `firestore.rules`, `tests/rules/students.rules.test.ts` |
 
@@ -559,7 +559,7 @@ errors.
 `students/{id}` (its `periods`). Place = 1 + learners on the ladder with a higher score; learners with
 the same score share a place. The page highlights the learner's own row by student code.
 
-**Left out of every board:** deleted learners, learners a grown-up hid (`hidden`), learners the admin
+**Left out of every board:** deleted learners, learners a grown-up hid (`hidden`; since 2026-12-17 only a request, section 21), learners the admin
 hid (`adminHidden`), and anyone with no points in that period and category. Places with no learner
 left have their documents removed.
 
@@ -662,6 +662,24 @@ the rating boards and the Medals tab on a phone width in both languages, and at 
 - Regression: `BASE_URL=http://localhost:5173/ node tests/e2e/leaderboard-navigation.e2e.mjs`.
   Uses mocked board reads and checks both languages, mobile/desktop, category selection, keyboard radio
   controls, menu dismissal, mode switching and the homepage's equal four-by-two shortcut layout.
+
+## 21. Hiding a name: a request the owner approves (2026-12-17)
+
+The owner decided that a grown-up should not be able to take a name off the boards alone: the Parental
+control gate is a sum a Class 2 child can solve, and a parent unhappy with a place could hide the child,
+which defeats the boards. So:
+
+- Parental control shows "Shown on the leaderboards" and an **Ask to hide** button (with a confirm). The
+  request is the existing registry field `hidden: true` (no rules change). It can be withdrawn.
+- **Only `adminHidden` hides.** The daily job ignores `hidden` (`visible()` in `scripts/analytics/boards.mjs`).
+- Dashboard, Leaderboards tab: **Requests to hide** lists learners with `hidden` and no decision, with
+  **Approve: hide** (`adminHidden: true`) and **Decline: keep shown** (`adminHidden: false`). The hidden
+  list shows why each name is hidden.
+- Parental control reads the decision (one read) and says "request sent", "hidden by the site owner" or
+  "kept on the leaderboards".
+- Learners a grown-up switched off before this change become pending requests and are shown again from
+  the next nightly run until the owner approves.
+- Privacy page, the children's page and What's new now say a grown-up can ask, and the owner decides.
 
 ## 20. Not built yet (optional extras)
 

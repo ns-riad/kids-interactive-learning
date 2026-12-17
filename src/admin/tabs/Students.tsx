@@ -303,7 +303,8 @@ function Drawer({ s, onClose, onDeleted }: { s: Student; onClose: () => void; on
             <dd>{f.digits(String(s.devices?.length ?? 0))}</dd>
             <dt className="text-[var(--text-secondary)]">{L('লিডারবোর্ড', 'Leaderboards')}</dt>
             <dd className="flex flex-wrap items-center gap-2">
-              {s.hidden ? L('অভিভাবক লুকিয়েছেন', 'Hidden by a grown-up') : adminHidden ? L('অ্যাডমিন লুকিয়েছেন', 'Hidden by the admin') : L('দেখানো হয়', 'Shown')}
+              {adminHidden ? L('লুকানো', 'Hidden') : L('দেখানো হয়', 'Shown')}
+              {s.hidden && hiddenNow === null && s.adminHidden === undefined ? L(' (অভিভাবক লুকাতে অনুরোধ করেছেন)', ' (a grown-up asked to hide)') : ''}
               <button
                 onClick={() => {
                   const v = !adminHidden

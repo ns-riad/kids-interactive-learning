@@ -106,7 +106,8 @@ export function Leaderboards() {
     cat.unit === 'rating' ? N(n) : cat.unit === 'xp' ? `${N(n)} XP` : cat.unit === 'stars' ? L(`${N(n)} তারা`, `${n} ${n === 1 ? 'star' : 'stars'}`) : L(`${N(n)} পয়েন্ট`, `${n} points`)
   const me = profile ? studentCode(profile.id) : null
   const mine = state && 'mine' in state ? state.mine : null
-  const hidden = !!(profile?.hideFromBoards || mine?.hidden || mine?.adminHidden)
+  // Only the site owner hides a name; a grown-up's request waits for the owner's decision.
+  const hidden = !!mine?.adminHidden
   const myScore = board && profile ? scoreOf(mine, period, board.key, cat.id, profile.classNo) : 0
   const myRank = b && myScore > 0 ? rankOn(b.ladder, myScore) : null
   const myRating = rating ? mine?.ratings?.[cat.id.slice(7)] : undefined
@@ -262,8 +263,7 @@ export function Leaderboards() {
           </section>
           <p className="mt-3 text-center text-base text-ink/60">
             {L('প্রতি রাতে একবার হালনাগাদ হয়', 'Updated once every night')}
-            {updated ? L(` (শেষ হিসাব: ${updated})`, ` (last counted: ${updated})`) : ''}.{' '}
-            {L('শুধু ডাকনাম আর ছবি দেখানো হয়; অভিভাবক চাইলে অভিভাবকের নিয়ন্ত্রণ থেকে নাম লুকাতে পারেন।', 'Only nicknames and pictures are shown; a grown-up can hide a name in Parental control.')}
+            {updated ? L(` (শেষ হিসাব: ${updated})`, ` (last counted: ${updated})`) : ''}. {L('শুধু ডাকনাম আর ছবি দেখানো হয়।', 'Only nicknames and pictures are shown.')}
           </p>
         </>
       )}

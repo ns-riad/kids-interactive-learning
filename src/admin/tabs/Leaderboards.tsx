@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { useT } from '../../i18n/useT'
 import type { BoardDoc, Entry } from '../../lib/analytics/boardMath'
 import { GAMES } from '../../thinking/ladder'
-import { DataTable, Empty, type Col } from '../charts'
+import { DataTable, Empty, useFmt, type Col } from '../charts'
 import { loadBoard, setAdminHidden, type Student } from '../data'
 import { classLabel, countryName, dateLabel, districtName, timeLabel } from '../labels'
 import { Grid, Note, Pic } from '../shell'
@@ -15,6 +15,7 @@ const scopeOf = (kind: 'c' | 'd', name: string) => `${kind}-${name.replace(/[^A-
 /** The boards children see, with the administrator's hide action for an unsuitable nickname. */
 export default function Leaderboards() {
   const { L, lang, pick } = useT()
+  const f = useFmt()
   const { list } = useStudents()
   const [period, setPeriod] = useState('week')
   const [scope, setScope] = useState('all')
@@ -94,7 +95,44 @@ export default function Leaderboards() {
     { key: 's', label: L('স্কোর', 'Score'), value: (e) => e.s, num: true },
     { key: 'act', label: '', value: () => '', render: (e) => hideButton(byCode.get(e.k)) },
   ]
-  const hidden = students.filter((s) => s.hidden || s.adminHidden)
+  // A grown-up's request (hidden) waits until the owner approves (adminHidden true) or declines (false).
+  const requests = students.filter((s) => s.hidden && s.adminHidden === undefined && !s.deleted)
+  const hidden = students.filter((s) => s.adminHidden)
+  const decide = (s: Student) => (
+    <span className="inline-flex gap-1">
+      <button
+        disabled={busy === s.id}
+        onClick={() => void hide(s, true)}
+        className="inline-flex items-center gap-1 rounded-lg bg-[var(--series-1)] px-2 py-0.5 text-xs text-white hover:opacity-90 disabled:opacity-50"
+      >
+        <EyeOff size={14} /> {L('অনুমোদন: লুকাও', 'Approve: hide')}
+      </button>
+      <button
+        disabled={busy === s.id}
+        onClick={() => void hide(s, false)}
+        className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-white px-2 py-0.5 text-xs hover:bg-[var(--page-plane)] disabled:opacity-50"
+      >
+        <Eye size={14} /> {L('না: দেখানো থাকুক', 'Decline: keep shown')}
+      </button>
+    </span>
+  )
+  const requestCols: Col<Student>[] = [
+    {
+      key: 'n',
+      label: L('ডাকনাম', 'Nickname'),
+      value: (s) => s.nickname,
+      render: (s) => (
+        <span className="inline-flex items-center gap-1.5">
+          <Pic avatar={s.avatar} color={s.color} /> {s.nickname}
+        </span>
+      ),
+    },
+    { key: 'k', label: L('কোড', 'Code'), value: (s) => s.code },
+    { key: 'cl', label: L('শ্রেণি', 'Class'), value: (s) => classLabel(s.classNo, L) },
+    { key: 'xp', label: 'XP', value: (s) => s.totals?.xp ?? 0, num: true },
+    { key: 'seen', label: L('শেষ দেখা', 'Last seen'), value: (s) => s.lastSeenAt ?? 0, render: (s) => (s.lastSeenAt ? timeLabel(s.lastSeenAt, lang) : '–') },
+    { key: 'act', label: '', value: () => '', render: decide },
+  ]
   const hiddenCols: Col<Student>[] = [
     {
       key: 'n',
@@ -107,9 +145,9 @@ export default function Leaderboards() {
       ),
     },
     { key: 'k', label: L('কোড', 'Code'), value: (s) => s.code },
-    { key: 'by', label: L('কে লুকিয়েছে', 'Hidden by'), value: (s) => [s.hidden ? L('অভিভাবক', 'grown-up') : '', s.adminHidden ? L('অ্যাডমিন', 'admin') : ''].filter(Boolean).join(', ') },
+    { key: 'by', label: L('কেন', 'Why'), value: (s) => (s.hidden ? L('অভিভাবকের অনুরোধে', 'a grown-up asked') : L('পরিচালকের সিদ্ধান্তে', 'the owner chose')) },
     { key: 'seen', label: L('শেষ দেখা', 'Last seen'), value: (s) => s.lastSeenAt ?? 0, render: (s) => (s.lastSeenAt ? timeLabel(s.lastSeenAt, lang) : '–') },
-    { key: 'act', label: '', value: () => '', render: (s) => (s.adminHidden ? hideButton(s) : null) },
+    { key: 'act', label: '', value: () => '', render: (s) => hideButton(s) },
   ]
 
   return (
@@ -162,6 +200,16 @@ export default function Leaderboards() {
           </>
         )}
       </section>
+      <section className="admin-card mb-4 p-4">
+        <h3 className="mb-1 text-base font-semibold">
+          {L('লুকানোর অনুরোধ', 'Requests to hide')}
+          {requests.length > 0 && <span className="num ml-2 rounded-full bg-[var(--series-1)] px-2 py-0.5 text-xs text-white">{f.digits(String(requests.length))}</span>}
+        </h3>
+        <p className="mb-2 text-xs text-[var(--text-secondary)]">
+          {L('অভিভাবকের নিয়ন্ত্রণ থেকে পাঠানো অনুরোধ। অনুমোদন না দেওয়া পর্যন্ত নাম লিডারবোর্ডে থাকে।', 'Sent from Parental control. The name stays on the boards until you approve.')}
+        </p>
+        {requests.length ? <DataTable cols={requestCols} rows={requests} pageSize={20} /> : <p className="py-3 text-sm text-[var(--text-secondary)]">{L('কোনো অনুরোধ নেই।', 'No requests waiting.')}</p>}
+      </section>
       <Grid>
         <section className="admin-card p-4 lg:col-span-2">
           <h3 className="mb-2 text-base font-semibold">{L('লিডারবোর্ডে লুকানো শিক্ষার্থী', 'Learners hidden from the boards')}</h3>
@@ -170,8 +218,8 @@ export default function Leaderboards() {
       </Grid>
       <Note>
         {L(
-          'বোর্ড প্রতি রাতে দৈনিক কাজে তৈরি হয়, তাই লুকানো বা আবার দেখানো পরের দিনের বোর্ডে দেখা যাবে। অভিভাবক লুকালে শুধু অভিভাবকই আবার দেখাতে পারেন (অভিভাবকের নিয়ন্ত্রণ থেকে)।',
-          'Boards are made by the daily job every night, so hiding or showing again appears on the next day’s boards. A learner hidden by a grown-up can be shown again only by that grown-up (in Parental control).',
+          'বোর্ড প্রতি রাতে দৈনিক কাজে তৈরি হয়, তাই লুকানো বা আবার দেখানো পরের দিনের বোর্ডে দেখা যাবে। শুধু আপনিই নাম লুকাতে পারেন; অভিভাবক শুধু অনুরোধ পাঠান।',
+          'Boards are made by the daily job every night, so hiding or showing again appears on the next day’s boards. Only you can hide a name; a grown-up can only send a request.',
         )}
       </Note>
     </>

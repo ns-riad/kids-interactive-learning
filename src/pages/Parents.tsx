@@ -20,7 +20,7 @@ import {
   Users,
   Volume2,
 } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Avatar } from '../components/Avatar'
 import { AccountCard } from '../components/cloud/AccountCard'
@@ -29,6 +29,7 @@ import { GrownUpGate } from '../components/GrownUpGate'
 import { useCloud } from '../lib/cloud/CloudContext'
 import { willDelete } from '../lib/analytics/registry'
 import { studentCode } from '../lib/analytics/studentCode'
+import { importOrReload } from '../lib/newVersion'
 import { cardQuizItemById } from '../lib/customCards'
 import { activityOfTeach } from '../lib/teaching'
 import { Page } from '../components/Page'
@@ -143,11 +144,7 @@ function ParentDashboard() {
                   </button>
                 </div>
                 <ChildClasses childId={p.id} name={p.name} />
-                <label className="mt-2 flex cursor-pointer items-center gap-2 px-1 text-base">
-                  <input type="checkbox" checked={!p.hideFromBoards} onChange={(e) => store.updateProfile(p.id, { hideFromBoards: !e.target.checked })} className="size-5 shrink-0 accent-leaf" />
-                  <Trophy size={18} className="shrink-0 text-sun" />
-                  <span>{L('লিডারবোর্ডে দেখাও (শুধু ডাকনাম আর ছবি)', 'Show on the leaderboards (nickname and picture only)')}</span>
-                </label>
+                <HideRequest profile={p} onChange={(requested) => store.updateProfile(p.id, { hideFromBoards: requested })} />
                 {editing === p.id && (
                   <ProfileForm
                     initial={p}
@@ -296,6 +293,65 @@ function ParentDashboard() {
 }
 
 /** Save a child's progress to a file, or bring one back (merged with this device). */
+/**
+ * Leaderboards: every learner is shown by nickname and picture. A grown-up can only ask the site owner
+ * to hide a name; the owner approves or declines it in the dashboard, so a child (or a parent unhappy
+ * with a place) cannot take a name off the boards on their own.
+ */
+function HideRequest({ profile: p, onChange }: { profile: Profile; onChange: (requested: boolean) => void }) {
+  const { L } = useT()
+  // The owner's decision: true hidden, false kept on the boards, undefined not decided (or offline).
+  const [owner, setOwner] = useState<boolean | undefined>(undefined)
+  useEffect(() => {
+    let live = true
+    importOrReload(() => import('../lib/analytics/boardsCloud'))
+      .then((c) => c.loadMine(p.id))
+      .then((m) => live && setOwner(m?.adminHidden))
+      .catch(() => {})
+    return () => {
+      live = false
+    }
+  }, [p.id])
+  const btn = 'lift ml-auto shrink-0 rounded-full bg-white px-3 py-1 text-sm font-bold text-grape shadow'
+  const text =
+    owner === true
+      ? L('সাইটের পরিচালক এই নামটি লিডারবোর্ডে লুকিয়েছেন।', 'The site owner has hidden this name from the leaderboards.')
+      : p.hideFromBoards && owner === false
+        ? L('সাইটের পরিচালক নামটি লিডারবোর্ডে রেখেছেন।', 'The site owner kept this name on the leaderboards.')
+        : p.hideFromBoards
+          ? L('লুকানোর অনুরোধ পাঠানো হয়েছে। সাইটের পরিচালক সিদ্ধান্ত নেবেন।', 'Request to hide sent. The site owner will decide.')
+          : L('লিডারবোর্ডে দেখানো হয় (শুধু ডাকনাম আর ছবি)।', 'Shown on the leaderboards (nickname and picture only).')
+  return (
+    <div className="mt-2 flex flex-wrap items-center gap-2 px-1 text-base">
+      <Trophy size={18} className="shrink-0 text-sun" />
+      <span className="min-w-0 flex-1">{text}</span>
+      {owner !== true &&
+        (p.hideFromBoards ? (
+          <button onClick={() => onChange(false)} className={btn}>
+            {L('অনুরোধ তুলে নিন', 'Withdraw request')}
+          </button>
+        ) : (
+          <button
+            onClick={() => {
+              if (
+                confirm(
+                  L(
+                    `${p.name}-এর নাম লিডারবোর্ড থেকে লুকাতে সাইটের পরিচালকের কাছে অনুরোধ পাঠাবেন? পরিচালক প্রতিটি অনুরোধ দেখে সিদ্ধান্ত নেন।`,
+                    `Ask the site owner to hide ${p.name}'s name from the leaderboards? The owner reviews each request.`,
+                  ),
+                )
+              )
+                onChange(true)
+            }}
+            className={btn}
+          >
+            {L('লুকানোর অনুরোধ', 'Ask to hide')}
+          </button>
+        ))}
+    </div>
+  )
+}
+
 function BackupCard({ viewed }: { viewed: Profile | undefined }) {
   const { L } = useT()
   const data = useProgress()

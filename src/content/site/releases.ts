@@ -13,8 +13,8 @@ export const releaseNotes: { date: string; title: Bi; body: Bi; to: string }[] =
     date: releaseDate,
     title: { en: 'See where you stand', bn: 'লিডারবোর্ডে নিজের জায়গা দেখো' },
     body: {
-      en: 'Leaderboards for this week, this month and all time: for everyone, your country and your district, by subject and by game. A grown-up can hide a name in Parental control.',
-      bn: 'এই সপ্তাহ, এই মাস ও সব সময়ের লিডারবোর্ড: সবার, নিজের দেশের ও জেলার, বিষয় আর খেলা অনুযায়ী। অভিভাবক চাইলে অভিভাবকের নিয়ন্ত্রণ থেকে নাম লুকাতে পারেন।',
+      en: 'Leaderboards for this week, this month and all time: for everyone, your country and your district, by subject and by game. Only nicknames and pictures are shown.',
+      bn: 'এই সপ্তাহ, এই মাস ও সব সময়ের লিডারবোর্ড: সবার, নিজের দেশের ও জেলার, বিষয় আর খেলা অনুযায়ী। শুধু ডাকনাম আর ছবি দেখানো হয়।',
     },
     to: '/leaderboards',
   },

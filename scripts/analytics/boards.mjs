@@ -4,7 +4,7 @@
  *
  * Each learner keeps three running scores on students/{id}.periods: this week (Monday to Sunday,
  * Bangladesh days), this month and all time. The job adds each summed day to them, then ranks every
- * learner who is not hidden and writes one document per period and place:
+ * learner the site owner has not hidden (adminHidden) and writes one document per period and place:
  *   leaderboards/{period}_{scope}   period: week | month | all;  scope: all | c-<country> | d-<district>
  * holding, per category, the top 20 (nickname, avatar, colour, class, score, student code) and a short
  * ladder of scores, so a child finds their own rank from one read.
@@ -134,7 +134,9 @@ export function weeklyAwards(weekDoc, students) {
 /** True when a Bangladesh day is a Sunday, the last day of a week. */
 export const endsWeek = (date) => new Date(date + 'T00:00:00Z').getUTCDay() === 0
 
-const visible = (s) => !s.deleted && !s.hidden && !s.adminHidden
+// Only the site owner hides a learner. `hidden` is a grown-up's request to hide (from Parental control):
+// it waits for the owner, who approves it (adminHidden true) or declines it (adminHidden false).
+const visible = (s) => !s.deleted && !s.adminHidden
 
 /**
  * Every board document for the periods ending on `date`.

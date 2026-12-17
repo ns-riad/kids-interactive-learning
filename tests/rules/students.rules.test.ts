@@ -71,12 +71,13 @@ d('student registry rules', { timeout: 20000 }, () => {
     )
   })
 
-  it('leaderboards: a grown-up hides a learner from the device; only the admin sets adminHidden', async () => {
+  it('leaderboards: a grown-up asks to hide from the device; only the admin decides (adminHidden)', async () => {
     await assertSucceeds(updateDoc(doc(anon('dev1'), 'students/k1'), { hidden: true, devices: arrayUnion('dev1'), updatedAt: serverTimestamp() }))
     await assertFails(updateDoc(doc(anon('dev1'), 'students/k1'), { hidden: 'yes', devices: arrayUnion('dev1'), updatedAt: serverTimestamp() }))
     await assertFails(updateDoc(doc(anon('dev1'), 'students/k1'), { adminHidden: false, devices: arrayUnion('dev1'), updatedAt: serverTimestamp() }))
     await assertFails(updateDoc(doc(grown('parent'), 'students/k1'), { adminHidden: true }))
     await assertSucceeds(updateDoc(doc(grown('boss'), 'students/k1'), { adminHidden: true }))
+    await assertSucceeds(updateDoc(doc(grown('boss'), 'students/k1'), { adminHidden: false }))
     await assertFails(updateDoc(doc(grown('boss'), 'students/k1'), { nickname: 'x' }))
   })
 

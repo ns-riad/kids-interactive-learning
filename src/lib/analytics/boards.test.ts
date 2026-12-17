@@ -43,14 +43,14 @@ describe('leaderboards', () => {
     expect(q.week).toEqual(p.week)
   })
 
-  it('ranks with ties, leaves out hidden learners and builds places', () => {
+  it('ranks with ties, leaves out learners the owner hid, and builds places', () => {
     const per = (xp: number) => ({ week: { key: '2026-12-14', xp, subj: { math: xp }, stars: {}, live: 0 } })
     const docs = buildBoards(
       [
         kid('a', { periods: per(50) }),
         kid('b', { periods: per(80), district: 'Sylhet' }),
         kid('c', { periods: per(50) }),
-        kid('d', { periods: per(90), hidden: true }),
+        kid('d', { periods: per(90), hidden: true }), // a grown-up's request only: still shown
         kid('e', { periods: per(95), adminHidden: true }),
         kid('f', { periods: per(99), deleted: true }),
         kid('g', { periods: { week: { key: '2026-12-07', xp: 500 } } }), // last week only
@@ -58,13 +58,13 @@ describe('leaderboards', () => {
       '2026-12-16',
     )
     const all = docs.find((d: { id: string }) => d.id === 'week_all')
-    expect(all.boards.xp.top.map((t: { n: string; rank: number }) => `${t.n}${t.rank}`)).toEqual(['b1', 'a2', 'c2'])
-    expect(all.boards.xp.total).toBe(3)
-    expect(all.boards.math.top[0].s).toBe(80)
-    expect(all.boards.class1.total).toBe(3)
-    expect(JSON.stringify(docs)).not.toMatch(/"n":"(d|e|f)"/)
+    expect(all.boards.xp.top.map((t: { n: string; rank: number }) => `${t.n}${t.rank}`)).toEqual(['d1', 'b2', 'a3', 'c3'])
+    expect(all.boards.xp.total).toBe(4)
+    expect(all.boards.math.top[0].s).toBe(90)
+    expect(all.boards.class1.total).toBe(4)
+    expect(JSON.stringify(docs)).not.toMatch(/"n":"(e|f)"/)
     const dhaka = docs.find((d: { id: string }) => d.id === 'week_d-Dhaka')
-    expect(dhaka.boards.xp.top.map((t: { n: string }) => t.n)).toEqual(['a', 'c'])
+    expect(dhaka.boards.xp.top.map((t: { n: string }) => t.n)).toEqual(['d', 'a', 'c'])
     expect(docs.map((d: { id: string }) => d.id).sort()).toEqual([
       'all_all',
       'all_c-BD',

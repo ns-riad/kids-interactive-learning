@@ -66,7 +66,7 @@ export type Student = {
   devices: string[]
   history: HistoryEvent[]
   deleted: boolean
-  /** Hidden from the leaderboards by a grown-up (Parental control) or by the administrator. */
+  /** hidden: a grown-up asked (Parental control) to hide the name. adminHidden: the owner's decision (true hidden, false kept, missing not decided). Only adminHidden hides. */
   hidden?: boolean
   adminHidden?: boolean
   lastSeenAt?: number

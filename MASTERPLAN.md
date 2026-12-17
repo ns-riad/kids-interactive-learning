@@ -56,7 +56,7 @@ Khelaghor Kids
 │   ├── Phase B: activity sessions (visits, answers) ...... [x]
 │   ├── Phase C: daily summaries, totals, 90-day cleanup ... [x]
 │   ├── Phase D: admin dashboard at #/admin (10 tabs) ..... [x]
-│   ├── Phase E: leaderboards, hide switch, admin hide .... [x]
+│   ├── Phase E: leaderboards, hide requests, admin hide .. [x]
 │   └── Phase F: ratings, weekly challenge medals ......... [x]
 └── Live quiz (Kahoot-style, /play) ....................... [~]  docs/academy-play/IMPLEMENTATION_PLAN.md
     ├── Phase 1: live game, reports, exports .............. [x]  docs/academy-play/IMPLEMENTATION_PROGRESS.md
