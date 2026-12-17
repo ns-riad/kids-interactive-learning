@@ -7,7 +7,7 @@ Status: implemented 2026-12-16. The optional moving ticker remains deferred.
 ## Desktop height
 
 - [x] Compact desktop home with greeting and stats side by side, weekly goal alongside Start and Review,
-  shorter book covers and a single row of shortcuts. Styling is scoped to the home at widths of 960px and up.
+  shorter book covers and two equal rows of four desktop shortcuts. Styling is scoped to the home at widths of 960px and up.
 - [x] Homepage, footer and attribution fit at 1280x720, 1366x768 and 1440x900 in English and Bangla,
   across Pre-School, Class 1 and Class 2 shelves, including long learner names and a completed weekly goal.
 - [x] Preserve NCTB and ElevenLabs attribution. Footer stays in normal document flow and sits at the viewport bottom when content is short.
@@ -89,3 +89,9 @@ Status: implemented 2026-12-16. The optional moving ticker remains deferred.
   Covers both languages, three shelves, long nickname, completed weekly goal, desktop fit, small-window reflow,
   mobile, reduced motion, link destinations and keyboard focus. Initial incomplete goal checked separately.
 - TypeScript/production build, unit tests and lint checked. Existing lint/build warnings remain.
+
+## Eight homepage shortcuts (2026-12-16)
+
+- [x] Desktop shortcuts use four equal columns and two rows, with at least 48px height, larger text and icons.
+- [x] Cover sizes reserve room for the extra row. Short desktop windows use horizontal Pre-School cards too.
+- [x] Checked all class shelves in both languages, short desktop windows, large screens and mobile.

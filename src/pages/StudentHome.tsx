@@ -116,7 +116,7 @@ export function StudentHome() {
           </div>
         </div>
         {shelf === 0 && (
-          <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-4">
+          <div className="home-preschool mt-3 grid grid-cols-1 gap-4 sm:grid-cols-4">
             {modules.map((m, i) => {
               const p = moduleProgress(kid, m.id)
               return (

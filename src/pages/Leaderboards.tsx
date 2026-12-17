@@ -1,9 +1,9 @@
 import { motion, useReducedMotion } from 'framer-motion'
-import { Calendar, CloudOff, EyeOff, Flag, Gauge, LoaderCircle, Medal, Trophy } from 'lucide-react'
+import { Calendar, CloudOff, EyeOff, Flag, LoaderCircle, Medal, Trophy } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Avatar } from '../components/Avatar'
-import { BoardFilters, BoardNavigation } from '../components/leaderboards/BoardNavigation'
+import { BoardControls } from '../components/leaderboards/BoardNavigation'
 import { Page } from '../components/Page'
 import { classTitle } from '../content/curriculum/subjects'
 import { countries, districts } from '../content/site/places'
@@ -72,7 +72,21 @@ export function Leaderboards() {
     setParams(
       (p) => {
         p.set(k, v)
-        if (k === 'mode') p.delete('cat')
+        return p
+      },
+      { replace: true },
+    )
+  // One switch for when: a period of points, or the all-time rating (which has its own boards).
+  const setView = (v: string) =>
+    setParams(
+      (p) => {
+        if (v === 'rating' && !rating) p.delete('cat')
+        if (v !== 'rating' && rating) p.delete('cat')
+        if (v === 'rating') p.set('mode', 'rating')
+        else {
+          p.delete('mode')
+          p.set('period', v)
+        }
         return p
       },
       { replace: true },
@@ -124,19 +138,19 @@ export function Leaderboards() {
   })()
   const updated = board?.date ? new Date(board.date + 'T00:00:00Z').toLocaleDateString(lang === 'bn' ? 'bn-BD' : 'en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' }) : null
 
-  const chip = (on: boolean) => `lift shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-lg font-bold shadow ${on ? 'bg-grape text-white' : 'bg-white'}`
   return (
     <Page title={L('লিডারবোর্ড', 'Leaderboards')} backTo="/">
-      <div className="mt-3 flex justify-center gap-2" role="radiogroup" aria-label={L('কী দেখবে', 'Show')}>
-        <button role="radio" aria-checked={!rating} onClick={() => set('mode', 'points')} className={`${chip(!rating).replace('bg-grape', 'bg-berry')} inline-flex items-center gap-2`}>
-          <Trophy size={20} /> {L('পয়েন্ট', 'Points')}
-        </button>
-        <button role="radio" aria-checked={rating} onClick={() => set('mode', 'rating')} className={`${chip(rating).replace('bg-grape', 'bg-berry')} inline-flex items-center gap-2`}>
-          <Gauge size={20} /> {L('রেটিং', 'Rating')}
-        </button>
-      </div>
-      <BoardNavigation key={rating ? 'rating' : 'points'} categories={shown} selected={cat.id} onSelect={(id) => set('cat', id)} />
-      <BoardFilters periods={rating ? [] : PERIODS} period={period} scopes={scopes} scope={scope} onChange={set} />
+      <BoardControls
+        views={[...PERIODS, { id: 'rating', title: { bn: 'রেটিং', en: 'Rating' } }]}
+        view={rating ? 'rating' : period}
+        onView={setView}
+        categories={shown}
+        cat={cat.id}
+        onCat={(id) => set('cat', id)}
+        scopes={scopes}
+        scope={scope}
+        onScope={(id) => set('scope', id)}
+      />
 
       {loading ? (
         <LoaderCircle className="mx-auto mt-10 animate-spin text-grape" size={36} />
@@ -198,14 +212,6 @@ export function Leaderboards() {
               </p>
             </section>
           )}
-          {rating && (
-            <p className="mt-3 rounded-[2rem] bg-white/70 p-4 text-lg shadow">
-              {L(
-                `দাবার মতো রেটিং: সবাই ${N(START)} থেকে শুরু করে। কঠিন প্রশ্নে ঠিক উত্তর দিলে বেশি বাড়ে, সহজ প্রশ্নে ভুল হলে একটু কমে। ${N(PROVISIONAL)}টি প্রশ্ন বা ধাপ খেলার পর রেটিং বোর্ডে ওঠে।`,
-                `Ratings work like chess ratings: everyone starts at ${START}. A right answer to a hard question raises it more, a slip on an easy one lowers it a little. A rating joins the board after ${PROVISIONAL} questions or levels.`,
-              )}
-            </p>
-          )}
 
           <section className="mt-3 rounded-[2rem] bg-white p-4 shadow">
             <h2 className="flex items-center gap-2 text-2xl font-extrabold">
@@ -214,6 +220,14 @@ export function Leaderboards() {
             <p className="flex items-center gap-1 text-base text-ink/60">
               <Calendar size={16} /> {rating ? L('সব সময়', 'All time') : since}
             </p>
+            {rating && (
+              <p className="mt-1 text-base text-ink/70">
+                {L(
+                  `দাবার মতো রেটিং: সবাই ${N(START)} থেকে শুরু করে, কঠিন প্রশ্নে ঠিক উত্তর দিলে বেশি বাড়ে। ${N(PROVISIONAL)}টি প্রশ্ন বা ধাপ খেলার পর বোর্ডে ওঠে।`,
+                  `Like chess ratings: everyone starts at ${START}, and a right answer to a hard question counts more. A rating joins the board after ${PROVISIONAL} questions or levels.`,
+                )}
+              </p>
+            )}
             {!b ? (
               <p className="py-8 text-center text-xl text-ink/60">{L('এখানে এখনো কেউ নেই। প্রথম হও তুমিই!', 'Nobody here yet. You could be the first!')}</p>
             ) : (
