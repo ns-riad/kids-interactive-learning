@@ -100,4 +100,19 @@ d('activity session rules', { timeout: 20000 }, () => {
     await assertSucceeds(getDocs(collection(grown('boss'), 'analytics_sessions')))
     await assertSucceeds(deleteDoc(doc(grown('boss'), 'analytics_sessions/sabc123')))
   })
+
+  it('daily summaries: only an admin reads them, nobody writes them from a browser', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'analytics_daily/2026-12-16'), { sessions: 3 })
+      await setDoc(doc(ctx.firestore(), 'analytics_totals/items'), { items: {} })
+    })
+    for (const path of ['analytics_daily/2026-12-16', 'analytics_totals/items']) {
+      await assertSucceeds(getDoc(doc(grown('boss'), path)))
+      await assertFails(getDoc(doc(grown('parent'), path)))
+      await assertFails(getDoc(doc(anon('dev1'), path)))
+      await assertFails(setDoc(doc(grown('boss'), path), { sessions: 999 }))
+    }
+    await assertSucceeds(getDocs(collection(grown('boss'), 'analytics_daily')))
+    await assertFails(getDocs(collection(grown('parent'), 'analytics_daily')))
+  })
 })

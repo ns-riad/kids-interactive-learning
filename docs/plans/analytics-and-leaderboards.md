@@ -1,6 +1,6 @@
 # Analytics, activity history and leaderboards (future work)
 
-Part of the [master plan](../../MASTERPLAN.md). Status: **phases A and B done** (2026-12-16); phases C to F planned. Sections 14 and 15 say what was built.
+Part of the [master plan](../../MASTERPLAN.md). Status: **phases A, B and C done** (2026-12-16); phases D to F planned. Sections 14 to 16 say what was built.
 
 This file is the full design, written so that any developer or coding assistant can implement it phase by
 phase without the original discussion. Tick the checkboxes in section 12 as work is done, and update
@@ -283,7 +283,7 @@ for deletion. No IP addresses, GPS, birth dates, photos or full names are stored
 |---|---|---|
 | [x] A | Student registry (every profile, guests included), age, country and district fields, student code, privacy page and link on the profile form, one-time backfill (device and admin script), rules and rules tests | A new guest profile appears in `students` within a minute; renaming and resetting add history entries; backfill imports an existing signed-in child; rules tests pass |
 | [x] B | Session logging module `src/lib/analytics/`, events feed, offline queue, caps in rules | One visit with a lesson, a quiz and a chess level makes one session with 3 to 5 writes; works after going offline and back; no visible slowdown on first load |
-| [ ] C | Daily GitHub Actions job: rollups, item stats, student totals, retention delete, system report | A manual run fills `analytics_daily` for yesterday and deletes a test session older than 90 days |
+| [x] C | Daily GitHub Actions job: rollups, item stats, student totals, retention delete, system report | A manual run fills `analytics_daily` for yesterday and deletes a test session older than 90 days |
 | [ ] D | Admin dashboard, all 10 tabs, filters, CSV export, drill-downs | Admin sees real numbers; a non-admin gets "Not found"; each tab view costs under 100 reads |
 | [ ] E | Leaderboards for children (home and Creative zone), hide switch in Parental control | Boards show top 20 and own rank in both languages; a hidden child never appears |
 | [ ] F | Ratings and weekly competitions | Ratings move as expected on a test set; badges appear |
@@ -425,3 +425,49 @@ Until then, sessions wait on the devices and are sent later.
 **Firestore TTL (optional, recommended):** in the Google Cloud console, Firestore > Time-to-live, add a
 policy on collection group `analytics_sessions`, field `expireAt`. Firestore then deletes sessions after
 90 days by itself. Phase C's daily job also deletes them, so this is a second safety net.
+
+## 16. Phase C as built (2026-12-16)
+
+| Piece | Where |
+|---|---|
+| Summing (pure, unit-tested): Bangladesh days, one day's totals and breakdowns, per-learner sums, merging documents, most-missed list | `scripts/analytics/aggregate.mjs` (tests: `src/lib/analytics/aggregate.test.ts`) |
+| The job: reads, writes, retention, run report | `scripts/analytics/rollup.mjs` |
+| Daily schedule (01:30 Bangladesh time) and a manual "Run workflow" button with a date and a force switch | `.github/workflows/analytics.yml` |
+| Admin-only read rules for the summaries | `firestore.rules` |
+
+**Documents it writes:**
+
+| Document | What is in it |
+|---|---|
+| `analytics_daily/{YYYY-MM-DD}` (kept for good) | `sessions`, `sessionsWithoutLearner`, `installs` (devices), `children` (learners active), `newChildren`, `returningChildren`, `learnersRegistered`, `minutes`, `answers`, `right`, `quizzes`, `quizAsked`, `quizFirstTry`, `xp`, `lessonsOpened`, `lessonsDone`, `levelsStarted`, `levelsCleared`, `preschoolRounds`, `liveResults`; `by` (sessions by class, device, os, lang, appVersion, country, hour of day); `childrenBy` (learners by class, country, district, age); `pages`, `books`, `lessons {id: [opened, done]}`, `games {game: {started, cleared, stars, ms}}`, `preschool {id: [rounds, firstTry]}`, `items {id: [right, wrong]}`, `wrong {id: {choice: n}}`, `live`; `applied` |
+| `students/{id}.totals`, `lastSeenAt` | `days` (active days), `sessions`, `minutes`, `answers`, `right`, `xp`, `quizzes`, `lessonsDone`, `levelsCleared`, `liveResults` |
+| `analytics_totals/items` | all-time `items` and `wrong` (wrong picks) per quiz item |
+| `analytics_totals/overall` | all-time sums of the daily numbers and breakdowns (`children` here is learner-days) |
+| `analytics_totals/missed` | `top`: the 200 most-missed items (at least 5 first tries) with rate and wrong picks |
+| `analytics_rolling/last90` | the last 90 daily documents summed, plus `active`: distinct learners seen in 7, 30 and 90 days and all registered |
+| `analytics_system/lastRun`, `run_{date}` | reads, writes, deletes, errors, time taken, document counts, storage estimate, an estimate of the devices' writes, the free-plan limits |
+
+**Safe to run again:** a day's learner and all-time totals are added once (`applied` on the daily
+document). Running again skips a summed day; `--force` rewrites the day's own document (for sessions that
+arrived late) without adding to the totals again. If a scheduled run fails, the next one sums any missed
+day of the week before.
+
+**Cost per run** at 1,000 visits a day: about 1,100 reads (the day's sessions, their learners, 90 daily
+documents, counts) and about 400 writes (the daily document, one per active learner, totals). Far below
+the free limits. Deleting expired sessions is capped at 15,000 a run.
+
+**Checks run:** unit tests for the sums (5); `tests/e2e/rollup.e2e.mjs` against the emulator (first run,
+learner totals, item stats, most-missed, 90-day document, expired session deleted, today's session left,
+run report, a second run adds nothing, `--force` after a late session); rules tests 54 passed.
+
+### Owner setup for the daily job (once)
+
+1. Firebase console > Project settings > Service accounts > **Generate new private key** (the same kind
+   of key as for the backfill; you can reuse that file).
+2. GitHub > the repository > Settings > Secrets and variables > Actions > **New repository secret**:
+   name `FIREBASE_SERVICE_ACCOUNT`, value: paste the whole contents of the key file.
+3. GitHub > Actions > **Daily statistics** > Run workflow (leave the date empty). The first run sums
+   yesterday and up to 7 days before it. Then check Firestore for `analytics_daily`, `analytics_totals`,
+   `analytics_rolling` and `analytics_system/lastRun`.
+4. From then on it runs every night by itself. GitHub pauses scheduled jobs in a repository with no
+   commits for 60 days; a push or a manual run starts it again.

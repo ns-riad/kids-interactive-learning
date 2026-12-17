@@ -1,0 +1,59 @@
+# Daily site statistics: sums yesterday's activity into summary documents, keeps learner totals and the
+# most-missed questions up to date, and deletes activity older than 90 days.
+# Script: scripts/analytics/rollup.mjs. Design: docs/plans/analytics-and-leaderboards.md (phase C).
+#
+# One-time setup on GitHub: Settings > Secrets and variables > Actions > New repository secret,
+# name FIREBASE_SERVICE_ACCOUNT, value: the whole JSON key file from Firebase console > Project settings >
+# Service accounts > Generate new private key. The key never appears in the repository or the logs.
+name: Daily statistics
+
+on:
+  schedule:
+    # 19:30 UTC is 01:30 in Bangladesh: just after the Bangladesh day ends.
+    - cron: '30 19 * * *'
+  workflow_dispatch:
+    inputs:
+      date:
+        description: 'Sum one day (YYYY-MM-DD). Empty: yesterday and any missed day of the week before.'
+        required: false
+        default: ''
+      force:
+        description: 'Sum that day again (totals are not added twice)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: analytics
+  cancel-in-progress: false
+
+jobs:
+  rollup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Sum the day
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          DATE: ${{ github.event.inputs.date }}
+          FORCE: ${{ github.event.inputs.force }}
+        run: |
+          if [ -z "$FIREBASE_SERVICE_ACCOUNT" ]; then
+            echo "::error::Add the FIREBASE_SERVICE_ACCOUNT secret first (see the top of this file)."
+            exit 1
+          fi
+          KEY="$RUNNER_TEMP/service-account.json"
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$KEY"
+          ARGS=""
+          if [ -n "$DATE" ]; then ARGS="$ARGS --date=$DATE"; fi
+          if [ "$FORCE" = "true" ]; then ARGS="$ARGS --force"; fi
+          GOOGLE_APPLICATION_CREDENTIALS="$KEY" node scripts/analytics/rollup.mjs $ARGS
+          rm -f "$KEY"

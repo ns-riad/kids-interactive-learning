@@ -15,6 +15,7 @@ For any line, `git show <hash> --stat` lists the files it changed.
 | 2026-12-16 | Planned analytics, activity history, admin dashboard and leaderboards (docs/plans/analytics-and-leaderboards.md). |
 | 2026-12-16 | Analytics phase A: every learner registered for the administrator (guests too) with a change history, optional age, country and district, student codes, one-time progress backfill, privacy page, rules and tests. |
 | 2026-12-16 | Analytics phase B: activity sessions per visit (pages, lessons, first-try answers and wrong picks, quizzes, Creative zone levels, Pre-School rounds, live quiz and homework results), kept offline and sent 3 to 5 times a visit; rules and tests. |
+| 2026-12-16 | Analytics phase C: daily GitHub Actions job summing each day (visits, learners, answers, lessons, games, districts, devices), learner and all-time totals, most-missed questions, 90-day summary, deletion of expired activity and a run report. |
 | 2026-12-16 | Footer as one centred line with What's new at the end; Creative zone back to normal size; even Continue and Gradebook buttons on book pages. |
 | 2026-12-16 | Explore renamed Creative zone and highlighted first on the home; footer reordered with What's new first; developer name in Bangla. |
 | 2026-12-16 | One-line footer with the developer's name linking to a visiting-card About page with photo; home size balanced on large screens. |
