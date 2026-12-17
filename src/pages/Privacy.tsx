@@ -53,6 +53,12 @@ export function Privacy() {
           </p>
           <p>
             {L(
+              'প্রতিবার সাইটে এলে, কী করা হলো তার একটি ছোট হিসাবও পাঠানো হয়: কোন পাতা খোলা হলো, কোন পাঠ খোলা বা শেষ হলো, কুইজের প্রতিটি প্রশ্নের প্রথম উত্তর ঠিক না ভুল (আর ভুল হলে কোনটি বেছে নেওয়া হয়েছিল), সৃজনশীল জগতের কোন ধাপ খেলা হলো, প্রাক্‌-প্রাথমিকের খেলা আর লাইভ কুইজের ফল। এই হিসাব ৯০ দিন পর মুছে যায়; শুধু মোট সংখ্যাগুলো থাকে।',
+              'Each visit also sends a short record of what was done: which pages were opened, which lessons were opened or finished, whether each quiz question was right or wrong on the first try (and which wrong answer was picked), which Creative zone levels were played, Pre-School games and live quiz results. This record is deleted after 90 days; only the totals are kept.',
+            )}
+          </p>
+          <p>
+            {L(
               'এই নিয়ম চালুর আগে থেকে যে শিক্ষার্থীরা এই ডিভাইসে আছে, তাদের এ পর্যন্ত অগ্রগতির (পয়েন্ট, পাঠ, কুইজের ফল, কোন প্রশ্নে ভুল হয়েছে, খেলার তারা) একটি সারাংশ একবার পাঠানো হয়।',
               'For learners already on this device before this started, a one-time summary of their progress so far (points, lessons, quiz results, which questions were missed, game stars) is sent once.',
             )}

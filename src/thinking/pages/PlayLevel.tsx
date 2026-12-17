@@ -1,12 +1,13 @@
 import { motion } from 'framer-motion'
 import { Volume2 } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { useCelebrate } from '../../components/Celebrate'
 import { Page } from '../../components/Page'
 import { useT } from '../../i18n/useT'
 import { useProgress, useStore } from '../../lib/progress/ProgressContext'
 import { activeKid } from '../../lib/progress/ProgressStore'
+import { activity } from '../../lib/analytics/activity'
 import { speak } from '../../lib/speech'
 import { LevelFinish, StarRow } from '../components/LevelFinish'
 import { ChessGame } from '../games/ChessGame'
@@ -40,9 +41,13 @@ export function PlayLevel() {
   const { L, N, pick, lang } = useT()
   const [round, setRound] = useState(0)
   const [result, setResult] = useState<null | { stars: number; best: number; detail: string }>(null)
+  const gameId = g?.id
+  useEffect(() => {
+    if (gameId && Number.isInteger(level)) activity.levelStarted(gameId, level)
+  }, [gameId, level, round])
 
   if (!g || !Number.isInteger(level) || level < 0 || level >= g.levels) return <Navigate to="/explore" replace />
-  if (!isOpen(kid, g, level, data.profiles.find(p => p.id === data.activeId)?.classNo ?? 0, data.settings.openAllGameLevels)) return <Navigate to={`/explore/${g.id}`} replace />
+  if (!isOpen(kid, g, level, data.profiles.find((p) => p.id === data.activeId)?.classNo ?? 0, data.settings.openAllGameLevels)) return <Navigate to={`/explore/${g.id}`} replace />
 
   const stage = stageOf(g, level)
   const best = levelStars(kid, g.id, level)
@@ -50,6 +55,7 @@ export function PlayLevel() {
   const Board = BOARDS[g.id]
 
   const finish = (stars: number, detail: string) => {
+    activity.levelFinished(g.id, level, stars)
     const before = levelStars(activeKid(store.get()), g.id, level)
     if (stars > before) {
       // The first new star celebrates (sound, confetti, sticker check); the rest are added quietly.
@@ -69,27 +75,36 @@ export function PlayLevel() {
   return (
     <Page title={pick(g.title)} backTo={`/explore/${g.id}`} className="sm:pb-10">
       <div className="play-fit">
-      <div className="mt-1 flex flex-wrap items-center gap-2 sm:mt-2">
-        <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} className="rounded-full px-4 py-1 text-lg font-extrabold text-white shadow sm:py-1.5 sm:text-xl" style={{ background: stage.color }}>
-          {L(`ধাপ ${N(level + 1)}`, `Level ${level + 1}`)}
-        </motion.span>
-        <span className="rounded-full bg-white px-3 py-1 font-bold shadow sm:py-1.5">{pick(stage.title)}</span>
-        {best > 0 && (
-          <span className="flex items-center gap-1 rounded-full bg-white px-3 py-1 shadow sm:py-1.5">
-            {L('সেরা', 'Best')} <StarRow stars={best} size={18} />
-          </span>
-        )}
-      </div>
-      <p className="play-hint mt-2 flex items-center gap-2 text-base leading-snug sm:mt-3 sm:text-xl">
-        <button onClick={() => void speak(hint, lang)} className="lift flex size-9 shrink-0 items-center justify-center rounded-full bg-sky text-white shadow sm:size-10" aria-label={L('শোনো', 'Listen')}>
-          <Volume2 size={20} />
-        </button>
-        {hint}
-      </p>
+        <div className="mt-1 flex flex-wrap items-center gap-2 sm:mt-2">
+          <motion.span
+            initial={{ scale: 0 }}
+            animate={{ scale: 1 }}
+            className="rounded-full px-4 py-1 text-lg font-extrabold text-white shadow sm:py-1.5 sm:text-xl"
+            style={{ background: stage.color }}
+          >
+            {L(`ধাপ ${N(level + 1)}`, `Level ${level + 1}`)}
+          </motion.span>
+          <span className="rounded-full bg-white px-3 py-1 font-bold shadow sm:py-1.5">{pick(stage.title)}</span>
+          {best > 0 && (
+            <span className="flex items-center gap-1 rounded-full bg-white px-3 py-1 shadow sm:py-1.5">
+              {L('সেরা', 'Best')} <StarRow stars={best} size={18} />
+            </span>
+          )}
+        </div>
+        <p className="play-hint mt-2 flex items-center gap-2 text-base leading-snug sm:mt-3 sm:text-xl">
+          <button
+            onClick={() => void speak(hint, lang)}
+            className="lift flex size-9 shrink-0 items-center justify-center rounded-full bg-sky text-white shadow sm:size-10"
+            aria-label={L('শোনো', 'Listen')}
+          >
+            <Volume2 size={20} />
+          </button>
+          {hint}
+        </p>
 
-      <div className="play-board sm:mt-4">
-        <Board key={`${g.id}-${level}-${round}`} level={level} kidId={data.activeId ?? 'guest'} onFinish={finish} />
-      </div>
+        <div className="play-board sm:mt-4">
+          <Board key={`${g.id}-${level}-${round}`} level={level} kidId={data.activeId ?? 'guest'} onFinish={finish} />
+        </div>
       </div>
 
       {result && (
@@ -114,7 +129,10 @@ function instructions(game: GameId, level: number, L: (bn: string, en: string) =
     const s = SUDOKU_LEVELS[level]
     return s.shapes
       ? L('প্রতিটি সারি, কলাম আর মোটা দাগের ঘরে প্রতিটি আকার একবার করে বসাও। একটা ঘর ছুঁয়ে আকার বেছে নাও।', 'Every row, column and thick box has each shape once. Tap a square, then a shape.')
-      : L(`প্রতিটি সারি, কলাম আর মোটা দাগের ঘরে ১ থেকে ${s.n === 4 ? '৪' : s.n === 6 ? '৬' : '৯'} প্রতিটি সংখ্যা একবার করে বসাও।`, `Every row, column and thick box has each number from 1 to ${s.n} once.`)
+      : L(
+          `প্রতিটি সারি, কলাম আর মোটা দাগের ঘরে ১ থেকে ${s.n === 4 ? '৪' : s.n === 6 ? '৬' : '৯'} প্রতিটি সংখ্যা একবার করে বসাও।`,
+          `Every row, column and thick box has each number from 1 to ${s.n} once.`,
+        )
   }
   if (game === 'symmetry') {
     const a = SYMMETRY_LEVELS[level].axis

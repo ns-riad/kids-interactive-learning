@@ -1,6 +1,6 @@
 # Analytics, activity history and leaderboards (future work)
 
-Part of the [master plan](../../MASTERPLAN.md). Status: **phase A done** (2026-12-16); phases B to F planned. See section 14 for what phase A built.
+Part of the [master plan](../../MASTERPLAN.md). Status: **phases A and B done** (2026-12-16); phases C to F planned. Sections 14 and 15 say what was built.
 
 This file is the full design, written so that any developer or coding assistant can implement it phase by
 phase without the original discussion. Tick the checkboxes in section 12 as work is done, and update
@@ -282,7 +282,7 @@ for deletion. No IP addresses, GPS, birth dates, photos or full names are stored
 | Phase | Work | Done when |
 |---|---|---|
 | [x] A | Student registry (every profile, guests included), age, country and district fields, student code, privacy page and link on the profile form, one-time backfill (device and admin script), rules and rules tests | A new guest profile appears in `students` within a minute; renaming and resetting add history entries; backfill imports an existing signed-in child; rules tests pass |
-| [ ] B | Session logging module `src/lib/analytics/`, events feed, offline queue, caps in rules | One visit with a lesson, a quiz and a chess level makes one session with 3 to 5 writes; works after going offline and back; no visible slowdown on first load |
+| [x] B | Session logging module `src/lib/analytics/`, events feed, offline queue, caps in rules | One visit with a lesson, a quiz and a chess level makes one session with 3 to 5 writes; works after going offline and back; no visible slowdown on first load |
 | [ ] C | Daily GitHub Actions job: rollups, item stats, student totals, retention delete, system report | A manual run fills `analytics_daily` for yesterday and deletes a test session older than 90 days |
 | [ ] D | Admin dashboard, all 10 tabs, filters, CSV export, drill-downs | Admin sees real numbers; a non-admin gets "Not found"; each tab view costs under 100 reads |
 | [ ] E | Leaderboards for children (home and Creative zone), hide switch in Parental control | Boards show top 20 and own rank in both languages; a hidden child never appears |
@@ -361,3 +361,67 @@ has registry updates to send (the first visit after this release, then only when
 - Linking the same child across devices by typing the student code (phase B or E).
 - The "hide from leaderboards" switch (phase E).
 - Reading `students` in an admin screen (phase D). Until then, use the Firebase console.
+
+## 15. Phase B as built (2026-12-16)
+
+| Piece | Where |
+|---|---|
+| Recorder: sessions, caps, offline queue, sending schedule (no Firebase code; started in `src/main.tsx`) | `src/lib/analytics/activity.ts` |
+| Sending sessions (anonymous sign-in, whole document per send, a batch for earlier visits) | `src/lib/analytics/activityCloud.ts` |
+| Page views | `ScrollToTop` in `src/App.tsx` calls `activity.page` |
+| Lessons opened and read, first-try answers, quizzes, Pre-School rounds | the progress store's `openedLesson`, `finishReading`, `answer`, `finishQuiz`, `playRound`, wrapped in `startActivity` (the store itself is unchanged) |
+| Wrong choice picked (choice index into the item's `choices`) | `src/components/QuizSession.tsx` |
+| Creative zone levels started, cleared (best stars) and time | `src/thinking/pages/PlayLevel.tsx` |
+| Live quiz and homework results (once per game, when shown to the player) | `src/play/pages/PlayerGame.tsx`, `HomeworkPlay.tsx` |
+| Rules for `analytics_sessions` | `firestore.rules` |
+| Privacy page: the visit record and the 90-day deletion | `src/pages/Privacy.tsx` |
+
+**Session document** `analytics_sessions/{sessionId}`: `v`, `installId`, `childId` (null before a learner
+is picked), `classNo`, `country`, `startedAt`, `lastAt`, `expireAt` (start + 90 days), `pages`
+(normalised addresses such as `/book/c1-bangla/:n`, live quiz ids dropped), `lessons {id: {opened, done}}`,
+`quizzes [{lessonId, asked, firstTry, xp, ms}]`, `items {itemId: [right, wrong]}` (first tries only),
+`wrong {itemId: {choiceIndex: count}}`, `games {game: {started {level: n}, cleared {level: stars}, ms}}`,
+`preschool {activityId: {rounds, firstTry}}`, `live [{gameId, mode, score, rank, players}]`,
+`feed [{at, type, ref, v}]`, `answers`, `right`, and the device fields (`device`, `os`, `lang`,
+`appVersion`, `screen`).
+
+**Changes from the design in section 7:**
+
+- There is no separate `analytics_events` collection. Milestones (`lessonDone`, `quizDone`,
+  `levelCleared`, `liveResult`) go in the session's `feed`, and profile events were already in
+  `students/{id}.history` (phase A). This keeps a visit at 3 to 5 writes. The admin activity log (phase D)
+  reads sessions by `lastAt`, newest first, and lists their feeds.
+- A new session starts after 30 minutes without activity or when a different learner is picked. Picking
+  the first learner of a visit keeps the same session, so a visit is not counted twice.
+
+**When it sends:**
+- 60 seconds after the first activity, then at most every 3 minutes while something new happened.
+- When the page is hidden, unless the last send was under 30 seconds ago.
+- 2 seconds after the connection returns.
+- 20 seconds into the next visit for anything left unsent.
+
+Each send writes the whole session document, so sending twice is harmless. Only the published site and
+emulator runs send; plain `npm run dev` does not. Development mode runs page effects twice, so counts
+seen in dev tests can be double.
+
+**Caps** (the same in `CAPS` in `activity.ts` and in the rules): pages 100, lessons 80, quizzes 50, items
+300, wrong 150, games 10, preschool 30, live 20, feed 60, answers up to 3,000.
+
+**Checks run:**
+- Rules tests: 53 passed, 5 new for sessions (own device only, no taking over a session, caps and shape,
+  admin-only listing and deleting).
+- Unit tests for the recorder: page keys, first tries, wrong picks, quiz time, levels, live results once,
+  session rotation, caps.
+- `tests/e2e/activity.e2e.mjs`: one visit (home, a lesson quiz with wrong picks, a chess level) saved as
+  one session when the page is hidden; offline activity kept on the device and sent to the same session
+  after reconnecting.
+- `tests/e2e/homework.e2e.mjs` now also checks the released homework result in the player's session.
+- The registry and live quiz end-to-end tests still pass.
+
+**Owner step:** deploy the rules again (they now include `analytics_sessions`):
+`npx -y firebase-tools@13.35.1 deploy --only firestore:rules --project kids-learning-academy-efd6e`.
+Until then, sessions wait on the devices and are sent later.
+
+**Firestore TTL (optional, recommended):** in the Google Cloud console, Firestore > Time-to-live, add a
+policy on collection group `analytics_sessions`, field `expireAt`. Firestore then deletes sessions after
+90 days by itself. Phase C's daily job also deletes them, so this is a second safety net.

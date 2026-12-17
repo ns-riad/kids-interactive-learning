@@ -3,6 +3,8 @@
 //   node tests/e2e/homework.e2e.mjs
 import puppeteer from 'puppeteer-core'
 import { mkdirSync } from 'node:fs'
+import { initializeApp } from 'firebase-admin/app'
+import { getFirestore } from 'firebase-admin/firestore'
 
 const ROOT = process.cwd()
 const BASE = process.env.BASE_URL ?? 'http://localhost:5288/'
@@ -277,6 +279,22 @@ await waitAttr(host, '[data-homework]', 'data-phase', (v) => v === 'ended', 1500
 await asha.waitForSelector('[data-score]', { timeout: 15000 })
 await check(true, 'after closing, players see their score and place')
 await asha.screenshot({ path: OUT + '/player-score.png' })
+
+// The released result goes into the player's activity session (analytics phase B) when the page is hidden.
+process.env.FIRESTORE_EMULATOR_HOST ??= '127.0.0.1:8080'
+initializeApp({ projectId: 'kids-learning-academy-efd6e' })
+const ashaScore = Number(await asha.$eval('[data-score]', (e) => e.getAttribute('data-score')))
+await asha.evaluate(() => {
+  Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true })
+  document.dispatchEvent(new Event('visibilitychange'))
+})
+let liveRow = null
+for (let i = 0; i < 60 && !liveRow; i++) {
+  const q = await getFirestore().collection('analytics_sessions').get()
+  liveRow = q.docs.flatMap((d) => d.data().live).find((r) => r.gameId === gameId)
+  if (!liveRow) await sleep(500)
+}
+await check(liveRow && liveRow.mode === 'homework' && liveRow.score === ashaScore && liveRow.rank >= 1, `the released result is in the player's activity session (${JSON.stringify(liveRow)})`)
 
 const data = await host.evaluate(async (id) => {
   const api = await import('/src/play/firebase/api.ts')

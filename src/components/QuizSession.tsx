@@ -14,6 +14,7 @@ import { Mascot } from './Mascot'
 import { PicView } from './PicView'
 import { shuffle } from './Quiz'
 import { QuizHistory } from './QuizHistory'
+import { activity } from '../lib/analytics/activity'
 
 const bookOf = (item: QuizItem) => item.id.split(':')[0] as BookId
 
@@ -70,10 +71,13 @@ export function QuizSession({
     if (!finished) sayPrompt()
   }, [pos, finished, sayPrompt])
 
-  useEffect(() => () => {
-    window.clearTimeout(timer.current)
-    stopSpeaking()
-  }, [])
+  useEffect(
+    () => () => {
+      window.clearTimeout(timer.current)
+      stopSpeaking()
+    },
+    [],
+  )
 
   const next = () => {
     window.clearTimeout(timer.current)
@@ -106,6 +110,7 @@ export function QuizSession({
       if (first) {
         setAnswers((a) => ({ ...a, [item.id]: false }))
         store.answer(item.id, false, true)
+        activity.wrongChoice(item.id, choiceIndex)
         // Ask it again a little later.
         setQueue((q) => {
           const copy = [...q]
@@ -190,6 +195,7 @@ export function QuizSession({
           return (
             <motion.button
               key={`${pos}-${ci}`}
+              data-choice={ci}
               onClick={() => choose(ci)}
               animate={isWrong ? { x: [0, -10, 10, -6, 6, 0] } : isRight ? { scale: [1, 1.15, 1.06] } : {}}
               transition={{ duration: 0.45 }}

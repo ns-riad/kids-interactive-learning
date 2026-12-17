@@ -326,6 +326,37 @@ service cloud.firestore {
         && validStudent(request.resource.data);
     }
 
+    // Activity sessions (phase B): one document per visit and learner, written whole a few times per
+    // visit by the device that made it. Sizes are capped so a session stays small.
+    match /analytics_sessions/{sessionId} {
+      function validSession(d) {
+        return sessionId.matches('^s[a-z0-9]{6,20}$')
+          && d.keys().hasOnly(['v', 'installId', 'childId', 'classNo', 'country', 'startedAt', 'lastAt', 'expireAt',
+               'pages', 'lessons', 'quizzes', 'items', 'wrong', 'games', 'preschool', 'live', 'feed', 'answers', 'right',
+               'device', 'os', 'lang', 'appVersion', 'screen'])
+          && d.installId == me()
+          && (d.childId == null || (d.childId is string && d.childId.size() <= 40))
+          && d.startedAt is int && d.lastAt is int && d.lastAt >= d.startedAt
+          && d.expireAt is timestamp && d.expireAt < request.time + duration.value(100, 'd')
+          && d.pages is map && d.pages.size() <= 100
+          && d.lessons is map && d.lessons.size() <= 80
+          && d.quizzes is list && d.quizzes.size() <= 50
+          && d.items is map && d.items.size() <= 300
+          && d.wrong is map && d.wrong.size() <= 150
+          && d.games is map && d.games.size() <= 10
+          && d.preschool is map && d.preschool.size() <= 30
+          && d.live is list && d.live.size() <= 20
+          && d.feed is list && d.feed.size() <= 60
+          && d.answers is int && d.answers >= 0 && d.answers <= 3000
+          && d.right is int && d.right >= 0 && d.right <= d.answers;
+      }
+      allow create: if signedIn() && validSession(request.resource.data);
+      allow update: if signedIn() && resource.data.installId == me() && validSession(request.resource.data)
+        && request.resource.data.startedAt == resource.data.startedAt;
+      allow get: if signedIn() && (resource.data.installId == me() || isAdmin());
+      allow list, delete: if isAdmin();
+    }
+
     // One summary per learner and device of the progress saved before the registry existed. Written once.
     match /analytics_backfill/{docId} {
       allow get: if signedIn() && (resource == null || resource.data.installId == me() || isAdmin());

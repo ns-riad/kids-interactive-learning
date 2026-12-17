@@ -38,6 +38,7 @@ import type { Lang } from './lib/types'
 import ThinkingRoutes from './thinking/ThinkingRoutes'
 import { PageGuard, PageLoading } from './components/PageGuard'
 import { importOrReload } from './lib/newVersion'
+import { activity } from './lib/analytics/activity'
 
 /** The live quiz, loaded only when someone opens /play. */
 const PlayRoutes = lazy(() => importOrReload(() => import('./play/PlayRoutes')))
@@ -52,6 +53,7 @@ function ScrollToTop() {
   const { pathname } = useLocation()
   useEffect(() => {
     window.scrollTo(0, 0)
+    activity.page(pathname)
   }, [pathname])
   return null
 }
@@ -84,68 +86,201 @@ export default function App() {
         <ScrollToTop />
         <TeachingBar />
         <PageGuard>
-        <Routes>
-          <Route path="/" element={<StudentHome />} />
-          <Route path="/about" element={<AboutDeveloper />} />
-          <Route path="/whats-new" element={<WhatsNew />} />
-          <Route path="/profiles" element={<Profiles />} />
-          <Route path="/book/:bookId" element={<BookMap />} />
-          <Route path="/book/:bookId/:no" element={<LessonPlayer />} />
-          <Route path="/review" element={<Review />} />
-          <Route path="/quizzes" element={<Quizzes />} />
-          <Route path="/grades" element={<Gradebook />} />
-          <Route path="/explore" element={<Explore />} />
-          <Route path="/explore/*" element={<ThinkingRoutes />} />
-          <Route path="/teach" element={<Teach />} />
+          <Routes>
+            <Route path="/" element={<StudentHome />} />
+            <Route path="/about" element={<AboutDeveloper />} />
+            <Route path="/whats-new" element={<WhatsNew />} />
+            <Route path="/profiles" element={<Profiles />} />
+            <Route path="/book/:bookId" element={<BookMap />} />
+            <Route path="/book/:bookId/:no" element={<LessonPlayer />} />
+            <Route path="/review" element={<Review />} />
+            <Route path="/quizzes" element={<Quizzes />} />
+            <Route path="/grades" element={<Gradebook />} />
+            <Route path="/explore" element={<Explore />} />
+            <Route path="/explore/*" element={<ThinkingRoutes />} />
+            <Route path="/teach" element={<Teach />} />
 
-          <Route path="/preschool" element={<PreSchool />} />
+            <Route path="/preschool" element={<PreSchool />} />
 
-          <Route path="/preschool/bangla" element={<ModuleHub moduleId="bangla" />} />
-          <Route path="/preschool/bangla/vowels" element={<Activity id="bn-vowels" voice="bn"><LetterGallery items={banglaVowels} lang="bn" activityId="bn-vowels" /></Activity>} />
-          <Route path="/preschool/bangla/consonants" element={<Activity id="bn-consonants" voice="bn"><LetterGallery items={banglaConsonants} lang="bn" activityId="bn-consonants" /></Activity>} />
-          <Route path="/preschool/bangla/numbers" element={<Activity id="bn-numbers" voice="bn"><BanglaNumbers /></Activity>} />
-          <Route path="/preschool/bangla/trace" element={<Activity id="bn-trace" voice="bn"><LetterTrace items={bnAll} lang="bn" activityId="bn-trace" /></Activity>} />
-          <Route path="/preschool/bangla/find" element={<Activity id="bn-find" voice="bn"><HearAndFind groups={bnGroups} lang="bn" activityId="bn-find" /></Activity>} />
-          <Route path="/preschool/bangla/picture" element={<Activity id="bn-picture" voice="bn"><PictureToLetter groups={bnGroups} lang="bn" activityId="bn-picture" /></Activity>} />
-          <Route path="/preschool/bangla/words" element={<Activity id="bn-words" voice="bn"><FirstWords lang="bn" activityId="bn-words" /></Activity>} />
+            <Route path="/preschool/bangla" element={<ModuleHub moduleId="bangla" />} />
+            <Route
+              path="/preschool/bangla/vowels"
+              element={
+                <Activity id="bn-vowels" voice="bn">
+                  <LetterGallery items={banglaVowels} lang="bn" activityId="bn-vowels" />
+                </Activity>
+              }
+            />
+            <Route
+              path="/preschool/bangla/consonants"
+              element={
+                <Activity id="bn-consonants" voice="bn">
+                  <LetterGallery items={banglaConsonants} lang="bn" activityId="bn-consonants" />
+                </Activity>
+              }
+            />
+            <Route
+              path="/preschool/bangla/numbers"
+              element={
+                <Activity id="bn-numbers" voice="bn">
+                  <BanglaNumbers />
+                </Activity>
+              }
+            />
+            <Route
+              path="/preschool/bangla/trace"
+              element={
+                <Activity id="bn-trace" voice="bn">
+                  <LetterTrace items={bnAll} lang="bn" activityId="bn-trace" />
+                </Activity>
+              }
+            />
+            <Route
+              path="/preschool/bangla/find"
+              element={
+                <Activity id="bn-find" voice="bn">
+                  <HearAndFind groups={bnGroups} lang="bn" activityId="bn-find" />
+                </Activity>
+              }
+            />
+            <Route
+              path="/preschool/bangla/picture"
+              element={
+                <Activity id="bn-picture" voice="bn">
+                  <PictureToLetter groups={bnGroups} lang="bn" activityId="bn-picture" />
+                </Activity>
+              }
+            />
+            <Route
+              path="/preschool/bangla/words"
+              element={
+                <Activity id="bn-words" voice="bn">
+                  <FirstWords lang="bn" activityId="bn-words" />
+                </Activity>
+              }
+            />
 
-          <Route path="/preschool/english" element={<ModuleHub moduleId="english" />} />
-          <Route path="/preschool/english/letters" element={<Activity id="en-letters" voice="en"><LetterGallery items={englishLetters} lang="en" activityId="en-letters" /></Activity>} />
-          <Route path="/preschool/english/trace" element={<Activity id="en-trace" voice="en"><LetterTrace items={englishLetters} lang="en" activityId="en-trace" /></Activity>} />
-          <Route path="/preschool/english/find" element={<Activity id="en-find" voice="en"><HearAndFind groups={enGroups} lang="en" activityId="en-find" /></Activity>} />
-          <Route path="/preschool/english/picture" element={<Activity id="en-picture" voice="en"><PictureToLetter groups={enGroups} lang="en" activityId="en-picture" /></Activity>} />
-          <Route path="/preschool/english/words" element={<Activity id="en-words" voice="en"><FirstWords lang="en" activityId="en-words" /></Activity>} />
+            <Route path="/preschool/english" element={<ModuleHub moduleId="english" />} />
+            <Route
+              path="/preschool/english/letters"
+              element={
+                <Activity id="en-letters" voice="en">
+                  <LetterGallery items={englishLetters} lang="en" activityId="en-letters" />
+                </Activity>
+              }
+            />
+            <Route
+              path="/preschool/english/trace"
+              element={
+                <Activity id="en-trace" voice="en">
+                  <LetterTrace items={englishLetters} lang="en" activityId="en-trace" />
+                </Activity>
+              }
+            />
+            <Route
+              path="/preschool/english/find"
+              element={
+                <Activity id="en-find" voice="en">
+                  <HearAndFind groups={enGroups} lang="en" activityId="en-find" />
+                </Activity>
+              }
+            />
+            <Route
+              path="/preschool/english/picture"
+              element={
+                <Activity id="en-picture" voice="en">
+                  <PictureToLetter groups={enGroups} lang="en" activityId="en-picture" />
+                </Activity>
+              }
+            />
+            <Route
+              path="/preschool/english/words"
+              element={
+                <Activity id="en-words" voice="en">
+                  <FirstWords lang="en" activityId="en-words" />
+                </Activity>
+              }
+            />
 
-          <Route path="/preschool/math" element={<ModuleHub moduleId="math" />} />
-          <Route path="/preschool/math/count" element={<Activity id="math-count"><CountGame /></Activity>} />
-          <Route path="/preschool/math/shapes" element={<Activity id="math-shapes"><ShapesGame /></Activity>} />
-          <Route path="/preschool/math/patterns" element={<Activity id="math-patterns"><PatternsGame /></Activity>} />
-          <Route path="/preschool/math/add" element={<Activity id="math-add"><AddGame /></Activity>} />
-          <Route path="/preschool/math/odd" element={<Activity id="math-odd"><OddOneOutGame /></Activity>} />
-          <Route path="/preschool/math/puzzle" element={<Activity id="math-puzzle"><PuzzleGame /></Activity>} />
-          <Route path="/preschool/math/sort" element={<Activity id="math-sort"><SortGame /></Activity>} />
+            <Route path="/preschool/math" element={<ModuleHub moduleId="math" />} />
+            <Route
+              path="/preschool/math/count"
+              element={
+                <Activity id="math-count">
+                  <CountGame />
+                </Activity>
+              }
+            />
+            <Route
+              path="/preschool/math/shapes"
+              element={
+                <Activity id="math-shapes">
+                  <ShapesGame />
+                </Activity>
+              }
+            />
+            <Route
+              path="/preschool/math/patterns"
+              element={
+                <Activity id="math-patterns">
+                  <PatternsGame />
+                </Activity>
+              }
+            />
+            <Route
+              path="/preschool/math/add"
+              element={
+                <Activity id="math-add">
+                  <AddGame />
+                </Activity>
+              }
+            />
+            <Route
+              path="/preschool/math/odd"
+              element={
+                <Activity id="math-odd">
+                  <OddOneOutGame />
+                </Activity>
+              }
+            />
+            <Route
+              path="/preschool/math/puzzle"
+              element={
+                <Activity id="math-puzzle">
+                  <PuzzleGame />
+                </Activity>
+              }
+            />
+            <Route
+              path="/preschool/math/sort"
+              element={
+                <Activity id="math-sort">
+                  <SortGame />
+                </Activity>
+              }
+            />
 
-          <Route path="/preschool/quiz/:id" element={<PreschoolQuiz />} />
-          <Route path="/preschool/rhymes" element={<RhymeList />} />
-          <Route path="/preschool/rhymes/:id" element={<RhymePlayer />} />
-          <Route
-            path="/play/*"
-            element={
-              <Suspense fallback={<PageLoading />}>
-                <PlayRoutes />
-              </Suspense>
-            }
-          />
-          {['/bangla/*', '/english/*', '/math/*', '/rhymes/*', '/bangla', '/english', '/math', '/rhymes'].map((p) => (
-            <Route key={p} path={p} element={<ToPreschool />} />
-          ))}
-          <Route path="/stickers" element={<Stickers />} />
-          <Route path="/drawings" element={<Drawings />} />
-          <Route path="/drawings/:bookId/:page" element={<DrawingPage />} />
-          <Route path="/parents" element={<Parents />} />
-          <Route path="/privacy" element={<Privacy />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+            <Route path="/preschool/quiz/:id" element={<PreschoolQuiz />} />
+            <Route path="/preschool/rhymes" element={<RhymeList />} />
+            <Route path="/preschool/rhymes/:id" element={<RhymePlayer />} />
+            <Route
+              path="/play/*"
+              element={
+                <Suspense fallback={<PageLoading />}>
+                  <PlayRoutes />
+                </Suspense>
+              }
+            />
+            {['/bangla/*', '/english/*', '/math/*', '/rhymes/*', '/bangla', '/english', '/math', '/rhymes'].map((p) => (
+              <Route key={p} path={p} element={<ToPreschool />} />
+            ))}
+            <Route path="/stickers" element={<Stickers />} />
+            <Route path="/drawings" element={<Drawings />} />
+            <Route path="/drawings/:bookId/:page" element={<DrawingPage />} />
+            <Route path="/parents" element={<Parents />} />
+            <Route path="/privacy" element={<Privacy />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
         </PageGuard>
       </CelebrationProvider>
     </HashRouter>

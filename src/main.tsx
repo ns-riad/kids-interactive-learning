@@ -6,6 +6,7 @@ import { ProgressProvider } from './lib/progress/ProgressContext'
 import { createLocalStore } from './lib/progress/localStore'
 import { CloudProvider } from './lib/cloud/CloudContext'
 import { startRegistry } from './lib/analytics/registry'
+import { startActivity } from './lib/analytics/activity'
 
 // Progress lives on the device; CloudProvider copies it to a grown-up's account when they sign in.
 const store = createLocalStore()
@@ -15,6 +16,8 @@ store.subscribe(() => {
 })
 // Records every learner (nickname, class, optional age and place) for the site's statistics, as the privacy page says.
 startRegistry(store)
+// Records what each visit does (pages, lessons, answers, games) for the same statistics.
+startActivity(store)
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

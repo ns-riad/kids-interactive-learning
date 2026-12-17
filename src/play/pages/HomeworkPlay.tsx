@@ -9,6 +9,7 @@ import { useNavigate } from 'react-router-dom'
 import { useT } from '../../i18n/useT'
 import { playPop } from '../../lib/sfx'
 import { speak } from '../../lib/speech'
+import { activity } from '../../lib/analytics/activity'
 import { AnswerPad } from '../components/AnswerPad'
 import { btnMain, card, Center, ScoreCard, ShowBox, TimerRing, useTick } from '../components/ui'
 import { isValidAnswer } from '../engine/questions'
@@ -94,6 +95,12 @@ export function HomeworkPlay({ game, me, board, uid }: { game: GameDoc; me: Play
 
   const until = game.closesAt ? new Date(game.closesAt).toLocaleString(lang === 'bn' ? 'bn-BD' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : ''
   const mine = board?.all?.[uid]
+  const released = game.state.phase === 'ended' && !!mine
+  // The released result, for the site statistics (recorded once per game).
+  useEffect(() => {
+    if (released && mine && board) activity.liveResult({ gameId: game.id, mode: 'homework', score: mine.score, rank: mine.rank, players: board.players })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [released, mine?.score])
   const results = game.state.phase === 'ended' && mine ? <ScoreCard score={mine.score} rank={mine.rank} players={board!.players} lang={lang} /> : null
 
   let body: ReactNode

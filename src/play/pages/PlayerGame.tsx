@@ -7,6 +7,7 @@ import { Page } from '../../components/Page'
 import { useT } from '../../i18n/useT'
 import { playCorrect, playPop, playTryAgain } from '../../lib/sfx'
 import { speak } from '../../lib/speech'
+import { activity } from '../../lib/analytics/activity'
 import { AnswerPad } from '../components/AnswerPad'
 import { Center, Leaderboard, Podium, ScoreCard, ShowBox, TimerRing, useTick } from '../components/ui'
 import { isValidAnswer } from '../engine/questions'
@@ -87,6 +88,12 @@ export function PlayerGame() {
     else playTryAgain()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [revealedQ, board?.q])
+
+  // The final result, for the site statistics (recorded once per game).
+  useEffect(() => {
+    if (phase === 'ended' && game && game.mode !== 'homework' && mine && board) activity.liveResult({ gameId: game.id, mode: 'live', score: mine.score, rank: mine.rank, players: board.players })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase, mine?.score, board?.players])
 
   if (game === undefined || me === undefined)
     return (
