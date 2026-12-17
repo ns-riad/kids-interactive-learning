@@ -1,6 +1,6 @@
-# Analytics, activity history and leaderboards (future work)
+# Analytics, activity history and leaderboards
 
-Part of the [master plan](../../MASTERPLAN.md). Status: **phases A, B and C done** (2026-12-16); phases D to F planned. Sections 14 to 16 say what was built.
+Part of the [master plan](../../MASTERPLAN.md). Status: **all six phases (A to F) done** (2026-12-17). Sections 14 to 19 say what was built; section 20 lists optional extras not built yet.
 
 This file is the full design, written so that any developer or coding assistant can implement it phase by
 phase without the original discussion. Tick the checkboxes in section 12 as work is done, and update
@@ -662,3 +662,18 @@ the rating boards and the Medals tab on a phone width in both languages, and at 
 - Regression: `BASE_URL=http://localhost:5173/ node tests/e2e/leaderboard-navigation.e2e.mjs`.
   Uses mocked board reads and checks both languages, mobile/desktop, category selection, keyboard radio
   controls, menu dismissal, mode switching and the homepage's equal four-by-two shortcut layout.
+
+## 20. Not built yet (optional extras)
+
+All six phases are done. These came up along the way and are left for later; none blocks anything.
+
+- [ ] Link the same child on a second device by typing the student code (signed-in families already
+  sync through their account).
+- [ ] A teacher's class as a leaderboard place, and boards among friends.
+- [ ] The two names just above and below the learner on a board.
+- [ ] A Bangladesh district map on the Audience tab (needs an open map file of the 64 districts).
+- [ ] Dashboard extras: grades per class and subject, review cards due, top live quiz hosts.
+- [ ] Dark mode for the admin dashboard.
+- [ ] Owner answers to the open questions in section 13 (90 or 30 days of raw history, Cloudflare Web
+  Analytics, whether children see their student code, Blaze or Cloudflare D1 when the free limits get
+  close).

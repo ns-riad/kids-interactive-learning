@@ -8,6 +8,7 @@ For any line, `git show <hash> --stat` lists the files it changed.
 
 | Date | Milestone |
 |---|---|
+| 2026-12-17 | What's new lists the leaderboards, ratings and weekly challenge medals (release date 17 December); the progress report now reads phase tables, so it shows analytics phases A to F, and the analytics plan lists its optional extras not built yet. |
 | 2026-12-16 | Rewrote the bilingual developer research biography from the personal site and clarified Khelaghor’s creative-thinking and competition-readiness mission. |
 | 2026-12-17 | Leaderboards page: the three rows of choices (points or rating, board, time and place) became one card with a When switch (this week, this month, all time, rating) and two menus for the board and the place: two lines on a phone, one on a desktop. |
 | 2026-12-16 | Justified the developer description paragraphs in both languages. |

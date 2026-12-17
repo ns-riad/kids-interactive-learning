@@ -2,7 +2,7 @@ import type { Bi } from '../../lib/types'
 
 // Update this date and the family-facing notes together when shipping a release.
 // Bundled metadata keeps the date accurate for the version available offline.
-export const releaseDate = '2026-12-16'
+export const releaseDate = '2026-12-17'
 export const developer = {
   name: { en: 'Md Nazmus Shakib Riad', bn: 'মোঃ নাজমুস সাকিব রিয়াদ' } as Bi,
   website: 'https://ns-riad.github.io/',
@@ -11,6 +11,33 @@ export const developer = {
 export const releaseNotes: { date: string; title: Bi; body: Bi; to: string }[] = [
   {
     date: releaseDate,
+    title: { en: 'See where you stand', bn: 'লিডারবোর্ডে নিজের জায়গা দেখো' },
+    body: {
+      en: 'Leaderboards for this week, this month and all time: for everyone, your country and your district, by subject and by game. A grown-up can hide a name in Parental control.',
+      bn: 'এই সপ্তাহ, এই মাস ও সব সময়ের লিডারবোর্ড: সবার, নিজের দেশের ও জেলার, বিষয় আর খেলা অনুযায়ী। অভিভাবক চাইলে অভিভাবকের নিয়ন্ত্রণ থেকে নাম লুকাতে পারেন।',
+    },
+    to: '/leaderboards',
+  },
+  {
+    date: releaseDate,
+    title: { en: 'Ratings like chess', bn: 'দাবার মতো রেটিং' },
+    body: {
+      en: 'Every quiz question and puzzle level now counts towards a rating, and a right answer to a hard question counts more. Find your ratings on the Medals page.',
+      bn: 'প্রতিটি কুইজের প্রশ্ন আর খেলার ধাপ এখন রেটিংয়ে যোগ হয়; কঠিন প্রশ্নে ঠিক উত্তর দিলে বেশি বাড়ে। নিজের রেটিং পদকের পাতায় দেখো।',
+    },
+    to: '/leaderboards?mode=rating',
+  },
+  {
+    date: releaseDate,
+    title: { en: 'Weekly challenge medals', bn: 'সাপ্তাহিক চ্যালেঞ্জের পদক' },
+    body: {
+      en: 'The top 10 of each class by Sunday night win a medal for the sticker book.',
+      bn: 'রবিবার রাতের হিসাবে প্রতিটি শ্রেণির প্রথম ১০ জন স্টিকার বইয়ের জন্য একটি পদক পায়।',
+    },
+    to: '/stickers?tab=medals',
+  },
+  {
+    date: '2026-12-16',
     title: { en: 'More room to learn', bn: 'শেখার জন্য আরও জায়গা' },
     body: { en: 'A compact desktop home, developer information and a place to discover the latest features.', bn: 'ডেস্কটপে সাজানো ছোট হোমপেজ, ডেভেলপারের পরিচয় ও নতুন সুবিধার খবর।' },
     to: '/',

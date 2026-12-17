@@ -31,6 +31,13 @@ function checklist(path) {
   for (const line of text.split('\n')) {
     const h = line.match(/^#{2,4} (.+)$/)
     if (h) section = h[1]
+    // a phase table row: | [x] A | work | done when |
+    const t = line.match(/^\|\s*\[( |x|~)\]\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|/)
+    if (t) {
+      items.push({ done: t[1] === 'x', partly: t[1] === '~', text: `Phase ${t[2]}: ${t[3]}`, section, indent: 0 })
+      last = null
+      continue
+    }
     const m = line.match(/^(\s*)- \[( |x|~)\] (.+)$/)
     if (m) {
       last = { done: m[2] === 'x', partly: m[2] === '~', text: m[3], section, indent: m[1].length }

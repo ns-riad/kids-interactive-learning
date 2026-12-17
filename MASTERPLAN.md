@@ -4,7 +4,7 @@ The single place to see what this project is, what is done and what comes next.
 **Read this file first before any work**, then the module plan you will work on.
 **Update it in the same change** whenever you finish, start or re-plan something (see section 8, "How to work on this project").
 
-Last updated: 2026-12-16
+Last updated: 2026-12-17
 
 ---
 
@@ -52,8 +52,8 @@ Khelaghor Kids
 ├── Voice (ElevenLabs clips and device voice) ............. [~]  docs/plans/voice.md
 ├── Explore further (enrichment track) .................... [~]  docs/plans/explore.md
 ├── Analytics, activity history, leaderboards ............ [x]  docs/plans/analytics-and-leaderboards.md
-│   ├── Phase A: student registry, profile details, backfill [x]
-│   ├── Phase B: activity sessions (visits, answers, games) [x]
+│   ├── Phase A: student registry, profile, backfill ..... [x]
+│   ├── Phase B: activity sessions (visits, answers) ...... [x]
 │   ├── Phase C: daily summaries, totals, 90-day cleanup ... [x]
 │   ├── Phase D: admin dashboard at #/admin (10 tabs) ..... [x]
 │   ├── Phase E: leaderboards, hide switch, admin hide .... [x]
