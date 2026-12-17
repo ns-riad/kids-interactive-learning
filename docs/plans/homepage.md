@@ -122,6 +122,7 @@ Status: implemented 2026-12-16. The optional moving ticker remains deferred.
   analysis and mixed-autonomy traffic, at a balanced technical level. Updated both languages.
 - [x] Clarified Khelaghor's purpose: curiosity, creative reasoning, healthy competition and foundations for
   future mathematics olympiads, chess and other intellectual competitions, with learning beyond textbooks.
-- [x] Desktop hover (2026-12-17, `src/lib/hoverEffects.ts`, mouse only, off with reduced motion): soft water waves
-  spread from the pointer on `.lift` and `.liquid` cards and buttons; in `.drop-nav` bars (top bar, class tabs
-  under My books) a light coloured drop follows the pointer and pops out to fit the item under it.
+- [x] Desktop hover (2026-12-17, `src/lib/hoverEffects.ts`, mouse only, off with reduced motion): clear glass ripples
+  spread from the pointer on `.lift` and `.liquid` cards and buttons, bending and brightening what they pass; in
+  `.drop-nav` bars (top bar, class tabs under My books) a glass drop with a bright rim follows the pointer and pops
+  out to fit the item under it.

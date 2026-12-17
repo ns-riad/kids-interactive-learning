@@ -260,29 +260,15 @@ function LearnerPicker({ profiles, current, onPick }: { profiles: Profile[]; cur
   const perClass = [...profiles.reduce((m, p) => m.set(p.classNo, (m.get(p.classNo) ?? 0) + 1), new Map<Profile['classNo'], number>())].sort((a, b) => Number(a[0]) - Number(b[0]))
   return (
     <div ref={box} className="relative mt-3">
-      {/* One full-width bar: the question and the learner count, the chosen learner, then learners per class. */}
+      {/* One full-width bar: the question and the learner count, learners per class, then the chosen learner at the right end. */}
       <div className="flex items-center gap-3 rounded-[2rem] bg-white p-1.5 pl-5 shadow sm:gap-4">
         <span className="flex shrink-0 flex-col leading-tight">
           <span className="text-base font-bold text-ink/70">{L('কার গ্রেড?', 'Whose grades?')}</span>
           <span className="text-sm text-ink/50">{L(`${N(profiles.length)} জন শিক্ষার্থী`, `${profiles.length} learner${many ? 's' : ''}`)}</span>
         </span>
         <span aria-hidden className="h-9 w-px shrink-0 bg-ink/10" />
-        <button
-          type="button"
-          onClick={() => setOpen(!open)}
-          aria-haspopup="listbox"
-          aria-expanded={open}
-          className={`lift flex min-w-0 flex-1 items-center gap-3 rounded-full bg-cream/80 py-1 pl-1 pr-3 text-left ${many ? 'md:max-w-sm md:flex-none' : ''}`}
-        >
-          <Avatar profile={me} size={40} />
-          <span className="flex min-w-0 flex-1 flex-col leading-tight">
-            <span className="truncate text-lg font-bold">{name(me)}</span>
-            <span className="truncate text-sm text-ink/60">{pick(classTitle(me.classNo))}</span>
-          </span>
-          <ChevronDown size={22} className={`shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
-        </button>
         {many && (
-          <span className="ml-auto hidden min-w-0 flex-wrap justify-end gap-1.5 pr-2 md:flex" aria-label={L('শ্রেণি অনুযায়ী শিক্ষার্থী', 'Learners per class')}>
+          <span className="hidden min-w-0 flex-wrap gap-1.5 md:flex" aria-label={L('শ্রেণি অনুযায়ী শিক্ষার্থী', 'Learners per class')}>
             {perClass.map(([c, n]) => (
               <span key={String(c)} className="flex items-center gap-1.5 rounded-full bg-cream/70 py-1 pl-3 pr-1 text-sm font-bold whitespace-nowrap text-ink/70">
                 {pick(classTitle(c))}
@@ -291,6 +277,20 @@ function LearnerPicker({ profiles, current, onPick }: { profiles: Profile[]; cur
             ))}
           </span>
         )}
+        <button
+          type="button"
+          onClick={() => setOpen(!open)}
+          aria-haspopup="listbox"
+          aria-expanded={open}
+          className={`lift flex min-w-0 flex-1 items-center gap-3 rounded-full bg-cream/80 py-1 pl-1 pr-3 text-left ${many ? 'md:ml-auto md:max-w-sm md:flex-none' : ''}`}
+        >
+          <Avatar profile={me} size={40} />
+          <span className="flex min-w-0 flex-1 flex-col leading-tight">
+            <span className="truncate text-lg font-bold">{name(me)}</span>
+            <span className="truncate text-sm text-ink/60">{pick(classTitle(me.classNo))}</span>
+          </span>
+          <ChevronDown size={22} className={`shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
+        </button>
       </div>
       {open && (
         <ul role="listbox" className="absolute z-20 mt-2 grid max-h-96 w-full grid-cols-1 gap-1.5 overflow-y-auto rounded-3xl bg-white p-2 shadow-lg sm:grid-cols-2 lg:grid-cols-3">

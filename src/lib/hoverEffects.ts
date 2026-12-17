@@ -1,15 +1,16 @@
 /**
- * Desktop hover effects, for a mouse only and never when the device asks for reduced motion.
+ * Desktop hover effects, for a mouse only and never when the device asks for reduced motion. Both look
+ * like clear glass (styles in index.css).
  *
- * Water waves: on a card or button marked .lift or .liquid, soft rings spread out from the pointer, as if
- * the surface were touched on water. A new wave starts when the pointer enters and again each time it has
- * moved a little, a few at most per element.
+ * Glass ripples: on a card or button marked .lift or .liquid, rings of glass spread out from the pointer,
+ * as if the surface were touched on water. A new ripple starts when the pointer enters and again each time
+ * it has moved a little, a few at most per element.
  *
- * Drop: in a bar marked .drop-nav (the top bar, the class tabs), a light coloured drop follows the pointer.
- * Over an item it pops out to fit the item, taking a new light colour; between items it shrinks back to a
- * small drop. data-drop-pad on the bar sets how far the drop reaches around an item (in px).
+ * Glass drop: in a bar marked .drop-nav (the top bar, the class tabs), a drop of glass follows the pointer.
+ * Over an item it pops out to fit the item, with the faintest tint of a new colour; between items it
+ * shrinks back to a small drop. data-drop-pad on the bar sets how far it reaches around an item (in px).
  *
- * One pointer listener for the page, at most one update per frame; only transforms and opacity animate.
+ * One pointer listener for the page, at most one update per frame.
  */
 
 const DROP_COLOURS = ['#ffd9b8', '#cfe7ff', '#cdf2dc', '#ffd6e0', '#e3dbff', '#fff0b3']
