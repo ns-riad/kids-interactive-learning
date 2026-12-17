@@ -3,7 +3,7 @@
  * handing the phone to a child). Nothing is saved; each answer is marked at once, with the right answer and
  * the explanation, and a summary at the end.
  */
-import { CheckCircle2, Clock, FastForward, RotateCcw, Trophy, XCircle } from 'lucide-react'
+import { Check, CheckCircle2, CircleHelp, Clock, FastForward, Minus, NotebookPen, RotateCcw, Trophy, X, XCircle } from 'lucide-react'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useParams } from 'react-router-dom'
 import { Page } from '../../components/Page'
@@ -16,7 +16,7 @@ import { HostGate } from '../components/HostGate'
 import { QuestionView } from '../components/QuestionView'
 import { btnMain, btnSoft, card, Center, ShowBox, TimerRing, useTick } from '../components/ui'
 import { practiceReveal, practiceRound, type Round } from '../engine/practice'
-import { evaluate, isValidAnswer } from '../engine/questions'
+import { evaluate, isValidAnswer, OPEN_MARKS } from '../engine/questions'
 import { buildReport, pointsFor, responseMs } from '../engine/score'
 import type { Answer, AnswerValue, QuizDoc } from '../engine/types'
 import { getQuiz } from '../firebase/api'
@@ -62,10 +62,13 @@ function PracticeRun({ quiz }: { quiz: QuizDoc }) {
   const [answers, setAnswers] = useState<Answer[]>([])
   const [startedAt, setStartedAt] = useState(() => Date.now())
   const [shown, setShown] = useState<{ value: AnswerValue | undefined; at: number } | null>(null)
+  // Long answers: the learner compares with the guide and marks their own answer.
+  const [selfMarks, setSelfMarks] = useState<Record<number, number>>({})
   useTick(250)
   const total = round.questions.length
   const q = round.questions[i]
-  const key = round.keys[i]
+  const keys = useMemo(() => round.keys.map((k, j) => (selfMarks[j] === undefined ? k : { ...k, marks: { me: selfMarks[j] } })), [round, selfMarks])
+  const key = keys[i]
 
   // Read the question aloud when it has a voice.
   useEffect(() => {
@@ -78,7 +81,8 @@ function PracticeRun({ quiz }: { quiz: QuizDoc }) {
     if (value !== undefined) {
       playPop()
       setAnswers((a) => [...a, { uid: 'me', q: i, value, at, anchor: startedAt, usedMs: 0 }])
-      if (evaluate(q, key, value, quiz.settings.partial).correct) playCorrect()
+      if (q.type === 'open') playPop()
+      else if (evaluate(q, key, value, quiz.settings.partial).correct) playCorrect()
       else playTryAgain()
     }
     setShown({ value, at })
@@ -99,6 +103,7 @@ function PracticeRun({ quiz }: { quiz: QuizDoc }) {
     setSeed((s) => s + 1)
     setI(0)
     setAnswers([])
+    setSelfMarks({})
     setShown(null)
     setStartedAt(Date.now())
   }
@@ -113,7 +118,7 @@ function PracticeRun({ quiz }: { quiz: QuizDoc }) {
   else if (i >= total) {
     const report = buildReport({
       questions: round.questions,
-      keys: round.keys,
+      keys,
       settings: quiz.settings,
       players: [{ uid: 'me', nickname: '', studentId: '', custom: '', joinedAt: 0, approved: true, removed: false }],
       answers,
@@ -129,13 +134,22 @@ function PracticeRun({ quiz }: { quiz: QuizDoc }) {
             {L('স্কোর', 'Score')}: <b>{N(me.score)}</b> / {N(me.max)} ({N(Math.round(me.percent))}%)
           </p>
           <p className="text-xl">{L(`${N(me.correct)}টি সঠিক, ${N(me.wrong)}টি ভুল, ${N(me.unanswered)}টি বাকি`, `${me.correct} right, ${me.wrong} wrong, ${me.unanswered} missed`)}</p>
+          {me.pending > 0 && <p className="text-lg text-ink/70">{L(`${N(me.pending)}টি বড় উত্তরে নম্বর দেওয়া হয়নি`, `${me.pending} long ${me.pending === 1 ? 'answer' : 'answers'} not marked`)}</p>}
         </section>
         <ol className="flex flex-col gap-2">
           {report.questions.map((r) => {
             const a = report.answers.find((x) => x.q === r.q)
             return (
               <li key={r.q} className="flex items-start gap-3 rounded-2xl bg-white p-3 shadow-sm">
-                {a?.correct ? <CheckCircle2 className="shrink-0 text-leaf" /> : <XCircle className="shrink-0 text-berry" />}
+                {a?.pending ? (
+                  <NotebookPen className="shrink-0 text-sky" />
+                ) : a?.correct ? (
+                  <CheckCircle2 className="shrink-0 text-leaf" />
+                ) : a?.answered && a.points > 0 ? (
+                  <CheckCircle2 className="shrink-0 text-sun" />
+                ) : (
+                  <XCircle className="shrink-0 text-berry" />
+                )}
                 <span className="min-w-0 flex-1">
                   <b className="block break-words">
                     {N(r.q + 1)}. {r.question.prompt || r.question.segments?.join('___')}
@@ -147,7 +161,7 @@ function PracticeRun({ quiz }: { quiz: QuizDoc }) {
                   )}
                   {r.correctText && (
                     <span className="block break-words text-leaf">
-                      {L('সঠিক উত্তর', 'Right answer')}: {r.correctText}
+                      {r.question.type === 'open' ? L('ভালো উত্তরে থাকে', 'A good answer says') : L('সঠিক উত্তর', 'Right answer')}: {r.correctText}
                     </span>
                   )}
                 </span>
@@ -162,12 +176,31 @@ function PracticeRun({ quiz }: { quiz: QuizDoc }) {
       </div>
     )
   } else if (shown) {
-    const mark = shown.value === undefined ? null : evaluate(q, key, shown.value, quiz.settings.partial)
+    const open = q.type === 'open'
+    const self = selfMarks[i]
+    const waiting = open && shown.value !== undefined && self === undefined
+    const mark = shown.value === undefined || waiting ? null : evaluate(q, key, shown.value, quiz.settings.partial, 'me')
     const points = mark ? pointsFor(q, mark.fraction, mark.correct, true, responseMs({ at: shown.at, anchor: startedAt, usedMs: 0 }), quiz.settings) : 0
+    const giveSelf = (m: number) => {
+      setSelfMarks((s) => ({ ...s, [i]: m }))
+      if (m === 1) playCorrect()
+      else if (m === 0) playTryAgain()
+      else playPop()
+    }
+    const SELF: Record<number, { on: string; icon: typeof Check; label: string }> = {
+      1: { on: 'bg-leaf text-white', icon: Check, label: L('ঠিক হয়েছে', 'I got it') },
+      0.5: { on: 'bg-sun text-ink', icon: Minus, label: L('কিছুটা', 'Partly') },
+      0: { on: 'bg-berry text-white', icon: X, label: L('হয়নি', 'Not yet') },
+    }
     body = (
-      <div className="flex flex-col gap-4 py-4" data-feedback={mark?.correct ? 'right' : 'wrong'}>
+      <div className="flex flex-col gap-4 py-4" data-feedback={waiting ? 'self' : mark?.correct ? 'right' : 'wrong'}>
         <div className="flex flex-col items-center gap-1 text-center">
-          {shown.value === undefined ? (
+          {waiting ? (
+            <>
+              <NotebookPen size={56} className="text-sky" />
+              <p className="text-3xl font-extrabold">{L('নিজের উত্তর মিলিয়ে দেখো', 'Check your own answer')}</p>
+            </>
+          ) : shown.value === undefined ? (
             <>
               <Clock size={56} className="text-berry" />
               <p className="text-3xl font-extrabold">{L('সময় শেষ!', 'Time is up!')}</p>
@@ -185,7 +218,47 @@ function PracticeRun({ quiz }: { quiz: QuizDoc }) {
           )}
           {points !== 0 && <p className="text-2xl">{points > 0 ? `+${N(points)}` : N(points)}</p>}
         </div>
-        <QuestionView q={q} reveal={practiceReveal(q, key, i, shown.value)} />
+        {open ? (
+          <section className={`${card} mx-auto flex w-full max-w-2xl flex-col gap-3`} data-self-mark>
+            <h2 className="text-2xl font-extrabold">{q.prompt}</h2>
+            {typeof shown.value === 'string' && (
+              <p className="rounded-2xl bg-cream/80 p-3 text-lg break-words whitespace-pre-wrap">
+                <b className="block text-base text-ink/60">{L('তোমার উত্তর', 'Your answer')}</b>
+                {shown.value}
+              </p>
+            )}
+            {key.guide && (
+              <p className="rounded-2xl bg-leaf/10 p-3 text-lg">
+                <b className="flex items-center gap-1 text-base text-leaf">
+                  <CircleHelp size={16} /> {L('ভালো উত্তরে থাকে', 'A good answer says')}
+                </b>
+                {key.guide}
+              </p>
+            )}
+            {shown.value !== undefined && (
+              <div className="flex flex-wrap justify-center gap-2" role="group" aria-label={L('নিজের উত্তরে নম্বর', 'Mark your answer')}>
+                {OPEN_MARKS.map((v) => {
+                  const s = SELF[v]
+                  const Icon = s.icon
+                  return (
+                    <button
+                      key={v}
+                      data-self={v}
+                      aria-pressed={self === v}
+                      onClick={() => giveSelf(v)}
+                      className={`flex h-11 items-center gap-1.5 rounded-full px-4 text-lg font-bold shadow-sm transition-colors ${self === v ? s.on : 'bg-cream text-ink/70 hover:bg-cream/60'}`}
+                    >
+                      <Icon size={20} /> {s.label}
+                    </button>
+                  )
+                })}
+              </div>
+            )}
+            {key.explanation && <p className="rounded-2xl bg-sun/40 p-3 text-lg">{key.explanation}</p>}
+          </section>
+        ) : (
+          <QuestionView q={q} reveal={practiceReveal(q, key, i, shown.value)} />
+        )}
         <button data-next className={`${btnMain} self-center text-2xl`} onClick={next}>
           <FastForward /> {i + 1 >= total ? L('ফলাফল', 'Results') : L('পরের প্রশ্ন', 'Next question')}
         </button>
@@ -207,7 +280,7 @@ function PracticeRun({ quiz }: { quiz: QuizDoc }) {
           </p>
         )}
         <ShowBox q={q} />
-        <AnswerPad key={`${seed}-${i}`} q={q} onAnswer={(v) => isValidAnswer(q, v) && finish(v)} busy={false} />
+        <AnswerPad key={`${seed}-${i}`} q={q} onAnswer={(v) => isValidAnswer(q, v) && finish(v)} busy={false} solo />
       </div>
     )
 

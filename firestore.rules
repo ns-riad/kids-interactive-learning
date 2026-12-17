@@ -197,10 +197,12 @@ service cloud.firestore {
           return v.size() <= i || v[i] is int || v[i] is float || (v[i] is string && v[i].size() <= 40);
         }
         // A number, a typed answer, or a list of at most 8 numbers or short words (sorting has up to 8 items).
-        function validValue(v) {
+        // An answer: a number, short text, a short list, or for a long-answer question up to 500 letters.
+        function validValue(v, g, q) {
           return (v is int || v is float) || (v is string && v.size() <= 60)
             || (v is list && v.size() <= 8 && item(v, 0) && item(v, 1) && item(v, 2) && item(v, 3)
-              && item(v, 4) && item(v, 5) && item(v, 6) && item(v, 7));
+              && item(v, 4) && item(v, 5) && item(v, 6) && item(v, 7))
+            || (v is string && v.size() <= 500 && q is int && g.questions[q].get('type', 'quiz') == 'open');
         }
         function onTime(s) {
           return s.leftMs == null || request.time <= s.anchor + duration.value(int(s.leftMs) + 500, 'ms');
@@ -208,7 +210,7 @@ service cloud.firestore {
         function validAnswer(d, g, p) {
           return answerId == me() + '_' + string(d.q)
             && d.keys().hasOnly(['uid', 'q', 'value', 'at', 'anchor', 'usedMs'])
-            && d.uid == me() && validValue(d.value)
+            && d.uid == me() && validValue(d.value, g, d.q)
             && p.approved == true && p.removed == false
             && g.state.phase == 'question' && d.q == g.state.q
             && d.at == request.time && d.anchor == g.state.anchor && d.usedMs == g.state.usedMs
@@ -222,7 +224,7 @@ service cloud.firestore {
           return g.get('mode', 'live') == 'homework' && g.state.phase != 'ended'
             && answerId == me() + '_' + string(d.q)
             && d.keys().hasOnly(['uid', 'q', 'value', 'at', 'anchor', 'usedMs'])
-            && d.uid == me() && validValue(d.value)
+            && d.uid == me() && validValue(d.value, g, d.q)
             && p.approved == true && p.removed == false
             && d.at == request.time && request.time < g.closesAt
             && d.anchor == s.at && d.usedMs == 0

@@ -2,12 +2,12 @@
 import { ArrowDown, ArrowUp, Check, Send } from 'lucide-react'
 import { useState } from 'react'
 import { useT } from '../../i18n/useT'
-import { isValidAnswer } from '../engine/questions'
+import { isValidAnswer, OPEN_LEN } from '../engine/questions'
 import type { AnswerValue, PublicQuestion } from '../engine/types'
 import { BlanksPad, ClassifyPad, ListenButton, MatchPad, NumberPad, PinPad } from './NewTypes'
 import { btnMain, input, OPTION_STYLES, OptionBadge, OptionContent } from './ui'
 
-export function AnswerPad({ q, onAnswer, busy }: { q: PublicQuestion; onAnswer: (v: AnswerValue) => void; busy: boolean }) {
+export function AnswerPad({ q, onAnswer, busy, solo }: { q: PublicQuestion; onAnswer: (v: AnswerValue) => void; busy: boolean; solo?: boolean }) {
   switch (q.type) {
     case 'quiz':
     case 'poll':
@@ -39,7 +39,49 @@ export function AnswerPad({ q, onAnswer, busy }: { q: PublicQuestion; onAnswer: 
           <Tiles q={q} onPick={(i) => onAnswer(i)} busy={busy} />
         </div>
       )
+    case 'open':
+      return <LongAnswer q={q} onAnswer={onAnswer} busy={busy} solo={solo} />
   }
+}
+
+/** A few sentences in the player's own words; the teacher marks them later. */
+function LongAnswer({ q, onAnswer, busy, solo }: { q: PublicQuestion; onAnswer: (v: AnswerValue) => void; busy: boolean; solo?: boolean }) {
+  const { L, N } = useT()
+  const [text, setText] = useState('')
+  const ok = isValidAnswer(q, text.trim())
+  return (
+    <form
+      className="mx-auto flex w-full max-w-2xl flex-col gap-3"
+      onSubmit={(e) => {
+        e.preventDefault()
+        if (ok) onAnswer(text.trim())
+      }}
+    >
+      <textarea
+        className={`${input} min-h-40 text-xl leading-relaxed`}
+        value={text}
+        maxLength={OPEN_LEN}
+        onChange={(e) => setText(e.target.value)}
+        placeholder={L('নিজের ভাষায় লেখো', 'Write in your own words')}
+        aria-label={L('উত্তর', 'Answer')}
+        aria-describedby="open-count"
+        autoFocus
+      />
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span id="open-count" className="text-sm text-ink/60" aria-live="polite">
+          {L(`${N(text.length)} / ${N(OPEN_LEN)} অক্ষর`, `${text.length} / ${OPEN_LEN} letters`)}
+        </span>
+        <button data-submit className={`${btnMain} text-2xl`} disabled={busy || !ok}>
+          <Send /> {L('পাঠাও', 'Submit')}
+        </button>
+      </div>
+      <p className="text-center text-base text-ink/60">
+        {solo
+          ? L('পাঠানোর পরে ভালো উত্তরের সাথে মিলিয়ে নিজেই নম্বর দেবে।', 'After sending, compare with a good answer and mark it yourself.')
+          : L('শিক্ষক তোমার উত্তর পড়ে নম্বর দেবেন।', 'Your teacher will read your answer and mark it.')}
+      </p>
+    </form>
+  )
 }
 
 function labelsOf(q: PublicQuestion, L: (bn: string, en: string) => string) {
@@ -166,7 +208,13 @@ function Order({ q, onAnswer, busy }: { q: PublicQuestion; onAnswer: (v: AnswerV
               <button className="rounded-full bg-white/25 p-2 disabled:opacity-30" data-move="up" disabled={pos === 0} onClick={() => move(pos, -1)} aria-label={L('উপরে', 'Move up')}>
                 <ArrowUp />
               </button>
-              <button className="rounded-full bg-white/25 p-2 disabled:opacity-30" data-move="down" disabled={pos === order.length - 1} onClick={() => move(pos, 1)} aria-label={L('নিচে', 'Move down')}>
+              <button
+                className="rounded-full bg-white/25 p-2 disabled:opacity-30"
+                data-move="down"
+                disabled={pos === order.length - 1}
+                onClick={() => move(pos, 1)}
+                aria-label={L('নিচে', 'Move down')}
+              >
                 <ArrowDown />
               </button>
             </li>

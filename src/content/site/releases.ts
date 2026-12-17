@@ -11,6 +11,15 @@ export const developer = {
 export const releaseNotes: { date: string; title: Bi; body: Bi; to: string }[] = [
   {
     date: releaseDate,
+    title: { en: 'Long answers in the live quiz', bn: 'লাইভ কুইজে বড় উত্তর' },
+    body: {
+      en: 'Teachers can now ask a question that players answer in their own words. The teacher reads each answer and marks it right, partly right or not right, and the scores update at once.',
+      bn: 'এখন শিক্ষক এমন প্রশ্ন দিতে পারেন যার উত্তর খেলোয়াড়েরা নিজের ভাষায় লেখে। শিক্ষক প্রতিটি উত্তর পড়ে ঠিক, আংশিক বা হয়নি দেন, আর স্কোর সাথে সাথে বদলে যায়।',
+    },
+    to: '/teach',
+  },
+  {
+    date: releaseDate,
     title: { en: 'Real medals and school grades', bn: 'আসল পদক আর স্কুলের গ্রেড' },
     body: {
       en: 'Medals now look like real medals, stickers stay sharp when you tap them, and the Gradebook uses the school letter grades from A+ to F.',

@@ -94,7 +94,11 @@ d('live quiz rules', () => {
   })
 
   it('accepts answers of the newer question types and refuses oversized ones', async () => {
-    for (const ok of [['sun', 'east', ''], [0, 1, 0, 1, 1, 0, 0, 1], [33.5, 60.1]]) {
+    for (const ok of [
+      ['sun', 'east', ''],
+      [0, 1, 0, 1, 1, 0, 0, 1],
+      [33.5, 60.1],
+    ]) {
       await env.clearFirestore()
       await seed({})
       await assertSucceeds(answer('kid', 0, { value: ok })) // blanks, sorting 8 items, a pin
@@ -106,6 +110,24 @@ d('live quiz rules', () => {
     await assertFails(answer('kid', 0, { value: [{ a: 1 }] })) // objects in the list
     await assertFails(answer('kid', 0, { value: [1, 'ok', true] })) // other kinds of value
     await assertSucceeds(answer('kid', 0, { value: [1, 'ok'] }))
+  })
+
+  it('accepts a long answer only for a long-answer question, up to 500 letters', async () => {
+    await seed({}, { questions: [{ type: 'open' }, { type: 'type' }] })
+    await assertFails(answer('kid', 0, { value: 'x'.repeat(501) }))
+    await assertSucceeds(answer('kid', 0, { value: 'x'.repeat(500) }))
+    await env.clearFirestore()
+    await seed({ q: 1 }, { questions: [{ type: 'open' }, { type: 'type' }] })
+    await assertFails(answer('kid', 1, { value: 'x'.repeat(61) })) // a short-answer question keeps the short limit
+    await assertSucceeds(answer('kid', 1, { value: 'x'.repeat(60) }))
+  })
+
+  it('keeps the teacher’s marks for long answers from players', async () => {
+    await seed({})
+    await assertSucceeds(setDoc(doc(teacher(), 'games/g1/secret/marks'), { m: { 0: { kid: 1 } } }))
+    await assertFails(getDoc(doc(anon('kid'), 'games/g1/secret/marks')))
+    await assertFails(setDoc(doc(anon('kid'), 'games/g1/secret/marks'), { m: { 0: { kid: 1 } } }))
+    await assertFails(setDoc(doc(teacher('other'), 'games/g1/secret/marks'), { m: {} }))
   })
 
   it('refuses answers from someone who has not joined, or was removed', async () => {
@@ -153,7 +175,9 @@ d('live quiz rules', () => {
     await assertSucceeds(join('new1'))
     await assertFails(join('new2', { approved: true, removed: true }))
     await assertFails(join('new3', { nickname: 'x' }))
-    await assertFails(setDoc(doc(anon('new4'), 'games/g1/players/someone-else'), { uid: 'someone-else', nickname: 'Hi there', studentId: '', custom: '', joinedAt: serverTimestamp(), approved: true, removed: false }))
+    await assertFails(
+      setDoc(doc(anon('new4'), 'games/g1/players/someone-else'), { uid: 'someone-else', nickname: 'Hi there', studentId: '', custom: '', joinedAt: serverTimestamp(), approved: true, removed: false }),
+    )
     await seed({ phase: 'lobby' }, { locked: true })
     await assertFails(join('new5'))
   })
@@ -170,9 +194,7 @@ d('live quiz rules', () => {
 
   it('refuses guests when the game is for signed-in players only', async () => {
     await seed({ phase: 'lobby' }, { game: { guests: false, approve: false, lateJoin: true } })
-    await assertFails(
-      setDoc(doc(anon('g'), 'games/g1/players/g'), { uid: 'g', nickname: 'Guest', studentId: '', custom: '', joinedAt: serverTimestamp(), approved: true, removed: false }),
-    )
+    await assertFails(setDoc(doc(anon('g'), 'games/g1/players/g'), { uid: 'g', nickname: 'Guest', studentId: '', custom: '', joinedAt: serverTimestamp(), approved: true, removed: false }))
   })
 
   it('lets guests look up a PIN but not take one', async () => {
@@ -191,12 +213,8 @@ d('live quiz rules', () => {
 
   describe('homework', () => {
     const hw = (over: Record<string, unknown> = {}) =>
-      seed(
-        { phase: 'lobby', anchor: null, leftMs: null },
-        { mode: 'homework', closesAt: Timestamp.fromMillis(Date.now() + 3_600_000), questions: [{ time: 20 }, { time: null }], ...over },
-      )
-    const start = (uid: string, q: number, over: Record<string, unknown> = {}) =>
-      setDoc(doc(anon(uid), `games/g1/starts/${uid}_${q}`), { uid, q, at: serverTimestamp(), ...over })
+      seed({ phase: 'lobby', anchor: null, leftMs: null }, { mode: 'homework', closesAt: Timestamp.fromMillis(Date.now() + 3_600_000), questions: [{ time: 20 }, { time: null }], ...over })
+    const start = (uid: string, q: number, over: Record<string, unknown> = {}) => setDoc(doc(anon(uid), `games/g1/starts/${uid}_${q}`), { uid, q, at: serverTimestamp(), ...over })
     const startAt = async (q: number) => {
       let at: Timestamp | null = null
       await env.withSecurityRulesDisabled(async (ctx) => {
@@ -250,7 +268,9 @@ d('live quiz rules', () => {
 
     it('lets players join while it is open, even days later, and not after', async () => {
       await hw({ createdAt: Timestamp.fromMillis(Date.now() - 3 * 86_400_000) })
-      await assertSucceeds(setDoc(doc(anon('late'), 'games/g1/players/late'), { uid: 'late', nickname: 'Late', studentId: '', custom: '', joinedAt: serverTimestamp(), approved: true, removed: false }))
+      await assertSucceeds(
+        setDoc(doc(anon('late'), 'games/g1/players/late'), { uid: 'late', nickname: 'Late', studentId: '', custom: '', joinedAt: serverTimestamp(), approved: true, removed: false }),
+      )
       await env.clearFirestore()
       await hw({ closesAt: Timestamp.fromMillis(Date.now() - 1000) })
       await assertFails(setDoc(doc(anon('late'), 'games/g1/players/late'), { uid: 'late', nickname: 'Late', studentId: '', custom: '', joinedAt: serverTimestamp(), approved: true, removed: false }))

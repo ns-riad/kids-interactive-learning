@@ -38,9 +38,15 @@ A player writes `games/{id}/answers/{uid}_{q}` once:
 { uid, q, value, at: serverTimestamp(), anchor: <state.anchor as read>, usedMs: <state.usedMs> }
 ```
 
-`value` is a number (choice, slider, number answer), a short text (typed answer, word cloud) or a list of at
-most 8 numbers or words of at most 40 letters (multi-select, ordering, the words of a fill-in, the match for each
-pair, the group for each item, or a pin's `[x, y]` in percent of the picture).
+`value` is a number (choice, slider, number answer), a short text of at most 60 letters (typed answer, word
+cloud), a text of at most 500 letters (long answer: the rules allow it only when the question's type is `open`)
+or a list of at most 8 numbers or words of at most 40 letters (multi-select, ordering, the words of a fill-in,
+the match for each pair, the group for each item, or a pin's `[x, y]` in percent of the picture).
+
+A long answer is marked by the host afterwards: the host writes `games/{id}/secret/marks` as
+`{ m: { [q]: { [uid]: 1 | 0.5 | 0 } } }` (host only, like the key) and publishes `board/live` again, so each
+player's screen moves from "your teacher will mark it" to the result. An unmarked answer scores 0 and counts as
+neither right nor wrong.
 
 The rules check that the question is open, that `anchor` and `usedMs` match the current state (so the answer
 belongs to this run of the clock), that `at` is the server's time, and that it arrived before

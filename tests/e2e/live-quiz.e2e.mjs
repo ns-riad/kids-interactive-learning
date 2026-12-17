@@ -220,7 +220,12 @@ await host.$$eval('[role=dialog] label', (ls) => {
   if (l.querySelector('input').checked) l.querySelector('input').click()
 })
 await clickText(host, /খেলা শুরু করুন|Host now/)
-await host.waitForFunction(() => location.hash.startsWith('#/play/host/'), { timeout: 20000 }).catch(async (e) => { console.log(errors, (await host.evaluate(() => document.querySelector('[role=dialog]')?.innerText ?? document.body.innerText)).slice(0, 1500)); throw e })
+await host
+  .waitForFunction(() => location.hash.startsWith('#/play/host/'), { timeout: 20000 })
+  .catch(async (e) => {
+    console.log(errors, (await host.evaluate(() => document.querySelector('[role=dialog]')?.innerText ?? document.body.innerText)).slice(0, 1500))
+    throw e
+  })
 const gameId = await host.evaluate(() => location.hash.split('/').pop())
 await host.waitForSelector('[data-qr]')
 await host.waitForFunction(() => document.querySelector('[data-qr] svg path'), { timeout: 10000 })
@@ -254,7 +259,8 @@ const players = []
 const names = ['Inaya', 'Rafi', 'Mitu']
 for (let i = 0; i < 3; i++) {
   const p = await newPage(names[i], 390, 844)
-  if (i === 0) await p.goto(link, { waitUntil: 'load' }) // scanned the QR / opened the invite link
+  if (i === 0)
+    await p.goto(link, { waitUntil: 'load' }) // scanned the QR / opened the invite link
   else if (i === 1) {
     await p.goto(BASE + '#/play', { waitUntil: 'load' }) // typed the PIN on /play
     await setValue(p, 'input[inputmode=numeric]', pin)
@@ -347,6 +353,10 @@ async function answer(p, q, k, right) {
       await p.$eval('[data-submit]', (b) => b.click())
       return
     }
+    case 'open':
+      await setValue(p, 'textarea', right ? 'গাছ ছায়া দেয়, ফল দেয় আর বাতাস পরিষ্কার রাখে।\nTrees give shade.' : 'জানি না')
+      await p.$eval('[data-submit]', (b) => b.click())
+      return
     case 'order': {
       if (right) {
         // Bring the right item to each place in turn with the arrow buttons.
@@ -368,19 +378,26 @@ async function answer(p, q, k, right) {
 
 // ---------- 8-13. play ----------
 async function dupCheck() {
-    // Duplicate submission: a second answer from the same player is refused by the server.
-    const dup = await players[0].evaluate(async (id) => {
+  // Duplicate submission: a second answer from the same player is refused by the server.
+  const dup = await players[0]
+    .evaluate(async (id) => {
       const api = await import('/src/play/firebase/api.ts')
       const pa = await import('/src/play/firebase/playApp.ts')
-      const g = await new Promise((r) => { const off = api.watchGame(pa.playApp().db, id, (x) => { off(); r(x) }) })
+      const g = await new Promise((r) => {
+        const off = api.watchGame(pa.playApp().db, id, (x) => {
+          off()
+          r(x)
+        })
+      })
       try {
         await api.submitAnswer(g, 1)
         return 'accepted'
       } catch (e) {
         return e.code ?? 'msg:' + e.message
       }
-    }, gameId).catch((e) => 'error ' + e.message)
-    await check(dup === 'permission-denied', `a second answer to the same question is refused (${dup})`)
+    }, gameId)
+    .catch((e) => 'error ' + e.message)
+  await check(dup === 'permission-denied', `a second answer to the same question is refused (${dup})`)
 }
 
 log('8. the instructor starts the game')
@@ -394,7 +411,11 @@ for (let qi = 0; qi < qs.length; qi++) {
   for (const p of players) await waitAttr(p, '[data-phase]', 'data-q', (v) => v === String(qi), 15000, `q=${qi}`)
   for (const p of players) await waitAttr(p, '[data-phase]', 'data-phase', (v) => v === 'question', 15000, 'question')
   const timers = await Promise.all(players.map((p) => p.$eval('[role=timer]', (t) => t.getAttribute('aria-label')).catch(() => null)))
-  if (qi === 0) check(timers.every((t) => /\d+ seconds left/.test(t ?? '')), `all players show a running countdown (${timers.join(' | ')})`)
+  if (qi === 0)
+    check(
+      timers.every((t) => /\d+ seconds left/.test(t ?? '')),
+      `all players show a running countdown (${timers.join(' | ')})`,
+    )
 
   // 13. Mitu reloads the page in the middle of question 2 and carries on.
   if (qi === 1) {
@@ -459,6 +480,37 @@ for (let qi = 0; qi < qs.length; qi++) {
     await players[0].screenshot({ path: OUT + '/player-correct.png' })
     await players[2].screenshot({ path: OUT + '/player-wrong.png' })
   }
+  // Long answer: players wait for the teacher, who marks each answer; scores and players follow.
+  if (q.type === 'open') {
+    for (const p of players) await p.waitForSelector('[data-open-pending]', { timeout: 10000 }).catch(() => fail(`${p.name}: no "teacher will mark it" note`))
+    await check(true, 'long answer: every player sees "Sent! Your teacher will read and mark it"')
+    await host.waitForSelector('[data-open-marking]', { timeout: 10000 })
+    await check((await attr(host, '[data-open-marking]', 'data-to-mark')) === '3', 'the host sees 3 long answers to mark')
+    await check(!(await screenPage.evaluate(() => document.body.innerText)).includes('একটি মত'), 'the marking guide stays off the big screen')
+    await host.screenshot({ path: OUT + '/host-open-marking.png', fullPage: true })
+    const give = (nm, m) =>
+      host.$$eval(
+        '[data-open-marking] li',
+        (ls, nm, m) =>
+          ls
+            .find((l) => l.querySelector('b')?.textContent === nm)
+            .querySelector(`[data-give="${m}"]`)
+            .click(),
+        nm,
+        m,
+      )
+    await give('Inaya', '1')
+    await give('Rafi', '0.5')
+    await give('Mitu', '0')
+    await waitAttr(host, '[data-open-marking]', 'data-to-mark', (v) => v === '0', 10000, 'all marked')
+    await players[0].waitForFunction(() => /সঠিক!|Correct!/.test(document.body.innerText), { timeout: 10000 }).catch(() => fail('Inaya does not see her mark'))
+    await players[1].waitForFunction(() => /আংশিক ঠিক|Partly right/.test(document.body.innerText), { timeout: 10000 }).catch(() => fail('Rafi does not see "partly right"'))
+    await players[2].waitForFunction(() => /এবার হয়নি|Not this time/.test(document.body.innerText), { timeout: 10000 }).catch(() => fail('Mitu does not see the mark'))
+    await check(true, 'each player sees the teacher’s mark as soon as it is given (right, partly, not right)')
+    await players[1].screenshot({ path: OUT + '/player-open-partly.png', fullPage: true })
+    const marks = (await getDocAdmin(`games/${gameId}/secret/marks`)).m[String(qi)]
+    await check(Object.values(marks).sort().join(',') === '0,0.5,1', `the marks are kept in the host-only secret document (${JSON.stringify(marks)})`)
+  }
   // 12. the instructor moves on (leaderboard after question 1, then straight on).
   if (qi === 0) {
     await clickText(host, /স্কোর তালিকা|Leaderboard/)
@@ -487,6 +539,25 @@ await clickText(host, /পুরো ফলাফল ও ডাউনলোড|Fu
 await host.waitForFunction(() => location.hash.startsWith('#/play/reports/'), { timeout: 10000 })
 await waitText(host, /খেলোয়াড়|Participants/)
 await host.screenshot({ path: OUT + '/report-summary.png', fullPage: true })
+// The teacher changes a long-answer mark afterwards: the report and the players' scores follow.
+const openQ = qs.findIndex((q) => q.type === 'open')
+if (openQ >= 0) {
+  const mituBefore = Object.values((await getDocAdmin(`games/${gameId}/board/live`)).all).find((e) => e.nickname === 'Mitu').score
+  await host.$eval('[data-marking]', (d) => (d.open = true))
+  await host.$$eval('[data-open-marking] li', (ls) =>
+    ls
+      .find((l) => l.querySelector('b')?.textContent === 'Mitu')
+      .querySelector('[data-give="0.5"]')
+      .click(),
+  )
+  let mituAfter = mituBefore
+  for (let t = 0; t < 40 && mituAfter === mituBefore; t++) {
+    await sleep(250)
+    mituAfter = Object.values((await getDocAdmin(`games/${gameId}/board/live`)).all).find((e) => e.nickname === 'Mitu').score
+  }
+  await check(mituAfter > mituBefore, `marking later on the report page updates the shared scores (Mitu ${mituBefore} -> ${mituAfter})`)
+  await host.screenshot({ path: OUT + '/report-open-marking.png', fullPage: true })
+}
 
 // ---------- 16-17. CSV and XLSX downloads ----------
 const cdp = await browser.target().createCDPSession()

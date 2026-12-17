@@ -36,8 +36,18 @@ export function blankQuestion(type: QType, time: number | null = 20): Question {
       return { ...base, target: { x: 50, y: 50, r: 12 } }
     case 'audio':
       return { ...base, options: [{ text: '' }, { text: '' }, { text: '' }], correct: [0], say: { text: '', lang: 'bn' } }
+    case 'open':
+      // Writing a few sentences takes longer than tapping an answer.
+      return { ...base, time: time === null ? null : Math.max(time, OPEN_TIME), guide: '' }
   }
 }
+
+/** Longest long answer a player may write, in letters. */
+export const OPEN_LEN = 500
+/** Longest marking guide. */
+export const GUIDE_LEN = 1000
+/** Seconds a new long-answer question gets at least. */
+export const OPEN_TIME = 120
 
 /** Most answers or items a question may have. Sorting questions may have more items. */
 export const maxOptions = (type: QType) => (type === 'classify' ? 8 : 6)
@@ -175,6 +185,9 @@ export function validate(q: Question): string[] {
       if (q.image && q.image.length > MAX_IMAGE) p.push('The picture is too large.')
       break
     }
+    case 'open':
+      if ((q.guide ?? '').length > GUIDE_LEN) p.push(`The marking guide may be at most ${GUIDE_LEN} letters.`)
+      break
     case 'audio':
       if (!q.say?.text.trim()) p.push('Write what is read aloud.')
       if (opts < 2) p.push('Give at least 2 answers.')
@@ -265,6 +278,7 @@ export function publish(q: Question, shuffleAnswers: boolean, seed: number): { p
     ...(q.type === 'number' && q.number ? { number: { answer: q.number.answer, tolerance: q.number.tolerance } } : {}),
     ...(q.type === 'pin' && q.target ? { target: q.target } : {}),
     ...(q.explanation ? { explanation: q.explanation } : {}),
+    ...(q.type === 'open' && q.guide?.trim() ? { guide: q.guide.trim() } : {}),
   }
   return { pub, key }
 }
@@ -274,11 +288,27 @@ export const normalizeText = (s: string) => s.normalize('NFC').trim().toLowerCas
 
 export type Mark = { correct: boolean; /** 0 to 1, for partial credit */ fraction: number }
 
-/** Marks one answer. A missing or malformed answer is simply wrong. */
-export function evaluate(q: PublicQuestion, key: KeyEntry, value: AnswerValue | undefined, partial: boolean): Mark {
+/** The marks a teacher can give a long answer: right, partly right, not right. */
+export const OPEN_MARKS = [1, 0.5, 0] as const
+
+/** The teacher's mark for one player's long answer, or undefined while it is not marked yet. */
+export function openMark(key: KeyEntry | undefined, uid: string): number | undefined {
+  const m = key?.marks?.[uid]
+  return typeof m === 'number' && (OPEN_MARKS as readonly number[]).includes(m) ? m : undefined
+}
+
+/**
+ * Marks one answer. A missing or malformed answer is simply wrong. A long answer (open) takes the
+ * teacher's mark for that player (uid), and counts as not right until it is marked.
+ */
+export function evaluate(q: PublicQuestion, key: KeyEntry, value: AnswerValue | undefined, partial: boolean, uid?: string): Mark {
   const wrong: Mark = { correct: false, fraction: 0 }
   if (value === undefined || value === null) return wrong
   switch (q.type) {
+    case 'open': {
+      const m = uid === undefined ? undefined : openMark(key, uid)
+      return m === undefined || typeof value !== 'string' ? wrong : { correct: m >= 1, fraction: m }
+    }
     case 'quiz':
     case 'truefalse':
     case 'audio':
@@ -328,9 +358,7 @@ export function evaluate(q: PublicQuestion, key: KeyEntry, value: AnswerValue | 
       return partial ? { correct: false, fraction: inPlace / key.correct.length } : wrong
     }
     case 'type':
-      return typeof value === 'string' && key.accepted.some((a) => normalizeText(a) === normalizeText(value))
-        ? { correct: true, fraction: 1 }
-        : wrong
+      return typeof value === 'string' && key.accepted.some((a) => normalizeText(a) === normalizeText(value)) ? { correct: true, fraction: 1 } : wrong
     case 'slider': {
       if (typeof value !== 'number' || !key.slider) return wrong
       const off = Math.abs(value - key.slider.answer)
@@ -348,8 +376,7 @@ export function evaluate(q: PublicQuestion, key: KeyEntry, value: AnswerValue | 
 
 const isIntList = (v: unknown): v is number[] => Array.isArray(v) && v.every((x) => Number.isInteger(x))
 
-const isPoint = (v: unknown): v is [number, number] =>
-  Array.isArray(v) && v.length === 2 && v.every((n) => typeof n === 'number' && Number.isFinite(n) && n >= 0 && n <= 100)
+const isPoint = (v: unknown): v is [number, number] => Array.isArray(v) && v.length === 2 && v.every((n) => typeof n === 'number' && Number.isFinite(n) && n >= 0 && n <= 100)
 
 /**
  * Right or wrong for each part of a many-part answer: each blank, each pair, each sorted item.
@@ -397,6 +424,8 @@ export function isValidAnswer(q: PublicQuestion, v: AnswerValue): boolean {
     case 'type':
     case 'wordcloud':
       return typeof v === 'string' && v.trim().length > 0 && v.length <= 60
+    case 'open':
+      return typeof v === 'string' && v.trim().length > 0 && v.length <= OPEN_LEN
     case 'slider':
       return typeof v === 'number' && !!q.slider && v >= q.slider.min && v <= q.slider.max
   }
@@ -421,7 +450,7 @@ export function answerText(q: PublicQuestion, v: AnswerValue | undefined): strin
     case 'truefalse':
     case 'poll':
     case 'audio':
-      return typeof v === 'number' ? (q.type === 'truefalse' ? ['True', 'False'][v] ?? '' : opt(v)) : ''
+      return typeof v === 'number' ? (q.type === 'truefalse' ? (['True', 'False'][v] ?? '') : opt(v)) : ''
     case 'blanks':
       return Array.isArray(v) ? v.map((w) => (typeof w === 'string' && w.trim() ? w.trim() : '_')).join(' | ') : ''
     case 'number':
@@ -464,6 +493,8 @@ export function correctText(q: PublicQuestion, key: KeyEntry): string {
     case 'poll':
     case 'wordcloud':
       return ''
+    case 'open':
+      return key.guide ?? ''
     default:
       return key.correct.map((c) => answerText(q, c)).join(' / ')
   }

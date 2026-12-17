@@ -27,6 +27,7 @@ const typeName: Record<QType, string> = {
   classify: 'Sort into groups',
   pin: 'Pin on picture',
   audio: 'Listen and answer',
+  open: 'Long answer',
 }
 
 /** Per-part results of a many-part question, e.g. "Blank 1: 80%; Blank 2: 40%". */
@@ -53,6 +54,8 @@ export function reportTables(g: GameDoc, r: Report): Table[] {
   const players = r.players.filter((p) => !p.removed)
   const hasIds = players.some((p) => p.studentId)
   const hasCustom = players.some((p) => p.custom)
+  // Long answers still waiting for the teacher's mark (the column only appears while there are some).
+  const hasPending = players.some((p) => p.pending > 0)
   const customName = g.game.customField || 'Extra'
 
   const summary: Table = {
@@ -103,6 +106,7 @@ export function reportTables(g: GameDoc, r: Report): Table[] {
       col('Correct', 'int', 8),
       col('Incorrect', 'int', 9),
       col('Unanswered', 'int', 11),
+      ...(hasPending ? [col('To mark', 'int', 8)] : []),
       col('Avg time (s)', 'sec', 11),
       col('Total time (s)', 'sec', 12),
       col('Completed', 'text', 10),
@@ -123,6 +127,7 @@ export function reportTables(g: GameDoc, r: Report): Table[] {
       p.correct,
       p.wrong,
       p.unanswered,
+      ...(hasPending ? [p.pending] : []),
       sec(p.avgMs),
       sec(p.totalMs),
       p.completed ? 'Yes' : 'No',
@@ -200,7 +205,7 @@ export function reportTables(g: GameDoc, r: Report): Table[] {
           a.q + 1,
           promptText(q),
           a.answered ? a.text : '(no answer)',
-          SCORED[q.type] ? (a.correct ? 'Yes' : 'No') : '',
+          !SCORED[q.type] ? '' : a.pending ? 'To mark' : a.fraction > 0 && a.fraction < 1 && q.type === 'open' ? 'Partly' : a.correct ? 'Yes' : 'No',
           round1(a.fraction * 100),
           a.points,
           a.streakBonus,
@@ -250,8 +255,14 @@ const round1 = (x: number) => Math.round(x * 10) / 10
 function insightRows(r: Report, g: GameDoc): Cell[][] {
   const out: Cell[][] = []
   const scored = r.questions.filter((q) => SCORED[q.question.type] && q.answered > 0)
-  const hard = [...scored].sort((a, b) => a.correctPct - b.correctPct).slice(0, 3).filter((q) => q.correctPct < 60)
-  const easy = [...scored].sort((a, b) => b.correctPct - a.correctPct).slice(0, 3).filter((q) => q.correctPct >= 80)
+  const hard = [...scored]
+    .sort((a, b) => a.correctPct - b.correctPct)
+    .slice(0, 3)
+    .filter((q) => q.correctPct < 60)
+  const easy = [...scored]
+    .sort((a, b) => b.correctPct - a.correctPct)
+    .slice(0, 3)
+    .filter((q) => q.correctPct >= 80)
   for (const q of hard)
     out.push([`Needs review: question ${q.q + 1}`, `${round1(q.correctPct)}% right. "${promptText(q.question)}"${q.commonWrong[0] ? `. Most common wrong answer: ${q.commonWrong[0].text}` : ''}`])
   for (const q of easy) out.push([`Well understood: question ${q.q + 1}`, `${round1(q.correctPct)}% right. "${promptText(q.question)}"`])
@@ -260,6 +271,8 @@ function insightRows(r: Report, g: GameDoc): Cell[][] {
   if (support.length) out.push([`Below ${mark}%`, support.map((p) => `${p.nickname} (${round1(p.percent)}%)`).join(', ')])
   const missed = r.players.filter((p) => !p.removed && p.unanswered > 0)
   if (missed.length) out.push(['Missed questions', missed.map((p) => `${p.nickname} (${p.unanswered})`).join(', ')])
+  const toMark = r.questions.filter((q) => q.pending > 0)
+  if (toMark.length) out.push(['Long answers to mark', toMark.map((q) => `question ${q.q + 1} (${q.pending})`).join(', ')])
   if (r.summary.avgMs !== null) out.push(['Average answer time', `${sec(r.summary.avgMs)} seconds`])
   if (!out.length) out.push(['No findings yet', 'Play some questions to see insights.'])
   return out

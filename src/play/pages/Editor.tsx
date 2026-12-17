@@ -2,23 +2,7 @@
  * /play/create and /play/edit/:id: the quiz editor. Questions on the left, the chosen question on
  * the right, settings, previews, undo/redo, autosave and imports (book lessons, CSV or Excel).
  */
-import {
-  ArrowDown,
-  ArrowUp,
-  BookOpen,
-  Check,
-  Copy,
-  Eye,
-  FileSpreadsheet,
-  Play,
-  Plus,
-  Redo2,
-  Save,
-  Settings2,
-  Trash2,
-  Undo2,
-  X,
-} from 'lucide-react'
+import { ArrowDown, ArrowUp, BookOpen, Check, Copy, Eye, FileSpreadsheet, Play, Plus, Redo2, Save, Settings2, Trash2, Undo2, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Page } from '../../components/Page'
@@ -35,7 +19,7 @@ import { btn, btnMain, btnSoft, card, input, OPTION_STYLES, OptionBadge, TimerRi
 import { download } from '../export/csv'
 import { fromLesson, lessonsWithQuiz } from '../engine/fromAcademy'
 import { parseCsv, rowsToQuestions, templateCsv, xlsxRows } from '../engine/importRows'
-import { blankQuestion, MAX_QUIZ_IMAGES, maxOptions, newId, publish, TRUE_FALSE, validate } from '../engine/questions'
+import { blankQuestion, MAX_QUIZ_IMAGES, maxOptions, newId, OPEN_TIME, publish, TRUE_FALSE, validate } from '../engine/questions'
 import { defaultSettings, type GameSettings, type PointsMode, type QType, type Question, type QuizDoc } from '../engine/types'
 import { createGame, getQuiz, newQuizId, saveQuiz } from '../firebase/api'
 
@@ -54,6 +38,7 @@ const TYPE_LABELS: Record<QType, [string, string]> = {
   classify: ['দলে ভাগ করো', 'Sort into groups'],
   pin: ['ছবিতে পিন বসাও', 'Pin on a picture'],
   audio: ['শুনে উত্তর দাও', 'Listen and answer'],
+  open: ['বড় উত্তর (আপনি নম্বর দেবেন)', 'Long answer (you mark it)'],
 }
 
 export function Editor() {
@@ -101,8 +86,18 @@ function EditorLoader() {
         version: 0,
       })
   }, [id, uid])
-  if (error) return <Page title={L('কুইজ', 'Quiz')} backTo="/play/library"><p className="py-6 text-xl text-berry">{error}</p></Page>
-  if (!quiz) return <Page title={L('কুইজ', 'Quiz')} backTo="/play/library"><p className="py-6 text-xl">{L('লোড হচ্ছে...', 'Loading...')}</p></Page>
+  if (error)
+    return (
+      <Page title={L('কুইজ', 'Quiz')} backTo="/play/library">
+        <p className="py-6 text-xl text-berry">{error}</p>
+      </Page>
+    )
+  if (!quiz)
+    return (
+      <Page title={L('কুইজ', 'Quiz')} backTo="/play/library">
+        <p className="py-6 text-xl">{L('লোড হচ্ছে...', 'Loading...')}</p>
+      </Page>
+    )
   return <EditorInner initial={quiz} isNew={!id} />
 }
 
@@ -241,7 +236,13 @@ function EditorInner({ initial, isNew }: { initial: QuizDoc; isNew: boolean }) {
         <section className={`${card} grid gap-3 md:grid-cols-[2fr_1fr_1fr]`}>
           <label className="flex flex-col gap-1 font-bold">
             {L('কুইজের নাম', 'Quiz title')}
-            <input className={`${input} text-2xl font-bold`} value={quiz.title} maxLength={100} onChange={(e) => update((z) => ({ ...z, title: e.target.value }))} placeholder={L('যেমন: ফল ও সবজি', 'e.g. Fruits and vegetables')} />
+            <input
+              className={`${input} text-2xl font-bold`}
+              value={quiz.title}
+              maxLength={100}
+              onChange={(e) => update((z) => ({ ...z, title: e.target.value }))}
+              placeholder={L('যেমন: ফল ও সবজি', 'e.g. Fruits and vegetables')}
+            />
           </label>
           <label className="flex flex-col gap-1 font-bold">
             {L('ফোল্ডার', 'Folder')}
@@ -283,7 +284,13 @@ function EditorInner({ initial, isNew }: { initial: QuizDoc; isNew: boolean }) {
           </div>
           <div className="grid grid-cols-2 items-center gap-2 border-t border-ink/10 pt-3 md:grid-cols-4">
             <span className="col-span-2 text-center text-ink/60 md:col-span-1 md:pl-2 md:text-left" role="status">
-              {saved === 'saved' ? L('সংরক্ষিত', 'Saved') : saved === 'saving' ? L('সংরক্ষণ হচ্ছে...', 'Saving...') : saved === 'error' ? L('সংরক্ষণ হয়নি', 'Not saved') : L('পরিবর্তন আছে', 'Unsaved changes')}
+              {saved === 'saved'
+                ? L('সংরক্ষিত', 'Saved')
+                : saved === 'saving'
+                  ? L('সংরক্ষণ হচ্ছে...', 'Saving...')
+                  : saved === 'error'
+                    ? L('সংরক্ষণ হয়নি', 'Not saved')
+                    : L('পরিবর্তন আছে', 'Unsaved changes')}
             </span>
             <button className={`${btnSoft} whitespace-nowrap`} onClick={() => setPanel('preview')} disabled={!q}>
               <Eye size={20} className="shrink-0" /> {L('দেখে নিন', 'Preview')}
@@ -291,7 +298,12 @@ function EditorInner({ initial, isNew }: { initial: QuizDoc; isNew: boolean }) {
             <button className={`${btnSoft} whitespace-nowrap`} onClick={() => void save(quiz)}>
               <Save size={20} className="shrink-0" /> {L('সংরক্ষণ', 'Save')}
             </button>
-            <button className={`${btnMain} col-span-2 whitespace-nowrap md:col-span-1`} disabled={!ready} onClick={() => setHosting(true)} title={!ready ? L('নাম দিন আর সব প্রশ্ন শেষ করুন', 'Add a title and finish every question') : ''}>
+            <button
+              className={`${btnMain} col-span-2 whitespace-nowrap md:col-span-1`}
+              disabled={!ready}
+              onClick={() => setHosting(true)}
+              title={!ready ? L('নাম দিন আর সব প্রশ্ন শেষ করুন', 'Add a title and finish every question') : ''}
+            >
               <Play size={20} className="shrink-0" /> {L('প্রকাশ ও লাইভ খেলা', 'Publish and host')}
             </button>
           </div>
@@ -301,10 +313,7 @@ function EditorInner({ initial, isNew }: { initial: QuizDoc; isNew: boolean }) {
             {L('কুইজটি সংরক্ষণ করা গেল না: ', 'The quiz could not be saved: ')}
             {authMessage(saveErr, L)}
             {(saveErr as { code?: string } | null)?.code === 'permission-denied' &&
-              L(
-                ' সাইটের মালিককে Firestore rules ডিপ্লয় করতে হবে (docs/academy-play/DEPLOYMENT.md)।',
-                ' The site owner needs to deploy the Firestore rules (docs/academy-play/DEPLOYMENT.md).',
-              )}
+              L(' সাইটের মালিককে Firestore rules ডিপ্লয় করতে হবে (docs/academy-play/DEPLOYMENT.md)।', ' The site owner needs to deploy the Firestore rules (docs/academy-play/DEPLOYMENT.md).')}
           </p>
         )}
         {tooBig && (
@@ -482,7 +491,11 @@ function QuestionForm({
         {L('প্রশ্ন', 'Question')}
         <textarea className={`${input} min-h-20 text-xl`} value={q.prompt} maxLength={300} onChange={(e) => set('prompt', e.target.value)} />
       </label>
-      {q.source?.lessonId && <p className="text-sm text-ink/60">{L('উৎস', 'Source')}: {q.source.lessonId}</p>}
+      {q.source?.lessonId && (
+        <p className="text-sm text-ink/60">
+          {L('উৎস', 'Source')}: {q.source.lessonId}
+        </p>
+      )}
       {q.show && (
         <p className="flex items-center gap-2 text-ink/70">
           {L('প্রশ্নের সাথে ছবি/শব্দ আছে', 'Has a picture or word with it')}
@@ -524,7 +537,11 @@ function QuestionForm({
       {hasOptions && (
         <fieldset className="flex min-w-0 flex-col gap-2">
           <legend className="mb-1 font-bold">
-            {q.type === 'order' ? L('সঠিক ক্রমে লিখুন (খেলায় এলোমেলো দেখাবে)', 'Write them in the RIGHT order (players see them mixed up)') : q.type === 'poll' ? L('বিকল্প', 'Options') : L('উত্তর; সঠিকগুলোতে টিক দিন', 'Answers; tick the right ones')}
+            {q.type === 'order'
+              ? L('সঠিক ক্রমে লিখুন (খেলায় এলোমেলো দেখাবে)', 'Write them in the RIGHT order (players see them mixed up)')
+              : q.type === 'poll'
+                ? L('বিকল্প', 'Options')
+                : L('উত্তর; সঠিকগুলোতে টিক দিন', 'Answers; tick the right ones')}
           </legend>
           {q.options.map((o, i) => {
             const s = OPTION_STYLES[i % OPTION_STYLES.length]
@@ -549,7 +566,16 @@ function QuestionForm({
                     onClick={() =>
                       onChange((x) => ({
                         ...x,
-                        correct: x.type === 'quiz' || x.type === 'audio' ? (right && x.correct.length > 1 ? x.correct.filter((c) => c !== i) : right ? x.correct : [...x.correct, i].sort()) : right ? x.correct.filter((c) => c !== i) : [...x.correct, i].sort(),
+                        correct:
+                          x.type === 'quiz' || x.type === 'audio'
+                            ? right && x.correct.length > 1
+                              ? x.correct.filter((c) => c !== i)
+                              : right
+                                ? x.correct
+                                : [...x.correct, i].sort()
+                            : right
+                              ? x.correct.filter((c) => c !== i)
+                              : [...x.correct, i].sort(),
                       }))
                     }
                   >
@@ -715,10 +741,19 @@ function SettingsPanel({ quiz, onChange, onClose }: { quiz: QuizDoc; onChange: (
           </label>
           <button
             className={btnSoft}
-            onClick={() => onChange((z) => ({ ...z, settings: { ...z.settings, defaultTime: bulk || z.settings.defaultTime }, questions: z.questions.map((q) => ({ ...q, time: bulk || null })) }))}
+            onClick={() =>
+              onChange((z) => ({
+                ...z,
+                settings: { ...z.settings, defaultTime: bulk || z.settings.defaultTime },
+                questions: z.questions.map((q) => ({ ...q, time: bulk ? (q.type === 'open' ? Math.max(bulk, OPEN_TIME) : bulk) : null })),
+              }))
+            }
           >
             {L('সবগুলোতে লাগান', 'Apply to all')}
           </button>
+          {quiz.questions.some((q) => q.type === 'open') && (
+            <p className="w-full text-sm text-ink/60">{L(`বড় উত্তরের প্রশ্নে অন্তত ${N(OPEN_TIME)} সেকেন্ড থাকবে।`, `Long-answer questions keep at least ${OPEN_TIME} seconds.`)}</p>
+          )}
         </div>
       </div>
     </Modal>
@@ -738,7 +773,12 @@ function AcademyImport({ time, lang, onAdd, onClose }: { time: number; lang: 'bn
     <Modal title={L('বইয়ের পাঠ থেকে প্রশ্ন', 'Questions from book lessons')} onClose={onClose} wide>
       <div className="flex flex-wrap gap-2">
         {withQuiz.map((b) => (
-          <button key={b.id} onClick={() => setBookId(b.id)} aria-pressed={b.id === bookId} className={`rounded-full px-4 py-1.5 font-bold shadow ${b.id === bookId ? 'bg-sky text-white' : 'bg-cream'}`}>
+          <button
+            key={b.id}
+            onClick={() => setBookId(b.id)}
+            aria-pressed={b.id === bookId}
+            className={`rounded-full px-4 py-1.5 font-bold shadow ${b.id === bookId ? 'bg-sky text-white' : 'bg-cream'}`}
+          >
             {pick(b.title)} ({L(`ক্লাস ${N(b.classNo)}`, `Class ${b.classNo}`)})
           </button>
         ))}
@@ -747,7 +787,12 @@ function AcademyImport({ time, lang, onAdd, onClose }: { time: number; lang: 'bn
         {lessons.map((l) => (
           <li key={l.id}>
             <label className="flex items-center gap-2 rounded-xl p-2 hover:bg-cream">
-              <input type="checkbox" className="size-5 accent-tiger" checked={picked.includes(l.id)} onChange={(e) => setPicked((p) => (e.target.checked ? [...p, l.id] : p.filter((x) => x !== l.id)))} />
+              <input
+                type="checkbox"
+                className="size-5 accent-tiger"
+                checked={picked.includes(l.id)}
+                onChange={(e) => setPicked((p) => (e.target.checked ? [...p, l.id] : p.filter((x) => x !== l.id)))}
+              />
               <span className="flex-1">
                 {N(l.no)}. {pick(l.title)}
               </span>

@@ -8,6 +8,9 @@ For any line, `git show <hash> --stat` lists the files it changed.
 
 | Date | Milestone |
 |---|---|
+| 2026-12-17 | Live quiz: Long answer question type. Players write up to 500 letters; the teacher marks each answer right, partly or not right on the host console or later on the report page, and the scores update for everyone at once. The marking guide and marks stay host-only; solo practice lets the learner mark their own answer. Rules allow 500 letters only for this type. |
+| 2026-12-17 | Progress report rebuilt (`npm run report`): Class 3 Bangla, 242 lessons, 2,226 questions, 194 of 226 plan items done; title now Khelaghor, Class 1 to 3. |
+| 2026-12-17 | Lesson quiz: Back and a skip button (Next part, or Finish) under the quiz, so a learner is no longer held in it; the glass drop in navigation bars glides about twice as fast. |
 | 2026-12-17 | Lessons: the main button on book pages now turns the page ("Next page") and only moves on after the last page, with a separate skip button to the next part; on desktop the notes, Quiz and Next part sit in the side panel. Quiz answers fill the full width on desktop (three answers make three columns) and a part-filled row is centred. |
 | 2026-12-17 | Gradebook learner bar: learners per class now sit beside "Whose grades?" and the learner menu moved to the right end of the bar (phones unchanged). |
 | 2026-12-17 | Desktop hover: the ripples on cards are gone; every navigation bar (top bar, class tabs, Achievements and picture tabs, Leaderboards period switch, live quiz report tabs, admin sections) has a clear glass drop with a grey rim that follows the pointer, takes each item's shape, and glides slowly between items, going soft and faint on the way. Fix: the page no longer jumps sideways when it gains or loses its scrollbar (on changing language or opening Achievements). |

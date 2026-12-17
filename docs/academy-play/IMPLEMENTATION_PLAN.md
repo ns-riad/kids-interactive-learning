@@ -31,7 +31,7 @@ marking (with partial credit where it makes sense), report columns and tests.
 
 - [x] Assign a quiz as homework: a link that is open for a set time, played alone, same report.
 - [x] Solo practice of any quiz.
-- [ ] Long-form or reflection answers marked by the teacher.
+- [x] Long-form or reflection answers marked by the teacher (2026-12-17).
 - [ ] Live-quiz questions join the site's spaced-repetition review.
 
 ## Phase 4: game modes

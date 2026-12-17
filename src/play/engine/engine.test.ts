@@ -149,12 +149,7 @@ describe('buildReport', () => {
     keys: pubs.map((p) => p.key),
     settings: { scoring: 'speed' as const, negative: 0, partial: true, streak: false, passPercent: 50 },
     players: [player('ana'), player('bo'), player('cy'), player('gone', { removed: true })],
-    answers: [
-      ans('ana', 0, 0, 0), ans('ana', 1, [0, 1], 0), ans('ana', 2, 1, 0),
-      ans('bo', 0, 0, 20000), ans('bo', 1, [0], 10000),
-      ans('cy', 0, 1, 1000),
-      ans('gone', 0, 0, 0),
-    ],
+    answers: [ans('ana', 0, 0, 0), ans('ana', 1, [0, 1], 0), ans('ana', 2, 1, 0), ans('bo', 0, 0, 20000), ans('bo', 1, [0], 10000), ans('cy', 0, 1, 1000), ans('gone', 0, 0, 0)],
     played: 3,
   }
   const r = buildReport(input)
@@ -266,7 +261,7 @@ describe('spreadsheet import', async () => {
   it('turns the template into valid questions of every kind', () => {
     const { questions, problems } = rowsToQuestions(parseCsv(templateCsv()), 20)
     expect(problems).toEqual([])
-    expect(questions.map((q) => q.type)).toEqual(['quiz', 'multi', 'truefalse', 'type', 'slider', 'order', 'poll', 'blanks', 'number', 'match', 'classify', 'pin', 'audio'])
+    expect(questions.map((q) => q.type)).toEqual(['quiz', 'multi', 'truefalse', 'type', 'slider', 'order', 'poll', 'blanks', 'number', 'match', 'classify', 'pin', 'audio', 'open'])
     expect(questions[1].correct).toEqual([0, 2])
     expect(questions[1].points).toBe('double')
     expect(questions[3].accepted).toEqual(['ঢাকা', 'Dhaka'])
@@ -274,7 +269,14 @@ describe('spreadsheet import', async () => {
   })
 
   it('reports bad rows by their row number', () => {
-    const { problems } = rowsToQuestions([['Type', 'Question', 'Option 1', 'Correct'], ['quiz', 'Q', 'only one', '1'], ['dance', 'Q2']], 20)
+    const { problems } = rowsToQuestions(
+      [
+        ['Type', 'Question', 'Option 1', 'Correct'],
+        ['quiz', 'Q', 'only one', '1'],
+        ['dance', 'Q2'],
+      ],
+      20,
+    )
     expect(problems.map((p) => p.row)).toEqual([2, 3])
   })
 })

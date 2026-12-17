@@ -52,7 +52,7 @@ The user-facing app uses its own names and original visuals. It never refers to 
 | Audio recognition (listen and answer) | Done (device speech, read aloud on every phone and the big screen) |
 | Video comprehension | Later (needs video hosting; not free on the current plan) |
 | Mathematical expressions | Phase 5 |
-| Long-form written answers, reflection, open-ended | Phase 3 |
+| Long-form written answers, reflection, open-ended | Done (Long answer: up to 500 letters, marked right, partly or not right by the teacher during the game or on the report page; self-marked in solo practice) |
 | Rating, Likert, confidence, brainstorming | Phase 8 |
 | Slides (information, story, worked examples, discussion) | Phase 8 |
 

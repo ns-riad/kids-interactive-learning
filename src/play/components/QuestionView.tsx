@@ -15,7 +15,11 @@ export function QuestionView({ q, reveal, big }: { q: PublicQuestion; reveal?: R
       <div className="flex items-start gap-3">
         <h2 className={`text-center font-extrabold ${big ? 'text-5xl' : 'text-3xl'}`}>{q.prompt || (q.type === 'blanks' ? L('শূন্যস্থান পূরণ করো', 'Fill in the blanks') : '')}</h2>
         {q.say && q.type !== 'audio' && (
-          <button className="lift shrink-0 rounded-full bg-white p-2 shadow" onClick={() => void speak(q.say!.text, q.say!.lang, q.say!.clip ? { clipId: q.say!.clip } : {})} aria-label={L('শোনো', 'Listen')}>
+          <button
+            className="lift shrink-0 rounded-full bg-white p-2 shadow"
+            onClick={() => void speak(q.say!.text, q.say!.lang, q.say!.clip ? { clipId: q.say!.clip } : {})}
+            aria-label={L('শোনো', 'Listen')}
+          >
             <Volume2 />
           </button>
         )}
@@ -38,16 +42,25 @@ export function QuestionView({ q, reveal, big }: { q: PublicQuestion; reveal?: R
         </p>
       )}
       {reveal && q.type === 'number' && reveal.words && reveal.words.length > 0 && <WordCloud words={reveal.words} />}
-      {!reveal && q.type === 'number' && q.unit && <p className="text-2xl text-ink/70">{L('একক', 'Unit')}: {q.unit}</p>}
-      {reveal && (q.type === 'pin' || q.type === 'blanks' || q.type === 'match' || q.type === 'classify' || q.type === 'number') && (
-        <p className="text-2xl font-bold">
-          {L(`${N(reveal.counts[0] ?? 0)} জন / ${N(reveal.answered)} জন পুরো ঠিক`, `${reveal.counts[0] ?? 0} of ${reveal.answered} fully right`)}
+      {!reveal && q.type === 'number' && q.unit && (
+        <p className="text-2xl text-ink/70">
+          {L('একক', 'Unit')}: {q.unit}
         </p>
+      )}
+      {reveal && (q.type === 'pin' || q.type === 'blanks' || q.type === 'match' || q.type === 'classify' || q.type === 'number') && (
+        <p className="text-2xl font-bold">{L(`${N(reveal.counts[0] ?? 0)} জন / ${N(reveal.answered)} জন পুরো ঠিক`, `${reveal.counts[0] ?? 0} of ${reveal.answered} fully right`)}</p>
       )}
       {reveal && reveal.q !== undefined && (q.type === 'quiz' || q.type === 'multi' || q.type === 'truefalse' || q.type === 'poll' || q.type === 'audio') && (
         <DistributionChart q={q} counts={reveal.counts} correct={q.type === 'poll' ? undefined : reveal.correct} big={big} />
       )}
       {reveal && reveal.words && <WordCloud words={reveal.words} />}
+      {q.type === 'open' && (
+        <p className="text-2xl font-bold" data-open-note>
+          {reveal
+            ? L(`${N(reveal.answered)}টি উত্তর এসেছে; শিক্ষক পড়ে নম্বর দেবেন`, `${reveal.answered} answers sent; the teacher reads and marks them`)
+            : L('নিজের ভাষায় লিখে উত্তর দাও', 'Write the answer in your own words')}
+        </p>
+      )}
       {reveal && q.type === 'slider' && reveal.sliderAnswer !== undefined && (
         <p className="text-4xl font-extrabold text-leaf">
           {L('সঠিক উত্তর', 'Answer')}: {N(reveal.sliderAnswer)}

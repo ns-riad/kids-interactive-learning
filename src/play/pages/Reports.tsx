@@ -18,7 +18,8 @@ import { download, fileName, toCombinedCsv, toCsv } from '../export/csv'
 import { connectedEmail, connectGoogle, disconnectGoogle, exportAppend, exportNew, savedSheets, SheetsError } from '../export/googleSheets'
 import { reportTables, type Cell, type Table } from '../export/tables'
 import { buildWorkbook } from '../export/xlsx'
-import { deleteGame, loadGameData, myGames, type GameDoc } from '../firebase/api'
+import { deleteGame, loadGameData, myGames, publishBoard, reportOf, type GameDoc } from '../firebase/api'
+import { OpenMarking } from '../components/OpenMarking'
 
 const sec = (ms: number | null) => (ms === null ? '' : `${(ms / 1000).toFixed(1)}s`)
 const pct = (x: number) => `${Math.round(x)}%`
@@ -195,7 +196,7 @@ type Data = NonNullable<Awaited<ReturnType<typeof loadGameData>>>
 
 function ReportView() {
   const { id = '' } = useParams()
-  const { L, lang } = useT()
+  const { L, N, lang } = useT()
   const [data, setData] = useState<Data | null>(null)
   const [error, setError] = useState('')
   const [tab, setTab] = useState<'summary' | 'players' | 'questions' | 'responses'>('summary')
@@ -214,11 +215,40 @@ function ReportView() {
       </Page>
     )
   const { game, report } = data
+  const openQs = game.questions.map((q, i) => (q.type === 'open' ? i : -1)).filter((i) => i >= 0)
+  // A new mark: recompute the report here and share the new scores with the players.
+  const marked = (q: number, m: Record<string, number>) => {
+    const keys = data.keys.map((k, i) => (i === q ? { ...k, marks: m } : k))
+    setData({ ...data, keys, report: reportOf(data.game, keys, data.players, data.answers) })
+    publishBoard(data.game, keys, data.players, data.answers).catch((e) => setError(authMessage(e, L)))
+  }
 
   return (
     <Page title={game.title} backTo="/play/reports">
       <div className="flex flex-col gap-4 py-4">
         <Exports game={game} tables={tables} />
+        {openQs.length > 0 && (
+          <details className={card} open={report.questions.some((r) => r.pending > 0)} data-marking>
+            <summary className="cursor-pointer text-xl font-extrabold">
+              {L('বড় উত্তরে নম্বর দিন', 'Mark long answers')}
+              {report.questions.some((r) => r.pending > 0) && (
+                <span className="ml-2 rounded-full bg-sun/60 px-3 py-0.5 text-base">
+                  {L(`${N(report.questions.reduce((n, r) => n + r.pending, 0))}টি বাকি`, `${report.questions.reduce((n, r) => n + r.pending, 0)} to mark`)}
+                </span>
+              )}
+            </summary>
+            <div className="mt-3 flex flex-col gap-6">
+              {openQs.map((q) => (
+                <div key={q} className="flex flex-col gap-2">
+                  <p className="text-ink/60">{L(`প্রশ্ন ${N(q + 1)}`, `Question ${q + 1}`)}</p>
+                  <h3 className="text-2xl font-extrabold">{game.questions[q].prompt}</h3>
+                  <OpenMarking gameId={game.id} q={q} keyEntry={data.keys[q]} players={data.players} answers={data.answers} onMarked={(m) => marked(q, m)} bare />
+                </div>
+              ))}
+            </div>
+            {error && <p className="mt-2 text-berry">{error}</p>}
+          </details>
+        )}
         <div data-drop-pad="4" className="drop-nav grid grid-cols-2 gap-2 sm:grid-cols-4" role="tablist">
           {(
             [
@@ -296,9 +326,10 @@ function QuestionsTab({ game, report, table }: { game: GameDoc; report: Report; 
             {L('গড় সময়', 'avg time')} {sec(q.avgMs)}
           </p>
           <h3 className="text-2xl font-extrabold">{promptText(q.question)}</h3>
+          {q.pending > 0 && <p className="text-lg font-bold">{L(`${N(q.pending)}টি উত্তরে নম্বর বাকি`, `${q.pending} answers still to mark`)}</p>}
           {q.correctText && (
             <p className="text-lg text-leaf">
-              {L('সঠিক উত্তর', 'Right answer')}: {q.correctText}
+              {q.question.type === 'open' ? L('ভালো উত্তরে থাকে', 'A good answer says') : L('সঠিক উত্তর', 'Right answer')}: {q.correctText}
             </p>
           )}
           {q.counts.length > 0 && (

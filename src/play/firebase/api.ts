@@ -5,6 +5,7 @@
  *   pins/{pin}                     PIN -> game, so players can find a game
  *   games/{id}                     the running game: questions without answers, settings, state
  *   games/{id}/secret/key          the right answers (host only)
+ *   games/{id}/secret/marks        the teacher's marks for long answers (host only)
  *   games/{id}/players/{uid}       one per player (guest id)
  *   games/{id}/answers/{uid}_{q}   one per player per question, stamped with server time
  *   games/{id}/board/live          scores the host publishes after each question
@@ -22,6 +23,7 @@ import {
   serverTimestamp,
   setDoc,
   deleteDoc,
+  deleteField,
   updateDoc,
   where,
   Timestamp,
@@ -32,20 +34,7 @@ import { fbAuth, fbDb } from '../../lib/cloud/firebase'
 import { cleanPin, isPin, newPin } from '../engine/names'
 import { publish, seededOrder, validate } from '../engine/questions'
 import { buildReport, type Report } from '../engine/score'
-import type {
-  Answer,
-  AnswerValue,
-  GameMode,
-  GameSettings,
-  GameState,
-  KeyEntry,
-  Player,
-  PublicQuestion,
-  QuestionLog,
-  QuizDoc,
-  QuizSettings,
-  Reveal,
-} from '../engine/types'
+import type { Answer, AnswerValue, GameMode, GameSettings, GameState, KeyEntry, Player, PublicQuestion, QuestionLog, QuizDoc, QuizSettings, Reveal } from '../engine/types'
 import { guestUid, playApp } from './playApp'
 
 // ---------- shared ----------
@@ -126,7 +115,8 @@ const toAnswer = (d: DocumentData): Answer => ({
   usedMs: d.usedMs ?? 0,
 })
 
-export type BoardEntry = { uid: string; nickname: string; score: number; rank: number; last: number; correct: boolean | null }
+/** pending: the player's last answer is a long answer the teacher has not marked yet. */
+export type BoardEntry = { uid: string; nickname: string; score: number; rank: number; last: number; correct: boolean | null; pending?: boolean }
 export type Board = { q: number; players: number; top: BoardEntry[]; all: Record<string, BoardEntry> }
 
 /**
@@ -233,9 +223,7 @@ export const hostWatchGame = (id: string, fn: (g: GameDoc | null) => void, onErr
 export const hostWatchBoard = (id: string, fn: (b: Board | null) => void) => watchBoard(hostDb(), id, fn)
 
 export function watchPlayers(gameId: string, fn: (p: Player[]) => void) {
-  return onSnapshot(collection(hostDb(), 'games', gameId, 'players'), (s) =>
-    fn(s.docs.map((d) => toPlayer(d.data())).sort((a, b) => a.joinedAt - b.joinedAt)),
-  )
+  return onSnapshot(collection(hostDb(), 'games', gameId, 'players'), (s) => fn(s.docs.map((d) => toPlayer(d.data())).sort((a, b) => a.joinedAt - b.joinedAt)))
 }
 
 export function watchAnswers(gameId: string, fn: (a: Answer[]) => void) {
@@ -245,9 +233,31 @@ export function watchAnswers(gameId: string, fn: (a: Answer[]) => void) {
   )
 }
 
+/** The teacher's marks for long answers: question number -> player -> 1, 0.5 or 0. */
+export type Marks = Record<string, Record<string, number>>
+
+/** The keys with the teacher's marks attached to each long-answer question. */
+export const withMarks = (keys: KeyEntry[], marks: Marks): KeyEntry[] => keys.map((k, q) => (marks[q] ? { ...k, marks: marks[q] } : k))
+
+const marksRef = (gameId: string) => doc(hostDb(), 'games', gameId, 'secret', 'marks')
+
 export async function getKeys(gameId: string): Promise<KeyEntry[]> {
-  const s = await getDoc(doc(hostDb(), 'games', gameId, 'secret', 'key'))
-  return (s.data()?.keys ?? []) as KeyEntry[]
+  const [s, m] = await Promise.all([getDoc(doc(hostDb(), 'games', gameId, 'secret', 'key')), getDoc(marksRef(gameId))])
+  return withMarks((s.data()?.keys ?? []) as KeyEntry[], (m.data()?.m ?? {}) as Marks)
+}
+
+/** Follows the teacher's marks as they change (the host console marks during a game). */
+export function watchMarks(gameId: string, fn: (m: Marks) => void) {
+  return onSnapshot(
+    marksRef(gameId),
+    (s) => fn((s.data()?.m ?? {}) as Marks),
+    () => fn({}),
+  )
+}
+
+/** Marks one player's long answer (1 right, 0.5 partly right, 0 not right), or clears the mark (null). */
+export function setMark(gameId: string, q: number, uid: string, mark: number | null) {
+  return setDoc(marksRef(gameId), { m: { [q]: { [uid]: mark === null ? deleteField() : mark } } }, { merge: true })
 }
 
 /** Measures this device's clock against the server's (host side). */
@@ -262,8 +272,7 @@ export async function measureHostOffset(gameId: string): Promise<number> {
 /** Changes the game (host only; the rules check it). */
 export const updateGame = (gameId: string, patch: Record<string, unknown>) => updateDoc(doc(hostDb(), 'games', gameId), patch)
 
-export const setPlayer = (gameId: string, uid: string, patch: { approved?: boolean; removed?: boolean }) =>
-  updateDoc(doc(hostDb(), 'games', gameId, 'players', uid), patch)
+export const setPlayer = (gameId: string, uid: string, patch: { approved?: boolean; removed?: boolean }) => updateDoc(doc(hostDb(), 'games', gameId, 'players', uid), patch)
 
 /** Opens question `q`: the timer starts at the server's time. */
 export function openQuestion(g: GameDoc, q: number) {
@@ -333,7 +342,7 @@ export function boardOf(report: Report, q: number): Board {
   const ranked = report.players.filter((p) => !p.removed)
   for (const p of ranked) {
     const row = report.answers.find((a) => a.uid === p.uid && a.q === q)
-    all[p.uid] = { uid: p.uid, nickname: p.nickname, score: p.score, rank: p.rank, last: row?.points ?? 0, correct: row ? row.correct : null }
+    all[p.uid] = { uid: p.uid, nickname: p.nickname, score: p.score, rank: p.rank, last: row?.points ?? 0, correct: row ? row.correct : null, ...(row?.pending ? { pending: true } : {}) }
   }
   return { q, players: ranked.length, top: ranked.slice(0, 10).map((p) => all[p.uid]), all }
 }
@@ -357,7 +366,10 @@ export async function revealQuestion(g: GameDoc, keys: KeyEntry[], players: Play
       ? (() => {
           const m = new Map<string, number>()
           for (const a of report.answers) if (a.q === q && a.answered && a.text) m.set(a.text.trim().toLowerCase(), (m.get(a.text.trim().toLowerCase()) ?? 0) + 1)
-          return [...m].map(([text, n]) => ({ text, n })).sort((a, b) => b.n - a.n).slice(0, 30)
+          return [...m]
+            .map(([text, n]) => ({ text, n }))
+            .sort((a, b) => b.n - a.n)
+            .slice(0, 30)
         })()
       : undefined
   const reveal: Reveal = {
@@ -403,12 +415,7 @@ export async function getGame(id: string): Promise<GameDoc | null> {
 /** Everything needed for a report, read once. */
 export async function loadGameData(id: string) {
   const db = hostDb()
-  const [game, keys, ps, as] = await Promise.all([
-    getGame(id),
-    getKeys(id),
-    getDocs(collection(db, 'games', id, 'players')),
-    getDocs(collection(db, 'games', id, 'answers')),
-  ])
+  const [game, keys, ps, as] = await Promise.all([getGame(id), getKeys(id), getDocs(collection(db, 'games', id, 'players')), getDocs(collection(db, 'games', id, 'answers'))])
   if (!game) return null
   const players = ps.docs.map((d) => toPlayer(d.data()))
   const answers = as.docs.map((d) => toAnswer(d.data()))
@@ -425,6 +432,7 @@ export async function deleteGame(g: GameDoc) {
   await Promise.all([...ps.docs, ...as.docs, ...ss.docs].map((d) => deleteDoc(d.ref)))
   await Promise.all([
     deleteDoc(doc(db, 'games', g.id, 'secret', 'key')).catch(() => {}),
+    deleteDoc(doc(db, 'games', g.id, 'secret', 'marks')).catch(() => {}),
     deleteDoc(doc(db, 'games', g.id, 'board', 'live')).catch(() => {}),
   ])
   if (g.state.phase !== 'ended') await updateDoc(doc(db, 'pins', g.pin), { active: false }).catch(() => {})

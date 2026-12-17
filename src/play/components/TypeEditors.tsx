@@ -1,12 +1,12 @@
 /**
  * Editor fields for the newer question types: fill in the blanks, number answer, matching pairs,
- * sorting into groups, pin on a picture and listen-and-answer. The quiz editor shows the right one.
+ * sorting into groups, pin on a picture, listen-and-answer and long answers. The quiz editor shows the right one.
  */
 import { ImagePlus, Plus, Trash2, Volume2, X } from 'lucide-react'
 import { useState } from 'react'
 import { speak } from '../../lib/speech'
 import { useT } from '../../i18n/useT'
-import { MAX_IMAGE, maxOptions, parseCloze, readNumber } from '../engine/questions'
+import { GUIDE_LEN, MAX_IMAGE, maxOptions, OPEN_LEN, parseCloze, readNumber } from '../engine/questions'
 import type { Question } from '../engine/types'
 import { PinBoard } from './NewTypes'
 import { btnSoft, input, OPTION_STYLES } from './ui'
@@ -30,6 +30,8 @@ export function TypeFields({ q, onChange }: Props) {
       return <PinFields q={q} onChange={onChange} />
     case 'audio':
       return <AudioFields q={q} onChange={onChange} />
+    case 'open':
+      return <OpenFields q={q} onChange={onChange} />
     default:
       return null
   }
@@ -391,6 +393,32 @@ function AudioFields({ q, onChange }: Props) {
         {L(
           'প্রশ্ন খুললেই প্রত্যেকের ফোনে আর বড় পর্দায় এটি পড়ে শোনানো হয়; আবার শোনার বোতামও থাকে।',
           'It is read aloud on every phone and on the big screen when the question opens, with a button to hear it again.',
+        )}
+      </p>
+    </div>
+  )
+}
+
+/** Long answer: what a good answer says, for marking. Players never see it. */
+function OpenFields({ q, onChange }: Props) {
+  const { L, N } = useT()
+  return (
+    <div className="flex flex-col gap-2">
+      <label className="flex flex-col gap-1 font-bold">
+        {L('ভালো উত্তরে কী থাকবে (লাইভ খেলায় শুধু আপনি দেখবেন)', 'What a good answer says (in a live game only you see this)')}
+        <textarea
+          data-guide
+          className={`${input} min-h-24 text-lg`}
+          value={q.guide ?? ''}
+          maxLength={GUIDE_LEN}
+          onChange={(e) => onChange((x) => ({ ...x, guide: e.target.value }))}
+          placeholder={L('যেমন: নদীর নাম, কোথায় বয়ে গেছে, একটি কারণ', 'e.g. names the river, where it flows, gives one reason')}
+        />
+      </label>
+      <p className="text-sm text-ink/60">
+        {L(
+          `খেলোয়াড়েরা নিজের ভাষায় ${N(OPEN_LEN)} অক্ষর পর্যন্ত লেখে। আপনি প্রতিটি উত্তর দেখে ঠিক, আংশিক বা হয়নি দেবেন: খেলার মধ্যেই বা পরে ফলাফলের পাতায়। নম্বর না দেওয়া পর্যন্ত এটি স্কোরে যোগ হয় না, আর এখানে দ্রুততার নম্বর নেই। একা অনুশীলনে উত্তর দেওয়ার পরে শিক্ষার্থী এটি দেখে নিজেই নম্বর দেয়।`,
+          `Players write up to ${OPEN_LEN} letters in their own words. You mark each answer right, partly right or not right, during the game or later on the report page. It adds to the score only once marked, and speed does not count here. In solo practice the learner sees this after answering and marks their own answer.`,
         )}
       </p>
     </div>

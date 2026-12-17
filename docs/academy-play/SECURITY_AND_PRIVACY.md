@@ -6,7 +6,7 @@ The rules are in `firestore.rules` under "Live quiz" and are tested in `tests/ru
 
 | Threat | Protection |
 |---|---|
-| A player reads the right answers early | Answers live in `games/{id}/secret/key`, readable by the host only. The game document holds questions without answers; the right answer is copied in only when the host reveals it. |
+| A player reads the right answers early | Answers live in `games/{id}/secret/key`, readable by the host only. The game document holds questions without answers; the right answer is copied in only when the host reveals it. A long answer's marking guide and the teacher's marks (`secret/marks`) are never copied into the game document. |
 | A player answers twice or changes an answer | Answer documents can be created once and never updated. |
 | A late answer, or one with a fake time | `at` must equal the server's request time, and must be before `anchor + leftMs + 500 ms`. |
 | An answer to another question, or while closed | The question index, phase, `anchor` and `usedMs` must match the live state. |

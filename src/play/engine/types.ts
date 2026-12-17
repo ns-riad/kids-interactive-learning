@@ -8,21 +8,7 @@
  */
 import type { Choice, Say } from '../../content/curriculum/types'
 
-export type QType =
-  | 'quiz'
-  | 'multi'
-  | 'truefalse'
-  | 'type'
-  | 'slider'
-  | 'order'
-  | 'poll'
-  | 'wordcloud'
-  | 'blanks'
-  | 'number'
-  | 'match'
-  | 'classify'
-  | 'pin'
-  | 'audio'
+export type QType = 'quiz' | 'multi' | 'truefalse' | 'type' | 'slider' | 'order' | 'poll' | 'wordcloud' | 'blanks' | 'number' | 'match' | 'classify' | 'pin' | 'audio' | 'open'
 
 /** Question types that give points. Polls and word clouds only collect opinions. */
 export const SCORED: Record<QType, boolean> = {
@@ -40,6 +26,7 @@ export const SCORED: Record<QType, boolean> = {
   classify: true,
   pin: true,
   audio: true,
+  open: true,
 }
 
 /** A point on a picture, in percent of its width (x) and height (y), with a radius in percent of the width. */
@@ -90,6 +77,8 @@ export type Question = {
   customPoints?: number
   explanation?: string
   hint?: string
+  /** open: what a good answer says, for the teacher marking it (never shown to players). */
+  guide?: string
   /** Where the question came from in the academy's books, for traceability. */
   source?: { itemId?: string; lessonId?: string }
 }
@@ -148,7 +137,7 @@ export type QuizDoc = {
 // ---------- running games ----------
 
 /** What players see of a question: no right answers. Order questions show options shuffled. */
-export type PublicQuestion = Omit<Question, 'correct' | 'accepted' | 'slider' | 'explanation' | 'cloze' | 'number' | 'pairs' | 'target'> & {
+export type PublicQuestion = Omit<Question, 'correct' | 'accepted' | 'slider' | 'explanation' | 'cloze' | 'number' | 'pairs' | 'target' | 'guide'> & {
   slider?: { min: number; max: number; step: number }
   /** blanks: the text around the blanks (one more piece than blanks). */
   segments?: string[]
@@ -169,10 +158,17 @@ export type KeyEntry = {
   number?: { answer: number; tolerance: number }
   target?: Spot
   explanation?: string
+  /** open: the marking guide. */
+  guide?: string
+  /**
+   * open: the teacher's mark for each player who answered (1 right, 0.5 partly right, 0 not right).
+   * Kept apart in games/{id}/secret/marks and attached when the keys are read. No entry = not marked yet.
+   */
+  marks?: Record<string, number>
 }
 
 /**
- * An answer as sent by a player. blanks: a word per blank. match: the right item picked for each left item.
+ * An answer as sent by a player. open: the player's own words (at most OPEN_LEN letters). blanks: a word per blank. match: the right item picked for each left item.
  * classify: the group picked for each item. pin: [x, y] in percent.
  */
 export type AnswerValue = number | number[] | string | string[]

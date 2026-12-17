@@ -58,6 +58,7 @@ Entry points: a **Live quiz** card in the teacher's room (`/teach`) and a **Live
 | `pins/{pin}` | host | anyone signed in | `gameId`, `active` |
 | `games/{id}` | host | anyone signed in | Questions **without answers**, game settings, `state`, logs, revealed result |
 | `games/{id}/secret/key` | host | host | The answer key |
+| `games/{id}/secret/marks` | host | host | The teacher's marks for long answers (`m[q][uid]` = 1, 0.5 or 0); merged into the key when it loads |
 | `games/{id}/players/{uid}` | that player (join), host (approve/remove) | that player, host | Nickname, optional ID, approved, removed |
 | `games/{id}/answers/{uid}_{q}` | that player, once | that player, host | Value, server time, the question's clock anchor |
 | `games/{id}/starts/{uid}_{q}` | that player, once (homework only) | that player, host | When the player opened the question (server time) |

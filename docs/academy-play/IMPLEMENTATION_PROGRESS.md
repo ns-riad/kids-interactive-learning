@@ -111,7 +111,17 @@ Works on the free Spark plan: no Cloud Functions. The server's clock and the sec
 - [x] 2026-12-16 Solo practice: "Practise alone" on each quiz in the library plays it on this device (for
   example a parent handing the phone to a child): every answer is marked at once with the right answer and
   explanation, with points, partial credit and a summary at the end. Nothing is saved.
-- [ ] Long-form or reflection answers marked by the teacher (not started)
+- [x] 2026-12-17 Long answers marked by the teacher: a new question type "Long answer (you mark it)". Players
+  write up to 500 letters; the teacher may add a marking guide that only the host sees in a live game (it stays
+  in the host-only key and is never revealed to players). At the reveal the host console lists every answer
+  with Right (full points), Partly (half) and Not right; each mark is saved in `games/{id}/secret/marks` and the
+  scores are shared again at once, so each player's screen moves from "Sent! Your teacher will read and mark
+  it" to the result. Marking can also be done or changed later on the report page ("Mark long answers", with a
+  count still to mark); homework shows the count and points there. Speed does not count, and an unmarked
+  answer scores 0 and counts as neither right nor wrong ("To mark" in the exports). Automatic progression waits
+  on a long-answer question. Solo practice shows the guide after answering and the learner marks their own
+  answer. The question gets at least 2 minutes (also when "Apply to all" sets a shorter time). Spreadsheet
+  import: type `open` (or long, essay, reflection) with a `Guide` column; the template has an example row.
 - [ ] Live-quiz questions in the site's spaced-repetition review (not started; needs the child's profile link
   from Phase 7)
 
@@ -131,7 +141,16 @@ The player's score and place (homework results, end of a live game, leaderboard 
 show as two even tiles from one shared `ScoreCard` in `src/play/components/ui.tsx`. The place reads
 "1 / 1" and never breaks apart; checked at 360 px and 900 px in Bangla and English with 1 and 5 digit scores.
 
+### Verification: long answers (2026-12-17)
+
+| Check | Result |
+|---|---|
+| Unit tests (`npx vitest run`) | 231 passed (5 new: guide kept out of the public question, answer length, marks 1 / 0.5 / 0 and pending, no speed or negative points, import with guide) |
+| Rules tests (`npm run test:rules`) | 60 passed (2 new: 500 letters only for a long-answer question, marks host-only) |
+| Live end-to-end (`npm run test:e2e`) | Passed with a long-answer question: players wait for the mark, the host marks right, partly and not right, each player sees the result at once, the guide stays off the big screen, marks are in the host-only document, a later change on the report page updates the shared scores, exports agree with the board |
+| Browser check | Editor, player, host marking, report marking and solo practice at 390 px and 1280 px in English and Bangla: no clipped text, no page errors |
+
 ## Next
 
-Phase 3 leftovers (teacher-marked long answers, spaced repetition) or Phase 4 (game modes). See
+Phase 3 leftover (spaced repetition, needs Phase 7) or Phase 4 (game modes). See
 `IMPLEMENTATION_PLAN.md`.

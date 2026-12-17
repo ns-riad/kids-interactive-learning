@@ -1,5 +1,5 @@
 /** /play/game/:id: the player's own screen during a live game. Survives reloads and lost connections. */
-import { CheckCircle2, Clock, Hourglass, PauseCircle, Volume2, WifiOff, XCircle } from 'lucide-react'
+import { CheckCircle2, Clock, Hourglass, NotebookPen, PauseCircle, Volume2, WifiOff, XCircle } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
@@ -84,10 +84,12 @@ export function PlayerGame() {
   useEffect(() => {
     if (revealedQ < 0 || !mine || board?.q !== revealedQ || !question) return
     if (question.type === 'poll' || question.type === 'wordcloud') return
+    // A long answer waiting for the teacher: a soft sound now, the result sound once it is marked.
+    if (mine.pending) return playPop()
     if (mine.correct) playCorrect()
     else playTryAgain()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [revealedQ, board?.q])
+  }, [revealedQ, board?.q, !!mine?.pending])
 
   // The final result, for the site statistics (recorded once per game).
   useEffect(() => {
@@ -237,6 +239,21 @@ export function PlayerGame() {
           <>
             <Clock size={72} className="text-ink/50" />
             <p className="text-3xl font-extrabold">{L('এবার উত্তর দেওয়া হয়নি', 'No answer this time')}</p>
+          </>
+        ) : question.type === 'open' && (!fresh || fresh.pending) ? (
+          <>
+            <motion.div animate={{ y: [0, -6, 0] }} transition={{ repeat: Infinity, duration: 2.4, ease: 'easeInOut' }}>
+              <NotebookPen size={88} className="text-sky" />
+            </motion.div>
+            <p className="text-3xl font-extrabold" data-open-pending>
+              {L('পাঠানো হয়েছে! শিক্ষক পড়ে নম্বর দেবেন', 'Sent! Your teacher will read and mark it')}
+            </p>
+          </>
+        ) : question.type === 'open' && fresh && !fresh.correct && fresh.last > 0 ? (
+          <>
+            <CheckCircle2 size={96} className="text-sun" />
+            <p className="text-3xl font-extrabold">{L('আংশিক ঠিক, ভালো চেষ্টা!', 'Partly right, good try!')}</p>
+            <p className="text-2xl">+{N(fresh.last)}</p>
           </>
         ) : fresh?.correct ? (
           <>

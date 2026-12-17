@@ -16,7 +16,39 @@ import { importOrReload } from '../../lib/newVersion'
 import { blankQuestion, TRUE_FALSE, validate } from './questions'
 import type { PointsMode, QType, Question } from './types'
 
-export const TEMPLATE_HEADERS = ['Type', 'Question', 'Option 1', 'Option 2', 'Option 3', 'Option 4', 'Option 5', 'Option 6', 'Correct', 'Time', 'Points', 'Accepted', 'Explanation', 'Hint', 'Min', 'Max', 'Step', 'Answer', 'Margin', 'Option 7', 'Option 8', 'Text', 'Unit', 'Groups', 'Say', 'Say language', 'Picture', 'Pin X', 'Pin Y', 'Pin size']
+export const TEMPLATE_HEADERS = [
+  'Type',
+  'Question',
+  'Option 1',
+  'Option 2',
+  'Option 3',
+  'Option 4',
+  'Option 5',
+  'Option 6',
+  'Correct',
+  'Time',
+  'Points',
+  'Accepted',
+  'Explanation',
+  'Hint',
+  'Min',
+  'Max',
+  'Step',
+  'Answer',
+  'Margin',
+  'Option 7',
+  'Option 8',
+  'Text',
+  'Unit',
+  'Groups',
+  'Say',
+  'Say language',
+  'Picture',
+  'Pin X',
+  'Pin Y',
+  'Pin size',
+  'Guide',
+]
 
 export const TEMPLATE_ROWS: string[][] = [
   ['quiz', 'কোনটি ফল?', 'আম', 'ইট', 'কলম', 'জুতা', '', '', '1', '20', 'standard', '', 'আম একটি ফল।', '', '', '', '', '', ''],
@@ -32,6 +64,7 @@ export const TEMPLATE_ROWS: string[][] = [
   ['classify', 'ফল না সবজি?', 'আম = ফল', 'আলু = সবজি', 'কলা = ফল', 'বেগুন = সবজি', '', '', '', '40', 'standard', '', '', '', '', '', '', '', '', '', '', '', '', 'ফল;সবজি'],
   ['pin', "Tap the elephant's trunk", '', '', '', '', '', '', '', '20', 'standard', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '🐘', '30', '60', '12'],
   ['audio', 'Which word did you hear?', 'আম', 'জাম', 'কলা', '', '', '', '1', '20', 'standard', '', '', '', '', '', '', '', '', '', '', '', '', '', 'আম', 'bn'],
+  ['open', 'বর্ষাকাল তোমার কেমন লাগে? কেন?', '', '', '', '', '', '', '', '120', 'standard', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 'একটি মত আর অন্তত একটি কারণ'],
 ]
 
 /** Reads CSV text (quotes, commas and new lines inside quotes, and a byte-order mark). */
@@ -69,20 +102,52 @@ export function parseCsv(text: string): string[][] {
 }
 
 const TYPES: Record<string, QType> = {
-  quiz: 'quiz', mcq: 'quiz', choice: 'quiz',
-  multi: 'multi', 'multi-select': 'multi', multiselect: 'multi',
-  truefalse: 'truefalse', 'true/false': 'truefalse', tf: 'truefalse',
-  type: 'type', 'type answer': 'type', text: 'type', short: 'type',
+  quiz: 'quiz',
+  mcq: 'quiz',
+  choice: 'quiz',
+  multi: 'multi',
+  'multi-select': 'multi',
+  multiselect: 'multi',
+  truefalse: 'truefalse',
+  'true/false': 'truefalse',
+  tf: 'truefalse',
+  type: 'type',
+  'type answer': 'type',
+  text: 'type',
+  short: 'type',
   slider: 'slider',
   number: 'number',
-  order: 'order', puzzle: 'order', sequence: 'order',
-  poll: 'poll', wordcloud: 'wordcloud', 'word cloud': 'wordcloud',
-  blanks: 'blanks', 'fill in the blanks': 'blanks', fill: 'blanks', cloze: 'blanks', sentence: 'blanks',
-  numeric: 'number', 'number answer': 'number', numerical: 'number',
-  match: 'match', matching: 'match', pairs: 'match',
-  classify: 'classify', sort: 'classify', groups: 'classify', classification: 'classify',
-  pin: 'pin', 'pin on picture': 'pin', hotspot: 'pin',
-  audio: 'audio', listen: 'audio',
+  order: 'order',
+  puzzle: 'order',
+  sequence: 'order',
+  poll: 'poll',
+  wordcloud: 'wordcloud',
+  'word cloud': 'wordcloud',
+  blanks: 'blanks',
+  'fill in the blanks': 'blanks',
+  fill: 'blanks',
+  cloze: 'blanks',
+  sentence: 'blanks',
+  numeric: 'number',
+  'number answer': 'number',
+  numerical: 'number',
+  match: 'match',
+  matching: 'match',
+  pairs: 'match',
+  classify: 'classify',
+  sort: 'classify',
+  groups: 'classify',
+  classification: 'classify',
+  pin: 'pin',
+  'pin on picture': 'pin',
+  hotspot: 'pin',
+  audio: 'audio',
+  listen: 'audio',
+  open: 'open',
+  long: 'open',
+  'long answer': 'open',
+  essay: 'open',
+  reflection: 'open',
 }
 const POINTS: Record<string, PointsMode> = { standard: 'standard', double: 'double', none: 'none', '0': 'none', '2x': 'double' }
 
@@ -126,7 +191,10 @@ export function rowsToQuestions(rows: string[][], defaultTime: number): ImportRe
       q.pairs = pairs.map(([, rr]) => ({ text: rr }))
     }
     if (type === 'classify') {
-      q.groups = get(r, 'groups').split(/[;|]/).map((g) => g.trim()).filter(Boolean)
+      q.groups = get(r, 'groups')
+        .split(/[;|]/)
+        .map((g) => g.trim())
+        .filter(Boolean)
       const items = options.map(split)
       q.options = items.map(([l]) => ({ text: l }))
       q.correct = items.map(([, g]) => {
@@ -164,9 +232,13 @@ export function rowsToQuestions(rows: string[][], defaultTime: number): ImportRe
         .map((x) => Number(x.replace(/[০-৯]/g, (d) => String(d.charCodeAt(0) - 0x09e6))) - 1)
         .filter((x) => Number.isInteger(x))
     }
-    if (type === 'type') q.accepted = get(r, 'accepted').split(/[;|]/).map((s) => s.trim()).filter(Boolean)
-    if (type === 'slider')
-      q.slider = { min: num(r, 'min') ?? 0, max: num(r, 'max') ?? 10, step: num(r, 'step') ?? 1, answer: num(r, 'answer') ?? 0, margin: num(r, 'margin') ?? 0 }
+    if (type === 'open') q.guide = get(r, 'guide')
+    if (type === 'type')
+      q.accepted = get(r, 'accepted')
+        .split(/[;|]/)
+        .map((s) => s.trim())
+        .filter(Boolean)
+    if (type === 'slider') q.slider = { min: num(r, 'min') ?? 0, max: num(r, 'max') ?? 10, step: num(r, 'step') ?? 1, answer: num(r, 'answer') ?? 0, margin: num(r, 'margin') ?? 0 }
     const pts = get(r, 'points').toLowerCase()
     if (pts) {
       if (POINTS[pts]) q.points = POINTS[pts]
@@ -201,7 +273,14 @@ export async function xlsxRows(data: ArrayBuffer): Promise<string[][]> {
     const cells: string[] = []
     row.eachCell({ includeEmpty: true }, (c, n) => {
       const v = c.value
-      cells[n - 1] = v === null || v === undefined ? '' : typeof v === 'object' && 'text' in v ? String((v as { text: string }).text) : typeof v === 'object' && 'result' in v ? String((v as { result: unknown }).result ?? '') : String(v)
+      cells[n - 1] =
+        v === null || v === undefined
+          ? ''
+          : typeof v === 'object' && 'text' in v
+            ? String((v as { text: string }).text)
+            : typeof v === 'object' && 'result' in v
+              ? String((v as { result: unknown }).result ?? '')
+              : String(v)
     })
     out.push(Array.from(cells, (c) => c ?? ''))
   })

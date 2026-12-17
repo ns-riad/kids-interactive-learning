@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { parseCsv, rowsToQuestions, templateCsv } from './importRows'
-import { answerText, blankQuestion, correctText, evaluate, isValidAnswer, parseCloze, partMarks, pinDistance, publish, readNumber, validate } from './questions'
+import { answerText, blankQuestion, correctText, evaluate, GUIDE_LEN, isValidAnswer, OPEN_LEN, OPEN_TIME, parseCloze, partMarks, pinDistance, publish, readNumber, validate } from './questions'
 import { buildReport } from './score'
-import type { Answer, AnswerValue, Player, Question } from './types'
+import { defaultSettings, type Answer, type AnswerValue, type Player, type Question } from './types'
 
 const q = (over: Partial<Question>): Question => ({ ...blankQuestion(over.type ?? 'quiz'), prompt: 'Q', ...over })
 const opts = (...t: string[]) => t.map((text) => ({ text }))
@@ -262,5 +262,70 @@ describe('spreadsheet import of the new types', () => {
     expect(problems).toEqual([])
     expect(questions[0].cloze).toBe('I like [mango]')
     expect(questions[1].correct).toEqual([0, 1])
+  })
+})
+
+describe('long answers marked by the teacher', () => {
+  const qq = q({ type: 'open', prompt: 'Why do we need trees?', guide: 'Shade, fruit, clean air' })
+  const player = (uid: string): Player => ({ uid, nickname: uid, studentId: '', custom: '', joinedAt: 0, approved: true, removed: false })
+  const ans = (uid: string, value: AnswerValue): Answer => ({ uid, q: 0, value, at: 9000, anchor: 1000, usedMs: 0 })
+
+  it('gives the question at least two minutes and keeps the guide out of the public question', () => {
+    expect(blankQuestion('open', 20).time).toBe(OPEN_TIME)
+    expect(blankQuestion('open', null).time).toBeNull()
+    const { pub, key } = publish(qq, false, 1)
+    expect(JSON.stringify(pub)).not.toContain('Shade')
+    expect(key.guide).toBe('Shade, fruit, clean air')
+    expect(correctText(pub, key)).toBe('Shade, fruit, clean air')
+    expect(validate(q({ type: 'open', guide: 'x'.repeat(GUIDE_LEN + 1) }))).not.toEqual([])
+  })
+
+  it('takes written answers up to the limit', () => {
+    const { pub } = publish(qq, false, 1)
+    expect(isValidAnswer(pub, 'They give shade')).toBe(true)
+    expect(isValidAnswer(pub, '   ')).toBe(false)
+    expect(isValidAnswer(pub, 'x'.repeat(OPEN_LEN + 1))).toBe(false)
+    expect(isValidAnswer(pub, 3)).toBe(false)
+  })
+
+  it('marks with the teacher’s mark only, and leaves unmarked answers pending', () => {
+    const { pub, key } = publish(qq, false, 1)
+    const marked = { ...key, marks: { a: 1, b: 0.5, c: 0, d: 7 } }
+    expect(evaluate(pub, marked, 'x', true, 'a')).toEqual({ correct: true, fraction: 1 })
+    expect(evaluate(pub, marked, 'x', true, 'b')).toEqual({ correct: false, fraction: 0.5 })
+    expect(evaluate(pub, marked, 'x', true, 'c').fraction).toBe(0)
+    expect(evaluate(pub, marked, 'x', true, 'd').fraction).toBe(0) // not a mark the teacher can give
+    expect(evaluate(pub, marked, 'x', true, 'e').fraction).toBe(0)
+  })
+
+  it('scores marks without speed, and counts unmarked answers as neither right nor wrong', () => {
+    const { pub, key } = publish(qq, false, 1)
+    const r = buildReport({
+      questions: [pub],
+      keys: [{ ...key, marks: { a: 1, b: 0.5, c: 0 } }],
+      settings: { ...defaultSettings, scoring: 'speed', negative: 50 },
+      players: ['a', 'b', 'c', 'd', 'e'].map(player),
+      answers: [ans('a', 'Shade and fruit'), ans('b', 'Fruit'), ans('c', 'No idea'), ans('d', 'Clean air')],
+      played: 1,
+    })
+    const by = Object.fromEntries(r.players.map((p) => [p.uid, p]))
+    expect(by.a.score).toBe(1000) // full points however slow
+    expect(by.b.score).toBe(500)
+    expect(by.d.score).toBe(0) // pending: no negative marking yet
+    expect(by.d.pending).toBe(1)
+    expect(by.d.wrong).toBe(0)
+    expect(r.questions[0].pending).toBe(1)
+    expect(r.questions[0].correctCount).toBe(1)
+    expect(r.questions[0].unanswered).toBe(1)
+    expect(r.answers.find((x) => x.uid === 'd')!.pending).toBe(true)
+    expect(r.questions[0].commonWrong).toEqual([])
+  })
+
+  it('reads long-answer rows with their guide from a spreadsheet', () => {
+    const { questions, problems } = rowsToQuestions(parseCsv(templateCsv()), 20)
+    expect(problems).toEqual([])
+    const open = questions.find((x) => x.type === 'open')!
+    expect(open.guide).toBe('একটি মত আর অন্তত একটি কারণ')
+    expect(open.time).toBe(120)
   })
 })

@@ -2,7 +2,7 @@
  * Scoring and the game report. Everything is worked out again from the stored answers, so the
  * live leaderboard, the report page and every export always agree with the saved data.
  */
-import { answerText, correctText, evaluate, partMarks, pinDistance } from './questions'
+import { answerText, correctText, evaluate, openMark, partMarks, pinDistance } from './questions'
 import { SCORED, type Answer, type KeyEntry, type Player, type PublicQuestion, type QuestionLog, type QuizSettings, type Spot } from './types'
 
 export const BASE_POINTS = 1000
@@ -29,22 +29,16 @@ export const responseMs = (a: Pick<Answer, 'at' | 'anchor' | 'usedMs'>) => Math.
 
 /**
  * Points for one answer. With speed scoring a right answer keeps between 100% (instant) and 50%
- * (at the last moment) of its points; with no time limit there is no speed part.
+ * (at the last moment) of its points; with no time limit there is no speed part. A long answer (open)
+ * is marked by the teacher for what it says, so it has no speed part either.
  */
-export function pointsFor(
-  q: PublicQuestion,
-  fraction: number,
-  correct: boolean,
-  answered: boolean,
-  ms: number,
-  settings: Pick<QuizSettings, 'scoring' | 'negative'>,
-): number {
+export function pointsFor(q: PublicQuestion, fraction: number, correct: boolean, answered: boolean, ms: number, settings: Pick<QuizSettings, 'scoring' | 'negative'>): number {
   const max = maxPoints(q)
   if (!max) return 0
   if (!answered) return 0
   if (fraction <= 0) return correct ? 0 : -Math.round(max * settings.negative)
   let p = max * fraction
-  if (settings.scoring === 'speed' && q.time) {
+  if (settings.scoring === 'speed' && q.time && q.type !== 'open') {
     const share = Math.min(1, ms / (q.time * 1000))
     p *= 1 - share / 2
   }
@@ -62,6 +56,8 @@ export type AnswerRow = {
   points: number
   streakBonus: number
   ms: number | null
+  /** A long answer the teacher has not marked yet (no points until then). */
+  pending: boolean
 }
 
 export type PlayerRow = {
@@ -78,6 +74,8 @@ export type PlayerRow = {
   correct: number
   wrong: number
   unanswered: number
+  /** Long answers waiting for the teacher's mark (neither right nor wrong yet). */
+  pending: number
   accuracy: number
   avgMs: number | null
   totalMs: number
@@ -118,6 +116,8 @@ export type QuestionRow = {
   avgOff: number | null
   /** Pin: the right spot (from the key), to draw on the report. */
   target?: Spot
+  /** Long answers waiting for the teacher's mark. */
+  pending: number
   skipped: boolean
 }
 
@@ -187,7 +187,10 @@ export function buildReport(input: ReportInput): Report {
   const { questions, keys, settings, answers } = input
   const played = Math.min(input.played, questions.length)
   const skipped = new Set((input.logs ?? []).filter((l) => l.skipped).map((l) => l.q))
-  const qs = questions.slice(0, played).map((q, i) => ({ q, i })).filter(({ i }) => !skipped.has(i))
+  const qs = questions
+    .slice(0, played)
+    .map((q, i) => ({ q, i }))
+    .filter(({ i }) => !skipped.has(i))
   const players = input.players.filter((p) => p.approved || p.removed)
   const byKey = new Map(answers.map((a) => [`${a.uid}_${a.q}`, a]))
 
@@ -199,6 +202,7 @@ export function buildReport(input: ReportInput): Report {
     let correct = 0
     let wrong = 0
     let unanswered = 0
+    let pending = 0
     let totalMs = 0
     let lastAt: number | null = null
     const times: number[] = []
@@ -206,8 +210,10 @@ export function buildReport(input: ReportInput): Report {
       const a = byKey.get(`${p.uid}_${i}`)
       const answered = Boolean(a)
       const ms = a ? responseMs(a) : null
-      const mark = a ? evaluate(q, keys[i], a.value, settings.partial) : { correct: false, fraction: 0 }
-      let points = pointsFor(q, mark.fraction, mark.correct, answered, ms ?? 0, settings)
+      const mark = a ? evaluate(q, keys[i], a.value, settings.partial, p.uid) : { correct: false, fraction: 0 }
+      // A long answer not marked yet earns nothing and loses nothing until the teacher marks it.
+      const waiting = answered && q.type === 'open' && openMark(keys[i], p.uid) === undefined
+      let points = waiting ? 0 : pointsFor(q, mark.fraction, mark.correct, answered, ms ?? 0, settings)
       let streakBonus = 0
       if (SCORED[q.type] && maxPoints(q) > 0) {
         if (mark.correct) {
@@ -219,6 +225,7 @@ export function buildReport(input: ReportInput): Report {
       points += streakBonus
       if (SCORED[q.type]) {
         if (!answered) unanswered++
+        else if (waiting) pending++
         else if (mark.correct) correct++
         else wrong++
       }
@@ -239,9 +246,13 @@ export function buildReport(input: ReportInput): Report {
         points,
         streakBonus,
         ms,
+        pending: waiting,
       })
     }
-    const max = maxScore(qs.map(({ q }) => q), settings.streak)
+    const max = maxScore(
+      qs.map(({ q }) => q),
+      settings.streak,
+    )
     const scoredCount = correct + wrong + unanswered
     const percent = max ? Math.max(0, (score / max) * 100) : 0
     return {
@@ -258,6 +269,7 @@ export function buildReport(input: ReportInput): Report {
       correct,
       wrong,
       unanswered,
+      pending,
       accuracy: scoredCount ? (correct / scoredCount) * 100 : 0,
       avgMs: times.length ? mean(times) : null,
       totalMs,
@@ -280,7 +292,8 @@ export function buildReport(input: ReportInput): Report {
     const ms = ans.map((r) => r.ms!).filter((x) => x !== null)
     const n = rs.length || 1
     const correctCount = rs.filter((r) => r.correct).length
-    const wrongCount = ans.length - correctCount
+    const pendingCount = rs.filter((r) => r.pending).length
+    const wrongCount = ans.length - correctCount - pendingCount
     const counts =
       q.type === 'truefalse'
         ? [0, 1].map((o) => ans.filter((r) => r.value === o).length)
@@ -290,7 +303,8 @@ export function buildReport(input: ReportInput): Report {
             ? q.options.map((_, o) => ans.filter((r) => Array.isArray(r.value) && (r.value as unknown[]).includes(o)).length)
             : []
     const wrongTexts = new Map<string, number>()
-    for (const r of ans) if (!r.correct && r.text) wrongTexts.set(r.text, (wrongTexts.get(r.text) ?? 0) + 1)
+    // Long answers are each different, so they are not grouped as common wrong answers.
+    if (q.type !== 'open') for (const r of ans) if (!r.correct && r.text) wrongTexts.set(r.text, (wrongTexts.get(r.text) ?? 0) + 1)
     const scored = SCORED[q.type]
     const pct = (correctCount / n) * 100
     const marks = ans.map((r) => partMarks(q, keys[i] ?? { correct: [], accepted: [] }, r.value)).filter((m): m is boolean[] => !!m)
@@ -308,7 +322,7 @@ export function buildReport(input: ReportInput): Report {
       q: i,
       question: q,
       correctText: correctText(q, keys[i]),
-      correctIdx: ['quiz', 'multi', 'truefalse', 'audio'].includes(q.type) ? keys[i]?.correct ?? [] : [],
+      correctIdx: ['quiz', 'multi', 'truefalse', 'audio'].includes(q.type) ? (keys[i]?.correct ?? []) : [],
       answered: ans.length,
       correctCount: scored ? correctCount : 0,
       wrongCount: scored ? wrongCount : 0,
@@ -321,16 +335,20 @@ export function buildReport(input: ReportInput): Report {
       maxMs: ms.length ? Math.max(...ms) : null,
       difficulty: !scored || !rs.length ? 'n/a' : pct >= 75 ? 'easy' : pct >= 40 ? 'medium' : 'hard',
       counts,
-      commonWrong: [...wrongTexts].map(([text, n]) => ({ text, n })).sort((a, b) => b.n - a.n).slice(0, 3),
+      commonWrong: [...wrongTexts]
+        .map(([text, n]) => ({ text, n }))
+        .sort((a, b) => b.n - a.n)
+        .slice(0, 3),
       pointsAwarded: rs.reduce((s, r) => s + r.points, 0),
       partial: {
         full: rs.filter((r) => r.fraction >= 1).length,
         part: rs.filter((r) => r.fraction > 0 && r.fraction < 1).length,
-        none: rs.filter((r) => r.fraction <= 0).length,
+        none: rs.filter((r) => r.fraction <= 0 && !r.pending).length,
       },
       parts,
       avgOff: offs.length ? mean(offs) : null,
       ...(keys[i]?.target ? { target: keys[i].target } : {}),
+      pending: pendingCount,
       skipped: false,
     }
   })
@@ -351,7 +369,12 @@ export function buildReport(input: ReportInput): Report {
     avgMs: allMs.length ? mean(allMs) : null,
     passed: pass ? ranked.filter((p) => p.passed).length : null,
     failed: pass ? ranked.filter((p) => p.passed === false).length : null,
-    maxScore: ranked[0]?.max ?? maxScore(qs.map(({ q }) => q), settings.streak),
+    maxScore:
+      ranked[0]?.max ??
+      maxScore(
+        qs.map(({ q }) => q),
+        settings.streak,
+      ),
   }
   return { summary, players: [...ranked, ...removed], questions: questionRows, answers: rows }
 }

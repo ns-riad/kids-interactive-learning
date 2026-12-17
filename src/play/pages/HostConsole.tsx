@@ -3,32 +3,14 @@
  * pause, add time, end early, skip, reveal, leaderboard, next, and finally the podium and report.
  * The host's browser runs the game's steps; the server's clock and the security rules keep it fair.
  */
-import {
-  BarChart3,
-  Check,
-  Copy,
-  FastForward,
-  Flag,
-  Lock,
-  LockOpen,
-  Monitor,
-  Pause,
-  Play,
-  Plus,
-  RotateCcw,
-  SkipForward,
-  Square,
-  Trophy,
-  UserCheck,
-  UserX,
-  Users,
-} from 'lucide-react'
+import { BarChart3, Check, Copy, FastForward, Flag, Lock, LockOpen, Monitor, Pause, Play, Plus, RotateCcw, SkipForward, Square, Trophy, UserCheck, UserX, Users } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Page } from '../../components/Page'
 import { authMessage } from '../../components/cloud/authMessage'
 import { useT } from '../../i18n/useT'
 import { HostGate } from '../components/HostGate'
+import { OpenMarking } from '../components/OpenMarking'
 import { QuestionView } from '../components/QuestionView'
 import { btnMain, btnSoft, card, Center, Leaderboard, Podium, QrCode, TimerRing, useTick } from '../components/ui'
 import { useHostGame } from '../components/useHostGame'
@@ -110,22 +92,36 @@ function Console() {
     if (phase === 'question' && (timeUp || allIn)) run(`lock-${q}`, () => lockQuestion(g, serverNow()))
     if (phase === 'locked' && keys) {
       // A short wait lets the last answers the server accepted arrive here.
-      run(`reveal-${q}`, () =>
-        new Promise((r) => setTimeout(r, 1200)).then(() => revealQuestion(g, keys, latest.current.players, latest.current.answers)),
-      )
+      run(`reveal-${q}`, () => new Promise((r) => setTimeout(r, 1200)).then(() => revealQuestion(g, keys, latest.current.players, latest.current.answers)))
     }
   })
 
   // Automatic progression.
   useEffect(() => {
     if (!g || !g.game.autoAdvance || (phase !== 'reveal' && phase !== 'leaderboard')) return
+    // Long answers wait for the teacher's marks.
+    if (phase === 'reveal' && g.questions[q]?.type === 'open') return
     const t = setTimeout(() => (phase === 'reveal' && g.game.leaderboard ? void updateGame(g.id, { 'state.phase': 'leaderboard' }) : next()), AUTO_MS)
     return () => clearTimeout(t)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase, q, g?.game.autoAdvance])
 
-  if (g === undefined) return <Page title={L('লাইভ খেলা', 'Host a game')}><Center><p className="text-2xl">{L('লোড হচ্ছে...', 'Loading...')}</p></Center></Page>
-  if (g === null) return <Page title={L('লাইভ খেলা', 'Host a game')} backTo="/play/library"><Center><p className="text-2xl">{h.error || L('খেলাটি পাওয়া যায়নি।', 'Game not found.')}</p></Center></Page>
+  if (g === undefined)
+    return (
+      <Page title={L('লাইভ খেলা', 'Host a game')}>
+        <Center>
+          <p className="text-2xl">{L('লোড হচ্ছে...', 'Loading...')}</p>
+        </Center>
+      </Page>
+    )
+  if (g === null)
+    return (
+      <Page title={L('লাইভ খেলা', 'Host a game')} backTo="/play/library">
+        <Center>
+          <p className="text-2xl">{h.error || L('খেলাটি পাওয়া যায়নি।', 'Game not found.')}</p>
+        </Center>
+      </Page>
+    )
 
   if (g.mode === 'homework') return <HomeworkConsole g={g} h={h} />
 
@@ -151,7 +147,10 @@ function Console() {
         <Monitor size={20} /> {L('বড় পর্দা খুলুন', 'Open big screen')}
       </button>
       {phase !== 'ended' && phase !== 'lobby' && (
-        <button className={`${btnSoft} text-berry`} onClick={() => confirm(L('এখনই খেলা শেষ করবেন?', 'End the game now?')) && run('end', () => endGame(g, keys ?? [], latest.current.players, latest.current.answers))}>
+        <button
+          className={`${btnSoft} text-berry`}
+          onClick={() => confirm(L('এখনই খেলা শেষ করবেন?', 'End the game now?')) && run('end', () => endGame(g, keys ?? [], latest.current.players, latest.current.answers))}
+        >
           <Flag size={20} /> {L('খেলা শেষ', 'End game')}
         </button>
       )}
@@ -180,13 +179,15 @@ function Console() {
         </section>
         <section className={`${card} flex flex-col gap-3`}>
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="flex-1 text-2xl font-extrabold">
-              {L(`খেলোয়াড় (${N(active.length)})`, `Players (${active.length})`)}
-            </h2>
+            <h2 className="flex-1 text-2xl font-extrabold">{L(`খেলোয়াড় (${N(active.length)})`, `Players (${active.length})`)}</h2>
             <button className={btnSoft} onClick={() => run(`lobby-${g.locked}-${Date.now()}`, () => updateGame(g.id, { locked: !g.locked }))} aria-pressed={g.locked}>
               {g.locked ? <Lock size={20} /> : <LockOpen size={20} />} {g.locked ? L('বন্ধ', 'Locked') : L('খোলা', 'Open')}
             </button>
-            <button className={`${btnMain} text-xl`} disabled={!active.length} onClick={() => run('start', () => updateGame(g.id, { 'state.phase': 'countdown', 'state.q': 0, locked: !g.game.lateJoin }))}>
+            <button
+              className={`${btnMain} text-xl`}
+              disabled={!active.length}
+              onClick={() => run('start', () => updateGame(g.id, { 'state.phase': 'countdown', 'state.q': 0, locked: !g.game.lateJoin }))}
+            >
               <Play /> {L('শুরু করুন', 'Start')}
             </button>
           </div>
@@ -198,7 +199,12 @@ function Console() {
       </div>
     )
   } else if (phase === 'countdown') {
-    body = <Center><p className="text-5xl font-extrabold">{L(`প্রশ্ন ${N(q + 1)}`, `Question ${q + 1}`)}</p><p className="text-2xl">{L('তৈরি হোন...', 'Get ready...')}</p></Center>
+    body = (
+      <Center>
+        <p className="text-5xl font-extrabold">{L(`প্রশ্ন ${N(q + 1)}`, `Question ${q + 1}`)}</p>
+        <p className="text-2xl">{L('তৈরি হোন...', 'Get ready...')}</p>
+      </Center>
+    )
   } else if ((phase === 'question' || phase === 'paused' || phase === 'locked') && question) {
     body = (
       <div className="flex flex-col gap-4">
@@ -234,7 +240,10 @@ function Console() {
             </button>
           )}
           {phase !== 'locked' && (
-            <button className={btnSoft} onClick={() => run(`skip-${q}`, () => lockQuestion(g, serverNow(), true).then(() => publishBoard(g, keys ?? [], latest.current.players, latest.current.answers)))}>
+            <button
+              className={btnSoft}
+              onClick={() => run(`skip-${q}`, () => lockQuestion(g, serverNow(), true).then(() => publishBoard(g, keys ?? [], latest.current.players, latest.current.answers)))}
+            >
               <SkipForward size={20} /> {L('বাদ দিন', 'Skip')}
             </button>
           )}
@@ -245,6 +254,21 @@ function Console() {
     body = (
       <div className="flex flex-col gap-4">
         <QuestionView q={question} reveal={g.reveal} />
+        {question.type === 'open' && keys && (
+          <div className={`${card} mx-auto w-full max-w-3xl`}>
+            <OpenMarking
+              gameId={g.id}
+              q={q}
+              keyEntry={keys[q]}
+              players={players}
+              answers={answers}
+              onMarked={(m) => {
+                const next = keys.map((k, i) => (i === q ? { ...k, marks: m } : k))
+                return void publishBoard(g, next, latest.current.players, latest.current.answers).catch((e) => setErr(authMessage(e, L)))
+              }}
+            />
+          </div>
+        )}
         <div className="flex justify-center gap-2">
           {g.game.leaderboard && (
             <button className={btnSoft} onClick={() => run(`board-${q}`, () => updateGame(g.id, { 'state.phase': 'leaderboard' }))}>
@@ -299,7 +323,11 @@ function Console() {
     <Page title={g.title} backTo="/play/library">
       <div className="flex flex-col gap-4 py-4" data-phase={phase} data-q={q} data-answered={answeredNow} data-players={active.length}>
         {header}
-        {(err || h.error) && <p className="text-lg text-berry" role="alert">{err || h.error}</p>}
+        {(err || h.error) && (
+          <p className="text-lg text-berry" role="alert">
+            {err || h.error}
+          </p>
+        )}
         {!keys && phase !== 'lobby' && <p className="text-berry">{L('উত্তরপত্র লোড হচ্ছে...', 'Loading the answer key...')}</p>}
         {body}
       </div>
@@ -318,7 +346,11 @@ function PlayerList({ players, gameId, approve, title }: { players: Player[]; ga
             {p.nickname}
             {p.studentId && <span className="text-sm font-normal text-ink/60">({p.studentId})</span>}
             {approve && (
-              <button className="rounded-full bg-leaf p-1.5 text-white" onClick={() => void setPlayer(gameId, p.uid, { approved: true })} aria-label={L(`${p.nickname}-কে ঢুকতে দিন`, `Let ${p.nickname} in`)}>
+              <button
+                className="rounded-full bg-leaf p-1.5 text-white"
+                onClick={() => void setPlayer(gameId, p.uid, { approved: true })}
+                aria-label={L(`${p.nickname}-কে ঢুকতে দিন`, `Let ${p.nickname} in`)}
+              >
                 <UserCheck size={18} />
               </button>
             )}
@@ -423,6 +455,14 @@ function HomeworkConsole({ g, h }: { g: GameDoc; h: ReturnType<typeof useHostGam
                 <BarChart3 size={20} /> {L('পুরো ফলাফল', 'Full report')}
               </Link>
             </div>
+            {report && report.questions.some((r) => r.pending > 0) && (
+              <p className="rounded-2xl bg-sun/40 p-3 text-lg" data-homework-to-mark>
+                {L(
+                  `${N(report.questions.reduce((n, r) => n + r.pending, 0))}টি বড় উত্তরে নম্বর বাকি। পুরো ফলাফলের পাতায় নম্বর দিন; স্কোর সাথে সাথে বদলাবে।`,
+                  `${report.questions.reduce((n, r) => n + r.pending, 0)} long answers to mark. Mark them on the full report page; scores update at once.`,
+                )}
+              </p>
+            )}
             {!h.active.length && <p className="text-lg text-ink/60">{L('এখনো কেউ যোগ দেয়নি।', 'Nobody has joined yet.')}</p>}
             {report && h.active.length > 0 && (
               <div className="overflow-x-auto">
