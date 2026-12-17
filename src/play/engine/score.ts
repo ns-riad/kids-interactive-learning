@@ -4,6 +4,7 @@
  */
 import { answerText, correctText, evaluate, openMark, partMarks, pinDistance } from './questions'
 import { SCORED, type Answer, type KeyEntry, type Player, type PublicQuestion, type QuestionLog, type QuizSettings, type Spot } from './types'
+import { teamRows, validTeam, type TeamRow } from './teams'
 
 export const BASE_POINTS = 1000
 const STREAK_STEP = 100
@@ -83,6 +84,8 @@ export type PlayerRow = {
   passed: boolean | null
   streak: number
   lastAt: number | null
+  /** Team mode: the player's team. */
+  team?: number
 }
 
 export type QuestionRow = {
@@ -137,7 +140,8 @@ export type Summary = {
   maxScore: number
 }
 
-export type Report = { summary: Summary; players: PlayerRow[]; questions: QuestionRow[]; answers: AnswerRow[] }
+/** `teams` is empty unless the game was played in teams. */
+export type Report = { summary: Summary; players: PlayerRow[]; questions: QuestionRow[]; answers: AnswerRow[]; teams: TeamRow[] }
 
 export const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0)
 export function median(xs: number[]) {
@@ -162,6 +166,8 @@ export type ReportInput = {
   /** Questions played so far (index of the last one started + 1); later ones are left out. */
   played: number
   logs?: QuestionLog[]
+  /** Team mode: number of teams (0 or missing = no teams). */
+  teams?: number
 }
 
 /**
@@ -277,6 +283,7 @@ export function buildReport(input: ReportInput): Report {
       passed: settings.passPercent > 0 ? percent >= settings.passPercent : null,
       streak: bestStreak,
       lastAt,
+      ...(input.teams && validTeam(p.team, input.teams) ? { team: p.team } : {}),
     }
   })
 
@@ -376,5 +383,5 @@ export function buildReport(input: ReportInput): Report {
         settings.streak,
       ),
   }
-  return { summary, players: [...ranked, ...removed], questions: questionRows, answers: rows }
+  return { summary, players: [...ranked, ...removed], questions: questionRows, answers: rows, teams: teamRows(ranked, input.teams ?? 0) }
 }

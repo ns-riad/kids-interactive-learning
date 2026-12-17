@@ -11,6 +11,15 @@ export const developer = {
 export const releaseNotes: { date: string; title: Bi; body: Bi; to: string }[] = [
   {
     date: releaseDate,
+    title: { en: 'Play the live quiz in teams', bn: 'লাইভ কুইজ এখন দলে খেলা যায়' },
+    body: {
+      en: 'Split the class into 2 to 6 colour teams. Each team scores the average of its players, so small teams can win too.',
+      bn: 'ক্লাসকে ২ থেকে ৬টি রঙের দলে ভাগ করুন। দলের স্কোর সদস্যদের গড়, তাই ছোট দলও জিততে পারে।',
+    },
+    to: '/teach',
+  },
+  {
+    date: releaseDate,
     title: { en: 'Long answers in the live quiz', bn: 'লাইভ কুইজে বড় উত্তর' },
     body: {
       en: 'Teachers can now ask a question that players answer in their own words. The teacher reads each answer and marks it right, partly right or not right, and the scores update at once.',

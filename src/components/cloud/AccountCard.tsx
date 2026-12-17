@@ -5,7 +5,11 @@ import { useCloud } from '../../lib/cloud/CloudContext'
 import { markWanted } from '../../lib/cloud/sync'
 import { authMessage } from './authMessage'
 
-export function AccountCard() {
+/**
+ * Account and sign-in card. `need` says what signing in is for when it is required (live quiz hosting, the
+ * admin page): the card then drops "(optional)" and explains that purpose instead of the family wording.
+ */
+export function AccountCard({ need }: { need?: string } = {}) {
   const { L } = useT()
   const cloud = useCloud()
   const card = 'rounded-[2rem] bg-white p-5 shadow'
@@ -20,7 +24,7 @@ export function AccountCard() {
       </section>
     )
   }
-  if (cloud.status === 'signedOut') return <SignIn />
+  if (cloud.status === 'signedOut') return <SignIn need={need} />
 
   const s = cloud.sync
   const time = s.lastSync ? new Date(s.lastSync).toLocaleTimeString(L('bn-BD', 'en-GB'), { hour: 'numeric', minute: '2-digit' }) : null
@@ -50,10 +54,7 @@ export function AccountCard() {
         <SignOutButton />
       </div>
       <p className="mt-3 text-sm text-ink/60">
-        {L(
-          'যেকোনো ফোন বা কম্পিউটারে এই অ্যাকাউন্টে সাইন ইন করলে একই শিক্ষার্থী আর অগ্রগতি পাবেন।',
-          'Sign in with this account on any phone or computer to see the same learners and progress.',
-        )}
+        {L('যেকোনো ফোন বা কম্পিউটারে এই অ্যাকাউন্টে সাইন ইন করলে একই শিক্ষার্থী আর অগ্রগতি পাবেন।', 'Sign in with this account on any phone or computer to see the same learners and progress.')}
       </p>
     </section>
   )
@@ -80,10 +81,7 @@ function SignOutButton() {
   return (
     <div className="flex w-full flex-col gap-2 rounded-2xl bg-cream/70 p-3">
       <p className="text-lg">
-        {L(
-          'অন্য পরিবারের শিক্ষার্থীরা এই ডিভাইস থেকে সরে যাবে। আপনার নিজের শিশুরা কি থাকবে?',
-          'Students from other families leave this device. Should your own children stay on it?',
-        )}
+        {L('অন্য পরিবারের শিক্ষার্থীরা এই ডিভাইস থেকে সরে যাবে। আপনার নিজের শিশুরা কি থাকবে?', 'Students from other families leave this device. Should your own children stay on it?')}
       </p>
       <div className="flex flex-wrap gap-2">
         <button disabled={busy} onClick={() => void go(false)} className="rounded-full bg-leaf px-4 py-2 text-lg font-bold text-white shadow disabled:opacity-50">
@@ -100,7 +98,7 @@ function SignOutButton() {
   )
 }
 
-function SignIn() {
+function SignIn({ need }: { need?: string }) {
   const { L } = useT()
   const cloud = useCloud()
   const [mode, setMode] = useState<'choose' | 'in' | 'up' | 'reset'>('choose')
@@ -126,15 +124,16 @@ function SignIn() {
   }
 
   return (
-    <section className="rounded-[2rem] bg-white p-5 shadow md:col-span-2">
+    <section className={`rounded-[2rem] bg-white p-5 shadow ${need ? 'w-full' : 'md:col-span-2'}`}>
       <h2 className="flex items-center gap-2 text-2xl font-extrabold">
-        <LogIn className="text-sky" /> {L('সাইন ইন (ইচ্ছা হলে)', 'Sign in (optional)')}
+        <LogIn className="text-sky" /> {need ? L('সাইন ইন', 'Sign in') : L('সাইন ইন (ইচ্ছা হলে)', 'Sign in (optional)')}
       </h2>
       <p className="mt-1 text-lg text-ink/70">
-        {L(
-          'সাইন ইন করলে শিশুর অগ্রগতি অ্যাকাউন্টে থাকে, অন্য ডিভাইসেও পাবেন, আর শিক্ষক হিসেবে ক্লাস খুলে পড়ানোর হিসাব রাখতে পারবেন। শিশুদের কোনো অ্যাকাউন্ট লাগে না। সাইন ইন না করলেও সব কিছু এই ডিভাইসে চলবে।',
-          'Signing in keeps progress in your account and on your other devices, and lets you open a class as a teacher and keep a teaching log. Children never need an account. Without signing in, everything still works on this device.',
-        )}
+        {need ??
+          L(
+            'সাইন ইন করলে শিশুর অগ্রগতি অ্যাকাউন্টে থাকে, অন্য ডিভাইসেও পাবেন, আর শিক্ষক হিসেবে ক্লাস খুলে পড়ানোর হিসাব রাখতে পারবেন। শিশুদের কোনো অ্যাকাউন্ট লাগে না। সাইন ইন না করলেও সব কিছু এই ডিভাইসে চলবে।',
+            'Signing in keeps progress in your account and on your other devices, and lets you open a class as a teacher and keep a teaching log. Children never need an account. Without signing in, everything still works on this device.',
+          )}
       </p>
 
       {mode === 'choose' && (
@@ -145,7 +144,10 @@ function SignIn() {
             className="lift flex items-center gap-2 rounded-full bg-ink px-5 py-2 text-lg font-bold text-white shadow disabled:opacity-50"
           >
             <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden>
-              <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z" />
+              <path
+                fill="#FFC107"
+                d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"
+              />
               <path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z" />
               <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z" />
               <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z" />
@@ -166,10 +168,7 @@ function SignIn() {
             if (mode === 'in') void run(async () => (await cloud.fb()).signInEmail(email.trim(), password))
             if (mode === 'up') void run(async () => (await cloud.fb()).signUpEmail(name.trim(), email.trim(), password))
             if (mode === 'reset')
-              void run(
-                async () => (await cloud.fb()).resetPassword(email.trim()),
-                L('পাসওয়ার্ড বদলানোর লিংক ইমেইলে পাঠানো হয়েছে।', 'A link to set a new password was sent to your email.'),
-              )
+              void run(async () => (await cloud.fb()).resetPassword(email.trim()), L('পাসওয়ার্ড বদলানোর লিংক ইমেইলে পাঠানো হয়েছে।', 'A link to set a new password was sent to your email.'))
           }}
         >
           {mode === 'up' && <input className={input} placeholder={L('আপনার নাম', 'Your name')} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />}
@@ -188,9 +187,21 @@ function SignIn() {
           )}
           <div className="flex flex-wrap items-center gap-2">
             <button disabled={busy} className="lift flex items-center gap-2 rounded-full bg-sky px-5 py-2 text-lg font-bold text-white shadow disabled:opacity-50">
-              {mode === 'in' && <><LogIn size={18} /> {L('সাইন ইন', 'Sign in')}</>}
-              {mode === 'up' && <><UserPlus size={18} /> {L('অ্যাকাউন্ট খুলুন', 'Create account')}</>}
-              {mode === 'reset' && <><KeyRound size={18} /> {L('লিংক পাঠাও', 'Send link')}</>}
+              {mode === 'in' && (
+                <>
+                  <LogIn size={18} /> {L('সাইন ইন', 'Sign in')}
+                </>
+              )}
+              {mode === 'up' && (
+                <>
+                  <UserPlus size={18} /> {L('অ্যাকাউন্ট খুলুন', 'Create account')}
+                </>
+              )}
+              {mode === 'reset' && (
+                <>
+                  <KeyRound size={18} /> {L('লিংক পাঠাও', 'Send link')}
+                </>
+              )}
             </button>
             <button type="button" onClick={() => setMode('choose')} className="rounded-full px-3 py-2 text-lg underline">
               {L('ফিরে যাই', 'Back')}

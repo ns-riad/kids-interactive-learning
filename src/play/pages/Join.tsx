@@ -7,6 +7,7 @@ import { useT } from '../../i18n/useT'
 import { btnMain, btnSoft, card, Center, input } from '../components/ui'
 import { cleanNickname, cleanPin, generatedName, isPin } from '../engine/names'
 import { findGame, joinGame, myPlayer, playerWatchGame, type GameDoc } from '../firebase/api'
+import { TeamPicker } from '../components/Teams'
 
 export const offsetKey = (gameId: string) => `khelaghor-play-offset-${gameId}`
 
@@ -67,7 +68,11 @@ export function Join() {
             onChange={(e) => setPin(cleanPin(e.target.value))}
             aria-label={L('গেম পিন', 'Game PIN')}
           />
-          {error && <p className="text-lg text-berry" role="alert">{error}</p>}
+          {error && (
+            <p className="text-lg text-berry" role="alert">
+              {error}
+            </p>
+          )}
           <button className={`${btnMain} text-2xl`} disabled={!isPin(pin) || looking}>
             <LogIn /> {looking ? L('খুঁজছি...', 'Looking...') : L('খুঁজুন', 'Find game')}
           </button>
@@ -85,6 +90,8 @@ function NameStep({ game, onJoined }: { game: GameDoc; onJoined: () => void }) {
   const [name, setName] = useState(() => (generated ? generatedName() : ''))
   const [studentId, setStudentId] = useState('')
   const [custom, setCustom] = useState('')
+  const [team, setTeam] = useState<number | undefined>(undefined)
+  const teams = game.game.teams >= 2 ? game.game.teams : 0
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -94,7 +101,12 @@ function NameStep({ game, onJoined }: { game: GameDoc; onJoined: () => void }) {
         <p className="text-2xl">{L('এই বাড়ির কাজ বন্ধ হয়ে গেছে।', 'This homework has closed.')}</p>
       </Center>
     )
-  if (game.state.phase === 'ended') return <Center><p className="text-2xl">{L('এই খেলাটি শেষ হয়ে গেছে।', 'This game has ended.')}</p></Center>
+  if (game.state.phase === 'ended')
+    return (
+      <Center>
+        <p className="text-2xl">{L('এই খেলাটি শেষ হয়ে গেছে।', 'This game has ended.')}</p>
+      </Center>
+    )
 
   const join = async () => {
     const nick = generated ? name : cleanNickname(name)
@@ -106,10 +118,14 @@ function NameStep({ game, onJoined }: { game: GameDoc; onJoined: () => void }) {
       setError(L('তোমার আইডি লেখো।', 'Please type your ID.'))
       return
     }
+    if (teams && team === undefined) {
+      setError(L('একটি দল বেছে নাও।', 'Please pick a team.'))
+      return
+    }
     setBusy(true)
     setError('')
     try {
-      const offset = await joinGame(game, { nickname: nick, studentId: studentId.trim().slice(0, 40), custom: custom.trim().slice(0, 40) })
+      const offset = await joinGame(game, { nickname: nick, studentId: studentId.trim().slice(0, 40), custom: custom.trim().slice(0, 40), team })
       sessionStorage.setItem(offsetKey(game.id), String(offset))
       onJoined()
     } catch (e) {
@@ -159,7 +175,17 @@ function NameStep({ game, onJoined }: { game: GameDoc; onJoined: () => void }) {
           <input className={input} value={custom} maxLength={40} onChange={(e) => setCustom(e.target.value)} autoComplete="off" />
         </label>
       )}
-      {error && <p className="text-lg text-berry" role="alert">{error}</p>}
+      {teams > 0 && (
+        <div className="flex flex-col gap-2">
+          <span className="text-lg font-bold">{L('তোমার দল', 'Your team')}</span>
+          <TeamPicker count={teams} value={team} onPick={setTeam} />
+        </div>
+      )}
+      {error && (
+        <p className="text-lg text-berry" role="alert">
+          {error}
+        </p>
+      )}
       <button className={`${btnMain} self-center text-2xl`} disabled={busy}>
         <LogIn /> {busy ? L('যোগ দিচ্ছি...', 'Joining...') : L('যোগ দাও', 'Join')}
       </button>

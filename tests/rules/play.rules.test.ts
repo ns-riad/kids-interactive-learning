@@ -182,6 +182,30 @@ d('live quiz rules', () => {
     await assertFails(join('new5'))
   })
 
+  it('lets players pick a team, change it only in the lobby, and the host move anyone', async () => {
+    await seed({ phase: 'lobby' }, { game: { guests: true, approve: false, lateJoin: true, teams: 3 } })
+    const join = (uid: string, team: unknown) =>
+      setDoc(doc(anon(uid), `games/g1/players/${uid}`), { uid, nickname: 'Happy Fox 12', studentId: '', custom: '', joinedAt: serverTimestamp(), approved: true, removed: false, team })
+    await assertSucceeds(join('t1', 2))
+    await assertFails(join('t2', 3)) // only teams 0 to 2
+    await assertFails(join('t3', 'red'))
+    await assertSucceeds(updateDoc(doc(anon('t1'), 'games/g1/players/t1'), { team: 0 }))
+    await assertFails(updateDoc(doc(anon('t1'), 'games/g1/players/t1'), { team: 5 }))
+    await assertFails(updateDoc(doc(anon('t1'), 'games/g1/players/t1'), { team: 1, approved: true, nickname: 'Other name' }))
+    await assertFails(updateDoc(doc(anon('kid'), 'games/g1/players/t1'), { team: 1 })) // someone else's team
+    await assertSucceeds(updateDoc(doc(teacher(), 'games/g1/players/t1'), { team: 1 }))
+    await env.withSecurityRulesDisabled((ctx) => updateDoc(doc(ctx.firestore(), 'games/g1'), { 'state.phase': 'question' }))
+    await assertFails(updateDoc(doc(anon('t1'), 'games/g1/players/t1'), { team: 2 })) // the game has started
+    await assertSucceeds(updateDoc(doc(teacher(), 'games/g1/players/t1'), { team: 2 }))
+  })
+
+  it('refuses a team when the game has no teams', async () => {
+    await seed({ phase: 'lobby' })
+    await assertFails(
+      setDoc(doc(anon('n1'), 'games/g1/players/n1'), { uid: 'n1', nickname: 'Happy Fox 12', studentId: '', custom: '', joinedAt: serverTimestamp(), approved: true, removed: false, team: 0 }),
+    )
+  })
+
   it('makes players wait for approval when the host asks for it', async () => {
     await seed({ phase: 'lobby' }, { game: { guests: true, approve: true, lateJoin: true } })
     const join = (approved: boolean) =>

@@ -144,8 +144,7 @@ export default function AdminRoutes() {
     return (
       <Centered>
         <div className="w-full max-w-md">
-          <p className="mb-3 text-center text-[var(--text-secondary)]">{L('পরিসংখ্যান দেখতে অ্যাডমিন অ্যাকাউন্টে সাইন ইন করুন।', 'Sign in with the administrator account to see the statistics.')}</p>
-          <AccountCard />
+          <AccountCard need={L('পরিসংখ্যান দেখতে অ্যাডমিন অ্যাকাউন্টে সাইন ইন করুন।', 'Sign in with the administrator account to see the statistics.')} />
         </div>
       </Centered>
     )

@@ -11,6 +11,7 @@ import { Center, Leaderboard, Podium, QrCode, TimerRing, useTick } from '../comp
 import { useHostGame } from '../components/useHostGame'
 import { joinUrl } from '../engine/names'
 import { timeLeft } from '../firebase/api'
+import { TeamDot, TeamStandings, TeamWinner } from '../components/Teams'
 
 export function Screen() {
   const { L } = useT()
@@ -33,7 +34,12 @@ function BigScreen() {
     if (say?.text) void speak(say.text, say.lang, say.clip ? { clipId: say.clip } : {})
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [opened])
-  if (!g) return <Center><p className="text-3xl">{g === null ? L('খেলাটি পাওয়া যায়নি।', 'Game not found.') : L('লোড হচ্ছে...', 'Loading...')}</p></Center>
+  if (!g)
+    return (
+      <Center>
+        <p className="text-3xl">{g === null ? L('খেলাটি পাওয়া যায়নি।', 'Game not found.') : L('লোড হচ্ছে...', 'Loading...')}</p>
+      </Center>
+    )
 
   const phase = g.state.phase
   const q = g.state.q
@@ -57,7 +63,8 @@ function BigScreen() {
         </p>
         <ul className="flex max-w-5xl flex-wrap justify-center gap-3">
           {active.map((p) => (
-            <motion.li key={p.uid} initial={{ scale: 0 }} animate={{ scale: 1 }} className="rounded-full bg-white px-5 py-2 text-2xl font-bold shadow">
+            <motion.li key={p.uid} initial={{ scale: 0 }} animate={{ scale: 1 }} className="flex items-center gap-2 rounded-full bg-white px-5 py-2 text-2xl font-bold shadow">
+              {p.team !== undefined && <TeamDot team={p.team} size={18} />}
               {p.nickname}
             </motion.li>
           ))}
@@ -92,14 +99,21 @@ function BigScreen() {
     body = (
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 text-2xl">
         <h2 className="text-center text-5xl font-extrabold">{L('স্কোর তালিকা', 'Leaderboard')}</h2>
-        {board && <Leaderboard rows={board.top.slice(0, 8)} lang={lang} />}
+        {board?.teams && <TeamStandings rows={board.teams} big />}
+        {board && <Leaderboard rows={board.top.slice(0, board.teams ? 5 : 8)} lang={lang} />}
       </div>
     )
   else if (phase === 'ended')
     body = (
       <div className="flex flex-col gap-8 text-center">
         <h2 className="text-6xl font-extrabold">{g.title}</h2>
+        {board?.teams && <TeamWinner rows={board.teams} />}
         {board && <Podium rows={board.top.slice(0, 3)} lang={lang} />}
+        {board?.teams && (
+          <div className="mx-auto w-full max-w-3xl text-left">
+            <TeamStandings rows={board.teams} big />
+          </div>
+        )}
       </div>
     )
 

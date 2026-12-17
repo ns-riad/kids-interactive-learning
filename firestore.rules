@@ -159,8 +159,13 @@ service cloud.firestore {
             && ((g.get('mode', 'live') != 'homework' && request.time < g.createdAt + duration.value(1, 'd'))
               || (g.get('mode', 'live') == 'homework' && request.time < g.closesAt));
         }
+        // Team mode: a team number below the game's number of teams.
+        function validTeam(t, g) {
+          return t is int && t >= 0 && t < g.game.get('teams', 0);
+        }
         function validPlayer(d, g) {
-          return d.keys().hasOnly(['uid', 'nickname', 'studentId', 'custom', 'joinedAt', 'approved', 'removed'])
+          return d.keys().hasOnly(['uid', 'nickname', 'studentId', 'custom', 'joinedAt', 'approved', 'removed', 'team'])
+            && (!('team' in d) || validTeam(d.team, g))
             && d.uid == uid && d.joinedAt == request.time && d.removed == false
             && d.approved == (g.game.approve == false)
             && d.nickname is string && d.nickname.size() >= 2 && d.nickname.size() <= 20
@@ -170,9 +175,13 @@ service cloud.firestore {
         allow get: if signedIn() && (uid == me() || isHost());
         allow list: if isHost();
         allow create: if signedIn() && uid == me() && canJoin(game()) && validPlayer(request.resource.data, game());
-        // Only the host lets players in or removes them.
-        allow update: if isHost()
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['approved', 'removed']);
+        // Only the host lets players in, removes them or moves them between teams. A player may change
+        // their own team while the game is still in the lobby.
+        allow update: if (isHost()
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['approved', 'removed', 'team']))
+          || (uid == me() && game().state.phase == 'lobby'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['team'])
+            && validTeam(request.resource.data.team, game()));
         allow delete: if isHost();
       }
 

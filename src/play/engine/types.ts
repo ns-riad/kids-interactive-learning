@@ -197,6 +197,8 @@ export type GameSettings = {
   leaderboard: boolean
   /** Lock a question as soon as everyone has answered. */
   lockWhenAllAnswered: boolean
+  /** Team mode: number of teams (2 to 6), or 0 for everyone on their own. */
+  teams: number
 }
 
 export const defaultGameSettings: GameSettings = {
@@ -208,6 +210,7 @@ export const defaultGameSettings: GameSettings = {
   autoAdvance: false,
   leaderboard: true,
   lockWhenAllAnswered: true,
+  teams: 0,
 }
 
 export type Phase = 'lobby' | 'countdown' | 'question' | 'paused' | 'locked' | 'reveal' | 'leaderboard' | 'ended'
@@ -257,6 +260,8 @@ export type Player = {
   joinedAt: number
   approved: boolean
   removed: boolean
+  /** Team mode: the player's team (0 to teams - 1). */
+  team?: number
 }
 
 export type Answer = {

@@ -15,6 +15,7 @@ import { btnMain, card, Center, ScoreCard, ShowBox, TimerRing, useTick } from '.
 import { isValidAnswer } from '../engine/questions'
 import type { AnswerValue, Player } from '../engine/types'
 import { myAnswer, myStart, startHomeworkQuestion, submitHomeworkAnswer, type Board, type GameDoc, type Start } from '../firebase/api'
+import { TeamStandings } from '../components/Teams'
 
 type Step = { kind: 'loading' } | { kind: 'intro' } | { kind: 'question'; start: Start; sent: boolean; late: boolean } | { kind: 'done' }
 
@@ -101,7 +102,13 @@ export function HomeworkPlay({ game, me, board, uid }: { game: GameDoc; me: Play
     if (released && mine && board) activity.liveResult({ gameId: game.id, mode: 'homework', score: mine.score, rank: mine.rank, players: board.players })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [released, mine?.score])
-  const results = game.state.phase === 'ended' && mine ? <ScoreCard score={mine.score} rank={mine.rank} players={board!.players} lang={lang} /> : null
+  const results =
+    game.state.phase === 'ended' && mine ? (
+      <>
+        <ScoreCard score={mine.score} rank={mine.rank} players={board!.players} lang={lang} />
+        {board?.teams && <TeamStandings rows={board.teams} highlight={me.team} />}
+      </>
+    ) : null
 
   let body: ReactNode
   if (step.kind === 'loading')

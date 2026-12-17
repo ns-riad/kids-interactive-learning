@@ -20,6 +20,7 @@ import { reportTables, type Cell, type Table } from '../export/tables'
 import { buildWorkbook } from '../export/xlsx'
 import { deleteGame, loadGameData, myGames, publishBoard, reportOf, type GameDoc } from '../firebase/api'
 import { OpenMarking } from '../components/OpenMarking'
+import { TeamStandings } from '../components/Teams'
 
 const sec = (ms: number | null) => (ms === null ? '' : `${(ms / 1000).toFixed(1)}s`)
 const pct = (x: number) => `${Math.round(x)}%`
@@ -303,6 +304,12 @@ function SummaryTab({ game, report }: { game: GameDoc; report: Report }) {
         {tile(L('শেষ', 'Ended'), game.endedAt ? new Date(game.endedAt).toLocaleString() : L('চলছে', 'In progress'))}
         {tile(L('সময়কাল', 'Duration'), game.endedAt ? `${N(Math.round((game.endedAt - game.createdAt) / 60000))} ${L('মিনিট', 'min')}` : '-')}
       </div>
+      {report.teams.length > 0 && (
+        <section className={`${card} flex flex-col gap-3`} data-report-teams>
+          <h3 className="text-xl font-extrabold">{L('দলের অবস্থান (সদস্যদের গড় স্কোর)', 'Team standings (average score of the members)')}</h3>
+          <TeamStandings rows={report.teams} />
+        </section>
+      )}
       <section className={card}>
         <h3 className="text-xl font-extrabold">{L('স্কোরের বিস্তার (সর্বোচ্চের %)', 'Spread of scores (% of maximum)')}</h3>
         <ScoreHistogram percents={report.players.filter((p) => !p.removed).map((p) => p.percent)} />

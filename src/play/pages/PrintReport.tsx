@@ -12,6 +12,7 @@ import { QuestionExtra } from '../components/NewTypes'
 import { promptText } from '../engine/questions'
 import { DistributionChart } from '../components/ui'
 import { loadGameData } from '../firebase/api'
+import { teamName } from '../engine/teams'
 
 export function PrintReport() {
   const { L } = useT()
@@ -111,6 +112,38 @@ function Printable() {
         </div>
       </section>
 
+      {report.teams.length > 0 && (
+        <section className="mt-6 overflow-x-auto" data-print-teams>
+          <h2 className="text-xl font-extrabold">{L('দলের অবস্থান (সদস্যদের গড় স্কোর)', 'Team standings (average score of the members)')}</h2>
+          <table className="mt-2 w-full text-left">
+            <thead>
+              <tr className="border-b-2 border-ink/20">
+                <th className="p-1">#</th>
+                <th className="p-1">{L('দল', 'Team')}</th>
+                <th className="p-1">{L('সদস্য', 'Members')}</th>
+                <th className="p-1">{L('গড় স্কোর', 'Average score')}</th>
+                <th className="p-1">{L('খেলোয়াড়', 'Players')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {report.teams.map((t) => (
+                <tr key={t.team} className="border-b border-ink/10">
+                  <td className="p-1">{t.rank}</td>
+                  <td className="p-1">{teamName(t.team, lang)}</td>
+                  <td className="p-1">{t.members}</td>
+                  <td className="p-1">{t.score}</td>
+                  <td className="p-1">
+                    {players
+                      .filter((p) => p.team === t.team)
+                      .map((p) => p.nickname)
+                      .join(', ')}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      )}
       <section className="mt-6 overflow-x-auto">
         <h2 className="text-xl font-extrabold">{L('র‍্যাংকিং', 'Rankings')}</h2>
         <table className="mt-2 w-full text-left">

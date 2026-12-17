@@ -13,6 +13,7 @@
  * The host (a signed-in grown-up) uses the site's own Firebase app; players use the guest app.
  */
 import {
+  writeBatch,
   collection,
   doc,
   getDoc,
@@ -34,7 +35,21 @@ import { fbAuth, fbDb } from '../../lib/cloud/firebase'
 import { cleanPin, isPin, newPin } from '../engine/names'
 import { publish, seededOrder, validate } from '../engine/questions'
 import { buildReport, type Report } from '../engine/score'
-import type { Answer, AnswerValue, GameMode, GameSettings, GameState, KeyEntry, Player, PublicQuestion, QuestionLog, QuizDoc, QuizSettings, Reveal } from '../engine/types'
+import {
+  defaultGameSettings,
+  type Answer,
+  type AnswerValue,
+  type GameMode,
+  type GameSettings,
+  type GameState,
+  type KeyEntry,
+  type Player,
+  type PublicQuestion,
+  type QuestionLog,
+  type QuizDoc,
+  type QuizSettings,
+  type Reveal,
+} from '../engine/types'
 import { guestUid, playApp } from './playApp'
 
 // ---------- shared ----------
@@ -81,7 +96,7 @@ function toGame(id: string, d: DocumentData): GameDoc {
     pin: d.pin,
     questions: d.questions ?? [],
     settings: d.settings,
-    game: d.game,
+    game: { ...defaultGameSettings, ...d.game },
     state: { phase: d.state.phase, q: d.state.q, anchor: ms(d.state.anchor), leftMs: d.state.leftMs ?? null, usedMs: d.state.usedMs ?? 0 },
     locked: Boolean(d.locked),
     played: d.played ?? 0,
@@ -104,6 +119,7 @@ const toPlayer = (d: DocumentData): Player => ({
   joinedAt: ms(d.joinedAt) ?? 0,
   approved: Boolean(d.approved),
   removed: Boolean(d.removed),
+  ...(typeof d.team === 'number' ? { team: d.team } : {}),
 })
 
 const toAnswer = (d: DocumentData): Answer => ({
@@ -116,8 +132,9 @@ const toAnswer = (d: DocumentData): Answer => ({
 })
 
 /** pending: the player's last answer is a long answer the teacher has not marked yet. */
-export type BoardEntry = { uid: string; nickname: string; score: number; rank: number; last: number; correct: boolean | null; pending?: boolean }
-export type Board = { q: number; players: number; top: BoardEntry[]; all: Record<string, BoardEntry> }
+export type BoardEntry = { uid: string; nickname: string; score: number; rank: number; last: number; correct: boolean | null; pending?: boolean; team?: number }
+export type BoardTeam = { team: number; members: number; score: number; rank: number }
+export type Board = { q: number; players: number; top: BoardEntry[]; all: Record<string, BoardEntry>; teams?: BoardTeam[] }
 
 /**
  * Difference between server time and this device's clock, from a server time read back after a
@@ -272,7 +289,14 @@ export async function measureHostOffset(gameId: string): Promise<number> {
 /** Changes the game (host only; the rules check it). */
 export const updateGame = (gameId: string, patch: Record<string, unknown>) => updateDoc(doc(hostDb(), 'games', gameId), patch)
 
-export const setPlayer = (gameId: string, uid: string, patch: { approved?: boolean; removed?: boolean }) => updateDoc(doc(hostDb(), 'games', gameId, 'players', uid), patch)
+/** Team mode: moves several players at once (balancing the teams in the lobby). */
+export async function setTeams(gameId: string, moves: Record<string, number>) {
+  const b = writeBatch(hostDb())
+  for (const [uid, team] of Object.entries(moves)) b.update(doc(hostDb(), 'games', gameId, 'players', uid), { team })
+  await b.commit()
+}
+
+export const setPlayer = (gameId: string, uid: string, patch: { approved?: boolean; removed?: boolean; team?: number }) => updateDoc(doc(hostDb(), 'games', gameId, 'players', uid), patch)
 
 /** Opens question `q`: the timer starts at the server's time. */
 export function openQuestion(g: GameDoc, q: number) {
@@ -333,7 +357,7 @@ export function lockQuestion(g: GameDoc, serverNow: number, skipped = false) {
 
 /** Works out the report from the stored answers (used live and for the final report). */
 export function reportOf(g: GameDoc, keys: KeyEntry[], players: Player[], answers: Answer[]): Report {
-  return buildReport({ questions: g.questions, keys, settings: g.settings, players, answers, played: g.played, logs: g.logs })
+  return buildReport({ questions: g.questions, keys, settings: g.settings, players, answers, played: g.played, logs: g.logs, teams: g.game.teams })
 }
 
 /** The scores players see: everyone's rank and points, and the top ten. */
@@ -342,9 +366,24 @@ export function boardOf(report: Report, q: number): Board {
   const ranked = report.players.filter((p) => !p.removed)
   for (const p of ranked) {
     const row = report.answers.find((a) => a.uid === p.uid && a.q === q)
-    all[p.uid] = { uid: p.uid, nickname: p.nickname, score: p.score, rank: p.rank, last: row?.points ?? 0, correct: row ? row.correct : null, ...(row?.pending ? { pending: true } : {}) }
+    all[p.uid] = {
+      uid: p.uid,
+      nickname: p.nickname,
+      score: p.score,
+      rank: p.rank,
+      last: row?.points ?? 0,
+      correct: row ? row.correct : null,
+      ...(row?.pending ? { pending: true } : {}),
+      ...(p.team !== undefined ? { team: p.team } : {}),
+    }
   }
-  return { q, players: ranked.length, top: ranked.slice(0, 10).map((p) => all[p.uid]), all }
+  return {
+    q,
+    players: ranked.length,
+    top: ranked.slice(0, 10).map((p) => all[p.uid]),
+    all,
+    ...(report.teams.length ? { teams: report.teams.map(({ team, members, score, rank }) => ({ team, members, score, rank })) } : {}),
+  }
 }
 
 /** Where players put their pins, for the reveal (at most 200, so the game document stays small). */
@@ -477,14 +516,21 @@ export function watchMe(gameId: string, uid: string, fn: (p: Player | null) => v
 }
 
 /** Joins a game. Returns the clock offset measured on the way. */
-export async function joinGame(g: GameDoc, info: { nickname: string; studentId: string; custom: string }): Promise<number> {
+export async function joinGame(g: GameDoc, info: { nickname: string; studentId: string; custom: string; team?: number }): Promise<number> {
   const uid = await guestUid()
   const { db } = playApp()
   const ref = doc(db, 'games', g.id, 'players', uid)
   const sent = Date.now()
-  await setDoc(ref, { uid, ...info, joinedAt: serverTimestamp(), approved: !g.game.approve, removed: false })
+  const { team, ...rest } = info
+  await setDoc(ref, { uid, ...rest, ...(g.game.teams >= 2 && team !== undefined ? { team } : {}), joinedAt: serverTimestamp(), approved: !g.game.approve, removed: false })
   const s = await getDoc(ref)
   return offsetFrom(ms(s.data()?.joinedAt) ?? sent, sent, Date.now())
+}
+
+/** Team mode: a player changes their own team while the game is in the lobby. */
+export async function changeMyTeam(gameId: string, team: number) {
+  const uid = await guestUid()
+  await updateDoc(doc(playApp().db, 'games', gameId, 'players', uid), { team })
 }
 
 export async function myAnswer(gameId: string, q: number): Promise<Answer | null> {

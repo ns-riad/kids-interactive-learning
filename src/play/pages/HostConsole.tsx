@@ -11,6 +11,7 @@ import { authMessage } from '../../components/cloud/authMessage'
 import { useT } from '../../i18n/useT'
 import { HostGate } from '../components/HostGate'
 import { OpenMarking } from '../components/OpenMarking'
+import { TeamLobby, TeamStandings, TeamWinner } from '../components/Teams'
 import { QuestionView } from '../components/QuestionView'
 import { btnMain, btnSoft, card, Center, Leaderboard, Podium, QrCode, TimerRing, useTick } from '../components/ui'
 import { useHostGame } from '../components/useHostGame'
@@ -192,7 +193,7 @@ function Console() {
             </button>
           </div>
           {waiting.length > 0 && <PlayerList title={L('অনুমতির অপেক্ষায়', 'Waiting to be let in')} players={waiting} gameId={g.id} approve />}
-          <PlayerList players={active} gameId={g.id} />
+          {g.game.teams >= 2 ? <TeamLobby players={active} gameId={g.id} count={g.game.teams} /> : <PlayerList players={active} gameId={g.id} />}
           {!players.length && <p className="text-lg text-ink/60">{L('খেলোয়াড়দের অপেক্ষা...', 'Waiting for players...')}</p>}
           <Toggles g={g} />
         </section>
@@ -285,6 +286,7 @@ function Console() {
     body = (
       <div className="mx-auto flex max-w-2xl flex-col gap-4">
         <h2 className="text-center text-3xl font-extrabold">{L('স্কোর তালিকা', 'Leaderboard')}</h2>
+        {board?.teams && <TeamStandings rows={board.teams} />}
         {board && <Leaderboard rows={board.top} lang={lang} />}
         <button className={`${btnMain} self-center`} onClick={next}>
           {last ? <Flag size={20} /> : <FastForward size={20} />} {last ? L('ফলাফল', 'Final results') : L('পরের প্রশ্ন', 'Next question')}
@@ -295,6 +297,8 @@ function Console() {
     body = (
       <div className="mx-auto flex max-w-3xl flex-col gap-6 text-center">
         <h2 className="text-4xl font-extrabold">{L('খেলা শেষ!', 'Game over!')}</h2>
+        {board?.teams && <TeamWinner rows={board.teams} />}
+        {board?.teams && <TeamStandings rows={board.teams} />}
         {board && <Podium rows={board.top.slice(0, 3)} lang={lang} />}
         {board && <Leaderboard rows={board.top.slice(3)} lang={lang} />}
         <div className="flex flex-wrap justify-center gap-3">

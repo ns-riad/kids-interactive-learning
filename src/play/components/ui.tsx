@@ -9,6 +9,7 @@ import type { Choice } from '../../content/curriculum/types'
 import { toBnDigits } from '../../content/numbers'
 import { picBook } from '../engine/fromAcademy'
 import type { PublicQuestion } from '../engine/types'
+import { TEAMS } from '../engine/teams'
 
 export const card = 'rounded-[2rem] bg-white p-5 shadow'
 export const btn = 'lift inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-lg font-bold shadow disabled:opacity-50 disabled:pointer-events-none'
@@ -161,7 +162,7 @@ export function WordCloud({ words }: { words: { text: string; n: number }[] }) {
   )
 }
 
-export type Ranked = { uid: string; nickname: string; score: number; rank: number; last?: number }
+export type Ranked = { uid: string; nickname: string; score: number; rank: number; last?: number; team?: number }
 
 export function Leaderboard({ rows, highlight, lang }: { rows: Ranked[]; highlight?: string; lang: 'bn' | 'en' }) {
   const num = (n: number) => (lang === 'bn' ? toBnDigits(n) : String(n))
@@ -170,6 +171,7 @@ export function Leaderboard({ rows, highlight, lang }: { rows: Ranked[]; highlig
       {rows.map((r) => (
         <motion.li layout key={r.uid} className={`flex items-center gap-3 rounded-2xl px-4 py-2 text-xl shadow-sm ${r.uid === highlight ? 'bg-sun' : 'bg-white'}`}>
           <span className="w-10 text-center text-2xl font-extrabold">{num(r.rank)}</span>
+          {r.team !== undefined && TEAMS[r.team] && <span aria-hidden className="size-3.5 shrink-0 rounded-full" style={{ background: TEAMS[r.team].color }} />}
           <span className="min-w-0 flex-1 truncate font-bold">{r.nickname}</span>
           {r.last !== undefined && r.last > 0 && <span className="text-base text-leaf">+{num(r.last)}</span>}
           <span className="font-extrabold">{num(r.score)}</span>

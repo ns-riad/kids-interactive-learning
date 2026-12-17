@@ -92,6 +92,25 @@ export function HostSetup({
             </select>
           </label>
           <label className="flex flex-col gap-1 text-lg font-bold">
+            {L('দলে খেলা', 'Teams')}
+            <select className={input} value={gs.teams} onChange={(e) => set('teams', Number(e.target.value))} data-teams>
+              <option value={0}>{L('দল ছাড়া, প্রত্যেকে নিজে', 'No teams, everyone on their own')}</option>
+              {[2, 3, 4, 5, 6].map((n) => (
+                <option key={n} value={n}>
+                  {L(`${N(n)}টি দল`, `${n} teams`)}
+                </option>
+              ))}
+            </select>
+            {gs.teams >= 2 && (
+              <span className="text-base font-normal text-ink/70">
+                {L(
+                  'খেলোয়াড়েরা যোগ দেওয়ার সময় দল বাছবে। দলের স্কোর হলো সদস্যদের গড় স্কোর, তাই ছোট দলও জিততে পারে।',
+                  'Players pick a team as they join. A team scores the average of its members, so a small team can still win.',
+                )}
+              </span>
+            )}
+          </label>
+          <label className="flex flex-col gap-1 text-lg font-bold">
             {L('বাড়তি প্রশ্ন (ঐচ্ছিক, যেমন "শাখা")', 'Extra field (optional, e.g. "Section")')}
             <input className={input} value={gs.customField} maxLength={30} onChange={(e) => set('customField', e.target.value)} />
           </label>

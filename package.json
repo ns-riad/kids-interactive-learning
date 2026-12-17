@@ -15,6 +15,7 @@
     "test:rules": "npx -y firebase-tools@13.35.1 emulators:exec --only firestore --project demo-khelaghor \"vitest run tests/rules\"",
     "test:e2e": "node tests/e2e/live-quiz.e2e.mjs",
     "test:e2e:homework": "node tests/e2e/homework.e2e.mjs",
+    "test:e2e:teams": "node tests/e2e/teams.e2e.mjs",
     "report": "node scripts/progress-report.mjs"
   },
   "dependencies": {

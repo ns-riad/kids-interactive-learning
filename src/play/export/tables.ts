@@ -6,6 +6,7 @@ import { optionLabel, promptText } from '../engine/questions'
 import type { Report } from '../engine/score'
 import { SCORED, type QType } from '../engine/types'
 import type { GameDoc } from '../firebase/api'
+import { teamName } from '../engine/teams'
 
 export type Cell = string | number | boolean | null
 export type ColType = 'text' | 'int' | 'pct' | 'sec' | 'date'
@@ -57,6 +58,9 @@ export function reportTables(g: GameDoc, r: Report): Table[] {
   // Long answers still waiting for the teacher's mark (the column only appears while there are some).
   const hasPending = players.some((p) => p.pending > 0)
   const customName = g.game.customField || 'Extra'
+  // Team mode: a Team column and a Teams sheet.
+  const hasTeams = r.teams.length > 0
+  const team = (t: number | undefined) => (t === undefined ? '' : teamName(t, 'en'))
 
   const summary: Table = {
     id: 'summary',
@@ -88,6 +92,19 @@ export function reportTables(g: GameDoc, r: Report): Table[] {
       ['Passed', s.passed ?? 'n/a'],
       ['Failed', s.failed ?? 'n/a'],
       ['Scoring', g.settings.scoring === 'speed' ? 'Accuracy and speed' : 'Accuracy only'],
+      ...(hasTeams
+        ? ([
+            ['Teams', r.teams.length],
+            [
+              'Winning team',
+              r.teams
+                .filter((t) => t.rank === 1 && t.members > 0)
+                .map((t) => team(t.team))
+                .join(', '),
+            ],
+            ['Team score', "Average of the members' scores"],
+          ] as Cell[][])
+        : []),
     ],
   }
 
@@ -99,6 +116,7 @@ export function reportTables(g: GameDoc, r: Report): Table[] {
       col('Player', 'text', 22),
       ...(hasIds ? [col('Student ID', 'text', 14)] : []),
       ...(hasCustom ? [col(customName, 'text', 14)] : []),
+      ...(hasTeams ? [col('Team', 'text', 14)] : []),
       col('Score', 'int', 9),
       col('Max score', 'int', 10),
       col('Score %', 'pct', 9),
@@ -120,6 +138,7 @@ export function reportTables(g: GameDoc, r: Report): Table[] {
       p.nickname,
       ...(hasIds ? [p.studentId] : []),
       ...(hasCustom ? [p.custom] : []),
+      ...(hasTeams ? [team(p.team)] : []),
       p.score,
       p.max,
       round1(p.percent),
@@ -246,7 +265,33 @@ export function reportTables(g: GameDoc, r: Report): Table[] {
     rows: insightRows(r, g),
   }
 
-  return [summary, participants, questions, responses, leaderboard, distribution, insights]
+  const teams: Table = {
+    id: 'teams',
+    name: 'Teams',
+    columns: [
+      col('Rank', 'int', 7),
+      col('Team', 'text', 16),
+      col('Members', 'int', 9),
+      col('Team score (average)', 'int', 20),
+      col('Total of members', 'int', 16),
+      col('Accuracy %', 'pct', 11),
+      col('Players', 'text', 50),
+    ],
+    rows: r.teams.map((t) => [
+      t.rank,
+      team(t.team),
+      t.members,
+      t.score,
+      t.total,
+      round1(t.accuracy),
+      players
+        .filter((p) => p.team === t.team)
+        .map((p) => p.nickname)
+        .join(', '),
+    ]),
+  }
+
+  return [summary, participants, questions, responses, leaderboard, ...(hasTeams ? [teams] : []), distribution, insights]
 }
 
 const round1 = (x: number) => Math.round(x * 10) / 10

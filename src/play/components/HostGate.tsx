@@ -25,14 +25,13 @@ export function HostGate({ title, children }: { title: string; children: ReactNo
               <p className="text-2xl">{L('অপেক্ষা করুন...', 'Please wait...')}</p>
             </Center>
           ) : (
-            <div className="mx-auto grid max-w-xl gap-4 py-6">
-              <p className="rounded-[2rem] bg-white p-5 text-lg shadow">
-                {L(
-                  'কুইজ বানাতে, লাইভ খেলাতে আর ফলাফল রাখতে সাইন ইন করুন। শিক্ষার্থীদের কোনো অ্যাকাউন্ট লাগবে না।',
-                  'Sign in to make quizzes, host live games and keep results. Players do not need an account.',
+            <div className="mx-auto w-full max-w-xl py-6">
+              <AccountCard
+                need={L(
+                  'কুইজ বানাতে, লাইভ খেলাতে আর ফলাফল রাখতে সাইন ইন করুন। খেলোয়াড়দের কোনো অ্যাকাউন্ট লাগবে না: তারা পিন, কিউআর কোড বা লিংক দিয়ে যোগ দেয়।',
+                  'Sign in to make quizzes, host live games and keep results. Players do not need an account: they join with the PIN, QR code or link.',
                 )}
-              </p>
-              <AccountCard />
+              />
             </div>
           )}
         </Page>

@@ -30,7 +30,7 @@ The user-facing app uses its own names and original visuals. It never refers to 
 | Partial credit, negative marking, streak bonus | Done | |
 | Ties share a rank | Done | |
 | Play again with a new PIN | Done | |
-| Team mode | Phase 4 | |
+| Team mode | Done | 2 to 6 colour teams; players pick as they join (and may change in the lobby), the host moves or balances; team score = members' average; standings on the leaderboard, big screen, phones, podium, report, print and exports |
 | Host-independent scoring (server) | Later | Needs the Blaze plan; see KNOWN_LIMITATIONS |
 
 ## Question types (section 7)

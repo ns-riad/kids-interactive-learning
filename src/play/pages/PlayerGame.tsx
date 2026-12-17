@@ -12,10 +12,12 @@ import { AnswerPad } from '../components/AnswerPad'
 import { Center, Leaderboard, Podium, ScoreCard, ShowBox, TimerRing, useTick } from '../components/ui'
 import { isValidAnswer } from '../engine/questions'
 import type { AnswerValue, Player } from '../engine/types'
-import { myAnswer, playerWatchBoard, playerWatchGame, submitAnswer, timeLeft, watchMe, type Board, type GameDoc } from '../firebase/api'
+import { changeMyTeam, myAnswer, playerWatchBoard, playerWatchGame, submitAnswer, timeLeft, watchMe, type Board, type GameDoc } from '../firebase/api'
 import { guestUid } from '../firebase/playApp'
 import { HomeworkPlay } from './HomeworkPlay'
 import { offsetKey } from './Join'
+import { TeamDot, TeamPicker, TeamStandings, TeamWinner } from '../components/Teams'
+import { teamName } from '../engine/teams'
 
 export function PlayerGame() {
   const { id = '' } = useParams()
@@ -139,6 +141,17 @@ export function PlayerGame() {
     }
   }
 
+  // Team mode: the player's team and its place.
+  const teams = game.game.teams >= 2 ? game.game.teams : 0
+  const myTeam = teams && me.team !== undefined ? board?.teams?.find((t) => t.team === me.team) : undefined
+  const teamLine = myTeam && (
+    <p className="flex items-center justify-center gap-2 text-xl" data-team-line>
+      <TeamDot team={myTeam.team} size={16} />
+      <b>{teamName(myTeam.team, lang)}</b>
+      <span>{L(`${N(myTeam.rank)} নম্বরে, গড় ${N(myTeam.score)}`, `place ${myTeam.rank}, average ${myTeam.score}`)}</span>
+    </p>
+  )
+
   let body: ReactNode
   if (me.removed)
     body = (
@@ -163,6 +176,12 @@ export function PlayerGame() {
         </motion.div>
         <p className="text-2xl">{L('তুমি খেলায় আছ!', 'You are in!')}</p>
         <p className="rounded-3xl bg-white px-6 py-3 text-4xl font-extrabold shadow">{me.nickname}</p>
+        {teams > 0 && (
+          <div className="flex w-full max-w-sm flex-col gap-2" data-my-team={me.team ?? ''}>
+            <p className="text-lg font-bold">{L('তোমার দল (শুরুর আগে বদলানো যায়)', 'Your team (you can change it before the start)')}</p>
+            <TeamPicker count={teams} value={me.team} onPick={(t) => void changeMyTeam(game.id, t).catch(() => {})} />
+          </div>
+        )}
         <p className="text-xl text-ink/70">{L('শিক্ষক শুরু করার অপেক্ষা...', 'Waiting for the host to start...')}</p>
       </Center>
     )
@@ -284,12 +303,14 @@ export function PlayerGame() {
             </span>
           </p>
         )}
+        {fresh && teamLine}
       </Center>
     )
   } else if (phase === 'leaderboard')
     body = (
       <div className="mx-auto flex max-w-lg flex-col gap-4 py-6">
         {mine && <ScoreCard score={mine.score} rank={mine.rank} players={board?.players} lang={lang} />}
+        {board?.teams && <TeamStandings rows={board.teams} highlight={me.team} />}
         {game.game.leaderboard && board && <Leaderboard rows={board.top.slice(0, 5)} highlight={uid} lang={lang} />}
       </div>
     )
@@ -297,8 +318,10 @@ export function PlayerGame() {
     body = (
       <div className="mx-auto flex max-w-xl flex-col gap-6 py-6 text-center">
         <h1 className="text-4xl font-extrabold">{L('খেলা শেষ!', 'Game over!')}</h1>
+        {board?.teams && <TeamWinner rows={board.teams} />}
         {game.game.leaderboard && board && <Podium rows={board.top.slice(0, 3)} lang={lang} />}
         {mine && <ScoreCard score={mine.score} rank={mine.rank} players={board?.players} lang={lang} />}
+        {board?.teams && <TeamStandings rows={board.teams} highlight={me.team} />}
         <button className="lift self-center rounded-full bg-tiger px-6 py-3 text-xl font-bold text-white shadow" onClick={() => nav('/play')}>
           {L('আরেকটি খেলায় যোগ দাও', 'Join another game')}
         </button>

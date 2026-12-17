@@ -150,7 +150,30 @@ show as two even tiles from one shared `ScoreCard` in `src/play/components/ui.ts
 | Live end-to-end (`npm run test:e2e`) | Passed with a long-answer question: players wait for the mark, the host marks right, partly and not right, each player sees the result at once, the guide stays off the big screen, marks are in the host-only document, a later change on the report page updates the shared scores, exports agree with the board |
 | Browser check | Editor, player, host marking, report marking and solo practice at 390 px and 1280 px in English and Bangla: no clipped text, no page errors |
 
+## Phase 4: team mode (2026-12-17)
+
+- [x] 2026-12-17 Team mode. In the hosting dialog choose "Teams" (2 to 6). Teams are named by colour (Team Red,
+  Blue, Green, Yellow, Purple, Orange; Bangla লাল দল and so on). Players pick a team on the join form and may
+  change it on their own phone while the game is still in the lobby; the security rules refuse a team number
+  the game does not have and any change by a player after the start. The host's lobby shows a column per team:
+  any player can be moved with a menu, and "Balance teams" evens them out (players keep their team where
+  possible; the latest joiners of an oversized team move). A team's score is the average of its members' scores,
+  so a small team can win; ties share a place. Team standings (animated bars in each team's colour) show on the
+  host leaderboard, the big screen, every phone after each answer ("Team Blue, place 2") and between questions,
+  and at the end with the winning team; homework shows them when it closes. The report summary, the print
+  report and the exports (Team column, a Teams sheet, winning team in the summary) carry the teams. Games
+  without teams are unchanged. Code: `engine/teams.ts`, `components/Teams.tsx`.
+
+### Verification: team mode (2026-12-17)
+
+| Check | Result |
+|---|---|
+| Unit tests (`src/play/engine/teams.test.ts`) | 11 passed: names, smallest team, balancing (keep, fill, even out, removed players), standings by average with empty teams and ties, report and export columns only in team mode |
+| Rules tests (`npm run test:rules`) | 62 passed (2 new: picking a valid team, changing only in the lobby, host moves; no team in a game without teams) |
+| Team end-to-end (`npm run test:e2e:teams`) | See below |
+
 ## Next
 
-Phase 3 leftover (spaced repetition, needs Phase 7) or Phase 4 (game modes). See
+Phase 4: tournaments across several games, then adventure and arcade modes; Phase 3 leftover (spaced
+repetition) waits for Phase 7. See
 `IMPLEMENTATION_PLAN.md`.
