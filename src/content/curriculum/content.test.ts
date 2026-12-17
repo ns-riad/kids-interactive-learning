@@ -156,3 +156,36 @@ describe('Class 3 Bangla source edition', () => {
     }
   })
 })
+
+describe('Class 3 English source edition', () => {
+  const book = books.find((b) => b.id === 'c3-english')!
+  it('retains all eight units and the last activity page after the six-page front matter', () => {
+    const lessons = lessonsOf(book)
+    expect(book.pdfPageOffset).toBe(6)
+    expect(book.pdfPages).toBe(130)
+    expect(book.units).toHaveLength(8)
+    expect(lessons).toHaveLength(41)
+    expect(lessons[9].unit?.no).toBe(2)
+    expect(lessons[9].unitLesson).toBe(1)
+    expect(lessons[9].pages).toEqual([21, 22])
+    expect(lessons[40].unit?.no).toBe(8)
+    expect(lessons[40].unitLesson).toBe(2)
+    expect(lessons.flatMap((l) => l.pages)).toEqual(Array.from({ length: 123 }, (_, i) => i + 1))
+  })
+  it('speaks English and retains difficult number spellings through one hundred', () => {
+    for (const l of lessonsOf(book)) {
+      for (const q of l.content!.quiz!) {
+        expect(q.say?.lang, q.id).toBe('en')
+        expect(quizItemById(q.id)).toBe(q)
+      }
+      for (const step of l.content!.steps) {
+        if (step.kind === 'read') expect(step.lang, l.id).toBe('en')
+        if (step.kind === 'draw') for (const page of step.pages) expect(l.pages).toContain(page)
+      }
+    }
+    for (const [id, word] of [['11:word-40', 'forty'], ['15:word-51', 'fifty-one'], ['21:word-90', 'ninety'], ['26:word-100', 'one hundred']]) {
+      const q = quizItemById(`c3-english:${id}`)!
+      expect(q.choices[q.answer].text).toBe(word)
+    }
+  })
+})

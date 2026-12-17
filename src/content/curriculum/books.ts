@@ -328,4 +328,43 @@ const c3Bangla: Book = {
   ]),
 }
 
-export const books: Book[] = [c1Bangla, c1English, c1Math, c2Bangla, c2English, c2Math, c3Bangla]
+/** Class 3 English, 2026: six front-matter pages and 123 teaching pages. */
+const c3English: Book = {
+  id: 'c3-english',
+  classNo: 3,
+  subject: 'english',
+  lang: 'en',
+  title: { bn: 'English for Today', en: 'English for Today' },
+  pdfPageOffset: 6,
+  pdfPages: 130,
+  lastPage: 123,
+  ...unitLessons([
+    ['Greetings, Farewells, Introductions and Numbers', [
+      e(1, 'Hello'), e(3, 'Talking about myself'), e(6, 'Greetings'),
+      e(8, 'Goodbye 1'), e(10, 'Goodbye 2'), e(12, 'Numbers 1-30'),
+      e(15, 'Introducing myself'), e(17, 'Introducing someone'), e(19, 'Numbers 11-20 in words'),
+    ]],
+    ['My Friends, Family and Numbers', [
+      e(21, 'Talking with friends'), e(23, 'Numbers 31-50'), e(26, 'My family'),
+      e(28, 'Rhyme: It’s a Happy House'), e(29, 'My friend'), e(31, 'Numbers 51-70'),
+    ]],
+    ['Commands, Instructions, Requests and Numbers', [
+      e(34, 'Simple commands'), e(38, 'Following and giving instructions'), e(40, 'Rhyme: Hello Hello'),
+      e(42, 'Following and giving instructions'), e(44, 'Making requests and responding properly'), e(46, 'Numbers 71-90'),
+    ]],
+    ['Let’s Play with Sounds and Numbers', [
+      e(48, 'Say the middle sounds /æ/ and /e/'), e(52, 'Say the middle sounds /ɪ/ and /i:/'),
+      e(54, 'Rhyme: Row, Row, Row Your Boat'), e(56, 'Say the middle sounds /ɑː/ and /ʌ/'),
+      e(59, 'Numbers 91-100'), e(61, 'Ordinal numbers'),
+    ]],
+    ['Their Days', [
+      e(65, 'Joyful school time 1'), e(68, 'Joyful school time 2'), e(72, 'Osman’s village life'),
+      e(76, 'Oyshi’s city life'), e(81, 'Rhyme: Rain Rain Go Away'),
+    ]],
+    ['Cleanliness', [e(83, 'Good habits'), e(89, 'Steps of washing hands'), e(93, 'When to wash our hands')]],
+    ['Save Our Water', [e(97, 'Water pollution'), e(101, 'Uses of water'), e(104, 'Saving water'), e(107, 'Rhyme: Sing a Rainbow')]],
+    ['Facts and Fables', [e(109, 'The Ant and the Grasshopper'), e(115, 'Enjoying a hill festival')]],
+  ]),
+}
+
+export const books: Book[] = [c1Bangla, c1English, c1Math, c2Bangla, c2English, c2Math, c3Bangla, c3English]

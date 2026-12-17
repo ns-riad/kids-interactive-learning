@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { bookById, lessonsOf } from '../index'
 import { teacherNotes } from './index'
 
-const bookIds = ['c1-bangla', 'c1-english', 'c2-bangla', 'c2-english', 'c3-bangla'] as const
+const bookIds = ['c1-bangla', 'c1-english', 'c2-bangla', 'c2-english', 'c3-bangla', 'c3-english'] as const
 const longDash = String.fromCharCode(0x2014)
 
 describe('teacher notes', () => {

@@ -2,7 +2,7 @@
 
 Part of the [master plan](../../MASTERPLAN.md). Last updated: 2026-12-17.
 
-The seven NCTB textbooks as an interactive book: every page in book order, every lesson with a short learning
+The eight NCTB textbooks as an interactive book: every page in book order, every lesson with a short learning
 path and a quiz, and a learning loop that brings back what the child got wrong.
 
 ## Where things are
@@ -37,7 +37,8 @@ Counted from the code on 2026-12-17.
 | Class 2 English (`c2-english`) | 51 | 51 | 51 | 491 | 0 | 51 |
 | Class 2 Math (`c2-math`) | 22 | 22 | 22 | 186 | 0 | 22 |
 | Class 3 Bangla (`c3-bangla`) | 29 | 29 | 29 | 145 | 0 | 29 |
-| **Total** | **242** | **242** | **242** | **2,226** | **4** | **242** |
+| Class 3 English (`c3-english`) | 41 | 41 | 41 | 395 | 0 | 41 |
+| **Total** | **283** | **283** | **283** | **2,621** | **4** | **283** |
 
 ## Class 3 rollout (2026-12-17)
 
@@ -46,18 +47,21 @@ Add one complete book at a time using the existing reader, activities, quiz, pro
 - [x] Bangla (`c3-bangla`): all 29 numbered lessons, 145 questions, reading and speaking activities, vowel-sign tracing, writing on the final exercises, and bilingual parent notes.
 - [x] Extracted 110 WebP pages from `books/class3/Class-3, Bangla combine _compressed.pdf`. PDF page 10 is printed page 1; printed pages 99-100 are the glossary, accessible with the last lesson. The back cover is not a lesson.
 - [x] Checked the contents page, page boundaries and question source material in the supplied 2026 edition. Companion summaries and practice prompts are original text, clearly separate from the scanned source pages.
-- [x] Class 3 appears automatically on the home bookshelf; its Bangla lessons use the existing quizzes, Gradebook and review index.
+- [x] Class 3 appears automatically on the home bookshelf; its Bangla and English lessons use the existing quizzes, Gradebook and review index.
 - [x] Type checking, content and parent-note tests, lint and production build. Browser checks at 390 px and 1280 px in both interface languages.
-- [ ] English next: inspect the unit/lesson structure and page offset, extract images, then author activities, quizzes and notes.
+- [x] English (`c3-english`): all 41 lessons in 8 units, 395 questions, English read-along and speaking/writing practice, and bilingual parent notes (2026-12-17).
+- [x] Extracted 130 English WebP pages from `books/class3/English Text Book Class_3 combine .pdf`. PDF page 7 is printed page 1; the final unnumbered activity after page 122 is included as page 123. Cover and back cover are not lessons.
+- [x] English number banks cover 1-100 with correct compound spellings; phonics, conversation, story comprehension and form/sequence vocabulary follow the supplied edition. Activities are original companion text rather than unlabelled transcriptions.
+- [x] English source-boundary, review-lookup, English speech and number-spelling checks; included in bilingual parent-note coverage. Browser checks passed at 390 px and 1280 px in both languages; page turning, parent notes, quiz completion, saved grades and review cards verified (2026-12-17).
 - [ ] Math next: check the chapter boundaries, then reuse appropriate interactive math steps with chapter-specific questions and notes.
 - [ ] Science next: introduce a Science subject and its bilingual label/style alongside its complete book content.
-- [ ] Owner review of Class 3 Bangla against the printed book.
-- [ ] Optional recorded voices for Class 3 Bangla; device speech is the current fallback. Do not spend voice quota during book import.
+- [ ] Owner review of Class 3 Bangla and English against the printed book.
+- [ ] Optional recorded voices for Class 3 Bangla and English; device speech is the current fallback. Do not spend voice quota during book import.
 
 ## Done
 
-- [x] Page images for all seven books (737 PDF page images), lazy-loaded and cached for offline use.
-- [x] Table of contents for all seven books; every lesson opens its book pages.
+- [x] Page images for all eight books (867 PDF page images), lazy-loaded and cached for offline use.
+- [x] Table of contents for all eight books; every lesson opens its book pages.
 - [x] Book map with progress and stars per lesson; lessons unlock in order (a grown-up can open all).
 - [x] Lesson player: book pages, steps, quiz, result (stars, points, grade).
 - [x] Page and part buttons (2026-12-17): on a step with several book pages the main orange button reads "Next page"
@@ -69,7 +73,7 @@ Add one complete book at a time using the existing reader, activities, quiz, pro
 - [x] Quiz answers fill the full width on a desktop: one column per answer up to four (rows of 3 or 4 beyond), and a
   row that is not full is centred, on phones too (`.quiz-choices`).
 - [x] Mobile and desktop reader layouts, zoom, page turning, drawing mode on any page.
-- [x] Quizzes for every lesson of all seven books (2,226 questions).
+- [x] Quizzes for every lesson of all eight books (2,621 questions).
 - [x] Interactive steps for every Bangla and English lesson.
 - [x] Interactive steps for every Math lesson (16 math step kinds, 1 to 3 steps per lesson) (2026-12-15).
 - [x] Word bank for Bangla with word families per letter and category.
@@ -133,7 +137,7 @@ Lessons (1 to 3 math steps each, plus a teacher note):
 ### Teacher notes
 
 - [x] Short notes for the grown-up on each lesson: what to say, what to point at, a game to play away from the
-  screen. 242 of 242 lessons have them (Bangla and English in [teacher-notes.md](teacher-notes.md), Math with
+  screen. 283 of 283 lessons have them (Bangla and English in [teacher-notes.md](teacher-notes.md), Math with
   the Math steps above). (2026-12-16)
 
 ### Owner review

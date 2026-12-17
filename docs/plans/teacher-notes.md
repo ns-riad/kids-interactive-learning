@@ -58,3 +58,9 @@ version and opens from the person button on the book-page step of the lesson pla
 - [x] Notes for all 29 lessons in Bangla and English, stored alongside their activities in `lessons/c3-bangla.ts` (2026-12-17).
 - [x] Guidance for discussion, creative writing, respectful inclusion and safe offline practice; the last lesson explains the glossary and uses fictional details for form practice.
 - [x] Included in the bilingual teacher-note coverage checks (2026-12-17).
+
+### Class 3 English (`c3-english`, 41 lessons)
+
+- [x] Bilingual parent notes for all 41 lessons in `lessons/c3-english.ts` (2026-12-17).
+- [x] Conversation role-play, number cards, phonics listening, story retelling, grammar and creative writing support. Instructions lesson uses a paper thermometer model; family and festival discussions allow different experiences.
+- [x] Included in the bilingual teacher-note coverage checks (2026-12-17).

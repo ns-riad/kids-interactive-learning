@@ -8,6 +8,8 @@ For any line, `git show <hash> --stat` lists the files it changed.
 
 | Date | Milestone |
 |---|---|
+| 2026-12-17 | Added Class 3 English: 130 page images, all 41 lessons in eight units, 395 questions, English listening and speaking/writing practice, bilingual parent notes, and source-page, number-spelling and speech-language checks. Class 3 now has Bangla and English; Math and Science remain next. |
+| 2026-12-17 | Live quiz team mode: 2 to 6 colour teams picked on joining (changeable in the lobby), host moves and "Balance teams", team score = members' average, team standings on every screen, report, print and exports. Hosting sign-in card now one width and no longer says "optional". |
 | 2026-12-17 | Live quiz: Long answer question type. Players write up to 500 letters; the teacher marks each answer right, partly or not right on the host console or later on the report page, and the scores update for everyone at once. The marking guide and marks stay host-only; solo practice lets the learner mark their own answer. Rules allow 500 letters only for this type. |
 | 2026-12-17 | Progress report rebuilt (`npm run report`): Class 3 Bangla, 242 lessons, 2,226 questions, 194 of 226 plan items done; title now Khelaghor, Class 1 to 3. |
 | 2026-12-17 | Lesson quiz: Back and a skip button (Next part, or Finish) under the quiz, so a learner is no longer held in it; the glass drop in navigation bars glides about twice as fast. |
