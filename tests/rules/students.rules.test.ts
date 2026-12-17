@@ -4,7 +4,7 @@
  * Skipped by plain `npm test` (no emulator there).
  */
 import { assertFails, assertSucceeds, initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/rules-unit-testing'
-import { arrayUnion, collection, deleteDoc, doc, getDoc, getDocs, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore'
+import { arrayUnion, collection, deleteDoc, doc, getDoc, getDocs, query, serverTimestamp, setDoc, updateDoc, where } from 'firebase/firestore'
 import { readFileSync } from 'node:fs'
 import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest'
 
@@ -115,5 +115,9 @@ d('student registry rules', { timeout: 20000 }, () => {
     await assertSucceeds(getDoc(doc(grown('boss'), 'analytics_backfill/k1_dev1')))
     await assertFails(setDoc(doc(anon('dev2'), 'analytics_backfill/k1_dev1'), { childId: 'k1', installId: 'dev2', at: serverTimestamp(), appVersion: 'x', progress: {} }))
     await assertFails(getDocs(collection(anon('dev1'), 'analytics_backfill')))
+    // Only the admin removes it (a deletion request), never the device that wrote it.
+    await assertFails(deleteDoc(ref))
+    await assertSucceeds(getDocs(query(collection(grown('boss'), 'analytics_backfill'), where('childId', '==', 'k1'))))
+    await assertSucceeds(deleteDoc(doc(grown('boss'), 'analytics_backfill/k1_dev1')))
   })
 })

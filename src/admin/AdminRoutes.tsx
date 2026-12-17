@@ -1,0 +1,276 @@
+/**
+ * The site statistics dashboard at #/admin, for the administrator only (a uid listed in admins/{uid}).
+ * Loaded on its own, like the live quiz, so learners never download it. One filter row on top (the
+ * period and a compare switch) scopes every chart below it. The design is in
+ * docs/plans/analytics-and-leaderboards.md, sections 9 and 17.
+ */
+import { Activity as ActivityIcon, BookOpen, ChartLine, CircleHelp, Gauge, Home, LoaderCircle, Puzzle, RefreshCw, Server, ShieldAlert, Trophy, Users, UserSearch, Radio } from 'lucide-react'
+import { Suspense, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { Link, NavLink, Navigate, Route, Routes } from 'react-router-dom'
+import { AccountCard } from '../components/cloud/AccountCard'
+import { useT } from '../i18n/useT'
+import { useCloud } from '../lib/cloud/CloudContext'
+import './admin.css'
+import { addDays, clearCache, dayOf, daysBetween, isAdmin, loadDaily, loadRolling, rangeOf, type Daily, type Rolling } from './data'
+import { dateLabel, toBn } from './labels'
+import { RangeContext, type Preset, type RangeCtx } from './shell'
+
+import Overview from './tabs/Overview'
+import Audience from './tabs/Audience'
+import Students from './tabs/Students'
+import ActivityLog from './tabs/ActivityLog'
+import Learning from './tabs/Learning'
+import Questions from './tabs/Questions'
+import CreativeZone from './tabs/CreativeZone'
+import Live from './tabs/Live'
+import Leaderboards from './tabs/Leaderboards'
+import System from './tabs/System'
+
+// ---------- the period every tab reads ----------
+
+function useRangeState(preset: Preset, custom: { from: string; to: string }, compare: boolean, reloads: number) {
+  const { lang } = useT()
+  const [rolling, setRolling] = useState<Rolling | null>(null)
+  const [all, setAll] = useState<{ key: string; days: Daily[] } | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [ready, setReady] = useState(false)
+
+  useEffect(() => {
+    loadRolling()
+      .then((r) => setRolling(r))
+      .catch((e: Error) => setError(e.message))
+      .finally(() => setReady(true))
+  }, [reloads])
+
+  // The newest day the job has summed (yesterday when nothing is there yet).
+  const end = rolling?.to ?? dayOf(Date.now() - 86_400_000)
+  const { from, to, prevFrom } = useMemo(() => {
+    if (preset === 'custom') {
+      const n = daysBetween(custom.from, custom.to).length
+      return { from: custom.from, to: custom.to, prevFrom: addDays(custom.from, -n) }
+    }
+    if (preset === 'all') return { from: '', to: end, prevFrom: null }
+    const n = Number(preset)
+    return { from: addDays(end, -(n - 1)), to: end, prevFrom: addDays(end, -(2 * n - 1)) }
+  }, [preset, custom.from, custom.to, end])
+
+  const loadFrom = preset === 'all' ? null : (prevFrom ?? from)
+  const key = `${loadFrom}:${reloads}`
+  useEffect(() => {
+    if (!ready) return
+    let live = true
+    loadDaily(loadFrom)
+      .then((days) => live && setAll({ key, days }))
+      .catch((e: Error) => live && setError(e.message))
+    return () => {
+      live = false
+    }
+  }, [loadFrom, key, ready])
+
+  return useMemo<RangeCtx>(() => {
+    const days = all?.days ?? []
+    const realFrom = preset === 'all' ? (days[0]?.date ?? end) : from
+    const cur = rangeOf(days, realFrom, to)
+    const prev = compare && prevFrom ? rangeOf(days, prevFrom, addDays(from, -1)) : null
+    const n = cur.days.length
+    return {
+      preset,
+      from: realFrom,
+      to,
+      cur,
+      prev,
+      compare: !!prev,
+      rolling,
+      loading: !all || all.key !== key,
+      error,
+      vsLabel: lang === 'bn' ? `আগের ${toBn(n)} দিনের তুলনায়` : `vs previous ${n} days`,
+    }
+  }, [all, preset, from, to, prevFrom, compare, rolling, key, error, end, lang])
+}
+
+// ---------- shell ----------
+
+const TABS = [
+  { path: 'overview', icon: Gauge, bn: 'সারসংক্ষেপ', en: 'Overview', el: <Overview /> },
+  { path: 'audience', icon: Users, bn: 'কারা আসে', en: 'Audience', el: <Audience /> },
+  { path: 'students', icon: UserSearch, bn: 'শিক্ষার্থী', en: 'Students', el: <Students /> },
+  { path: 'activity', icon: ActivityIcon, bn: 'কার্যক্রম', en: 'Activity log', el: <ActivityLog /> },
+  { path: 'learning', icon: BookOpen, bn: 'শেখা', en: 'Learning', el: <Learning /> },
+  { path: 'questions', icon: CircleHelp, bn: 'প্রশ্ন', en: 'Questions', el: <Questions /> },
+  { path: 'creative', icon: Puzzle, bn: 'সৃজনশীল অঞ্চল', en: 'Creative zone', el: <CreativeZone /> },
+  { path: 'live', icon: Radio, bn: 'লাইভ কুইজ', en: 'Live quiz', el: <Live /> },
+  { path: 'leaderboards', icon: Trophy, bn: 'লিডারবোর্ড', en: 'Leaderboards', el: <Leaderboards /> },
+  { path: 'system', icon: Server, bn: 'সিস্টেম', en: 'System', el: <System /> },
+]
+
+export default function AdminRoutes() {
+  const cloud = useCloud()
+  const { L } = useT()
+  const [admin, setAdmin] = useState<boolean | null>(null)
+
+  useEffect(() => {
+    if (!cloud.user) return setAdmin(null)
+    let live = true
+    isAdmin(cloud.user.uid)
+      .then((a) => live && setAdmin(a))
+      .catch(() => live && setAdmin(false))
+    return () => {
+      live = false
+    }
+  }, [cloud.user])
+
+  if (cloud.status === 'loading' || (cloud.user && admin === null)) return <Centered>{<LoaderCircle className="animate-spin text-[var(--text-secondary)]" />}</Centered>
+  if (!cloud.user)
+    return (
+      <Centered>
+        <div className="w-full max-w-md">
+          <p className="mb-3 text-center text-[var(--text-secondary)]">{L('পরিসংখ্যান দেখতে অ্যাডমিন অ্যাকাউন্টে সাইন ইন করুন।', 'Sign in with the administrator account to see the statistics.')}</p>
+          <AccountCard />
+        </div>
+      </Centered>
+    )
+  if (!admin)
+    return (
+      <Centered>
+        <div className="admin-card max-w-md p-6 text-center">
+          <ShieldAlert className="mx-auto mb-2 text-[var(--text-secondary)]" />
+          <p className="font-semibold">{L('এই পাতাটি শুধু সাইটের পরিচালকের জন্য।', 'This page is for the site administrator only.')}</p>
+          <Link to="/" className="mt-3 inline-flex items-center gap-1 text-sm text-[var(--series-1)] hover:underline">
+            <Home size={14} /> {L('হোমে ফিরি', 'Back home')}
+          </Link>
+        </div>
+      </Centered>
+    )
+  return <Dashboard />
+}
+
+function Centered({ children }: { children: ReactNode }) {
+  return <div className="admin-root flex items-center justify-center p-6">{children}</div>
+}
+
+function Dashboard() {
+  const { L, lang } = useT()
+  const [preset, setPreset] = useState<Preset>('30')
+  const yesterday = dayOf(Date.now() - 86_400_000)
+  const [custom, setCustom] = useState({ from: addDays(yesterday, -13), to: yesterday })
+  const [compare, setCompare] = useState(true)
+  const [reloads, setReloads] = useState(0)
+  const range = useRangeState(preset, custom, compare, reloads)
+
+  const presets: { v: Preset; bn: string; en: string }[] = [
+    { v: '7', bn: '৭ দিন', en: '7 days' },
+    { v: '30', bn: '৩০ দিন', en: '30 days' },
+    { v: '90', bn: '৯০ দিন', en: '90 days' },
+    { v: 'all', bn: 'সব সময়', en: 'All time' },
+    { v: 'custom', bn: 'নিজে বাছাই', en: 'Custom' },
+  ]
+  return (
+    <RangeContext.Provider value={range}>
+      <div className="admin-root">
+        <header className="border-b border-[var(--border)] bg-[var(--surface-1)]">
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-4 py-3">
+            <Link to="/" className="flex items-center gap-2 font-semibold" title={L('সাইটে ফিরি', 'Back to the site')}>
+              <ChartLine size={20} className="text-[var(--series-1)]" />
+              {L('খেলাঘর পরিসংখ্যান', 'Khelaghor statistics')}
+            </Link>
+            <span className="text-xs text-[var(--text-secondary)]">
+              {range.rolling?.to
+                ? L(`সর্বশেষ হিসাব: ${dateLabel(range.rolling.to, lang, true)} (বাংলাদেশ সময়)`, `Summed up to ${dateLabel(range.rolling.to, lang, true)} (Bangladesh days)`)
+                : L('দৈনিক হিসাব এখনো চলেনি', 'The daily job has not run yet')}
+            </span>
+            <button
+              onClick={() => {
+                clearCache()
+                setReloads((n) => n + 1)
+              }}
+              className="ml-auto inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-white px-2 py-1 text-xs hover:bg-[var(--page-plane)]"
+            >
+              <RefreshCw size={14} /> {L('আবার পড়ো', 'Reload')}
+            </button>
+          </div>
+          <nav className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4" aria-label={L('বিভাগ', 'Sections')}>
+            {TABS.map((t) => (
+              <NavLink
+                key={t.path}
+                to={`/admin/${t.path}`}
+                className={({ isActive }) =>
+                  `flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-2 text-sm whitespace-nowrap transition-colors ${isActive ? 'border-[var(--series-1)] font-semibold text-[var(--text-primary)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`
+                }
+              >
+                <t.icon size={16} /> {L(t.bn, t.en)}
+              </NavLink>
+            ))}
+          </nav>
+        </header>
+
+        {/* One filter row: it scopes every chart below. */}
+        <div className="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--page-plane)]/95 backdrop-blur">
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-2 px-4 py-2 text-sm">
+            <div role="radiogroup" aria-label={L('সময়কাল', 'Period')} className="inline-flex rounded-lg border border-[var(--border)] bg-white p-0.5">
+              {presets.map((p) => (
+                <button
+                  key={p.v}
+                  role="radio"
+                  aria-checked={preset === p.v}
+                  onClick={() => setPreset(p.v)}
+                  className={`rounded-md px-2.5 py-1 ${preset === p.v ? 'bg-[var(--series-1)] text-white' : 'hover:bg-[var(--page-plane)]'}`}
+                >
+                  {L(p.bn, p.en)}
+                </button>
+              ))}
+            </div>
+            {preset === 'custom' && (
+              <span className="inline-flex items-center gap-1">
+                <input
+                  type="date"
+                  value={custom.from}
+                  max={custom.to}
+                  onChange={(e) => e.target.value && setCustom((c) => ({ ...c, from: e.target.value }))}
+                  className="rounded-lg border border-[var(--border)] bg-white px-2 py-1"
+                />
+                <span>–</span>
+                <input
+                  type="date"
+                  value={custom.to}
+                  min={custom.from}
+                  onChange={(e) => e.target.value && setCustom((c) => ({ ...c, to: e.target.value }))}
+                  className="rounded-lg border border-[var(--border)] bg-white px-2 py-1"
+                />
+              </span>
+            )}
+            {preset !== 'all' && (
+              <label className="inline-flex cursor-pointer items-center gap-1.5">
+                <input type="checkbox" checked={compare} onChange={(e) => setCompare(e.target.checked)} className="accent-[var(--series-1)]" />
+                {L('আগের সময়ের সঙ্গে তুলনা', 'Compare with the period before')}
+              </label>
+            )}
+            <span className="num ml-auto text-xs text-[var(--text-secondary)]">
+              {range.from && `${dateLabel(range.from, lang, true)} – ${dateLabel(range.to, lang, true)}`}
+              {range.loading && <LoaderCircle size={14} className="ml-1 inline animate-spin" />}
+            </span>
+          </div>
+        </div>
+
+        <main className="mx-auto max-w-7xl px-4 py-4">
+          {range.error && (
+            <p role="alert" className="admin-card mb-4 p-3 text-sm text-[var(--bad-text)]">
+              {L('তথ্য পড়া গেল না: ', 'Could not read the data: ')}
+              {range.error}
+            </p>
+          )}
+          <Suspense fallback={<LoaderCircle className="mx-auto mt-10 animate-spin text-[var(--text-secondary)]" />}>
+            <div className={range.loading ? 'is-loading' : ''}>
+              <Routes>
+                <Route index element={<Navigate to="overview" replace />} />
+                {TABS.map((t) => (
+                  <Route key={t.path} path={t.path} element={t.el} />
+                ))}
+                <Route path="*" element={<Navigate to="overview" replace />} />
+              </Routes>
+            </div>
+          </Suspense>
+        </main>
+      </div>
+    </RangeContext.Provider>
+  )
+}

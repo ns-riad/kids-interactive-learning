@@ -45,7 +45,7 @@ export default defineConfig({
         // cached the first time it is opened, so lessons a child has seen work offline.
         // The Firebase code is only for grown-ups who sign in: fetched (and cached) when needed.
         // The live quiz (/play) and its Excel and QR code libraries likewise load when opened.
-        globIgnores: ['books/**', 'assets/firebase-*.js', 'assets/PlayRoutes-*.js', 'assets/exceljs*.js', 'assets/browser-*.js'],
+        globIgnores: ['books/**', 'assets/firebase-*.js', 'assets/PlayRoutes-*.js', 'assets/AdminRoutes-*', 'assets/exceljs*.js', 'assets/browser-*.js'],
         // Recorded voice clips are cached the first time they play.
         runtimeCaching: [
           {

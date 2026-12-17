@@ -366,7 +366,7 @@ service cloud.firestore {
     // One summary per learner and device of the progress saved before the registry existed. Written once.
     match /analytics_backfill/{docId} {
       allow get: if signedIn() && (resource == null || resource.data.installId == me() || isAdmin());
-      allow list: if isAdmin();
+      allow list, delete: if isAdmin();
       allow create: if signedIn()
         && request.resource.data.keys().hasOnly(['childId', 'installId', 'at', 'appVersion', 'progress'])
         && request.resource.data.installId == me()

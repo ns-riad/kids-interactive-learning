@@ -42,6 +42,8 @@ import { activity } from './lib/analytics/activity'
 
 /** The live quiz, loaded only when someone opens /play. */
 const PlayRoutes = lazy(() => importOrReload(() => import('./play/PlayRoutes')))
+/** The site statistics, for the administrator only; loaded only when someone opens /admin. */
+const AdminRoutes = lazy(() => importOrReload(() => import('./admin/AdminRoutes')))
 
 // Stable references so quiz callbacks don't rebuild every render.
 const bnGroups = [banglaVowels, banglaConsonants]
@@ -279,6 +281,14 @@ export default function App() {
             <Route path="/drawings/:bookId/:page" element={<DrawingPage />} />
             <Route path="/parents" element={<Parents />} />
             <Route path="/privacy" element={<Privacy />} />
+            <Route
+              path="/admin/*"
+              element={
+                <Suspense fallback={<PageLoading />}>
+                  <AdminRoutes />
+                </Suspense>
+              }
+            />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </PageGuard>

@@ -284,7 +284,7 @@ for deletion. No IP addresses, GPS, birth dates, photos or full names are stored
 | [x] A | Student registry (every profile, guests included), age, country and district fields, student code, privacy page and link on the profile form, one-time backfill (device and admin script), rules and rules tests | A new guest profile appears in `students` within a minute; renaming and resetting add history entries; backfill imports an existing signed-in child; rules tests pass |
 | [x] B | Session logging module `src/lib/analytics/`, events feed, offline queue, caps in rules | One visit with a lesson, a quiz and a chess level makes one session with 3 to 5 writes; works after going offline and back; no visible slowdown on first load |
 | [x] C | Daily GitHub Actions job: rollups, item stats, student totals, retention delete, system report | A manual run fills `analytics_daily` for yesterday and deletes a test session older than 90 days |
-| [ ] D | Admin dashboard, all 10 tabs, filters, CSV export, drill-downs | Admin sees real numbers; a non-admin gets "Not found"; each tab view costs under 100 reads |
+| [x] D | Admin dashboard, all 10 tabs, filters, CSV export, drill-downs (as built: section 17) | Admin sees real numbers; a non-admin gets "Not found"; each tab view costs under 100 reads |
 | [ ] E | Leaderboards for children (home and Creative zone), hide switch in Parental control | Boards show top 20 and own rank in both languages; a hidden child never appears |
 | [ ] F | Ratings and weekly competitions | Ratings move as expected on a test set; badges appear |
 
@@ -471,3 +471,67 @@ run report, a second run adds nothing, `--force` after a late session); rules te
    `analytics_rolling` and `analytics_system/lastRun`.
 4. From then on it runs every night by itself. GitHub pauses scheduled jobs in a repository with no
    commits for 60 days; a push or a manual run starts it again.
+
+## 17. Phase D as built (2026-12-16)
+
+The dashboard lives at `#/admin` (tabs at `#/admin/overview` and so on). It is one lazy file
+(`AdminRoutes-*.js`, about 87 KB, 25 KB compressed) that is left out of the offline download
+(`globIgnores` in `vite.config.ts`), so learners never fetch it.
+
+| Piece | Where |
+|---|---|
+| Gate (sign in, then `admins/{uid}` must exist; anyone else sees "only for the site administrator"), tabs, the period filter row, the compare switch, reload | `src/admin/AdminRoutes.tsx` |
+| The period every tab reads, layout helpers | `src/admin/shell.tsx` |
+| Reading and caching (daily documents, 90-day summary, run reports, learners, sessions 50 a page, one learner's sessions and backfill), range sums with empty days filled, deleting a learner's data | `src/admin/data.ts` (tests: `src/admin/data.test.ts`) |
+| Charts drawn as plain SVG and HTML, no chart library: line (crosshair, arrow keys), columns (grouped or stacked), ranked bars, weekday by hour heatmap, scatter, sparkline, stat tile, sortable and searchable table, CSV export, card with a table view | `src/admin/charts.tsx`, `src/admin/admin.css` |
+| Readable names for books, lessons, games, countries, districts, events and quiz choices | `src/admin/labels.ts` |
+| The 10 tabs | `src/admin/tabs/` |
+
+**Chart rules followed:** one value axis per chart; series colours in a fixed order (blue, orange, green)
+from a validated palette; one blue ramp for the heatmap and the retention table; 2px lines, bars at most
+24px wide with a 4px rounded end and a 2px gap between stacked parts; hairline grid; a legend from two
+series; a tooltip on hover and keyboard focus; a table view and CSV on every chart card; numbers in
+Bangla digits in Bangla. The dashboard uses the system font.
+
+**Tabs as built:**
+
+| Tab | What it shows | Reads |
+|---|---|---|
+| Overview | Visits, active learners (7, 30 or 90 days, from the 90-day summary), new learners, registered learners, minutes (and per visit), answers and first-try accuracy, lessons finished, Creative zone levels cleared, each with a sparkline and the change against the period before; visits and learners per day; weekday by hour; devices, OS, site language, app versions, classes, screens opened | the daily documents of the period and the one before (about 60 for 30 days) plus 1 |
+| Audience | New and returning learners per day; visits per learner; retention by week joined (seen again after 1, 2 and 4 weeks); age, class, country and district of registered learners; learner-days by district in the period | daily documents plus one read per learner (once a session) |
+| Students | Every learner with filters (current or deleted, class, age, country, district, device), search, sort, CSV; a drawer with totals, profile, history, lessons per book, highest Creative zone levels, most-missed questions, the last 90 days of activity and **Delete all data** | learners once; a drawer reads that learner's sessions and backfill |
+| Activity log | Visits started, milestones (lesson, quiz, level, live result) and profile events (created, renamed, class changed, reset, deleted), newest first, filter by type, search by learner, 50 visits a page | 50 sessions a page |
+| Learning | Lessons opened and finished per book; first-try accuracy per day; accuracy per book; Pre-School rounds; a table per lesson with finish rate | daily documents |
+| Questions | Most-missed questions in the period with the question, the right answer and the wrong answers chosen most (minimum attempts adjustable); a difficulty scatter (click a dot to show it in the table); accuracy per subject | daily documents |
+| Creative zone | Per game: levels started and cleared, clear rate, average stars, average minutes a level; per level started and cleared, with the level where most children get stuck | daily documents |
+| Live quiz | Live and homework results per day, average players a game | daily documents |
+| Leaderboards | Top 100 learners by XP, lessons finished, levels cleared or active days, by class | learners (cached) |
+| System | Last run of the daily job (time, reads, writes, deletes, days summed, errors, a warning after 30 hours), meters against the free limits (storage, writes from devices, the job's reads and deletes), each run, document counts | run reports |
+
+**Different from the plan (section 9):**
+
+- **Filters:** the period and the compare switch scope every tab. Class, district, age, country and
+  device filters are on the Students tab only: the daily documents hold each breakdown separately, so
+  they cannot be filtered against each other (for example "class 2 in Dhaka"). Each chart shows its
+  own breakdown instead.
+- **No chart library:** small SVG charts keep the file at 87 KB instead of adding Recharts.
+- **Not yet:** a district map (needs an open map file of the 64 districts), grades per class and subject
+  and review cards due (not logged), top hosts of live quizzes (count from `games` in a later job),
+  hiding a nickname from boards and weekly or monthly boards (phase E), dark mode for the dashboard.
+- **Deleting a learner's data** removes `students/{id}`, their `analytics_sessions` and
+  `analytics_backfill`. The rules gained `allow delete: if isAdmin()` on `analytics_backfill`.
+  Daily and all-time sums keep nameless totals. If the profile is still on the child's device it
+  registers again when used, so the grown-up should delete it there too.
+
+**Checks run:** `npx tsc -b`; `npm run lint` (no errors); `npx vitest run` 207 passed (4 new range-sum
+tests); rules tests 54 passed (backfill delete only by the admin); `npm run build`, precache 1,788 KiB
+with the dashboard left out. A look at all 10 tabs in Bangla and English against the emulator with 48
+sample learners and 489 visits over 40 days, summed by the daily job one day at a time; no console
+errors.
+
+### Owner steps for phase D
+
+1. Deploy the rules (adds the backfill delete):
+   `npx -y firebase-tools@13.35.1 deploy --only firestore:rules --project kids-learning-academy-efd6e`.
+2. Open `https://<site>/#/admin`, sign in with the account whose uid is in `admins`. Numbers appear after
+   the daily job has run at least once (System tab shows its last run).

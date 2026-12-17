@@ -1,0 +1,66 @@
+/*
+ * Admin dashboard: chart colours and chrome. Values from the validated reference palette (categorical
+ * order 1 to 3 for multi-series, one blue ramp for magnitude), written against roles so charts never
+ * use raw hex. The dashboard uses the system sans, as charts should; the rest of the site keeps its fonts.
+ */
+.admin-root {
+  --surface-1: #ffffff;
+  --page-plane: #f6f7f9;
+  --text-primary: #191919;
+  --text-secondary: #666666;
+  --grid: #e7e7e7;
+  --axis: #c2c2c2;
+  --border: rgba(11, 11, 11, 0.1);
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --series-3: #00b894;
+  --muted-line: #9aa3ad;
+  --good-text: #006c10;
+  --bad-text: #b42318;
+  --seq-100: #cce3fd;
+  --seq-200: #9dc8f7;
+  --seq-300: #6aabf1;
+  --seq-400: #338ced;
+  --seq-500: #2370cd;
+  --seq-600: #1757ac;
+  --seq-700: #0e3d7e;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    'Noto Sans Bengali',
+    sans-serif;
+  color: var(--text-primary);
+  background: var(--page-plane);
+  min-height: 100dvh;
+}
+.admin-root .num {
+  font-variant-numeric: tabular-nums;
+}
+.admin-card {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+}
+.admin-tip {
+  position: absolute;
+  pointer-events: none;
+  z-index: 20;
+  min-width: 8rem;
+  max-width: 18rem;
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12);
+  padding: 0.45rem 0.6rem;
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+.admin-root svg text {
+  fill: var(--text-secondary);
+  font-size: 11px;
+}
+.admin-root .is-loading {
+  opacity: 0.5;
+  transition: opacity 0.2s;
+}
