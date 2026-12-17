@@ -219,7 +219,7 @@ function ReportView() {
     <Page title={game.title} backTo="/play/reports">
       <div className="flex flex-col gap-4 py-4">
         <Exports game={game} tables={tables} />
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="tablist">
+        <div data-drop-pad="4" className="drop-nav grid grid-cols-2 gap-2 sm:grid-cols-4" role="tablist">
           {(
             [
               ['summary', L('সারসংক্ষেপ', 'Summary')],

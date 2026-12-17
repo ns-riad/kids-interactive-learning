@@ -30,7 +30,7 @@ function ShelfCard({ item, compact }: { item: ShelfItem; compact: boolean }) {
   const { L, N, pick } = useT()
   const kid = useKid()
   const s = shelfSubjects[item.subject]
-  const shape = `liquid flex h-full rounded-[2rem] bg-white p-3 shadow-[0_6px_0_rgba(0,0,0,0.08)] ${compact ? 'flex-col items-stretch gap-2' : 'items-center gap-3 sm:flex-col sm:items-stretch'}`
+  const shape = `flex h-full rounded-[2rem] bg-white p-3 shadow-[0_6px_0_rgba(0,0,0,0.08)] ${compact ? 'flex-col items-stretch gap-2' : 'items-center gap-3 sm:flex-col sm:items-stretch'}`
   const coverBox = `${s.bg} relative flex shrink-0 items-center justify-center overflow-hidden rounded-2xl ${compact ? 'h-36 w-full sm:h-40' : 'h-28 w-24 sm:h-40 sm:w-full'}`
   const titleSize = compact ? 'text-xl' : 'text-2xl'
   if (item.book) {
@@ -199,7 +199,7 @@ export function StudentHome() {
           <MotionLink
             to={cont ? `/book/${cont.book.id}/${cont.no}` : '/preschool'}
             whileHover={{ y: -4 }}
-            className="liquid flex items-center gap-3 rounded-[2rem] bg-tiger p-4 text-white shadow-[0_6px_0_rgba(0,0,0,0.12)]"
+            className="flex items-center gap-3 rounded-[2rem] bg-tiger p-4 text-white shadow-[0_6px_0_rgba(0,0,0,0.12)]"
           >
             {cont ? <BookOpen size={40} className="shrink-0" /> : <Blocks size={40} className="shrink-0" />}
             <span className="min-w-0">
@@ -207,7 +207,7 @@ export function StudentHome() {
               <span className="block truncate text-lg opacity-90">{cont ? lessonTitle(cont, L, N, pick) : pick(classTitle(0))}</span>
             </span>
           </MotionLink>
-          <MotionLink to="/review" whileHover={{ y: -4 }} className={`liquid flex items-center gap-3 rounded-[2rem] p-4 shadow-[0_6px_0_rgba(0,0,0,0.12)] ${due ? 'bg-grape text-white' : 'bg-white'}`}>
+          <MotionLink to="/review" whileHover={{ y: -4 }} className={`flex items-center gap-3 rounded-[2rem] p-4 shadow-[0_6px_0_rgba(0,0,0,0.12)] ${due ? 'bg-grape text-white' : 'bg-white'}`}>
             <RotateCcw size={40} className="shrink-0" />
             <span>
               <span className="block text-2xl font-extrabold">{L('আজকের অনুশীলন', 'Today’s review')}</span>
@@ -238,7 +238,7 @@ export function StudentHome() {
                     to={m.id === 'rhymes' ? '/preschool/rhymes' : `/preschool/${m.id}`}
                     whileHover={{ scale: 1.03 }}
                     whileTap={{ scale: 0.97 }}
-                    className="liquid flex items-center gap-3 rounded-[2rem] bg-white p-3 shadow-[0_6px_0_rgba(0,0,0,0.08)] sm:flex-col sm:items-stretch"
+                    className="flex items-center gap-3 rounded-[2rem] bg-white p-3 shadow-[0_6px_0_rgba(0,0,0,0.08)] sm:flex-col sm:items-stretch"
                   >
                     <span className={`${m.color} flex h-24 w-24 shrink-0 items-center justify-center rounded-2xl text-white sm:h-32 sm:w-full`}>
                       <Badge icon={m.icon} size={56} className={typeof m.icon !== 'string' ? '' : m.icon.length > 2 ? 'text-4xl' : 'text-6xl'} />
@@ -284,7 +284,7 @@ export function StudentHome() {
           to="/explore"
           whileHover={reduce ? undefined : { y: -3, scale: 1.02 }}
           whileTap={{ scale: 0.97 }}
-          className="home-creative liquid flex min-h-14 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-grape to-sky px-3 py-2 text-center text-lg leading-tight font-extrabold text-white shadow-[0_6px_18px_rgba(142,108,240,0.45)] sm:px-4"
+          className="home-creative flex min-h-14 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-grape to-sky px-3 py-2 text-center text-lg leading-tight font-extrabold text-white shadow-[0_6px_18px_rgba(142,108,240,0.45)] sm:px-4"
         >
           <motion.span className="flex" animate={reduce ? undefined : { rotate: [0, -10, 10, 0], y: [0, -2, 0] }} transition={{ duration: 3, repeat: Infinity, repeatDelay: 1.5 }}>
             <Puzzle size={22} className="shrink-0" />

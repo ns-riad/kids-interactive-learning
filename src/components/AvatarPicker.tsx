@@ -77,7 +77,7 @@ export function AvatarPicker({ value, onDone, onClose }: { value: PictureChoice;
             )}
           </div>
 
-          <div role="tablist" className="grid grid-cols-2 gap-1 rounded-full bg-cream p-1">
+          <div role="tablist" className="drop-nav grid grid-cols-2 gap-1 rounded-full bg-cream p-1">
             {tabs.map(([id, Icon, label]) => (
               <button
                 key={id}
@@ -85,7 +85,7 @@ export function AvatarPicker({ value, onDone, onClose }: { value: PictureChoice;
                 role="tab"
                 aria-selected={tab === id}
                 onClick={() => setTab(id)}
-                className={`flex items-center justify-center gap-2 rounded-full py-2 text-lg font-bold transition-colors ${tab === id ? 'bg-tiger text-white shadow' : 'hover:bg-white'}`}
+                className={`flex items-center justify-center gap-2 rounded-full py-2 text-lg font-bold transition-colors ${tab === id ? 'bg-tiger text-white shadow' : ''}`}
               >
                 <Icon size={20} /> {label}
               </button>

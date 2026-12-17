@@ -27,7 +27,7 @@ export function Stickers() {
   const [tab, setTab] = useState<Tab>(params.get('tab') === 'medals' ? 'medals' : 'stickers')
   return (
     <Page title={L('অর্জন', 'Achievements')} backTo="/">
-      <div className="mx-auto mt-3 grid max-w-md grid-cols-2 gap-2 rounded-full bg-white/70 p-1.5 shadow" role="tablist">
+      <div className="drop-nav mx-auto mt-3 grid max-w-md grid-cols-2 gap-2 rounded-full bg-white/70 p-1.5 shadow" role="tablist">
         {(
           [
             ['stickers', Star, L('স্টিকার বই', 'Sticker book')],
@@ -39,7 +39,7 @@ export function Stickers() {
             role="tab"
             aria-selected={tab === id}
             onClick={() => setTab(id)}
-            className={`flex items-center justify-center gap-2 rounded-full py-2.5 text-lg font-bold transition ${tab === id ? 'bg-tiger text-white shadow' : 'hover:bg-white'}`}
+            className={`flex items-center justify-center gap-2 rounded-full py-2.5 text-lg font-bold transition ${tab === id ? 'bg-tiger text-white shadow' : ''}`}
           >
             <Icon size={20} /> {label}
           </button>

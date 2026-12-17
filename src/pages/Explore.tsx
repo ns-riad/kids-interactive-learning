@@ -70,7 +70,7 @@ export function Explore() {
       <div className="mt-3 grid gap-3 sm:grid-cols-3">
         {games.map(({ to, icon: Icon, title, body }) => (
           <motion.div key={to} whileHover={{ y: -4 }}>
-            <Link to={to} state={{ from: '/explore' }} className="liquid flex h-full items-center gap-3 rounded-[2rem] bg-white p-4 shadow">
+            <Link to={to} state={{ from: '/explore' }} className="flex h-full items-center gap-3 rounded-[2rem] bg-white p-4 shadow">
               <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-grape text-white">
                 <Icon size={28} />
               </span>
@@ -145,7 +145,7 @@ function Ladders() {
             <motion.div className="h-full" whileHover={{ scale: 1.04, rotate: i % 2 ? 1 : -1 }} whileTap={{ scale: 0.97 }}>
               <Link
                 to={`/explore/${g.id}`}
-                className="liquid group relative flex h-full flex-col gap-3 overflow-hidden rounded-[2rem] p-5 text-white shadow-[0_8px_0_rgba(0,0,0,0.12)]"
+                className="group relative flex h-full flex-col gap-3 overflow-hidden rounded-[2rem] p-5 text-white shadow-[0_8px_0_rgba(0,0,0,0.12)]"
                 style={{ background: g.color }}
               >
                 <span className="absolute -right-5 -top-5 opacity-20 transition-transform duration-500 group-hover:rotate-12 group-hover:scale-110" aria-hidden>

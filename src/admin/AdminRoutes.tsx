@@ -289,7 +289,7 @@ function Dashboard() {
             <AccountActions />
           </div>
           <MobileNav />
-          <nav className="mx-auto hidden max-w-7xl gap-1 px-4 lg:flex" aria-label={L('বিভাগ', 'Sections')}>
+          <nav className="drop-nav mx-auto hidden max-w-7xl gap-1 px-4 lg:flex" aria-label={L('বিভাগ', 'Sections')}>
             {TABS.map((t) => (
               <NavLink
                 key={t.path}

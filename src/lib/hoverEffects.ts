@@ -1,127 +1,111 @@
 /**
- * Desktop hover effects, for a mouse only and never when the device asks for reduced motion. Both look
- * like clear glass (styles in index.css).
+ * Glass drop for navigation bars, desktop with a mouse only and never when the device asks for reduced
+ * motion (styles in index.css).
  *
- * Glass ripples: on a card or button marked .lift or .liquid, rings of glass spread out from the pointer,
- * as if the surface were touched on water. A new ripple starts when the pointer enters and again each time
- * it has moved a little, a few at most per element.
- *
- * Glass drop: in a bar marked .drop-nav (the top bar, the class tabs), a drop of glass follows the pointer.
- * Over an item it pops out to fit the item, with the faintest tint of a new colour; between items it
- * shrinks back to a small drop. data-drop-pad on the bar sets how far it reaches around an item (in px).
+ * In a bar marked .drop-nav (the top bar, the class tabs, tab and period switches, admin sections) a drop
+ * of clear glass follows the pointer. Over an item it settles to fit the item, with the faintest tint of a
+ * new colour; between items it shrinks back to a small drop. Moving to another item it glides slowly and
+ * goes soft and faint on the way, then comes back into focus. data-drop-pad on the bar sets how far the
+ * drop reaches around an item (in px).
  *
  * One pointer listener for the page, at most one update per frame.
  */
 
 const DROP_COLOURS = ['#ffd9b8', '#cfe7ff', '#cdf2dc', '#ffd6e0', '#e3dbff', '#fff0b3']
-const WAVE_GAP = 56
-const WAVE_MS = 260
-const WAVES_MAX = 4
+const ITEMS = 'a, button, label, [role="tab"]'
+const SETTLE_MS = 380
 
-type DropState = { blob: HTMLSpanElement; item: Element | null }
+type DropState = { blob: HTMLSpanElement; item: Element | null; shown: boolean; timer: number }
 
 export function startHoverEffects() {
   if (typeof window === 'undefined' || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
-  const lastWave = new WeakMap<Element, { x: number; y: number; at: number }>()
   const drops = new WeakMap<Element, DropState>()
   let activeNav: Element | null = null
   let frame = 0
   let last: PointerEvent | null = null
 
-  const wave = (el: HTMLElement, x: number, y: number) => {
-    let box = el.querySelector<HTMLSpanElement>(':scope > .wave-box')
-    if (!box) {
-      box = document.createElement('span')
-      box.className = 'wave-box'
-      box.setAttribute('aria-hidden', 'true')
-      el.append(box)
-    }
-    if (box.childElementCount >= WAVES_MAX) return
-    const r = el.getBoundingClientRect()
-    const px = x - r.left
-    const py = y - r.top
-    const reach = Math.min(340, Math.hypot(Math.max(px, r.width - px), Math.max(py, r.height - py)) * 0.85)
-    const w = document.createElement('span')
-    w.className = 'wave'
-    w.style.cssText = `left:${px - reach}px;top:${py - reach}px;width:${reach * 2}px;height:${reach * 2}px`
-    w.addEventListener('animationend', () => w.remove(), { once: true })
-    box.append(w)
-  }
-
   const dropFor = (nav: Element): DropState => {
     let s = drops.get(nav)
+    // React may have replaced the bar's children; put the drop back if it is gone.
+    if (s && !nav.contains(s.blob)) s = undefined
     if (!s) {
       const blob = document.createElement('span')
       blob.className = 'drop-blob'
       blob.setAttribute('aria-hidden', 'true')
       nav.prepend(blob)
-      s = { blob, item: null }
+      s = { blob, item: null, shown: false, timer: 0 }
       drops.set(nav, s)
     }
     return s
   }
 
+  const place = (b: HTMLElement, x: number, y: number, w: number, h: number) => {
+    b.style.width = `${w}px`
+    b.style.height = `${h}px`
+    b.style.transform = `translate(${x}px, ${y}px)`
+  }
+
   const moveDrop = (nav: Element, ev: PointerEvent) => {
     const s = dropFor(nav)
-    const n = nav.getBoundingClientRect()
-    const target = (ev.target as Element).closest('a, button, [role="tab"]')
-    const item = target && nav.contains(target) && target !== nav ? target : null
     const b = s.blob
+    const n = nav.getBoundingClientRect()
+    const target = (ev.target as Element).closest(ITEMS)
+    const item = target && nav.contains(target) && target !== nav ? target : null
+
+    // Arriving in the bar: appear where the pointer is, without gliding in from the last place.
+    if (!s.shown) {
+      b.classList.add('snap')
+      requestAnimationFrame(() => requestAnimationFrame(() => b.classList.remove('snap')))
+    }
+
     if (item) {
       const pad = Number((nav as HTMLElement).dataset.dropPad ?? 0)
       const r = item.getBoundingClientRect()
-      b.style.width = `${r.width + pad * 2}px`
-      b.style.height = `${r.height + pad * 2}px`
-      b.style.transform = `translate(${r.left - n.left - pad}px, ${r.top - n.top - pad}px)`
+      place(b, r.left - n.left - pad, r.top - n.top - pad, r.width + pad * 2, r.height + pad * 2)
+      // Take the item's own rounding (a pill stays a pill, a rounded square stays one); square items get soft corners.
+      const radius = parseFloat(getComputedStyle(item).borderTopLeftRadius) || 12
+      b.style.borderRadius = `${Math.min(radius + pad, 9999)}px`
       if (item !== s.item) {
-        const items = [...nav.querySelectorAll('a, button, [role="tab"]')]
+        const items = [...nav.querySelectorAll(ITEMS)]
         b.style.setProperty('--drop', DROP_COLOURS[Math.max(0, items.indexOf(item)) % DROP_COLOURS.length])
-        b.classList.remove('pop')
-        void b.offsetWidth
-        b.classList.add('pop')
+        if (s.shown) {
+          b.classList.add('moving')
+          clearTimeout(s.timer)
+          s.timer = window.setTimeout(() => b.classList.remove('moving'), SETTLE_MS)
+        }
       }
     } else {
       const d = 26
-      b.style.width = `${d}px`
-      b.style.height = `${d}px`
-      b.style.transform = `translate(${ev.clientX - n.left - d / 2}px, ${ev.clientY - n.top - d / 2}px)`
+      place(b, ev.clientX - n.left - d / 2, ev.clientY - n.top - d / 2, d, d)
+      b.style.borderRadius = '9999px'
     }
     s.item = item
+    s.shown = true
     b.classList.add('on')
   }
 
   const leaveDrop = (nav: Element | null) => {
     const s = nav && drops.get(nav)
     if (!s) return
-    s.blob.classList.remove('on', 'pop')
+    clearTimeout(s.timer)
+    s.blob.classList.remove('on', 'moving')
     s.item = null
+    s.shown = false
   }
 
   const run = () => {
     frame = 0
     const ev = last
-    if (!ev) return
-    const target = ev.target as Element | null
-    if (!target?.closest) return
-
+    const target = ev?.target as Element | null
+    if (!ev || !target?.closest) return
     const nav = target.closest('.drop-nav')
     if (nav !== activeNav) {
       leaveDrop(activeNav)
       activeNav = nav
     }
     if (nav) moveDrop(nav, ev)
-
-    const el = target.closest('.lift, .liquid')
-    if (el instanceof HTMLElement && !el.closest('.drop-nav')) {
-      const prev = lastWave.get(el)
-      const now = performance.now()
-      if (!prev || (Math.hypot(ev.clientX - prev.x, ev.clientY - prev.y) > WAVE_GAP && now - prev.at > WAVE_MS)) {
-        lastWave.set(el, { x: ev.clientX, y: ev.clientY, at: now })
-        wave(el, ev.clientX, ev.clientY)
-      }
-    }
   }
 
   document.addEventListener(
@@ -133,12 +117,9 @@ export function startHoverEffects() {
     },
     { passive: true },
   )
-  // A wave starts again when the pointer comes back into an element.
   document.addEventListener(
     'pointerout',
     (e) => {
-      const from = (e.target as Element | null)?.closest?.('.lift, .liquid')
-      if (from && !from.contains(e.relatedTarget as Node | null)) lastWave.delete(from)
       if (activeNav && !activeNav.contains(e.relatedTarget as Node | null)) {
         leaveDrop(activeNav)
         activeNav = null

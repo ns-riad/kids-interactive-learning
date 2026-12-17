@@ -34,12 +34,12 @@ export function BoardControls({
   const { L, pick } = useT()
   return (
     <div className="board-controls mt-3 flex flex-col gap-2 rounded-[1.75rem] bg-white p-2 shadow lg:flex-row lg:items-center">
-      <fieldset className="grid min-w-0 flex-[1.4] grid-cols-4 gap-1 rounded-[1.25rem] bg-cream p-1">
+      <fieldset className="drop-nav grid min-w-0 flex-[1.4] grid-cols-4 gap-1 rounded-[1.25rem] bg-cream p-1">
         <legend className="sr-only">{L('সময়', 'When')}</legend>
         {views.map((v) => (
           <label
             key={v.id}
-            className="flex min-h-11 cursor-pointer items-center justify-center gap-1 rounded-2xl px-1 text-center text-[15px] leading-tight font-bold text-ink/70 transition-colors hover:bg-white/70 has-[:checked]:bg-grape has-[:checked]:text-white has-[:checked]:shadow has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-grape/50 sm:text-base"
+            className="flex min-h-11 cursor-pointer items-center justify-center gap-1 rounded-2xl px-1 text-center text-[15px] leading-tight font-bold text-ink/70 transition-colors has-[:checked]:bg-grape has-[:checked]:text-white has-[:checked]:shadow has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-grape/50 sm:text-base"
           >
             <input type="radio" name="board-view" value={v.id} checked={view === v.id} onChange={() => onView(v.id)} className="sr-only" />
             {v.id === 'rating' && <Gauge size={16} className="hidden shrink-0 sm:block" aria-hidden />}
