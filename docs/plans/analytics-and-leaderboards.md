@@ -599,6 +599,7 @@ board.
 | Children: Points or Rating on `#/leaderboards` (band colour, "N more to get your rating"), the weekly challenge note on week boards | `src/pages/Leaderboards.tsx`, `src/lib/analytics/boardMath.ts` |
 | Children: "My ratings" and "Weekly challenge medals" on the Medals tab of the sticker book (needs the internet; says so when offline) | `src/pages/Stickers.tsx` |
 | Admin: difficulty rating column for questions and Creative zone levels, rating column and ratings with medals in the learner drawer | `src/admin/tabs/Questions.tsx`, `src/admin/tabs/CreativeZone.tsx`, `src/admin/tabs/Students.tsx` |
+| Children: all the board choices in one card: a When switch (this week, this month, all time, rating) and two menus (which board, where); two lines on a phone, one on a wide screen. Each change starts from the address bar, so two quick taps never undo each other | `src/components/leaderboards/BoardNavigation.tsx` (`BoardControls`), `tests/e2e/leaderboard-navigation.e2e.mjs` |
 | Admin on a phone: one button naming the open tab opens a grid of all 10 tabs, instead of a row that scrolled sideways; desktop keeps the tab row | `src/admin/AdminRoutes.tsx` (`MobileNav`) |
 | Rules: `analytics_ratings` readable by the admin only, written only by the job | `firestore.rules`, `tests/rules/students.rules.test.ts` |
 

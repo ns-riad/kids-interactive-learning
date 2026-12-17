@@ -8,6 +8,8 @@ For any line, `git show <hash> --stat` lists the files it changed.
 
 | Date | Milestone |
 |---|---|
+| 2026-12-17 | Leaderboards page: the three rows of choices (points or rating, board, time and place) became one card with a When switch (this week, this month, all time, rating) and two menus for the board and the place: two lines on a phone, one on a desktop. |
+| 2026-12-16 | Justified the developer description paragraphs in both languages. |
 | 2026-12-16 | Larger homepage shortcuts in two rows of four; leaderboard desktop More menu, mobile category dropdown and combined radio filters. |
 | 2026-12-17 | Analytics phase F: ratings like chess ratings for learners (all questions, each subject, each Creative zone game) and difficulty ratings for every question and level, rating leaderboards, weekly challenge medals for the class top 10, ratings and medals on the Medals tab, difficulty and rating columns for the admin, and a tab menu for the admin dashboard on phones. |
 | 2026-12-17 | Analytics phase E: leaderboards for children (this week, this month, all time; everyone, country, district; overall, class, subject, each Creative zone game, live quiz) with their own place, a show-on-leaderboards switch in Parental control, admin hide; admin dashboard sign out, language switch and learner pictures. |

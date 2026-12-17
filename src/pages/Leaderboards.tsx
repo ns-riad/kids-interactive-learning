@@ -68,29 +68,23 @@ export function Leaderboards() {
     ...(district ? [{ id: `d-${district.replace(/[^A-Za-z0-9]+/g, '_')}`, title: districts.find((d) => d.en === district) ?? { bn: district, en: district } }] : []),
   ]
   const scope = scopes.find((s) => s.id === params.get('scope'))?.id ?? 'all'
-  const set = (k: string, v: string) =>
-    setParams(
-      (p) => {
-        p.set(k, v)
-        return p
-      },
-      { replace: true },
-    )
+  // Each change starts from the address bar, not the last render, so two quick taps never undo each other.
+  const update = (change: (p: URLSearchParams) => void) => {
+    const p = new URLSearchParams(window.location.hash.split('?')[1] ?? '')
+    change(p)
+    setParams(p, { replace: true })
+  }
+  const set = (k: string, v: string) => update((p) => p.set(k, v))
   // One switch for when: a period of points, or the all-time rating (which has its own boards).
   const setView = (v: string) =>
-    setParams(
-      (p) => {
-        if (v === 'rating' && !rating) p.delete('cat')
-        if (v !== 'rating' && rating) p.delete('cat')
-        if (v === 'rating') p.set('mode', 'rating')
-        else {
-          p.delete('mode')
-          p.set('period', v)
-        }
-        return p
-      },
-      { replace: true },
-    )
+    update((p) => {
+      if ((v === 'rating') !== (p.get('mode') === 'rating')) p.delete('cat')
+      if (v === 'rating') p.set('mode', 'rating')
+      else {
+        p.delete('mode')
+        p.set('period', v)
+      }
+    })
 
   const [state, setState] = useState<{ key: string; board: BoardDoc | null; mine: Mine | null } | { key: string; error: true } | null>(null)
   const want = `${period}_${scope}`
