@@ -4,9 +4,21 @@ import { useT } from '../../i18n/useT'
 import { Grid, useRange } from '../shell'
 import { BarList, ChartCard, DataTable, Scatter, useFmt, type Col } from '../charts'
 import { itemInfo } from '../labels'
-import { kvCols } from './util'
+import { kvCols, useItemRatings } from './util'
 
-type Item = { id: string; asked: number; wrong: number; rate: number; picks: Record<string, number>; prompt: string; where: string; answer: string; topWrong: string }
+type Item = {
+  id: string
+  asked: number
+  wrong: number
+  rate: number
+  diff: number | null
+  played: number
+  picks: Record<string, number>
+  prompt: string
+  where: string
+  answer: string
+  topWrong: string
+}
 
 export default function Questions() {
   const { L, pick } = useT()
@@ -15,6 +27,7 @@ export default function Questions() {
   const [minAsked, setMinAsked] = useState(5)
   const [focus, setFocus] = useState<string | null>(null)
   const s = cur.sum
+  const ratings = useItemRatings()
 
   const all: Item[] = Object.entries(s.items ?? {}).map(([id, [r, w]]) => {
     const info = itemInfo(id, pick, L)
@@ -25,6 +38,8 @@ export default function Questions() {
       asked: r + w,
       wrong: w,
       rate: r + w ? w / (r + w) : 0,
+      diff: ratings[id] ? Math.round(ratings[id][0]) : null,
+      played: ratings[id]?.[1] ?? 0,
       picks,
       prompt: info.prompt,
       where: info.where,
@@ -62,6 +77,13 @@ export default function Questions() {
     { key: 'topWrong', label: L('বেশি বাছা ভুল উত্তর', 'Wrong picks chosen most'), value: (x) => x.topWrong },
     { key: 'asked', label: L('প্রথম চেষ্টা', 'First tries'), value: (x) => x.asked, num: true },
     { key: 'rate', label: L('ভুলের হার', 'Wrong rate'), value: (x) => x.rate, render: (x) => f.pct(x.rate), num: true },
+    {
+      key: 'diff',
+      label: L('কাঠিন্য রেটিং', 'Difficulty rating'),
+      value: (x) => x.diff ?? -1,
+      render: (x) => (x.diff === null ? '–' : <span title={L(`${f.digits(String(x.played))} বার খেলা হয়েছে, সব সময়ের হিসাব`, `Played ${x.played} times, all time`)}>{f.full(x.diff)}</span>),
+      num: true,
+    },
   ]
 
   return (
@@ -96,10 +118,16 @@ export default function Questions() {
       <Grid>
         <ChartCard
           title={L('প্রশ্ন কতটা কঠিন', 'How hard each question is')}
-          subtitle={L(
-            'প্রতিটি বিন্দু একটি প্রশ্ন; উপরের ডানে = বেশি জিজ্ঞাসা আর বেশি ভুল। চাপলে উপরের সারণিতে দেখা যাবে।',
-            'Each dot is a question; top right = asked often and missed often. Click one to see it in the table above.',
-          )}
+          subtitle={
+            L(
+              'প্রতিটি বিন্দু একটি প্রশ্ন; উপরের ডানে = বেশি জিজ্ঞাসা আর বেশি ভুল। চাপলে উপরের সারণিতে দেখা যাবে।',
+              'Each dot is a question; top right = asked often and missed often. Click one to see it in the table above.',
+            ) +
+            L(
+              ' কাঠিন্য রেটিং (সারণিতে) দাবার রেটিংয়ের মতো: ১০০০ গড়, যত বেশি তত কঠিন; কোন শিক্ষার্থী উত্তর দিয়েছে তাও হিসাবে আসে।',
+              ' The difficulty rating (in the table) works like a chess rating: 1000 is average, higher is harder, and it allows for who answered.',
+            )
+          }
           table={{ cols: [cols[0], cols[3], cols[4]], rows: all.filter((x) => x.asked >= minAsked) }}
           csvName="question-difficulty"
         >

@@ -373,6 +373,8 @@ service cloud.firestore {
     match /analytics_totals/{doc} { allow read: if isAdmin(); }
     match /analytics_rolling/{doc} { allow read: if isAdmin(); }
     match /analytics_system/{doc} { allow read: if isAdmin(); }
+    // Question and level difficulty ratings (Phase F), written by the daily job.
+    match /analytics_ratings/{doc} { allow read: if isAdmin(); }
 
     // One summary per learner and device of the progress saved before the registry existed. Written once.
     match /analytics_backfill/{docId} {

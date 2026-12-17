@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 // @ts-expect-error plain JavaScript shared with the daily job
-import { addDay, buildBoards, ladderOf, rankOn, scopeId, subjectOf, weekKey } from '../../../scripts/analytics/boards.mjs'
+import { addDay, buildBoards, endsWeek, ladderOf, rankOn, scopeId, subjectOf, weekKey, weeklyAwards } from '../../../scripts/analytics/boards.mjs'
 
 const kid = (id: string, over: Record<string, unknown> = {}) => ({
   id,
@@ -92,5 +92,27 @@ describe('leaderboards', () => {
     expect(long.ladder.s.length).toBeLessThanOrEqual(200)
     expect(long.ladder.n.reduce((a: number, b: number) => a + b, 0)).toBe(1000)
     expect(Math.abs(rankOn(long.ladder, 500) - 501)).toBeLessThanOrEqual(5)
+  })
+
+  it('weekly challenge: the class top 10 of a finished week get a medal once; settled ratings make all-time boards', () => {
+    expect(endsWeek('2026-12-20')).toBe(true)
+    expect(endsWeek('2026-12-19')).toBe(false)
+    const per = (xp: number) => ({ week: { key: '2026-12-14', xp, subj: {}, stars: {}, live: 0 } })
+    const list = Array.from({ length: 12 }, (_, i) => kid(`k${i}`, { periods: per(100 - i) }))
+    list.push(kid('two', { classNo: 2, periods: per(5), ratings: { quiz: { r: 1250, n: 40 }, math: { r: 1100, n: 5 } } }))
+    list[0].awards = [{ week: '2026-12-14', cat: 'class1', place: 1 }]
+    const docs = buildBoards(list, '2026-12-20')
+    const got = weeklyAwards(
+      docs.find((d: { id: string }) => d.id === 'week_all'),
+      list,
+    )
+    expect(got.k0).toBeUndefined() // already given
+    expect(got.k1).toEqual([{ week: '2026-12-14', cat: 'class1', place: 2, score: 99, of: 12 }])
+    expect(got.k10).toBeUndefined() // 11th
+    expect(got.two[0]).toMatchObject({ cat: 'class2', place: 1 })
+    const all = docs.find((d: { id: string }) => d.id === 'all_all')
+    expect(all.boards['rating-quiz'].top[0]).toMatchObject({ n: 'two', s: 1250 })
+    expect(all.boards['rating-math']).toBeUndefined()
+    expect(docs.find((d: { id: string }) => d.id === 'week_all').boards['rating-quiz']).toBeUndefined()
   })
 })

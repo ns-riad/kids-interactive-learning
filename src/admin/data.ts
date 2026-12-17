@@ -9,7 +9,7 @@
  * sessions a page.
  */
 import { collection, deleteDoc, doc, getDoc, getDocs, limit, orderBy, query, startAfter, updateDoc, where, writeBatch, type QueryDocumentSnapshot } from 'firebase/firestore'
-import type { BoardDoc } from '../lib/analytics/boardMath'
+import type { Award, BoardDoc, Rating } from '../lib/analytics/boardMath'
 import { fbDb as db } from '../lib/cloud/firebase'
 
 // ---------- types (what the daily job writes) ----------
@@ -70,6 +70,9 @@ export type Student = {
   hidden?: boolean
   adminHidden?: boolean
   lastSeenAt?: number
+  /** Ratings per category (quiz, bangla, english, math, game-<id>) and weekly challenge medals (phase F). */
+  ratings?: Record<string, Rating>
+  awards?: Award[]
   totals?: Partial<Record<'days' | 'sessions' | 'minutes' | 'answers' | 'right' | 'xp' | 'quizzes' | 'lessonsDone' | 'levelsCleared' | 'liveResults', number>>
 }
 
@@ -152,6 +155,8 @@ export const loadRolling = () => one<Rolling>('analytics_rolling/last90')
 export const loadOverall = () => one<Partial<Daily> & { days?: number; lastDay?: string }>('analytics_totals/overall')
 export const loadMissed = () => one<Missed>('analytics_totals/missed')
 export const loadLastRun = () => one<RunReport>('analytics_system/lastRun')
+/** Difficulty rating of each question and Creative zone level (lv:<game>:<level>): [rating, times played]. */
+export const loadItemRatings = () => one<{ items: Record<string, [number, number]> }>('analytics_ratings/items')
 
 /** Daily documents from a date on (or all of them). */
 export function loadDaily(from: string | null): Promise<Daily[]> {

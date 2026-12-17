@@ -4,8 +4,10 @@ import { useT } from '../../i18n/useT'
 import { Grid, Pic } from '../shell'
 import { BarList, DataTable, Empty, useFmt, type Col } from '../charts'
 import { deleteLearnerData, loadLearner, setAdminHidden, type SessionDoc, type Student } from '../data'
-import { bookShort, classLabel, countryName, districtName, eventLabel, gameName, itemInfo, lessonName, timeLabel } from '../labels'
+import { bookShort, classLabel, dateLabel, countryName, districtName, eventLabel, gameName, itemInfo, lessonName, timeLabel } from '../labels'
 import { useStudents } from './util'
+import { TIERS } from '../../content/achievements'
+import { bandOf, PROVISIONAL } from '../../lib/analytics/boardMath'
 
 const sel = 'rounded-lg border border-[var(--border)] bg-white px-2 py-1 text-sm'
 
@@ -62,6 +64,23 @@ export default function Students() {
     { key: 'sessions', label: L('ভিজিট', 'Visits'), value: (s) => s.totals?.sessions ?? 0, num: true },
     { key: 'xp', label: 'XP', value: (s) => s.totals?.xp ?? 0, num: true },
     { key: 'acc', label: L('সঠিক', 'Accuracy'), value: acc, render: (s) => (acc(s) < 0 ? '–' : f.pct(acc(s))), num: true },
+    {
+      key: 'rating',
+      label: L('রেটিং', 'Rating'),
+      value: (s) => s.ratings?.quiz?.r ?? -1,
+      render: (s) => {
+        const r = s.ratings?.quiz
+        if (!r) return '–'
+        return r.n >= PROVISIONAL ? (
+          f.full(Math.round(r.r))
+        ) : (
+          <span className="text-[var(--text-secondary)]" title={L('এখনো স্থির হয়নি', 'Still settling')}>
+            {f.full(Math.round(r.r))}?
+          </span>
+        )
+      },
+      num: true,
+    },
   ]
 
   return (
@@ -233,6 +252,40 @@ function Drawer({ s, onClose, onDeleted }: { s: Student; onClose: () => void; on
             </div>
           ))}
         </Grid>
+
+        {(!!s.ratings || !!s.awards?.length) && (
+          <section className="admin-card mb-4 p-4 text-sm">
+            <h3 className="mb-2 font-semibold">{L('রেটিং আর সাপ্তাহিক পদক', 'Ratings and weekly medals')}</h3>
+            <div className="flex flex-wrap gap-2">
+              {Object.entries(s.ratings ?? {})
+                .sort((a, b) => b[1].n - a[1].n)
+                .map(([c, r]) => (
+                  <span key={c} className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-white px-2 py-1">
+                    <span className="size-2.5 rounded-full" style={{ background: TIERS[bandOf(r.r)].color }} />
+                    {c === 'quiz'
+                      ? L('সব প্রশ্ন', 'All questions')
+                      : c.startsWith('game-')
+                        ? gameName(c.slice(5), pick)
+                        : c === 'bangla'
+                          ? L('বাংলা', 'Bangla')
+                          : c === 'english'
+                            ? L('ইংরেজি', 'English')
+                            : c === 'math'
+                              ? L('গণিত', 'Math')
+                              : c}
+                    <b className="num">{f.full(Math.round(r.r))}</b>
+                    <span className="num text-xs text-[var(--text-secondary)]">({r.n >= PROVISIONAL ? L(`${f.digits(String(r.n))}টি`, `${r.n} played`) : L('স্থির হচ্ছে', 'settling')})</span>
+                  </span>
+                ))}
+            </div>
+            {!!s.awards?.length && (
+              <p className="mt-2">
+                {L('সাপ্তাহিক চ্যালেঞ্জ: ', 'Weekly challenge: ')}
+                {s.awards.map((a) => L(`${dateLabel(a.week, lang, true)} সপ্তাহে ${f.digits(String(a.place))} নম্বর`, `place ${a.place} in the week of ${dateLabel(a.week, lang, true)}`)).join(', ')}
+              </p>
+            )}
+          </section>
+        )}
 
         <section className="admin-card mb-4 p-4 text-sm">
           <h3 className="mb-2 font-semibold">{L('পরিচয়', 'Profile')}</h3>

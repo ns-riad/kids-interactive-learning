@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { Col } from '../charts'
-import { loadStudents, type Student } from '../data'
+import { loadItemRatings, loadStudents, type Student } from '../data'
 export { toBn } from '../labels'
 
 export type KV = { key: string; label: string; value: number }
@@ -31,4 +31,15 @@ export function useStudents() {
       .catch((e: Error) => setError(e.message))
   }, [])
   return { list, error }
+}
+
+/** Question and level difficulty ratings, or an empty map before the daily job has rated anything. */
+export function useItemRatings() {
+  const [items, setItems] = useState<Record<string, [number, number]>>({})
+  useEffect(() => {
+    loadItemRatings()
+      .then((d) => setItems(d?.items ?? {}))
+      .catch(() => setItems({}))
+  }, [])
+  return items
 }

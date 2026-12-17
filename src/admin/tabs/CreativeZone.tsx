@@ -4,9 +4,10 @@ import { GAMES } from '../../thinking/ladder'
 import { Grid, useRange } from '../shell'
 import { ChartCard, ColumnChart, DataTable, Empty, useFmt, type Col } from '../charts'
 import { gameName } from '../labels'
+import { useItemRatings } from './util'
 
 type GameRow = { id: string; name: string; started: number; cleared: number; stars: number; ms: number }
-type LevelRow = { level: number; started: number; cleared: number }
+type LevelRow = { level: number; started: number; cleared: number; diff: number | null }
 
 const total = (m: Record<string, number> | undefined) => Object.values(m ?? {}).reduce((a, b) => a + b, 0)
 
@@ -14,13 +15,19 @@ export default function CreativeZone() {
   const { L, pick } = useT()
   const f = useFmt()
   const { cur } = useRange()
+  const ratings = useItemRatings()
   const games = cur.sum.games ?? {}
   const rows: GameRow[] = Object.entries(games).map(([id, g]) => ({ id, name: gameName(id, pick), started: total(g.started), cleared: total(g.cleared), stars: g.stars ?? 0, ms: g.ms ?? 0 }))
   const ids = [...new Set([...GAMES.map((g) => g.id as string), ...rows.map((r) => r.id)])]
   const [game, setGame] = useState<string>(() => rows.sort((a, b) => b.started - a.started)[0]?.id ?? ids[0])
   const g = games[game]
   const maxLevel = g ? Math.max(-1, ...Object.keys(g.started ?? {}).map(Number), ...Object.keys(g.cleared ?? {}).map(Number)) : -1
-  const levels: LevelRow[] = Array.from({ length: maxLevel + 1 }, (_, i) => ({ level: i + 1, started: g?.started?.[i] ?? 0, cleared: g?.cleared?.[i] ?? 0 }))
+  const levels: LevelRow[] = Array.from({ length: maxLevel + 1 }, (_, i) => ({
+    level: i + 1,
+    started: g?.started?.[i] ?? 0,
+    cleared: g?.cleared?.[i] ?? 0,
+    diff: ratings[`lv:${game}:${i}`] ? Math.round(ratings[`lv:${game}:${i}`][0]) : null,
+  }))
   // Where children give up: the played level with the lowest share cleared.
   const drop = levels.filter((l) => l.started >= 3).sort((a, b) => a.cleared / a.started - b.cleared / b.started)[0]
 
@@ -48,6 +55,7 @@ export default function CreativeZone() {
     { key: 'level', label: L('লেভেল', 'Level'), value: (r) => r.level, num: true },
     { key: 'started', label: L('শুরু', 'Started'), value: (r) => r.started, num: true },
     { key: 'cleared', label: L('পার', 'Cleared'), value: (r) => r.cleared, num: true },
+    { key: 'diff', label: L('কাঠিন্য রেটিং (সব সময়)', 'Difficulty rating (all time)'), value: (r) => r.diff ?? -1, render: (r) => (r.diff === null ? '–' : f.full(r.diff)), num: true },
   ]
 
   return (

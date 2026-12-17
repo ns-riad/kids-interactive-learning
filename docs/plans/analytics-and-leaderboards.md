@@ -286,7 +286,7 @@ for deletion. No IP addresses, GPS, birth dates, photos or full names are stored
 | [x] C | Daily GitHub Actions job: rollups, item stats, student totals, retention delete, system report | A manual run fills `analytics_daily` for yesterday and deletes a test session older than 90 days |
 | [x] D | Admin dashboard, all 10 tabs, filters, CSV export, drill-downs (as built: section 17) | Admin sees real numbers; a non-admin gets "Not found"; each tab view costs under 100 reads |
 | [x] E | Leaderboards for children (home and Creative zone), hide switch in Parental control (as built: section 18) | Boards show top 20 and own rank in both languages; a hidden child never appears |
-| [ ] F | Ratings and weekly competitions | Ratings move as expected on a test set; badges appear |
+| [x] F | Ratings and weekly competitions (as built: section 19) | Ratings move as expected on a test set; badges appear |
 
 Checks for every phase: `npx tsc -b`, `npm run lint`, `npx vitest run`, `npm run build`, rules tests with
 the emulator, and a phone and desktop look in both languages.
@@ -588,3 +588,76 @@ board.
    `npx -y firebase-tools@13.35.1 deploy --only firestore:rules --project kids-learning-academy-efd6e`.
 2. The next nightly run (or Actions > Daily statistics > Run workflow) writes the first boards. Until
    then the page says "Nobody here yet".
+
+## 19. Phase F as built (2026-12-17)
+
+| Piece | Where |
+|---|---|
+| Ratings like chess ratings for learners and for every question and Creative zone level (pure, unit-tested) | `scripts/analytics/ratings.mjs` (tests: `src/lib/analytics/ratings.test.ts`) |
+| Rating each summed day once, keeping learner ratings and the difficulty document, weekly challenge medals on a Sunday | `scripts/analytics/rollup.mjs` |
+| Rating boards (all time only) and the weekly medal winners | `scripts/analytics/boards.mjs` (`ratingScores`, `weeklyAwards`, `endsWeek`; tests: `src/lib/analytics/boards.test.ts`) |
+| Children: Points or Rating on `#/leaderboards` (band colour, "N more to get your rating"), the weekly challenge note on week boards | `src/pages/Leaderboards.tsx`, `src/lib/analytics/boardMath.ts` |
+| Children: "My ratings" and "Weekly challenge medals" on the Medals tab of the sticker book (needs the internet; says so when offline) | `src/pages/Stickers.tsx` |
+| Admin: difficulty rating column for questions and Creative zone levels, rating column and ratings with medals in the learner drawer | `src/admin/tabs/Questions.tsx`, `src/admin/tabs/CreativeZone.tsx`, `src/admin/tabs/Students.tsx` |
+| Admin on a phone: one button naming the open tab opens a grid of all 10 tabs, instead of a row that scrolled sideways; desktop keeps the tab row | `src/admin/AdminRoutes.tsx` (`MobileNav`) |
+| Rules: `analytics_ratings` readable by the admin only, written only by the job | `firestore.rules`, `tests/rules/students.rules.test.ts` |
+
+**How a rating moves:** every learner starts at 1000. Each first-try answer is a game between the
+learner and the question: expected score `1 / (1 + 10^((question - learner) / 400))`, and the learner
+moves by `K x (result - expected)`, the question by the opposite. K for learners is 40 for the first 20
+games, then 24 up to 100, then 16; for questions 24, 12 and 6. Wrong tries are played before right ones
+in a session. A Creative zone level is a game too: cleared is a win, each start not cleared a loss; a
+level starts at `800 + 12 x level`, so higher levels start harder.
+
+**Categories:** `quiz` (every question), `bangla`, `english`, `math` and `game-<id>`. A rating is
+provisional for its first 20 games: it shows on the Medals tab as "settling" and stays off the boards.
+Bands use the medal colours: bronze from 0, silver 1050, gold 1200, platinum 1350, diamond 1500.
+
+**Documents:**
+
+| Document | What is in it |
+|---|---|
+| `students/{id}.ratings` | `{ category: { r, n } }`: rating (one decimal) and games played |
+| `students/{id}.awards` | weekly challenge medals: `{ week (Monday), cat (class0 to class2), place, score, of }`, added with arrayUnion, at most one per week and class |
+| `analytics_ratings/items` | `items: { questionId or lv:<game>:<level>: [rating, games] }`, admin only |
+| `leaderboards/all_{scope}` | also `rating-quiz`, `rating-bangla`, `rating-english`, `rating-math`, `rating-game-<id>` (settled ratings, whole numbers) |
+
+**Weekly challenge:** when the last day a run sums is a Sunday, the top 10 of each class on the
+everyone board of that week get a medal. Places 1 to 3 show gold, silver and bronze, 4 to 10 the
+platinum colour. A learner hidden from the boards gets none.
+
+**Cost per nightly run:** one more read and one more write (the difficulty document), the ratings go in
+the learner write the job already makes, and on Sundays one write per medal winner. The difficulty
+document grows by about 25 bytes a question and level: about 50 KB for 2,000.
+
+**Different from the plan (section 10):**
+
+- The weekly medal needs the Sunday to be the last day summed in a run. A run that catches up several
+  days at once checks only its last day, so a missed Sunday gives no medal for that week.
+- Ratings are all time only; no weekly or monthly ratings.
+- No rating for live quiz games: those questions are written by teachers and asked once.
+
+**Checks run:** unit tests 218 passed (6 for ratings, 1 new for the rating boards and weekly medals); rules tests 57 passed;
+`tests/e2e/rollup.e2e.mjs` now also checks learner and question ratings, that a second or forced run
+does not rate again, and the weekly medals on a Sunday (no second medal on a forced re-run); a look at
+the rating boards and the Medals tab on a phone width in both languages, and at the admin dashboard at
+390 px (tab menu, no sideways scroll) and on a desktop, with 48 sample learners over 41 summed days.
+
+### Owner steps for phase F
+
+1. Deploy the rules (the difficulty document):
+   `npx -y firebase-tools@13.35.1 deploy --only firestore:rules --project kids-learning-academy-efd6e`.
+2. Ratings start from the next nightly run; the first ones leave "settling" after 20 questions. Past
+   days are not rated again.
+
+## Leaderboard navigation refinement (2026-12-16)
+
+- [x] Desktop uses a category bar with four primary categories and a More dropdown for the remaining boards.
+  More displays the active secondary category. Selection, Escape, outside clicks and leaving the menu close it.
+- [x] Mobile uses a labelled native category select, with every Points/Rating category available.
+- [x] Period and location use native radio inputs after each label in one desktop row. They wrap naturally
+  on narrow screens. Rating mode retains its all-time behavior and only shows location filters.
+- [x] Existing URL filters, ranking and rating data behavior are preserved.
+- Regression: `BASE_URL=http://localhost:5173/ node tests/e2e/leaderboard-navigation.e2e.mjs`.
+  Uses mocked board reads and checks both languages, mobile/desktop, category selection, keyboard radio
+  controls, menu dismissal, mode switching and the homepage's equal four-by-two shortcut layout.

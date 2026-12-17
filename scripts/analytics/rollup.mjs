@@ -8,12 +8,15 @@
  *   analytics_daily/{YYYY-MM-DD}   the day's totals and breakdowns (kept for good)
  *   students/{id}.totals           per learner: active days, sessions, minutes, answers, xp, ...
  *   students/{id}.periods          per learner: week, month and all-time scores for the leaderboards
+ *   students/{id}.ratings          per learner: rating per category (ratings.mjs)
+ *   analytics_ratings/items        difficulty rating of every question and Creative zone level
  *   analytics_totals/items         first-try right and wrong per quiz item, all time, and wrong picks
  *   analytics_totals/overall       all-time totals
  * Then, every run:
  *   analytics_rolling/last90       the last 90 days summed into one document (one read for the dashboard)
  *   analytics_totals/missed        the 200 most-missed items
  *   leaderboards/{period}_{scope}  week, month and all-time boards for everyone, each country and district
+ *   students/{id}.awards           weekly challenge medals (top 10 of each class), after a Sunday
  *   deletes analytics_sessions past their expireAt (90 days)
  *   analytics_system/lastRun       what this run read, wrote and deleted, document counts, storage estimate
  *
@@ -25,7 +28,8 @@
 import { applicationDefault, initializeApp } from 'firebase-admin/app'
 import { FieldValue, getFirestore } from 'firebase-admin/firestore'
 import { aggregateDay, DAY, dayOf, dayRange, mergeSum, mostMissed, yesterday } from './aggregate.mjs'
-import { addDay, buildBoards } from './boards.mjs'
+import { addDay, buildBoards, endsWeek, weeklyAwards } from './boards.mjs'
+import { rateDay } from './ratings.mjs'
 
 const args = Object.fromEntries(process.argv.slice(2).map((a) => a.replace(/^--/, '').split('=')))
 const DRY = 'dry-run' in args
@@ -94,6 +98,18 @@ async function runDay(date) {
   report.writes++
   if (applied) return // totals already include this day
 
+  // Ratings: the day's answers and levels, oldest first, against each question's difficulty.
+  const ratingsRef = db.doc('analytics_ratings/items')
+  const ratingsSnap = await ratingsRef.get()
+  report.reads++
+  const itemRatings = ratingsSnap.exists ? ratingsSnap.data().items : {}
+  const learnerRatings = Object.fromEntries(Object.keys(students).map((id) => [id, structuredClone(students[id].ratings ?? {})]))
+  const rated = rateDay(
+    sessions.filter((s) => students[s.childId]),
+    learnerRatings,
+    itemRatings,
+  )
+
   // Learner totals: one write per learner active that day.
   let batch = db.batch()
   let n = 0
@@ -102,7 +118,8 @@ async function runDay(date) {
     const { lastSeenAt, board, ...sums } = c
     const totals = Object.fromEntries(Object.entries(sums).map(([k, v]) => [`totals.${k}`, FieldValue.increment(v)]))
     const periods = addDay(students[id].periods, board, date, students[id].totals?.xp ?? 0)
-    batch.update(db.doc(`students/${id}`), { ...totals, 'totals.days': FieldValue.increment(1), lastSeenAt: Math.max(lastSeenAt, students[id].lastSeenAt ?? 0), periods })
+    const extra = rated.has(id) ? { ratings: learnerRatings[id] } : {}
+    batch.update(db.doc(`students/${id}`), { ...totals, 'totals.days': FieldValue.increment(1), lastSeenAt: Math.max(lastSeenAt, students[id].lastSeenAt ?? 0), periods, ...extra })
     if (++n % 400 === 0) {
       await batch.commit()
       batch = db.batch()
@@ -126,9 +143,10 @@ async function runDay(date) {
   const b2 = db.batch()
   b2.set(itemsRef, { ...it, updatedAt: FieldValue.serverTimestamp() })
   b2.set(overallRef, { ...ov, lastDay: date, updatedAt: FieldValue.serverTimestamp() })
+  b2.set(ratingsRef, { items: itemRatings, updatedAt: FieldValue.serverTimestamp() })
   b2.update(ref, { applied: true })
   await b2.commit()
-  report.writes += 3
+  report.writes += 4
 }
 
 async function rolling() {
@@ -173,10 +191,8 @@ async function boards() {
   const q = await db.collection('students').get()
   report.reads += Math.max(1, q.size)
   const date = report.days[report.days.length - 1]?.date ?? yesterday(t0)
-  const docs = buildBoards(
-    q.docs.map((d) => ({ id: d.id, ...d.data() })),
-    date,
-  )
+  const students = q.docs.map((d) => ({ id: d.id, ...d.data() }))
+  const docs = buildBoards(students, date)
   const old = await db.collection('leaderboards').listDocuments()
   const keep = new Set(docs.map((d) => d.id))
   const gone = old.filter((r) => !keep.has(r.id))
@@ -194,6 +210,17 @@ async function boards() {
     report.deletes += Math.min(400, gone.length)
   }
   report.boards = docs.length
+
+  // Weekly challenge: the week that ended on this Sunday gives its class top 10 a medal (once).
+  if (endsWeek(date)) {
+    const week = docs.find((d) => d.id === 'week_all')
+    const awards = weeklyAwards(week, students)
+    const b = db.batch()
+    for (const [id, list] of Object.entries(awards)) b.update(db.doc(`students/${id}`), { awards: FieldValue.arrayUnion(...list) })
+    if (Object.keys(awards).length) await b.commit()
+    report.writes += Object.keys(awards).length
+    report.awards = Object.values(awards).flat().length
+  }
 }
 
 async function purge() {

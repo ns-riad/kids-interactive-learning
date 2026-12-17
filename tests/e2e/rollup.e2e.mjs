@@ -6,7 +6,8 @@
 //   2. node tests/e2e/rollup.e2e.mjs
 // Checks: yesterday is summed into analytics_daily; learner totals, all-time item stats, the
 // most-missed list, the 90-day document and the run report are written; an expired session is
-// deleted; a second run adds nothing twice; --force rewrites the day without double totals.
+// deleted; a second run adds nothing twice; --force rewrites the day without double totals; ratings
+// for learners and questions; on a Sunday, the class top 10 of the week get a weekly challenge medal.
 import { execFileSync } from 'node:child_process'
 import { initializeApp } from 'firebase-admin/app'
 import { getFirestore, Timestamp } from 'firebase-admin/firestore'
@@ -118,12 +119,19 @@ check(k1.periods?.week?.xp === 45 && k1.periods.all.xp === 45 && k1.periods.week
 const wk = (await db.doc('leaderboards/week_all').get()).data()
 check(wk && wk.boards.xp.total === 2 && wk.boards.xp.top[0].n === 'Inaya' && wk.boards.xp.ladder.s[0] === 45, 'weekly board for everyone, with a ladder')
 check((await db.doc('leaderboards/month_d-Dhaka').get()).exists && (await db.doc('leaderboards/all_d-Sylhet').get()).exists, 'boards per district and period')
+check(k1.ratings?.quiz?.n === 12 && k1.ratings.math.n === 12 && k1.ratings['game-sudoku'].n === 1, `learner ratings ${JSON.stringify(k1.ratings)}`)
+const rt = (await db.doc('analytics_ratings/items').get()).data()
+check(
+  rt.items['c1-math:3:sum-4'][0] > 1000 && rt.items['c1-math:3:sum-4'][1] === 12 && rt.items['lv:sudoku:0'][1] === 2 && rt.items['lv:sudoku:0'][0] < 800,
+  'question and level difficulty ratings (a question missed every time grows harder, a level cleared every time easier)',
+)
 check(sys.deletes === 1 && sys.counts.students === 2 && sys.errors.length === 0 && sys.estimatedStorageMB >= 0, `run report (reads ${sys.reads}, writes ${sys.writes}, deletes ${sys.deletes})`)
 
 log('Second run: nothing added twice')
 console.log(run().trim().split('\n')[0].replace(/^/, '    '))
 check((await db.doc('students/k1').get()).data().totals.sessions === 1, 'learner totals unchanged')
 check((await db.doc('students/k1').get()).data().periods.week.xp === 45, 'leaderboard scores unchanged')
+check((await db.doc('students/k1').get()).data().ratings.quiz.n === 12, 'ratings unchanged')
 check((await db.doc('analytics_totals/overall').get()).data().sessions === 3, 'all-time totals unchanged')
 
 log('Forced re-run of the day after a late session arrives')
@@ -131,4 +139,33 @@ await db.doc('analytics_sessions/s6late').set(session({ installId: 'dev4', child
 run(`--date=${day}`, '--force')
 check((await db.doc(`analytics_daily/${day}`).get()).data().sessions === 4, 'the day now counts the late session')
 check((await db.doc('students/k1').get()).data().totals.sessions === 1, 'totals are not added a second time')
+check((await db.doc('students/k1').get()).data().ratings.quiz.n === 12, 'ratings are not played a second time')
+
+log('A Sunday: weekly challenge medals')
+await fetch(`http://${process.env.FIRESTORE_EMULATOR_HOST}/emulator/v1/projects/${PROJECT}/databases/(default)/documents`, { method: 'DELETE' })
+let sunday = day
+while (new Date(sunday + 'T00:00:00Z').getUTCDay() !== 0) sunday = new Date(Date.parse(sunday + 'T00:00:00Z') - DAY).toISOString().slice(0, 10)
+const [sun] = dayRange(sunday)
+const w = db.batch()
+w.set(db.doc('students/k1'), { code: 'KG-AAAA-11', nickname: 'Inaya', classNo: 1, country: 'BD', district: 'Dhaka', createdAt: sun - 10 * DAY, history: [], devices: ['dev1'], deleted: false })
+w.set(db.doc('students/k2'), { code: 'KG-BBBB-22', nickname: 'Rafi', classNo: 1, country: 'BD', district: 'Dhaka', createdAt: sun - 10 * DAY, history: [], devices: ['dev2'], deleted: false })
+w.set(db.doc('analytics_sessions/w1'), session({ startedAt: sun + 9 * 3600_000, lastAt: sun + 9 * 3600_000 + 60_000, expireAt: Timestamp.fromMillis(sun + 90 * DAY) }))
+w.set(
+  db.doc('analytics_sessions/w2'),
+  session({
+    installId: 'dev2',
+    childId: 'k2',
+    startedAt: sun + 10 * 3600_000,
+    lastAt: sun + 10 * 3600_000 + 60_000,
+    quizzes: [{ lessonId: 'c1-math:3', asked: 6, firstTry: 6, xp: 80, ms: 60000 }],
+    expireAt: Timestamp.fromMillis(sun + 90 * DAY),
+  }),
+)
+await w.commit()
+run(`--date=${sunday}`)
+const a1 = (await db.doc('students/k1').get()).data().awards
+const a2 = (await db.doc('students/k2').get()).data().awards
+check(a2?.length === 1 && a2[0].place === 1 && a2[0].cat === 'class1' && a2[0].of === 2 && a1?.[0]?.place === 2, `weekly medals for ${sunday}: ${JSON.stringify(a2)}`)
+run(`--date=${sunday}`, '--force')
+check((await db.doc('students/k2').get()).data().awards.length === 1, 'a forced re-run gives no second medal for the same week')
 log('Rollup test passed')

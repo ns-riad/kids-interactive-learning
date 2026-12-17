@@ -10,6 +10,8 @@
  * ladder of scores, so a child finds their own rank from one read.
  */
 
+import { ratingScores } from './ratings.mjs'
+
 export const PERIODS = ['week', 'month', 'all']
 export const SUBJECTS = ['bangla', 'english', 'math']
 export const TOP = 20
@@ -72,6 +74,8 @@ export function scoresOf(student, period, key) {
   out[`class${student.classNo}`] = s.xp
   for (const k of SUBJECTS) out[k] = s.subj?.[k] ?? 0
   for (const [g, n] of Object.entries(s.stars ?? {})) out[`game-${g}`] = n
+  // Ratings are kept for all time only, and only once settled (ratings.mjs).
+  if (period === 'all') Object.assign(out, ratingScores(student.ratings))
   return out
 }
 
@@ -105,6 +109,30 @@ export function rankOn(ladder, score) {
   })
   return above + 1
 }
+
+/**
+ * Weekly challenge: when a week has ended, the top 10 of each class on that week's board for everyone
+ * earn a medal. Returns {studentId: [award]} for the awards not given yet.
+ * @param weekDoc the week_all board document of the week that ended
+ * @param students the same list buildBoards was given (with their `awards`)
+ */
+export function weeklyAwards(weekDoc, students) {
+  const byCode = new Map(students.filter(visible).map((s) => [s.code, s]))
+  const out = {}
+  for (const [cat, b] of Object.entries(weekDoc?.boards ?? {})) {
+    if (!/^class\d+$/.test(cat)) continue
+    for (const e of b.top) {
+      const s = byCode.get(e.k)
+      if (!s || e.rank > 10) continue
+      if ((s.awards ?? []).some((a) => a.week === weekDoc.key && a.cat === cat)) continue
+      ;(out[s.id] ??= []).push({ week: weekDoc.key, cat, place: e.rank, score: e.s, of: b.total })
+    }
+  }
+  return out
+}
+
+/** True when a Bangladesh day is a Sunday, the last day of a week. */
+export const endsWeek = (date) => new Date(date + 'T00:00:00Z').getUTCDay() === 0
 
 const visible = (s) => !s.deleted && !s.hidden && !s.adminHidden
 

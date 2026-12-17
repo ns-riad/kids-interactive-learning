@@ -1,14 +1,16 @@
 import { motion, useReducedMotion } from 'framer-motion'
-import { Calendar, CloudOff, EyeOff, LoaderCircle, Medal, Trophy } from 'lucide-react'
+import { Calendar, CloudOff, EyeOff, Flag, Gauge, LoaderCircle, Medal, Trophy } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Avatar } from '../components/Avatar'
+import { BoardFilters, BoardNavigation } from '../components/leaderboards/BoardNavigation'
 import { Page } from '../components/Page'
 import { classTitle } from '../content/curriculum/subjects'
 import { countries, districts } from '../content/site/places'
 import { useT } from '../i18n/useT'
 import { studentCode } from '../lib/analytics/studentCode'
-import { myScore as scoreOf, rankOn, type BoardDoc, type Mine } from '../lib/analytics/boardMath'
+import { bandOf, myScore as scoreOf, PROVISIONAL, rankOn, START, type BoardDoc, type Mine } from '../lib/analytics/boardMath'
+import { TIERS } from '../content/achievements'
 import { useProfile } from '../lib/progress/ProgressContext'
 import type { AvatarId } from '../lib/progress/ProgressStore'
 import type { ClassNo } from '../content/curriculum/types'
@@ -16,7 +18,7 @@ import { importOrReload } from '../lib/newVersion'
 import { GAMES } from '../thinking/ladder'
 import type { Bi } from '../lib/types'
 
-type Cat = { id: string; title: Bi; unit: 'xp' | 'stars' | 'points' }
+type Cat = { id: string; title: Bi; unit: 'xp' | 'stars' | 'points' | 'rating' }
 const PERIODS: { id: string; title: Bi }[] = [
   { id: 'week', title: { bn: 'এই সপ্তাহ', en: 'This week' } },
   { id: 'month', title: { bn: 'এই মাস', en: 'This month' } },
@@ -30,6 +32,7 @@ const cloud = () => importOrReload(() => import('../lib/analytics/boardsCloud'))
  * Leaderboards for children: the top 20 and the learner's own place, by week, month or all time, for
  * everyone, their country or their district, overall or by class, subject, Creative zone game or live
  * quiz. Nickname and picture only. Updated once a night by the daily job.
+ * Rating mode shows all-time ratings (like chess ratings) once a learner has played enough questions.
  */
 export function Leaderboards() {
   const { L, pick, N, lang } = useT()
@@ -46,8 +49,17 @@ export function Leaderboards() {
     ...GAMES.map((g): Cat => ({ id: `game-${g.id}`, title: g.title, unit: 'stars' })),
     { id: 'live', title: { bn: 'লাইভ কুইজ', en: 'Live quiz' }, unit: 'points' },
   ]
-  const cat = cats.find((c) => c.id === params.get('cat')) ?? cats[0]
-  const period = PERIODS.find((p) => p.id === params.get('period'))?.id ?? 'week'
+  const ratingCats: Cat[] = [
+    { id: 'rating-quiz', title: { bn: 'সব প্রশ্ন', en: 'All questions' }, unit: 'rating' },
+    { id: 'rating-bangla', title: { bn: 'বাংলা', en: 'Bangla' }, unit: 'rating' },
+    { id: 'rating-english', title: { bn: 'ইংরেজি', en: 'English' }, unit: 'rating' },
+    { id: 'rating-math', title: { bn: 'গণিত', en: 'Math' }, unit: 'rating' },
+    ...GAMES.map((g): Cat => ({ id: `rating-game-${g.id}`, title: g.title, unit: 'rating' })),
+  ]
+  const rating = params.get('mode') === 'rating'
+  const shown = rating ? ratingCats : cats
+  const cat = shown.find((c) => c.id === params.get('cat')) ?? shown[0]
+  const period = rating ? 'all' : (PERIODS.find((p) => p.id === params.get('period'))?.id ?? 'week')
   const country = profile?.country ?? 'BD'
   const district = country === 'BD' ? profile?.district : undefined
   const scopes = [
@@ -60,6 +72,7 @@ export function Leaderboards() {
     setParams(
       (p) => {
         p.set(k, v)
+        if (k === 'mode') p.delete('cat')
         return p
       },
       { replace: true },
@@ -81,12 +94,23 @@ export function Leaderboards() {
   const loading = !state || state.key !== want
   const board = state && 'board' in state ? state.board : null
   const b = board?.boards[cat.id]
-  const unit = (n: number) => (cat.unit === 'xp' ? `${N(n)} XP` : cat.unit === 'stars' ? L(`${N(n)} তারা`, `${n} ${n === 1 ? 'star' : 'stars'}`) : L(`${N(n)} পয়েন্ট`, `${n} points`))
+  const unit = (n: number) =>
+    cat.unit === 'rating' ? N(n) : cat.unit === 'xp' ? `${N(n)} XP` : cat.unit === 'stars' ? L(`${N(n)} তারা`, `${n} ${n === 1 ? 'star' : 'stars'}`) : L(`${N(n)} পয়েন্ট`, `${n} points`)
   const me = profile ? studentCode(profile.id) : null
   const mine = state && 'mine' in state ? state.mine : null
   const hidden = !!(profile?.hideFromBoards || mine?.hidden || mine?.adminHidden)
   const myScore = board && profile ? scoreOf(mine, period, board.key, cat.id, profile.classNo) : 0
   const myRank = b && myScore > 0 ? rankOn(b.ladder, myScore) : null
+  const myRating = rating ? mine?.ratings?.[cat.id.slice(7)] : undefined
+  const toGo = PROVISIONAL - (myRating?.n ?? 0)
+  const band = (r: number) => {
+    const t = TIERS[bandOf(r)]
+    return (
+      <span className="ml-1 inline-block rounded-full px-2 py-0.5 align-middle text-sm font-bold" style={{ background: t.ring, color: '#1f2937' }}>
+        {pick(t.name)}
+      </span>
+    )
+  }
 
   const since = (() => {
     if (!board) return ''
@@ -103,27 +127,16 @@ export function Leaderboards() {
   const chip = (on: boolean) => `lift shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-lg font-bold shadow ${on ? 'bg-grape text-white' : 'bg-white'}`
   return (
     <Page title={L('লিডারবোর্ড', 'Leaderboards')} backTo="/">
-      <div className="mt-3 flex flex-wrap justify-center gap-2" role="radiogroup" aria-label={L('সময়', 'Period')}>
-        {PERIODS.map((p) => (
-          <button key={p.id} role="radio" aria-checked={period === p.id} onClick={() => set('period', p.id)} className={chip(period === p.id)}>
-            {pick(p.title)}
-          </button>
-        ))}
+      <div className="mt-3 flex justify-center gap-2" role="radiogroup" aria-label={L('কী দেখবে', 'Show')}>
+        <button role="radio" aria-checked={!rating} onClick={() => set('mode', 'points')} className={`${chip(!rating).replace('bg-grape', 'bg-berry')} inline-flex items-center gap-2`}>
+          <Trophy size={20} /> {L('পয়েন্ট', 'Points')}
+        </button>
+        <button role="radio" aria-checked={rating} onClick={() => set('mode', 'rating')} className={`${chip(rating).replace('bg-grape', 'bg-berry')} inline-flex items-center gap-2`}>
+          <Gauge size={20} /> {L('রেটিং', 'Rating')}
+        </button>
       </div>
-      <div className="mt-2 flex flex-wrap justify-center gap-2" role="radiogroup" aria-label={L('কোথায়', 'Where')}>
-        {scopes.map((s) => (
-          <button key={s.id} role="radio" aria-checked={scope === s.id} onClick={() => set('scope', s.id)} className={chip(scope === s.id)}>
-            {pick(s.title)}
-          </button>
-        ))}
-      </div>
-      <div className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 py-2" role="radiogroup" aria-label={L('কিসের লিডারবোর্ড', 'Which board')}>
-        {cats.map((c) => (
-          <button key={c.id} role="radio" aria-checked={cat.id === c.id} onClick={() => set('cat', c.id)} className={chip(cat.id === c.id).replace('bg-grape', 'bg-sky')}>
-            {pick(c.title)}
-          </button>
-        ))}
-      </div>
+      <BoardNavigation key={rating ? 'rating' : 'points'} categories={shown} selected={cat.id} onSelect={(id) => set('cat', id)} />
+      <BoardFilters periods={rating ? [] : PERIODS} period={period} scopes={scopes} scope={scope} onChange={set} />
 
       {loading ? (
         <LoaderCircle className="mx-auto mt-10 animate-spin text-grape" size={36} />
@@ -144,11 +157,21 @@ export function Leaderboards() {
                     <span className="inline-flex items-center gap-1">
                       <EyeOff size={18} /> {L('তোমার নাম লিডারবোর্ডে দেখানো হয় না।', 'Your name is not shown on the leaderboards.')}
                     </span>
+                  ) : rating && toGo > 0 ? (
+                    L(`আর ${N(toGo)}টি প্রশ্ন বা ধাপ খেললেই তোমার রেটিং তৈরি হবে।`, `Play ${toGo} more ${toGo === 1 ? 'question or level' : 'questions or levels'} to get your rating.`)
                   ) : myRank ? (
-                    L(
-                      `${N(b?.total ?? 0)} জনের মধ্যে ${b?.exact ? '' : 'প্রায় '}${N(myRank)} নম্বরে · ${unit(myScore)}`,
-                      `Place ${b?.exact ? '' : 'about '}${myRank} of ${b?.total ?? 0} · ${unit(myScore)}`,
-                    )
+                    <>
+                      {L(
+                        `${N(b?.total ?? 0)} জনের মধ্যে ${b?.exact ? '' : 'প্রায় '}${N(myRank)} নম্বরে · ${rating ? 'রেটিং ' : ''}${unit(myScore)}`,
+                        `Place ${b?.exact ? '' : 'about '}${myRank} of ${b?.total ?? 0} · ${rating ? 'rating ' : ''}${unit(myScore)}`,
+                      )}
+                      {rating && band(myScore)}
+                    </>
+                  ) : rating && myRating ? (
+                    <>
+                      {L(`তোমার রেটিং ${N(Math.round(myRating.r))}, কাল লিডারবোর্ডে দেখা যাবে।`, `Your rating is ${Math.round(myRating.r)}; see your place here tomorrow.`)}
+                      {band(myRating.r)}
+                    </>
                   ) : (
                     L('এখনো পয়েন্ট নেই। একটি কুইজ বা খেলা শেষ করো, কাল এখানে দেখা যাবে!', 'No points yet. Finish a quiz or a game and see yourself here tomorrow!')
                   )}
@@ -158,12 +181,38 @@ export function Leaderboards() {
             </section>
           )}
 
+          {period === 'week' && (
+            <section className="mt-3 flex items-start gap-3 rounded-[2rem] bg-sun/25 p-4 shadow">
+              <Flag className="mt-1 shrink-0 text-berry" size={28} />
+              <p className="text-lg">
+                <b>{L('সাপ্তাহিক চ্যালেঞ্জ:', 'Weekly challenge:')}</b>{' '}
+                {L(
+                  'রবিবার রাতের হিসাবে প্রতিটি শ্রেণির প্রথম ১০ জন একটি পদক পাবে। পদকগুলো স্টিকার বইয়ের পদক পাতায় থাকবে।',
+                  'the top 10 of each class by Sunday night win a medal. Find your medals in the sticker book.',
+                )}{' '}
+                {cat.id !== `class${classNo}` && (
+                  <button onClick={() => set('cat', `class${classNo}`)} className="font-bold text-grape underline underline-offset-4">
+                    {L('আমার শ্রেণির বোর্ড', 'My class board')}
+                  </button>
+                )}
+              </p>
+            </section>
+          )}
+          {rating && (
+            <p className="mt-3 rounded-[2rem] bg-white/70 p-4 text-lg shadow">
+              {L(
+                `দাবার মতো রেটিং: সবাই ${N(START)} থেকে শুরু করে। কঠিন প্রশ্নে ঠিক উত্তর দিলে বেশি বাড়ে, সহজ প্রশ্নে ভুল হলে একটু কমে। ${N(PROVISIONAL)}টি প্রশ্ন বা ধাপ খেলার পর রেটিং বোর্ডে ওঠে।`,
+                `Ratings work like chess ratings: everyone starts at ${START}. A right answer to a hard question raises it more, a slip on an easy one lowers it a little. A rating joins the board after ${PROVISIONAL} questions or levels.`,
+              )}
+            </p>
+          )}
+
           <section className="mt-3 rounded-[2rem] bg-white p-4 shadow">
             <h2 className="flex items-center gap-2 text-2xl font-extrabold">
               <Trophy className="text-sun" /> {pick(cat.title)}
             </h2>
             <p className="flex items-center gap-1 text-base text-ink/60">
-              <Calendar size={16} /> {since}
+              <Calendar size={16} /> {rating ? L('সব সময়', 'All time') : since}
             </p>
             {!b ? (
               <p className="py-8 text-center text-xl text-ink/60">{L('এখানে এখনো কেউ নেই। প্রথম হও তুমিই!', 'Nobody here yet. You could be the first!')}</p>
@@ -190,7 +239,13 @@ export function Leaderboards() {
                         </span>
                         <span className="block text-sm text-ink/60">{pick(classTitle(e.cl as ClassNo))}</span>
                       </span>
-                      <span className="shrink-0 text-lg font-extrabold whitespace-nowrap tabular-nums">{unit(e.s)}</span>
+                      <span className="shrink-0 text-lg font-extrabold whitespace-nowrap tabular-nums">
+                        {unit(e.s)}
+                        {rating && <span className="hidden sm:inline">{band(e.s)}</span>}
+                        {rating && (
+                          <span className="ml-1.5 inline-block size-3 rounded-full align-middle sm:hidden" style={{ background: TIERS[bandOf(e.s)].color }} title={pick(TIERS[bandOf(e.s)].name)} />
+                        )}
+                      </span>
                     </motion.li>
                   )
                 })}

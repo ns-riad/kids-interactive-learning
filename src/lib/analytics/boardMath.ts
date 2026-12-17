@@ -5,10 +5,23 @@ export type Entry = { rank: number; k: string; n: string; a: string; c: string; 
 export type Board = { total: number; exact: boolean; ladder: { s: number[]; n: number[] }; top: Entry[] }
 export type BoardDoc = { period: string; key: string; scope: string; date: string; learners: number; boards: Record<string, Board> }
 type PeriodScores = { key: string; xp: number; subj?: Record<string, number>; stars?: Record<string, number>; live?: number }
-export type Mine = { periods?: Record<string, PeriodScores>; hidden?: boolean; adminHidden?: boolean; deleted?: boolean }
+/** A weekly challenge medal: place in the class top 10 of a week (scripts/analytics/boards.mjs). */
+export type Award = { week: string; cat: string; place: number; score: number; of: number }
+export type Rating = { r: number; n: number }
+export type Mine = { periods?: Record<string, PeriodScores>; ratings?: Record<string, Rating>; awards?: Award[]; hidden?: boolean; adminHidden?: boolean; deleted?: boolean }
+
+/** As scripts/analytics/ratings.mjs (a test keeps them equal). */
+export const START = 1000
+export const PROVISIONAL = 20
+export const BANDS = [0, 1050, 1200, 1350, 1500]
+export const bandOf = (r: number) => BANDS.filter((b) => r >= b).length - 1
 
 /** The learner's own score in a category, for the period of a board (as scoresOf in boards.mjs). */
 export function myScore(mine: Mine | null, period: string, key: string, cat: string, classNo: number): number {
+  if (cat.startsWith('rating-')) {
+    const r = mine?.ratings?.[cat.slice(7)]
+    return r && r.n >= PROVISIONAL ? Math.round(r.r) : 0
+  }
   const p = mine?.periods?.[period]
   if (!p || p.key !== key) return 0
   if (cat === 'xp' || cat === `class${classNo}`) return p.xp ?? 0

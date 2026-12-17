@@ -88,6 +88,13 @@ d('student registry rules', { timeout: 20000 }, () => {
     await assertFails(setDoc(doc(grown('boss'), 'leaderboards/week_all'), { period: 'week', boards: {} }))
   })
 
+  it('ratings: only the admin reads question difficulty, nobody writes it', async () => {
+    await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), 'analytics_ratings/items'), { items: {} }))
+    await assertSucceeds(getDoc(doc(grown('boss'), 'analytics_ratings/items')))
+    await assertFails(getDoc(doc(anon('dev9'), 'analytics_ratings/items')))
+    await assertFails(setDoc(doc(grown('boss'), 'analytics_ratings/items'), { items: {} }))
+  })
+
   it('a second device joins by adding itself', async () => {
     await assertSucceeds(updateDoc(doc(anon('dev3'), 'students/k1'), { devices: arrayUnion('dev3'), history: arrayUnion({ type: 'seenOnDevice', at: 3, by: 'dev3' }), updatedAt: serverTimestamp() }))
   })

@@ -7,6 +7,7 @@
 import {
   Activity as ActivityIcon,
   BookOpen,
+  ChevronDown,
   ChartLine,
   CircleHelp,
   Gauge,
@@ -24,7 +25,7 @@ import {
   Radio,
 } from 'lucide-react'
 import { Suspense, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { Link, NavLink, Navigate, Route, Routes } from 'react-router-dom'
+import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { AccountCard } from '../components/cloud/AccountCard'
 import { useT } from '../i18n/useT'
 import { useCloud } from '../lib/cloud/CloudContext'
@@ -204,6 +205,48 @@ function AccountActions() {
   )
 }
 
+/** Below the desktop width: one button naming the open tab, opening a grid of every tab (no sideways scroll). */
+function MobileNav() {
+  const { L } = useT()
+  const { pathname } = useLocation()
+  // Open only on the page it was opened on, so choosing a tab closes it.
+  const [openOn, setOpenOn] = useState<string | null>(null)
+  const open = openOn === pathname
+  const setOpen = (o: boolean | ((o: boolean) => boolean)) => setOpenOn((typeof o === 'function' ? o(open) : o) ? pathname : null)
+  const cur = TABS.find((t) => pathname.startsWith(`/admin/${t.path}`)) ?? TABS[0]
+  return (
+    <nav className="mx-auto max-w-7xl px-4 pb-3 lg:hidden" aria-label={L('বিভাগ', 'Sections')}>
+      <button
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        aria-controls="admin-sections"
+        className="flex w-full items-center gap-2 rounded-lg border border-[var(--border)] bg-white px-3 py-2 text-sm font-semibold hover:bg-[var(--page-plane)]"
+      >
+        <cur.icon size={16} className="text-[var(--series-1)]" />
+        {L(cur.bn, cur.en)}
+        <span className="ml-auto text-xs font-normal text-[var(--text-secondary)]">{L('সব বিভাগ', 'All sections')}</span>
+        <ChevronDown size={16} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
+      </button>
+      {open && (
+        <div id="admin-sections" className="mt-2 grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+          {TABS.map((t) => (
+            <NavLink
+              key={t.path}
+              to={`/admin/${t.path}`}
+              onClick={() => setOpen(false)}
+              className={({ isActive }) =>
+                `flex items-center gap-2 rounded-lg border px-3 py-2.5 text-sm transition-colors ${isActive ? 'border-[var(--series-1)] bg-[var(--series-1)] font-semibold text-white' : 'border-[var(--border)] bg-white text-[var(--text-primary)] hover:bg-[var(--page-plane)]'}`
+              }
+            >
+              <t.icon size={16} className="shrink-0" /> <span className="min-w-0 truncate">{L(t.bn, t.en)}</span>
+            </NavLink>
+          ))}
+        </div>
+      )}
+    </nav>
+  )
+}
+
 function Dashboard() {
   const { L, lang } = useT()
   const [preset, setPreset] = useState<Preset>('30')
@@ -245,7 +288,8 @@ function Dashboard() {
             </button>
             <AccountActions />
           </div>
-          <nav className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4" aria-label={L('বিভাগ', 'Sections')}>
+          <MobileNav />
+          <nav className="mx-auto hidden max-w-7xl gap-1 px-4 lg:flex" aria-label={L('বিভাগ', 'Sections')}>
             {TABS.map((t) => (
               <NavLink
                 key={t.path}

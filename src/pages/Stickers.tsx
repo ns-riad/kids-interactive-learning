@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion'
-import { Award, Lock, Star } from 'lucide-react'
+import { Award, CloudOff, Flag, Gauge, Lock, Star } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Page } from '../components/Page'
 import { RewardSpotlight } from '../components/RewardSpotlight'
 import { achievements, tierOf, TIERS, type Achievement } from '../content/achievements'
@@ -10,6 +10,12 @@ import { useT } from '../i18n/useT'
 import { listDrawings } from '../lib/drawings'
 import { useKid, useProfile, useProgress } from '../lib/progress/ProgressContext'
 import { totalStars } from '../lib/progress/ProgressStore'
+import { bandOf, PROVISIONAL, type Mine } from '../lib/analytics/boardMath'
+import { importOrReload } from '../lib/newVersion'
+import { GAMES } from '../thinking/ladder'
+import { classTitle } from '../content/curriculum/subjects'
+import type { ClassNo } from '../content/curriculum/types'
+import type { Bi } from '../lib/types'
 
 type Tab = 'stickers' | 'medals'
 
@@ -172,8 +178,147 @@ function Medals() {
 
       <MedalGroup title={L(`${classLabel}: আমার বই`, `${classLabel}: my books`)} items={classList} onOpen={setShown} />
       <MedalGroup title={L('সব কিছুতে', 'Everything')} items={general} onOpen={setShown} />
+      {profile && <CloudMedals childId={profile.id} />}
       <MedalSpotlight a={shown} onClose={close} />
     </div>
+  )
+}
+
+const RATED: { id: string; title: Bi }[] = [
+  { id: 'quiz', title: { bn: 'সব প্রশ্ন', en: 'All questions' } },
+  { id: 'bangla', title: { bn: 'বাংলা', en: 'Bangla' } },
+  { id: 'english', title: { bn: 'ইংরেজি', en: 'English' } },
+  { id: 'math', title: { bn: 'গণিত', en: 'Math' } },
+  ...GAMES.map((g) => ({ id: `game-${g.id}`, title: g.title })),
+]
+/** Weekly challenge places 1 to 3 take gold, silver and bronze; 4 to 10 take the platinum colour. */
+const PLACE_TIER = (place: number) => (place === 1 ? 2 : place === 2 ? 1 : place === 3 ? 0 : 3)
+
+/**
+ * Ratings and weekly challenge medals, worked out each night by the daily job and read from the
+ * learner's registry entry. Needs the internet; says so kindly when offline.
+ */
+function CloudMedals({ childId }: { childId: string }) {
+  const { L, N, pick, lang } = useT()
+  const [mine, setMine] = useState<Mine | null | 'error' | undefined>(undefined)
+  useEffect(() => {
+    let live = true
+    importOrReload(() => import('../lib/analytics/boardsCloud'))
+      .then((c) => c.loadMine(childId))
+      .then((m) => live && setMine(m))
+      .catch(() => live && setMine('error'))
+    return () => {
+      live = false
+    }
+  }, [childId])
+  if (mine === undefined) return null
+  if (mine === 'error')
+    return (
+      <p className="mx-auto flex max-w-xl items-center gap-2 rounded-3xl bg-white/70 p-4 text-lg shadow">
+        <CloudOff className="shrink-0 text-berry" /> {L('রেটিং আর সাপ্তাহিক পদক দেখতে ইন্টারনেট লাগবে।', 'Ratings and weekly medals show when you are online.')}
+      </p>
+    )
+  const ratings = RATED.flatMap((c) => (mine?.ratings?.[c.id] ? [{ ...c, ...mine.ratings[c.id] }] : []))
+  const awards = [...(mine?.awards ?? [])].sort((a, b) => b.week.localeCompare(a.week) || a.place - b.place)
+  const week = (key: string) => new Date(key + 'T00:00:00Z').toLocaleDateString(lang === 'bn' ? 'bn-BD' : 'en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' })
+  const disc = (t: (typeof TIERS)[number], child: React.ReactNode) => (
+    <span
+      className="flex size-16 shrink-0 items-center justify-center rounded-full border-[5px] text-2xl font-extrabold text-white"
+      style={{ background: `radial-gradient(circle at 32% 28%, ${t.ring}, ${t.color} 62%)`, borderColor: t.ring, boxShadow: `0 4px 14px ${t.color}55` }}
+    >
+      {child}
+    </span>
+  )
+  return (
+    <>
+      <section>
+        <h2 className="mb-1 flex items-center gap-2 text-2xl font-extrabold">
+          <Gauge className="text-grape" /> {L('আমার রেটিং', 'My ratings')}
+        </h2>
+        <p className="mb-3 text-base text-ink/65">
+          {L('দাবার মতো রেটিং: কঠিন প্রশ্নে ঠিক উত্তর দিলে বেশি বাড়ে। প্রতি রাতে হালনাগাদ হয়।', 'Like chess ratings: a right answer to a hard question raises it more. Updated every night.')}{' '}
+          <Link to="/leaderboards?mode=rating" className="font-bold text-grape underline underline-offset-4">
+            {L('রেটিং লিডারবোর্ড', 'Rating leaderboards')}
+          </Link>
+        </p>
+        {ratings.length === 0 ? (
+          <p className="rounded-3xl bg-white p-4 text-lg shadow">
+            {L('কুইজ বা চিন্তার খেলা খেললে কাল এখানে তোমার রেটিং দেখা যাবে।', 'Play a quiz or a Creative zone game and your ratings appear here tomorrow.')}
+          </p>
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {ratings.map((c, i) => {
+              const settled = c.n >= PROVISIONAL
+              const t = TIERS[bandOf(c.r)]
+              return (
+                <motion.div
+                  key={c.id}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: Math.min(i, 9) * 0.04 }}
+                  className="lift flex items-center gap-4 rounded-3xl bg-white p-4 shadow"
+                >
+                  {settled ? (
+                    disc(t, <Gauge size={30} strokeWidth={2.4} />)
+                  ) : (
+                    <span className="flex size-16 shrink-0 items-center justify-center rounded-full border-[5px] border-[#e6dfd7] bg-[#f1ece6] text-ink/30">
+                      <Gauge size={30} />
+                    </span>
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <h3 className="truncate text-lg leading-snug font-extrabold">{pick(c.title)}</h3>
+                    {settled ? (
+                      <p className="text-base font-bold">
+                        {N(Math.round(c.r))} <span style={{ color: t.color }}>· {pick(t.name)}</span>
+                      </p>
+                    ) : (
+                      <p className="text-sm text-ink/65">
+                        {L(`রেটিং তৈরি হচ্ছে: আর ${N(PROVISIONAL - c.n)}টি প্রশ্ন বা ধাপ`, `Settling: ${PROVISIONAL - c.n} more ${PROVISIONAL - c.n === 1 ? 'question or level' : 'questions or levels'}`)}
+                      </p>
+                    )}
+                  </div>
+                </motion.div>
+              )
+            })}
+          </div>
+        )}
+      </section>
+      <section>
+        <h2 className="mb-1 flex items-center gap-2 text-2xl font-extrabold">
+          <Flag className="text-berry" /> {L('সাপ্তাহিক চ্যালেঞ্জের পদক', 'Weekly challenge medals')}
+        </h2>
+        <p className="mb-3 text-base text-ink/65">
+          {L('রবিবার রাতের হিসাবে নিজের শ্রেণির প্রথম ১০ জনের মধ্যে থাকলে একটি পদক।', 'A medal for each week you finish in the top 10 of your class by Sunday night.')}
+        </p>
+        {awards.length === 0 ? (
+          <p className="rounded-3xl bg-white p-4 text-lg shadow">{L('এখনো কোনো সাপ্তাহিক পদক নেই। এই সপ্তাহেই চেষ্টা করো!', 'No weekly medals yet. Have a go this week!')}</p>
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {awards.map((a, i) => {
+              const t = TIERS[PLACE_TIER(a.place)]
+              const cl = Number(a.cat.replace('class', '')) as ClassNo
+              return (
+                <motion.div
+                  key={`${a.week}-${a.cat}`}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: Math.min(i, 9) * 0.04 }}
+                  className="lift flex items-center gap-4 rounded-3xl bg-white p-4 shadow"
+                >
+                  {disc(t, N(a.place))}
+                  <div className="min-w-0 flex-1">
+                    <h3 className="text-lg leading-snug font-extrabold">{L(`${N(a.of)} জনের মধ্যে ${N(a.place)} নম্বর`, `Place ${a.place} of ${a.of}`)}</h3>
+                    <p className="text-sm text-ink/65">
+                      {pick(classTitle(cl))} · {L(`${week(a.week)} থেকে শুরু হওয়া সপ্তাহ`, `week of ${week(a.week)}`)}
+                    </p>
+                  </div>
+                </motion.div>
+              )
+            })}
+          </div>
+        )}
+      </section>
+    </>
   )
 }
 
