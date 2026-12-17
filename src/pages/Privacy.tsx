@@ -33,13 +33,13 @@ export function Privacy() {
           <p>
             {L(
               'একটি ডাকনাম, একটি ছবি (প্রাণী), একটি রং আর শ্রেণি। বড়রা চাইলে বয়স (বছরে), দেশ (শুরুতে বাংলাদেশ) আর জেলাও দিতে পারেন। প্রতিটি শিশু একটি শিক্ষার্থী কোড পায় (যেমন KG-7Q4M-2X)।',
-              'A nickname, a picture (an animal), a colour and the class. A grown-up may also add the age (in years), the country (Bangladesh to start with) and the district. Each child gets a student code (such as KG-7Q4M-2X).',
+              'A nickname, a picture (a cartoon animal), a colour and the class. A grown-up may also add the age (in years), the country (Bangladesh to start with) and the district. Each child gets a student code (such as KG-7Q4M-2X).',
             )}
           </p>
           <p>
             {L(
-              'পুরো নাম, জন্মদিন, ঠিকানা, ফোন নম্বর, শিশুর ছবি, জিপিএস অবস্থান বা আইপি ঠিকানা কখনো চাওয়া বা রাখা হয় না। অনুগ্রহ করে পুরো নাম লিখবেন না।',
-              'We never ask for or keep a full name, birthday, address, phone number, a photo of the child, GPS location or IP address. Please do not type a full name.',
+              'পুরো নাম, জন্মদিন, ঠিকানা, ফোন নম্বর, জিপিএস অবস্থান বা আইপি ঠিকানা কখনো চাওয়া বা রাখা হয় না। বড়রা চাইলে শিশুর প্রোফাইলে একটি নিজের ছবি বসাতে পারেন, কিন্তু সেটি শুধু এই ডিভাইসেই থাকে: আমরা তা পাই না, অ্যাকাউন্টে যায় না, লিডারবোর্ডেও দেখা যায় না। অনুগ্রহ করে পুরো নাম লিখবেন না।',
+              'We never ask for or keep a full name, birthday, address, phone number, GPS location or IP address. A grown-up may put a photo on a child’s profile, but it stays on that device only: we never receive it, it is not saved to the account and it is not shown on leaderboards. Please do not type a full name.',
             )}
           </p>
         </Part>

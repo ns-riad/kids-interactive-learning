@@ -96,6 +96,16 @@ Status: implemented 2026-12-16. The optional moving ticker remains deferred.
 - [x] Cover sizes reserve room for the extra row. Short desktop windows use horizontal Pre-School cards too.
 - [x] Checked all class shelves in both languages, short desktop windows, large screens and mobile.
 
+## Class shelf up to Class 5 (2026-12-17)
+
+- [x] Six classes (Pre-School to Class 5): one even row of six tabs on wide screens (1024 px and up), a class
+  button that opens a two-column menu on phones and tablets.
+- [x] Classes 3 to 5 show six subjects (Bangla, English, Math, Science, Bangladesh and Global Studies, Religion):
+  two per row on a phone, one row of six on a desktop. A book appears as soon as it is listed in `books`
+  (`src/content/curriculum/shelf.ts`); until then the card shows the cover with Baghu holding a "Coming soon"
+  board (`src/components/ShelfArt.tsx`). Class 3 covers come from the printed books (`public/covers`), Classes 4
+  and 5 use a drawn default cover in the subject's colours.
+
 ## Shortcut order and even layout (2026-12-17)
 
 - [x] Order by use, as the owner set it: Creative zone, Achievements, All quizzes, Leaderboards, Gradebook,

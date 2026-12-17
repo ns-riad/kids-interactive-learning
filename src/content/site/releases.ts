@@ -11,6 +11,15 @@ export const developer = {
 export const releaseNotes: { date: string; title: Bi; body: Bi; to: string }[] = [
   {
     date: releaseDate,
+    title: { en: 'New pictures and My profile', bn: 'নতুন ছবি আর আমার প্রোফাইল' },
+    body: {
+      en: 'Tap your picture to open your profile. Choose from 24 colourful animals, or a grown-up can add a photo that stays on this device only.',
+      bn: 'নিজের ছবিতে চাপ দিলে প্রোফাইল খোলে। ২৪টি রঙিন প্রাণী থেকে ছবি বাছো, অথবা বড়রা একটি নিজের ছবি দিতে পারেন, যা শুধু এই ডিভাইসেই থাকে।',
+    },
+    to: '/profile',
+  },
+  {
+    date: releaseDate,
     title: { en: 'Achievements, and classes up to 5', bn: 'অর্জন পাতা, আর পঞ্চম শ্রেণি পর্যন্ত' },
     body: {
       en: 'Stickers and medals now live together on the Achievements page, the home shortcuts are in a clearer order, and a learner can now be in any class up to Class 5.',

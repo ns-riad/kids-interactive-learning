@@ -49,10 +49,10 @@
   .home-shelf {
     margin-top: 0.75rem;
   }
-  .home-shelf a > span:first-child {
+  .home-shelf :is(a, .shelf-soon) > span:first-child {
     height: clamp(4.5rem, calc(100dvh - 43rem), 10rem);
   }
-  .home-shelf a {
+  .home-shelf :is(a, .shelf-soon) {
     gap: 0.5rem;
   }
   .home-shortcuts {
@@ -102,20 +102,20 @@
 
 /* Short laptop windows need book details beside the cover, instead of stacked below it. */
 @media (min-width: 960px) and (max-height: 760px) {
-  .home-books a {
+  .home-books :is(a, .shelf-soon) {
     flex-direction: row;
     align-items: center;
     gap: 0.75rem;
   }
-  .home-books a > span:first-child {
+  .home-books :is(a, .shelf-soon) > span:first-child {
     width: clamp(4.5rem, calc((100dvh - 35.5rem) * 0.6), 6.5rem);
     height: clamp(6rem, calc(100dvh - 35.5rem), 11rem);
   }
-  .home-books a > span:first-child img {
+  .home-books :is(a, .shelf-soon) > span:first-child img {
     object-fit: contain;
     object-position: center;
   }
-  .home-books a > span:last-child {
+  .home-books :is(a, .shelf-soon) > span:last-child {
     min-width: 0;
   }
 }
@@ -152,7 +152,7 @@
 
 /* Narrow desktops need more room for wrapped labels. */
 @media (min-width: 960px) and (max-width: 1100px) and (max-height: 760px) {
-  .home-books a > span:first-child {
+  .home-books :is(a, .shelf-soon) > span:first-child {
     width: 5rem;
     height: clamp(6rem, calc(100dvh - 38rem), 9rem);
   }
@@ -178,7 +178,7 @@
 }
 /* Taller windows: covers take the height that is left, so the screen is filled instead of leaving a gap. */
 @media (min-width: 960px) and (min-height: 761px) {
-  .home-shelf a > span:first-child { height: clamp(4.5rem, calc(100dvh - 45rem), 22rem); }
+  .home-shelf :is(a, .shelf-soon) > span:first-child { height: clamp(4.5rem, calc(100dvh - 45rem), 22rem); }
 }
 /* Short narrow desktops (960x680): a little less space under the shortcuts keeps the footer on screen. */
 @media (min-width: 960px) and (max-height: 700px) {
@@ -191,4 +191,12 @@
   .home-preschool a > span:first-child { width: 3rem; height: 3.5rem; }
   .home-preschool a > span:first-child > svg { width: 36px; height: 36px; }
   .home-preschool a > span:last-child > span:first-child { font-size: 1.125rem; }
+}
+
+/* Classes 3 to 5 have six subjects: one row of six on a desktop, cover above the title in every window height. */
+@media (min-width: 960px) {
+  .home-books.six { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.75rem; }
+  .home-books.six :is(a, .shelf-soon) { flex-direction: column; align-items: stretch; }
+  .home-books.six :is(a, .shelf-soon) > span:first-child { width: 100%; }
+  .home-books.six :is(a, .shelf-soon) > span:first-child img { object-fit: cover; object-position: top; }
 }

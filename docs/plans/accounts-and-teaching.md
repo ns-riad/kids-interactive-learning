@@ -41,6 +41,12 @@ games/... (live quiz)                      see docs/academy-play/ARCHITECTURE.md
 - [x] Drawings sync (2026-12-15): one document per coloured page, sent 8 seconds after the child stops colouring,
   newest copy wins, deletions travel as a marker, shrunk to fit the 1 MiB document limit. Rules tested.
 - [x] Signing out removes other families' students from the device; the grown-up chooses about their own.
+- [x] Profiles and pictures (2026-12-17): tapping a learner's picture opens `#/profile` (change name, picture and
+  class; buttons to switch learner or add one). The picture library opens from the picture itself as a sheet:
+  24 colour emoji animals (the same art as the stickers; the first 8 ids are the old ones, so saved profiles
+  keep their picture) on 6 background colours, or a photo from the device, cut to a 256 by 256 square and shown
+  round. The photo is kept in `khelaghor.photos` on that device only (`src/lib/progress/photos.ts`): never synced,
+  never sent to the registry, never on leaderboards; the privacy page says so.
 
 ## Not done
 

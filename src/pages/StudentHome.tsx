@@ -1,6 +1,6 @@
-import { Award, Blocks, BookOpen, CircleHelp, ClipboardList, Flame, Palette, Puzzle, Radio, RotateCcw, Star, Trophy, Users, Zap } from 'lucide-react'
+import { Award, Blocks, BookOpen, ChevronDown, CircleHelp, GraduationCap, ClipboardList, Flame, Palette, Puzzle, Radio, RotateCcw, Star, Trophy, Users, Zap } from 'lucide-react'
 import { motion, useReducedMotion } from 'framer-motion'
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { Avatar } from '../components/Avatar'
 import { Badge } from '../components/Badge'
@@ -9,9 +9,11 @@ import { Page } from '../components/Page'
 import { HomeFooter } from '../components/HomeFooter'
 import './StudentHome.css'
 import { WeeklyGoal } from '../components/WeeklyGoal'
+import { ComingSoonSign, PlaceholderCover } from '../components/ShelfArt'
+import { shelfFor, shelfSubjects, type ShelfItem } from '../content/curriculum/shelf'
 import { booksForClass, coverUrl, lessonById, quizItemById } from '../content/curriculum'
 import { modules } from '../content/activities'
-import { classNos, classTitle, subjectStyle } from '../content/curriculum/subjects'
+import { classNos, classTitle } from '../content/curriculum/subjects'
 import type { ClassNo } from '../content/curriculum/types'
 import { useT } from '../i18n/useT'
 import { now } from '../lib/clock'
@@ -23,6 +25,117 @@ import { currentStreak, dueIds } from '../lib/srs'
 
 const MotionLink = motion.create(Link)
 
+/** One subject on the shelf: the book with its progress, or its cover with a "coming soon" sign. */
+function ShelfCard({ item, compact }: { item: ShelfItem; compact: boolean }) {
+  const { L, N, pick } = useT()
+  const kid = useKid()
+  const s = shelfSubjects[item.subject]
+  const shape = `flex h-full rounded-[2rem] bg-white p-3 shadow-[0_6px_0_rgba(0,0,0,0.08)] ${compact ? 'flex-col items-stretch gap-2' : 'items-center gap-3 sm:flex-col sm:items-stretch'}`
+  const coverBox = `${s.bg} relative flex shrink-0 items-center justify-center overflow-hidden rounded-2xl ${compact ? 'h-36 w-full sm:h-40' : 'h-28 w-24 sm:h-40 sm:w-full'}`
+  const titleSize = compact ? 'text-xl' : 'text-2xl'
+  if (item.book) {
+    const b = item.book
+    const p = bookProgress(b, kid)
+    return (
+      <MotionLink to={`/book/${b.id}`} whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }} className={shape}>
+        <span className={coverBox}>
+          <img src={coverUrl(b)} alt="" loading="lazy" className="h-full w-full object-cover object-top opacity-95" />
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col gap-1">
+          <span className={`${titleSize} font-extrabold ${s.text}`}>{pick(s.title)}</span>
+          <span className="truncate text-base text-ink/60">{pick(b.title)}</span>
+          <span className="h-3 overflow-hidden rounded-full bg-cream">
+            <span className={`block h-full rounded-full ${s.bg}`} style={{ width: `${p.share * 100}%` }} />
+          </span>
+          <span className="text-sm text-ink/55">{L(`${N(p.done)}/${N(p.total)} পাঠ`, `${p.done}/${p.total} lessons`)}</span>
+        </span>
+      </MotionLink>
+    )
+  }
+  return (
+    <div className={`shelf-soon ${shape} cursor-default`} aria-label={`${pick(s.title)}: ${L('শীঘ্রই আসছে', 'Coming soon')}`}>
+      <span className={coverBox}>
+        {item.cover ? <img src={item.cover} alt="" loading="lazy" className="h-full w-full object-cover object-top opacity-60 saturate-50" /> : <PlaceholderCover subject={item.subject} />}
+        <span className="absolute inset-0 bg-gradient-to-t from-white/85 via-white/20 to-transparent" />
+        <ComingSoonSign className="absolute bottom-1 left-1/2 h-[74%] max-h-32 w-auto max-w-[80%] -translate-x-1/2" />
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col gap-1">
+        <span className={`${titleSize} font-extrabold ${s.text}`}>{pick(s.title)}</span>
+        <span className="truncate text-base text-ink/60">{pick(s.book)}</span>
+        <span className="mt-auto self-start rounded-full bg-cream px-3 py-0.5 text-sm font-bold text-ink/55">{L('শীঘ্রই আসছে', 'Coming soon')}</span>
+      </span>
+    </div>
+  )
+}
+
+/** The class shelf to show: a menu on phones and tablets, six even tabs on a wide screen. */
+function ClassPicker({ value, onChange }: { value: ClassNo; onChange: (c: ClassNo) => void }) {
+  const { L, pick } = useT()
+  const [open, setOpen] = useState(false)
+  const box = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!open) return
+    const close = (e: PointerEvent) => !box.current?.contains(e.target as Node) && setOpen(false)
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    document.addEventListener('pointerdown', close)
+    document.addEventListener('keydown', esc)
+    return () => {
+      document.removeEventListener('pointerdown', close)
+      document.removeEventListener('keydown', esc)
+    }
+  }, [open])
+  return (
+    <>
+      <div role="tablist" aria-label={L('শ্রেণি', 'Class')} className="hidden grid-cols-6 gap-1 rounded-full bg-white/80 p-1 shadow lg:grid">
+        {classNos.map((c) => (
+          <button
+            key={c}
+            role="tab"
+            aria-selected={value === c}
+            onClick={() => onChange(c)}
+            className={`rounded-full px-3 py-1.5 text-base font-bold whitespace-nowrap transition-colors ${value === c ? 'bg-ink text-white shadow' : 'hover:bg-cream'}`}
+          >
+            {pick(classTitle(c))}
+          </button>
+        ))}
+      </div>
+      <div ref={box} className="relative lg:hidden">
+        <button
+          type="button"
+          onClick={() => setOpen(!open)}
+          aria-haspopup="listbox"
+          aria-expanded={open}
+          className="lift flex items-center gap-2 rounded-full bg-ink py-2 pl-4 pr-3 text-lg font-bold whitespace-nowrap text-white shadow"
+        >
+          <GraduationCap size={20} className="shrink-0" />
+          {pick(classTitle(value))}
+          <ChevronDown size={20} className={`shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
+        </button>
+        {open && (
+          <ul role="listbox" className="absolute right-0 z-30 mt-2 grid w-72 grid-cols-2 gap-2 rounded-3xl bg-white p-2 shadow-xl">
+            {classNos.map((c) => (
+              <li key={c}>
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected={value === c}
+                  onClick={() => {
+                    onChange(c)
+                    setOpen(false)
+                  }}
+                  className={`w-full rounded-2xl px-2 py-2.5 text-center text-base font-bold ${value === c ? 'bg-ink text-white' : 'bg-cream/70 hover:bg-cream'}`}
+                >
+                  {pick(classTitle(c))}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </>
+  )
+}
+
 /** The child's home: streak, points, review, continue, and their books. */
 export function StudentHome() {
   const { L, N, pick, t } = useT()
@@ -30,11 +143,7 @@ export function StudentHome() {
   const kid = useKid()
   const reduce = useReducedMotion()
   const profile = data.profiles.find((p) => p.id === data.activeId)
-  // The shelf offers Pre-School and every class that has books; a learner in a class whose books are
-  // not added yet (Class 3 to 5) starts on the highest class that has them.
-  const shelves = classNos.filter((c) => c === 0 || booksForClass(c).length > 0)
-  const ownClass = profile?.classNo ?? 1
-  const [shelf, setShelf] = useState<ClassNo>(shelves.includes(ownClass) ? ownClass : shelves[shelves.length - 1])
+  const [shelf, setShelf] = useState<ClassNo>(profile?.classNo ?? 1)
 
   // On large screens the home grows with the window (see StudentHome.css, html.home-scale).
   useEffect(() => {
@@ -48,6 +157,7 @@ export function StudentHome() {
   const due = dueIds(kid.cards, t0, 100).filter((id) => quizItemById(id)).length
   const streak = currentStreak(kid.streak, t0)
   const books = booksForClass(shelf)
+  const items = shelfFor(shelf)
   const last = kid.lastLessonId ? lessonById(kid.lastLessonId) : undefined
   // Pre-School has no textbook: until a lesson is opened, "Start" leads to its games.
   const cont = last ?? (profile.classNo === 0 ? null : nextLesson(books[0] ?? booksForClass(1)[0], kid))
@@ -67,7 +177,7 @@ export function StudentHome() {
       <FloatingBackdrop />
       <div className="home-summary">
         <section className="mt-2 flex items-center gap-3">
-          <Link to="/profiles" title={L('শিক্ষার্থী বদলাও', 'Switch learner')}>
+          <Link to="/profile" title={L('আমার প্রোফাইল', 'My profile')}>
             <Avatar profile={profile} size={72} className="transition-transform hover:scale-110" />
           </Link>
           <div className="min-w-0">
@@ -109,21 +219,10 @@ export function StudentHome() {
         </section>
       </div>
       <section className="home-shelf mt-6">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center justify-between gap-3">
           <h2 className="text-2xl font-extrabold">{L('আমার বই', 'My books')}</h2>
-          <div className="flex gap-2">
-            {shelves.map((c) => (
-              <button key={c} onClick={() => setShelf(c)} className={`lift rounded-full px-4 py-1.5 text-lg font-bold shadow ${shelf === c ? 'bg-ink text-white' : 'bg-white'}`}>
-                {pick(classTitle(c))}
-              </button>
-            ))}
-          </div>
+          <ClassPicker value={shelf} onChange={setShelf} />
         </div>
-        {!shelves.includes(profile.classNo) && (
-          <p className="mt-2 rounded-2xl bg-white/80 px-4 py-2 text-base text-ink/70 shadow-sm">
-            {L(`${classTitle(profile.classNo).bn}র বই শীঘ্রই আসছে। ততক্ষণ এই বইগুলো দিয়ে শিখি।`, `${classTitle(profile.classNo).en} books are coming soon. Until then, learn with these books.`)}
-          </p>
-        )}
         {shelf === 0 && (
           <div className="home-preschool mt-3 grid grid-cols-1 gap-4 sm:grid-cols-4">
             {modules.map((m, i) => {
@@ -162,39 +261,21 @@ export function StudentHome() {
             })}
           </div>
         )}
-        <div className="home-books mt-3 grid grid-cols-1 gap-4 sm:grid-cols-3">
-          {books.map((b, i) => {
-            const s = subjectStyle[b.subject]
-            const p = bookProgress(b, kid)
-            return (
+        {shelf !== 0 && (
+          <div className={`home-books mt-3 grid gap-4 ${items.length > 3 ? 'six grid-cols-2 gap-3 sm:grid-cols-3' : 'grid-cols-1 sm:grid-cols-3'}`}>
+            {items.map((item, i) => (
               <motion.div
-                key={b.id}
+                key={item.subject}
+                className="h-full"
                 initial={{ y: 20, opacity: 0 }}
                 animate={reduce ? { y: 0, opacity: 1 } : { y: [0, -6, 0], opacity: 1 }}
                 transition={{ opacity: { delay: i * 0.08 }, y: reduce ? { delay: i * 0.08 } : { duration: 3.4 + i * 0.4, repeat: Infinity, ease: 'easeInOut' } }}
               >
-                <MotionLink
-                  to={`/book/${b.id}`}
-                  whileHover={{ scale: 1.03 }}
-                  whileTap={{ scale: 0.97 }}
-                  className="flex items-center gap-3 rounded-[2rem] bg-white p-3 shadow-[0_6px_0_rgba(0,0,0,0.08)] sm:flex-col sm:items-stretch"
-                >
-                  <span className={`${s.bg} relative flex h-28 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl sm:h-40 sm:w-full`}>
-                    <img src={coverUrl(b)} alt="" loading="lazy" className="h-full w-full object-cover object-top opacity-95" />
-                  </span>
-                  <span className="flex min-w-0 flex-1 flex-col gap-1">
-                    <span className={`text-2xl font-extrabold ${s.text}`}>{pick(s.title)}</span>
-                    <span className="truncate text-base text-ink/60">{pick(b.title)}</span>
-                    <span className="h-3 overflow-hidden rounded-full bg-cream">
-                      <span className={`block h-full rounded-full ${s.bg}`} style={{ width: `${p.share * 100}%` }} />
-                    </span>
-                    <span className="text-sm text-ink/55">{L(`${N(p.done)}/${N(p.total)} পাঠ`, `${p.done}/${p.total} lessons`)}</span>
-                  </span>
-                </MotionLink>
+                <ShelfCard item={item} compact={items.length > 3} />
               </motion.div>
-            )
-          })}
-        </div>
+            ))}
+          </div>
+        )}
       </section>
 
       <section className="home-shortcuts mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">

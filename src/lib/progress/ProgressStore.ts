@@ -8,7 +8,33 @@ import type { AgeBand, Lang } from '../types'
  * lib/cloud/sync.ts copies it to and from their account.
  */
 
-export const avatarIds = ['cat', 'dog', 'rabbit', 'bird', 'fish', 'turtle', 'squirrel', 'snail'] as const
+/** Picture ids. The first eight are the original ones, so saved profiles keep their picture. */
+export const avatarIds = [
+  'cat',
+  'dog',
+  'rabbit',
+  'bird',
+  'fish',
+  'turtle',
+  'squirrel',
+  'snail',
+  'tiger',
+  'lion',
+  'panda',
+  'fox',
+  'koala',
+  'bear',
+  'unicorn',
+  'frog',
+  'monkey',
+  'penguin',
+  'owl',
+  'octopus',
+  'dolphin',
+  'butterfly',
+  'elephant',
+  'peacock',
+] as const
 export type AvatarId = (typeof avatarIds)[number]
 export const avatarColors = ['#ff8a3d', '#4aa8ff', '#3bb273', '#e0526b', '#8e6cf0', '#e8a400'] as const
 

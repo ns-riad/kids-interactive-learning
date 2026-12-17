@@ -26,7 +26,7 @@ import { Parents } from './pages/Parents'
 import { Privacy } from './pages/Privacy'
 import { PreSchool } from './pages/PreSchool'
 import { PreschoolQuiz } from './pages/PreschoolQuiz'
-import { Profiles } from './pages/Profiles'
+import { MyProfile, Profiles } from './pages/Profiles'
 import { Quizzes } from './pages/Quizzes'
 import { Review } from './pages/Review'
 import { Stickers } from './pages/Stickers'
@@ -278,6 +278,7 @@ export default function App() {
               <Route key={p} path={p} element={<ToPreschool />} />
             ))}
             <Route path="/leaderboards" element={<Leaderboards />} />
+            <Route path="/profile" element={<MyProfile />} />
             <Route path="/achievements" element={<Stickers />} />
             {/* Older links and installed shortcuts still open the achievements page. */}
             <Route path="/stickers" element={<Stickers />} />

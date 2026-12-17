@@ -103,13 +103,20 @@ export function Explore() {
       )}
 
       <h2 className="mt-6 text-2xl font-extrabold text-ink/60">{L('শীঘ্রই আসছে', 'Coming soon')}</h2>
-      <div className="mt-3 flex flex-wrap gap-2 pb-6">
+      {/* Three equal tiles in one row, so the row is even in both languages. */}
+      <ul className="mt-3 grid grid-cols-3 gap-2 pb-6 sm:gap-3">
         {upcoming.map(({ icon: Icon, title }) => (
-          <span key={title.en} className="flex items-center gap-2 rounded-full bg-white/60 px-4 py-2 text-lg font-bold text-ink/55">
-            <Icon size={20} /> {pick(title)}
-          </span>
+          <li
+            key={title.en}
+            className="flex flex-col items-center justify-center gap-2 rounded-3xl border-2 border-dashed border-ink/15 bg-white/60 px-2 py-4 text-center text-base leading-snug font-bold text-ink/60 sm:flex-row sm:text-lg"
+          >
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-white text-grape shadow-sm">
+              <Icon size={22} />
+            </span>
+            {pick(title)}
+          </li>
         ))}
-      </div>
+      </ul>
     </Page>
   )
 }

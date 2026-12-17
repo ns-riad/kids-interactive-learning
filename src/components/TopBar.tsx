@@ -74,7 +74,7 @@ export function TopBar({ title, backTo }: { title?: string; backTo?: string }) {
       </h1>
 
       {profile && (
-        <Link to="/profiles" onClick={stopSpeaking} className="hidden shrink-0 sm:block" title={profile.name} aria-label={profile.name}>
+        <Link to="/profile" onClick={stopSpeaking} className="hidden shrink-0 sm:block" title={profile.name} aria-label={profile.name}>
           <Avatar profile={profile} size={48} className="transition-transform hover:scale-110" />
         </Link>
       )}

@@ -1,15 +1,17 @@
-import { Check, Plus, ShieldCheck } from 'lucide-react'
+import { Pencil, Plus, ShieldCheck, UserPlus, Users } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { Avatar, avatarIcons } from '../components/Avatar'
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
+import { Avatar } from '../components/Avatar'
+import { AvatarPicker } from '../components/AvatarPicker'
 import { Mascot } from '../components/Mascot'
 import { Page } from '../components/Page'
 import { classNos, classTitle } from '../content/curriculum/subjects'
 import { ages, countries, DEFAULT_COUNTRY, districtsByDivision } from '../content/site/places'
 import { useT } from '../i18n/useT'
-import { useProgress, useStore } from '../lib/progress/ProgressContext'
-import { avatarColors, avatarIds, type Profile } from '../lib/progress/ProgressStore'
+import { useProfile, useProgress, useStore } from '../lib/progress/ProgressContext'
+import { setPhoto, usePhoto } from '../lib/progress/photos'
+import { avatarColors, type Profile } from '../lib/progress/ProgressStore'
 
 /** "Who is learning?": pick a child, or add one. */
 export function Profiles() {
@@ -17,7 +19,8 @@ export function Profiles() {
   const { profiles } = useProgress()
   const store = useStore()
   const navigate = useNavigate()
-  const [adding, setAdding] = useState(profiles.length === 0)
+  const [params] = useSearchParams()
+  const [adding, setAdding] = useState(profiles.length === 0 || params.get('add') === '1')
 
   if (adding) {
     return (
@@ -25,8 +28,9 @@ export function Profiles() {
         <div className="mx-auto max-w-xl py-4">
           {profiles.length === 0 && <Mascot size={100} say={L('স্বাগতম! তোমার নাম কী?', 'Welcome! What is your name?')} className="mx-auto" />}
           <ProfileForm
-            onSave={(p) => {
-              store.addProfile(p)
+            onSave={(p, photo) => {
+              const id = store.addProfile(p)
+              if (photo) setPhoto(id, photo)
               navigate('/')
             }}
           />
@@ -70,15 +74,55 @@ export function Profiles() {
   )
 }
 
+/** "My profile": tapping a learner's picture opens their own details to change, with a way to switch learner. */
+export function MyProfile() {
+  const { L } = useT()
+  const profile = useProfile()
+  const store = useStore()
+  const navigate = useNavigate()
+  if (!profile) return <Navigate to="/profiles" replace />
+  const link = 'lift flex items-center justify-center gap-2 rounded-full bg-white px-2 py-2.5 text-center text-base leading-tight font-bold whitespace-nowrap shadow sm:text-lg'
+  return (
+    <Page title={L('আমার প্রোফাইল', 'My profile')} backTo="/">
+      <div className="mx-auto max-w-xl py-4">
+        <div className="grid grid-cols-2 gap-3">
+          <Link to="/profiles" className={link}>
+            <Users size={20} className="shrink-0 text-sky" /> {L('শিক্ষার্থী বদলাও', 'Switch learner')}
+          </Link>
+          <Link to="/profiles?add=1" className={link}>
+            <UserPlus size={20} className="shrink-0 text-leaf" /> {L('নতুন শিক্ষার্থী', 'Add a learner')}
+          </Link>
+        </div>
+        <ProfileForm
+          key={profile.id}
+          id={profile.id}
+          initial={profile}
+          saveLabel={L('রাখুন', 'Save')}
+          onSave={(patch, photo) => {
+            store.updateProfile(profile.id, patch)
+            setPhoto(profile.id, photo)
+            navigate('/')
+          }}
+        />
+      </div>
+    </Page>
+  )
+}
+
 type Draft = Omit<Profile, 'id' | 'createdAt'>
 
 const field = 'flex flex-col gap-1 text-lg font-bold'
 const select = 'w-full rounded-2xl border-2 border-ink/15 bg-white px-3 py-2 text-lg font-normal leading-normal focus:border-sky focus:outline-none'
 
 /** Name, picture, colour and class for a learner. Only a first name or nickname is asked for. */
-export function ProfileForm({ initial, onSave, saveLabel }: { initial?: Draft; onSave: (p: Draft) => void; saveLabel?: string }) {
+export function ProfileForm({ id, initial, onSave, saveLabel }: { id?: string; initial?: Draft; onSave: (p: Draft, photo: string | null) => void; saveLabel?: string }) {
   const { L, N, pick } = useT()
-  const [p, setP] = useState<Draft>(initial ?? { name: '', avatar: 'cat', color: avatarColors[0], classNo: 1, country: DEFAULT_COUNTRY })
+  const [p, setP] = useState<Draft>(initial ?? { name: '', avatar: 'tiger', color: avatarColors[0], classNo: 1, country: DEFAULT_COUNTRY })
+  const saved = usePhoto(id)
+  // undefined: keep the saved photo; null: no photo; a string: the new photo.
+  const [photoDraft, setPhotoDraft] = useState<string | null | undefined>(undefined)
+  const photo = photoDraft === undefined ? (saved ?? null) : photoDraft
+  const [picking, setPicking] = useState(false)
   const set = (patch: Partial<Draft>) => setP((x) => ({ ...x, ...patch }))
   const chip = (on: boolean) => `lift w-full rounded-full px-2 py-2 text-center text-xl leading-snug font-bold shadow ${on ? 'bg-tiger text-white' : 'bg-white'}`
 
@@ -88,53 +132,38 @@ export function ProfileForm({ initial, onSave, saveLabel }: { initial?: Draft; o
       onSubmit={(e) => {
         e.preventDefault()
         const country = p.country ?? DEFAULT_COUNTRY
-        onSave({ ...p, name: p.name.trim().slice(0, 20), country, district: country === 'BD' ? p.district : undefined })
+        onSave({ ...p, name: p.name.trim().slice(0, 20), country, district: country === 'BD' ? p.district : undefined }, photo)
       }}
     >
-      <div className="flex justify-center">
-        <Avatar profile={p} size={110} />
+      {/* The picture library opens from the picture itself, keeping the form short. */}
+      <div className="flex flex-col items-center gap-2">
+        <button type="button" onClick={() => setPicking(true)} className="group relative rounded-full" aria-label={L('ছবি বদলাও', 'Change picture')}>
+          {photo ? <img src={photo} alt="" className="size-[110px] rounded-full object-cover shadow" /> : <Avatar profile={p} size={110} />}
+          <span className="absolute right-0 bottom-0 flex size-10 items-center justify-center rounded-full border-4 border-white bg-tiger text-white shadow transition-transform group-hover:scale-110">
+            <Pencil size={18} />
+          </span>
+        </button>
+        <button type="button" onClick={() => setPicking(true)} className="text-base font-bold text-sky underline-offset-4 hover:underline">
+          {L('ছবি বদলাও', 'Change picture')}
+        </button>
       </div>
+      {picking && (
+        <AvatarPicker
+          value={{ avatar: p.avatar, color: p.color, photo }}
+          onClose={() => setPicking(false)}
+          onDone={(v) => {
+            set({ avatar: v.avatar, color: v.color })
+            setPhotoDraft(v.photo)
+            setPicking(false)
+          }}
+        />
+      )}
       <label className="flex flex-col gap-1 text-xl font-bold">
         {L('নাম বা ডাকনাম', 'Name or nickname')}
-        <input value={p.name} onChange={(e) => set({ name: e.target.value })} maxLength={20} required className="rounded-2xl border-2 border-ink/15 px-4 py-2 text-2xl font-normal" autoFocus />
+        <input value={p.name} onChange={(e) => set({ name: e.target.value })} maxLength={20} required className="rounded-2xl border-2 border-ink/15 px-4 py-2 text-2xl font-normal" autoFocus={!id} />
         <span className="text-sm font-normal text-ink/55">{L('শুধু ডাকনাম দিন, পুরো নাম নয়।', 'A first name or nickname only, never a full name.')}</span>
       </label>
-      <fieldset>
-        <legend className="mb-2 text-xl font-bold">{L('ছবি', 'Picture')}</legend>
-        <div className="grid w-fit grid-cols-4 gap-2 sm:grid-cols-8">
-          {avatarIds.map((a) => {
-            const Icon = avatarIcons[a]
-            return (
-              <button
-                type="button"
-                key={a}
-                onClick={() => set({ avatar: a })}
-                aria-label={a}
-                className={`lift flex h-14 w-14 items-center justify-center rounded-full shadow ${p.avatar === a ? 'bg-ink text-white' : 'bg-cream'}`}
-              >
-                <Icon size={28} />
-              </button>
-            )
-          })}
-        </div>
-      </fieldset>
-      <fieldset>
-        <legend className="mb-2 text-xl font-bold">{L('রং', 'Colour')}</legend>
-        <div className="grid w-fit grid-cols-6 gap-2">
-          {avatarColors.map((c) => (
-            <button
-              type="button"
-              key={c}
-              onClick={() => set({ color: c })}
-              aria-label={c}
-              className="lift flex h-12 w-12 items-center justify-center rounded-full text-white shadow"
-              style={{ background: c }}
-            >
-              {p.color === c && <Check size={24} strokeWidth={3} />}
-            </button>
-          ))}
-        </div>
-      </fieldset>
+
       <fieldset>
         <legend className="mb-2 text-xl font-bold">{L('কোন শ্রেণি?', 'Which class?')}</legend>
         {/* Six classes in equal cells: two per row on a phone, three on a wider screen. */}

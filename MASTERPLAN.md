@@ -4,14 +4,14 @@ The single place to see what this project is, what is done and what comes next.
 **Read this file first before any work**, then the module plan you will work on.
 **Update it in the same change** whenever you finish, start or re-plan something (see section 8, "How to work on this project").
 
-Last updated: 2026-12-17 (UI consistency round)
+Last updated: 2026-12-17 (Class 3 Bangla added)
 
 ---
 
 ## 1. What the project is
 
-An interactive, free, Bangla-first version of the six official NCTB textbooks (Class 1 and Class 2: Bangla,
-English, Math), plus a Pre-School class (ages 1 to 6), with a Duolingo-style learning loop, a teacher and parent
+An interactive, free, Bangla-first version of the seven official NCTB textbooks (Class 1 and Class 2: Bangla,
+English, Math; Class 3: Bangla), plus a Pre-School class (ages 1 to 6), with a Duolingo-style learning loop, a teacher and parent
 area, drawing on book pages, rewards, and a live classroom quiz.
 
 - Site: GitHub Pages (`.github/workflows/deploy.yml`), HashRouter, installable PWA, works offline.
@@ -32,13 +32,13 @@ area, drawing on book pages, rewards, and a live classroom quiz.
 Khelaghor Kids
 ├── Platform and app shell ................................ [x]  (this file, section 6)
 │   └── Homepage fit, footer and update notices ............ [x]  docs/plans/homepage.md
-├── Textbooks: 6 books, every lesson ...................... [~]  docs/plans/textbooks.md
+├── Textbooks: 7 books, every lesson ...................... [~]  docs/plans/textbooks.md
 │   ├── Book pages, reader, lesson player ................. [x]
-│   ├── Quizzes for every lesson (2,081 questions) ........ [x]
+│   ├── Quizzes for every lesson (2,226 questions) ........ [x]
 │   ├── Interactive steps: Bangla, English (all lessons) .. [x]
 │   ├── Interactive steps: Math (40 of 40 lessons) ........ [x]
-│   ├── Explore-further items per lesson (4 of 213) ....... [~]
-│   ├── Teacher notes per lesson (213 of 213) ............. [x]  docs/plans/teacher-notes.md
+│   ├── Explore-further items per lesson (4 of 242) ....... [~]
+│   ├── Teacher notes per lesson (242 of 242) ............. [x]  docs/plans/teacher-notes.md
 │   └── Owner check of text against the printed books ..... [ ]
 ├── Learning engine: spaced repetition, review, grades .... [x]  docs/plans/textbooks.md#learning-engine
 ├── Pre-School (class 0) .................................. [x]  docs/plans/preschool.md
@@ -106,7 +106,9 @@ Done in this round (2026-12-16):
 
 The owner may reorder this list. Take the top item that is not blocked.
 
-1. **Owner check of lessons** against the printed books, book by book: lesson text, words and quiz answers, and
+1. **Class 3 books, one at a time**: Bangla is complete (29 lessons, 145 questions, parent notes and original page images). Next: English, then Math and Science from the supplied PDFs. [textbooks.md](docs/plans/textbooks.md#class-3-rollout-2026-12-17)
+
+   **Owner check of lessons** against the printed books, book by book: lesson text, words and quiz answers, and
    now also the Math steps on each page. [textbooks.md: review](docs/plans/textbooks.md#owner-review)
 2. **Deploy the Firestore rules** with this release (analytics phase F adds the question difficulty document), add
    the `FIREBASE_SERVICE_ACCOUNT` secret for the daily job, make yourself admin and run the account backfill: steps in [analytics-and-leaderboards.md, owner setup](docs/plans/analytics-and-leaderboards.md#owner-setup-once).
@@ -127,9 +129,10 @@ The owner may reorder this list. Take the top item that is not blocked.
 ## 6. Platform and app shell (done)
 
 - [x] Routes: `/` (learner home), `/profiles`, `/book/:bookId`, `/book/:bookId/:no` (lesson player), `/review`,
-  `/quizzes`, `/grades`, `/explore`, `/teach`, `/preschool/...`, `/achievements` (old `/stickers` still works), `/drawings`, `/parents`, `/play/...`
+  `/quizzes`, `/grades`, `/explore`, `/teach`, `/preschool/...`, `/achievements` (old `/stickers` still works), `/profile`, `/drawings`, `/parents`, `/play/...`
   (live quiz, lazy-loaded). Old v1 routes redirect.
-- [x] Child profiles on the device (nickname and avatar only), several children per device.
+- [x] Child profiles on the device (nickname and avatar only), several children per device. Tapping the picture
+  opens My profile; 24 colour emoji pictures or a device-only photo (2026-12-17, [accounts-and-teaching.md](docs/plans/accounts-and-teaching.md)).
 - [x] Progress store v2 in localStorage (`khelaghor.progress.v2`) with migration from v1. Shape: see
   `src/lib/progress/ProgressStore.ts`.
 - [x] Bangla and English interface; Bangla digits in Bangla mode; switching language updates every screen at once,
@@ -150,11 +153,14 @@ The owner may reorder this list. Take the top item that is not blocked.
   page error shows a friendly Reload / Home card (`src/components/PageGuard.tsx`), and the live quiz shows
   "Opening…" while it downloads. Checked by publishing a second build while an old page was open.
 - [x] Responsive layouts checked on phone (390 px), tablet and desktop (1280 px) in both languages.
-- [x] UI consistency round (2026-12-17): learners can be in any class up to Class 5 (books for 3 to 5 come
+- [x] UI consistency round (2026-12-17): learners can be in any class up to Class 5 (Class 3 Bangla is now available; remaining Class 3 books and Classes 4 to 5 come
   later); even grids for class, picture and colour choices; Gradebook learner dropdown and two-line subject
   bars; Creative zone header as three fact tiles; Live quiz PIN box no longer opens the keyboard; tidy report
   rows; no sideways scrolling on All quizzes; short English leaderboard period names. Phone and desktop checked
   in both languages with the same component sizes.
+- [x] Second UI round (2026-12-17): All quizzes folds by class, then subject (all closed at first); home shelf
+  for every class up to 5 with "Coming soon" covers ([homepage.md](docs/plans/homepage.md)); even Coming soon
+  tiles in the Creative zone; My profile page and the new picture library.
 
 ## 7. Standing decisions and constraints
 
