@@ -11,6 +11,7 @@ import { Center, Leaderboard, Podium, QrCode, TimerRing, useTick } from '../comp
 import { useHostGame } from '../components/useHostGame'
 import { joinUrl } from '../engine/names'
 import { timeLeft } from '../firebase/api'
+import { ClassGoal } from '../components/ClassGoal'
 import { playerRows, RaceTrack, teamRows } from '../components/Race'
 import { maxScore } from '../engine/score'
 import { TeamDot, TeamStandings, TeamWinner } from '../components/Teams'
@@ -45,6 +46,12 @@ function BigScreen() {
 
   const phase = g.state.phase
   const q = g.state.q
+  const goal = (ended: boolean) =>
+    g.game.goal > 0 && board && (ended || board.q === q) ? (
+      <div className="mx-auto w-full max-w-3xl">
+        <ClassGoal board={board} questions={g.questions} streak={g.settings.streak} target={g.game.goal} ended={ended} big />
+      </div>
+    ) : null
   const question = g.questions[q]
   const link = joinUrl(g.pin)
   let body
@@ -96,11 +103,18 @@ function BigScreen() {
         {phase === 'paused' && <p className="text-center text-4xl font-extrabold text-grape">{L('একটু বিরতি', 'Paused')}</p>}
       </div>
     )
-  else if (phase === 'reveal' && question) body = <QuestionView q={question} reveal={g.reveal} big />
+  else if (phase === 'reveal' && question)
+    body = (
+      <div className="flex flex-col gap-6">
+        <QuestionView q={question} reveal={g.reveal} big />
+        {goal(false)}
+      </div>
+    )
   else if (phase === 'leaderboard')
     body = (
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 text-2xl">
         <h2 className="text-center text-5xl font-extrabold">{L('স্কোর তালিকা', 'Leaderboard')}</h2>
+        {goal(false)}
         {board && g.game.race ? (
           <RaceTrack rows={board.teams ? teamRows(board.teams, lang) : playerRows(board.top.slice(0, 6))} max={maxScore(g.questions, g.settings.streak)} big />
         ) : (
@@ -113,6 +127,7 @@ function BigScreen() {
     body = (
       <div className="flex flex-col gap-8 text-center">
         <h2 className="text-6xl font-extrabold">{g.title}</h2>
+        <div className="mx-auto w-full max-w-3xl">{goal(true)}</div>
         {board?.teams && <TeamWinner rows={board.teams} />}
         {board && <Podium rows={board.top.slice(0, 3)} lang={lang} />}
         {board?.teams && (

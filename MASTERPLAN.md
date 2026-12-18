@@ -4,14 +4,14 @@ The single place to see what this project is, what is done and what comes next.
 **Read this file first before any work**, then the module plan you will work on.
 **Update it in the same change** whenever you finish, start or re-plan something (see section 8, "How to work on this project").
 
-Last updated: 2026-12-17 (Class 3 Bangla, English, Math, Science and Global Studies; Bangladeshi grades, synced learner photo, realistic medals, glass navigation, lesson page and quiz buttons; live quiz long answers, team mode, series with bonus marks and best N of M, race view)
+Last updated: 2026-12-17 (Class 3 Bangla, English, Math, Science, Global Studies and Religion; Bangladeshi grades, synced learner photo, realistic medals, glass navigation, lesson page and quiz buttons; live quiz long answers, team mode, series with bonus marks and best N of M, race view, class goal)
 
 ---
 
 ## 1. What the project is
 
-An interactive, free, Bangla-first version of the eleven official NCTB textbooks (Class 1 and Class 2: Bangla,
-English, Math; Class 3: Bangla, English, Math, Science, Global Studies), plus a Pre-School class (ages 1 to 6), with a Duolingo-style learning loop, a teacher and parent
+An interactive, free, Bangla-first version of the twelve official NCTB textbooks (Class 1 and Class 2: Bangla,
+English, Math; Class 3: Bangla, English, Math, Science, Global Studies, Religion), plus a Pre-School class (ages 1 to 6), with a Duolingo-style learning loop, a teacher and parent
 area, drawing on book pages, rewards, and a live classroom quiz.
 
 - Site: GitHub Pages (`.github/workflows/deploy.yml`), HashRouter, installable PWA, works offline.
@@ -32,13 +32,13 @@ area, drawing on book pages, rewards, and a live classroom quiz.
 Khelaghor Kids
 ├── Platform and app shell ................................ [x]  (this file, section 6)
 │   └── Homepage fit, footer and update notices ............ [x]  docs/plans/homepage.md
-├── Textbooks: 11 books, every lesson ..................... [~]  docs/plans/textbooks.md
+├── Textbooks: 12 books, every lesson ..................... [~]  docs/plans/textbooks.md
 │   ├── Book pages, reader, lesson player ................. [x]
-│   ├── Quizzes for every lesson (2,993 questions) ........ [x]
-│   ├── Interactive steps: Bangla, English, Science, BGS .. [x]
+│   ├── Quizzes for every lesson (3,053 questions) ........ [x]
+│   ├── Interactive steps: Bangla, English, Science, BGS, Religion [x]
 │   ├── Interactive steps: Math (53 of 53 lessons) ........ [x]
-│   ├── Explore-further items per lesson (4 of 319) ....... [~]
-│   ├── Teacher notes per lesson (319 of 319) ............. [x]  docs/plans/teacher-notes.md
+│   ├── Explore-further items per lesson (4 of 324) ....... [~]
+│   ├── Teacher notes per lesson (324 of 324) ............. [x]  docs/plans/teacher-notes.md
 │   └── Owner check of text against the printed books ..... [ ]
 ├── Learning engine: spaced repetition, review, grades .... [x]  docs/plans/textbooks.md#learning-engine
 ├── Pre-School (class 0) .................................. [x]  docs/plans/preschool.md
@@ -95,7 +95,7 @@ Done in this round (2026-12-16):
 
 | Stream | Result | Plan |
 |---|---|---|
-| A | Live quiz: fill in the blanks, number answer, pair matching, sorting into groups, pin on a picture, listen and answer; homework games with a closing time; solo practice; long answers marked by the teacher; team mode; series with bonus marks and best N of M; race view | [IMPLEMENTATION_PROGRESS.md](docs/academy-play/IMPLEMENTATION_PROGRESS.md) |
+| A | Live quiz: fill in the blanks, number answer, pair matching, sorting into groups, pin on a picture, listen and answer; homework games with a closing time; solo practice; long answers marked by the teacher; team mode; series with bonus marks and best N of M; race view; class goal | [IMPLEMENTATION_PROGRESS.md](docs/academy-play/IMPLEMENTATION_PROGRESS.md) |
 | B | Math interactive steps for all 40 Class 1 and 2 Math lessons (16 step kinds), Math teacher notes | [textbooks.md](docs/plans/textbooks.md#math-interactive-steps) |
 | C | Teacher notes for all 173 Bangla and English lessons | [teacher-notes.md](docs/plans/teacher-notes.md) |
 | D | Teacher word cards shown to linked students, privacy page, progress backup and restore | [accounts-and-teaching.md](docs/plans/accounts-and-teaching.md) |
@@ -106,7 +106,7 @@ Done in this round (2026-12-16):
 
 The owner may reorder this list. Take the top item that is not blocked.
 
-1. **Class 3 books, one at a time**: Bangla, English, Math, Science and Global Studies are complete (106 lessons, 912 questions, parent notes and original page images). Next: Religion from the supplied PDF. [textbooks.md](docs/plans/textbooks.md#class-3-rollout-2026-12-17)
+1. **Class 3 books, one at a time**: All six subjects (Bangla, English, Math, Science, Global Studies and Religion) are complete (111 lessons, 972 questions, parent notes and original page images). [textbooks.md](docs/plans/textbooks.md#class-3-rollout-2026-12-17)
 
    **Owner check of lessons** against the printed books, book by book: lesson text, words and quiz answers, and
    now also the Math steps on each page. [textbooks.md: review](docs/plans/textbooks.md#owner-review)
@@ -118,8 +118,8 @@ The owner may reorder this list. Take the top item that is not blocked.
    step-by-step drawing, magic squares. Owned by the Explore work. [explore.md](docs/plans/explore.md)
 4. **Pre-School quiz voice clips** (231 clips, about 7,100 characters): blocked on the ElevenLabs monthly
    quota. Run `npm run voices -- --book=preschool --quiz` when it resets. [voice.md](docs/plans/voice.md)
-5. **Live quiz next**: Phase 4 adventure and cooperative modes, then Phases 5 to 10. Long answers, team mode,
-   series with bonus marks and best N of M, and the race view are done (2026-12-17). The owner may later run the live quiz as a standalone site for university teaching: keep it
+5. **Live quiz next**: Phase 4 adventure mode, then Phases 5 to 10. Long answers, team mode, series with bonus
+   marks and best N of M, the race view and the cooperative class goal are done (2026-12-17). The owner may later run the live quiz as a standalone site for university teaching: keep it
    generic and self-contained. The last Phase 3 item (spaced repetition) waits for Phase 7.
    [IMPLEMENTATION_PLAN.md](docs/academy-play/IMPLEMENTATION_PLAN.md)
 6. **Small extras**: stickers placed on a drawing, avatar items unlocked by medals, tap a word on the book page
@@ -154,7 +154,7 @@ The owner may reorder this list. Take the top item that is not blocked.
   page error shows a friendly Reload / Home card (`src/components/PageGuard.tsx`), and the live quiz shows
   "Opening…" while it downloads. Checked by publishing a second build while an old page was open.
 - [x] Responsive layouts checked on phone (390 px), tablet and desktop (1280 px) in both languages.
-- [x] UI consistency round (2026-12-17): learners can be in any class up to Class 5 (Class 3 Bangla, English, Math, Science and Global Studies are now available; remaining Class 3 books and Classes 4 to 5 come
+- [x] UI consistency round (2026-12-17): learners can be in any class up to Class 5 (all six Class 3 books are now available; Classes 4 to 5 come
   later); even grids for class, picture and colour choices; Gradebook learner dropdown and two-line subject
   bars; Creative zone header as three fact tiles; Live quiz PIN box no longer opens the keyboard; tidy report
   rows; no sideways scrolling on All quizzes; short English leaderboard period names. Phone and desktop checked

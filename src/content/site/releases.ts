@@ -11,10 +11,10 @@ export const developer = {
 export const releaseNotes: { date: string; title: Bi; body: Bi; to: string }[] = [
   {
     date: releaseDate,
-    title: { en: 'A race between questions', bn: 'প্রশ্নের মাঝে দৌড়' },
+    title: { en: 'A race and a class goal in live quizzes', bn: 'লাইভ কুইজে দৌড় আর ক্লাসের লক্ষ্য' },
     body: {
-      en: 'Show the live quiz leaderboard as a race: every player or team drives towards the finish line. A series can now count each player’s best games only.',
-      bn: 'লাইভ কুইজের স্কোর তালিকা দৌড় হিসেবে দেখান: প্রত্যেক খেলোয়াড় বা দল শেষ দাগের দিকে এগোয়। সিরিজে এখন প্রত্যেকের সেরা খেলাগুলোই গোনা যায়।',
+      en: 'Show the leaderboard as a race towards the finish line, or set a class goal the whole class reaches together. A series can now count each player’s best games only.',
+      bn: 'স্কোর তালিকা দৌড় হিসেবে দেখান, অথবা এমন একটি লক্ষ্য দিন যেখানে পুরো ক্লাস একসাথে পৌঁছাবে। সিরিজে এখন প্রত্যেকের সেরা খেলাগুলোই গোনা যায়।',
     },
     to: '/teach',
   },

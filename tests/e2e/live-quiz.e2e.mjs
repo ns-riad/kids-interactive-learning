@@ -521,15 +521,19 @@ for (let qi = 0; qi < qs.length; qi++) {
   }
   // Race view: the host turns it on, and the board after question 3 shows lanes on every screen.
   if (qi === 2) {
-    const r = await fetch(`${FS}/games/${gameId}?updateMask.fieldPaths=game.race`, {
+    const r = await fetch(`${FS}/games/${gameId}?updateMask.fieldPaths=game.race&updateMask.fieldPaths=game.goal`, {
       method: 'PATCH',
       headers: { ...admin, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ fields: { game: { mapValue: { fields: { race: { booleanValue: true } } } } } }),
+      body: JSON.stringify({ fields: { game: { mapValue: { fields: { race: { booleanValue: true }, goal: { integerValue: '50' } } } } } }),
     })
-    await check(r.ok, 'race view switched on')
+    await check(r.ok, 'race view and a 50% class goal switched on')
     await clickText(host, /স্কোর তালিকা|Leaderboard/)
     await waitAttr(host, '[data-phase]', 'data-phase', (v) => v === 'leaderboard', 10000, 'leaderboard')
     for (const pg of [host, screenPage, ...players]) await pg.waitForSelector('[data-race]', { timeout: 10000 }).catch(() => fail(`${pg.name ?? 'screen'}: no race track`))
+    for (const pg of [host, screenPage, ...players]) await pg.waitForSelector('[data-class-goal]', { timeout: 10000 }).catch(() => fail(`${pg.name ?? 'screen'}: no class goal`))
+    const board3 = await getDocAdmin(`games/${gameId}/board/live`)
+    const goalNow = Number(await attr(host, '[data-class-goal]', 'data-class-goal'))
+    await check(goalNow > 0 && goalNow <= 100 && board3.q === 2, `the class goal bar shows the class at ${goalNow}% of the best possible score so far`)
     const lanes = await host.$$eval('[data-race-lane]', (ls) => ls.length)
     await check(lanes === 3, `the race has a lane for each of the 3 players (${lanes})`)
     const pos = await host.$$eval('[data-race-token]', (ts) => ts.map((t) => Number(t.getAttribute('data-race-token'))))
@@ -547,6 +551,8 @@ await waitAttr(host, '[data-phase]', 'data-phase', (v) => v === 'ended', 20000, 
 for (const p of players) await waitAttr(p, '[data-phase]', 'data-phase', (v) => v === 'ended', 15000, 'ended')
 await waitText(players[0], /অবস্থান|Place/)
 await check(true, '14. the game ended; players see their final place and the podium')
+const endGoal = await attr(host, '[data-class-goal]', 'data-goal-state')
+await check(['reached', 'behind'].includes(endGoal) && (await attr(players[0], '[data-class-goal]', 'data-goal-state')) === endGoal, `the class goal ends as "${endGoal}" on the host and the phones`)
 await host.waitForFunction(() => ['Inaya', 'Rafi', 'Mitu'].every((n) => document.body.innerText.includes(n)), { timeout: 5000 })
 await sleep(1200)
 await check(true, 'the podium shows all three places')

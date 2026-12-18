@@ -1,4 +1,5 @@
 /** Choices made before hosting: who may join and how the game runs. */
+import { GOAL_CHOICES } from '../engine/goal'
 import { CalendarClock, Play, Radio, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useT } from '../../i18n/useT'
@@ -104,6 +105,27 @@ export function HostSetup({
               <option value="studentId">{L('নাম আর শিক্ষার্থী আইডি / রোল', 'Name and student ID or roll number')}</option>
             </select>
           </label>
+          {!homework && (
+            <label className="flex flex-col gap-1 text-lg font-bold">
+              {L('ক্লাসের লক্ষ্য', 'Class goal')}
+              <select className={input} value={gs.goal} onChange={(e) => set('goal', Number(e.target.value))} data-goal>
+                <option value={0}>{L('লক্ষ্য নেই', 'No class goal')}</option>
+                {GOAL_CHOICES.map((n) => (
+                  <option key={n} value={n}>
+                    {L(`সবাই মিলে ${N(n)}%`, `${n}% together`)}
+                  </option>
+                ))}
+              </select>
+              {gs.goal > 0 && (
+                <span className="text-base font-normal text-ink/70">
+                  {L(
+                    'প্রতিটি প্রশ্নের পর একটি দাগ দেখাবে ক্লাসের গড় স্কোর সেরা সম্ভাব্য স্কোরের কত শতাংশ। সবাই মিলে লক্ষ্যে পৌঁছানোই খেলা।',
+                    'After each question one bar shows the class average as a share of the best possible score. The class wins together by reaching the goal.',
+                  )}
+                </span>
+              )}
+            </label>
+          )}
           <label className="flex flex-col gap-1 text-lg font-bold">
             {L('দলে খেলা', 'Teams')}
             <select className={input} value={gs.teams} onChange={(e) => set('teams', Number(e.target.value))} data-teams>

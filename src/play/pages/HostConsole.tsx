@@ -11,6 +11,7 @@ import { authMessage } from '../../components/cloud/authMessage'
 import { useT } from '../../i18n/useT'
 import { HostGate } from '../components/HostGate'
 import { OpenMarking } from '../components/OpenMarking'
+import { ClassGoal } from '../components/ClassGoal'
 import { playerRows, RaceTrack, teamRows } from '../components/Race'
 import { maxScore } from '../engine/score'
 import { TeamLobby, TeamStandings, TeamWinner } from '../components/Teams'
@@ -160,6 +161,14 @@ function Console() {
     </div>
   )
 
+  // Cooperative mode: the class goal, after a question once the scores for it are in, and at the end.
+  const goal = (ended: boolean) =>
+    g.game.goal > 0 && board && (ended || board.q === q) ? (
+      <div className="mx-auto w-full max-w-3xl">
+        <ClassGoal board={board} questions={g.questions} streak={g.settings.streak} target={g.game.goal} ended={ended} />
+      </div>
+    ) : null
+
   let body: ReactNode = null
   if (phase === 'lobby') {
     body = (
@@ -257,6 +266,7 @@ function Console() {
     body = (
       <div className="flex flex-col gap-4">
         <QuestionView q={question} reveal={g.reveal} />
+        {goal(false)}
         {question.type === 'open' && keys && (
           <div className={`${card} mx-auto w-full max-w-3xl`}>
             <OpenMarking
@@ -288,6 +298,7 @@ function Console() {
     body = (
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-4">
         <h2 className="text-center text-3xl font-extrabold">{L('স্কোর তালিকা', 'Leaderboard')}</h2>
+        {goal(false)}
         {board && g.game.race ? (
           <RaceTrack rows={board.teams ? teamRows(board.teams, lang) : playerRows(board.top.slice(0, 8))} max={maxScore(g.questions, g.settings.streak)} />
         ) : (
@@ -303,6 +314,7 @@ function Console() {
     body = (
       <div className="mx-auto flex max-w-3xl flex-col gap-6 text-center">
         <h2 className="text-4xl font-extrabold">{L('খেলা শেষ!', 'Game over!')}</h2>
+        {goal(true)}
         {board?.teams && <TeamWinner rows={board.teams} />}
         {board?.teams && <TeamStandings rows={board.teams} />}
         {board && <Podium rows={board.top.slice(0, 3)} lang={lang} />}

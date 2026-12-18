@@ -8,6 +8,8 @@ For any line, `git show <hash> --stat` lists the files it changed.
 
 | Date | Milestone |
 |---|---|
+| 2026-12-17 | Live quiz class goal (cooperative mode): the host sets a target of 50 to 90 percent and one bar shows the class average against it after each question and at the end, on every screen. Book pages on desktop: the drawing tools now open right under "Draw and colour" and push the Quiz and Next part card down, in every class's books. |
+| 2026-12-17 | Added Class 3 Religion (`c3-religion`, Islam Education) and the `religion` subject: 74 page images, all 5 chapters across 68 teaching pages, key-idea/discussion steps, nature drawing step on p. 64, 60 chapter-specific questions, bilingual parent notes, plus subject styles, achievements and leaderboard/analytics wiring. All six Class 3 textbooks are now live. |
 | 2026-12-17 | Added Class 3 Global Studies (`c3-bgs`) and the `bgs` subject: 118 page images, all 12 chapters and glossary across 112 teaching pages, key-idea/observation steps, continent map drawing, 120 chapter-specific questions, bilingual parent notes, plus subject styles, achievements and leaderboard/analytics wiring. |
 | 2026-12-17 | Live quiz: series can count each player's best N of M games (left-out scores struck through, ranking by percent, in the downloads too); new race view turns the leaderboard into lanes with a vehicle per player or team driving towards a full-marks finish line, on the host, big screen and phones. |
 | 2026-12-17 | Added Class 3 Science and the `science` subject: 154 page images, all 11 chapters and glossary across 147 teaching pages, key-idea/observation and drawing steps, 110 chapter-specific questions, bilingual parent notes, plus subject styles, achievements and leaderboard/analytics wiring. |

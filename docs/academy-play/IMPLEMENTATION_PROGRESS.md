@@ -222,7 +222,25 @@ show as two even tiles from one shared `ScoreCard` in `src/play/components/ui.ts
 | End-to-end | `test:e2e` passed (race lanes for 3 players on host, big screen and phones, tokens in score order); `test:e2e:teams` passed (a lane per team, the player's own team outlined); `test:e2e:series` passed (best 2 of 3 strikes one game per player, a missed game first, setting saved); `test:e2e:homework` passed |
 | Browser | Hosting dialog at 390 px and 1280 px in Bangla and English: the new option shows, no sideways scrolling, no page errors |
 
+## Phase 4: class goal (cooperative mode) (2026-12-17)
+
+- [x] 2026-12-17 Class goal. "Class goal" in the hosting dialog (live games only): no goal, or 50 to 90 percent
+  together. After each question, once its scores are in, one bar on the host console, the big screen and every
+  phone shows the class average as a percent of the best possible score so far, with the target marked on it
+  and a short line: on track, nearly there (within 10 points) or how much is still needed. At the end it says
+  "Goal reached" or the percent the class reached. Averages keep it fair for any class size, and it works with
+  the leaderboard off for a game without ranking. Stored as `game.goal`; no rules change (game settings are the
+  host's). Code: `engine/goal.ts`, `components/ClassGoal.tsx`.
+
+### Verification: class goal (2026-12-17)
+
+| Check | Result |
+|---|---|
+| Unit tests (`goal.test.ts`) | 3 passed: class average against the maximum so far, on track and reached, close only before the end, no players, no maximum, streak bonus above the maximum |
+| End-to-end (`test:e2e`) | Passed: a 50% goal shows on host, big screen and 3 phones after question 3 (55%), and ends as not reached (46%) on host and phones; `test:e2e:teams`, `test:e2e:series`, `test:e2e:homework` passed |
+| Browser | Hosting dialog at 390 px and 1280 px in Bangla and English: the choice and its help show, no sideways scrolling, no page errors |
+
 ## Next
 
-Phase 4: adventure and cooperative modes; Phase 3 leftover (spaced repetition) waits for Phase 7. See
+Phase 4: the adventure mode; Phase 3 leftover (spaced repetition) waits for Phase 7. See
 `IMPLEMENTATION_PLAN.md`.

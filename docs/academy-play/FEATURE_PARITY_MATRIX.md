@@ -94,7 +94,7 @@ The user-facing app uses its own names and original visuals. It never refers to 
 | Study Zone: solo quizzes, flashcards, spaced repetition (12) | Site (the review page, quizzes and gradebook); live quizzes can be practised alone (Done); in spaced repetition: Phase 3 |
 | Homework: a self-paced link open for a set time, same report (addendum, 12) | Done |
 | Adaptive learning engine (12) | Partial on the site (spaced repetition); Phase 3 |
-| Competitive, adventure, arcade, cooperative modes (11) | Partly: team mode and the race view are done; adventure and cooperative modes are Phase 4 |
+| Competitive, adventure, arcade, cooperative modes (11) | Partly: team mode, the race view and the cooperative class goal are done; the adventure mode is Phase 4 |
 | Presenter, discussion, device-free, shared-screen family modes (11, 18) | Phase 8 |
 | Math, reading, language, chess, coding, science, SEL labs (13) | Phase 5 |
 | Learning worlds, avatars, collectibles (14, 15) | Partial on the site (avatars, stars, stickers); Phase 6 |

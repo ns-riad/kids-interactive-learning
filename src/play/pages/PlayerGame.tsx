@@ -16,6 +16,7 @@ import { changeMyTeam, myAnswer, playerWatchBoard, playerWatchGame, submitAnswer
 import { guestUid } from '../firebase/playApp'
 import { HomeworkPlay } from './HomeworkPlay'
 import { offsetKey } from './Join'
+import { ClassGoal } from '../components/ClassGoal'
 import { playerRows, RaceTrack, teamRows } from '../components/Race'
 import { maxScore } from '../engine/score'
 import { raceTop } from '../engine/race'
@@ -154,6 +155,14 @@ export function PlayerGame() {
       <span>{L(`${N(myTeam.rank)} নম্বরে, গড় ${N(myTeam.score)}`, `place ${myTeam.rank}, average ${myTeam.score}`)}</span>
     </p>
   )
+
+  // Cooperative mode: the class goal, after a question once the scores for it are in, and at the end.
+  const goal = (ended: boolean) =>
+    game.game.goal > 0 && board && (ended || board.q === q) ? (
+      <div className="w-full max-w-lg">
+        <ClassGoal board={board} questions={game.questions} streak={game.settings.streak} target={game.game.goal} ended={ended} />
+      </div>
+    ) : null
 
   let body: ReactNode
   if (me.removed)
@@ -307,12 +316,14 @@ export function PlayerGame() {
           </p>
         )}
         {fresh && teamLine}
+        {goal(false)}
       </Center>
     )
   } else if (phase === 'leaderboard')
     body = (
       <div className="mx-auto flex max-w-lg flex-col gap-4 py-6">
         {mine && <ScoreCard score={mine.score} rank={mine.rank} players={board?.players} lang={lang} />}
+        {goal(false)}
         {board && game.game.race && board.teams ? (
           <RaceTrack rows={teamRows(board.teams, lang)} max={maxScore(game.questions, game.settings.streak)} highlight={me.team !== undefined ? `team-${me.team}` : undefined} />
         ) : (
@@ -328,6 +339,7 @@ export function PlayerGame() {
     body = (
       <div className="mx-auto flex max-w-xl flex-col gap-6 py-6 text-center">
         <h1 className="text-4xl font-extrabold">{L('খেলা শেষ!', 'Game over!')}</h1>
+        {goal(true)}
         {board?.teams && <TeamWinner rows={board.teams} />}
         {game.game.leaderboard && board && <Podium rows={board.top.slice(0, 3)} lang={lang} />}
         {mine && <ScoreCard score={mine.score} rank={mine.rank} players={board?.players} lang={lang} />}

@@ -201,6 +201,8 @@ export type GameSettings = {
   teams: number
   /** Show the leaderboard as a race: a vehicle per player (or team) driving towards the finish line. */
   race: boolean
+  /** Cooperative mode: a class goal in percent of the best possible score (0 = none). */
+  goal: number
 }
 
 export const defaultGameSettings: GameSettings = {
@@ -214,6 +216,7 @@ export const defaultGameSettings: GameSettings = {
   lockWhenAllAnswered: true,
   teams: 0,
   race: false,
+  goal: 0,
 }
 
 export type Phase = 'lobby' | 'countdown' | 'question' | 'paused' | 'locked' | 'reveal' | 'leaderboard' | 'ended'
