@@ -22,9 +22,7 @@ export function parseBookId(id) {
   const clean = String(id ?? '').trim()
   const match = BOOK_ID_RE.exec(clean)
   if (!match) {
-    throw new Error(
-      `Invalid book id "${clean}". Expected c<1-5>-<subject> where subject is one of: ${VALID_SUBJECTS.join(', ')}.`,
-    )
+    throw new Error(`Invalid book id "${clean}". Expected c<1-5>-<subject> where subject is one of: ${VALID_SUBJECTS.join(', ')}.`)
   }
   return { id: clean, classNo: Number(match[1]), subject: match[2] }
 }
@@ -44,13 +42,14 @@ export function inferMetaFromPdfPath(relPath) {
   const classMatch = /\bclass\s*0*([1-5])\b/.exec(tokenized)
   const classNo = classMatch ? Number(classMatch[1]) : undefined
 
+  // Bangla last: Bangla-medium prints of other subjects say "bangla" too ("Math_G4_Bangla").
   const patterns = [
-    ['bangla', /\bbangla\b/],
-    ['english', /\benglish\b/],
+    ['bgs', /\b(?:bgs|global)\b/],
     ['math', /\bmath(?:ematics)?\b/],
     ['science', /\bscience\b/],
-    ['bgs', /\b(?:bgs|global)\b/],
+    ['english', /\benglish\b/],
     ['religion', /\b(?:religion|islam|hindu|christian|buddhist)\b/],
+    ['bangla', /\bbangla\b/],
   ]
   const found = patterns.find(([, re]) => re.test(tokenized))
   const subject = found ? found[0] : undefined
@@ -68,7 +67,10 @@ export function escapeSingleQuoted(text) {
 
 /** Escape a file path for PostScript `(...)` string literals passed to Ghostscript. */
 export function escapePostScriptString(text) {
-  return String(text ?? '').replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)')
+  return String(text ?? '')
+    .replace(/\\/g, '\\\\')
+    .replace(/\(/g, '\\(')
+    .replace(/\)/g, '\\)')
 }
 
 function assertNoEmDash(value, context) {
@@ -257,7 +259,9 @@ export function validateBookSpec(rawSpec) {
   assertNoEmDash(titleBn, 'title.bn')
   assertNoEmDash(titleEn, 'title.en')
 
-  const pdfPath = String(rawSpec.pdfPath ?? '').replace(/\\/g, '/').trim()
+  const pdfPath = String(rawSpec.pdfPath ?? '')
+    .replace(/\\/g, '/')
+    .trim()
   if (!pdfPath) throw new Error('pdfPath is required.')
 
   const pdfPageOffset = Number(rawSpec.pdfPageOffset)
@@ -269,9 +273,7 @@ export function validateBookSpec(rawSpec) {
   const lastPage = toPositiveInt(rawSpec.lastPage, 'lastPage')
 
   if (lastPage + pdfPageOffset > pdfPages) {
-    throw new Error(
-      `lastPage (${lastPage}) + pdfPageOffset (${pdfPageOffset}) = ${lastPage + pdfPageOffset} exceeds pdfPages (${pdfPages}).`,
-    )
+    throw new Error(`lastPage (${lastPage}) + pdfPageOffset (${pdfPageOffset}) = ${lastPage + pdfPageOffset} exceeds pdfPages (${pdfPages}).`)
   }
 
   const toc = Array.isArray(rawSpec.toc) ? rawSpec.toc : []
@@ -286,9 +288,7 @@ export function validateBookSpec(rawSpec) {
       throw new Error(`TOC entry ${i + 1} requires both bn and en titles.`)
     }
     if (i > 0 && entry.start < toc[i - 1].start) {
-      throw new Error(
-        `TOC start pages must be non-decreasing: lesson ${i + 1} starts at ${entry.start} after ${toc[i - 1].start}.`,
-      )
+      throw new Error(`TOC start pages must be non-decreasing: lesson ${i + 1} starts at ${entry.start} after ${toc[i - 1].start}.`)
     }
   }
 
@@ -468,11 +468,11 @@ export function upsertExtractPagesSource(src, id, relPdfPath) {
   return upsertObjectMapEntry(src, /^const books\s*=\s*\{/m, id, relPdfPath)
 }
 
-/** Add `| '<id>'` to `export type BookId = ...` in `src/content/curriculum/types.ts` if missing. */
+/** Add `| '<id>'` to `export type HandBookId = ...` (or the older `BookId = ...`) in `src/content/curriculum/types.ts` if missing. */
 export function upsertBookIdTypeSource(src, id) {
-  const lineRe = /^(export type BookId = .+)$/m
+  const lineRe = /^(export type HandBookId = .+)$/m.exec(src) ? /^(export type HandBookId = .+)$/m : /^(export type BookId = '.+)$/m
   const match = lineRe.exec(src)
-  if (!match) throw new Error('Could not find `export type BookId = ...` in types.ts.')
+  if (!match) throw new Error('Could not find `export type HandBookId = ...` in types.ts.')
   if (match[1].includes(`'${id}'`)) {
     return { content: src, changed: false, action: 'unchanged' }
   }
@@ -514,8 +514,7 @@ export function summarizeExistingBookChange(src, spec) {
   const block = src.slice(range.start, range.end)
   const prevStarts = [...block.matchAll(/\[\s*(\d+)\s*,/g)].map((m) => Number(m[1]))
   const nextStarts = spec.toc.map((t) => t.start)
-  const boundaryChanged =
-    prevStarts.length !== nextStarts.length || prevStarts.some((s, i) => s !== nextStarts[i])
+  const boundaryChanged = prevStarts.length !== nextStarts.length || prevStarts.some((s, i) => s !== nextStarts[i])
   return {
     existed: true,
     prevCount: prevStarts.length,

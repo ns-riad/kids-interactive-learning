@@ -12,6 +12,8 @@
     "voices": "node scripts/generate-voices.mjs",
     "pages": "node scripts/extract-pages.mjs",
     "book:import": "node scripts/import-book.mjs",
+    "book:build": "node scripts/book-build.mjs",
+    "book:check": "node --import ./scripts/ts-resolve.mjs scripts/book-check.mjs",
     "test": "vitest run",
     "test:rules": "npx -y firebase-tools@13.35.1 emulators:exec --only firestore --project demo-khelaghor \"vitest run tests/rules\"",
     "test:e2e": "node tests/e2e/live-quiz.e2e.mjs",
@@ -36,6 +38,7 @@
     "react-router-dom": "^7.18.7"
   },
   "devDependencies": {
+    "@anthropic-ai/sdk": "^1.23.0",
     "@firebase/rules-unit-testing": "^6.0.0",
     "@tailwindcss/vite": "^4.3.5",
     "@types/canvas-confetti": "^1.9.0",

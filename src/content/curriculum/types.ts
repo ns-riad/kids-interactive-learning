@@ -1,9 +1,30 @@
 import type { Bi, Lang } from '../../lib/types'
 
-export type BookId = 'c1-bangla' | 'c1-english' | 'c1-math' | 'c2-bangla' | 'c2-english' | 'c2-math' | 'c3-bangla' | 'c3-english' | 'c3-math' | 'c3-science' | 'c3-bgs' | 'c3-religion' | 'c4-bangla' | 'c4-english' | 'c4-math' | 'c4-science' | 'c4-bgs' | 'c4-religion'
+/** Hand-written books by name; books made by `npm run book:build` use the same `c<class>-<subject>` pattern. */
+export type HandBookId =
+  | 'c1-bangla'
+  | 'c1-english'
+  | 'c1-math'
+  | 'c2-bangla'
+  | 'c2-english'
+  | 'c2-math'
+  | 'c3-bangla'
+  | 'c3-english'
+  | 'c3-math'
+  | 'c3-science'
+  | 'c3-bgs'
+  | 'c3-religion'
+  | 'c4-bangla'
+  | 'c4-english'
+  | 'c4-math'
+  | 'c4-science'
+  | 'c4-bgs'
+  | 'c4-religion'
+
 export type Subject = 'bangla' | 'english' | 'math' | 'science' | 'bgs' | 'religion'
 /** 0 = Pre-School (the early games before Class 1). */
 export type ClassNo = 0 | 1 | 2 | 3 | 4 | 5
+export type BookId = HandBookId | `c${Exclude<ClassNo, 0>}-${Subject}`
 
 /** One line of a book's table of contents. `start` is the printed page number. */
 export type TocEntry = { no: number; title: Bi; start: number; unit?: number; unitLesson?: number }
@@ -24,6 +45,11 @@ export type Book = {
   lastPage: number
   units?: Unit[]
   toc: TocEntry[]
+  /** Books made by `npm run book:build` (src/content/generated/<id>/): edition year and where the content came from. */
+  edition?: number
+  source?: 'generated'
+  /** Shelf cover path under public/, e.g. "covers/c5-bangla.webp". */
+  cover?: string
 }
 
 /** A part of a book page, in percent of the page (0 to 100): used to show the book's own pictures. */
@@ -75,9 +101,7 @@ export type ShapeKind = 'round' | 'three' | 'four'
 export type PatItem = string | number | Bi
 /** A measuring round: lay units along a thing, weigh two things, or pour cups into a jug. */
 export type MeasureRound =
-  | { type: 'length'; emoji: string; units: number; unit: Bi }
-  | { type: 'weigh'; left: string; right: string; heavier: 'left' | 'right' }
-  | { type: 'pour'; jug: string; cups: number }
+  { type: 'length'; emoji: string; units: number; unit: Bi } | { type: 'weigh'; left: string; right: string; heavier: 'left' | 'right' } | { type: 'pour'; jug: string; cups: number }
 
 /**
  * Interactive math steps (src/components/lesson/math). Each has a few rounds; numbers are

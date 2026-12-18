@@ -17,6 +17,7 @@ path and a quiz, and a learning loop that brings back what the child got wrong.
 | Word bank (word families per letter) | `src/content/wordbank/bn.ts` |
 | Page images (WebP, by PDF page) | `public/books/<bookId>/pNNN.webp`, made by `scripts/extract-pages.mjs` or `scripts/import-book.mjs` |
 | Standalone PDF importer / yearly updater | `scripts/import-book.mjs` (`npm run book:import`), pure helpers in `scripts/lib/bookImport.mjs` |
+| Automatic pipeline: PDF to complete book (OCR, chapters, steps, quizzes), admin upload and publish | `scripts/book-build.mjs` (`npm run book:build`), `src/admin/content/`, books in `src/content/generated/<id>/`; plan: [content-pipeline.md](content-pipeline.md) |
 | Book map, lesson player, reader, steps | `src/pages/BookMap.tsx`, `src/pages/LessonPlayer.tsx`, `src/components/BookPageView.tsx`, `src/components/lesson/Steps.tsx` |
 | Quiz runner | `src/components/QuizSession.tsx` |
 | Spaced repetition, grades | `src/lib/srs.ts`, `src/lib/grades.ts` |
@@ -192,3 +193,18 @@ Lessons (1 to 3 math steps each, plus a teacher note):
 ### Standalone textbook PDF importer (2026-12-17)
 
 - [x] Added `scripts/import-book.mjs` (`npm run book:import`) + `scripts/lib/bookImport.mjs` + `scripts/lib/pdfRender.mjs` so adding a new textbook PDF or updating an existing book for a new edition year extracts WebPs (`public/books/<id>/pNNN.webp`), creates `public/covers/<id>.webp`, partitions chapters from a plain-text/JSON TOC (`@unit` supported), and updates `scripts/extract-pages.mjs`, `types.ts`, `shelf.ts`, and `books.ts` without manual code edits or an LLM; updated `content.test.ts` so page-only imported books pass page/TOC/image checks before optional interactive lessons are authored.
+
+### Automatic textbook pipeline (2026-12-18)
+
+- [x] `npm run book:build` makes a complete book from a PDF with no hand edits:
+  - page images and cover;
+  - OCR, page offset, chapters from the contents page;
+  - rule-based steps, quizzes and parent notes, with an optional cached AI pass.
+  Generated books live in `src/content/generated/<id>/` and load automatically. The importer above remains the
+  manual fallback. Details and status: [content-pipeline.md](content-pipeline.md).
+- [x] Admin Content section (`#/admin/content`): upload a PDF from any device, follow the build, review and edit
+  the draft, publish, and restore an older version.
+- [x] Class 5 Bangla (`c5-bangla`) built from its PDF: 23 chapters, 200 questions. It waits for the owner's
+  check before it is committed.
+- [ ] Class 5: the other five subjects when their PDFs are supplied.
+

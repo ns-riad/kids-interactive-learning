@@ -76,6 +76,25 @@ e.g. `http://localhost:5173/?now=+1d#/review`.
 `npm test` checks that every lesson page exists, every book with interactive lessons has a quiz of at least 5 questions per lesson,
 quiz ids are unique and answers are valid.
 
+**Adding a book automatically (Class 5 and new editions):** one command turns a textbook PDF into a complete
+book: page images, cover, chapters, interactive steps, quizzes and parent notes. No TypeScript editing.
+
+- On a computer:
+  1. Install the tools once: `brew install ghostscript imagemagick tesseract webp`.
+  2. Put the PDF in `books/class<N>/` and run `npm run book:build -- "books/class5/<file>.pdf"`.
+  3. Use `--dry-run` to try without changing the site, or `--ai` to improve each chapter with Claude (needs
+     `ant auth login` or `ANTHROPIC_API_KEY`; the results are cached in `content-cache/ai/`).
+  4. Read `npm run book:build -- --help` for every option.
+- From anywhere:
+  1. Open `#/admin/content`.
+  2. Paste a fine-grained GitHub token once (Contents and Actions, read and write).
+  3. Upload the PDF, review the draft, and press Publish.
+  4. The work runs on GitHub Actions (`.github/workflows/book-pipeline.yml`), so it needs nothing beyond the
+     free plans.
+- Generated books live in `src/content/generated/<id>/`. Hand-written books are kept unless you pass
+  `--replace` (or tick the box in the admin panel).
+- More: [docs/plans/content-pipeline.md](docs/plans/content-pipeline.md).
+
 **Book pages and adding/updating books:** Textbook PDFs go in `books/class1/` .. `books/class5/` (not uploaded to git).
 
 - To render pages from already-registered PDFs: run `npm run pages` (needs `brew install ghostscript imagemagick`), which writes WebP images in `public/books/<bookId>/` numbered by PDF page (`p001.webp`, `p002.webp`, ...). Each book's `pdfPageOffset` maps printed page numbers to PDF pages.

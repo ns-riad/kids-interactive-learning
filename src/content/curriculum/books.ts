@@ -3,13 +3,13 @@
  * Page numbers are the printed numbers in the book.
  * The page images live in public/books/<id>/ (made by `npm run pages`).
  */
+import { generatedBooks } from '../generated'
 import type { Book, TocEntry, Unit } from './types'
 
 type Row = [start: number, bn: string, en?: string]
 
 /** Numbered lessons from [start page, Bangla title, English title] rows. */
-const lessons = (rows: Row[]): TocEntry[] =>
-  rows.map(([start, bn, en], i) => ({ no: i + 1, start, title: { bn, en: en ?? bn } }))
+const lessons = (rows: Row[]): TocEntry[] => rows.map(([start, bn, en], i) => ({ no: i + 1, start, title: { bn, en: en ?? bn } }))
 
 /** Lessons grouped in units: each unit is [unit title, rows]. Lessons are numbered through the whole book. */
 function unitLessons(groups: [title: Row[1] | [string, string], rows: Row[]][]): { units: Unit[]; toc: TocEntry[] } {
@@ -18,9 +18,7 @@ function unitLessons(groups: [title: Row[1] | [string, string], rows: Row[]][]):
   groups.forEach(([title, rows], u) => {
     const [bn, en] = typeof title === 'string' ? [title, title] : title
     units.push({ no: u + 1, title: { bn, en } })
-    rows.forEach(([start, rbn, ren], i) =>
-      toc.push({ no: toc.length + 1, start, unit: u + 1, unitLesson: i + 1, title: { bn: rbn, en: ren ?? rbn } }),
-    )
+    rows.forEach(([start, rbn, ren], i) => toc.push({ no: toc.length + 1, start, unit: u + 1, unitLesson: i + 1, title: { bn: rbn, en: ren ?? rbn } }))
   })
   return { units, toc }
 }
@@ -166,34 +164,46 @@ const c1Math: Book = {
 }
 
 const c2MathToc = unitLessons([
-  [['সংখ্যা ও স্থানীয় মান', 'Numbers and place value'], [
-    [1, 'সংখ্যা পড়ি ও কথায় লিখি (২১ থেকে ১০০)', 'Read numbers and write them in words (21 to 100)'],
-    [8, 'গণনা', 'Counting'],
-    [14, 'সংখ্যার তুলনা', 'Comparing numbers'],
-    [17, 'স্থানীয় মান', 'Place value'],
-    [22, 'সংখ্যার তুলনা (স্থানীয় মানের সাহায্যে)', 'Comparing numbers with place value'],
-    [25, 'জোড়-বিজোড় সংখ্যা ও সংখ্যা প্যাটার্ন', 'Even and odd numbers, number patterns'],
-    [34, 'ক্রমবাচক সংখ্যা', 'Ordinal numbers'],
-  ]],
-  [['যোগ ও বিয়োগ', 'Adding and taking away'], [
-    [40, 'যোগ (১)', 'Adding (1)'],
-    [46, 'বিয়োগ (১)', 'Taking away (1)'],
-    [53, 'গাণিতিক সম্পর্ক (যোগ ও বিয়োগ)', 'How adding and taking away are linked'],
-    [55, 'যোগ (২)', 'Adding (2)'],
-    [64, 'বিয়োগ (২)', 'Taking away (2)'],
-    [69, 'যোগ ও বিয়োগ সংক্রান্ত সমস্যা', 'Word problems'],
-  ]],
+  [
+    ['সংখ্যা ও স্থানীয় মান', 'Numbers and place value'],
+    [
+      [1, 'সংখ্যা পড়ি ও কথায় লিখি (২১ থেকে ১০০)', 'Read numbers and write them in words (21 to 100)'],
+      [8, 'গণনা', 'Counting'],
+      [14, 'সংখ্যার তুলনা', 'Comparing numbers'],
+      [17, 'স্থানীয় মান', 'Place value'],
+      [22, 'সংখ্যার তুলনা (স্থানীয় মানের সাহায্যে)', 'Comparing numbers with place value'],
+      [25, 'জোড়-বিজোড় সংখ্যা ও সংখ্যা প্যাটার্ন', 'Even and odd numbers, number patterns'],
+      [34, 'ক্রমবাচক সংখ্যা', 'Ordinal numbers'],
+    ],
+  ],
+  [
+    ['যোগ ও বিয়োগ', 'Adding and taking away'],
+    [
+      [40, 'যোগ (১)', 'Adding (1)'],
+      [46, 'বিয়োগ (১)', 'Taking away (1)'],
+      [53, 'গাণিতিক সম্পর্ক (যোগ ও বিয়োগ)', 'How adding and taking away are linked'],
+      [55, 'যোগ (২)', 'Adding (2)'],
+      [64, 'বিয়োগ (২)', 'Taking away (2)'],
+      [69, 'যোগ ও বিয়োগ সংক্রান্ত সমস্যা', 'Word problems'],
+    ],
+  ],
   [['গুণ', 'Multiplication'], [[73, 'গুণের ধারণা', 'The idea of multiplying']]],
-  [['জ্যামিতিক আকৃতি ও প্যাটার্ন', 'Shapes and patterns'], [
-    [102, 'জ্যামিতিক আকৃতি', 'Shapes'],
-    [105, 'প্যাটার্ন', 'Patterns'],
-  ]],
-  [['পরিমাপ', 'Measuring'], [
-    [107, 'দৈর্ঘ্য পরিমাপ', 'Length'],
-    [111, 'ওজন পরিমাপ', 'Weight'],
-    [114, 'তরলের আয়তন পরিমাপ', 'Liquid volume'],
-    [117, 'সময় পরিমাপ', 'Time'],
-  ]],
+  [
+    ['জ্যামিতিক আকৃতি ও প্যাটার্ন', 'Shapes and patterns'],
+    [
+      [102, 'জ্যামিতিক আকৃতি', 'Shapes'],
+      [105, 'প্যাটার্ন', 'Patterns'],
+    ],
+  ],
+  [
+    ['পরিমাপ', 'Measuring'],
+    [
+      [107, 'দৈর্ঘ্য পরিমাপ', 'Length'],
+      [111, 'ওজন পরিমাপ', 'Weight'],
+      [114, 'তরলের আয়তন পরিমাপ', 'Liquid volume'],
+      [117, 'সময় পরিমাপ', 'Time'],
+    ],
+  ],
   [['মুদ্রা', 'Money'], [[121, 'বাংলাদেশি মুদ্রা', 'Bangladeshi money']]],
   [['উপাত্ত', 'Data'], [[125, 'উপাত্ত সংগ্রহ এবং সাজানো', 'Collecting and sorting data']]],
 ])
@@ -213,21 +223,35 @@ const c2Math: Book = {
 const e = (start: number, title: string): Row => [start, title, title]
 
 const c1EnglishToc = unitLessons([
-  ['Greetings and Farewells', [
-    e(2, 'Good Morning (1)'), e(4, 'Good Morning (2)'), e(5, 'How Are You? (1)'), e(7, 'How Are You? (2)'),
-    e(8, 'Goodbye'), e(9, 'A Rhyme: Two Little Blackbirds'),
-  ]],
-  ['Alphabet and Numbers', [
-    e(12, 'The Alphabet Song'), e(14, 'aA-bB'), e(17, 'cC-dD'), e(20, 'Numbers 1-2'), e(22, 'Two Little Hands'),
-    e(23, 'eE-fF'), e(26, 'Numbers 3-4'), e(28, 'Counting cats'), e(29, 'gG-hH'), e(32, 'Numbers 5-6'),
-    e(34, 'iI-jJ'), e(37, 'Numbers 7-8'), e(39, 'kK-lL'), e(42, 'mM-nN'), e(45, 'Numbers 9-10'),
-    e(48, 'oO-pP'), e(51, 'qQ-rR'), e(54, 'sS-tT'), e(57, 'uU-wW'), e(60, 'xX-zZ'), e(63, 'Review of aA-zZ'),
-  ]],
+  ['Greetings and Farewells', [e(2, 'Good Morning (1)'), e(4, 'Good Morning (2)'), e(5, 'How Are You? (1)'), e(7, 'How Are You? (2)'), e(8, 'Goodbye'), e(9, 'A Rhyme: Two Little Blackbirds')]],
+  [
+    'Alphabet and Numbers',
+    [
+      e(12, 'The Alphabet Song'),
+      e(14, 'aA-bB'),
+      e(17, 'cC-dD'),
+      e(20, 'Numbers 1-2'),
+      e(22, 'Two Little Hands'),
+      e(23, 'eE-fF'),
+      e(26, 'Numbers 3-4'),
+      e(28, 'Counting cats'),
+      e(29, 'gG-hH'),
+      e(32, 'Numbers 5-6'),
+      e(34, 'iI-jJ'),
+      e(37, 'Numbers 7-8'),
+      e(39, 'kK-lL'),
+      e(42, 'mM-nN'),
+      e(45, 'Numbers 9-10'),
+      e(48, 'oO-pP'),
+      e(51, 'qQ-rR'),
+      e(54, 'sS-tT'),
+      e(57, 'uU-wW'),
+      e(60, 'xX-zZ'),
+      e(63, 'Review of aA-zZ'),
+    ],
+  ],
   ['Classroom Instructions', [e(65, 'Classroom Instructions 1'), e(67, 'Classroom Instructions 2'), e(70, 'Classroom Instructions 3')]],
-  ['Questions and Answers', [
-    e(75, 'Self-introduction'), e(76, 'In the Village'), e(78, 'In the City'), e(80, 'At Village Home'),
-    e(82, 'In the Classroom'), e(84, 'Review Lesson'),
-  ]],
+  ['Questions and Answers', [e(75, 'Self-introduction'), e(76, 'In the Village'), e(78, 'In the City'), e(80, 'At Village Home'), e(82, 'In the Classroom'), e(84, 'Review Lesson')]],
   ['Rhymes and Sounds', [e(86, 'Animal Sounds'), e(89, 'Where Do You Live?'), e(92, 'A Family Tree')]],
 ])
 
@@ -245,29 +269,29 @@ const c1English: Book = {
 
 const c2EnglishToc = unitLessons([
   ['Greetings, Introductions and Farewells', [e(1, 'Greetings'), e(3, 'Introductions'), e(4, 'Farewells')]],
-  ['The Alphabet, Words and Numbers', [
-    e(6, 'Words with aA-eE'), e(9, 'Numbers 1-5'), e(11, 'Words for fF-jJ'), e(14, 'Numbers 6-10'),
-    e(16, 'Rhyme: Little seed'), e(17, 'Words for kK-oO'), e(20, 'Numbers 11-15'), e(21, 'Words for pP-tT'),
-    e(24, 'Numbers 16-20'), e(25, 'Words for uU-zZ'), e(28, 'Numbers 21-25'), e(29, 'Eating vegetables'),
-    e(30, 'Numbers 26-30'),
-  ]],
+  [
+    'The Alphabet, Words and Numbers',
+    [
+      e(6, 'Words with aA-eE'),
+      e(9, 'Numbers 1-5'),
+      e(11, 'Words for fF-jJ'),
+      e(14, 'Numbers 6-10'),
+      e(16, 'Rhyme: Little seed'),
+      e(17, 'Words for kK-oO'),
+      e(20, 'Numbers 11-15'),
+      e(21, 'Words for pP-tT'),
+      e(24, 'Numbers 16-20'),
+      e(25, 'Words for uU-zZ'),
+      e(28, 'Numbers 21-25'),
+      e(29, 'Eating vegetables'),
+      e(30, 'Numbers 26-30'),
+    ],
+  ],
   ['Commands, Instructions and Requests', [e(31, 'Classroom commands'), e(33, 'Instructions'), e(35, 'Making requests')]],
-  ['Asking and Answering Questions', [
-    e(36, 'Good and bad habits 1'), e(38, 'What do you like? 1'), e(39, 'What do you like? 2'),
-    e(40, 'Good and bad habits 2'), e(41, 'Living place'),
-  ]],
-  ['Days of the Week', [
-    e(42, 'Days'), e(44, 'Seven days in a week'), e(46, 'What day is today?'), e(48, 'Rima and the seed'),
-    e(49, 'How does a plant grow?'), e(52, 'Two little birds'),
-  ]],
-  ['Let’s Play with Sounds', [
-    e(55, 'Say the beginning sounds 1'), e(57, 'Say the beginning sounds 2'), e(59, 'Say the end sounds 1'),
-    e(61, 'Say the end sounds 2'),
-  ]],
-  ['Colours, Shapes and Signs', [
-    e(63, 'Colours'), e(65, 'Rainbow'), e(67, 'Shapes and sizes'), e(69, 'More about shapes'), e(70, 'Sizes'),
-    e(72, 'Road signs'),
-  ]],
+  ['Asking and Answering Questions', [e(36, 'Good and bad habits 1'), e(38, 'What do you like? 1'), e(39, 'What do you like? 2'), e(40, 'Good and bad habits 2'), e(41, 'Living place')]],
+  ['Days of the Week', [e(42, 'Days'), e(44, 'Seven days in a week'), e(46, 'What day is today?'), e(48, 'Rima and the seed'), e(49, 'How does a plant grow?'), e(52, 'Two little birds')]],
+  ['Let’s Play with Sounds', [e(55, 'Say the beginning sounds 1'), e(57, 'Say the beginning sounds 2'), e(59, 'Say the end sounds 1'), e(61, 'Say the end sounds 2')]],
+  ['Colours, Shapes and Signs', [e(63, 'Colours'), e(65, 'Rainbow'), e(67, 'Shapes and sizes'), e(69, 'More about shapes'), e(70, 'Sizes'), e(72, 'Road signs')]],
   ['My Family, Friends and I', [e(75, 'Myself'), e(77, 'My mother'), e(79, 'My father'), e(81, 'My brother'), e(83, 'A rhyme: Family')]],
   ['Animals and Birds', [e(84, 'Their living places'), e(87, 'Their food'), e(89, 'Domestic animals and birds'), e(91, 'A rhyme')]],
   ['Story Time', [e(93, 'The crow and the jar'), e(96, 'The boys and the frog')]],
@@ -339,28 +363,44 @@ const c3English: Book = {
   pdfPages: 130,
   lastPage: 123,
   ...unitLessons([
-    ['Greetings, Farewells, Introductions and Numbers', [
-      e(1, 'Hello'), e(3, 'Talking about myself'), e(6, 'Greetings'),
-      e(8, 'Goodbye 1'), e(10, 'Goodbye 2'), e(12, 'Numbers 1-30'),
-      e(15, 'Introducing myself'), e(17, 'Introducing someone'), e(19, 'Numbers 11-20 in words'),
-    ]],
-    ['My Friends, Family and Numbers', [
-      e(21, 'Talking with friends'), e(23, 'Numbers 31-50'), e(26, 'My family'),
-      e(28, 'Rhyme: It’s a Happy House'), e(29, 'My friend'), e(31, 'Numbers 51-70'),
-    ]],
-    ['Commands, Instructions, Requests and Numbers', [
-      e(34, 'Simple commands'), e(38, 'Following and giving instructions'), e(40, 'Rhyme: Hello Hello'),
-      e(42, 'Following and giving instructions'), e(44, 'Making requests and responding properly'), e(46, 'Numbers 71-90'),
-    ]],
-    ['Let’s Play with Sounds and Numbers', [
-      e(48, 'Say the middle sounds /æ/ and /e/'), e(52, 'Say the middle sounds /ɪ/ and /i:/'),
-      e(54, 'Rhyme: Row, Row, Row Your Boat'), e(56, 'Say the middle sounds /ɑː/ and /ʌ/'),
-      e(59, 'Numbers 91-100'), e(61, 'Ordinal numbers'),
-    ]],
-    ['Their Days', [
-      e(65, 'Joyful school time 1'), e(68, 'Joyful school time 2'), e(72, 'Osman’s village life'),
-      e(76, 'Oyshi’s city life'), e(81, 'Rhyme: Rain Rain Go Away'),
-    ]],
+    [
+      'Greetings, Farewells, Introductions and Numbers',
+      [
+        e(1, 'Hello'),
+        e(3, 'Talking about myself'),
+        e(6, 'Greetings'),
+        e(8, 'Goodbye 1'),
+        e(10, 'Goodbye 2'),
+        e(12, 'Numbers 1-30'),
+        e(15, 'Introducing myself'),
+        e(17, 'Introducing someone'),
+        e(19, 'Numbers 11-20 in words'),
+      ],
+    ],
+    ['My Friends, Family and Numbers', [e(21, 'Talking with friends'), e(23, 'Numbers 31-50'), e(26, 'My family'), e(28, 'Rhyme: It’s a Happy House'), e(29, 'My friend'), e(31, 'Numbers 51-70')]],
+    [
+      'Commands, Instructions, Requests and Numbers',
+      [
+        e(34, 'Simple commands'),
+        e(38, 'Following and giving instructions'),
+        e(40, 'Rhyme: Hello Hello'),
+        e(42, 'Following and giving instructions'),
+        e(44, 'Making requests and responding properly'),
+        e(46, 'Numbers 71-90'),
+      ],
+    ],
+    [
+      'Let’s Play with Sounds and Numbers',
+      [
+        e(48, 'Say the middle sounds /æ/ and /e/'),
+        e(52, 'Say the middle sounds /ɪ/ and /i:/'),
+        e(54, 'Rhyme: Row, Row, Row Your Boat'),
+        e(56, 'Say the middle sounds /ɑː/ and /ʌ/'),
+        e(59, 'Numbers 91-100'),
+        e(61, 'Ordinal numbers'),
+      ],
+    ],
+    ['Their Days', [e(65, 'Joyful school time 1'), e(68, 'Joyful school time 2'), e(72, 'Osman’s village life'), e(76, 'Oyshi’s city life'), e(81, 'Rhyme: Rain Rain Go Away')]],
     ['Cleanliness', [e(83, 'Good habits'), e(89, 'Steps of washing hands'), e(93, 'When to wash our hands')]],
     ['Save Our Water', [e(97, 'Water pollution'), e(101, 'Uses of water'), e(104, 'Saving water'), e(107, 'Rhyme: Sing a Rainbow')]],
     ['Facts and Fables', [e(109, 'The Ant and the Grasshopper'), e(115, 'Enjoying a hill festival')]],
@@ -630,4 +670,35 @@ const c4Religion: Book = {
   ]),
 }
 
-export const books: Book[] = [c1Bangla, c1English, c1Math, c2Bangla, c2English, c2Math, c3Bangla, c3English, c3Math, c3Science, c3Bgs, c3Religion, c4Bangla, c4English, c4Math, c4Science, c4Bgs, c4Religion]
+const handBooks: Book[] = [
+  c1Bangla,
+  c1English,
+  c1Math,
+  c2Bangla,
+  c2English,
+  c2Math,
+  c3Bangla,
+  c3English,
+  c3Math,
+  c3Science,
+  c3Bgs,
+  c3Religion,
+  c4Bangla,
+  c4English,
+  c4Math,
+  c4Science,
+  c4Bgs,
+  c4Religion,
+]
+
+/**
+ * Every book on the site. A book made by `npm run book:build` (src/content/generated/) takes the place of a
+ * hand-written book with the same id (the script only allows that with --replace), and new ones come after.
+ */
+const generatedIds = new Set(generatedBooks.map((g) => g.book.id))
+export const books: Book[] = [
+  ...handBooks.map((b) => generatedBooks.find((g) => g.book.id === b.id)?.book ?? b),
+  ...generatedBooks.map((g) => g.book).filter((b) => !handBooks.some((h) => h.id === b.id)),
+]
+/** Ids of books whose content is generated rather than written by hand. */
+export const isGeneratedBook = (id: string) => generatedIds.has(id as Book['id'])

@@ -4,7 +4,7 @@ The single place to see what this project is, what is done and what comes next.
 **Read this file first before any work**, then the module plan you will work on.
 **Update it in the same change** whenever you finish, start or re-plan something (see section 8, "How to work on this project").
 
-Last updated: 2026-12-17 (Class 3 and Class 4 complete across all six subjects with cover thumbnails; book page-jump input and Contents link inside chapters; standalone `npm run book:import` CLI for zero-LLM PDF extraction and yearly edition updates; Bangladeshi grades, synced learner photo, realistic medals, glass navigation, lesson page and quiz buttons; live quiz long answers, team mode, series with bonus marks and best N of M, race view, class goal, class journey; class and book dropdowns for book questions; template quiz; maths formulas in questions; typed maths answers checked for equivalence; truth tables)
+Last updated: 2026-12-18 (textbook pipeline: `npm run book:build` turns a PDF into a complete book with OCR, chapters, steps and quizzes; admin Content section uploads, reviews, publishes and restores books from any device; Class 5 Bangla built as the first generated book; earlier: Class 3 and Class 4 complete across all six subjects with cover thumbnails; book page-jump input and Contents link inside chapters; standalone `npm run book:import` CLI for zero-LLM PDF extraction and yearly edition updates; Bangladeshi grades, synced learner photo, realistic medals, glass navigation, lesson page and quiz buttons; live quiz long answers, team mode, series with bonus marks and best N of M, race view, class goal, class journey; class and book dropdowns for book questions; template quiz; maths formulas in questions; typed maths answers checked for equivalence; truth tables)
 
 ---
 
@@ -33,6 +33,7 @@ Khelaghor Kids
 ├── Platform and app shell ................................ [x]  (this file, section 6)
 │   └── Homepage fit, footer and update notices ............ [x]  docs/plans/homepage.md
 ├── Textbooks: 18 books, every lesson ..................... [~]  docs/plans/textbooks.md
+│   ├── Textbook pipeline: PDF to book, admin Content ..... [~]  docs/plans/content-pipeline.md
 │   ├── Book pages, reader, lesson player ................. [x]
 │   ├── Quizzes for every lesson (3,719 questions) ........ [x]
 │   ├── Interactive steps: Bangla, English, Science, BGS, Religion [x]
@@ -71,6 +72,7 @@ Plan files:
 |---|---|
 | Homepage fit, developer footer and update notices | [docs/plans/homepage.md](docs/plans/homepage.md) |
 | Textbooks, lessons, learning engine | [docs/plans/textbooks.md](docs/plans/textbooks.md) |
+| Textbook pipeline (PDF to book, admin Content section) | [docs/plans/content-pipeline.md](docs/plans/content-pipeline.md) |
 | Teacher notes per lesson | [docs/plans/teacher-notes.md](docs/plans/teacher-notes.md) |
 | Pre-School | [docs/plans/preschool.md](docs/plans/preschool.md) |
 | Accounts, sync, teaching, reports | [docs/plans/accounts-and-teaching.md](docs/plans/accounts-and-teaching.md) |
@@ -106,27 +108,34 @@ Done in this round (2026-12-16):
 
 The owner may reorder this list. Take the top item that is not blocked.
 
-1. **Class 4 all six subjects complete**: Class 4 Bangla (`c4-bangla`), English (`c4-english`), Math (`c4-math`), Science (`c4-science`), Global Studies (`c4-bgs`) and Religion (`c4-religion`) are all live (82 lessons, 666 questions, parent notes, 776 original page images and shelf cover thumbnails), matching all six Class 3 subjects (111 lessons, 972 questions). Next: Class 5 textbooks when supplied. [textbooks.md](docs/plans/textbooks.md#class-4-rollout-2026-12-17)
+1. **Textbook pipeline, first run on GitHub** (2026-12-18): push `.github/workflows/book-pipeline.yml`, make a
+   fine-grained token (Contents and Actions, read and write) and paste it in `#/admin/content` > Connection.
+   Class 5 Bangla (`c5-bangla`: 23 chapters, 200 questions) is built locally in `src/content/generated/c5-bangla`,
+   `public/books/c5-bangla` and `public/covers/c5-bangla.webp`; committing those to `main` publishes it, so check
+   it against the printed book first and add English chapter titles (by hand or with `--ai`).
+   Other Class 5 books: drop each PDF into `books/class5/` and run `npm run book:build -- --class 5`, or
+   upload it in the admin panel. [content-pipeline.md](docs/plans/content-pipeline.md)
+2. **Class 4 all six subjects complete**: Class 4 Bangla (`c4-bangla`), English (`c4-english`), Math (`c4-math`), Science (`c4-science`), Global Studies (`c4-bgs`) and Religion (`c4-religion`) are all live (82 lessons, 666 questions, parent notes, 776 original page images and shelf cover thumbnails), matching all six Class 3 subjects (111 lessons, 972 questions). Next: Class 5 textbooks through the pipeline (item 1). [textbooks.md](docs/plans/textbooks.md#class-4-rollout-2026-12-17)
 
    **Owner check of lessons** against the printed books, book by book: lesson text, words and quiz answers, and
    now also the Math steps on each page. [textbooks.md: review](docs/plans/textbooks.md#owner-review)
-2. **Deploy the Firestore rules again** with this release: long answers of up to 500 letters are refused by the
+3. **Deploy the Firestore rules again** with this release: long answers of up to 500 letters are refused by the
    live rules until then.
    `npx -y firebase-tools@13.35.1 deploy --only firestore:rules --project kids-learning-academy-efd6e`.
    (Analytics owner setup was done on 2026-12-17; check that leaderboards appear after the nightly run.)
-3. **Explore further content**: 1 to 3 harder, optional challenges per lesson, bead-frame mental maths,
+4. **Explore further content**: 1 to 3 harder, optional challenges per lesson, bead-frame mental maths,
    step-by-step drawing, magic squares. Owned by the Explore work. [explore.md](docs/plans/explore.md)
-4. **Pre-School quiz voice clips** (231 clips, about 7,100 characters): blocked on the ElevenLabs monthly
+5. **Pre-School quiz voice clips** (231 clips, about 7,100 characters): blocked on the ElevenLabs monthly
    quota. Run `npm run voices -- --book=preschool --quiz` when it resets. [voice.md](docs/plans/voice.md)
-5. **Live quiz next**: Phase 5 learning labs: code questions, number line; then Phases 6 to 10.
+6. **Live quiz next**: Phase 5 learning labs: code questions, number line; then Phases 6 to 10.
    Done (2026-12-17): Phase 4 (team mode, series, race view, class goal, class journey), the template quiz with
    every question type, maths formulas (LaTeX) in questions, typed maths answers (Boolean or algebra)
    checked for equivalence, and truth tables. The owner may later run the live quiz as a standalone site for university teaching: keep it
    generic and self-contained. The last Phase 3 item (spaced repetition) waits for Phase 7.
    [IMPLEMENTATION_PLAN.md](docs/academy-play/IMPLEMENTATION_PLAN.md)
-6. **Small extras**: stickers placed on a drawing, avatar items unlocked by medals, tap a word on the book page
+7. **Small extras**: stickers placed on a drawing, avatar items unlocked by medals, tap a word on the book page
    to hear it, English dialogue step with two voices.
-7. **Optional homepage ticker**: review whether moving feature announcements would help families. The compact
+8. **Optional homepage ticker**: review whether moving feature announcements would help families. The compact
    homepage, developer footer, release date and single What's new link are complete. [homepage.md](docs/plans/homepage.md).
 
 ## 6. Platform and app shell (done)

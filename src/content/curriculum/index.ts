@@ -1,5 +1,6 @@
 /** Look up books, lessons, page images and quiz items. */
-import { books } from './books'
+import { books, isGeneratedBook } from './books'
+import { generatedBooks } from '../generated'
 import { c1BanglaLessons } from './lessons/c1-bangla'
 import { c1BanglaLessons2 } from './lessons/c1-bangla-2'
 import { c1EnglishLessons } from './lessons/c1-english'
@@ -23,7 +24,7 @@ import type { Book, BookId, ClassNo, Lesson, LessonContent, QuizItem } from './t
 import { preschoolQuizzes } from '../preschool-quiz'
 import { teacherNotes } from './notes'
 
-export { books }
+export { books, isGeneratedBook }
 
 const content: Partial<Record<BookId, Record<number, LessonContent>>> = {
   'c1-bangla': { ...c1BanglaLessons, ...c1BanglaLessons2 },
@@ -44,6 +45,7 @@ const content: Partial<Record<BookId, Record<number, LessonContent>>> = {
   'c4-science': c4ScienceLessons,
   'c4-bgs': c4BgsLessons,
   'c4-religion': c4ReligionLessons,
+  ...Object.fromEntries(generatedBooks.map((g) => [g.book.id, g.lessons])),
 }
 /** Interactive content per book (the voice script reads this to know what is spoken). */
 export const lessonContent = content
@@ -73,7 +75,7 @@ export function lessonsOf(book: Book): Lesson[] {
       unit: entry.unit ? book.units?.[entry.unit - 1] : undefined,
       unitLesson: entry.unitLesson,
       pages,
-      content: withNotes(content[book.id]?.[entry.no], teacherNotes[book.id]?.[entry.no]),
+      content: isGeneratedBook(book.id) ? content[book.id]?.[entry.no] : withNotes(content[book.id]?.[entry.no], teacherNotes[book.id]?.[entry.no]),
     }
   })
   lessonCache.set(book.id, list)

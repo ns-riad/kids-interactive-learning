@@ -13,6 +13,7 @@ import {
   Gauge,
   Home,
   Languages,
+  LibraryBig,
   LoaderCircle,
   LogOut,
   Puzzle,
@@ -24,7 +25,7 @@ import {
   UserSearch,
   Radio,
 } from 'lucide-react'
-import { Suspense, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { Suspense, lazy, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { AccountCard } from '../components/cloud/AccountCard'
 import { useT } from '../i18n/useT'
@@ -45,6 +46,9 @@ import CreativeZone from './tabs/CreativeZone'
 import Live from './tabs/Live'
 import Leaderboards from './tabs/Leaderboards'
 import System from './tabs/System'
+
+// Books and content: loaded only when opened (it talks to GitHub, not to the statistics).
+const Content = lazy(() => import('./content/Content'))
 
 // ---------- the period every tab reads ----------
 
@@ -121,6 +125,7 @@ const TABS = [
   { path: 'live', icon: Radio, bn: 'লাইভ কুইজ', en: 'Live quiz', el: <Live /> },
   { path: 'leaderboards', icon: Trophy, bn: 'লিডারবোর্ড', en: 'Leaderboards', el: <Leaderboards /> },
   { path: 'system', icon: Server, bn: 'সিস্টেম', en: 'System', el: <System /> },
+  { path: 'content', icon: LibraryBig, bn: 'বই ও কনটেন্ট', en: 'Books and content', el: <Content />, nested: true, noRange: true },
 ]
 
 export default function AdminRoutes() {
@@ -248,6 +253,9 @@ function MobileNav() {
 
 function Dashboard() {
   const { L, lang } = useT()
+  const { pathname } = useLocation()
+  // The Content tab manages books, not statistics: no period filter there.
+  const showRange = !TABS.some((t) => 'noRange' in t && pathname.startsWith(`/admin/${t.path}`))
   const [preset, setPreset] = useState<Preset>('30')
   const yesterday = dayOf(Date.now() - 86_400_000)
   const [custom, setCustom] = useState({ from: addDays(yesterday, -13), to: yesterday })
@@ -304,52 +312,54 @@ function Dashboard() {
         </header>
 
         {/* One filter row: it scopes every chart below. */}
-        <div className="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--page-plane)]/95 backdrop-blur">
-          <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-2 px-4 py-2 text-sm">
-            <div role="radiogroup" aria-label={L('সময়কাল', 'Period')} className="inline-flex rounded-lg border border-[var(--border)] bg-white p-0.5">
-              {presets.map((p) => (
-                <button
-                  key={p.v}
-                  role="radio"
-                  aria-checked={preset === p.v}
-                  onClick={() => setPreset(p.v)}
-                  className={`rounded-md px-2.5 py-1 ${preset === p.v ? 'bg-[var(--series-1)] text-white' : 'hover:bg-[var(--page-plane)]'}`}
-                >
-                  {L(p.bn, p.en)}
-                </button>
-              ))}
-            </div>
-            {preset === 'custom' && (
-              <span className="inline-flex items-center gap-1">
-                <input
-                  type="date"
-                  value={custom.from}
-                  max={custom.to}
-                  onChange={(e) => e.target.value && setCustom((c) => ({ ...c, from: e.target.value }))}
-                  className="rounded-lg border border-[var(--border)] bg-white px-2 py-1"
-                />
-                <span>–</span>
-                <input
-                  type="date"
-                  value={custom.to}
-                  min={custom.from}
-                  onChange={(e) => e.target.value && setCustom((c) => ({ ...c, to: e.target.value }))}
-                  className="rounded-lg border border-[var(--border)] bg-white px-2 py-1"
-                />
+        {showRange && (
+          <div className="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--page-plane)]/95 backdrop-blur">
+            <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-2 px-4 py-2 text-sm">
+              <div role="radiogroup" aria-label={L('সময়কাল', 'Period')} className="inline-flex rounded-lg border border-[var(--border)] bg-white p-0.5">
+                {presets.map((p) => (
+                  <button
+                    key={p.v}
+                    role="radio"
+                    aria-checked={preset === p.v}
+                    onClick={() => setPreset(p.v)}
+                    className={`rounded-md px-2.5 py-1 ${preset === p.v ? 'bg-[var(--series-1)] text-white' : 'hover:bg-[var(--page-plane)]'}`}
+                  >
+                    {L(p.bn, p.en)}
+                  </button>
+                ))}
+              </div>
+              {preset === 'custom' && (
+                <span className="inline-flex items-center gap-1">
+                  <input
+                    type="date"
+                    value={custom.from}
+                    max={custom.to}
+                    onChange={(e) => e.target.value && setCustom((c) => ({ ...c, from: e.target.value }))}
+                    className="rounded-lg border border-[var(--border)] bg-white px-2 py-1"
+                  />
+                  <span>–</span>
+                  <input
+                    type="date"
+                    value={custom.to}
+                    min={custom.from}
+                    onChange={(e) => e.target.value && setCustom((c) => ({ ...c, to: e.target.value }))}
+                    className="rounded-lg border border-[var(--border)] bg-white px-2 py-1"
+                  />
+                </span>
+              )}
+              {preset !== 'all' && (
+                <label className="inline-flex cursor-pointer items-center gap-1.5">
+                  <input type="checkbox" checked={compare} onChange={(e) => setCompare(e.target.checked)} className="accent-[var(--series-1)]" />
+                  {L('আগের সময়ের সঙ্গে তুলনা', 'Compare with the period before')}
+                </label>
+              )}
+              <span className="num ml-auto text-xs text-[var(--text-secondary)]">
+                {range.from && `${dateLabel(range.from, lang, true)} – ${dateLabel(range.to, lang, true)}`}
+                {range.loading && <LoaderCircle size={14} className="ml-1 inline animate-spin" />}
               </span>
-            )}
-            {preset !== 'all' && (
-              <label className="inline-flex cursor-pointer items-center gap-1.5">
-                <input type="checkbox" checked={compare} onChange={(e) => setCompare(e.target.checked)} className="accent-[var(--series-1)]" />
-                {L('আগের সময়ের সঙ্গে তুলনা', 'Compare with the period before')}
-              </label>
-            )}
-            <span className="num ml-auto text-xs text-[var(--text-secondary)]">
-              {range.from && `${dateLabel(range.from, lang, true)} – ${dateLabel(range.to, lang, true)}`}
-              {range.loading && <LoaderCircle size={14} className="ml-1 inline animate-spin" />}
-            </span>
+            </div>
           </div>
-        </div>
+        )}
 
         <main className="mx-auto max-w-7xl px-4 py-4">
           {range.error && (
@@ -363,7 +373,7 @@ function Dashboard() {
               <Routes>
                 <Route index element={<Navigate to="overview" replace />} />
                 {TABS.map((t) => (
-                  <Route key={t.path} path={t.path} element={t.el} />
+                  <Route key={t.path} path={'nested' in t ? `${t.path}/*` : t.path} element={t.el} />
                 ))}
                 <Route path="*" element={<Navigate to="overview" replace />} />
               </Routes>

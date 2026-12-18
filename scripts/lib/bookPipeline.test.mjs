@@ -1,0 +1,158 @@
+import { describe, expect, it } from 'vitest'
+import { makeCorrector } from './bnSpell.mjs'
+import { definitionsOf, distractors, generateBook, mathSteps, sentencesOf, wholeWord } from './bookGenerate.mjs'
+import { checkMathStep } from '../../src/content/curriculum/mathSteps.ts'
+import { betterTitle, bookDigits, chaptersFromRows, detectOffset, locateChapters, numberTokens, parseContentsRow, splitColumns, titleMatch } from './bookStructure.mjs'
+import { diffEditions, validateGenerated } from './bookValidate.mjs'
+
+const line = (text, y, h = 20, conf = 95) => ({ text, y, x: 0, w: 500, h, wordHeight: h, conf, words: [] })
+
+describe('page numbers and offset', () => {
+  it('reads Bangla digits and the Latin look-alikes OCR makes in Bangla books', () => {
+    expect(numberTokens('শিক্ষাবর্ষ ১২৩')).toEqual([123])
+    expect(bookDigits('পানি bo -', 'bn')).toBe('পানি 80 -')
+    expect(bookDigits('গুণ 81', 'bn')).toBe('গুণ 41')
+    expect(bookDigits('Unit 8 page 81', 'en')).toBe('Unit 8 page 81')
+  })
+
+  it('votes for the offset even when many pages are unreadable', () => {
+    const pages = Array.from({ length: 40 }, (_, i) => ({ footer: i >= 6 && i % 3 !== 0 ? String(i + 1 - 6) : 'ছবি', header: '' }))
+    const r = detectOffset(pages, 'bn')
+    expect(r.offset).toBe(6)
+    expect(r.agreeing.length).toBeGreaterThan(15)
+  })
+})
+
+describe('contents', () => {
+  it('splits a row into title and page range', () => {
+    expect(parseContentsRow('অধ্যায়-৩: দুর্ঘটনা ও প্রাথমিক চিকিৎসা ২৬ - ৩৬', 'bn')).toEqual({ title: 'দুর্ঘটনা ও প্রাথমিক চিকিৎসা', start: 26, end: 36 })
+    expect(parseContentsRow('Unit 4: Enjoying Annual Sports 9', 'en')).toMatchObject({ title: 'Enjoying Annual Sports', start: 9 })
+  })
+
+  it('folds the glossary into the last chapter, skips headers and exercises, and starts an unnumbered first row on page 1', () => {
+    const rows = [
+      { cy: 10, h: 20, title: 'অধ্যায়ের নাম পৃষ্ঠা', start: null },
+      { cy: 40, h: 20, title: 'সংখ্যা ও স্থানীয় মান', start: null },
+      { cy: 70, h: 20, title: 'যোগ ও বিয়োগ', start: 23 },
+      { cy: 100, h: 20, title: 'অনুশীলনী - ১', start: 30 },
+      { cy: 130, h: 20, title: 'গুণ', start: 41 },
+      { cy: 160, h: 20, title: 'শব্দকোষ', start: 50, end: 52 },
+      { cy: 190, h: 20, title: 'চরিত্র ও প্রতীক', start: 9 },
+    ]
+    const r = chaptersFromRows(rows)
+    expect(r.entries.map((e) => [e.start, e.title])).toEqual([
+      [1, 'সংখ্যা ও স্থানীয় মান'],
+      [23, 'যোগ ও বিয়োগ'],
+      [41, 'গুণ'],
+    ])
+    expect(r.lastPage).toBe(52)
+  })
+
+  it('uses the chapters of a two-level list (chapter ranges that hold their lessons)', () => {
+    const rows = [
+      [1, 27, 'আকাইদ ও ইবাদত'],
+      [1, 6, 'মহান আল্লাহর সুন্দরতম নামসমূহ'],
+      [8, 10, 'ইবাদত'],
+      [25, 27, 'অনুশীলনী - ১'],
+      [28, 46, 'নবি রাসুলের জীবনচরিত'],
+      [28, 32, 'হজরত ইবরাহিম (আ.)'],
+      [33, 37, 'হজরত মুসা (আ.)'],
+      [61, 68, 'ধর্মীয় সম্প্রীতি'],
+      [61, 62, 'সম্প্রীতির গুরুত্ব'],
+      [67, 68, 'জীবজগৎ ও a ভালোবাসা'],
+      [69, 71, 'মানব কল্যাণে সৃষ্টিজগৎ'],
+      [72, 74, 'সৃষ্টির প্রতি ভালোবাসা'],
+    ].map(([start, end, title], i) => ({ cy: i * 30, h: 20, start, end, title }))
+    expect(chaptersFromRows(rows).entries.map((e) => e.start)).toEqual([1, 28, 61, 69])
+  })
+
+  it('marks a page number that breaks the order, and locateChapters finds the page from its heading', () => {
+    const rows = [
+      [1, 'প্রাকৃতিক ও সামাজিক পরিবেশ'],
+      [9, 'ধর্মীয় সম্প্রীতি'],
+      [3, 'আমাদের দেশ'],
+      [20, 'শ্রম ও পেশা'],
+    ].map(([start, title], i) => ({ cy: i * 30, h: 20, start, title }))
+    const r = chaptersFromRows(rows)
+    expect(r.entries[2]).toMatchObject({ start: null, misread: true })
+    const tops = { 14: 'আমাদের দেশ বাংলাদেশ', 15: 'আমাদের দেশ' }
+    const placed = locateChapters(r.entries, { topText: (p) => tops[p] ?? 'অন্য কিছু', lastPage: 30 })
+    expect(placed.map((e) => e.start)).toEqual([1, 9, 14, 20])
+  })
+
+  it('splits a two-column contents page but not a title and page-number table', () => {
+    const w = (text, x, y) => ({ text, x, y, w: 80, h: 20 })
+    const twoCol = ['Introducing', 'Another', 'Great', 'Assembly', 'Sports', 'Doctor'].flatMap((t, i) => [w(t, 0, i * 40), w(`${t}x`, 600, i * 40)])
+    expect(splitColumns(twoCol)).toHaveLength(2)
+    const table = ['সংখ্যা', 'যোগফল', 'গুণফল', 'ভাগফল', 'ভগ্নাংশ', 'দশমিক'].flatMap((t, i) => [w(t, 0, i * 40), w(String(i * 10 + 1), 600, i * 40)])
+    expect(splitColumns(table)).toHaveLength(1)
+  })
+
+  it('prefers a tidier title from the chapter page and trims OCR scraps', () => {
+    expect(betterTitle('Introducing Another One', ['1 | Introducing One Another', 'Hello'])).toBe('Introducing One Another')
+    expect(betterTitle('Have a Great Day', ['Have a Great Day ve'])).toBe('Have a Great Day')
+    expect(titleMatch('The Little Doctor', 'U | The Little Doctor a')).toBe(1)
+  })
+})
+
+describe('Bangla spelling correction', () => {
+  it('fixes known OCR swaps only towards words in the lexicon', () => {
+    const fix = makeCorrector(new Set(['শক্তি', 'অঙ্কুরোদ্‌গম', 'স্থিতিশক্তি', 'চাঁদ']))
+    expect(fix('শত্তির উৎস')).toBe('শক্তির উৎস')
+    expect(fix('অঞ্চুরোদৃগম হয়')).toBe('অঙ্কুরোদ্‌গম হয়')
+    expect(fix('স্বিতিশত্তি')).toBe('স্থিতিশক্তি')
+    expect(fix('চীদ')).toBe('চাঁদ')
+    expect(fix('উত্তর')).toBe('উত্তর')
+  })
+})
+
+describe('content generation', () => {
+  const lines = [
+    line('বীজ থেকে নতুন চারাগাছ জন্মানোর প্রক্রিয়াই হলো অঙ্কুরোদ্‌গম।', 100),
+    line('এই প্রক্রিয়াকে পরাগায়ন বলে। পরাগায়নের জন্য পোকামাকড় প্রয়োজন।', 130),
+    line('উদ্ভিদ জন্মানো ও বেঁচে থাকার জন্য কী কী প্রয়োজন?', 160),
+    line('THY ছবি দেখে বলো।', 190),
+  ]
+
+  it('keeps clean sentences in the book script only', () => {
+    const ss = sentencesOf(lines, 'bn')
+    expect(ss).toContain('বীজ থেকে নতুন চারাগাছ জন্মানোর প্রক্রিয়াই হলো অঙ্কুরোদ্‌গম।')
+    expect(ss.some((s) => /THY/.test(s))).toBe(false)
+  })
+
+  it('finds definitions but not pronoun subjects', () => {
+    const defs = definitionsOf(['বীজ থেকে নতুন চারাগাছ জন্মানোর প্রক্রিয়াই হলো অঙ্কুরোদ্‌গম।', 'এরা হলো অপুষ্পক উদ্ভিদ যা ফুল দেয় না।'], 'bn')
+    expect(defs.map((d) => d.term)).toEqual(['অঙ্কুরোদ্‌গম'])
+  })
+
+  it('blanks whole words only and picks distinct distractors deterministically', () => {
+    expect(wholeWord('শক্তি').test('তাপশক্তি রান্নায় লাগে')).toBe(false)
+    expect(wholeWord('শক্তি').test('তাপ শক্তি রান্নায় লাগে')).toBe(true)
+    const a = distractors(['পরাগায়ন', 'জীবনচক্র', 'পরাগধানী', 'প্রজনন', 'অঙ্কুরোদ্‌গম'], 'অঙ্কুরোদ্‌গম', 3, 'seed')
+    expect(a).toHaveLength(3)
+    expect(a).not.toContain('অঙ্কুরোদ্‌গম')
+    expect(distractors(['পরাগায়ন', 'জীবনচক্র', 'পরাগধানী', 'প্রজনন', 'অঙ্কুরোদ্‌গম'], 'অঙ্কুরোদ্‌গম', 3, 'seed')).toEqual(a)
+  })
+
+  it('makes math steps that pass the app checks', () => {
+    for (const classNo of [1, 2, 3, 4, 5])
+      for (const s of mathSteps(['add', 'sub', 'mul', 'place', 'time', 'money', 'measure', 'shape', 'data', 'pattern'], classNo, `c${classNo}`)) expect(checkMathStep(s), JSON.stringify(s)).toEqual([])
+  })
+
+  it('builds a valid book whose question ids stay the same between runs', () => {
+    const chapters = [1, 2, 3].map((no) => ({
+      no,
+      title: { bn: ['বীজ ও চারা', 'ফুল ও ফল', 'প্রাণী'][no - 1], en: ['Seeds', 'Flowers', 'Animals'][no - 1] },
+      pages: [no * 2 - 1, no * 2],
+      lines: no === 1 ? lines : [line(`অধ্যায় ${no}: গাছের ${['মূল', 'কাণ্ড', 'পাতা'][no - 1]} মাটি থেকে পানি নেয় এবং গাছকে বাড়তে সাহায্য করে।`, 100)],
+      linesByPage: {},
+    }))
+    const args = { bookId: 'c5-science', classNo: 5, subject: 'science', lang: 'bn', chapters }
+    const a = generateBook(args)
+    const b = generateBook(args)
+    expect(JSON.stringify(a.lessons)).toBe(JSON.stringify(b.lessons))
+    const book = { id: 'c5-science', pdfPageOffset: 2, pdfPages: 10, lastPage: 6, toc: chapters.map((c) => ({ no: c.no, start: c.pages[0], title: c.title })) }
+    expect(validateGenerated(book, a.lessons).errors).toEqual([])
+    expect(diffEditions(book, a.lessons, book, b.lessons)).toMatchObject({ questionsAdded: 0, questionsRemoved: 0 })
+  })
+})

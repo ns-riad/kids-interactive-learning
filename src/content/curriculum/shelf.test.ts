@@ -13,7 +13,13 @@ describe('home shelf', () => {
     for (const c of [3, 4, 5] as const) expect(shelfFor(c)).toHaveLength(6)
     expect(shelfFor(3).every((i) => i.book || i.cover)).toBe(true)
     expect(shelfFor(4).every((i) => i.book && i.cover)).toBe(true)
-    expect(shelfFor(5).some((i) => i.cover)).toBe(false)
+    // Class 5 books come from the book pipeline: a generated book carries its own cover, the rest are coming soon.
+    expect(shelfFor(5).every((i) => !i.book || i.cover)).toBe(true)
+    expect(
+      shelfFor(5)
+        .filter((i) => !i.book)
+        .every((i) => !i.cover),
+    ).toBe(true)
   })
   it('has no book shelf for Pre-School', () => {
     expect(shelfFor(0)).toEqual([])

@@ -30,6 +30,9 @@ public/fonts/licensed/*
 # Source textbook PDFs (large). Only the WebP pages in public/books/ are served.
 books/**/*.pdf
 
+# Book pipeline cache (OCR models, OCR text per page, dry runs). The AI cache in content-cache/ is kept.
+.book-cache/
+
 # Firebase emulator logs
 firestore-debug.log
 firebase-debug.log

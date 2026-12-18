@@ -61,7 +61,7 @@ export function shelfFor(classNo: ClassNo): ShelfItem[] {
   if (classNo === 0) return []
   return (classNo <= 2 ? three : six).map((subject) => {
     const book = books.find((b) => b.classNo === classNo && (b.subject as string) === subject)
-    const cover = covers[`${classNo}-${subject}`]
+    const cover = book?.cover ?? covers[`${classNo}-${subject}`]
     return { classNo, subject, book, cover: cover ? `${import.meta.env.BASE_URL}${cover}` : undefined }
   })
 }

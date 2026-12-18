@@ -1,0 +1,142 @@
+# Builds a textbook from a PDF uploaded in the admin panel (#/admin/content), or started by hand from the
+# Actions tab, and saves it as a draft branch content/<book id>. Nothing reaches the site until the
+# administrator presses Publish, which merges the draft into main (and then "Deploy to GitHub Pages" runs).
+# Script: scripts/book-build.mjs. Design: docs/plans/content-pipeline.md.
+#
+# The admin panel uploads the PDF as source.pdf on a short-lived branch book-upload/<request id> (browsers
+# cannot upload release files), and this workflow deletes that branch once it has read the PDF. To run it by
+# hand, push such a branch yourself and give its name.
+#
+# Optional, for the AI pass: Settings > Secrets and variables > Actions > New repository secret, name
+# ANTHROPIC_API_KEY. Without it, books are built with the free rule-based generator only.
+name: Build a textbook
+
+run-name: "Book ${{ inputs.book_id }} (${{ inputs.request }})"
+
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: 'Upload branch that holds source.pdf, for example book-upload/r1234'
+        required: true
+      file_name:
+        description: 'Original PDF file name (for the draft message)'
+        required: false
+        default: 'source.pdf'
+      book_id:
+        description: 'Book id, c<class>-<subject>, for example c5-bangla'
+        required: true
+      year:
+        description: 'Edition year (empty: read from the pages)'
+        required: false
+        default: ''
+      ai:
+        description: 'Improve each chapter with the AI pass (needs the ANTHROPIC_API_KEY secret)'
+        type: boolean
+        default: false
+      replace:
+        description: 'Allow replacing a hand-written book'
+        type: boolean
+        default: false
+      request:
+        description: 'Request id from the admin panel (to find this run)'
+        required: false
+        default: 'manual'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: book-${{ inputs.book_id }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      SOURCE: ${{ inputs.source }}
+      FILE_NAME: ${{ inputs.file_name }}
+      BOOK_ID: ${{ inputs.book_id }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check the request
+        run: |
+          if ! [[ "$BOOK_ID" =~ ^c[1-5]-(bangla|english|math|science|bgs|religion)$ ]]; then
+            echo "::error::Book id must look like c5-bangla (got '$BOOK_ID')."
+            exit 1
+          fi
+          if ! [[ "$SOURCE" =~ ^book-upload/[A-Za-z0-9_-]+$ ]]; then
+            echo "::error::The source must be an upload branch like book-upload/r1234 (got '$SOURCE')."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ghostscript imagemagick tesseract-ocr webp > /dev/null
+          npm ci --ignore-scripts
+
+      - name: Keep OCR results between runs
+        uses: actions/cache@v4
+        with:
+          path: .book-cache
+          key: book-cache-${{ inputs.book_id }}-${{ github.run_id }}
+          restore-keys: |
+            book-cache-${{ inputs.book_id }}-
+            book-cache-
+
+      - name: Get the PDF
+        run: |
+          mkdir -p books/incoming
+          git fetch --depth 1 origin "refs/heads/$SOURCE"
+          git show FETCH_HEAD:source.pdf > books/incoming/source.pdf
+          head -c 5 books/incoming/source.pdf | grep -q '%PDF-' || { echo "::error::The uploaded file is not a PDF."; exit 1; }
+
+      - name: Build the book
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          YEAR: ${{ inputs.year }}
+          AI: ${{ inputs.ai }}
+          REPLACE: ${{ inputs.replace }}
+        run: |
+          ARGS=(--id "$BOOK_ID" --force --json-progress --source-name "$FILE_NAME")
+          if [ -n "$YEAR" ]; then ARGS+=(--year "$YEAR"); fi
+          if [ "$AI" = "true" ]; then
+            if [ -z "$ANTHROPIC_API_KEY" ]; then echo "::warning::No ANTHROPIC_API_KEY secret: building without the AI pass."; else ARGS+=(--ai); fi
+          fi
+          if [ "$REPLACE" = "true" ]; then ARGS+=(--replace); fi
+          node scripts/book-build.mjs books/incoming/source.pdf "${ARGS[@]}" | tee build.log
+
+      - name: Save the draft
+        run: |
+          BRANCH="content/$BOOK_ID"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git add "public/books/$BOOK_ID" "public/covers/$BOOK_ID.webp" "src/content/generated/$BOOK_ID"
+          if [ -d content-cache ]; then git add content-cache; fi
+          git commit -m "Draft: $BOOK_ID from $FILE_NAME"
+          git push --force origin "$BRANCH"
+          {
+            echo "## Draft ready: $BOOK_ID"
+            echo
+            echo "Review it in the admin panel (Content > Drafts), then Publish or Discard."
+            echo
+            echo '```'
+            grep -v '^@@progress ' build.log || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Remove the uploaded PDF
+        if: always()
+        run: git push origin --delete "$SOURCE" || true
