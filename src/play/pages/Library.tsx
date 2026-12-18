@@ -1,5 +1,5 @@
 /** /play/library: the teacher's quizzes, in folders, ready to edit, copy or host. */
-import { BarChart3, Copy, Dumbbell, Folder, Pencil, Play, Plus, Search, Trash2, Trophy } from 'lucide-react'
+import { BarChart3, Copy, Dumbbell, Folder, LayoutTemplate, Pencil, Play, Plus, Search, Trash2, Trophy } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Page } from '../../components/Page'
@@ -58,6 +58,9 @@ function LibraryInner() {
         <div className="flex flex-wrap items-center gap-3">
           <Link to="/play/create" className={btnMain}>
             <Plus /> {L('নতুন কুইজ', 'New quiz')}
+          </Link>
+          <Link to="/play/create?template=1" className={btnSoft} data-new-template>
+            <LayoutTemplate /> {L('টেমপ্লেট থেকে নতুন কুইজ', 'New quiz from the template')}
           </Link>
           <Link to="/play/reports" className={btnSoft}>
             <BarChart3 /> {L('আগের খেলার ফলাফল', 'Past games and reports')}

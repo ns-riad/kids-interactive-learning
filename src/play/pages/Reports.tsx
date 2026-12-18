@@ -21,6 +21,7 @@ import { buildWorkbook } from '../export/xlsx'
 import { deleteGame, loadGameData, myGames, publishBoard, reportOf, type GameDoc } from '../firebase/api'
 import { OpenMarking } from '../components/OpenMarking'
 import { TeamStandings } from '../components/Teams'
+import { MathText } from '../components/MathText'
 
 const sec = (ms: number | null) => (ms === null ? '' : `${(ms / 1000).toFixed(1)}s`)
 const pct = (x: number) => `${Math.round(x)}%`
@@ -247,7 +248,9 @@ function ReportView() {
               {openQs.map((q) => (
                 <div key={q} className="flex flex-col gap-2">
                   <p className="text-ink/60">{L(`প্রশ্ন ${N(q + 1)}`, `Question ${q + 1}`)}</p>
-                  <h3 className="text-2xl font-extrabold">{game.questions[q].prompt}</h3>
+                  <h3 className="text-2xl font-extrabold">
+                    <MathText text={game.questions[q].prompt} />
+                  </h3>
                   <OpenMarking gameId={game.id} q={q} keyEntry={data.keys[q]} players={data.players} answers={data.answers} onMarked={(m) => marked(q, m)} bare />
                 </div>
               ))}

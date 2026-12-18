@@ -20,6 +20,7 @@ import { evaluate, isValidAnswer, OPEN_MARKS } from '../engine/questions'
 import { buildReport, pointsFor, responseMs } from '../engine/score'
 import type { Answer, AnswerValue, QuizDoc } from '../engine/types'
 import { getQuiz } from '../firebase/api'
+import { MathText } from '../components/MathText'
 
 export function Practice() {
   const { L } = useT()
@@ -220,7 +221,9 @@ function PracticeRun({ quiz }: { quiz: QuizDoc }) {
         </div>
         {open ? (
           <section className={`${card} mx-auto flex w-full max-w-2xl flex-col gap-3`} data-self-mark>
-            <h2 className="text-2xl font-extrabold">{q.prompt}</h2>
+            <h2 className="text-2xl font-extrabold">
+              <MathText text={q.prompt} />
+            </h2>
             {typeof shown.value === 'string' && (
               <p className="rounded-2xl bg-cream/80 p-3 text-lg break-words whitespace-pre-wrap">
                 <b className="block text-base text-ink/60">{L('তোমার উত্তর', 'Your answer')}</b>
@@ -254,7 +257,11 @@ function PracticeRun({ quiz }: { quiz: QuizDoc }) {
                 })}
               </div>
             )}
-            {key.explanation && <p className="rounded-2xl bg-sun/40 p-3 text-lg">{key.explanation}</p>}
+            {key.explanation && (
+              <p className="rounded-2xl bg-sun/40 p-3 text-lg">
+                <MathText text={key.explanation} />
+              </p>
+            )}
           </section>
         ) : (
           <QuestionView q={q} reveal={practiceReveal(q, key, i, shown.value)} />

@@ -5,6 +5,7 @@ import { useT } from '../../i18n/useT'
 import type { PublicQuestion, Reveal } from '../engine/types'
 import { BlanksView, ClassifyView, ListenButton, MatchView, PinBoard } from './NewTypes'
 import { DistributionChart, OPTION_STYLES, OptionBadge, OptionContent, ShowBox, WordCloud } from './ui'
+import { MathText } from './MathText'
 
 export function QuestionView({ q, reveal, big }: { q: PublicQuestion; reveal?: Reveal | null; big?: boolean }) {
   const { L, N } = useT()
@@ -13,7 +14,9 @@ export function QuestionView({ q, reveal, big }: { q: PublicQuestion; reveal?: R
   return (
     <div className="flex flex-col items-center gap-4">
       <div className="flex items-start gap-3">
-        <h2 className={`text-center font-extrabold ${big ? 'text-5xl' : 'text-3xl'}`}>{q.prompt || (q.type === 'blanks' ? L('শূন্যস্থান পূরণ করো', 'Fill in the blanks') : '')}</h2>
+        <h2 className={`text-center font-extrabold ${big ? 'text-5xl' : 'text-3xl'}`}>
+          {q.prompt ? <MathText text={q.prompt} /> : q.type === 'blanks' ? L('শূন্যস্থান পূরণ করো', 'Fill in the blanks') : ''}
+        </h2>
         {q.say && q.type !== 'audio' && (
           <button
             className="lift shrink-0 rounded-full bg-white p-2 shadow"
@@ -84,7 +87,11 @@ export function QuestionView({ q, reveal, big }: { q: PublicQuestion; reveal?: R
           })}
         </div>
       )}
-      {reveal?.explanation && <p className="max-w-2xl rounded-2xl bg-sun/40 p-4 text-center text-xl">{reveal.explanation}</p>}
+      {reveal?.explanation && (
+        <p className="max-w-2xl rounded-2xl bg-sun/40 p-4 text-center text-xl">
+          <MathText text={reveal.explanation} />
+        </p>
+      )}
     </div>
   )
 }

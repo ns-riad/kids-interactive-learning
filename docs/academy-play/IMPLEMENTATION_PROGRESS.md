@@ -262,7 +262,32 @@ show as two even tiles from one shared `ScoreCard` in `src/play/components/ui.ts
 | End-to-end (`test:e2e`) | Passed: after question 4 the host, big screen and 3 phones show a 4-stop map whose stars match the board (67, 33, 67, 33% right = 6 stars); the end shows all 20 stops; `test:e2e:teams`, `test:e2e:series`, `test:e2e:homework` passed |
 | Browser | Hosting dialog and the book picker at 390 px and 1280 px in Bangla and English: Class 1 to 3 and the six Class 3 books listed, Select all adds 145 questions, no sideways scrolling, no page errors |
 
+## Template quiz and maths in questions (2026-12-17)
+
+- [x] 2026-12-17 Template quiz. "New quiz from the template" in My quizzes opens a quiz with one complete,
+  playable example of every question type (15), in the site's language; the teacher keeps the types they want
+  and rewrites the questions and answers. In the editor, "From the template" adds chosen types to any quiz
+  (an untouched blank question is replaced). The examples live in `engine/template.ts`, typed so that a new
+  question type cannot be added without its example; a test checks every example is valid and publishable.
+  The pin example uses a small built-in picture of four shapes. The editor now starts afresh (with its own
+  undo history) whenever a different or new quiz opens.
+- [x] 2026-12-17 Maths in questions (Phase 5). LaTeX between dollar signs, inline `$...$` or on its own line
+  `$$...$$`, in question text, answers (every type that shows options) and explanations: on the host console,
+  the big screen, phones, homework, solo practice, the preview and the report. `\$` is a plain dollar sign, and
+  prices such as "$5 and $10" stay text. KaTeX (MIT licence) loads only when a text has maths (its own 77 kB
+  chunk, precached for offline use); bad LaTeX shows in red instead of breaking the page; punctuation straight
+  after a formula stays on its line. The editor shows a hint and a live preview. Code: `engine/math.ts`,
+  `components/MathText.tsx`.
+
+### Verification: template and maths (2026-12-17)
+
+| Check | Result |
+|---|---|
+| Unit tests | `template.test.ts` 4 passed (every type has a valid, publishable example in both languages; fresh ids; chosen types); `math.test.ts` 3 passed (inline and display formulas, prices, escaped and unclosed dollars, plain text) |
+| End-to-end (`npm run test:e2e:template`, new) | Passed: the template opens with 15 complete questions; the formula shows in the editor preview, the phone and big-screen previews, the host console and a player's phone; answering 4 to $2x + 3 = 11$ is marked right; no page errors |
+| Browser | My quizzes, the template editor and the template panel at 390 px and 1280 px in Bangla and English: no sideways scrolling, no page errors |
+
 ## Next
 
-Phase 5: learning labs (maths expressions first); Phase 3 leftover (spaced repetition) waits for Phase 7. See
+Phase 5: typed maths answers checked for equivalence, then truth tables and code questions; Phase 3 leftover (spaced repetition) waits for Phase 7. See
 `IMPLEMENTATION_PLAN.md`.

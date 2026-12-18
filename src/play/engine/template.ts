@@ -1,0 +1,156 @@
+/**
+ * The template quiz: one worked example of every question type, in Bangla or English. A teacher opens it,
+ * keeps the types they want and rewrites the questions and answers. Adding a question type means adding its
+ * example here (the Record type makes the compiler ask for it, and a test checks every example is complete).
+ */
+import { newId, OPEN_TIME, TRUE_FALSE } from './questions'
+import type { QType, Question } from './types'
+
+type Lang = 'bn' | 'en'
+type Example = (t: (bn: string, en: string) => string, lang: Lang) => Omit<Question, 'id' | 'time' | 'points'> & Partial<Pick<Question, 'time' | 'points'>>
+
+/** Four shapes on a 4:3 picture for the "pin" example; the triangle is at 65% across, 50% down. */
+export const SHAPES_SVG =
+  'data:image/svg+xml;base64,' +
+  btoa(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="#fff"/>' +
+      '<circle cx="70" cy="150" r="38" fill="#4aa8ff"/>' +
+      '<rect x="127" y="112" width="76" height="76" rx="6" fill="#3bb273"/>' +
+      '<polygon points="260,108 302,188 218,188" fill="#ff8a3d"/>' +
+      '<polygon points="345,110 355,138 385,138 361,156 370,185 345,168 320,185 329,156 305,138 335,138" fill="#8e6cf0"/></svg>',
+  )
+
+const EXAMPLES: Record<QType, Example> = {
+  quiz: (t) => ({
+    type: 'quiz',
+    prompt: t('কোনটি বাংলাদেশের রাজধানী?', 'Which is the capital of Bangladesh?'),
+    options: [{ text: t('চট্টগ্রাম', 'Chattogram') }, { text: t('ঢাকা', 'Dhaka') }, { text: t('খুলনা', 'Khulna') }, { text: t('সিলেট', 'Sylhet') }],
+    correct: [1],
+    accepted: [],
+    explanation: t('ঢাকা বাংলাদেশের রাজধানী।', 'Dhaka is the capital of Bangladesh.'),
+  }),
+  multi: (t) => ({
+    type: 'multi',
+    prompt: t('কোনগুলো মৌলিক সংখ্যা? সবগুলো বাছো।', 'Which are prime numbers? Pick all that apply.'),
+    options: [{ text: '2' }, { text: '4' }, { text: '7' }, { text: '9' }],
+    correct: [0, 2],
+    accepted: [],
+  }),
+  truefalse: (t) => ({
+    type: 'truefalse',
+    prompt: t('পানি ১০০ ডিগ্রি সেলসিয়াসে ফোটে (সমুদ্রপৃষ্ঠে)।', 'Water boils at 100 °C at sea level.'),
+    options: TRUE_FALSE,
+    correct: [0],
+    accepted: [],
+  }),
+  type: (t, lang) => ({
+    type: 'type',
+    prompt: t('সূর্য কোন দিকে ওঠে? এক শব্দে লেখো।', 'In which direction does the sun rise? One word.'),
+    options: [],
+    correct: [],
+    accepted: lang === 'bn' ? ['পূর্ব', 'পুব'] : ['east', 'the east'],
+  }),
+  slider: (t) => ({
+    type: 'slider',
+    prompt: t('এক সপ্তাহে কত দিন?', 'How many days are there in a week?'),
+    options: [],
+    correct: [],
+    accepted: [],
+    slider: { min: 0, max: 10, step: 1, answer: 7, margin: 0 },
+  }),
+  order: (t) => ({
+    type: 'order',
+    prompt: t('ছোট থেকে বড় ক্রমে সাজাও।', 'Put these in order, smallest first.'),
+    options: [{ text: '0.25' }, { text: '1/2' }, { text: '0.75' }, { text: '1' }],
+    correct: [],
+    accepted: [],
+  }),
+  poll: (t) => ({
+    type: 'poll',
+    prompt: t('আজকের বিষয়টি কতটা বুঝেছ?', 'How well did you follow today’s topic?'),
+    options: [{ text: t('পুরোপুরি', 'Fully') }, { text: t('মোটামুটি', 'Mostly') }, { text: t('আরও অনুশীলন দরকার', 'Need more practice') }],
+    correct: [],
+    accepted: [],
+    points: 'none',
+  }),
+  wordcloud: (t) => ({
+    type: 'wordcloud',
+    prompt: t('এক শব্দে: আজকের ক্লাস কেমন লাগল?', 'In one word: how was today’s class?'),
+    options: [],
+    correct: [],
+    accepted: [],
+    points: 'none',
+  }),
+  blanks: (t) => ({
+    type: 'blanks',
+    prompt: t('খালি জায়গা পূরণ করো।', 'Fill in the blanks.'),
+    options: [],
+    correct: [],
+    accepted: [],
+    cloze: t('পৃথিবী [সূর্যের|সূর্য] চারদিকে ঘোরে, আর চাঁদ ঘোরে [পৃথিবীর|পৃথিবী] চারদিকে।', 'The Earth goes round the [Sun], and the Moon goes round the [Earth].'),
+  }),
+  number: (t) => ({
+    type: 'number',
+    // Also shows maths in question text: LaTeX between dollar signs.
+    prompt: t('সমাধান করো: $2x + 3 = 11$। $x$ কত?', 'Solve $2x + 3 = 11$. What is $x$?'),
+    options: [],
+    correct: [],
+    accepted: [],
+    number: { answer: 4, tolerance: 0 },
+  }),
+  match: (t) => ({
+    type: 'match',
+    prompt: t('প্রতিটি প্রাণীর সঙ্গে তার খাবার মেলাও।', 'Match each animal with its food.'),
+    options: [{ text: t('গরু', 'Cow') }, { text: t('বাঘ', 'Tiger') }, { text: t('মৌমাছি', 'Bee') }],
+    pairs: [{ text: t('ঘাস', 'Grass') }, { text: t('মাংস', 'Meat') }, { text: t('ফুলের রস', 'Nectar') }],
+    correct: [],
+    accepted: [],
+  }),
+  classify: (t) => ({
+    type: 'classify',
+    prompt: t('প্রতিটিকে সঠিক দলে রাখো।', 'Sort each into the right group.'),
+    groups: [t('জোড়', 'Even'), t('বিজোড়', 'Odd')],
+    options: [{ text: '12' }, { text: '7' }, { text: '30' }, { text: '15' }],
+    correct: [0, 1, 0, 1],
+    accepted: [],
+  }),
+  pin: (t) => ({
+    type: 'pin',
+    prompt: t('ত্রিভুজটিতে ট্যাপ করো।', 'Tap the triangle.'),
+    options: [],
+    correct: [],
+    accepted: [],
+    image: SHAPES_SVG,
+    target: { x: 65, y: 50, r: 10 },
+  }),
+  audio: (t, lang) => ({
+    type: 'audio',
+    prompt: t('শোনো, তারপর সঠিক উত্তর বাছো।', 'Listen, then pick the right answer.'),
+    say: { text: t('তিন আর চার যোগ করলে কত হয়?', 'What is three plus four?'), lang },
+    options: [{ text: '6' }, { text: '7' }, { text: '8' }],
+    correct: [1],
+    accepted: [],
+  }),
+  open: (t) => ({
+    type: 'open',
+    prompt: t('গাছ কেন আমাদের জন্য দরকারি? দুই-তিন বাক্যে লেখো।', 'Why are trees important to us? Answer in two or three sentences.'),
+    options: [],
+    correct: [],
+    accepted: [],
+    guide: t('অক্সিজেন দেয়, ছায়া দেয়, খাবার ও কাঠ দেয়, মাটি ধরে রাখে। যেকোনো দুটি কারণ = পুরো নম্বর।', 'Gives oxygen, shade, food and wood; holds the soil. Any two reasons = full marks.'),
+  }),
+}
+
+/** Every question type, in the order the template shows them. */
+export const TEMPLATE_TYPES = Object.keys(EXAMPLES) as QType[]
+
+/** One fresh example of `type` (new id each time), with the quiz's default time. */
+export function templateQuestion(type: QType, lang: Lang, time: number | null): Question {
+  const t = (bn: string, en: string) => (lang === 'bn' ? bn : en)
+  const e = EXAMPLES[type](t, lang)
+  const own = type === 'open' && time !== null ? Math.max(time, OPEN_TIME) : time
+  return { points: 'standard', ...e, id: newId(), time: e.time ?? own }
+}
+
+/** The whole template: one example of every type (or of the chosen ones). */
+export const templateQuestions = (lang: Lang, time: number | null, types: QType[] = TEMPLATE_TYPES) => types.map((ty) => templateQuestion(ty, lang, time))

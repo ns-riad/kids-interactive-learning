@@ -52,7 +52,7 @@ The user-facing app uses its own names and original visuals. It never refers to 
 | Puzzle, memory | Phase 4 |
 | Audio recognition (listen and answer) | Done (device speech, read aloud on every phone and the big screen) |
 | Video comprehension | Later (needs video hosting; not free on the current plan) |
-| Mathematical expressions | Phase 5 |
+| Mathematical expressions | Partly: LaTeX formulas in questions, answers and explanations are done; typed maths answers checked for equivalence are Phase 5 |
 | Long-form written answers, reflection, open-ended | Done (Long answer: up to 500 letters, marked right, partly or not right by the teacher during the game or on the report page; self-marked in solo practice) |
 | Rating, Likert, confidence, brainstorming | Phase 8 |
 | Slides (information, story, worked examples, discussion) | Phase 8 |
@@ -67,6 +67,7 @@ The user-facing app uses its own names and original visuals. It never refers to 
 | Player and host preview | Done | |
 | Import from the book lessons (keeps lesson and item ids) | Done | |
 | Import from CSV or Excel, with a template | Done | Row-numbered problem list |
+| Template quiz with every question type | Done | "New quiz from the template" in My quizzes, and "From the template" in the editor to add chosen types; one complete example per type in Bangla or English |
 | Library: folders, search, drafts, duplicate, delete | Done | |
 | Question pool, shuffled questions and answers | Done | |
 | Shared or public content library | Phase 7 | |

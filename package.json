@@ -17,7 +17,8 @@
     "test:e2e:homework": "node tests/e2e/homework.e2e.mjs",
     "test:e2e:teams": "node tests/e2e/teams.e2e.mjs",
     "test:e2e:series": "node tests/e2e/series.e2e.mjs",
-    "report": "node scripts/progress-report.mjs"
+    "report": "node scripts/progress-report.mjs",
+    "test:e2e:template": "node tests/e2e/template.e2e.mjs"
   },
   "dependencies": {
     "@fontsource/baloo-da-2": "^5.3.1",
@@ -26,6 +27,7 @@
     "exceljs": "^4.4.0",
     "firebase": "^13.5.1",
     "framer-motion": "^15.0.2",
+    "katex": "^0.16.47",
     "lucide-react": "^1.91.0",
     "qrcode": "^1.5.4",
     "react": "^19.3.1",

@@ -2,9 +2,9 @@
  * /play/create and /play/edit/:id: the quiz editor. Questions on the left, the chosen question on
  * the right, settings, previews, undo/redo, autosave and imports (book lessons, CSV or Excel).
  */
-import { ArrowDown, ArrowUp, BookOpen, Check, Copy, Eye, FileSpreadsheet, Play, Plus, Redo2, Save, Settings2, Trash2, Undo2, X } from 'lucide-react'
+import { ArrowDown, ArrowUp, BookOpen, Check, Copy, Eye, FileSpreadsheet, LayoutTemplate, Play, Plus, Redo2, Save, Settings2, Trash2, Undo2, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Page } from '../../components/Page'
 import { authMessage } from '../../components/cloud/authMessage'
 import { books } from '../../content/curriculum'
@@ -18,11 +18,14 @@ import { TypeFields } from '../components/TypeEditors'
 import { btn, btnMain, btnSoft, card, input, OPTION_STYLES, OptionBadge, TimerRing } from '../components/ui'
 import { download } from '../export/csv'
 import { fromLesson, lessonsWithQuiz } from '../engine/fromAcademy'
+import { templateQuestions, TEMPLATE_TYPES } from '../engine/template'
 import { classTitle } from '../../content/curriculum/subjects'
 import { parseCsv, rowsToQuestions, templateCsv, xlsxRows } from '../engine/importRows'
 import { blankQuestion, MAX_QUIZ_IMAGES, maxOptions, newId, OPEN_TIME, publish, TRUE_FALSE, validate } from '../engine/questions'
 import { defaultSettings, type GameSettings, type PointsMode, type QType, type Question, type QuizDoc } from '../engine/types'
 import { createGame, getQuiz, newQuizId, saveQuiz, type SeriesChoice } from '../firebase/api'
+import { MathText } from '../components/MathText'
+import { hasMath } from '../engine/math'
 
 const TYPE_LABELS: Record<QType, [string, string]> = {
   quiz: ['কুইজ (একটি সঠিক)', 'Quiz (one answer)'],
@@ -53,18 +56,20 @@ export function Editor() {
 
 function EditorLoader() {
   const { id } = useParams()
-  const { L } = useT()
+  const [params] = useSearchParams()
+  const fromTemplate = params.get('template') === '1'
+  const { L, lang } = useT()
   const cloud = useCloud()
   const [quiz, setQuiz] = useState<QuizDoc | null>(null)
   const [error, setError] = useState('')
   const uid = cloud.user?.uid
   // Only the quiz id and the signed-in uid matter here; L and the user object change identity often.
-  const ctx = useRef({ L, cloud })
+  const ctx = useRef({ L, cloud, lang })
   useEffect(() => {
-    ctx.current = { L, cloud }
+    ctx.current = { L, cloud, lang }
   })
   useEffect(() => {
-    const { L, cloud } = ctx.current
+    const { L, cloud, lang } = ctx.current
     if (id)
       getQuiz(id).then(
         (q) => (q ? setQuiz(q) : setError(L('কুইজটি পাওয়া যায়নি।', 'Quiz not found.'))),
@@ -75,18 +80,19 @@ function EditorLoader() {
         id: newQuizId(),
         ownerUid: cloud.user!.uid,
         ownerName: cloud.user!.name,
-        title: '',
+        // From the template: one example of every question type, in the site's language, ready to edit.
+        title: fromTemplate ? L('টেমপ্লেট: সব ধরনের প্রশ্ন', 'Template: every question type') : '',
         description: '',
         folder: '',
         status: 'draft',
-        lang: 'bn',
+        lang: fromTemplate ? lang : 'bn',
         settings: defaultSettings,
-        questions: [blankQuestion('quiz', defaultSettings.defaultTime)],
+        questions: fromTemplate ? templateQuestions(lang, defaultSettings.defaultTime) : [blankQuestion('quiz', defaultSettings.defaultTime)],
         createdAt: Date.now(),
         updatedAt: Date.now(),
         version: 0,
       })
-  }, [id, uid])
+  }, [id, uid, fromTemplate])
   if (error)
     return (
       <Page title={L('কুইজ', 'Quiz')} backTo="/play/library">
@@ -99,7 +105,8 @@ function EditorLoader() {
         <p className="py-6 text-xl">{L('লোড হচ্ছে...', 'Loading...')}</p>
       </Page>
     )
-  return <EditorInner initial={quiz} isNew={!id} />
+  // Keyed by quiz, so a different quiz (or a fresh one) starts a fresh editor with its own undo history.
+  return <EditorInner key={quiz.id} initial={quiz} isNew={!id} />
 }
 
 /** Undo/redo over the whole quiz. */
@@ -119,7 +126,7 @@ function EditorInner({ initial, isNew }: { initial: QuizDoc; isNew: boolean }) {
   const [sel, setSel] = useState(0)
   const [saved, setSaved] = useState<'saved' | 'saving' | 'dirty' | 'error'>(isNew ? 'dirty' : 'saved')
   const [saveErr, setSaveErr] = useState<unknown>(null)
-  const [panel, setPanel] = useState<null | 'settings' | 'academy' | 'file' | 'preview'>(null)
+  const [panel, setPanel] = useState<null | 'settings' | 'academy' | 'file' | 'preview' | 'template'>(null)
   const [hosting, setHosting] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -264,7 +271,7 @@ function EditorInner({ initial, isNew }: { initial: QuizDoc; isNew: boolean }) {
 
         {/* toolbar: tools on the first row; preview, save and host on the second */}
         <section className="flex flex-col gap-3 rounded-[2rem] bg-white/70 p-3 shadow">
-          <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
+          <div className="grid grid-cols-2 gap-2 md:grid-cols-5">
             <div className="grid grid-cols-2 gap-2">
               <button className={`${btnSoft} px-3`} onClick={h.undo} disabled={!h.canUndo} aria-label={L('ফিরিয়ে নিন', 'Undo')} title="Ctrl+Z">
                 <Undo2 size={20} />
@@ -281,6 +288,9 @@ function EditorInner({ initial, isNew }: { initial: QuizDoc; isNew: boolean }) {
             </button>
             <button className={`${btnSoft} px-3 text-base leading-snug lg:text-lg`} onClick={() => setPanel('file')}>
               <FileSpreadsheet size={20} className="shrink-0" /> {L('CSV / Excel থেকে', 'From CSV or Excel')}
+            </button>
+            <button className={`${btnSoft} col-span-2 px-3 text-base leading-snug md:col-span-1 lg:text-lg`} onClick={() => setPanel('template')} data-template-open>
+              <LayoutTemplate size={20} className="shrink-0" /> {L('টেমপ্লেট থেকে', 'From the template')}
             </button>
           </div>
           <div className="grid grid-cols-2 items-center gap-2 border-t border-ink/10 pt-3 md:grid-cols-4">
@@ -381,6 +391,7 @@ function EditorInner({ initial, isNew }: { initial: QuizDoc; isNew: boolean }) {
 
       {panel === 'settings' && <SettingsPanel quiz={quiz} onChange={update} onClose={() => setPanel(null)} />}
       {panel === 'academy' && <AcademyImport time={quiz.settings.defaultTime} lang={quiz.lang} onAdd={addMany} onClose={() => setPanel(null)} />}
+      {panel === 'template' && <TemplatePanel time={quiz.settings.defaultTime} lang={quiz.lang} onAdd={addMany} onClose={() => setPanel(null)} />}
       {panel === 'file' && <FileImport time={quiz.settings.defaultTime} onAdd={addMany} onClose={() => setPanel(null)} />}
       {panel === 'preview' && q && <Preview q={q} onClose={() => setPanel(null)} />}
       {hosting && <HostSetup title={quiz.title} busy={busy} error={error} onClose={() => setHosting(false)} onStart={(gs, hours, series) => void host(gs, hours, series)} />}
@@ -490,8 +501,17 @@ function QuestionForm({
 
       <label className="flex flex-col gap-1 font-bold">
         {L('প্রশ্ন', 'Question')}
-        <textarea className={`${input} min-h-20 text-xl`} value={q.prompt} maxLength={300} onChange={(e) => set('prompt', e.target.value)} />
+        <textarea className={`${input} min-h-20 text-xl`} value={q.prompt} maxLength={300} onChange={(e) => set('prompt', e.target.value)} data-prompt />
+        <span className="text-sm font-normal text-ink/60">
+          {L('গণিত: LaTeX লিখুন $ চিহ্নের মাঝে, যেমন $\\frac{1}{2}$ বা $\\overline{A}B$। উত্তরেও চলে।', 'Maths: write LaTeX between $ signs, e.g. $\\frac{1}{2}$ or $\\overline{A}B$. Works in answers too.')}
+        </span>
       </label>
+      {hasMath(q.prompt) && (
+        <div className="rounded-2xl bg-cream/70 px-4 py-3 text-xl" data-math-preview>
+          <span className="mb-1 block text-sm font-bold text-ink/60">{L('যেমন দেখাবে', 'How it will look')}</span>
+          <MathText text={q.prompt} />
+        </div>
+      )}
       {q.source?.lessonId && (
         <p className="text-sm text-ink/60">
           {L('উৎস', 'Source')}: {q.source.lessonId}
@@ -761,6 +781,47 @@ function SettingsPanel({ quiz, onChange, onClose }: { quiz: QuizDoc; onChange: (
   )
 }
 
+/** The template: an example of every question type; tick the ones to add, then edit them. */
+function TemplatePanel({ time, lang, onAdd, onClose }: { time: number; lang: 'bn' | 'en'; onAdd: (q: Question[]) => void; onClose: () => void }) {
+  const { L, N } = useT()
+  const [picked, setPicked] = useState<QType[]>(TEMPLATE_TYPES)
+  const examples = templateQuestions(lang, time)
+  const all = picked.length === TEMPLATE_TYPES.length
+  return (
+    <Modal title={L('টেমপ্লেট: সব ধরনের প্রশ্ন', 'Template: every question type')} onClose={onClose} wide>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-ink/70">{L('যে ধরনগুলো দরকার সেগুলো রাখুন, তারপর প্রশ্ন আর উত্তর বদলে নিন।', 'Keep the types you need, then change the questions and answers.')}</p>
+        <button className="rounded-full bg-cream px-3 py-1 font-bold hover:bg-sun/40" onClick={() => setPicked(all ? [] : TEMPLATE_TYPES)}>
+          {all ? L('সব বাদ দিন', 'Clear all') : L('সব বাছুন', 'Select all')}
+        </button>
+      </div>
+      <ul className="mt-3 grid max-h-[55dvh] gap-1 overflow-y-auto sm:grid-cols-2" data-template-list>
+        {examples.map((q) => (
+          <li key={q.type}>
+            <label className="flex items-start gap-2 rounded-xl p-2 hover:bg-cream">
+              <input
+                type="checkbox"
+                className="mt-1 size-5 shrink-0 accent-tiger"
+                checked={picked.includes(q.type)}
+                onChange={(e) => setPicked((p) => (e.target.checked ? TEMPLATE_TYPES.filter((t) => t === q.type || p.includes(t)) : p.filter((t) => t !== q.type)))}
+              />
+              <span className="min-w-0">
+                <b className="block">{L(...TYPE_LABELS[q.type])}</b>
+                <span className="block truncate text-sm text-ink/60">{q.prompt}</span>
+              </span>
+            </label>
+          </li>
+        ))}
+      </ul>
+      <div className="mt-4 flex justify-end">
+        <button className={btnMain} disabled={!picked.length} onClick={() => onAdd(templateQuestions(lang, time, picked))} data-template-add>
+          <Plus /> {L(`${N(picked.length)}টি প্রশ্ন যোগ করুন`, `Add ${picked.length} questions`)}
+        </button>
+      </div>
+    </Modal>
+  )
+}
+
 const LAST_BOOK = 'khelaghor-play-last-book'
 
 function AcademyImport({ time, lang, onAdd, onClose }: { time: number; lang: 'bn' | 'en'; onAdd: (q: Question[]) => void; onClose: () => void }) {
@@ -913,7 +974,9 @@ function Preview({ q, onClose }: { q: Question; onClose: () => void }) {
           <div className="mb-3 flex justify-end">
             <TimerRing left={q.time ? q.time * 1000 : null} total={q.time ? q.time * 1000 : null} size={56} />
           </div>
-          <h3 className="mb-3 text-center text-xl font-extrabold">{q.prompt}</h3>
+          <h3 className="mb-3 text-center text-xl font-extrabold">
+            <MathText text={q.prompt} />
+          </h3>
           <AnswerPad q={pub} onAnswer={() => {}} busy={false} />
         </div>
       ) : (

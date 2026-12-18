@@ -16,6 +16,7 @@ import { isValidAnswer } from '../engine/questions'
 import type { AnswerValue, Player } from '../engine/types'
 import { myAnswer, myStart, startHomeworkQuestion, submitHomeworkAnswer, type Board, type GameDoc, type Start } from '../firebase/api'
 import { TeamStandings } from '../components/Teams'
+import { MathText } from '../components/MathText'
 
 type Step = { kind: 'loading' } | { kind: 'intro' } | { kind: 'question'; start: Start; sent: boolean; late: boolean } | { kind: 'done' }
 
@@ -174,7 +175,9 @@ export function HomeworkPlay({ game, me, board, uid }: { game: GameDoc; me: Play
           <TimerRing left={step.sent ? null : left} total={limit} size={72} />
         </div>
         <div className="flex items-start justify-center gap-2">
-          <h1 className="text-center text-3xl font-extrabold">{question.prompt || (question.type === 'blanks' ? L('শূন্যস্থান পূরণ করো', 'Fill in the blanks') : '')}</h1>
+          <h1 className="text-center text-3xl font-extrabold">
+            {question.prompt ? <MathText text={question.prompt} /> : question.type === 'blanks' ? L('শূন্যস্থান পূরণ করো', 'Fill in the blanks') : ''}
+          </h1>
           {question.say && question.type !== 'audio' && (
             <button
               className="lift shrink-0 rounded-full bg-white p-2 shadow"

@@ -1,6 +1,6 @@
 # Live quiz: implementation plan
 
-Part of the [master plan](../../MASTERPLAN.md). Status: Phase 1 done (2026-12-14); Phase 2b done (2026-12-16); Phase 3 homework, solo practice (2026-12-16) and teacher-marked long answers (2026-12-17) done; Phase 4 done (2026-12-17); the rest not started.
+Part of the [master plan](../../MASTERPLAN.md). Status: Phase 1 done (2026-12-14); Phase 2b done (2026-12-16); Phase 3 homework, solo practice (2026-12-16) and teacher-marked long answers (2026-12-17) done; Phase 4 done (2026-12-17); Phase 5 maths in questions done (2026-12-17); the rest not started.
 
 The master prompt describes a very large learning platform. It is built in phases. Each phase must ship working
 and tested, and must keep the rest of Khelaghor working. Phase 1 is the live quiz described in the addendum; it is
@@ -58,10 +58,18 @@ Direction (owner, 2026-12-17): the live quiz may later become a standalone site 
 teaching. Keep its wording generic (teacher, participant), keep it self-contained, and favour features that
 help in a classroom: statistics, exports for bonus marks, team work.
 
-## Phase 5: learning labs
+## Phase 5: learning labs (maths in questions done 2026-12-17)
 
 Mathematics (expressions, number lines), reading and literacy, language, science, coding, chess and social and
 emotional learning, each as its own module using the shared question engine where questions are involved.
+
+- [x] Maths in questions: LaTeX between dollar signs in question text, answers and explanations, drawn with
+  KaTeX (loaded only when needed, works offline) on every screen; live preview in the editor (2026-12-17).
+- [ ] Maths answers: players type an expression (e.g. a Boolean expression or a fraction) that is checked for
+  being equivalent, not just equal as text; a maths keyboard on phones.
+- [ ] Number line question type (place a value on a line).
+- [ ] Code questions: code shown with highlighting; "what does this print"; fill in the missing line.
+- [ ] Truth tables for digital logic: fill in a table, or match an expression to its table.
 
 ## Phase 6: rewards and worlds
 

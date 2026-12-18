@@ -10,6 +10,7 @@ import { toBnDigits } from '../../content/numbers'
 import { picBook } from '../engine/fromAcademy'
 import type { PublicQuestion } from '../engine/types'
 import { TEAMS } from '../engine/teams'
+import { MathText } from './MathText'
 
 export const card = 'rounded-[2rem] bg-white p-5 shadow'
 export const btn = 'lift inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-lg font-bold shadow disabled:opacity-50 disabled:pointer-events-none'
@@ -34,7 +35,11 @@ export function OptionContent({ o, q, big }: { o: Choice; q: PublicQuestion; big
   return (
     <span className="flex min-w-0 flex-1 items-center gap-3">
       {o.pic && <PicView pic={o.pic} book={picBook(q)} className={big ? 'h-24 w-28' : 'h-16 w-20'} emojiClass={big ? 'text-6xl' : 'text-5xl'} />}
-      {o.text && <span className={`min-w-0 break-words ${big ? 'text-3xl' : 'text-2xl'} font-bold`}>{o.text}</span>}
+      {o.text && (
+        <span className={`min-w-0 break-words ${big ? 'text-3xl' : 'text-2xl'} font-bold`}>
+          <MathText text={o.text} />
+        </span>
+      )}
     </span>
   )
 }

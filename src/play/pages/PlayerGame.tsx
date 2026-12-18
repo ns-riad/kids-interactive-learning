@@ -23,6 +23,7 @@ import { maxScore } from '../engine/score'
 import { raceTop } from '../engine/race'
 import { TeamDot, TeamPicker, TeamStandings, TeamWinner } from '../components/Teams'
 import { teamName } from '../engine/teams'
+import { MathText } from '../components/MathText'
 
 export function PlayerGame() {
   const { id = '' } = useParams()
@@ -223,7 +224,9 @@ export function PlayerGame() {
           {phase === 'paused' ? <PauseCircle size={56} className="text-grape" aria-label={L('থামানো', 'Paused')} /> : <TimerRing left={left} total={total} size={72} />}
         </div>
         <div className="flex items-start justify-center gap-2">
-          <h1 className="text-center text-3xl font-extrabold">{question.prompt || (question.type === 'blanks' ? L('শূন্যস্থান পূরণ করো', 'Fill in the blanks') : '')}</h1>
+          <h1 className="text-center text-3xl font-extrabold">
+            {question.prompt ? <MathText text={question.prompt} /> : question.type === 'blanks' ? L('শূন্যস্থান পূরণ করো', 'Fill in the blanks') : ''}
+          </h1>
           {question.say && (
             <button
               className="lift shrink-0 rounded-full bg-white p-2 shadow"
