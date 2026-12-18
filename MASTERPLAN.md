@@ -4,14 +4,14 @@ The single place to see what this project is, what is done and what comes next.
 **Read this file first before any work**, then the module plan you will work on.
 **Update it in the same change** whenever you finish, start or re-plan something (see section 8, "How to work on this project").
 
-Last updated: 2026-12-17 (Class 3 complete; Class 4 Bangla, English, Math, Science and Global Studies added with cover thumbnails; Bangladeshi grades, synced learner photo, realistic medals, glass navigation, lesson page and quiz buttons; live quiz long answers, team mode, series with bonus marks and best N of M, race view, class goal, class journey; class and book dropdowns for book questions; template quiz; maths formulas in questions; typed maths answers checked for equivalence)
+Last updated: 2026-12-17 (Class 3 and Class 4 complete across all six subjects with cover thumbnails; Bangladeshi grades, synced learner photo, realistic medals, glass navigation, lesson page and quiz buttons; live quiz long answers, team mode, series with bonus marks and best N of M, race view, class goal, class journey; class and book dropdowns for book questions; template quiz; maths formulas in questions; typed maths answers checked for equivalence)
 
 ---
 
 ## 1. What the project is
 
-An interactive, free, Bangla-first version of the seventeen official NCTB textbooks (Class 1 and Class 2: Bangla,
-English, Math; Class 3: Bangla, English, Math, Science, Global Studies, Religion; Class 4: Bangla, English, Math, Science, Global Studies), plus a Pre-School class (ages 1 to 6), with a Duolingo-style learning loop, a teacher and parent
+An interactive, free, Bangla-first version of the eighteen official NCTB textbooks (Class 1 and Class 2: Bangla,
+English, Math; Class 3 and Class 4: Bangla, English, Math, Science, Global Studies, Religion), plus a Pre-School class (ages 1 to 6), with a Duolingo-style learning loop, a teacher and parent
 area, drawing on book pages, rewards, and a live classroom quiz.
 
 - Site: GitHub Pages (`.github/workflows/deploy.yml`), HashRouter, installable PWA, works offline.
@@ -32,13 +32,13 @@ area, drawing on book pages, rewards, and a live classroom quiz.
 Khelaghor Kids
 ├── Platform and app shell ................................ [x]  (this file, section 6)
 │   └── Homepage fit, footer and update notices ............ [x]  docs/plans/homepage.md
-├── Textbooks: 17 books, every lesson ..................... [~]  docs/plans/textbooks.md
+├── Textbooks: 18 books, every lesson ..................... [~]  docs/plans/textbooks.md
 │   ├── Book pages, reader, lesson player ................. [x]
-│   ├── Quizzes for every lesson (3,659 questions) ........ [x]
+│   ├── Quizzes for every lesson (3,719 questions) ........ [x]
 │   ├── Interactive steps: Bangla, English, Science, BGS, Religion [x]
 │   ├── Interactive steps: Math (64 of 64 lessons) ........ [x]
-│   ├── Explore-further items per lesson (4 of 401) ....... [~]
-│   ├── Teacher notes per lesson (401 of 401) ............. [x]  docs/plans/teacher-notes.md
+│   ├── Explore-further items per lesson (4 of 406) ....... [~]
+│   ├── Teacher notes per lesson (406 of 406) ............. [x]  docs/plans/teacher-notes.md
 │   └── Owner check of text against the printed books ..... [ ]
 ├── Learning engine: spaced repetition, review, grades .... [x]  docs/plans/textbooks.md#learning-engine
 ├── Pre-School (class 0) .................................. [x]  docs/plans/preschool.md
@@ -106,7 +106,7 @@ Done in this round (2026-12-16):
 
 The owner may reorder this list. Take the top item that is not blocked.
 
-1. **Class 4 books, one at a time**: Class 4 Bangla (`c4-bangla`), English (`c4-english`), Math (`c4-math`), Science (`c4-science`) and Global Studies (`c4-bgs`) are complete (77 lessons, 606 questions, parent notes, 694 original page images and shelf cover thumbnails). Next: Class 4 Religion from the supplied PDF, plus Class 3 all six subjects (111 lessons, 972 questions). [textbooks.md](docs/plans/textbooks.md#class-4-rollout-2026-12-17)
+1. **Class 4 all six subjects complete**: Class 4 Bangla (`c4-bangla`), English (`c4-english`), Math (`c4-math`), Science (`c4-science`), Global Studies (`c4-bgs`) and Religion (`c4-religion`) are all live (82 lessons, 666 questions, parent notes, 776 original page images and shelf cover thumbnails), matching all six Class 3 subjects (111 lessons, 972 questions). Next: Class 5 textbooks when supplied. [textbooks.md](docs/plans/textbooks.md#class-4-rollout-2026-12-17)
 
    **Owner check of lessons** against the printed books, book by book: lesson text, words and quiz answers, and
    now also the Math steps on each page. [textbooks.md: review](docs/plans/textbooks.md#owner-review)
@@ -156,7 +156,7 @@ The owner may reorder this list. Take the top item that is not blocked.
   page error shows a friendly Reload / Home card (`src/components/PageGuard.tsx`), and the live quiz shows
   "Opening…" while it downloads. Checked by publishing a second build while an old page was open.
 - [x] Responsive layouts checked on phone (390 px), tablet and desktop (1280 px) in both languages.
-- [x] UI consistency round (2026-12-17): learners can be in any class up to Class 5 (all six Class 3 books plus Class 4 Bangla, English, Math, Science and Global Studies are now available; remaining Class 4 to 5 books come
+- [x] UI consistency round (2026-12-17): learners can be in any class up to Class 5 (all six Class 3 and all six Class 4 books are now available; Class 5 books come
   later); even grids for class, picture and colour choices; Gradebook learner dropdown and two-line subject
   bars; Creative zone header as three fact tiles; Live quiz PIN box no longer opens the keyboard; tidy report
   rows; no sideways scrolling on All quizzes; short English leaderboard period names. Phone and desktop checked

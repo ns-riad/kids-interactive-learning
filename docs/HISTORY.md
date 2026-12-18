@@ -8,6 +8,7 @@ For any line, `git show <hash> --stat` lists the files it changed.
 
 | Date | Milestone |
 |---|---|
+| 2026-12-17 | Added Class 4 Religion (`c4-religion`, Islam Education) with `covers/c4-religion.webp` shelf thumbnail: 82 page images, all 5 chapters across 76 teaching pages, key-idea/discussion steps, tree-planting drawing step on p. 72, 60 chapter-specific questions and bilingual parent notes. All six Class 4 textbooks are now live. |
 | 2026-12-17 | Live quiz: Maths answer question type (Phase 5): players type a Boolean or algebra expression and any equivalent one is marked right (truth table, or sample points); helper keys and a live formula preview on phones; a "Try an answer" check in the editor; the right answer shown as a formula at the reveal; template example and spreadsheet import |
 | 2026-12-17 | Added Class 4 Global Studies (`c4-bgs`) with `covers/c4-bgs.webp` shelf thumbnail: 122 page images, all 14 chapters and glossary across 116 teaching pages, key-idea/observation and map drawing steps, 140 chapter-specific questions and bilingual parent notes. |
 | 2026-12-17 | Added Class 4 Science (`c4-science`) with `covers/c4-science.webp` shelf thumbnail: 158 page images, all 11 chapters and glossary across 151 teaching pages, key-idea/observation and drawing steps, 110 chapter-specific questions (including solar system and Scratch block coding) and bilingual parent notes. |

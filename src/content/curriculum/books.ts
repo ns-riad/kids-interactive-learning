@@ -611,4 +611,23 @@ const c4Bgs: Book = {
   ]),
 }
 
-export const books: Book[] = [c1Bangla, c1English, c1Math, c2Bangla, c2English, c2Math, c3Bangla, c3English, c3Math, c3Science, c3Bgs, c3Religion, c4Bangla, c4English, c4Math, c4Science, c4Bgs]
+/** Class 4 Islam Education (ইসলাম শিক্ষা, চতুর্থ শ্রেণি), 2026: five front-matter pages and 76 teaching pages across 5 chapters. */
+const c4Religion: Book = {
+  id: 'c4-religion',
+  classNo: 4,
+  subject: 'religion',
+  lang: 'bn',
+  title: { bn: 'ইসলাম শিক্ষা', en: 'Islam Education' },
+  pdfPageOffset: 5,
+  pdfPages: 82,
+  lastPage: 76,
+  toc: lessons([
+    [1, 'আকাইদ ও ইবাদত', 'Beliefs and Worship'],
+    [28, 'নবি, রাসুল ও মহানবি (স.)-এর সাহাবিগণের জীবনচরিত', 'Lives of Prophets and Companions'],
+    [47, 'নৈতিক ও মানবিক গুণাবলি অর্জন', 'Acquiring Moral and Human Qualities'],
+    [61, 'ধর্মীয় সম্প্রীতি', 'Religious Harmony'],
+    [69, 'জীবজগৎ ও প্রকৃতির প্রতি ভালোবাসা', 'Love for Living Beings and Nature'],
+  ]),
+}
+
+export const books: Book[] = [c1Bangla, c1English, c1Math, c2Bangla, c2English, c2Math, c3Bangla, c3English, c3Math, c3Science, c3Bgs, c3Religion, c4Bangla, c4English, c4Math, c4Science, c4Bgs, c4Religion]

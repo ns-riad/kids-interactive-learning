@@ -30,6 +30,7 @@ describe('leaderboards', () => {
     expect(subjectOf('c4-math:1')).toBe('math')
     expect(subjectOf('c4-science:1')).toBe('science')
     expect(subjectOf('c4-bgs:1')).toBe('bgs')
+    expect(subjectOf('c4-religion:1')).toBe('religion')
     expect(subjectOf('review')).toBeNull()
     expect(subjectOf(null)).toBeNull()
     expect(scopeId('d', "Cox's Bazar")).toBe('d-Cox_s_Bazar')

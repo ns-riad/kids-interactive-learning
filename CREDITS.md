@@ -1,6 +1,6 @@
 # Credits
 
-- **Textbooks:** page images and lesson text from the Class 1 and Class 2 textbooks, Class 3 Bangla, English, Math, Science, Global Studies and Religion books, and Class 4 Bangla, English, Math, Science and Global Studies books of the National
+- **Textbooks:** page images and lesson text from all Class 1, Class 2, Class 3 and Class 4 textbooks (Class 1 and 2: Bangla, English, Math; Class 3 and 4: Bangla, English, Math, Science, Global Studies and Religion) of the National
   Curriculum and Textbook Board (NCTB), Bangladesh, distributed free by the Government of Bangladesh.
   Used here, free of charge, to help children learn from them.
 - **Fonts:** Baloo Da 2 by Ek Type, SIL Open Font License 1.1 (via @fontsource/baloo-da-2).

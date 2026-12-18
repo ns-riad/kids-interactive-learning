@@ -34,6 +34,7 @@ const books = {
   'c4-math': 'books/class4/2. Math_G4_Bangla_AY-2026_(in-25)      24.09.25_compressed.pdf',
   'c4-science': 'books/class4/6. Elementary Science TB BV Class IV for 29-09-2025_compressed.pdf',
   'c4-bgs': 'books/class4/5. BGS Class Four, BV outline 25.09.25_compressed.pdf',
+  'c4-religion': 'books/class4/4. Islam-4 BV outline 23.09.25_compressed.pdf',
 }
 
 const args = process.argv.slice(2)

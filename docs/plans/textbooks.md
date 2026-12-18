@@ -47,7 +47,8 @@ Counted from the code on 2026-12-17.
 | Class 4 Math (`c4-math`) | 11 | 11 | 11 | 110 | 0 | 11 |
 | Class 4 Science (`c4-science`) | 11 | 11 | 11 | 110 | 0 | 11 |
 | Class 4 Global Studies (`c4-bgs`) | 14 | 14 | 14 | 140 | 0 | 14 |
-| **Total** | **401** | **401** | **401** | **3,659** | **4** | **401** |
+| Class 4 Religion (`c4-religion`) | 5 | 5 | 5 | 60 | 0 | 5 |
+| **Total** | **406** | **406** | **406** | **3,719** | **4** | **406** |
 
 ## Class 3 rollout (2026-12-17)
 
@@ -85,12 +86,13 @@ Add one complete book at a time using the existing reader, activities, quiz, pro
 - [x] Extracted 158 WebP pages from `books/class4/6. Elementary Science TB BV Class IV for 29-09-2025_compressed.pdf`. PDF page 7 is printed page 1; printed pages 149-151 are the glossary (`শব্দকোষ`). Covers and front matter are not lessons.
 - [x] Global Studies (`c4-bgs`): all 14 chapters and glossary across 116 printed pages (glossary p. 116 included with chapter 14), key-idea and observation steps, Asia map & Bangladesh landform map drawing steps on pp. 49 and 78, 140 chapter-specific questions (environment, religious harmony, gender equality, ethnic communities, 1952-1970 Liberation War background, cultural festivals, Asia diversity, civic rights, moral values, Bangladesh geography, census & density, labour & professions, thrift & saving, disaster readiness), bilingual parent notes and `public/covers/c4-bgs.webp` shelf thumbnail.
 - [x] Extracted 122 WebP pages from `books/class4/5. BGS Class Four, BV outline 25.09.25_compressed.pdf`. PDF page 6 is printed page 1; printed page 116 is the glossary (`শব্দভাণ্ডার`). Covers and front matter are not lessons.
-- [ ] Remaining Class 4 subject next: Religion from the supplied PDF.
+- [x] Religion (`c4-religion`): all 5 chapters across 76 teaching pages, key-idea and discussion steps, tree-planting and nature drawing step on p. 72, 60 chapter-specific questions (Asmaul Husna, Imane Mufassal, Ahkam of salah, Madd & Tashdid, Surah Al-Quraish, Prophets Ibrahim and Musa, Prophet Muhammad's childhood and Hilful Fuzul, Caliphs Umar and Hazrat Aisha, moral qualities and patriotism, religious harmony and Charter of Madinah, love for living beings and biodiversity), bilingual parent notes and `public/covers/c4-religion.webp` shelf thumbnail. All six Class 4 subjects are now live.
+- [x] Extracted 82 WebP pages from `books/class4/4. Islam-4 BV outline 23.09.25_compressed.pdf`. PDF page 6 is printed page 1; printed page 76 ends Chapter 5. Covers and front matter are not lessons.
 
 ## Done
 
-- [x] Page images for all seventeen books (2,069 PDF page images), lazy-loaded and cached for offline use.
-- [x] Table of contents for all seventeen books; every lesson opens its book pages.
+- [x] Page images for all eighteen books (2,151 PDF page images), lazy-loaded and cached for offline use.
+- [x] Table of contents for all eighteen books; every lesson opens its book pages.
 - [x] Book map with progress and stars per lesson; lessons unlock in order (a grown-up can open all).
 - [x] Lesson player: book pages, steps, quiz, result (stars, points, grade).
 - [x] Page and part buttons (2026-12-17): on a step with several book pages the main orange button reads "Next page"
@@ -102,7 +104,7 @@ Add one complete book at a time using the existing reader, activities, quiz, pro
 - [x] Quiz answers fill the full width on a desktop: one column per answer up to four (rows of 3 or 4 beyond), and a
   row that is not full is centred, on phones too (`.quiz-choices`).
 - [x] Mobile and desktop reader layouts, zoom, page turning, drawing mode on any page.
-- [x] Quizzes for every lesson of all seventeen books (3,659 questions).
+- [x] Quizzes for every lesson of all eighteen books (3,719 questions).
 - [x] Interactive steps for every Bangla, English, Science, Global Studies and Religion lesson.
 - [x] Interactive steps for every Math lesson (16 math step kinds, 1 to 3 steps per lesson) (2026-12-15).
 - [x] Word bank for Bangla with word families per letter and category.
