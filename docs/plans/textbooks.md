@@ -2,7 +2,7 @@
 
 Part of the [master plan](../../MASTERPLAN.md). Last updated: 2026-12-17.
 
-The thirteen NCTB textbooks as an interactive book: every page in book order, every lesson with a short learning
+The fourteen NCTB textbooks as an interactive book: every page in book order, every lesson with a short learning
 path and a quiz, and a learning loop that brings back what the child got wrong.
 
 ## Where things are
@@ -43,7 +43,8 @@ Counted from the code on 2026-12-17.
 | Class 3 Global Studies (`c3-bgs`) | 12 | 12 | 12 | 120 | 0 | 12 |
 | Class 3 Religion (`c3-religion`) | 5 | 5 | 5 | 60 | 0 | 5 |
 | Class 4 Bangla (`c4-bangla`) | 23 | 23 | 23 | 138 | 0 | 23 |
-| **Total** | **347** | **347** | **347** | **3,191** | **4** | **347** |
+| Class 4 English (`c4-english`) | 18 | 18 | 18 | 108 | 0 | 18 |
+| **Total** | **365** | **365** | **365** | **3,299** | **4** | **365** |
 
 ## Class 3 rollout (2026-12-17)
 
@@ -66,18 +67,21 @@ Add one complete book at a time using the existing reader, activities, quiz, pro
 - [x] Extracted 118 WebP pages from `books/class3/BGS Class-3 BV,  combine _compressed.pdf`. PDF page 6 is printed page 1; printed page 112 is the glossary (`শব্দভাণ্ডার`). Covers and front matter are not lessons.
 - [x] Religion (`c3-religion`): introduced the `religion` subject (`ধর্ম` / `Religion`) across UI styles, achievements, leaderboards, ratings and admin labels; added all 5 chapters across 68 printed pages, key-idea and discussion steps, nature drawing activity on p. 64, 60 chapter-specific questions and bilingual parent notes (2026-12-17).
 - [x] Extracted 74 WebP pages from `books/class3/Islam_3_BV combine _compressed.pdf`. PDF page 6 is printed page 1; printed page 68 ends the last chapter. Covers and front matter are not lessons.
-- [ ] Owner review of Class 3 Bangla, English, Math, Science, Global Studies, Religion and Class 4 Bangla against the printed books.
-- [ ] Optional recorded voices for Class 3 books and Class 4 Bangla; device speech is the current fallback. Do not spend voice quota during book import.
+- [ ] Owner review of Class 3 and Class 4 Bangla and English against the printed books.
+- [ ] Optional recorded voices for Class 3 books and Class 4 Bangla and English; device speech is the current fallback. Do not spend voice quota during book import.
 
 ## Class 4 rollout (2026-12-17)
 
 - [x] Bangla (`c4-bangla`): all 23 numbered lessons across 124 pages (123 teaching pages plus the final book-reflection page on p. 124), 138 chapter-specific questions, reading/discussion steps, drawing step on p. 124, bilingual parent notes and `public/covers/c4-bangla.webp` shelf thumbnail.
 - [x] Extracted 134 WebP pages from `books/class4/1. NCTB-Class-04- Bangla outline 21.09.25_compressed.pdf`. PDF page 10 is printed page 1; the back cover is not a lesson.
+- [x] English (`c4-english`): all 18 units across 91 teaching pages, 108 unit-specific English questions, listening/speaking practice, family drawing step on p. 28, bilingual parent notes and `public/covers/c4-english.webp` shelf thumbnail.
+- [x] Extracted 98 WebP pages from `books/class4/3. Class-4, English outline 21.09.25_compressed.pdf`. PDF page 7 is printed page 1; printed page 91 ends Unit 18. Covers and front matter are not lessons.
+- [ ] Remaining Class 4 subjects next: Math, Science, Global Studies and Religion from the supplied PDFs.
 
 ## Done
 
-- [x] Page images for all thirteen books (1,509 PDF page images), lazy-loaded and cached for offline use.
-- [x] Table of contents for all thirteen books; every lesson opens its book pages.
+- [x] Page images for all fourteen books (1,607 PDF page images), lazy-loaded and cached for offline use.
+- [x] Table of contents for all fourteen books; every lesson opens its book pages.
 - [x] Book map with progress and stars per lesson; lessons unlock in order (a grown-up can open all).
 - [x] Lesson player: book pages, steps, quiz, result (stars, points, grade).
 - [x] Page and part buttons (2026-12-17): on a step with several book pages the main orange button reads "Next page"
@@ -89,7 +93,7 @@ Add one complete book at a time using the existing reader, activities, quiz, pro
 - [x] Quiz answers fill the full width on a desktop: one column per answer up to four (rows of 3 or 4 beyond), and a
   row that is not full is centred, on phones too (`.quiz-choices`).
 - [x] Mobile and desktop reader layouts, zoom, page turning, drawing mode on any page.
-- [x] Quizzes for every lesson of all thirteen books (3,191 questions).
+- [x] Quizzes for every lesson of all fourteen books (3,299 questions).
 - [x] Interactive steps for every Bangla, English, Science, Global Studies and Religion lesson.
 - [x] Interactive steps for every Math lesson (16 math step kinds, 1 to 3 steps per lesson) (2026-12-15).
 - [x] Word bank for Bangla with word families per letter and category.

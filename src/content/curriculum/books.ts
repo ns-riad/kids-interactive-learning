@@ -501,4 +501,36 @@ const c4Bangla: Book = {
   ]),
 }
 
-export const books: Book[] = [c1Bangla, c1English, c1Math, c2Bangla, c2English, c2Math, c3Bangla, c3English, c3Math, c3Science, c3Bgs, c3Religion, c4Bangla]
+/** Class 4 English for Today, 2026: six front-matter pages and 91 teaching pages across 18 units. */
+const c4English: Book = {
+  id: 'c4-english',
+  classNo: 4,
+  subject: 'english',
+  lang: 'en',
+  title: { bn: 'English for Today', en: 'English for Today' },
+  pdfPageOffset: 6,
+  pdfPages: 98,
+  lastPage: 91,
+  toc: lessons([
+    [1, 'পরিচিতি', 'Introducing One Another'],
+    [4, 'শুভ দিন', 'Have a Great Day'],
+    [6, 'বিদ্যালয় সমাবেশ', 'My School Assembly'],
+    [9, 'বার্ষিক ক্রীড়া', 'Enjoying Annual Sports'],
+    [12, 'ক্ষুদে ডাক্তার', 'The Little Doctor'],
+    [18, 'ধ্বনি ও সংখ্যা', 'Sounds and Numbers'],
+    [22, 'সময় বলা', 'Telling the Time'],
+    [27, 'আমার পরিবার', 'My Family'],
+    [34, 'বাগান করা', 'Gardening'],
+    [41, 'বন্ধুকে চিঠি', 'A Letter to a Friend'],
+    [46, 'ছুটির ভ্রমণ', 'A Holiday Trip'],
+    [51, 'বন্ধুত্ব গড়া', 'Making Friends'],
+    [57, 'বইমেলায় যাওয়ার পরিকল্পনা', 'Planning to Visit the Book Fair'],
+    [64, 'কবিতা: পৃথিবীর অশ্রু', 'Poem: Tears of the Earth'],
+    [67, 'পরিবেশ দূষণ', 'Environment Pollution'],
+    [71, 'নেপালি বন্ধুর সাথে কথা', 'Talking with a Nepalese Boy'],
+    [77, 'পাহাড়ের দেশ', 'The Land of Mountains'],
+    [82, 'অন্যদের যত্ন নেওয়া', 'Caring for Others'],
+  ]),
+}
+
+export const books: Book[] = [c1Bangla, c1English, c1Math, c2Bangla, c2English, c2Math, c3Bangla, c3English, c3Math, c3Science, c3Bgs, c3Religion, c4Bangla, c4English]

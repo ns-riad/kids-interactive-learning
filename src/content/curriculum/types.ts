@@ -1,6 +1,6 @@
 import type { Bi, Lang } from '../../lib/types'
 
-export type BookId = 'c1-bangla' | 'c1-english' | 'c1-math' | 'c2-bangla' | 'c2-english' | 'c2-math' | 'c3-bangla' | 'c3-english' | 'c3-math' | 'c3-science' | 'c3-bgs' | 'c3-religion' | 'c4-bangla'
+export type BookId = 'c1-bangla' | 'c1-english' | 'c1-math' | 'c2-bangla' | 'c2-english' | 'c2-math' | 'c3-bangla' | 'c3-english' | 'c3-math' | 'c3-science' | 'c3-bgs' | 'c3-religion' | 'c4-bangla' | 'c4-english'
 export type Subject = 'bangla' | 'english' | 'math' | 'science' | 'bgs' | 'religion'
 /** 0 = Pre-School (the early games before Class 1). */
 export type ClassNo = 0 | 1 | 2 | 3 | 4 | 5
