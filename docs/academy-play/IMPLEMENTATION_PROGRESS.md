@@ -240,7 +240,29 @@ show as two even tiles from one shared `ScoreCard` in `src/play/components/ui.ts
 | End-to-end (`test:e2e`) | Passed: a 50% goal shows on host, big screen and 3 phones after question 3 (55%), and ends as not reached (46%) on host and phones; `test:e2e:teams`, `test:e2e:series`, `test:e2e:homework` passed |
 | Browser | Hosting dialog at 390 px and 1280 px in Bangla and English: the choice and its help show, no sideways scrolling, no page errors |
 
+## Phase 4: class journey (adventure mode), and the book question picker (2026-12-17)
+
+- [x] 2026-12-17 Class journey. A hosting option (also a lobby switch) that shows a winding map after each
+  question and at the end, on the host console, the big screen and every phone: one stop per question, a
+  landmark icon on each stop the class has passed, and 0 to 3 stars from the share of the class right (3 from
+  75%, 2 from 50%, 1 from 25%). Polls, word clouds, slides and skipped questions are rest stops without stars;
+  the last stop is a castle. The host publishes the per-question percent on the board as `path` (no rules
+  change: only the host writes the board). On the big screen the class goal and the journey sit side by side
+  under the question during the reveal, so the question stays in view. Code: `engine/journey.ts`,
+  `components/Journey.tsx`. Phase 4 is complete.
+- [x] 2026-12-17 Questions from book lessons: two dropdowns side by side, Class and Book (in that class),
+  instead of a button per book, on phones and desktops; "Select all" or "Clear all" for the book's lessons;
+  lessons may be picked from several books and are added together; the last book is remembered.
+
+### Verification: class journey and book picker (2026-12-17)
+
+| Check | Result |
+|---|---|
+| Unit tests (`journey.test.ts`) | 3 passed: stars per share right, rest stops, totals, winding rows |
+| End-to-end (`test:e2e`) | Passed: after question 4 the host, big screen and 3 phones show a 4-stop map whose stars match the board (67, 33, 67, 33% right = 6 stars); the end shows all 20 stops; `test:e2e:teams`, `test:e2e:series`, `test:e2e:homework` passed |
+| Browser | Hosting dialog and the book picker at 390 px and 1280 px in Bangla and English: Class 1 to 3 and the six Class 3 books listed, Select all adds 145 questions, no sideways scrolling, no page errors |
+
 ## Next
 
-Phase 4: the adventure mode; Phase 3 leftover (spaced repetition) waits for Phase 7. See
+Phase 5: learning labs (maths expressions first); Phase 3 leftover (spaced repetition) waits for Phase 7. See
 `IMPLEMENTATION_PLAN.md`.

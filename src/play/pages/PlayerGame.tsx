@@ -17,6 +17,7 @@ import { guestUid } from '../firebase/playApp'
 import { HomeworkPlay } from './HomeworkPlay'
 import { offsetKey } from './Join'
 import { ClassGoal } from '../components/ClassGoal'
+import { JourneyMap } from '../components/Journey'
 import { playerRows, RaceTrack, teamRows } from '../components/Race'
 import { maxScore } from '../engine/score'
 import { raceTop } from '../engine/race'
@@ -161,6 +162,13 @@ export function PlayerGame() {
     game.game.goal > 0 && board && (ended || board.q === q) ? (
       <div className="w-full max-w-lg">
         <ClassGoal board={board} questions={game.questions} streak={game.settings.streak} target={game.game.goal} ended={ended} />
+      </div>
+    ) : null
+
+  const journey = (ended: boolean) =>
+    game.game.journey && board?.path && (ended || board.q === q) ? (
+      <div className="w-full max-w-lg">
+        <JourneyMap path={board.path} total={game.questions.length} per={5} ended={ended} />
       </div>
     ) : null
 
@@ -317,6 +325,7 @@ export function PlayerGame() {
         )}
         {fresh && teamLine}
         {goal(false)}
+        {journey(false)}
       </Center>
     )
   } else if (phase === 'leaderboard')
@@ -340,6 +349,7 @@ export function PlayerGame() {
       <div className="mx-auto flex max-w-xl flex-col gap-6 py-6 text-center">
         <h1 className="text-4xl font-extrabold">{L('খেলা শেষ!', 'Game over!')}</h1>
         {goal(true)}
+        {journey(true)}
         {board?.teams && <TeamWinner rows={board.teams} />}
         {game.game.leaderboard && board && <Podium rows={board.top.slice(0, 3)} lang={lang} />}
         {mine && <ScoreCard score={mine.score} rank={mine.rank} players={board?.players} lang={lang} />}

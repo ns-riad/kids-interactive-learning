@@ -473,6 +473,15 @@ for (let qi = 0; qi < qs.length; qi++) {
     await sleep(600)
     await screenPage.screenshot({ path: `${OUT}/screen-reveal-${q.type}.png` })
   }
+  if (qi === 3) {
+    for (const pg of [host, screenPage, ...players]) await pg.waitForSelector('[data-journey-stops="4"]', { timeout: 10000 }).catch(() => fail(`${pg.name ?? 'screen'}: no journey map with 4 stops`))
+    const path = (await getDocAdmin(`games/${gameId}/board/live`)).path
+    const stars = path.reduce((a, p) => a + (p < 0 ? 0 : p >= 75 ? 3 : p >= 50 ? 2 : p >= 25 ? 1 : 0), 0)
+    await check(Number(await attr(host, '[data-journey]', 'data-journey')) === stars, `the journey map shows 4 stops and ${stars} stars from the class's results (${path.join(', ')} % right)`)
+    await sleep(800)
+    await screenPage.screenshot({ path: OUT + '/screen-journey.png' })
+    await players[0].screenshot({ path: OUT + '/player-journey.png', fullPage: true })
+  }
   if (qi === 0) {
     await players[0].waitForFunction(() => /সঠিক!|Correct!/.test(document.body.innerText), { timeout: 10000 })
     await check(true, 'the player who was right sees "Correct!" with points')
@@ -521,12 +530,12 @@ for (let qi = 0; qi < qs.length; qi++) {
   }
   // Race view: the host turns it on, and the board after question 3 shows lanes on every screen.
   if (qi === 2) {
-    const r = await fetch(`${FS}/games/${gameId}?updateMask.fieldPaths=game.race&updateMask.fieldPaths=game.goal`, {
+    const r = await fetch(`${FS}/games/${gameId}?updateMask.fieldPaths=game.race&updateMask.fieldPaths=game.goal&updateMask.fieldPaths=game.journey`, {
       method: 'PATCH',
       headers: { ...admin, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ fields: { game: { mapValue: { fields: { race: { booleanValue: true }, goal: { integerValue: '50' } } } } } }),
+      body: JSON.stringify({ fields: { game: { mapValue: { fields: { race: { booleanValue: true }, goal: { integerValue: '50' }, journey: { booleanValue: true } } } } } }),
     })
-    await check(r.ok, 'race view and a 50% class goal switched on')
+    await check(r.ok, 'race view, a 50% class goal and the class journey switched on')
     await clickText(host, /স্কোর তালিকা|Leaderboard/)
     await waitAttr(host, '[data-phase]', 'data-phase', (v) => v === 'leaderboard', 10000, 'leaderboard')
     for (const pg of [host, screenPage, ...players]) await pg.waitForSelector('[data-race]', { timeout: 10000 }).catch(() => fail(`${pg.name ?? 'screen'}: no race track`))
@@ -551,6 +560,8 @@ await waitAttr(host, '[data-phase]', 'data-phase', (v) => v === 'ended', 20000, 
 for (const p of players) await waitAttr(p, '[data-phase]', 'data-phase', (v) => v === 'ended', 15000, 'ended')
 await waitText(players[0], /অবস্থান|Place/)
 await check(true, '14. the game ended; players see their final place and the podium')
+await check((await attr(host, '[data-journey]', 'data-journey-stops')) === String(qs.length), `the journey ends with all ${qs.length} stops on the map`)
+await host.screenshot({ path: OUT + '/host-end-journey.png', fullPage: true })
 const endGoal = await attr(host, '[data-class-goal]', 'data-goal-state')
 await check(['reached', 'behind'].includes(endGoal) && (await attr(players[0], '[data-class-goal]', 'data-goal-state')) === endGoal, `the class goal ends as "${endGoal}" on the host and the phones`)
 await host.waitForFunction(() => ['Inaya', 'Rafi', 'Mitu'].every((n) => document.body.innerText.includes(n)), { timeout: 5000 })

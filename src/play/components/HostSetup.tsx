@@ -189,6 +189,11 @@ export function HostSetup({
                   L('দৌড়ের ট্র্যাক হিসেবে দেখাও', 'Show it as a race'),
                   L('প্রত্যেকের একটি গাড়ি শেষ দাগের দিকে এগোয়; শেষ দাগ মানে সব প্রশ্নে পুরো নম্বর।', 'Each player drives towards the finish line, which stands for full marks on every question.'),
                 )}
+              {toggle(
+                'journey',
+                L('ক্লাসের অভিযান', 'Class journey'),
+                L('প্রতিটি প্রশ্ন মানচিত্রের একটি থামা; যত বেশি জন ঠিক বলবে, থামায় তত তারা।', 'Each question is a stop on a map; the more of the class gets it right, the more stars it earns.'),
+              )}
               {toggle('lockWhenAllAnswered', L('সবাই উত্তর দিলে প্রশ্ন বন্ধ', 'Close when everyone has answered'), L('সময় শেষের আগেই ফলাফল দেখাও।', 'Show results without waiting for the timer.'))}
               {toggle('autoAdvance', L('নিজে থেকে এগোবে', 'Move on automatically'), L('ফলাফল আর স্কোর কয়েক সেকেন্ড দেখিয়ে পরের প্রশ্নে যাবে।', 'Show results and scores for a few seconds, then go on.'))}
             </>

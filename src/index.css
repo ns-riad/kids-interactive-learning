@@ -72,8 +72,8 @@ button {
 
 /*
  * Glass drop (src/lib/hoverEffects.ts), desktop with a mouse only and never with reduced motion: in a
- * .drop-nav bar (top bar, class tabs, tab and period switches, admin sections) a drop of clear glass follows
- * the pointer and settles on the item under it. Clear glass with a grey rim, a bright inner edge and a soft
+ * .drop-nav bar (top bar, class tabs, tab and period switches, admin sections) a drop of clear glass sits on
+ * the item under the pointer, and nowhere between items. Clear glass with a grey rim, a bright inner edge and a soft
  * sheen; it glides quickly and goes soft and faint while it travels, then comes back into focus.
  * Kept in the components layer so layout utilities (absolute, sr-only, hidden) still win.
  */

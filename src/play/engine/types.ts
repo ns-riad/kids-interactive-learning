@@ -203,6 +203,8 @@ export type GameSettings = {
   race: boolean
   /** Cooperative mode: a class goal in percent of the best possible score (0 = none). */
   goal: number
+  /** Adventure mode: a class journey map with a stop per question, shown after each question and at the end. */
+  journey: boolean
 }
 
 export const defaultGameSettings: GameSettings = {
@@ -217,6 +219,7 @@ export const defaultGameSettings: GameSettings = {
   teams: 0,
   race: false,
   goal: 0,
+  journey: false,
 }
 
 export type Phase = 'lobby' | 'countdown' | 'question' | 'paused' | 'locked' | 'reveal' | 'leaderboard' | 'ended'

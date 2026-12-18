@@ -4,8 +4,7 @@
  *
  * In a bar marked .drop-nav (the top bar, the class tabs, tab and period switches, admin sections) a drop
  * of clear glass follows the pointer. Over an item it settles to fit the item, with the faintest tint of a
- * new colour; between items it shrinks back to a small drop. Moving to another item it glides quickly and
- * goes soft and faint on the way, then comes back into focus. data-drop-pad on the bar sets how far the
+ * new colour. Between items it fades out (no drop follows the pointer) and appears afresh on the next item. data-drop-pad on the bar sets how far the
  * drop reaches around an item (in px).
  *
  * One pointer listener for the page, at most one update per frame.
@@ -53,6 +52,8 @@ export function startHoverEffects() {
     const n = nav.getBoundingClientRect()
     const target = (ev.target as Element).closest(ITEMS)
     const item = target && nav.contains(target) && target !== nav ? target : null
+    // Between items: fade out, and appear afresh on the next item.
+    if (!item) return leaveDrop(nav)
 
     // Arriving in the bar: appear where the pointer is, without gliding in from the last place.
     if (!s.shown) {
@@ -60,26 +61,20 @@ export function startHoverEffects() {
       requestAnimationFrame(() => requestAnimationFrame(() => b.classList.remove('snap')))
     }
 
-    if (item) {
-      const pad = Number((nav as HTMLElement).dataset.dropPad ?? 0)
-      const r = item.getBoundingClientRect()
-      place(b, r.left - n.left - pad, r.top - n.top - pad, r.width + pad * 2, r.height + pad * 2)
-      // Take the item's own rounding (a pill stays a pill, a rounded square stays one); square items get soft corners.
-      const radius = parseFloat(getComputedStyle(item).borderTopLeftRadius) || 12
-      b.style.borderRadius = `${Math.min(radius + pad, 9999)}px`
-      if (item !== s.item) {
-        const items = [...nav.querySelectorAll(ITEMS)]
-        b.style.setProperty('--drop', DROP_COLOURS[Math.max(0, items.indexOf(item)) % DROP_COLOURS.length])
-        if (s.shown) {
-          b.classList.add('moving')
-          clearTimeout(s.timer)
-          s.timer = window.setTimeout(() => b.classList.remove('moving'), SETTLE_MS)
-        }
+    const pad = Number((nav as HTMLElement).dataset.dropPad ?? 0)
+    const r = item.getBoundingClientRect()
+    place(b, r.left - n.left - pad, r.top - n.top - pad, r.width + pad * 2, r.height + pad * 2)
+    // Take the item's own rounding (a pill stays a pill, a rounded square stays one); square items get soft corners.
+    const radius = parseFloat(getComputedStyle(item).borderTopLeftRadius) || 12
+    b.style.borderRadius = `${Math.min(radius + pad, 9999)}px`
+    if (item !== s.item) {
+      const items = [...nav.querySelectorAll(ITEMS)]
+      b.style.setProperty('--drop', DROP_COLOURS[Math.max(0, items.indexOf(item)) % DROP_COLOURS.length])
+      if (s.shown) {
+        b.classList.add('moving')
+        clearTimeout(s.timer)
+        s.timer = window.setTimeout(() => b.classList.remove('moving'), SETTLE_MS)
       }
-    } else {
-      const d = 26
-      place(b, ev.clientX - n.left - d / 2, ev.clientY - n.top - d / 2, d, d)
-      b.style.borderRadius = '9999px'
     }
     s.item = item
     s.shown = true

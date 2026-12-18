@@ -37,8 +37,10 @@ import { fbAuth, fbDb } from '../../lib/cloud/firebase'
 import { cleanPin, isPin, newPin } from '../engine/names'
 import { publish, seededOrder, validate } from '../engine/questions'
 import { buildReport, type Report } from '../engine/score'
+import { REST } from '../engine/journey'
 import {
   defaultGameSettings,
+  SCORED,
   type Answer,
   type AnswerValue,
   type GameMode,
@@ -139,7 +141,8 @@ const toAnswer = (d: DocumentData): Answer => ({
 /** pending: the player's last answer is a long answer the teacher has not marked yet. */
 export type BoardEntry = { uid: string; nickname: string; score: number; rank: number; last: number; correct: boolean | null; pending?: boolean; team?: number }
 export type BoardTeam = { team: number; members: number; score: number; rank: number }
-export type Board = { q: number; players: number; top: BoardEntry[]; all: Record<string, BoardEntry>; teams?: BoardTeam[] }
+/** `path`: per question so far, the percent of the class right, or -1 for a question without marks (class journey). */
+export type Board = { q: number; players: number; top: BoardEntry[]; all: Record<string, BoardEntry>; teams?: BoardTeam[]; path?: number[] }
 
 /**
  * Difference between server time and this device's clock, from a server time read back after a
@@ -437,6 +440,7 @@ export function boardOf(report: Report, q: number): Board {
     players: ranked.length,
     top: ranked.slice(0, 10).map((p) => all[p.uid]),
     all,
+    path: report.questions.filter((r) => r.q <= q).map((r) => (SCORED[r.question.type] && !r.skipped ? Math.round(r.correctPct) : REST)),
     ...(report.teams.length ? { teams: report.teams.map(({ team, members, score, rank }) => ({ team, members, score, rank })) } : {}),
   }
 }

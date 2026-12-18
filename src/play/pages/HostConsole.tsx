@@ -12,6 +12,7 @@ import { useT } from '../../i18n/useT'
 import { HostGate } from '../components/HostGate'
 import { OpenMarking } from '../components/OpenMarking'
 import { ClassGoal } from '../components/ClassGoal'
+import { JourneyMap } from '../components/Journey'
 import { playerRows, RaceTrack, teamRows } from '../components/Race'
 import { maxScore } from '../engine/score'
 import { TeamLobby, TeamStandings, TeamWinner } from '../components/Teams'
@@ -169,6 +170,13 @@ function Console() {
       </div>
     ) : null
 
+  const journey = (ended: boolean) =>
+    g.game.journey && board?.path && (ended || board.q === q) ? (
+      <div className="mx-auto w-full max-w-3xl">
+        <JourneyMap path={board.path} total={g.questions.length} per={8} ended={ended} />
+      </div>
+    ) : null
+
   let body: ReactNode = null
   if (phase === 'lobby') {
     body = (
@@ -267,6 +275,7 @@ function Console() {
       <div className="flex flex-col gap-4">
         <QuestionView q={question} reveal={g.reveal} />
         {goal(false)}
+        {journey(false)}
         {question.type === 'open' && keys && (
           <div className={`${card} mx-auto w-full max-w-3xl`}>
             <OpenMarking
@@ -315,6 +324,7 @@ function Console() {
       <div className="mx-auto flex max-w-3xl flex-col gap-6 text-center">
         <h2 className="text-4xl font-extrabold">{L('খেলা শেষ!', 'Game over!')}</h2>
         {goal(true)}
+        {journey(true)}
         {board?.teams && <TeamWinner rows={board.teams} />}
         {board?.teams && <TeamStandings rows={board.teams} />}
         {board && <Podium rows={board.top.slice(0, 3)} lang={lang} />}
@@ -392,7 +402,7 @@ function PlayerList({ players, gameId, approve, title }: { players: Player[]; ga
 
 function Toggles({ g }: { g: GameDoc }) {
   const { L } = useT()
-  const t = (k: 'lateJoin' | 'autoAdvance' | 'leaderboard' | 'approve' | 'race', label: string) => (
+  const t = (k: 'lateJoin' | 'autoAdvance' | 'leaderboard' | 'approve' | 'race' | 'journey', label: string) => (
     <label className="flex items-center gap-2 rounded-full bg-cream/70 px-3 py-1.5">
       <input type="checkbox" className="size-5 accent-tiger" checked={g.game[k]} onChange={(e) => void updateGame(g.id, { [`game.${k}`]: e.target.checked })} />
       {label}
@@ -404,6 +414,7 @@ function Toggles({ g }: { g: GameDoc }) {
       {t('approve', L('অনুমতি লাগবে', 'Approve players'))}
       {t('leaderboard', L('স্কোর তালিকা', 'Leaderboard'))}
       {g.game.leaderboard && t('race', L('দৌড়ের ট্র্যাক', 'Race view'))}
+      {t('journey', L('ক্লাসের অভিযান', 'Class journey'))}
       {t('autoAdvance', L('নিজে থেকে এগোবে', 'Move on automatically'))}
     </div>
   )

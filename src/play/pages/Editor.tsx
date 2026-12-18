@@ -18,6 +18,7 @@ import { TypeFields } from '../components/TypeEditors'
 import { btn, btnMain, btnSoft, card, input, OPTION_STYLES, OptionBadge, TimerRing } from '../components/ui'
 import { download } from '../export/csv'
 import { fromLesson, lessonsWithQuiz } from '../engine/fromAcademy'
+import { classTitle } from '../../content/curriculum/subjects'
 import { parseCsv, rowsToQuestions, templateCsv, xlsxRows } from '../engine/importRows'
 import { blankQuestion, MAX_QUIZ_IMAGES, maxOptions, newId, OPEN_TIME, publish, TRUE_FALSE, validate } from '../engine/questions'
 import { defaultSettings, type GameSettings, type PointsMode, type QType, type Question, type QuizDoc } from '../engine/types'
@@ -760,28 +761,62 @@ function SettingsPanel({ quiz, onChange, onClose }: { quiz: QuizDoc; onChange: (
   )
 }
 
+const LAST_BOOK = 'khelaghor-play-last-book'
+
 function AcademyImport({ time, lang, onAdd, onClose }: { time: number; lang: 'bn' | 'en'; onAdd: (q: Question[]) => void; onClose: () => void }) {
   const { L, N, pick } = useT()
   const withQuiz = books.filter((b) => lessonsWithQuiz(b).length)
-  const [bookId, setBookId] = useState(withQuiz[0]?.id)
+  const classes = [...new Set(withQuiz.map((b) => b.classNo))].sort((a, b) => a - b)
+  const [bookId, setBookIdRaw] = useState<string | undefined>(() => {
+    const last = localStorage.getItem(LAST_BOOK)
+    return withQuiz.some((b) => b.id === last) ? last! : withQuiz[0]?.id
+  })
+  const setBookId = (id: string | undefined) => {
+    setBookIdRaw(id)
+    if (id) localStorage.setItem(LAST_BOOK, id)
+  }
+  // Lessons may be picked from several books; all of them are added together.
   const [picked, setPicked] = useState<string[]>([])
   const book = withQuiz.find((b) => b.id === bookId)
+  const classNo = book?.classNo ?? classes[0]
+  const inClass = withQuiz.filter((b) => b.classNo === classNo)
   const lessons = book ? lessonsWithQuiz(book) : []
-  const chosen = lessons.filter((l) => picked.includes(l.id))
+  const chosen = withQuiz.flatMap((b) => lessonsWithQuiz(b)).filter((l) => picked.includes(l.id))
   const count = chosen.reduce((n, l) => n + (l.content?.quiz?.length ?? 0), 0)
+  const allHere = lessons.length > 0 && lessons.every((l) => picked.includes(l.id))
   return (
     <Modal title={L('বইয়ের পাঠ থেকে প্রশ্ন', 'Questions from book lessons')} onClose={onClose} wide>
-      <div className="flex flex-wrap gap-2">
-        {withQuiz.map((b) => (
-          <button
-            key={b.id}
-            onClick={() => setBookId(b.id)}
-            aria-pressed={b.id === bookId}
-            className={`rounded-full px-4 py-1.5 font-bold shadow ${b.id === bookId ? 'bg-sky text-white' : 'bg-cream'}`}
-          >
-            {pick(b.title)} ({L(`ক্লাস ${N(b.classNo)}`, `Class ${b.classNo}`)})
-          </button>
-        ))}
+      <div className="grid grid-cols-2 gap-3">
+        <label className="flex min-w-0 flex-col gap-1 font-bold">
+          {L('শ্রেণি', 'Class')}
+          <select className={input} value={classNo} onChange={(e) => setBookId(withQuiz.find((b) => b.classNo === Number(e.target.value))?.id)} data-import-class>
+            {classes.map((c) => (
+              <option key={c} value={c}>
+                {pick(classTitle(c))}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="flex min-w-0 flex-col gap-1 font-bold">
+          {L('বই', 'Book')}
+          <select className={input} value={bookId} onChange={(e) => setBookId(e.target.value)} data-import-book>
+            {inClass.map((b) => (
+              <option key={b.id} value={b.id}>
+                {pick(b.title)}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      <div className="mt-3 flex items-center justify-between gap-2">
+        <span className="text-ink/70">{L(`${N(lessons.length)}টি পাঠ`, `${lessons.length} lessons`)}</span>
+        <button
+          className="rounded-full bg-cream px-3 py-1 font-bold hover:bg-sun/40"
+          onClick={() => setPicked((p) => (allHere ? p.filter((id) => !lessons.some((l) => l.id === id)) : [...new Set([...p, ...lessons.map((l) => l.id)])]))}
+          data-import-all
+        >
+          {allHere ? L('সব বাদ দিন', 'Clear all') : L('সব বাছুন', 'Select all')}
+        </button>
       </div>
       <ul className="mt-3 grid max-h-[50dvh] gap-1 overflow-y-auto sm:grid-cols-2">
         {lessons.map((l) => (
@@ -801,7 +836,8 @@ function AcademyImport({ time, lang, onAdd, onClose }: { time: number; lang: 'bn
           </li>
         ))}
       </ul>
-      <div className="mt-4 flex justify-end">
+      <div className="mt-4 flex flex-wrap items-center justify-end gap-3">
+        {chosen.length > 0 && <span className="text-ink/70">{L(`${N(chosen.length)}টি পাঠ বাছা হয়েছে`, `${chosen.length} lessons chosen`)}</span>}
         <button className={btnMain} disabled={!count} onClick={() => onAdd(chosen.flatMap((l) => fromLesson(l, lang, time)))}>
           <Plus /> {L(`${N(count)}টি প্রশ্ন যোগ করুন`, `Add ${count} questions`)}
         </button>
