@@ -367,4 +367,31 @@ const c3English: Book = {
   ]),
 }
 
-export const books: Book[] = [c1Bangla, c1English, c1Math, c2Bangla, c2English, c2Math, c3Bangla, c3English]
+/** Class 3 Math, 2026: six front-matter pages and 155 teaching pages across 13 chapters. */
+const c3Math: Book = {
+  id: 'c3-math',
+  classNo: 3,
+  subject: 'math',
+  lang: 'bn',
+  title: { bn: 'প্রাথমিক গণিত', en: 'Primary Mathematics' },
+  pdfPageOffset: 6,
+  pdfPages: 162,
+  lastPage: 155,
+  toc: lessons([
+    [1, 'সংখ্যা', 'Numbers'],
+    [21, 'যোগ', 'Adding'],
+    [31, 'বিয়োগ', 'Taking away'],
+    [37, 'যোগ ও বিয়োগের সম্পর্ক', 'How adding and taking away are linked'],
+    [42, 'গুণ', 'Multiplication'],
+    [63, 'ভাগ', 'Division'],
+    [78, 'গুণ ও ভাগের সম্পর্ক', 'How multiplying and dividing are linked'],
+    [84, 'যোগ, বিয়োগ, গুণ ও ভাগসংক্রান্ত সমস্যা', 'Mixed word problems'],
+    [91, 'ভগ্নাংশ', 'Fractions'],
+    [107, 'বাংলাদেশি মুদ্রা', 'Bangladeshi money'],
+    [118, 'পরিমাপ', 'Measuring'],
+    [133, 'জ্যামিতি', 'Geometry'],
+    [149, 'উপাত্ত সংগ্রহ ও বিন্যস্তকরণ', 'Collecting and sorting data'],
+  ]),
+}
+
+export const books: Book[] = [c1Bangla, c1English, c1Math, c2Bangla, c2English, c2Math, c3Bangla, c3English, c3Math]

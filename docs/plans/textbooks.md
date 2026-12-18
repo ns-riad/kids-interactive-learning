@@ -2,7 +2,7 @@
 
 Part of the [master plan](../../MASTERPLAN.md). Last updated: 2026-12-17.
 
-The eight NCTB textbooks as an interactive book: every page in book order, every lesson with a short learning
+The nine NCTB textbooks as an interactive book: every page in book order, every lesson with a short learning
 path and a quiz, and a learning loop that brings back what the child got wrong.
 
 ## Where things are
@@ -38,7 +38,8 @@ Counted from the code on 2026-12-17.
 | Class 2 Math (`c2-math`) | 22 | 22 | 22 | 186 | 0 | 22 |
 | Class 3 Bangla (`c3-bangla`) | 29 | 29 | 29 | 145 | 0 | 29 |
 | Class 3 English (`c3-english`) | 41 | 41 | 41 | 395 | 0 | 41 |
-| **Total** | **283** | **283** | **283** | **2,621** | **4** | **283** |
+| Class 3 Math (`c3-math`) | 13 | 13 | 13 | 142 | 0 | 13 |
+| **Total** | **296** | **296** | **296** | **2,763** | **4** | **296** |
 
 ## Class 3 rollout (2026-12-17)
 
@@ -53,15 +54,16 @@ Add one complete book at a time using the existing reader, activities, quiz, pro
 - [x] Extracted 130 English WebP pages from `books/class3/English Text Book Class_3 combine .pdf`. PDF page 7 is printed page 1; the final unnumbered activity after page 122 is included as page 123. Cover and back cover are not lessons.
 - [x] English number banks cover 1-100 with correct compound spellings; phonics, conversation, story comprehension and form/sequence vocabulary follow the supplied edition. Activities are original companion text rather than unlabelled transcriptions.
 - [x] English source-boundary, review-lookup, English speech and number-spelling checks; included in bilingual parent-note coverage. Browser checks passed at 390 px and 1280 px in both languages; page turning, parent notes, quiz completion, saved grades and review cards verified (2026-12-17).
-- [ ] Math next: check the chapter boundaries, then reuse appropriate interactive math steps with chapter-specific questions and notes.
+- [x] Math (`c3-math`): all 13 chapters across 155 printed pages, 27 interactive math steps and 5 summary steps, 142 chapter-specific questions (numbers to 100,000, four operations and word problems, fractions, Bangladeshi money, measurement, geometry and pictograph/tally data) and bilingual parent notes (2026-12-17).
+- [x] Extracted 162 WebP pages from `books/class3/Class-3, Math BV. combine _compressed.pdf`. PDF page 7 is printed page 1; printed page 155 ends the last chapter. Covers and front matter are not lessons.
 - [ ] Science next: introduce a Science subject and its bilingual label/style alongside its complete book content.
-- [ ] Owner review of Class 3 Bangla and English against the printed book.
-- [ ] Optional recorded voices for Class 3 Bangla and English; device speech is the current fallback. Do not spend voice quota during book import.
+- [ ] Owner review of Class 3 Bangla, English and Math against the printed books.
+- [ ] Optional recorded voices for Class 3 Bangla, English and Math; device speech is the current fallback. Do not spend voice quota during book import.
 
 ## Done
 
-- [x] Page images for all eight books (867 PDF page images), lazy-loaded and cached for offline use.
-- [x] Table of contents for all eight books; every lesson opens its book pages.
+- [x] Page images for all nine books (1,029 PDF page images), lazy-loaded and cached for offline use.
+- [x] Table of contents for all nine books; every lesson opens its book pages.
 - [x] Book map with progress and stars per lesson; lessons unlock in order (a grown-up can open all).
 - [x] Lesson player: book pages, steps, quiz, result (stars, points, grade).
 - [x] Page and part buttons (2026-12-17): on a step with several book pages the main orange button reads "Next page"
@@ -73,7 +75,7 @@ Add one complete book at a time using the existing reader, activities, quiz, pro
 - [x] Quiz answers fill the full width on a desktop: one column per answer up to four (rows of 3 or 4 beyond), and a
   row that is not full is centred, on phones too (`.quiz-choices`).
 - [x] Mobile and desktop reader layouts, zoom, page turning, drawing mode on any page.
-- [x] Quizzes for every lesson of all eight books (2,621 questions).
+- [x] Quizzes for every lesson of all nine books (2,763 questions).
 - [x] Interactive steps for every Bangla and English lesson.
 - [x] Interactive steps for every Math lesson (16 math step kinds, 1 to 3 steps per lesson) (2026-12-15).
 - [x] Word bank for Bangla with word families per letter and category.
@@ -95,7 +97,7 @@ Add one complete book at a time using the existing reader, activities, quiz, pro
 Components in `src/components/lesson/math/` (shared rounds, answer buttons and blocks in `kit.tsx`), step types
 `MathStep` in `types.ts`, default titles and the data check in `src/content/curriculum/mathSteps.ts`. Each step
 has a few rounds, speaks its prompt, gives gentle feedback and ends with "play again". Steps and teacher notes
-are at the end of `lessons/c1-math.ts` and `lessons/c2-math.ts`, one entry per lesson with its book pages.
+are in `lessons/c1-math.ts`, `lessons/c2-math.ts` and `lessons/c3-math.ts`, one entry per lesson with its book pages.
 
 Step kinds:
 
@@ -125,6 +127,7 @@ Lessons (1 to 3 math steps each, plus a teacher note):
 - [x] Class 2 Math lessons 1-7 (unit 1, numbers and place value) (2026-12-15)
 - [x] Class 2 Math lessons 8-14 (adding, taking away, multiplying) (2026-12-15)
 - [x] Class 2 Math lessons 15-22 (shapes, patterns, measuring, money, data) (2026-12-15)
+- [x] Class 3 Math chapters 1-13 (2026-12-17)
 - [x] `content.test.ts`: every math lesson has 1 to 3 math steps with valid data and a teacher note (2026-12-15)
 - [ ] Owner check: play each math lesson's steps against the printed pages.
 - [ ] Later: reuse the step components as free-play games in the Math module (`src/modules/math/MathGames.tsx`).
@@ -137,8 +140,8 @@ Lessons (1 to 3 math steps each, plus a teacher note):
 ### Teacher notes
 
 - [x] Short notes for the grown-up on each lesson: what to say, what to point at, a game to play away from the
-  screen. 283 of 283 lessons have them (Bangla and English in [teacher-notes.md](teacher-notes.md), Math with
-  the Math steps above). (2026-12-16)
+  screen. 296 of 296 lessons have them (Bangla and English in [teacher-notes.md](teacher-notes.md), Math with
+  the Math steps above). (2026-12-17)
 
 ### Owner review
 
