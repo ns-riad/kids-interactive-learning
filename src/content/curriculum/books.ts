@@ -533,4 +533,29 @@ const c4English: Book = {
   ]),
 }
 
-export const books: Book[] = [c1Bangla, c1English, c1Math, c2Bangla, c2English, c2Math, c3Bangla, c3English, c3Math, c3Science, c3Bgs, c3Religion, c4Bangla, c4English]
+/** Class 4 Primary Mathematics (প্রাথমিক গণিত, চতুর্থ শ্রেণি), 2026: seven front-matter pages and 174 teaching pages across 11 chapters. */
+const c4Math: Book = {
+  id: 'c4-math',
+  classNo: 4,
+  subject: 'math',
+  lang: 'bn',
+  title: { bn: 'প্রাথমিক গণিত', en: 'Primary Mathematics' },
+  pdfPageOffset: 7,
+  pdfPages: 182,
+  lastPage: 174,
+  toc: lessons([
+    [1, 'সংখ্যা ও স্থানীয় মান', 'Numbers and Place Value'],
+    [23, 'যোগ ও বিয়োগ', 'Addition and Subtraction'],
+    [41, 'গুণ', 'Multiplication'],
+    [49, 'ভাগ', 'Division'],
+    [67, 'গাণিতিক বাক্য', 'Mathematical Sentences'],
+    [81, 'গুণিতক ও গুণনীয়ক', 'Multiples and Factors'],
+    [97, 'সাধারণ ভগ্নাংশ', 'Common Fractions'],
+    [111, 'দশমিক ভগ্নাংশ', 'Decimal Fractions'],
+    [121, 'পরিমাপ', 'Measurement'],
+    [143, 'জ্যামিতি', 'Geometry'],
+    [169, 'উপাত্ত সংগ্রহ ও বিন্যস্তকরণ', 'Data Collection and Organization'],
+  ]),
+}
+
+export const books: Book[] = [c1Bangla, c1English, c1Math, c2Bangla, c2English, c2Math, c3Bangla, c3English, c3Math, c3Science, c3Bgs, c3Religion, c4Bangla, c4English, c4Math]

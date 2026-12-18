@@ -4,14 +4,14 @@ The single place to see what this project is, what is done and what comes next.
 **Read this file first before any work**, then the module plan you will work on.
 **Update it in the same change** whenever you finish, start or re-plan something (see section 8, "How to work on this project").
 
-Last updated: 2026-12-17 (Class 3 complete; Class 4 Bangla and English added with cover thumbnails; Bangladeshi grades, synced learner photo, realistic medals, glass navigation, lesson page and quiz buttons; live quiz long answers, team mode, series with bonus marks and best N of M, race view, class goal, class journey; class and book dropdowns for book questions)
+Last updated: 2026-12-17 (Class 3 complete; Class 4 Bangla, English and Math added with cover thumbnails; Bangladeshi grades, synced learner photo, realistic medals, glass navigation, lesson page and quiz buttons; live quiz long answers, team mode, series with bonus marks and best N of M, race view, class goal, class journey; class and book dropdowns for book questions; template quiz; maths formulas in questions)
 
 ---
 
 ## 1. What the project is
 
-An interactive, free, Bangla-first version of the fourteen official NCTB textbooks (Class 1 and Class 2: Bangla,
-English, Math; Class 3: Bangla, English, Math, Science, Global Studies, Religion; Class 4: Bangla, English), plus a Pre-School class (ages 1 to 6), with a Duolingo-style learning loop, a teacher and parent
+An interactive, free, Bangla-first version of the fifteen official NCTB textbooks (Class 1 and Class 2: Bangla,
+English, Math; Class 3: Bangla, English, Math, Science, Global Studies, Religion; Class 4: Bangla, English, Math), plus a Pre-School class (ages 1 to 6), with a Duolingo-style learning loop, a teacher and parent
 area, drawing on book pages, rewards, and a live classroom quiz.
 
 - Site: GitHub Pages (`.github/workflows/deploy.yml`), HashRouter, installable PWA, works offline.
@@ -32,13 +32,13 @@ area, drawing on book pages, rewards, and a live classroom quiz.
 Khelaghor Kids
 ├── Platform and app shell ................................ [x]  (this file, section 6)
 │   └── Homepage fit, footer and update notices ............ [x]  docs/plans/homepage.md
-├── Textbooks: 14 books, every lesson ..................... [~]  docs/plans/textbooks.md
+├── Textbooks: 15 books, every lesson ..................... [~]  docs/plans/textbooks.md
 │   ├── Book pages, reader, lesson player ................. [x]
-│   ├── Quizzes for every lesson (3,299 questions) ........ [x]
+│   ├── Quizzes for every lesson (3,409 questions) ........ [x]
 │   ├── Interactive steps: Bangla, English, Science, BGS, Religion [x]
-│   ├── Interactive steps: Math (53 of 53 lessons) ........ [x]
-│   ├── Explore-further items per lesson (4 of 365) ....... [~]
-│   ├── Teacher notes per lesson (365 of 365) ............. [x]  docs/plans/teacher-notes.md
+│   ├── Interactive steps: Math (64 of 64 lessons) ........ [x]
+│   ├── Explore-further items per lesson (4 of 376) ....... [~]
+│   ├── Teacher notes per lesson (376 of 376) ............. [x]  docs/plans/teacher-notes.md
 │   └── Owner check of text against the printed books ..... [ ]
 ├── Learning engine: spaced repetition, review, grades .... [x]  docs/plans/textbooks.md#learning-engine
 ├── Pre-School (class 0) .................................. [x]  docs/plans/preschool.md
@@ -106,7 +106,7 @@ Done in this round (2026-12-16):
 
 The owner may reorder this list. Take the top item that is not blocked.
 
-1. **Class 4 books, one at a time**: Class 4 Bangla (`c4-bangla`) and English (`c4-english`) are complete (41 lessons, 246 questions, parent notes, 232 original page images and shelf cover thumbnails). Next: Class 4 Math, Science, Global Studies and Religion from the supplied PDFs, plus Class 3 all six subjects (111 lessons, 972 questions). [textbooks.md](docs/plans/textbooks.md#class-4-rollout-2026-12-17)
+1. **Class 4 books, one at a time**: Class 4 Bangla (`c4-bangla`), English (`c4-english`) and Math (`c4-math`) are complete (52 lessons, 356 questions, parent notes, 414 original page images and shelf cover thumbnails). Next: Class 4 Science, Global Studies and Religion from the supplied PDFs, plus Class 3 all six subjects (111 lessons, 972 questions). [textbooks.md](docs/plans/textbooks.md#class-4-rollout-2026-12-17)
 
    **Owner check of lessons** against the printed books, book by book: lesson text, words and quiz answers, and
    now also the Math steps on each page. [textbooks.md: review](docs/plans/textbooks.md#owner-review)
@@ -118,9 +118,9 @@ The owner may reorder this list. Take the top item that is not blocked.
    step-by-step drawing, magic squares. Owned by the Explore work. [explore.md](docs/plans/explore.md)
 4. **Pre-School quiz voice clips** (231 clips, about 7,100 characters): blocked on the ElevenLabs monthly
    quota. Run `npm run voices -- --book=preschool --quiz` when it resets. [voice.md](docs/plans/voice.md)
-5. **Live quiz next**: Phase 5 learning labs (maths expressions first, useful for university teaching), then
-   Phases 6 to 10. Phase 4 is complete: team mode, series with bonus marks and best N of M, the race view, the
-   cooperative class goal and the class journey (2026-12-17). The owner may later run the live quiz as a standalone site for university teaching: keep it
+5. **Live quiz next**: Phase 5 learning labs: typed maths answers checked for equivalence, truth tables, code
+   questions; then Phases 6 to 10. Done (2026-12-17): Phase 4 (team mode, series, race view, class goal, class
+   journey), the template quiz with every question type, and maths formulas (LaTeX) in questions. The owner may later run the live quiz as a standalone site for university teaching: keep it
    generic and self-contained. The last Phase 3 item (spaced repetition) waits for Phase 7.
    [IMPLEMENTATION_PLAN.md](docs/academy-play/IMPLEMENTATION_PLAN.md)
 6. **Small extras**: stickers placed on a drawing, avatar items unlocked by medals, tap a word on the book page
@@ -155,7 +155,7 @@ The owner may reorder this list. Take the top item that is not blocked.
   page error shows a friendly Reload / Home card (`src/components/PageGuard.tsx`), and the live quiz shows
   "Opening…" while it downloads. Checked by publishing a second build while an old page was open.
 - [x] Responsive layouts checked on phone (390 px), tablet and desktop (1280 px) in both languages.
-- [x] UI consistency round (2026-12-17): learners can be in any class up to Class 5 (all six Class 3 books, Class 4 Bangla and Class 4 English are now available; remaining Class 4 to 5 books come
+- [x] UI consistency round (2026-12-17): learners can be in any class up to Class 5 (all six Class 3 books plus Class 4 Bangla, English and Math are now available; remaining Class 4 to 5 books come
   later); even grids for class, picture and colour choices; Gradebook learner dropdown and two-line subject
   bars; Creative zone header as three fact tiles; Live quiz PIN box no longer opens the keyboard; tidy report
   rows; no sideways scrolling on All quizzes; short English leaderboard period names. Phone and desktop checked

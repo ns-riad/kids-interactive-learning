@@ -392,3 +392,37 @@ describe('Class 4 English source edition', () => {
     }
   })
 })
+
+describe('Class 4 Math source edition', () => {
+  const book = books.find((b) => b.id === 'c4-math')!
+  it('maps all 11 chapters across 174 teaching pages after seven front-matter pages', () => {
+    const lessons = lessonsOf(book)
+    expect(book.classNo).toBe(4)
+    expect(book.subject).toBe('math')
+    expect(book.lang).toBe('bn')
+    expect(book.pdfPageOffset).toBe(7)
+    expect(book.pdfPages).toBe(182)
+    expect(book.lastPage).toBe(174)
+    expect(lessons).toHaveLength(11)
+    expect(lessons[0].title.bn).toBe('সংখ্যা ও স্থানীয় মান')
+    expect(lessons[0].pages).toEqual(Array.from({ length: 22 }, (_, i) => i + 1))
+    expect(lessons[10].title.bn).toBe('উপাত্ত সংগ্রহ ও বিন্যস্তকরণ')
+    expect(lessons[10].pages).toEqual([169, 170, 171, 172, 173, 174])
+    expect(lessons.flatMap((l) => l.pages)).toEqual(Array.from({ length: 174 }, (_, i) => i + 1))
+  })
+  it('speaks Bangla, avoids long dashes in notes and registers every question', () => {
+    const longDash = String.fromCharCode(0x2014)
+    for (const l of lessonsOf(book)) {
+      const notes = l.content!.teacherNotes!
+      expect(notes.bn.includes(longDash), l.id).toBe(false)
+      expect(notes.en.includes(longDash), l.id).toBe(false)
+      for (const step of l.content!.steps) {
+        if (step.kind === 'draw') for (const p of step.pages) expect(l.pages).toContain(p)
+      }
+      for (const q of l.content!.quiz!) {
+        expect(q.say?.lang, q.id).toBe('bn')
+        expect(quizItemById(q.id)).toBe(q)
+      }
+    }
+  })
+})

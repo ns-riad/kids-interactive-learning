@@ -1,6 +1,6 @@
 # Credits
 
-- **Textbooks:** page images and lesson text from the Class 1 and Class 2 textbooks, Class 3 Bangla, English, Math, Science, Global Studies and Religion books, and Class 4 Bangla and English books of the National
+- **Textbooks:** page images and lesson text from the Class 1 and Class 2 textbooks, Class 3 Bangla, English, Math, Science, Global Studies and Religion books, and Class 4 Bangla, English and Math books of the National
   Curriculum and Textbook Board (NCTB), Bangladesh, distributed free by the Government of Bangladesh.
   Used here, free of charge, to help children learn from them.
 - **Fonts:** Baloo Da 2 by Ek Type, SIL Open Font License 1.1 (via @fontsource/baloo-da-2).
@@ -17,3 +17,4 @@
 - **Voices:** generated with [ElevenLabs](https://elevenlabs.io) text to speech (free plan, non-commercial,
   attribution required). Recorded human clips may replace any of them.
 - **Sound effects:** generated in the browser with the Web Audio API (no audio files).
+- **Maths formulas (live quiz):** [KaTeX](https://katex.org), MIT License; its fonts, SIL Open Font License 1.1.

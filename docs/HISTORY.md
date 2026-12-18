@@ -8,6 +8,8 @@ For any line, `git show <hash> --stat` lists the files it changed.
 
 | Date | Milestone |
 |---|---|
+| 2026-12-17 | Added Class 4 Math (`c4-math`) with `covers/c4-math.webp` shelf thumbnail: 182 page images, all 11 chapters across 174 teaching pages, interactive math steps and dot-paper drawing step on p. 167, 110 chapter-specific questions and bilingual parent notes. |
+| 2026-12-17 | Live quiz template: "New quiz from the template" opens one complete example of every question type to keep and edit, and "From the template" adds chosen types in the editor. Maths in questions (Phase 5): LaTeX between dollar signs drawn as formulas on every screen with KaTeX, loaded only when needed. |
 | 2026-12-17 | Added Class 4 English (`c4-english`) with `covers/c4-english.webp` shelf thumbnail: 98 page images, all 18 units across 91 teaching pages, English read/speak steps, family drawing step on p. 28, 108 unit-specific questions and bilingual parent notes. |
 | 2026-12-17 | Live quiz class journey (adventure mode, completes Phase 4): a winding map with a stop per question that earns 0 to 3 stars from the share of the class right, on every screen. Questions from book lessons are now picked with two dropdowns (Class, Book). The glass highlight in navigation bars no longer follows the pointer between buttons. |
 | 2026-12-17 | Added Class 4 Bangla (`c4-bangla`) with `covers/c4-bangla.webp` shelf thumbnail: 134 page images, all 23 lessons across 124 pages (123 teaching pages plus closing review page), reading/discussion steps, favourite-lesson drawing step on p. 124, 138 chapter-specific questions and bilingual parent notes. |
