@@ -8,6 +8,7 @@ For any line, `git show <hash> --stat` lists the files it changed.
 
 | Date | Milestone |
 |---|---|
+| 2026-12-17 | Added Class 3 Science and the `science` subject: 154 page images, all 11 chapters and glossary across 147 teaching pages, key-idea/observation and drawing steps, 110 chapter-specific questions, bilingual parent notes, plus subject styles, achievements and leaderboard/analytics wiring. |
 | 2026-12-17 | Added Class 3 Math: 162 page images, all 13 chapters across 155 teaching pages, interactive math and summary steps, 142 chapter-specific quiz questions and bilingual parent notes. Class 3 now has Bangla, English and Math; Science remains next. |
 | 2026-12-17 | Added Class 3 English: 130 page images, all 41 lessons in eight units, 395 questions, English listening and speaking/writing practice, bilingual parent notes, and source-page, number-spelling and speech-language checks. Class 3 now has Bangla and English; Math and Science remain next. |
 | 2026-12-17 | Live quiz series (tournaments): games grouped into a series when hosting or later, players matched across games by student ID or nickname, running standings, bonus marks out of N, Excel and CSV with a column per game, full-screen standings. Book page: Continue and Gradebook fill the cover card in two equal halves. The join page moves to a newly published version before joining. |

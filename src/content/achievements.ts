@@ -3,7 +3,7 @@
  * Each achievement has five goals: bronze, silver, gold, platinum and diamond.
  * "Class" achievements follow the books of the child's own class (or the Pre-School subjects).
  */
-import { Brain, CalendarCheck, CircleHelp, Flame, Gamepad2, Palette, Star, Target, Zap, type LucideIcon } from 'lucide-react'
+import { Brain, CalendarCheck, CircleHelp, Flame, FlaskConical, Gamepad2, Palette, Star, Target, Zap, type LucideIcon } from 'lucide-react'
 import { modules } from './activities'
 import { booksForClass, lessonsOf } from './curriculum'
 import type { ClassNo } from './curriculum/types'
@@ -126,7 +126,7 @@ export function achievements(kid: KidProgress, classNo: ClassNo, drawings: numbe
           return {
             id: `book-${b.id}`,
             group: 'class' as const,
-            icon: { bangla: 'অ', english: 'A', math: '১২৩' }[b.subject] ?? 'অ',
+            icon: { bangla: 'অ', english: 'A', math: '১২৩', science: FlaskConical }[b.subject] ?? 'অ',
             title: b.title,
             unit: { bn: '% পাঠ শেষ', en: '% of lessons done' },
             value: ls.length ? Math.round((done / ls.length) * 100) : 0,

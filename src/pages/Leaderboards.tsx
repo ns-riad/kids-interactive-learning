@@ -46,6 +46,7 @@ export function Leaderboards() {
     { id: 'bangla', title: { bn: 'বাংলা', en: 'Bangla' }, unit: 'xp' },
     { id: 'english', title: { bn: 'ইংরেজি', en: 'English' }, unit: 'xp' },
     { id: 'math', title: { bn: 'গণিত', en: 'Math' }, unit: 'xp' },
+    { id: 'science', title: { bn: 'বিজ্ঞান', en: 'Science' }, unit: 'xp' },
     ...GAMES.map((g): Cat => ({ id: `game-${g.id}`, title: g.title, unit: 'stars' })),
     { id: 'live', title: { bn: 'লাইভ কুইজ', en: 'Live quiz' }, unit: 'points' },
   ]
@@ -54,6 +55,7 @@ export function Leaderboards() {
     { id: 'rating-bangla', title: { bn: 'বাংলা', en: 'Bangla' }, unit: 'rating' },
     { id: 'rating-english', title: { bn: 'ইংরেজি', en: 'English' }, unit: 'rating' },
     { id: 'rating-math', title: { bn: 'গণিত', en: 'Math' }, unit: 'rating' },
+    { id: 'rating-science', title: { bn: 'বিজ্ঞান', en: 'Science' }, unit: 'rating' },
     ...GAMES.map((g): Cat => ({ id: `rating-game-${g.id}`, title: g.title, unit: 'rating' })),
   ]
   const rating = params.get('mode') === 'rating'

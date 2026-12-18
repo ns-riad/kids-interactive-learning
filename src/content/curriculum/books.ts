@@ -394,4 +394,29 @@ const c3Math: Book = {
   ]),
 }
 
-export const books: Book[] = [c1Bangla, c1English, c1Math, c2Bangla, c2English, c2Math, c3Bangla, c3English, c3Math]
+/** Class 3 Science, 2026: six front-matter pages and 147 teaching pages across 11 chapters (glossary follows chapter 11). */
+const c3Science: Book = {
+  id: 'c3-science',
+  classNo: 3,
+  subject: 'science',
+  lang: 'bn',
+  title: { bn: 'প্রাথমিক বিজ্ঞান', en: 'Primary Science' },
+  pdfPageOffset: 6,
+  pdfPages: 154,
+  lastPage: 147,
+  toc: lessons([
+    [1, 'উদ্ভিদ পরিচিতি', 'Plants'],
+    [11, 'প্রাণী পরিচিতি', 'Animals'],
+    [23, 'সুস্বাস্থ্যের জন্য খাদ্য', 'Food for good health'],
+    [39, 'পদার্থ', 'Matter'],
+    [59, 'শক্তি', 'Energy'],
+    [69, 'বস্তুর উপর বলের প্রভাব', 'Effects of force on objects'],
+    [80, 'পানি', 'Water'],
+    [95, 'মাটি', 'Soil'],
+    [111, 'জীবনের জন্য সূর্য', 'The sun for life'],
+    [122, 'প্রযুক্তির সঙ্গে পরিচয়', 'Introduction to technology'],
+    [133, 'তথ্য ও যোগাযোগ', 'Information and communication'],
+  ]),
+}
+
+export const books: Book[] = [c1Bangla, c1English, c1Math, c2Bangla, c2English, c2Math, c3Bangla, c3English, c3Math, c3Science]

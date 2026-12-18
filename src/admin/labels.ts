@@ -1,5 +1,6 @@
 /** Readable names for the ids the statistics store (books, lessons, games, countries, districts, events). */
 import { bookById, lessonById, quizItemById } from '../content/curriculum'
+import { subjectStyle } from '../content/curriculum/subjects'
 import type { Choice } from '../content/curriculum/types'
 import { countries, districts } from '../content/site/places'
 import { GAMES } from '../thinking/ladder'
@@ -21,8 +22,8 @@ export const bookName = (id: string, pick: Pick, L: LFn) => {
 export const bookShort = (id: string, L: LFn) => {
   const b = bookById(id as never)
   if (!b) return id
-  const s = { bangla: ['বাংলা', 'Bangla'], english: ['ইংরেজি', 'English'], math: ['গণিত', 'Math'] }[b.subject]
-  return L(`${s[0]} ${toBn(b.classNo)}`, `${s[1]} ${b.classNo}`)
+  const s = subjectStyle[b.subject].title
+  return L(`${s.bn} ${toBn(b.classNo)}`, `${s.en} ${b.classNo}`)
 }
 
 export function lessonName(id: string, pick: Pick, L: LFn) {

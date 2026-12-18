@@ -22,6 +22,7 @@ describe('leaderboards', () => {
     expect(weekKey('2026-12-20')).toBe('2026-12-14') // Sunday
     expect(weekKey('2027-01-01')).toBe('2026-12-28')
     expect(subjectOf('c2-english:4')).toBe('english')
+    expect(subjectOf('c3-science:1')).toBe('science')
     expect(subjectOf('review')).toBeNull()
     expect(subjectOf(null)).toBeNull()
     expect(scopeId('d', "Cox's Bazar")).toBe('d-Cox_s_Bazar')

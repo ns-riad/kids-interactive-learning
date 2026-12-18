@@ -10,6 +10,7 @@ import { c2MathLessons } from './lessons/c2-math'
 import { c3BanglaLessons } from './lessons/c3-bangla'
 import { c3EnglishLessons } from './lessons/c3-english'
 import { c3MathLessons } from './lessons/c3-math'
+import { c3ScienceLessons } from './lessons/c3-science'
 import type { Book, BookId, ClassNo, Lesson, LessonContent, QuizItem } from './types'
 import { preschoolQuizzes } from '../preschool-quiz'
 import { teacherNotes } from './notes'
@@ -26,6 +27,7 @@ const content: Partial<Record<BookId, Record<number, LessonContent>>> = {
   'c3-bangla': c3BanglaLessons,
   'c3-english': c3EnglishLessons,
   'c3-math': c3MathLessons,
+  'c3-science': c3ScienceLessons,
 }
 /** Interactive content per book (the voice script reads this to know what is spoken). */
 export const lessonContent = content

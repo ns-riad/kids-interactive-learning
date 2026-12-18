@@ -191,6 +191,7 @@ const RATED: { id: string; title: Bi }[] = [
   { id: 'bangla', title: { bn: 'বাংলা', en: 'Bangla' } },
   { id: 'english', title: { bn: 'ইংরেজি', en: 'English' } },
   { id: 'math', title: { bn: 'গণিত', en: 'Math' } },
+  { id: 'science', title: { bn: 'বিজ্ঞান', en: 'Science' } },
   ...GAMES.map((g) => ({ id: `game-${g.id}`, title: g.title })),
 ]
 /** Weekly challenge places 1 to 3 take gold, silver and bronze; 4 to 10 take the platinum colour. */

@@ -48,6 +48,7 @@ export default function Leaderboards() {
     ['bangla', L('বাংলা', 'Bangla')],
     ['english', L('ইংরেজি', 'English')],
     ['math', L('গণিত', 'Math')],
+    ['science', L('বিজ্ঞান', 'Science')],
     ...GAMES.map((g): [string, string] => [`game-${g.id}`, `${pick(g.title)} (${L('তারা', 'stars')})`]),
     ['live', L('লাইভ কুইজ (পয়েন্ট)', 'Live quiz (points)')],
   ]
