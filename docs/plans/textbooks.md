@@ -2,7 +2,7 @@
 
 Part of the [master plan](../../MASTERPLAN.md). Last updated: 2026-12-17.
 
-The eleven NCTB textbooks as an interactive book: every page in book order, every lesson with a short learning
+The twelve NCTB textbooks as an interactive book: every page in book order, every lesson with a short learning
 path and a quiz, and a learning loop that brings back what the child got wrong.
 
 ## Where things are
@@ -41,7 +41,8 @@ Counted from the code on 2026-12-17.
 | Class 3 Math (`c3-math`) | 13 | 13 | 13 | 142 | 0 | 13 |
 | Class 3 Science (`c3-science`) | 11 | 11 | 11 | 110 | 0 | 11 |
 | Class 3 Global Studies (`c3-bgs`) | 12 | 12 | 12 | 120 | 0 | 12 |
-| **Total** | **319** | **319** | **319** | **2,993** | **4** | **319** |
+| Class 3 Religion (`c3-religion`) | 5 | 5 | 5 | 60 | 0 | 5 |
+| **Total** | **324** | **324** | **324** | **3,053** | **4** | **324** |
 
 ## Class 3 rollout (2026-12-17)
 
@@ -62,14 +63,15 @@ Add one complete book at a time using the existing reader, activities, quiz, pro
 - [x] Extracted 154 WebP pages from `books/class3/Class-3, Science. combine _compressed.pdf`. PDF page 7 is printed page 1; printed pages 145-147 are the glossary (`শব্দকোষ`). Covers and front matter are not lessons.
 - [x] Global Studies (`c3-bgs`): introduced the `bgs` subject (`বিশ্বপরিচয়` / `Global Studies`) across UI styles, achievements, leaderboards, ratings and admin labels; added all 12 chapters across 112 printed pages (glossary on p. 112 included with chapter 12), key-idea and observation steps, continent map colouring on p. 44, 120 chapter-specific questions and bilingual parent notes (2026-12-17).
 - [x] Extracted 118 WebP pages from `books/class3/BGS Class-3 BV,  combine _compressed.pdf`. PDF page 6 is printed page 1; printed page 112 is the glossary (`শব্দভাণ্ডার`). Covers and front matter are not lessons.
-- [ ] Religion next: introduce the `religion` subject alongside `Islam_3_BV combine _compressed.pdf`.
-- [ ] Owner review of Class 3 Bangla, English, Math, Science and Global Studies against the printed books.
-- [ ] Optional recorded voices for Class 3 Bangla, English, Math, Science and Global Studies; device speech is the current fallback. Do not spend voice quota during book import.
+- [x] Religion (`c3-religion`): introduced the `religion` subject (`ধর্ম` / `Religion`) across UI styles, achievements, leaderboards, ratings and admin labels; added all 5 chapters across 68 printed pages, key-idea and discussion steps, nature drawing activity on p. 64, 60 chapter-specific questions and bilingual parent notes (2026-12-17).
+- [x] Extracted 74 WebP pages from `books/class3/Islam_3_BV combine _compressed.pdf`. PDF page 6 is printed page 1; printed page 68 ends the last chapter. Covers and front matter are not lessons.
+- [ ] Owner review of Class 3 Bangla, English, Math, Science, Global Studies and Religion against the printed books.
+- [ ] Optional recorded voices for Class 3 Bangla, English, Math, Science, Global Studies and Religion; device speech is the current fallback. Do not spend voice quota during book import.
 
 ## Done
 
-- [x] Page images for all eleven books (1,301 PDF page images), lazy-loaded and cached for offline use.
-- [x] Table of contents for all eleven books; every lesson opens its book pages.
+- [x] Page images for all twelve books (1,375 PDF page images), lazy-loaded and cached for offline use.
+- [x] Table of contents for all twelve books; every lesson opens its book pages.
 - [x] Book map with progress and stars per lesson; lessons unlock in order (a grown-up can open all).
 - [x] Lesson player: book pages, steps, quiz, result (stars, points, grade).
 - [x] Page and part buttons (2026-12-17): on a step with several book pages the main orange button reads "Next page"
@@ -81,8 +83,8 @@ Add one complete book at a time using the existing reader, activities, quiz, pro
 - [x] Quiz answers fill the full width on a desktop: one column per answer up to four (rows of 3 or 4 beyond), and a
   row that is not full is centred, on phones too (`.quiz-choices`).
 - [x] Mobile and desktop reader layouts, zoom, page turning, drawing mode on any page.
-- [x] Quizzes for every lesson of all eleven books (2,993 questions).
-- [x] Interactive steps for every Bangla, English, Science and Global Studies lesson.
+- [x] Quizzes for every lesson of all twelve books (3,053 questions).
+- [x] Interactive steps for every Bangla, English, Science, Global Studies and Religion lesson.
 - [x] Interactive steps for every Math lesson (16 math step kinds, 1 to 3 steps per lesson) (2026-12-15).
 - [x] Word bank for Bangla with word families per letter and category.
 - [x] Teach mode: a grown-up can open any lesson and log what was taught.

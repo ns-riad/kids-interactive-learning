@@ -445,4 +445,23 @@ const c3Bgs: Book = {
   ]),
 }
 
-export const books: Book[] = [c1Bangla, c1English, c1Math, c2Bangla, c2English, c2Math, c3Bangla, c3English, c3Math, c3Science, c3Bgs]
+/** Class 3 Islam Education (ইসলাম শিক্ষা), 2026: five front-matter pages and 68 teaching pages across 5 chapters. */
+const c3Religion: Book = {
+  id: 'c3-religion',
+  classNo: 3,
+  subject: 'religion',
+  lang: 'bn',
+  title: { bn: 'ইসলাম শিক্ষা', en: 'Islam Education' },
+  pdfPageOffset: 5,
+  pdfPages: 74,
+  lastPage: 68,
+  toc: lessons([
+    [1, 'স্রষ্টা ও সৃষ্টি', 'The Creator and Creation'],
+    [30, 'রাসুল (স.) ও তাঁর সাহাবিগণের জীবনচরিত অনুসরণ', 'Following the Messenger and His Companions'],
+    [40, 'নৈতিক ও মানবিক গুণাবলি অর্জন', 'Acquiring Moral and Human Qualities'],
+    [50, 'ধর্মীয় সম্প্রীতি', 'Religious Harmony'],
+    [60, 'জীবজগৎ ও প্রকৃতির প্রতি ভালোবাসা', 'Love for Living Beings and Nature'],
+  ]),
+}
+
+export const books: Book[] = [c1Bangla, c1English, c1Math, c2Bangla, c2English, c2Math, c3Bangla, c3English, c3Math, c3Science, c3Bgs, c3Religion]

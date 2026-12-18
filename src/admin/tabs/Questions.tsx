@@ -58,7 +58,7 @@ export default function Questions() {
     const k = b ? b.subject : 'preschool'
     subj[k] = [(subj[k]?.[0] ?? 0) + x.asked - x.wrong, (subj[k]?.[1] ?? 0) + x.wrong]
   }
-  const subjName: Record<string, string> = { bangla: L('বাংলা', 'Bangla'), english: L('ইংরেজি', 'English'), math: L('গণিত', 'Math'), science: L('বিজ্ঞান', 'Science'), bgs: L('বিশ্বপরিচয়', 'Global Studies'), preschool: L('প্রাক-প্রাথমিক', 'Pre-School') }
+  const subjName: Record<string, string> = { bangla: L('বাংলা', 'Bangla'), english: L('ইংরেজি', 'English'), math: L('গণিত', 'Math'), science: L('বিজ্ঞান', 'Science'), bgs: L('বিশ্বপরিচয়', 'Global Studies'), religion: L('ধর্ম', 'Religion'), preschool: L('প্রাক-প্রাথমিক', 'Pre-School') }
   const subjRows = Object.entries(subj).map(([k, [r, w]]) => ({ key: k, label: subjName[k] ?? k, value: r + w ? r / (r + w) : 0, note: L(`${f.digits(String(r + w))}টি উত্তর`, `${r + w} answers`) }))
 
   const cols: Col<Item>[] = [
