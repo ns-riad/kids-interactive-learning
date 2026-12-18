@@ -6,6 +6,7 @@ import type { PublicQuestion, Reveal } from '../engine/types'
 import { BlanksView, ClassifyView, ListenButton, MatchView, PinBoard } from './NewTypes'
 import { DistributionChart, OPTION_STYLES, OptionBadge, OptionContent, ShowBox, WordCloud } from './ui'
 import { MathText } from './MathText'
+import { exprTex } from '../engine/expr'
 
 export function QuestionView({ q, reveal, big }: { q: PublicQuestion; reveal?: Reveal | null; big?: boolean }) {
   const { L, N } = useT()
@@ -67,6 +68,11 @@ export function QuestionView({ q, reveal, big }: { q: PublicQuestion; reveal?: R
       {reveal && q.type === 'slider' && reveal.sliderAnswer !== undefined && (
         <p className="text-4xl font-extrabold text-leaf">
           {L('সঠিক উত্তর', 'Answer')}: {N(reveal.sliderAnswer)}
+        </p>
+      )}
+      {reveal && q.type === 'expr' && reveal.accepted.length > 0 && (
+        <p className="flex flex-wrap items-center justify-center gap-2 text-3xl font-extrabold text-leaf" data-expr-answer-shown>
+          {L('সঠিক উত্তর', 'Answer')}: <MathText text={`$${exprTex(reveal.accepted[0], q.exprMode ?? 'boolean') ?? reveal.accepted[0]}$`} />
         </p>
       )}
       {reveal && q.type === 'type' && reveal.accepted.length > 0 && (

@@ -113,6 +113,11 @@ const TYPES: Record<string, QType> = {
   tf: 'truefalse',
   type: 'type',
   'type answer': 'type',
+  expr: 'expr',
+  expression: 'expr',
+  'maths answer': 'expr',
+  'math answer': 'expr',
+  boolean: 'expr',
   text: 'type',
   short: 'type',
   slider: 'slider',
@@ -233,6 +238,11 @@ export function rowsToQuestions(rows: string[][], defaultTime: number): ImportRe
         .filter((x) => Number.isInteger(x))
     }
     if (type === 'open') q.guide = get(r, 'guide')
+    // Maths answer: the accepted expression in "accepted"; the "unit" column may say "algebra" (logic is the default).
+    if (type === 'expr') {
+      q.exprMode = get(r, 'unit').toLowerCase() === 'algebra' ? 'algebra' : 'boolean'
+      q.accepted = [get(r, 'accepted').trim()].filter(Boolean)
+    }
     if (type === 'type')
       q.accepted = get(r, 'accepted')
         .split(/[;|]/)

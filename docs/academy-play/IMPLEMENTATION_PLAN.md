@@ -65,8 +65,9 @@ emotional learning, each as its own module using the shared question engine wher
 
 - [x] Maths in questions: LaTeX between dollar signs in question text, answers and explanations, drawn with
   KaTeX (loaded only when needed, works offline) on every screen; live preview in the editor (2026-12-17).
-- [ ] Maths answers: players type an expression (e.g. a Boolean expression or a fraction) that is checked for
-  being equivalent, not just equal as text; a maths keyboard on phones.
+- [x] Maths answers: players type an expression (a Boolean expression, or algebra such as fractions and
+  powers) that is checked for being equivalent, not just equal as text; helper keys for awkward symbols on
+  phones and a live formula preview (2026-12-17). A fuller on-screen maths keyboard is left for Phase 10.
 - [ ] Number line question type (place a value on a line).
 - [ ] Code questions: code shown with highlighting; "what does this print"; fill in the missing line.
 - [ ] Truth tables for digital logic: fill in a table, or match an expression to its table.

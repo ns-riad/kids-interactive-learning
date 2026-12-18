@@ -287,7 +287,31 @@ show as two even tiles from one shared `ScoreCard` in `src/play/components/ui.ts
 | End-to-end (`npm run test:e2e:template`, new) | Passed: the template opens with 15 complete questions; the formula shows in the editor preview, the phone and big-screen previews, the host console and a player's phone; answering 4 to $2x + 3 = 11$ is marked right; no page errors |
 | Browser | My quizzes, the template editor and the template panel at 390 px and 1280 px in Bangla and English: no sideways scrolling, no page errors |
 
+## Maths answer question type (2026-12-17)
+
+- [x] 2026-12-17 Maths answer (expression), the 16th question type (Phase 5). The player types an expression
+  and any equivalent one is marked right, not only the same text. Two kinds: Boolean (digital logic; NOT as
+  `A'`, `~A`, `!A` or `not A`, AND as `AB`, `A.B`, `A*B` or `and`, OR as `+`, `|` or `or`, XOR as `^`, `⊕` or
+  `xor`; checked by full truth table, up to 12 variables) and algebra (implicit multiplication, powers,
+  fractions, sqrt, sin, cos, tan, log, ln, exp, abs, pi; checked at 40 fixed sample points with a small
+  tolerance). Bangla digits and the symbols × ÷ − · ² ³ are understood. The phone shows helper keys for awkward
+  symbols, the answer as a formula while typing, and only sends an expression that can be read. The editor
+  has the kind, the right expression with its formula and a "Try an answer" box that says whether an answer
+  would be marked right. The reveal shows the right answer as a formula. Import: type `expr` (or `expression`,
+  `maths answer`, `boolean`), with `algebra` in the unit column for algebra. The template has an XOR example.
+  No rules change: answers are short strings. Code: `engine/expr.ts`.
+
+### Verification: maths answer (2026-12-17)
+
+| Check | Result |
+|---|---|
+| Unit tests | `expr.test.ts` 9 passed (De Morgan, absorption, every XOR notation, truth table, malformed input, LaTeX output, algebra equivalents and non-equivalents, marking through publish and evaluate in both kinds); 306 passed in all |
+| Rules tests | 63 passed (unchanged) |
+| End-to-end (`npm run test:e2e:template`) | Passed: the template has 16 questions; the editor shows the formula and judges trial answers ($(A+B)\overline{AB}$ right, $A + B$ wrong); on a phone "A +" shows an error with Submit disabled, "A xor B" shows $A \oplus B$ and is marked right for `A'B + AB'`; the host reveal shows the formula. Also run with the interface in English |
+| Other suites | `test:e2e`, `test:e2e:teams`, `test:e2e:series`, `test:e2e:homework`: all passed |
+| Browser | The phone pad at 390 px and the editor at 1280 px in Bangla and English: no sideways scrolling, no page errors |
+
 ## Next
 
-Phase 5: typed maths answers checked for equivalence, then truth tables and code questions; Phase 3 leftover (spaced repetition) waits for Phase 7. See
+Phase 5: truth tables, code questions and the number line; Phase 3 leftover (spaced repetition) waits for Phase 7. See
 `IMPLEMENTATION_PLAN.md`.

@@ -52,7 +52,7 @@ The user-facing app uses its own names and original visuals. It never refers to 
 | Puzzle, memory | Phase 4 |
 | Audio recognition (listen and answer) | Done (device speech, read aloud on every phone and the big screen) |
 | Video comprehension | Later (needs video hosting; not free on the current plan) |
-| Mathematical expressions | Partly: LaTeX formulas in questions, answers and explanations are done; typed maths answers checked for equivalence are Phase 5 |
+| Mathematical expressions | Done: LaTeX formulas in questions, answers and explanations; Maths answer type with typed Boolean or algebra expressions checked for equivalence (a fuller maths keyboard is Phase 10) |
 | Long-form written answers, reflection, open-ended | Done (Long answer: up to 500 letters, marked right, partly or not right by the teacher during the game or on the report page; self-marked in solo practice) |
 | Rating, Likert, confidence, brainstorming | Phase 8 |
 | Slides (information, story, worked examples, discussion) | Phase 8 |

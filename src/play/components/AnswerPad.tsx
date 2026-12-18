@@ -1,10 +1,12 @@
 /** How a player answers each kind of question. Big targets; no dragging needed. */
 import { ArrowDown, ArrowUp, Check, Send } from 'lucide-react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useT } from '../../i18n/useT'
+import { EXPR_LEN, exprTex, parseExpr } from '../engine/expr'
 import { isValidAnswer, OPEN_LEN } from '../engine/questions'
 import type { AnswerValue, PublicQuestion } from '../engine/types'
 import { BlanksPad, ClassifyPad, ListenButton, MatchPad, NumberPad, PinPad } from './NewTypes'
+import { MathText } from './MathText'
 import { btnMain, input, OPTION_STYLES, OptionBadge, OptionContent } from './ui'
 
 export function AnswerPad({ q, onAnswer, busy, solo }: { q: PublicQuestion; onAnswer: (v: AnswerValue) => void; busy: boolean; solo?: boolean }) {
@@ -26,6 +28,8 @@ export function AnswerPad({ q, onAnswer, busy, solo }: { q: PublicQuestion; onAn
       return <BlanksPad q={q} onAnswer={onAnswer} busy={busy} />
     case 'number':
       return <NumberPad q={q} onAnswer={onAnswer} busy={busy} />
+    case 'expr':
+      return <ExprPad q={q} onAnswer={onAnswer} busy={busy} />
     case 'match':
       return <MatchPad q={q} onAnswer={onAnswer} busy={busy} />
     case 'classify':
@@ -225,5 +229,75 @@ function Order({ q, onAnswer, busy }: { q: PublicQuestion; onAnswer: (v: AnswerV
         <Send /> {L('পাঠাও', 'Submit')}
       </button>
     </div>
+  )
+}
+
+/** Keys that are awkward to type on a phone, per mode. */
+const EXPR_KEYS = {
+  boolean: ["'", '+', '·', '⊕', '(', ')', '0', '1'],
+  algebra: ['+', '−', '×', '÷', '^', '(', ')', '√', 'π'],
+}
+
+/** Maths answer: the player types an expression and sees it as a formula before sending. */
+function ExprPad({ q, onAnswer, busy }: { q: PublicQuestion; onAnswer: (v: AnswerValue) => void; busy: boolean }) {
+  const { L } = useT()
+  const mode = q.exprMode ?? 'boolean'
+  const [text, setText] = useState('')
+  const ref = useRef<HTMLInputElement>(null)
+  const parsed = text.trim() ? parseExpr(text, mode) : null
+  const tex = parsed?.ok ? exprTex(text, mode) : null
+  const put = (k: string) => {
+    const el = ref.current
+    const at = el?.selectionStart ?? text.length
+    const end = el?.selectionEnd ?? at
+    setText((text.slice(0, at) + k + text.slice(end)).slice(0, EXPR_LEN))
+    requestAnimationFrame(() => {
+      el?.focus()
+      el?.setSelectionRange(at + k.length, at + k.length)
+    })
+  }
+  return (
+    <form
+      className="mx-auto flex w-full max-w-lg flex-col gap-3"
+      onSubmit={(e) => {
+        e.preventDefault()
+        if (parsed?.ok) onAnswer(text.trim())
+      }}
+      data-expr-pad={mode}
+    >
+      <input
+        ref={ref}
+        className={`${input} text-center font-mono text-2xl`}
+        value={text}
+        maxLength={EXPR_LEN}
+        onChange={(e) => setText(e.target.value)}
+        placeholder={mode === 'boolean' ? "A'B + AB'" : '2(x + 1)'}
+        aria-label={L('রাশি', 'Expression')}
+        autoFocus
+        autoComplete="off"
+        autoCapitalize={mode === 'boolean' ? 'characters' : 'off'}
+        spellCheck={false}
+        data-expr-input
+      />
+      <div className="flex flex-wrap justify-center gap-1.5">
+        {EXPR_KEYS[mode].map((k) => (
+          <button key={k} type="button" className="lift h-10 min-w-10 rounded-xl bg-white px-2 font-mono text-xl font-bold shadow-sm" onClick={() => put(k)}>
+            {k}
+          </button>
+        ))}
+      </div>
+      <div className="flex min-h-14 items-center justify-center rounded-2xl bg-white/70 px-3 text-2xl" aria-live="polite" data-expr-preview>
+        {tex ? (
+          <MathText text={`$${tex}$`} />
+        ) : parsed && !parsed.ok ? (
+          <span className="text-base text-berry">{parsed.error}</span>
+        ) : (
+          <span className="text-base text-ink/50">{mode === 'boolean' ? "NOT: A'   AND: AB   OR: A + B   XOR: A ⊕ B" : L('যেমন 2(x + 1), x^2, sqrt(x), 1/2', 'e.g. 2(x + 1), x^2, sqrt(x), 1/2')}</span>
+        )}
+      </div>
+      <button data-submit className={`${btnMain} self-center text-2xl`} disabled={busy || !parsed?.ok}>
+        <Send /> {L('পাঠাও', 'Submit')}
+      </button>
+    </form>
   )
 }

@@ -1,6 +1,8 @@
 /** Checking, publishing and marking questions. Pure functions: no Firebase, no React. */
 import type { AnswerValue, KeyEntry, Option, PublicQuestion, QType, Question, Spot } from './types'
 
+import { equivalent, parseExpr } from './expr'
+
 export const TRUE_FALSE: Option[] = [{ text: 'সত্য / True' }, { text: 'মিথ্যা / False' }]
 
 let idCounter = 0
@@ -36,6 +38,8 @@ export function blankQuestion(type: QType, time: number | null = 20): Question {
       return { ...base, target: { x: 50, y: 50, r: 12 } }
     case 'audio':
       return { ...base, options: [{ text: '' }, { text: '' }, { text: '' }], correct: [0], say: { text: '', lang: 'bn' } }
+    case 'expr':
+      return { ...base, accepted: [''], exprMode: 'boolean' }
     case 'open':
       // Writing a few sentences takes longer than tapping an answer.
       return { ...base, time: time === null ? null : Math.max(time, OPEN_TIME), guide: '' }
@@ -185,6 +189,16 @@ export function validate(q: Question): string[] {
       if (q.image && q.image.length > MAX_IMAGE) p.push('The picture is too large.')
       break
     }
+    case 'expr': {
+      const mode = q.exprMode ?? 'boolean'
+      const given = q.accepted.filter((a) => a.trim())
+      if (!given.length) p.push('Write the right expression.')
+      for (const a of given) {
+        const r = parseExpr(a, mode)
+        if (!r.ok) p.push(`"${a}": ${r.error}`)
+      }
+      break
+    }
     case 'open':
       if ((q.guide ?? '').length > GUIDE_LEN) p.push(`The marking guide may be at most ${GUIDE_LEN} letters.`)
       break
@@ -269,6 +283,7 @@ export function publish(q: Question, shuffleAnswers: boolean, seed: number): { p
     ...(q.type === 'match' ? { right: rightOrder.map((i) => q.pairs![i]) } : {}),
     ...(q.type === 'classify' ? { groups: (q.groups ?? []).map((g) => g.trim()) } : {}),
     ...(q.type === 'pin' && q.image ? { image: q.image } : {}),
+    ...(q.type === 'expr' ? { exprMode: q.exprMode ?? 'boolean' } : {}),
   }
   const key: KeyEntry = {
     correct,
@@ -279,6 +294,7 @@ export function publish(q: Question, shuffleAnswers: boolean, seed: number): { p
     ...(q.type === 'pin' && q.target ? { target: q.target } : {}),
     ...(q.explanation ? { explanation: q.explanation } : {}),
     ...(q.type === 'open' && q.guide?.trim() ? { guide: q.guide.trim() } : {}),
+    ...(q.type === 'expr' ? { exprMode: q.exprMode ?? 'boolean' } : {}),
   }
   return { pub, key }
 }
@@ -359,6 +375,9 @@ export function evaluate(q: PublicQuestion, key: KeyEntry, value: AnswerValue | 
     }
     case 'type':
       return typeof value === 'string' && key.accepted.some((a) => normalizeText(a) === normalizeText(value)) ? { correct: true, fraction: 1 } : wrong
+    case 'expr':
+      // Right when equivalent to an accepted answer (same truth table, or same values), however it is written.
+      return typeof value === 'string' && key.accepted.some((a) => equivalent(value, a, key.exprMode ?? q.exprMode ?? 'boolean')) ? { correct: true, fraction: 1 } : wrong
     case 'slider': {
       if (typeof value !== 'number' || !key.slider) return wrong
       const off = Math.abs(value - key.slider.answer)
@@ -426,6 +445,8 @@ export function isValidAnswer(q: PublicQuestion, v: AnswerValue): boolean {
       return typeof v === 'string' && v.trim().length > 0 && v.length <= 60
     case 'open':
       return typeof v === 'string' && v.trim().length > 0 && v.length <= OPEN_LEN
+    case 'expr':
+      return typeof v === 'string' && parseExpr(v, q.exprMode ?? 'boolean').ok
     case 'slider':
       return typeof v === 'number' && !!q.slider && v >= q.slider.min && v <= q.slider.max
   }
@@ -474,6 +495,7 @@ export function answerText(q: PublicQuestion, v: AnswerValue | undefined): strin
 export function correctText(q: PublicQuestion, key: KeyEntry): string {
   switch (q.type) {
     case 'type':
+    case 'expr':
       return key.accepted.join(' / ')
     case 'slider':
       return key.slider ? `${key.slider.answer}${key.slider.margin ? ` ± ${key.slider.margin}` : ''}` : ''

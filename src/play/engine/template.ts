@@ -131,6 +131,18 @@ const EXAMPLES: Record<QType, Example> = {
     correct: [1],
     accepted: [],
   }),
+  expr: (t) => ({
+    type: 'expr',
+    prompt: t('একটি সার্কিটের আউটপুট 1 হয় যখন A আর B-এর ঠিক একটি 1। আউটপুটের বুলিয়ান রাশি লেখো।', 'A circuit outputs 1 when exactly one of A and B is 1. Write a Boolean expression for its output.'),
+    options: [],
+    correct: [],
+    accepted: ["A'B + AB'"],
+    exprMode: 'boolean',
+    explanation: t(
+      'যেকোনো সমতুল্য রাশি সঠিক, যেমন $\\overline{A}B + A\\overline{B}$ বা $(A + B)(\\overline{A} + \\overline{B})$।',
+      'Any equivalent expression is right, e.g. $\\overline{A}B + A\\overline{B}$ or $(A + B)(\\overline{A} + \\overline{B})$.',
+    ),
+  }),
   open: (t) => ({
     type: 'open',
     prompt: t('গাছ কেন আমাদের জন্য দরকারি? দুই-তিন বাক্যে লেখো।', 'Why are trees important to us? Answer in two or three sentences.'),

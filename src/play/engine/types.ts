@@ -8,7 +8,9 @@
  */
 import type { Choice, Say } from '../../content/curriculum/types'
 
-export type QType = 'quiz' | 'multi' | 'truefalse' | 'type' | 'slider' | 'order' | 'poll' | 'wordcloud' | 'blanks' | 'number' | 'match' | 'classify' | 'pin' | 'audio' | 'open'
+import type { ExprMode } from './expr'
+
+export type QType = 'quiz' | 'multi' | 'truefalse' | 'type' | 'slider' | 'order' | 'poll' | 'wordcloud' | 'blanks' | 'number' | 'match' | 'classify' | 'pin' | 'audio' | 'open' | 'expr'
 
 /** Question types that give points. Polls and word clouds only collect opinions. */
 export const SCORED: Record<QType, boolean> = {
@@ -27,6 +29,7 @@ export const SCORED: Record<QType, boolean> = {
   pin: true,
   audio: true,
   open: true,
+  expr: true,
 }
 
 /** A point on a picture, in percent of its width (x) and height (y), with a radius in percent of the width. */
@@ -79,6 +82,8 @@ export type Question = {
   hint?: string
   /** open: what a good answer says, for the teacher marking it (never shown to players). */
   guide?: string
+  /** expr: how typed expressions are compared with the accepted answer (see engine/expr.ts). */
+  exprMode?: ExprMode
   /** Where the question came from in the academy's books, for traceability. */
   source?: { itemId?: string; lessonId?: string }
 }
@@ -160,6 +165,8 @@ export type KeyEntry = {
   explanation?: string
   /** open: the marking guide. */
   guide?: string
+  /** expr: boolean (same truth table) or algebra (same values). */
+  exprMode?: ExprMode
   /**
    * open: the teacher's mark for each player who answered (1 right, 0.5 partly right, 0 not right).
    * Kept apart in games/{id}/secret/marks and attached when the keys are read. No entry = not marked yet.

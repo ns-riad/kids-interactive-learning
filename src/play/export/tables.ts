@@ -30,6 +30,7 @@ const typeName: Record<QType, string> = {
   pin: 'Pin on picture',
   audio: 'Listen and answer',
   open: 'Long answer',
+  expr: 'Maths answer',
 }
 
 /** Per-part results of a many-part question, e.g. "Blank 1: 80%; Blank 2: 40%". */

@@ -26,6 +26,60 @@ import { defaultSettings, type GameSettings, type PointsMode, type QType, type Q
 import { createGame, getQuiz, newQuizId, saveQuiz, type SeriesChoice } from '../firebase/api'
 import { MathText } from '../components/MathText'
 import { hasMath } from '../engine/math'
+import { equivalent, EXPR_LEN, exprTex, parseExpr, type ExprMode } from '../engine/expr'
+
+/** Maths answer: logic or algebra, the right expression shown as a formula, and a box to try other answers. */
+function ExprEditor({ q, onChange }: { q: Question; onChange: (f: (q: Question) => Question) => void }) {
+  const { L } = useT()
+  const mode = q.exprMode ?? 'boolean'
+  const answer = q.accepted[0] ?? ''
+  const parsed = answer.trim() ? parseExpr(answer, mode) : null
+  const [trial, setTrial] = useState('')
+  const trialOk = trial.trim() ? parseExpr(trial, mode) : null
+  return (
+    <div className="flex flex-col gap-3" data-expr-editor>
+      <label className="flex flex-col gap-1 font-bold">
+        {L('ধরন', 'Kind')}
+        <select className={input} value={mode} onChange={(e) => onChange((x) => ({ ...x, exprMode: e.target.value as ExprMode }))} data-expr-mode>
+          <option value="boolean">{L('বুলিয়ান (ডিজিটাল লজিক)', 'Boolean (digital logic)')}</option>
+          <option value="algebra">{L('বীজগণিত', 'Algebra')}</option>
+        </select>
+      </label>
+      <label className="flex flex-col gap-1 font-bold">
+        {L('সঠিক রাশি', 'Right expression')}
+        <input
+          className={`${input} font-mono`}
+          value={answer}
+          maxLength={EXPR_LEN}
+          onChange={(e) => onChange((x) => ({ ...x, accepted: [e.target.value] }))}
+          placeholder={mode === 'boolean' ? "A'B + AB'" : '2x + 2'}
+          spellCheck={false}
+          data-expr-answer
+        />
+        <span className="text-sm font-normal text-ink/60">
+          {mode === 'boolean'
+            ? L(
+                "যেকোনো সমতুল্য রাশি সঠিক ধরা হয় (একই সত্যক সারণি)। NOT: A' বা ~A, AND: AB বা A·B, OR: A + B, XOR: A ^ B।",
+                "Any equivalent expression counts as right (same truth table). NOT: A' or ~A, AND: AB or A·B, OR: A + B, XOR: A ^ B.",
+              )
+            : L('যেকোনো সমতুল্য রাশি সঠিক ধরা হয় (সব মানে একই ফল)। যেমন 2(x+1) আর 2x+2।', 'Any equivalent expression counts as right (same value everywhere), e.g. 2(x+1) and 2x+2.')}
+        </span>
+      </label>
+      {parsed && (
+        <div className="rounded-2xl bg-cream/70 px-4 py-2 text-xl">{parsed.ok ? <MathText text={`$${exprTex(answer, mode)}$`} /> : <span className="text-base text-berry">{parsed.error}</span>}</div>
+      )}
+      <label className="flex flex-col gap-1 font-bold">
+        {L('একটি উত্তর যাচাই করুন', 'Try an answer')}
+        <input className={`${input} font-mono`} value={trial} maxLength={EXPR_LEN} onChange={(e) => setTrial(e.target.value)} spellCheck={false} data-expr-trial />
+      </label>
+      {trialOk && parsed?.ok && (
+        <p className={`font-bold ${trialOk.ok && equivalent(trial, answer, mode) ? 'text-leaf' : 'text-berry'}`} data-expr-verdict>
+          {!trialOk.ok ? trialOk.error : equivalent(trial, answer, mode) ? L('সঠিক ধরা হবে', 'Would be marked right') : L('ভুল ধরা হবে', 'Would be marked wrong')}
+        </p>
+      )}
+    </div>
+  )
+}
 
 const TYPE_LABELS: Record<QType, [string, string]> = {
   quiz: ['কুইজ (একটি সঠিক)', 'Quiz (one answer)'],
@@ -43,6 +97,7 @@ const TYPE_LABELS: Record<QType, [string, string]> = {
   pin: ['ছবিতে পিন বসাও', 'Pin on a picture'],
   audio: ['শুনে উত্তর দাও', 'Listen and answer'],
   open: ['বড় উত্তর (আপনি নম্বর দেবেন)', 'Long answer (you mark it)'],
+  expr: ['গাণিতিক উত্তর (রাশি)', 'Maths answer (expression)'],
 }
 
 export function Editor() {
@@ -503,7 +558,10 @@ function QuestionForm({
         {L('প্রশ্ন', 'Question')}
         <textarea className={`${input} min-h-20 text-xl`} value={q.prompt} maxLength={300} onChange={(e) => set('prompt', e.target.value)} data-prompt />
         <span className="text-sm font-normal text-ink/60">
-          {L('গণিত: LaTeX লিখুন $ চিহ্নের মাঝে, যেমন $\\frac{1}{2}$ বা $\\overline{A}B$। উত্তরেও চলে।', 'Maths: write LaTeX between $ signs, e.g. $\\frac{1}{2}$ or $\\overline{A}B$. Works in answers too.')}
+          {L(
+            'গণিত: LaTeX লিখুন $ চিহ্নের মাঝে, যেমন $\\frac{1}{2}$ বা $\\overline{A}B$। উত্তরেও চলে।',
+            'Maths: write LaTeX between $ signs, e.g. $\\frac{1}{2}$ or $\\overline{A}B$. Works in answers too.',
+          )}
         </span>
       </label>
       {hasMath(q.prompt) && (
@@ -641,6 +699,8 @@ function QuestionForm({
           <span className="text-sm font-normal text-ink/60">{L('বড়-ছোট হাতের অক্ষর আর বাড়তি ফাঁকা গোনা হয় না।', 'Capital letters and extra spaces do not matter.')}</span>
         </label>
       )}
+
+      {q.type === 'expr' && <ExprEditor q={q} onChange={onChange} />}
 
       {q.type === 'slider' && q.slider && (
         <div className="grid gap-3 sm:grid-cols-5">
