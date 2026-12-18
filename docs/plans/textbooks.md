@@ -45,7 +45,8 @@ Counted from the code on 2026-12-17.
 | Class 4 Bangla (`c4-bangla`) | 23 | 23 | 23 | 138 | 0 | 23 |
 | Class 4 English (`c4-english`) | 18 | 18 | 18 | 108 | 0 | 18 |
 | Class 4 Math (`c4-math`) | 11 | 11 | 11 | 110 | 0 | 11 |
-| **Total** | **376** | **376** | **376** | **3,409** | **4** | **376** |
+| Class 4 Science (`c4-science`) | 11 | 11 | 11 | 110 | 0 | 11 |
+| **Total** | **387** | **387** | **387** | **3,519** | **4** | **387** |
 
 ## Class 3 rollout (2026-12-17)
 
@@ -79,12 +80,14 @@ Add one complete book at a time using the existing reader, activities, quiz, pro
 - [x] Extracted 98 WebP pages from `books/class4/3. Class-4, English outline 21.09.25_compressed.pdf`. PDF page 7 is printed page 1; printed page 91 ends Unit 18. Covers and front matter are not lessons.
 - [x] Math (`c4-math`): all 11 chapters across 174 printed pages, interactive math steps (`placeValue`, `sign`, `pattern`, `addTake`, `bond`, `groups`, `numberLine`, `measure`, `clock`, `shapes`, `tally`, plus dot-paper geometry drawing on p. 167), 110 chapter-specific questions (up to crore place value, operations, math sentences, multiples/factors, fractions, decimals, measurement, angles and bar graphs), bilingual parent notes and `public/covers/c4-math.webp` shelf thumbnail.
 - [x] Extracted 182 WebP pages from `books/class4/2. Math_G4_Bangla_AY-2026_(in-25)      24.09.25_compressed.pdf`. PDF page 8 is printed page 1; printed page 174 ends Chapter 11. Covers and front matter are not lessons.
-- [ ] Remaining Class 4 subjects next: Science, Global Studies and Religion from the supplied PDFs.
+- [x] Science (`c4-science`): all 11 chapters and glossary across 151 printed pages (glossary pp. 149-151 included with chapter 11), key-idea and observation steps, chicken life cycle / moon phases / water cycle drawing steps, 110 chapter-specific questions (germination & pollination, health & hygiene, first aid, matter & changes, energy, motion & force, natural resources, universe & Bangladesh Satellite-1, weather & water cycle, ICT & Scratch block coding), bilingual parent notes and `public/covers/c4-science.webp` shelf thumbnail.
+- [x] Extracted 158 WebP pages from `books/class4/6. Elementary Science TB BV Class IV for 29-09-2025_compressed.pdf`. PDF page 7 is printed page 1; printed pages 149-151 are the glossary (`শব্দকোষ`). Covers and front matter are not lessons.
+- [ ] Remaining Class 4 subjects next: Global Studies and Religion from the supplied PDFs.
 
 ## Done
 
-- [x] Page images for all fifteen books (1,789 PDF page images), lazy-loaded and cached for offline use.
-- [x] Table of contents for all fifteen books; every lesson opens its book pages.
+- [x] Page images for all sixteen books (1,947 PDF page images), lazy-loaded and cached for offline use.
+- [x] Table of contents for all sixteen books; every lesson opens its book pages.
 - [x] Book map with progress and stars per lesson; lessons unlock in order (a grown-up can open all).
 - [x] Lesson player: book pages, steps, quiz, result (stars, points, grade).
 - [x] Page and part buttons (2026-12-17): on a step with several book pages the main orange button reads "Next page"
@@ -96,7 +99,7 @@ Add one complete book at a time using the existing reader, activities, quiz, pro
 - [x] Quiz answers fill the full width on a desktop: one column per answer up to four (rows of 3 or 4 beyond), and a
   row that is not full is centred, on phones too (`.quiz-choices`).
 - [x] Mobile and desktop reader layouts, zoom, page turning, drawing mode on any page.
-- [x] Quizzes for every lesson of all fifteen books (3,409 questions).
+- [x] Quizzes for every lesson of all sixteen books (3,519 questions).
 - [x] Interactive steps for every Bangla, English, Science, Global Studies and Religion lesson.
 - [x] Interactive steps for every Math lesson (16 math step kinds, 1 to 3 steps per lesson) (2026-12-15).
 - [x] Word bank for Bangla with word families per letter and category.

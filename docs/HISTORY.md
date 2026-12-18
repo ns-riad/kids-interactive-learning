@@ -8,6 +8,7 @@ For any line, `git show <hash> --stat` lists the files it changed.
 
 | Date | Milestone |
 |---|---|
+| 2026-12-17 | Added Class 4 Science (`c4-science`) with `covers/c4-science.webp` shelf thumbnail: 158 page images, all 11 chapters and glossary across 151 teaching pages, key-idea/observation and drawing steps, 110 chapter-specific questions (including solar system and Scratch block coding) and bilingual parent notes. |
 | 2026-12-17 | Added Class 4 Math (`c4-math`) with `covers/c4-math.webp` shelf thumbnail: 182 page images, all 11 chapters across 174 teaching pages, interactive math steps and dot-paper drawing step on p. 167, 110 chapter-specific questions and bilingual parent notes. |
 | 2026-12-17 | Live quiz template: "New quiz from the template" opens one complete example of every question type to keep and edit, and "From the template" adds chosen types in the editor. Maths in questions (Phase 5): LaTeX between dollar signs drawn as formulas on every screen with KaTeX, loaded only when needed. |
 | 2026-12-17 | Added Class 4 English (`c4-english`) with `covers/c4-english.webp` shelf thumbnail: 98 page images, all 18 units across 91 teaching pages, English read/speak steps, family drawing step on p. 28, 108 unit-specific questions and bilingual parent notes. |

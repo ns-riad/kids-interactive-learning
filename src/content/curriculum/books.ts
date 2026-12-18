@@ -558,4 +558,29 @@ const c4Math: Book = {
   ]),
 }
 
-export const books: Book[] = [c1Bangla, c1English, c1Math, c2Bangla, c2English, c2Math, c3Bangla, c3English, c3Math, c3Science, c3Bgs, c3Religion, c4Bangla, c4English, c4Math]
+/** Class 4 Primary Science (প্রাথমিক বিজ্ঞান, চতুর্থ শ্রেণি), 2026: six front-matter pages and 151 teaching and glossary pages across 11 chapters. */
+const c4Science: Book = {
+  id: 'c4-science',
+  classNo: 4,
+  subject: 'science',
+  lang: 'bn',
+  title: { bn: 'প্রাথমিক বিজ্ঞান', en: 'Primary Science' },
+  pdfPageOffset: 6,
+  pdfPages: 158,
+  lastPage: 151,
+  toc: lessons([
+    [1, 'জীবের বৃদ্ধি ও প্রজনন', 'Growth and Reproduction of Living Things'],
+    [12, 'স্বাস্থ্য সুরক্ষা', 'Health Care'],
+    [26, 'দুর্ঘটনা ও প্রাথমিক চিকিৎসা', 'Accidents and First Aid'],
+    [37, 'পদার্থ', 'Matter'],
+    [53, 'শক্তি', 'Energy'],
+    [67, 'গতি ও বল', 'Motion and Force'],
+    [72, 'প্রাকৃতিক সম্পদ', 'Natural Resources'],
+    [90, 'মহাবিশ্ব', 'The Universe'],
+    [109, 'আবহাওয়া', 'Weather'],
+    [126, 'তথ্য ও প্রযুক্তি', 'Information and Technology'],
+    [139, 'সমস্যা সমাধানে তথ্য ও যোগাযোগ প্রযুক্তি', 'ICT in Problem Solving'],
+  ]),
+}
+
+export const books: Book[] = [c1Bangla, c1English, c1Math, c2Bangla, c2English, c2Math, c3Bangla, c3English, c3Math, c3Science, c3Bgs, c3Religion, c4Bangla, c4English, c4Math, c4Science]
