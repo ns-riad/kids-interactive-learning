@@ -2,7 +2,8 @@
  * Questions from a spreadsheet (CSV or Excel). One row per question, with a header row:
  *   Type | Question | Option 1..6 | Correct | Time | Points | Accepted | Explanation | Hint | Min | Max | Step | Answer | Margin
  *   | Option 7 | Option 8 | Text | Unit | Groups | Say | Say language | Picture | Pin X | Pin Y | Pin size
- * Type: quiz, multi, truefalse, type, slider, order, poll, wordcloud, blanks, number, match, classify, pin, audio.
+ * Type: quiz, multi, truefalse, type, slider, order, poll, wordcloud, blanks, number, match, classify, pin, audio,
+ * open, expr, truth.
  * Correct: option numbers from 1, e.g. "2" or "1;3"; for truefalse "true" or "false".
  * Order questions: list the options in the right order.
  * blanks: Text holds the sentence with [missing words] (or the Question itself, if it has brackets).
@@ -11,6 +12,9 @@
  * classify: Groups is "Fruit;Vegetable"; each option is "item = group name or number".
  * pin: Picture is an emoji; Pin X and Pin Y are percentages of the width and height, Pin size likewise.
  * audio: Say is read aloud (Say language bn or en); options and Correct as for quiz.
+ * expr: Accepted is the right expression; Unit "algebra" for algebra (Boolean otherwise).
+ * truth: Accepted is the expression the table comes from; Unit "write" has players write an expression for the
+ * table (otherwise they fill in the output column).
  */
 import { importOrReload } from '../../lib/newVersion'
 import { blankQuestion, TRUE_FALSE, validate } from './questions'
@@ -65,6 +69,9 @@ export const TEMPLATE_ROWS: string[][] = [
   ['pin', "Tap the elephant's trunk", '', '', '', '', '', '', '', '20', 'standard', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '🐘', '30', '60', '12'],
   ['audio', 'Which word did you hear?', 'আম', 'জাম', 'কলা', '', '', '', '1', '20', 'standard', '', '', '', '', '', '', '', '', '', '', '', '', '', 'আম', 'bn'],
   ['open', 'বর্ষাকাল তোমার কেমন লাগে? কেন?', '', '', '', '', '', '', '', '120', 'standard', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 'একটি মত আর অন্তত একটি কারণ'],
+  ['expr', 'Write A XOR B using AND, OR and NOT', '', '', '', '', '', '', '', '30', 'standard', "A'B + AB'", '', '', '', '', '', '', '', '', '', '', 'boolean'],
+  ['truth', 'Fill in the output column', '', '', '', '', '', '', '', '60', 'standard', 'AB + C', '', '', '', '', '', '', '', '', '', '', 'fill'],
+  ['truth', 'Write an expression for this table', '', '', '', '', '', '', '', '60', 'standard', 'A xor B', '', '', '', '', '', '', '', '', '', '', 'write'],
 ]
 
 /** Reads CSV text (quotes, commas and new lines inside quotes, and a byte-order mark). */
@@ -118,6 +125,9 @@ const TYPES: Record<string, QType> = {
   'maths answer': 'expr',
   'math answer': 'expr',
   boolean: 'expr',
+  truth: 'truth',
+  'truth table': 'truth',
+  truthtable: 'truth',
   text: 'type',
   short: 'type',
   slider: 'slider',
@@ -241,6 +251,11 @@ export function rowsToQuestions(rows: string[][], defaultTime: number): ImportRe
     // Maths answer: the accepted expression in "accepted"; the "unit" column may say "algebra" (logic is the default).
     if (type === 'expr') {
       q.exprMode = get(r, 'unit').toLowerCase() === 'algebra' ? 'algebra' : 'boolean'
+      q.accepted = [get(r, 'accepted').trim()].filter(Boolean)
+    }
+    // Truth table: the expression in "accepted"; "write" in the "unit" column has players write the expression instead.
+    if (type === 'truth') {
+      q.truth = { mode: get(r, 'unit').toLowerCase() === 'write' ? 'write' : 'fill' }
       q.accepted = [get(r, 'accepted').trim()].filter(Boolean)
     }
     if (type === 'type')

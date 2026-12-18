@@ -143,6 +143,15 @@ const EXAMPLES: Record<QType, Example> = {
       'Any equivalent expression is right, e.g. $\\overline{A}B + A\\overline{B}$ or $(A + B)(\\overline{A} + \\overline{B})$.',
     ),
   }),
+  truth: (t) => ({
+    type: 'truth',
+    prompt: t('রাশিটির সত্যক সারণির আউটপুট কলাম পূরণ করো।', 'Fill in the output column of the truth table.'),
+    options: [],
+    correct: [],
+    accepted: ['AB + C'],
+    truth: { mode: 'fill' },
+    explanation: t('C = 1 হলে আউটপুট 1; নইলে A আর B দুটোই 1 হলে 1।', 'The output is 1 whenever C = 1, and otherwise only when both A and B are 1.'),
+  }),
   open: (t) => ({
     type: 'open',
     prompt: t('গাছ কেন আমাদের জন্য দরকারি? দুই-তিন বাক্যে লেখো।', 'Why are trees important to us? Answer in two or three sentences.'),

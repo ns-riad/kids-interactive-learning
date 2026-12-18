@@ -36,6 +36,7 @@ export function practiceReveal(q: PublicQuestion, key: KeyEntry, i: number, valu
     answered: value === undefined ? 0 : 1,
     ...(q.type === 'wordcloud' && typeof value === 'string' ? { words: [{ text: value, n: 1 }] } : {}),
     ...(key.blanks ? { blanks: key.blanks } : {}),
+    ...(key.table ? { table: key.table } : {}),
     ...(key.number ? { number: key.number } : {}),
     ...(key.target ? { target: key.target } : {}),
     ...(q.type === 'pin' && Array.isArray(value) && value.length === 2 ? { pins: [{ x: Number(value[0]), y: Number(value[1]) }] } : {}),

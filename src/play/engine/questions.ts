@@ -2,6 +2,7 @@
 import type { AnswerValue, KeyEntry, Option, PublicQuestion, QType, Question, Spot } from './types'
 
 import { equivalent, parseExpr } from './expr'
+import { isTableAnswer, tableOf, truthSpec } from './truth'
 
 export const TRUE_FALSE: Option[] = [{ text: 'সত্য / True' }, { text: 'মিথ্যা / False' }]
 
@@ -40,6 +41,8 @@ export function blankQuestion(type: QType, time: number | null = 20): Question {
       return { ...base, options: [{ text: '' }, { text: '' }, { text: '' }], correct: [0], say: { text: '', lang: 'bn' } }
     case 'expr':
       return { ...base, accepted: [''], exprMode: 'boolean' }
+    case 'truth':
+      return { ...base, accepted: [''], truth: { mode: 'fill' } }
     case 'open':
       // Writing a few sentences takes longer than tapping an answer.
       return { ...base, time: time === null ? null : Math.max(time, OPEN_TIME), guide: '' }
@@ -199,6 +202,13 @@ export function validate(q: Question): string[] {
       }
       break
     }
+    case 'truth': {
+      const s = truthSpec(q.accepted[0] ?? '')
+      if (!(q.accepted[0] ?? '').trim()) p.push('Write the expression the table comes from.')
+      else if (!s.ok) p.push(s.error)
+      if (q.truth?.mode === 'fill' && q.truth.hideExpr && !q.prompt.trim() && !q.show) p.push('With the expression hidden, say in the question or a picture what to work out.')
+      break
+    }
     case 'open':
       if ((q.guide ?? '').length > GUIDE_LEN) p.push(`The marking guide may be at most ${GUIDE_LEN} letters.`)
       break
@@ -265,6 +275,8 @@ export function publish(q: Question, shuffleAnswers: boolean, seed: number): { p
           ? order.map((old) => rightIndex[old])
           : q.correct.map((old) => newIndex[old] ?? old)
   const cloze = q.type === 'blanks' ? parseCloze(q.cloze ?? '') : null
+  const truth = q.type === 'truth' ? truthSpec(q.accepted[0] ?? '') : null
+  const tMode = q.truth?.mode ?? 'fill'
   const pub: PublicQuestion = {
     id: q.id,
     type: q.type,
@@ -284,6 +296,16 @@ export function publish(q: Question, shuffleAnswers: boolean, seed: number): { p
     ...(q.type === 'classify' ? { groups: (q.groups ?? []).map((g) => g.trim()) } : {}),
     ...(q.type === 'pin' && q.image ? { image: q.image } : {}),
     ...(q.type === 'expr' ? { exprMode: q.exprMode ?? 'boolean' } : {}),
+    ...(truth?.ok
+      ? {
+          table: {
+            mode: tMode,
+            vars: truth.vars,
+            ...(tMode === 'fill' && !q.truth?.hideExpr ? { expr: q.accepted[0].trim() } : {}),
+            ...(tMode === 'write' ? { out: truth.table } : {}),
+          },
+        }
+      : {}),
   }
   const key: KeyEntry = {
     correct,
@@ -295,6 +317,7 @@ export function publish(q: Question, shuffleAnswers: boolean, seed: number): { p
     ...(q.explanation ? { explanation: q.explanation } : {}),
     ...(q.type === 'open' && q.guide?.trim() ? { guide: q.guide.trim() } : {}),
     ...(q.type === 'expr' ? { exprMode: q.exprMode ?? 'boolean' } : {}),
+    ...(truth?.ok ? { table: truth.table } : {}),
   }
   return { pub, key }
 }
@@ -329,9 +352,12 @@ export function evaluate(q: PublicQuestion, key: KeyEntry, value: AnswerValue | 
     case 'truefalse':
     case 'audio':
       return typeof value === 'number' && key.correct.includes(value) ? { correct: true, fraction: 1 } : wrong
+    case 'truth':
     case 'blanks':
     case 'match':
     case 'classify': {
+      // A written expression is right when it gives the same table; a filled-in table is marked row by row.
+      if (q.type === 'truth' && q.table?.mode === 'write') return typeof value === 'string' && !!key.table && tableOf(value, q.table.vars) === key.table ? { correct: true, fraction: 1 } : wrong
       const parts = partMarks(q, key, value)
       if (!parts || !parts.length) return wrong
       const right = parts.filter(Boolean).length
@@ -402,6 +428,10 @@ const isPoint = (v: unknown): v is [number, number] => Array.isArray(v) && v.len
  * Null for other types or a malformed answer.
  */
 export function partMarks(q: PublicQuestion, key: KeyEntry, value: AnswerValue | undefined): boolean[] | null {
+  if (q.type === 'truth') {
+    if (q.table?.mode !== 'fill' || !key.table || !isTableAnswer(value, q.table.vars.length) || value.length !== key.table.length) return null
+    return [...key.table].map((b, i) => value[i] === b)
+  }
   if (!Array.isArray(value)) return null
   if (q.type === 'blanks') {
     const blanks = key.blanks ?? []
@@ -447,6 +477,9 @@ export function isValidAnswer(q: PublicQuestion, v: AnswerValue): boolean {
       return typeof v === 'string' && v.trim().length > 0 && v.length <= OPEN_LEN
     case 'expr':
       return typeof v === 'string' && parseExpr(v, q.exprMode ?? 'boolean').ok
+    case 'truth':
+      if (!q.table) return false
+      return q.table.mode === 'fill' ? isTableAnswer(v, q.table.vars.length) : typeof v === 'string' && tableOf(v, q.table.vars) !== null
     case 'slider':
       return typeof v === 'number' && !!q.slider && v >= q.slider.min && v <= q.slider.max
   }
@@ -497,6 +530,8 @@ export function correctText(q: PublicQuestion, key: KeyEntry): string {
     case 'type':
     case 'expr':
       return key.accepted.join(' / ')
+    case 'truth':
+      return q.table?.mode === 'write' ? key.accepted.join(' / ') : (key.table ?? '')
     case 'slider':
       return key.slider ? `${key.slider.answer}${key.slider.margin ? ` ± ${key.slider.margin}` : ''}` : ''
     case 'order':

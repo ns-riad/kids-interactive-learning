@@ -7,6 +7,7 @@ import { isValidAnswer, OPEN_LEN } from '../engine/questions'
 import type { AnswerValue, PublicQuestion } from '../engine/types'
 import { BlanksPad, ClassifyPad, ListenButton, MatchPad, NumberPad, PinPad } from './NewTypes'
 import { MathText } from './MathText'
+import { TruthFillPad, TruthGrid } from './Truth'
 import { btnMain, input, OPTION_STYLES, OptionBadge, OptionContent } from './ui'
 
 export function AnswerPad({ q, onAnswer, busy, solo }: { q: PublicQuestion; onAnswer: (v: AnswerValue) => void; busy: boolean; solo?: boolean }) {
@@ -30,6 +31,15 @@ export function AnswerPad({ q, onAnswer, busy, solo }: { q: PublicQuestion; onAn
       return <NumberPad q={q} onAnswer={onAnswer} busy={busy} />
     case 'expr':
       return <ExprPad q={q} onAnswer={onAnswer} busy={busy} />
+    case 'truth':
+      return q.table?.mode === 'write' ? (
+        <div className="flex flex-col items-center gap-3">
+          <TruthGrid vars={q.table.vars} out={q.table.out ?? ''} />
+          <ExprPad q={q} onAnswer={onAnswer} busy={busy} only={q.table.vars} />
+        </div>
+      ) : (
+        <TruthFillPad q={q} onAnswer={onAnswer} busy={busy} />
+      )
     case 'match':
       return <MatchPad q={q} onAnswer={onAnswer} busy={busy} />
     case 'classify':
@@ -239,12 +249,15 @@ const EXPR_KEYS = {
 }
 
 /** Maths answer: the player types an expression and sees it as a formula before sending. */
-function ExprPad({ q, onAnswer, busy }: { q: PublicQuestion; onAnswer: (v: AnswerValue) => void; busy: boolean }) {
+function ExprPad({ q, onAnswer, busy, only }: { q: PublicQuestion; onAnswer: (v: AnswerValue) => void; busy: boolean; only?: string[] }) {
   const { L } = useT()
   const mode = q.exprMode ?? 'boolean'
   const [text, setText] = useState('')
   const ref = useRef<HTMLInputElement>(null)
-  const parsed = text.trim() ? parseExpr(text, mode) : null
+  const read = text.trim() ? parseExpr(text, mode) : null
+  // A truth table answer may use only the table's inputs.
+  const stray = read?.ok && only ? read.vars.filter((v) => !only.includes(v)) : []
+  const parsed = stray.length ? ({ ok: false, error: L(`শুধু ${only!.join(', ')} ব্যবহার করো।`, `Use only ${only!.join(', ')}.`) } as const) : read
   const tex = parsed?.ok ? exprTex(text, mode) : null
   const put = (k: string) => {
     const el = ref.current

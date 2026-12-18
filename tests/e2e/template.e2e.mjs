@@ -3,7 +3,8 @@
 //   npm run test:e2e:template
 // "New quiz from the template" opens one complete example of every question type; the template panel adds
 // chosen types to a quiz; LaTeX between dollar signs shows as formulas in the editor, the preview, on the
-// host console and on a player's phone, and the player can answer the maths question.
+// host console and on a player's phone, and the player can answer the maths question; a Maths answer is marked
+// by meaning; truth tables are filled in (marked row by row) or answered with an expression.
 import puppeteer from 'puppeteer-core'
 import { mkdirSync } from 'node:fs'
 
@@ -112,7 +113,7 @@ await host.click('[data-new-template]')
 await host.waitForSelector('[data-template-open]', { timeout: 20000 })
 await sleep(500)
 const items = await host.$$eval('aside ol li', (l) => l.map((x) => ({ text: x.textContent, bad: !!x.querySelector('.bg-berry') })))
-await check(items.length === 16 && items.every((x) => !x.bad), `the template has 16 questions, one of every type, all complete (${items.length})`)
+await check(items.length === 17 && items.every((x) => !x.bad), `the template has 17 questions, one of every type, all complete (${items.length})`)
 await host.screenshot({ path: OUT + '/template-editor.png', fullPage: true })
 
 log('2. maths in the question text')
@@ -139,12 +140,30 @@ await clickText(host, /সব বাদ দিন|Clear all/, '[role=dialog] but
 const labels = await host.$$eval('[data-template-list] li', (l) => l.map((x) => x.textContent))
 const numIdx = labels.findIndex((t) => /2x \+ 3 = 11/.test(t))
 const exprIdx = labels.findIndex((t) => /exactly one of A and B|ঠিক একটি 1/.test(t))
+const truthIdx = labels.findIndex((t) => /output column|আউটপুট কলাম/.test(t))
 await (await host.$$('[data-template-list] input'))[numIdx].click()
 await (await host.$$('[data-template-list] input'))[exprIdx].click()
+await (await host.$$('[data-template-list] input'))[truthIdx].click()
 await host.click('[data-template-add]')
 await sleep(400)
 const after = await host.$$eval('aside ol li', (l) => l.map((x) => x.textContent))
-await check(after.length === 2, `the untouched blank question was replaced by the two chosen examples (${after.join(' / ')})`)
+await check(after.length === 3, `the untouched blank question was replaced by the three chosen examples (${after.join(' / ')})`)
+// The truth table editor: the table is built from the expression; a copy is switched to "write an expression".
+await host.evaluate(() => document.querySelectorAll('aside ol li')[2].querySelector('button')?.click())
+await host.waitForSelector('[data-truth-editor-table] [data-truth-grid]', { timeout: 10000 }).catch(() => fail('the truth table editor shows no table'))
+const editorOut = await host.$$eval('[data-truth-editor-table] [data-truth-row]', (l) => l.map((x) => x.textContent).join(''))
+await check(editorOut === '01010111', `the editor builds the table of AB + C (${editorOut})`)
+await host.click('button[aria-label="কপি"], button[aria-label="Duplicate"]')
+await sleep(300)
+await host.evaluate(() => document.querySelectorAll('aside ol li')[3].querySelector('button')?.click())
+await setValue(host, '[data-truth-mode]', 'write')
+await setValue(host, '[data-truth-expr-input]', "A'B + AB'")
+await host
+  .waitForFunction(() => [...document.querySelectorAll('[data-truth-editor-table] [data-truth-row]')].map((x) => x.textContent).join('') === '0110', { timeout: 5000 })
+  .catch(() => fail('the edited expression did not rebuild the table'))
+await check(true, "a copy is switched to writing an expression, and its table follows the new expression A'B + AB'")
+await host.screenshot({ path: OUT + '/truth-editor.png', fullPage: true })
+await host.evaluate(() => document.querySelectorAll('aside ol li')[1].querySelector('button')?.click())
 // The maths answer editor: the right expression as a formula, and trying other answers.
 await host.evaluate(() => document.querySelectorAll('aside ol li')[1].querySelector('button')?.click())
 await host.waitForSelector('[data-expr-editor] .katex', { timeout: 10000 }).catch(() => fail('the right expression is not shown as a formula'))
@@ -194,6 +213,43 @@ await p.waitForFunction(() => /সঠিক!|Correct!/.test(document.body.innerT
 await host.waitForSelector('[data-expr-answer-shown] .katex', { timeout: 10000 }).catch(() => fail('the host does not show the right expression as a formula'))
 await check(true, "A xor B is marked right for A'B + AB', and the reveal shows the answer as a formula")
 await host.screenshot({ path: OUT + '/host-expr-reveal.png' })
+
+log('5. a truth table: players fill in the output column, marked row by row')
+await clickText(host, /পরের প্রশ্ন|Next question/)
+await waitAttr(p, '[data-phase]', 'data-q', (v) => v === '2', 20000, 'q=2')
+await waitAttr(p, '[data-phase]', 'data-phase', (v) => v === 'question', 30000, 'question')
+await p.waitForSelector('[data-truth-pad="fill"] [data-truth-expr] .katex', { timeout: 10000 }).catch(() => fail('the phone shows no table to fill in'))
+await host.waitForSelector('[data-truth-view="fill"] [data-truth-grid]', { timeout: 10000 }).catch(() => fail('the host shows no truth table'))
+await check(await p.$eval('[data-submit]', (b) => b.disabled), 'Submit waits until every row is filled')
+// One wrong row (row 0 should be 0).
+for (const [r, bit] of [...'11010111'].entries()) await p.click(`[data-truth-pick="${r}:${bit}"]`)
+await p.screenshot({ path: OUT + '/phone-truth.png' })
+await p.$eval('[data-submit]', (b) => b.click())
+await waitAttr(host, '[data-phase]', 'data-phase', (v) => v === 'reveal', 30000, 'reveal')
+await host
+  .waitForFunction(() => [...document.querySelectorAll('[data-truth-view] [data-truth-row]')].map((x) => x.textContent).join('') === '01010111', { timeout: 10000 })
+  .catch(() => fail('the reveal does not show the right outputs'))
+const rowPcts = await host.$$eval('[data-truth-view] tbody tr td:last-child', (l) => l.map((x) => x.textContent))
+await check(/^[0০]/.test(rowPcts[0]) && /100|১০০/.test(rowPcts[1]), `the reveal shows the right outputs and how many got each row (${rowPcts.join(' ')})`)
+await check(!/সঠিক!|Correct!/.test(await p.evaluate(() => document.body.innerText)), 'one wrong row is not fully right')
+await host.screenshot({ path: OUT + '/host-truth-reveal.png' })
+
+log('6. a truth table: players write an expression for the table')
+await clickText(host, /পরের প্রশ্ন|Next question/)
+await waitAttr(p, '[data-phase]', 'data-q', (v) => v === '3', 20000, 'q=3')
+await waitAttr(p, '[data-phase]', 'data-phase', (v) => v === 'question', 30000, 'question')
+await p.waitForSelector('[data-truth-grid]', { timeout: 10000 }).catch(() => fail('the phone does not show the table'))
+await setValue(p, '[data-expr-input]', 'A + C')
+await p.waitForSelector('[data-expr-preview] .text-berry', { timeout: 5000 }).catch(() => fail('a letter outside the table is not flagged'))
+await check(await p.$eval('[data-submit]', (b) => b.disabled), 'an expression using a letter outside the table cannot be sent')
+await setValue(p, '[data-expr-input]', 'A xor B')
+await p.waitForSelector('[data-expr-preview] .katex', { timeout: 10000 })
+await p.screenshot({ path: OUT + '/phone-truth-write.png' })
+await p.$eval('[data-submit]', (b) => b.click())
+await waitAttr(host, '[data-phase]', 'data-phase', (v) => v === 'reveal', 30000, 'reveal')
+await p.waitForFunction(() => /সঠিক!|Correct!/.test(document.body.innerText), { timeout: 10000 }).catch(() => fail('A xor B was not accepted for the XOR table'))
+await host.waitForSelector('[data-expr-answer-shown] .katex', { timeout: 10000 }).catch(() => fail('the reveal does not show an expression for the table'))
+await check(true, 'A xor B is marked right for the table 0110, and the reveal shows an expression for it')
 
 console.log('\nPAGE ERRORS:', errors.length ? errors : 'none')
 await check(!errors.length, 'no page errors')

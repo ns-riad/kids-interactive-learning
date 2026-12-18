@@ -311,7 +311,33 @@ show as two even tiles from one shared `ScoreCard` in `src/play/components/ui.ts
 | Other suites | `test:e2e`, `test:e2e:teams`, `test:e2e:series`, `test:e2e:homework`: all passed |
 | Browser | The phone pad at 390 px and the editor at 1280 px in Bangla and English: no sideways scrolling, no page errors |
 
+## Truth table question type (2026-12-17)
+
+- [x] 2026-12-17 Truth table (digital logic), the 17th question type (Phase 5). The teacher writes one Boolean
+  expression with 1 to 4 variables; the table's inputs are its variables in alphabetical order, rows counting up
+  from all 0, and the output column comes from the expression. Two kinds:
+  - Fill in: players see the expression as a formula (it can be hidden when the question or a picture gives the
+    circuit) and pick 0 or 1 on every row; Submit waits until every row is filled. Marked row by row, with
+    partial credit when the quiz allows it. The reveal shows the right outputs and the share of players right on
+    each row.
+  - Write: players see the whole table and type an expression (the Maths answer pad, which only accepts the
+    table's letters). Any expression with the same table is right; the reveal shows the teacher's expression.
+  The editor shows the table as the expression is typed. Answers stay short strings (a filled-in column is
+  "0110..."), so no rules change. Import: type `truth`, the expression in Accepted, `write` in Unit for the
+  second kind; the sample spreadsheet now has Maths answer and truth table rows. The template has a fill-in
+  example ($AB + C$). Code: `engine/truth.ts`, `components/Truth.tsx`.
+
+### Verification: truth tables (2026-12-17)
+
+| Check | Result |
+|---|---|
+| Unit tests | `truth.test.ts` 7 passed (table building, the 4-variable limit, reading an expression over the table's letters only, fill-in marking row by row with partial credit, hidden expression, write mode by meaning, import); 316 passed in all |
+| Rules tests | 63 passed (unchanged) |
+| End-to-end (`npm run test:e2e:template`) | Passed: the template has 17 questions; the editor builds the table of $AB + C$ and follows an edited expression; on a phone Submit waits for every row, one wrong row gives partial credit, and the host reveal shows the right column with 0% on that row and 100% on the others; in write mode a letter outside the table is refused and "A xor B" is marked right for 0110. Also run with the interface in English |
+| Other suites | `test:e2e` (now plays the Maths answer and both truth table rows of the sample spreadsheet), `test:e2e:teams`, `test:e2e:series`, `test:e2e:homework`: all passed |
+| Browser | The fill-in pad and the write pad at 390 px, the host reveal and the editor at 1280 px, in Bangla and English: no sideways scrolling, no page errors |
+
 ## Next
 
-Phase 5: truth tables, code questions and the number line; Phase 3 leftover (spaced repetition) waits for Phase 7. See
+Phase 5: code questions and the number line; Phase 3 leftover (spaced repetition) waits for Phase 7. See
 `IMPLEMENTATION_PLAN.md`.

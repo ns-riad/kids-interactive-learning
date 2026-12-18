@@ -70,7 +70,8 @@ emotional learning, each as its own module using the shared question engine wher
   phones and a live formula preview (2026-12-17). A fuller on-screen maths keyboard is left for Phase 10.
 - [ ] Number line question type (place a value on a line).
 - [ ] Code questions: code shown with highlighting; "what does this print"; fill in the missing line.
-- [ ] Truth tables for digital logic: fill in a table, or match an expression to its table.
+- [x] Truth tables for digital logic: fill in the output column, or write an expression for a given table
+  (2026-12-17).
 
 ## Phase 6: rewards and worlds
 

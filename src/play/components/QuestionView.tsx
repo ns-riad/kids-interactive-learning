@@ -7,6 +7,7 @@ import { BlanksView, ClassifyView, ListenButton, MatchView, PinBoard } from './N
 import { DistributionChart, OPTION_STYLES, OptionBadge, OptionContent, ShowBox, WordCloud } from './ui'
 import { MathText } from './MathText'
 import { exprTex } from '../engine/expr'
+import { TruthExpr, TruthGrid } from './Truth'
 
 export function QuestionView({ q, reveal, big }: { q: PublicQuestion; reveal?: Reveal | null; big?: boolean }) {
   const { L, N } = useT()
@@ -51,7 +52,7 @@ export function QuestionView({ q, reveal, big }: { q: PublicQuestion; reveal?: R
           {L('একক', 'Unit')}: {q.unit}
         </p>
       )}
-      {reveal && (q.type === 'pin' || q.type === 'blanks' || q.type === 'match' || q.type === 'classify' || q.type === 'number') && (
+      {reveal && (q.type === 'pin' || q.type === 'blanks' || q.type === 'match' || q.type === 'classify' || q.type === 'number' || q.type === 'truth') && (
         <p className="text-2xl font-bold">{L(`${N(reveal.counts[0] ?? 0)} জন / ${N(reveal.answered)} জন পুরো ঠিক`, `${reveal.counts[0] ?? 0} of ${reveal.answered} fully right`)}</p>
       )}
       {reveal && reveal.q !== undefined && (q.type === 'quiz' || q.type === 'multi' || q.type === 'truefalse' || q.type === 'poll' || q.type === 'audio') && (
@@ -70,7 +71,13 @@ export function QuestionView({ q, reveal, big }: { q: PublicQuestion; reveal?: R
           {L('সঠিক উত্তর', 'Answer')}: {N(reveal.sliderAnswer)}
         </p>
       )}
-      {reveal && q.type === 'expr' && reveal.accepted.length > 0 && (
+      {q.type === 'truth' && q.table && (
+        <div className="flex flex-col items-center gap-3" data-truth-view={q.table.mode}>
+          {q.table.expr && <TruthExpr expr={q.table.expr} vars={q.table.vars} big={big} />}
+          <TruthGrid vars={q.table.vars} out={q.table.mode === 'write' ? (q.table.out ?? '') : (reveal?.table ?? '')} parts={reveal && q.table.mode === 'fill' ? reveal.parts : undefined} big={big} />
+        </div>
+      )}
+      {reveal && (q.type === 'expr' || (q.type === 'truth' && q.table?.mode === 'write')) && reveal.accepted.length > 0 && (
         <p className="flex flex-wrap items-center justify-center gap-2 text-3xl font-extrabold text-leaf" data-expr-answer-shown>
           {L('সঠিক উত্তর', 'Answer')}: <MathText text={`$${exprTex(reveal.accepted[0], q.exprMode ?? 'boolean') ?? reveal.accepted[0]}$`} />
         </p>

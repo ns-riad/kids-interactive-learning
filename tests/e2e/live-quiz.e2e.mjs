@@ -353,6 +353,16 @@ async function answer(p, q, k, right) {
       await p.$eval('[data-submit]', (b) => b.click())
       return
     }
+    case 'expr':
+      await setValue(p, '[data-expr-input]', right ? 'A xor B' : 'A + B')
+      await p.$eval('[data-submit]', (b) => b.click())
+      return
+    case 'truth':
+      if (q.table.mode === 'write') await setValue(p, '[data-expr-input]', right ? 'A xor B' : 'A + B')
+      // A wrong table has every output flipped.
+      else for (const [r, bit] of [...k.table].entries()) await p.click(`[data-truth-pick="${r}:${right ? bit : bit === '1' ? '0' : '1'}"]`)
+      await p.$eval('[data-submit]', (b) => b.click())
+      return
     case 'open':
       await setValue(p, 'textarea', right ? 'গাছ ছায়া দেয়, ফল দেয় আর বাতাস পরিষ্কার রাখে।\nTrees give shade.' : 'জানি না')
       await p.$eval('[data-submit]', (b) => b.click())

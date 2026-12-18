@@ -480,6 +480,7 @@ export async function revealQuestion(g: GameDoc, keys: KeyEntry[], players: Play
     answered: row?.answered ?? 0,
     ...(words ? { words } : {}),
     ...(key?.blanks ? { blanks: key.blanks } : {}),
+    ...(key?.table ? { table: key.table } : {}),
     ...(key?.number ? { number: key.number } : {}),
     ...(key?.target ? { target: key.target } : {}),
     ...(qq.type === 'pin' ? { pins: pinsOf(report.answers.filter((a) => a.q === q && a.answered).map((a) => a.value)) } : {}),

@@ -261,7 +261,25 @@ describe('spreadsheet import', async () => {
   it('turns the template into valid questions of every kind', () => {
     const { questions, problems } = rowsToQuestions(parseCsv(templateCsv()), 20)
     expect(problems).toEqual([])
-    expect(questions.map((q) => q.type)).toEqual(['quiz', 'multi', 'truefalse', 'type', 'slider', 'order', 'poll', 'blanks', 'number', 'match', 'classify', 'pin', 'audio', 'open'])
+    expect(questions.map((q) => q.type)).toEqual([
+      'quiz',
+      'multi',
+      'truefalse',
+      'type',
+      'slider',
+      'order',
+      'poll',
+      'blanks',
+      'number',
+      'match',
+      'classify',
+      'pin',
+      'audio',
+      'open',
+      'expr',
+      'truth',
+      'truth',
+    ])
     expect(questions[1].correct).toEqual([0, 2])
     expect(questions[1].points).toBe('double')
     expect(questions[3].accepted).toEqual(['ঢাকা', 'Dhaka'])

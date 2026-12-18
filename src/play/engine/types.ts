@@ -9,8 +9,9 @@
 import type { Choice, Say } from '../../content/curriculum/types'
 
 import type { ExprMode } from './expr'
+import type { TruthMode } from './truth'
 
-export type QType = 'quiz' | 'multi' | 'truefalse' | 'type' | 'slider' | 'order' | 'poll' | 'wordcloud' | 'blanks' | 'number' | 'match' | 'classify' | 'pin' | 'audio' | 'open' | 'expr'
+export type QType = 'quiz' | 'multi' | 'truefalse' | 'type' | 'slider' | 'order' | 'poll' | 'wordcloud' | 'blanks' | 'number' | 'match' | 'classify' | 'pin' | 'audio' | 'open' | 'expr' | 'truth'
 
 /** Question types that give points. Polls and word clouds only collect opinions. */
 export const SCORED: Record<QType, boolean> = {
@@ -30,6 +31,7 @@ export const SCORED: Record<QType, boolean> = {
   audio: true,
   open: true,
   expr: true,
+  truth: true,
 }
 
 /** A point on a picture, in percent of its width (x) and height (y), with a radius in percent of the width. */
@@ -84,6 +86,12 @@ export type Question = {
   guide?: string
   /** expr: how typed expressions are compared with the accepted answer (see engine/expr.ts). */
   exprMode?: ExprMode
+  /**
+   * truth: fill (players fill in the outputs) or write (players write an expression for the table), and whether
+   * the expression is kept from players in fill mode (when a circuit picture says what to work out). The
+   * expression is accepted[0].
+   */
+  truth?: { mode: TruthMode; hideExpr?: boolean }
   /** Where the question came from in the academy's books, for traceability. */
   source?: { itemId?: string; lessonId?: string }
 }
@@ -150,6 +158,8 @@ export type PublicQuestion = Omit<Question, 'correct' | 'accepted' | 'slider' | 
   unit?: string
   /** match: the right side, mixed up. */
   right?: Option[]
+  /** truth: the inputs; in fill mode the expression (unless hidden); in write mode the output column ("0110..."). */
+  table?: { mode: TruthMode; vars: string[]; expr?: string; out?: string }
 }
 
 /** The right answers of one question, kept where only the host can read them. */
@@ -167,6 +177,8 @@ export type KeyEntry = {
   guide?: string
   /** expr: boolean (same truth table) or algebra (same values). */
   exprMode?: ExprMode
+  /** truth: the right output column ("0110..."), one digit per row. */
+  table?: string
   /**
    * open: the teacher's mark for each player who answered (1 right, 0.5 partly right, 0 not right).
    * Kept apart in games/{id}/secret/marks and attached when the keys are read. No entry = not marked yet.
@@ -264,7 +276,9 @@ export type Reveal = {
   target?: Spot
   /** pin: where players put their pins (at most 200). */
   pins?: { x: number; y: number }[]
-  /** match, classify, blanks: share right (0 to 100) per pair, item or blank. */
+  /** truth: the right output column. */
+  table?: string
+  /** match, classify, blanks, truth (fill): share right (0 to 100) per pair, item, blank or row. */
   parts?: number[]
 }
 

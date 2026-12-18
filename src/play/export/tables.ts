@@ -31,6 +31,7 @@ const typeName: Record<QType, string> = {
   audio: 'Listen and answer',
   open: 'Long answer',
   expr: 'Maths answer',
+  truth: 'Truth table',
 }
 
 /** Per-part results of a many-part question, e.g. "Blank 1: 80%; Blank 2: 40%". */

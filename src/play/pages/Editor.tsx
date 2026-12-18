@@ -27,6 +27,8 @@ import { createGame, getQuiz, newQuizId, saveQuiz, type SeriesChoice } from '../
 import { MathText } from '../components/MathText'
 import { hasMath } from '../engine/math'
 import { equivalent, EXPR_LEN, exprTex, parseExpr, type ExprMode } from '../engine/expr'
+import { outName, TRUTH_MAX_VARS, truthSpec, type TruthMode } from '../engine/truth'
+import { TruthGrid } from '../components/Truth'
 
 /** Maths answer: logic or algebra, the right expression shown as a formula, and a box to try other answers. */
 function ExprEditor({ q, onChange }: { q: Question; onChange: (f: (q: Question) => Question) => void }) {
@@ -81,6 +83,64 @@ function ExprEditor({ q, onChange }: { q: Question; onChange: (f: (q: Question) 
   )
 }
 
+/** Truth table: fill in the outputs, or write an expression for a given table; the table comes from one expression. */
+function TruthEditor({ q, onChange }: { q: Question; onChange: (f: (q: Question) => Question) => void }) {
+  const { L } = useT()
+  const mode = q.truth?.mode ?? 'fill'
+  const expr = q.accepted[0] ?? ''
+  const spec = expr.trim() ? truthSpec(expr) : null
+  return (
+    <div className="flex flex-col gap-3" data-truth-editor>
+      <label className="flex flex-col gap-1 font-bold">
+        {L('খেলোয়াড়েরা কী করবে', 'Players')}
+        <select className={input} value={mode} onChange={(e) => onChange((x) => ({ ...x, truth: { ...x.truth, mode: e.target.value as TruthMode } }))} data-truth-mode>
+          <option value="fill">{L('রাশি দেখে আউটপুট কলাম পূরণ করবে', 'fill in the output column for an expression')}</option>
+          <option value="write">{L('সারণি দেখে রাশি লিখবে', 'write an expression for a table')}</option>
+        </select>
+      </label>
+      <label className="flex flex-col gap-1 font-bold">
+        {L('রাশি (সারণি এটি থেকে তৈরি হয়)', 'Expression (the table is made from it)')}
+        <input
+          className={`${input} font-mono`}
+          value={expr}
+          maxLength={EXPR_LEN}
+          onChange={(e) => onChange((x) => ({ ...x, accepted: [e.target.value] }))}
+          placeholder="AB + C"
+          spellCheck={false}
+          data-truth-expr-input
+        />
+        <span className="text-sm font-normal text-ink/60">
+          {mode === 'fill'
+            ? L(
+                `১ থেকে ${TRUTH_MAX_VARS}টি চলক (১৬ সারি পর্যন্ত)। প্রতিটি ঠিক সারির জন্য আংশিক নম্বর মিলতে পারে।`,
+                `1 to ${TRUTH_MAX_VARS} variables (up to 16 rows). Each right row can earn partial credit.`,
+              )
+            : L('একই সারণি দেয় এমন যেকোনো রাশি সঠিক ধরা হয়।', 'Any expression that gives the same table counts as right.')}
+        </span>
+      </label>
+      {mode === 'fill' && (
+        <label className="flex items-center gap-2 font-bold">
+          <input
+            type="checkbox"
+            className="h-5 w-5 accent-tiger"
+            checked={!!q.truth?.hideExpr}
+            onChange={(e) => onChange((x) => ({ ...x, truth: { mode: 'fill', hideExpr: e.target.checked } }))}
+            data-truth-hide
+          />
+          {L('খেলোয়াড়দের রাশিটি দেখাবেন না (প্রশ্ন বা ছবিতে সার্কিট থাকলে)', 'Do not show players the expression (when the question or a picture gives the circuit)')}
+        </label>
+      )}
+      {spec && !spec.ok && <p className="text-berry">{spec.error}</p>}
+      {spec?.ok && (
+        <div className="flex flex-col items-start gap-2 text-xl" data-truth-editor-table>
+          <MathText text={`$${outName(spec.vars)} = ${exprTex(expr, 'boolean') ?? expr}$`} />
+          <TruthGrid vars={spec.vars} out={spec.table} />
+        </div>
+      )}
+    </div>
+  )
+}
+
 const TYPE_LABELS: Record<QType, [string, string]> = {
   quiz: ['কুইজ (একটি সঠিক)', 'Quiz (one answer)'],
   multi: ['একাধিক সঠিক', 'Multi-select'],
@@ -98,6 +158,7 @@ const TYPE_LABELS: Record<QType, [string, string]> = {
   audio: ['শুনে উত্তর দাও', 'Listen and answer'],
   open: ['বড় উত্তর (আপনি নম্বর দেবেন)', 'Long answer (you mark it)'],
   expr: ['গাণিতিক উত্তর (রাশি)', 'Maths answer (expression)'],
+  truth: ['সত্যক সারণি (ডিজিটাল লজিক)', 'Truth table (digital logic)'],
 }
 
 export function Editor() {
@@ -701,6 +762,7 @@ function QuestionForm({
       )}
 
       {q.type === 'expr' && <ExprEditor q={q} onChange={onChange} />}
+      {q.type === 'truth' && <TruthEditor q={q} onChange={onChange} />}
 
       {q.type === 'slider' && q.slider && (
         <div className="grid gap-3 sm:grid-cols-5">

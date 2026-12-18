@@ -8,6 +8,8 @@ For any line, `git show <hash> --stat` lists the files it changed.
 
 | Date | Milestone |
 |---|---|
+| 2026-12-17 | Textbook reader navigation: added an editable page-number field (Bangla or English digits) in the book map and reader controls to jump to any printed page in any book (`/book/:bookId/page/:pageNo` fallback when locked), plus a visible Contents (`সূচিপত্র`) button inside every chapter on both desktop and mobile. |
+| 2026-12-17 | Live quiz: truth table question type (Phase 5): the table is built from one Boolean expression (1 to 4 inputs); players fill in the output column (marked row by row, reveal shows the share right per row) or write an expression for a given table (marked by meaning); editor table preview, template example and spreadsheet import |
 | 2026-12-17 | Added Class 4 Religion (`c4-religion`, Islam Education) with `covers/c4-religion.webp` shelf thumbnail: 82 page images, all 5 chapters across 76 teaching pages, key-idea/discussion steps, tree-planting drawing step on p. 72, 60 chapter-specific questions and bilingual parent notes. All six Class 4 textbooks are now live. |
 | 2026-12-17 | Live quiz: Maths answer question type (Phase 5): players type a Boolean or algebra expression and any equivalent one is marked right (truth table, or sample points); helper keys and a live formula preview on phones; a "Try an answer" check in the editor; the right answer shown as a formula at the reveal; template example and spreadsheet import |
 | 2026-12-17 | Added Class 4 Global Studies (`c4-bgs`) with `covers/c4-bgs.webp` shelf thumbnail: 122 page images, all 14 chapters and glossary across 116 teaching pages, key-idea/observation and map drawing steps, 140 chapter-specific questions and bilingual parent notes. |

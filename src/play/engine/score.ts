@@ -315,7 +315,14 @@ export function buildReport(input: ReportInput): Report {
     const scored = SCORED[q.type]
     const pct = (correctCount / n) * 100
     const marks = ans.map((r) => partMarks(q, keys[i] ?? { correct: [], accepted: [] }, r.value)).filter((m): m is boolean[] => !!m)
-    const partCount = q.type === 'blanks' ? (keys[i]?.blanks?.length ?? 0) : q.type === 'match' || q.type === 'classify' ? q.options.length : 0
+    const partCount =
+      q.type === 'blanks'
+        ? (keys[i]?.blanks?.length ?? 0)
+        : q.type === 'match' || q.type === 'classify'
+          ? q.options.length
+          : q.type === 'truth' && q.table?.mode === 'fill'
+            ? (keys[i]?.table?.length ?? 0)
+            : 0
     const parts = Array.from({ length: partCount }, (_, k) => (ans.length ? (marks.filter((m) => m[k]).length / ans.length) * 100 : 0))
     const offs = ans
       .map((r) => {
