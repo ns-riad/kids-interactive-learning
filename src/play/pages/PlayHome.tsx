@@ -1,5 +1,5 @@
 /** /play: join a game with a PIN; grown-ups also find their quizzes, hosting and reports here. */
-import { BarChart3, FolderOpen, LogIn, Plus } from 'lucide-react'
+import { BarChart3, FolderOpen, LogIn, Plus, Trophy } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Page } from '../../components/Page'
@@ -43,7 +43,7 @@ export function PlayHome() {
           <p className="mt-1 text-lg text-ink/70">
             {L('কুইজ বানান, ক্লাস বা পরিবারের সাথে লাইভ খেলুন, আর ফলাফল দেখুন ও ডাউনলোড করুন।', 'Make quizzes, play them live with a class or family, and see and download the results.')}
           </p>
-          <div className="mt-4 grid gap-3 sm:grid-cols-3">
+          <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
             <Link to="/play/create" className="lift flex flex-col items-center gap-2 rounded-3xl bg-tiger p-4 text-xl font-bold text-white shadow">
               <Plus size={32} /> {L('নতুন কুইজ', 'New quiz')}
             </Link>
@@ -52,6 +52,9 @@ export function PlayHome() {
             </Link>
             <Link to="/play/reports" className="lift flex flex-col items-center gap-2 rounded-3xl bg-grape p-4 text-xl font-bold text-white shadow">
               <BarChart3 size={32} /> {L('ফলাফল', 'Reports')}
+            </Link>
+            <Link to="/play/series" className="lift flex flex-col items-center gap-2 rounded-3xl bg-leaf p-4 text-xl font-bold text-white shadow">
+              <Trophy size={32} /> {L('সিরিজ', 'Series')}
             </Link>
           </div>
         </section>

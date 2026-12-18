@@ -113,6 +113,19 @@ service cloud.firestore {
         && request.resource.data.id == quizId;
     }
 
+    // A series (tournament) of the owner's games with a running total. Only the owner reads or changes it.
+    match /series/{seriesId} {
+      function validSeries(d) {
+        return d.keys().hasOnly(['ownerUid', 'title', 'gameIds', 'bonusOutOf', 'createdAt', 'updatedAt'])
+          && d.ownerUid == me() && d.title is string && d.title.size() <= 80
+          && d.gameIds is list && d.gameIds.size() <= 60
+          && d.bonusOutOf is number && d.bonusOutOf >= 0 && d.bonusOutOf <= 1000;
+      }
+      allow read, delete: if grownUp() && resource.data.ownerUid == me();
+      allow create: if grownUp() && validSeries(request.resource.data);
+      allow update: if grownUp() && resource.data.ownerUid == me() && validSeries(request.resource.data);
+    }
+
     match /pins/{pin} {
       function validPin(d) {
         return pin.matches('^[1-9][0-9]{5}$') && d.keys().hasOnly(['gameId', 'hostUid', 'active', 'createdAt'])

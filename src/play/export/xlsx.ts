@@ -33,6 +33,7 @@ export async function buildWorkbook(tables: Table[], meta: { title: string; auth
       const column = ws.getColumn(i + 1)
       if (c.type === 'pct' || c.type === 'sec') column.numFmt = '0.0'
       if (c.type === 'int') column.numFmt = '0'
+      if (c.type === 'num2') column.numFmt = '0.00'
       if (c.type === 'text') column.alignment = { wrapText: c.width >= 24, vertical: 'top' }
     })
     for (let r = 2; r <= t.rows.length + 1; r += 2) {
@@ -55,7 +56,11 @@ export async function buildWorkbook(tables: Table[], meta: { title: string; auth
             {
               type: 'colorScale',
               priority: 1,
-              cfvo: [{ type: 'num', value: 0 }, { type: 'num', value: 50 }, { type: 'num', value: 100 }],
+              cfvo: [
+                { type: 'num', value: 0 },
+                { type: 'num', value: 50 },
+                { type: 'num', value: 100 },
+              ],
               color: [{ argb: 'FFF8A5A5' }, { argb: 'FFFFE08A' }, { argb: 'FF9EDBA8' }],
             },
           ],
@@ -63,7 +68,17 @@ export async function buildWorkbook(tables: Table[], meta: { title: string; auth
       } else {
         ws.addConditionalFormatting({
           ref,
-          rules: [{ type: 'dataBar', priority: 1, cfvo: [{ type: 'num', value: 0 }, { type: 'num', value: 100 }], color: { argb: 'FF4AA8FF' } } as never],
+          rules: [
+            {
+              type: 'dataBar',
+              priority: 1,
+              cfvo: [
+                { type: 'num', value: 0 },
+                { type: 'num', value: 100 },
+              ],
+              color: { argb: 'FF4AA8FF' },
+            } as never,
+          ],
         })
       }
     })

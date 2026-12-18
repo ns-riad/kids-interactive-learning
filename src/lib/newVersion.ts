@@ -70,3 +70,31 @@ export function importOrReload<T>(load: () => Promise<T>): Promise<T> {
     throw e
   })
 }
+
+let newVersionActive = false
+
+/**
+ * The service worker takes over as soon as a new version is published (autoUpdate), but a page already open keeps
+ * running the old code. This notes when that happens and, on pages where nothing can be lost (`safeNow`), reloads
+ * into the new version at once. A page opened before the update can also check later with `reloadIfNewVersion`.
+ */
+export function watchNewVersion(safeNow: () => boolean) {
+  const sw = typeof navigator !== 'undefined' ? navigator.serviceWorker : undefined
+  if (!sw) return
+  // The very first install also takes control; only a change from an earlier version counts.
+  const hadController = !!sw.controller
+  sw.addEventListener('controllerchange', () => {
+    if (!hadController) return
+    newVersionActive = true
+    if (safeNow()) reloadForNewVersion()
+  })
+  // Look for a new version whenever the app comes back to the screen (a phone app resumed from the background).
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') void sw.getRegistration().then((r) => r?.update().catch(() => {}))
+  })
+}
+
+/** On a page where a reload loses nothing: move to a new version that took over after this page loaded. */
+export function reloadIfNewVersion() {
+  if (newVersionActive) reloadForNewVersion()
+}

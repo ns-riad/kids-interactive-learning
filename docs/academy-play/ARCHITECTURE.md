@@ -58,6 +58,7 @@ Entry points: a **Live quiz** card in the teacher's room (`/teach`) and a **Live
 | `pins/{pin}` | host | anyone signed in | `gameId`, `active` |
 | `games/{id}` | host | anyone signed in | Questions **without answers**, game settings, `state`, logs, revealed result |
 | `games/{id}/secret/key` | host | host | The answer key |
+| `series/{id}` | owner | owner | A series (tournament): title, game ids (at most 60), bonus marks out of N; standings are worked out from the games' reports |
 | `games/{id}/secret/marks` | host | host | The teacher's marks for long answers (`m[q][uid]` = 1, 0.5 or 0); merged into the key when it loads |
 | `games/{id}/players/{uid}` | that player (join; own team while in the lobby), host (approve, remove, move team) | that player, host | Nickname, optional ID, approved, removed, team (team mode) |
 | `games/{id}/answers/{uid}_{q}` | that player, once | that player, host | Value, server time, the question's clock anchor |

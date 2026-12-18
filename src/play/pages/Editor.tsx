@@ -21,7 +21,7 @@ import { fromLesson, lessonsWithQuiz } from '../engine/fromAcademy'
 import { parseCsv, rowsToQuestions, templateCsv, xlsxRows } from '../engine/importRows'
 import { blankQuestion, MAX_QUIZ_IMAGES, maxOptions, newId, OPEN_TIME, publish, TRUE_FALSE, validate } from '../engine/questions'
 import { defaultSettings, type GameSettings, type PointsMode, type QType, type Question, type QuizDoc } from '../engine/types'
-import { createGame, getQuiz, newQuizId, saveQuiz } from '../firebase/api'
+import { createGame, getQuiz, newQuizId, saveQuiz, type SeriesChoice } from '../firebase/api'
 
 const TYPE_LABELS: Record<QType, [string, string]> = {
   quiz: ['কুইজ (একটি সঠিক)', 'Quiz (one answer)'],
@@ -214,13 +214,13 @@ function EditorInner({ initial, isNew }: { initial: QuizDoc; isNew: boolean }) {
     setSel(i + 1)
   }
 
-  const host = async (gs: GameSettings, homeworkHours: number | null) => {
+  const host = async (gs: GameSettings, homeworkHours: number | null, series: SeriesChoice) => {
     setBusy(true)
     setError('')
     try {
       const q = { ...quiz, status: 'published' as const }
       await saveQuiz(q)
-      const id = await createGame(q, gs, homeworkHours)
+      const id = await createGame(q, gs, homeworkHours, series)
       nav(`/play/host/${id}`)
     } catch (e) {
       setError(e instanceof Error && !('code' in e) ? e.message : authMessage(e, L))
@@ -382,7 +382,7 @@ function EditorInner({ initial, isNew }: { initial: QuizDoc; isNew: boolean }) {
       {panel === 'academy' && <AcademyImport time={quiz.settings.defaultTime} lang={quiz.lang} onAdd={addMany} onClose={() => setPanel(null)} />}
       {panel === 'file' && <FileImport time={quiz.settings.defaultTime} onAdd={addMany} onClose={() => setPanel(null)} />}
       {panel === 'preview' && q && <Preview q={q} onClose={() => setPanel(null)} />}
-      {hosting && <HostSetup title={quiz.title} busy={busy} error={error} onClose={() => setHosting(false)} onStart={(gs, hours) => void host(gs, hours)} />}
+      {hosting && <HostSetup title={quiz.title} busy={busy} error={error} onClose={() => setHosting(false)} onStart={(gs, hours, series) => void host(gs, hours, series)} />}
     </Page>
   )
 }

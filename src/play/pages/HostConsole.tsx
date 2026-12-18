@@ -311,7 +311,7 @@ function Console() {
               run(`replay-${Date.now()}`, async () => {
                 const quiz = await getQuiz(g.quizId)
                 if (!quiz) throw new Error(L('মূল কুইজটি আর নেই।', 'The original quiz no longer exists.'))
-                const nid = await createGame(quiz, g.game)
+                const nid = await createGame(quiz, g.game, null, g.seriesId ? { id: g.seriesId } : null)
                 nav(`/play/host/${nid}`)
               })
             }

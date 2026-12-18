@@ -9,7 +9,8 @@ import type { GameDoc } from '../firebase/api'
 import { teamName } from '../engine/teams'
 
 export type Cell = string | number | boolean | null
-export type ColType = 'text' | 'int' | 'pct' | 'sec' | 'date'
+/** `num2`: a number with two decimals (bonus marks). */
+export type ColType = 'text' | 'int' | 'pct' | 'sec' | 'date' | 'num2'
 export type Column = { header: string; type: ColType; width: number }
 export type Table = { id: string; name: string; columns: Column[]; rows: Cell[][] }
 

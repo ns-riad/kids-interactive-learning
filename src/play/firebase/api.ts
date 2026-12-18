@@ -13,6 +13,8 @@
  * The host (a signed-in grown-up) uses the site's own Firebase app; players use the guest app.
  */
 import {
+  arrayRemove,
+  arrayUnion,
   writeBatch,
   collection,
   doc,
@@ -83,6 +85,8 @@ export type GameDoc = {
   mode: GameMode
   /** Homework: when the link closes (server time). */
   closesAt: number | null
+  /** The series (tournament) this game counts towards, if any. */
+  seriesId: string | null
 }
 
 function toGame(id: string, d: DocumentData): GameDoc {
@@ -108,6 +112,7 @@ function toGame(id: string, d: DocumentData): GameDoc {
     anchorTs: d.state.anchor instanceof Timestamp ? d.state.anchor : null,
     mode: d.mode === 'homework' ? 'homework' : 'live',
     closesAt: ms(d.closesAt),
+    seriesId: typeof d.seriesId === 'string' ? d.seriesId : null,
   }
 }
 
@@ -184,11 +189,54 @@ export const deleteQuiz = (id: string) => deleteDoc(doc(hostDb(), 'quizzes', id)
 
 export const newQuizId = () => doc(collection(hostDb(), 'quizzes')).id
 
+// ---------- series (tournaments) ----------
+
+/** A series of games with a running total (Firestore: series/{id}, owner only). */
+export type SeriesDoc = { id: string; ownerUid: string; title: string; gameIds: string[]; bonusOutOf: number; createdAt: number; updatedAt: number }
+export const SERIES_MAX_GAMES = 60
+
+const toSeries = (id: string, d: DocumentData): SeriesDoc => ({
+  id,
+  ownerUid: d.ownerUid,
+  title: d.title ?? '',
+  gameIds: d.gameIds ?? [],
+  bonusOutOf: d.bonusOutOf ?? 0,
+  createdAt: d.createdAt ?? 0,
+  updatedAt: d.updatedAt ?? 0,
+})
+
+export async function mySeries(): Promise<SeriesDoc[]> {
+  const s = await getDocs(query(collection(hostDb(), 'series'), where('ownerUid', '==', me().uid)))
+  return s.docs.map((d) => toSeries(d.id, d.data())).sort((a, b) => b.updatedAt - a.updatedAt)
+}
+
+export async function getSeries(id: string): Promise<SeriesDoc | null> {
+  const s = await getDoc(doc(hostDb(), 'series', id))
+  return s.exists() ? toSeries(s.id, s.data()) : null
+}
+
+export async function createSeries(title: string): Promise<string> {
+  const ref = doc(collection(hostDb(), 'series'))
+  await setDoc(ref, { ownerUid: me().uid, title: title.trim().slice(0, 80), gameIds: [], bonusOutOf: 0, createdAt: Date.now(), updatedAt: Date.now() })
+  return ref.id
+}
+
+export const updateSeries = (id: string, patch: Partial<Pick<SeriesDoc, 'title' | 'bonusOutOf'>>) => updateDoc(doc(hostDb(), 'series', id), { ...patch, updatedAt: Date.now() })
+
+export const addToSeries = (id: string, gameIds: string[]) => updateDoc(doc(hostDb(), 'series', id), { gameIds: arrayUnion(...gameIds), updatedAt: Date.now() })
+
+export const removeFromSeries = (id: string, gameId: string) => updateDoc(doc(hostDb(), 'series', id), { gameIds: arrayRemove(gameId), updatedAt: Date.now() })
+
+export const deleteSeries = (id: string) => deleteDoc(doc(hostDb(), 'series', id))
+
 /**
  * Starts a new game from a quiz: picks a free PIN and saves the questions (answers kept apart).
  * With `homeworkHours` it is homework instead: open for that long, each player at their own pace.
  */
-export async function createGame(quiz: QuizDoc, gsIn: GameSettings, homeworkHours: number | null = null): Promise<string> {
+/** Which series a new game joins: an existing one, a new one by title, or none. */
+export type SeriesChoice = { id: string } | { title: string } | null
+
+export async function createGame(quiz: QuizDoc, gsIn: GameSettings, homeworkHours: number | null = null, series: SeriesChoice = null): Promise<string> {
   // Homework has no host steering it: everyone is let in, at any time while it is open.
   const gs = homeworkHours ? { ...gsIn, approve: false, lateJoin: true, autoAdvance: false } : gsIn
   const u = me()
@@ -200,6 +248,7 @@ export async function createGame(quiz: QuizDoc, gsIn: GameSettings, homeworkHour
   if (quiz.settings.pool > 0) qs = qs.slice(0, quiz.settings.pool)
   const parts = qs.map((q, i) => publish(q, quiz.settings.randomAnswers, seed + i))
   const gameRef = doc(collection(db, 'games'))
+  const seriesId = series ? ('id' in series ? series.id : await createSeries(series.title)) : null
 
   for (let attempt = 0; attempt < 8; attempt++) {
     const pin = newPin()
@@ -223,6 +272,7 @@ export async function createGame(quiz: QuizDoc, gsIn: GameSettings, homeworkHour
         played: homeworkHours ? parts.length : 0,
         ...(homeworkHours ? { mode: 'homework', closesAt: Timestamp.fromMillis(Date.now() + homeworkHours * 3_600_000) } : {}),
         reveal: null,
+        ...(seriesId ? { seriesId } : {}),
         logs: [],
         createdAt: serverTimestamp(),
         endedAt: null,
@@ -231,7 +281,10 @@ export async function createGame(quiz: QuizDoc, gsIn: GameSettings, homeworkHour
       tx.set(doc(db, 'games', gameRef.id, 'secret', 'key'), { keys: parts.map((p) => p.key) })
       return true
     })
-    if (ok) return gameRef.id
+    if (ok) {
+      if (seriesId) await addToSeries(seriesId, [gameRef.id])
+      return gameRef.id
+    }
   }
   throw new Error('Could not find a free game PIN, please try again')
 }

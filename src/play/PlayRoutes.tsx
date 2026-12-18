@@ -14,6 +14,7 @@ import { Practice } from './pages/Practice'
 import { PrintReport } from './pages/PrintReport'
 import { ReportPage, Reports } from './pages/Reports'
 import { Screen } from './pages/Screen'
+import { SeriesListPage, SeriesPage } from './pages/Series'
 
 function ToPreschool() {
   const { pathname } = useLocation()
@@ -36,6 +37,8 @@ export default function PlayRoutes() {
       <Route path="reports/:id" element={<ReportPage />} />
       <Route path="print/:id" element={<PrintReport />} />
       <Route path="practice/:id" element={<Practice />} />
+      <Route path="series" element={<SeriesListPage />} />
+      <Route path="series/:id" element={<SeriesPage />} />
       {['bangla', 'bangla/*', 'english', 'english/*', 'math', 'math/*', 'rhymes', 'rhymes/*'].map((p) => (
         <Route key={p} path={p} element={<ToPreschool />} />
       ))}

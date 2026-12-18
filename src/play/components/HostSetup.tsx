@@ -1,11 +1,14 @@
 /** Choices made before hosting: who may join and how the game runs. */
 import { CalendarClock, Play, Radio, X } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useT } from '../../i18n/useT'
 import { defaultGameSettings, HOMEWORK_HOURS, type GameSettings, type IdentityMode } from '../engine/types'
 import { btnMain, btnSoft, input } from './ui'
+import { mySeries, type SeriesDoc } from '../firebase/api'
 
 const STORE = 'khelaghor-play-game-settings'
+const SERIES_STORE = 'khelaghor-play-last-series'
+const NEW = '__new'
 export const lastGameSettings = (): GameSettings => {
   try {
     return { ...defaultGameSettings, ...JSON.parse(localStorage.getItem(STORE) ?? '{}') }
@@ -22,8 +25,11 @@ export function HostSetup({
   error,
 }: {
   title: string
-  /** `homeworkHours` is null for a live game, else how long the homework stays open. */
-  onStart: (gs: GameSettings, homeworkHours: number | null) => void
+  /**
+   * `homeworkHours` is null for a live game, else how long the homework stays open. `series` is the series the
+   * game joins: an existing one's id, a new one's title, or null.
+   */
+  onStart: (gs: GameSettings, homeworkHours: number | null, series: { id: string } | { title: string } | null) => void
   onClose: () => void
   busy: boolean
   error: string
@@ -32,6 +38,13 @@ export function HostSetup({
   const [gs, setGs] = useState<GameSettings>(lastGameSettings)
   const [homework, setHomework] = useState(false)
   const [hours, setHours] = useState<number>(24)
+  const [seriesList, setSeriesList] = useState<SeriesDoc[]>([])
+  const [series, setSeries] = useState<string>(() => localStorage.getItem(SERIES_STORE) ?? '')
+  const [newSeries, setNewSeries] = useState('')
+  useEffect(() => {
+    mySeries().then(setSeriesList, () => setSeriesList([]))
+  }, [])
+  const seriesChoice = series === NEW ? (newSeries.trim() ? { title: newSeries.trim() } : null) : seriesList.some((s) => s.id === series) ? { id: series } : null
   const hoursLabel = (h: number) => (h < 24 ? L(`${N(h)} ঘণ্টা`, `${h} hour${h > 1 ? 's' : ''}`) : L(`${N(h / 24)} দিন`, `${h / 24} day${h > 24 ? 's' : ''}`))
   const set = <K extends keyof GameSettings>(k: K, v: GameSettings[K]) => setGs((g) => ({ ...g, [k]: v }))
   const toggle = (k: keyof GameSettings, label: string, help: string) => (
@@ -111,6 +124,34 @@ export function HostSetup({
             )}
           </label>
           <label className="flex flex-col gap-1 text-lg font-bold">
+            {L('সিরিজের অংশ (ঐচ্ছিক)', 'Part of a series (optional)')}
+            <select className={input} value={seriesList.some((s) => s.id === series) || series === NEW ? series : ''} onChange={(e) => setSeries(e.target.value)} data-series>
+              <option value="">{L('কোনো সিরিজে নয়', 'Not in a series')}</option>
+              {seriesList.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.title || L('নাম নেই', 'Untitled')}
+                </option>
+              ))}
+              <option value={NEW}>{L('নতুন সিরিজ...', 'New series...')}</option>
+            </select>
+            {series === NEW && (
+              <input
+                className={input}
+                value={newSeries}
+                maxLength={80}
+                onChange={(e) => setNewSeries(e.target.value)}
+                placeholder={L('যেমন: ডিজিটাল লজিক ল্যাব, বসন্ত ২০২৭', 'e.g. Digital Logic Lab, Spring 2027')}
+                data-series-title
+              />
+            )}
+            <span className="text-base font-normal text-ink/70">
+              {L(
+                'একটি সিরিজ কয়েকটি খেলার মোট স্কোর রাখে, যেমন পুরো কোর্সের কুইজ, আর বোনাস নম্বর হিসাব করে।',
+                'A series keeps a running total over several games, such as a whole course, and works out bonus marks.',
+              )}
+            </span>
+          </label>
+          <label className="flex flex-col gap-1 text-lg font-bold">
             {L('বাড়তি প্রশ্ন (ঐচ্ছিক, যেমন "শাখা")', 'Extra field (optional, e.g. "Section")')}
             <input className={input} value={gs.customField} maxLength={30} onChange={(e) => set('customField', e.target.value)} />
           </label>
@@ -139,7 +180,8 @@ export function HostSetup({
             disabled={busy}
             onClick={() => {
               localStorage.setItem(STORE, JSON.stringify(gs))
-              onStart(gs, homework ? hours : null)
+              if (series !== NEW) localStorage.setItem(SERIES_STORE, series)
+              onStart(gs, homework ? hours : null, seriesChoice)
             }}
           >
             <Play /> {busy ? L('তৈরি হচ্ছে...', 'Setting up...') : homework ? L('বাড়ির কাজ দিন', 'Set homework') : L('খেলা শুরু করুন', 'Host now')}

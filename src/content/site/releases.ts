@@ -11,6 +11,15 @@ export const developer = {
 export const releaseNotes: { date: string; title: Bi; body: Bi; to: string }[] = [
   {
     date: releaseDate,
+    title: { en: 'Series and bonus marks for live quizzes', bn: 'লাইভ কুইজে সিরিজ আর বোনাস নম্বর' },
+    body: {
+      en: 'Group the quizzes of a course into a series to see a running total, work out bonus marks and download them, or show the standings full screen.',
+      bn: 'একটি কোর্সের কুইজগুলো একটি সিরিজে রাখুন: মোট অবস্থান দেখুন, বোনাস নম্বর হিসাব করে ডাউনলোড করুন, বা বড় পর্দায় দেখান।',
+    },
+    to: '/teach',
+  },
+  {
+    date: releaseDate,
     title: { en: 'Play the live quiz in teams', bn: 'লাইভ কুইজ এখন দলে খেলা যায়' },
     body: {
       en: 'Split the class into 2 to 6 colour teams. Each team scores the average of its players, so small teams can win too.',

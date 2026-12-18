@@ -199,6 +199,21 @@ d('live quiz rules', () => {
     await assertSucceeds(updateDoc(doc(teacher(), 'games/g1/players/t1'), { team: 2 }))
   })
 
+  it('keeps a series to its owner, with a sensible size', async () => {
+    const s = { ownerUid: 'teacher', title: 'DLD lab quizzes', gameIds: ['g1'], bonusOutOf: 5, createdAt: 1, updatedAt: 1 }
+    await assertSucceeds(setDoc(doc(teacher(), 'series/s1'), s))
+    await assertSucceeds(getDoc(doc(teacher(), 'series/s1')))
+    await assertFails(getDoc(doc(teacher('other'), 'series/s1')))
+    await assertFails(getDoc(doc(anon('kid'), 'series/s1')))
+    await assertFails(setDoc(doc(teacher('other'), 'series/s2'), s)) // made in someone else's name
+    await assertFails(setDoc(doc(anon('teacher'), 'series/s3'), s)) // guests cannot make one
+    await assertFails(setDoc(doc(teacher(), 'series/s4'), { ...s, gameIds: Array.from({ length: 61 }, (_, i) => `g${i}`) }))
+    await assertFails(setDoc(doc(teacher(), 'series/s5'), { ...s, extra: true }))
+    await assertSucceeds(updateDoc(doc(teacher(), 'series/s1'), { bonusOutOf: 10, gameIds: ['g1', 'g2'] }))
+    await assertFails(updateDoc(doc(teacher(), 'series/s1'), { ownerUid: 'other' }))
+    await assertFails(updateDoc(doc(teacher('other'), 'series/s1'), { title: 'Mine now' }))
+  })
+
   it('refuses a team when the game has no teams', async () => {
     await seed({ phase: 'lobby' })
     await assertFails(

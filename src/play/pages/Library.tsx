@@ -1,5 +1,5 @@
 /** /play/library: the teacher's quizzes, in folders, ready to edit, copy or host. */
-import { BarChart3, Copy, Dumbbell, Folder, Pencil, Play, Plus, Search, Trash2 } from 'lucide-react'
+import { BarChart3, Copy, Dumbbell, Folder, Pencil, Play, Plus, Search, Trash2, Trophy } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Page } from '../../components/Page'
@@ -10,7 +10,7 @@ import { HostSetup } from '../components/HostSetup'
 import { btnMain, btnSoft, card, input } from '../components/ui'
 import { validate } from '../engine/questions'
 import type { GameSettings, QuizDoc } from '../engine/types'
-import { createGame, deleteQuiz, myQuizzes, newQuizId, saveQuiz } from '../firebase/api'
+import { createGame, deleteQuiz, myQuizzes, newQuizId, saveQuiz, type SeriesChoice } from '../firebase/api'
 
 export function Library() {
   const { L } = useT()
@@ -37,16 +37,14 @@ function LibraryInner() {
   }, [load])
 
   const folders = useMemo(() => [...new Set((quizzes ?? []).map((q) => q.folder).filter(Boolean))].sort(), [quizzes])
-  const shown = (quizzes ?? []).filter(
-    (q) => (folder === null || q.folder === folder) && (!search || q.title.toLowerCase().includes(search.toLowerCase())),
-  )
+  const shown = (quizzes ?? []).filter((q) => (folder === null || q.folder === folder) && (!search || q.title.toLowerCase().includes(search.toLowerCase())))
 
-  const host = async (gs: GameSettings, homeworkHours: number | null) => {
+  const host = async (gs: GameSettings, homeworkHours: number | null, series: SeriesChoice) => {
     if (!hosting) return
     setBusy(true)
     setError('')
     try {
-      const id = await createGame(hosting, gs, homeworkHours)
+      const id = await createGame(hosting, gs, homeworkHours, series)
       nav(`/play/host/${id}`)
     } catch (e) {
       setError(e instanceof Error && !('code' in e) ? e.message : authMessage(e, L))
@@ -64,6 +62,9 @@ function LibraryInner() {
           <Link to="/play/reports" className={btnSoft}>
             <BarChart3 /> {L('আগের খেলার ফলাফল', 'Past games and reports')}
           </Link>
+          <Link to="/play/series" className={btnSoft}>
+            <Trophy /> {L('সিরিজ ও বোনাস', 'Series and bonus marks')}
+          </Link>
           <label className="relative ml-auto min-w-56 flex-1 sm:flex-none">
             <Search className="absolute top-1/2 left-3 -translate-y-1/2 text-ink/40" size={20} />
             <input className={`${input} pl-10`} value={search} onChange={(e) => setSearch(e.target.value)} placeholder={L('খুঁজুন', 'Search')} aria-label={L('খুঁজুন', 'Search')} />
@@ -72,18 +73,29 @@ function LibraryInner() {
         {folders.length > 0 && (
           <div className="flex flex-wrap gap-2" role="group" aria-label={L('ফোল্ডার', 'Folders')}>
             {[null, ...folders].map((f) => (
-              <button key={f ?? '*'} onClick={() => setFolder(f)} aria-pressed={folder === f} className={`flex items-center gap-1 rounded-full px-4 py-1.5 text-lg font-bold shadow ${folder === f ? 'bg-sky text-white' : 'bg-white'}`}>
+              <button
+                key={f ?? '*'}
+                onClick={() => setFolder(f)}
+                aria-pressed={folder === f}
+                className={`flex items-center gap-1 rounded-full px-4 py-1.5 text-lg font-bold shadow ${folder === f ? 'bg-sky text-white' : 'bg-white'}`}
+              >
                 <Folder size={18} /> {f ?? L('সব', 'All')}
               </button>
             ))}
           </div>
         )}
-        {error && <p className="text-lg text-berry" role="alert">{error}</p>}
+        {error && (
+          <p className="text-lg text-berry" role="alert">
+            {error}
+          </p>
+        )}
         {quizzes === null ? (
           <p className="text-xl">{L('লোড হচ্ছে...', 'Loading...')}</p>
         ) : !shown.length ? (
           <div className={`${card} text-center text-xl`}>
-            {quizzes.length ? L('কিছু পাওয়া যায়নি।', 'Nothing found.') : L('এখনো কোনো কুইজ নেই। "নতুন কুইজ" চেপে শুরু করুন, বইয়ের পাঠ থেকেও প্রশ্ন আনা যায়।', 'No quizzes yet. Press "New quiz" to start; you can bring in questions from the book lessons too.')}
+            {quizzes.length
+              ? L('কিছু পাওয়া যায়নি।', 'Nothing found.')
+              : L('এখনো কোনো কুইজ নেই। "নতুন কুইজ" চেপে শুরু করুন, বইয়ের পাঠ থেকেও প্রশ্ন আনা যায়।', 'No quizzes yet. Press "New quiz" to start; you can bring in questions from the book lessons too.')}
           </div>
         ) : (
           <ul className="grid gap-3 md:grid-cols-2">
@@ -116,9 +128,7 @@ function LibraryInner() {
                     </Link>
                     <button
                       className={btnSoft}
-                      onClick={() =>
-                        void saveQuiz({ ...q, id: newQuizId(), title: `${q.title} (${L('কপি', 'copy')})`, status: 'draft', createdAt: Date.now(), version: 0 }).then(load)
-                      }
+                      onClick={() => void saveQuiz({ ...q, id: newQuizId(), title: `${q.title} (${L('কপি', 'copy')})`, status: 'draft', createdAt: Date.now(), version: 0 }).then(load)}
                       aria-label={L('কপি করুন', 'Duplicate')}
                     >
                       <Copy size={20} />
@@ -139,7 +149,7 @@ function LibraryInner() {
           </ul>
         )}
       </div>
-      {hosting && <HostSetup title={hosting.title} busy={busy} error={error} onClose={() => setHosting(null)} onStart={(gs, hours) => void host(gs, hours)} />}
+      {hosting && <HostSetup title={hosting.title} busy={busy} error={error} onClose={() => setHosting(null)} onStart={(gs, hours, series) => void host(gs, hours, series)} />}
     </Page>
   )
 }

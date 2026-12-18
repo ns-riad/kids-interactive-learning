@@ -30,6 +30,7 @@ The user-facing app uses its own names and original visuals. It never refers to 
 | Partial credit, negative marking, streak bonus | Done | |
 | Ties share a rank | Done | |
 | Play again with a new PIN | Done | |
+| Tournaments / series with a running total | Done | `/play/series`: games joined when hosting or added later; players matched by student ID or nickname; missed game counts 0; bonus marks out of N; Excel and CSV with a column per game; full-screen standings |
 | Team mode | Done | 2 to 6 colour teams; players pick as they join (and may change in the lobby), the host moves or balances; team score = members' average; standings on the leaderboard, big screen, phones, podium, report, print and exports |
 | Host-independent scoring (server) | Later | Needs the Blaze plan; see KNOWN_LIMITATIONS |
 

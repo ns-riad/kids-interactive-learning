@@ -1,6 +1,6 @@
 # Live quiz: implementation plan
 
-Part of the [master plan](../../MASTERPLAN.md). Status: Phase 1 done (2026-12-14); Phase 2b done (2026-12-16); Phase 3 homework, solo practice (2026-12-16) and teacher-marked long answers (2026-12-17) done; Phase 4 team mode done (2026-12-17); the rest not started.
+Part of the [master plan](../../MASTERPLAN.md). Status: Phase 1 done (2026-12-14); Phase 2b done (2026-12-16); Phase 3 homework, solo practice (2026-12-16) and teacher-marked long answers (2026-12-17) done; Phase 4 team mode and series done (2026-12-17); the rest not started.
 
 The master prompt describes a very large learning platform. It is built in phases. Each phase must ship working
 and tested, and must keep the rest of Khelaghor working. Phase 1 is the live quiz described in the addendum; it is
@@ -34,11 +34,13 @@ marking (with partial credit where it makes sense), report columns and tests.
 - [x] Long-form or reflection answers marked by the teacher (2026-12-17).
 - [ ] Live-quiz questions join the site's spaced-repetition review.
 
-## Phase 4: game modes (team mode done 2026-12-17)
+## Phase 4: game modes (team mode and series done 2026-12-17)
 
 - [x] Team mode: 2 to 6 colour teams, picked by players as they join, moved or balanced by the host; team score
   is the members' average (2026-12-17).
-- [ ] Tournaments across several games (a series with a running total, useful for bonus marks over a term).
+- [x] Tournaments across several games: a series with a running total, bonus marks, downloads and a
+  full-screen view (2026-12-17).
+- [ ] Series: optional "best N of M games" rule and team totals across a series.
 - [ ] Original adventure and arcade modes that use the same question engine.
 
 The engine already separates questions, marking and scoring, so a mode mostly adds a new host and player view.

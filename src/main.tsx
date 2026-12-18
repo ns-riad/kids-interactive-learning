@@ -8,6 +8,7 @@ import { CloudProvider } from './lib/cloud/CloudContext'
 import { startRegistry } from './lib/analytics/registry'
 import { startActivity } from './lib/analytics/activity'
 import { startHoverEffects } from './lib/hoverEffects'
+import { watchNewVersion } from './lib/newVersion'
 
 // Progress lives on the device; CloudProvider copies it to a grown-up's account when they sign in.
 const store = createLocalStore()
@@ -21,6 +22,10 @@ startRegistry(store)
 startActivity(store)
 
 startHoverEffects()
+
+// A newly published version takes over at once on pages where a reload loses nothing: the home page, the live
+// quiz start page and the join page (so a player never joins a game with an older join form).
+watchNewVersion(() => /^#?\/?$|^#\/play\/?$|^#\/play\/join(\/|$)/.test(location.hash))
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

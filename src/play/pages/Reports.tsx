@@ -2,7 +2,7 @@
  * /play/reports: every game this grown-up hosted, with search, dates and comparison.
  * /play/reports/:id: one game's full report, tables, charts and downloads.
  */
-import { BarChart3, Download, ExternalLink, FileSpreadsheet, FileText, Play, Printer, Search, Table2, Trash2, Unplug } from 'lucide-react'
+import { BarChart3, Download, ExternalLink, FileSpreadsheet, FileText, Play, Printer, Search, Table2, Trash2, Unplug, Trophy } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Page } from '../../components/Page'
@@ -228,6 +228,11 @@ function ReportView() {
     <Page title={game.title} backTo="/play/reports">
       <div className="flex flex-col gap-4 py-4">
         <Exports game={game} tables={tables} />
+        {game.seriesId && (
+          <Link to={`/play/series/${game.seriesId}`} className={`${btnSoft} self-start`} data-series-link>
+            <Trophy size={20} /> {L('এই খেলাটি একটি সিরিজের অংশ: মোট অবস্থান দেখুন', 'This game is part of a series: see the standings')}
+          </Link>
+        )}
         {openQs.length > 0 && (
           <details className={card} open={report.questions.some((r) => r.pending > 0)} data-marking>
             <summary className="cursor-pointer text-xl font-extrabold">

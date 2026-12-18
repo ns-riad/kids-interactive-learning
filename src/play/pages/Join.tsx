@@ -8,6 +8,7 @@ import { btnMain, btnSoft, card, Center, input } from '../components/ui'
 import { cleanNickname, cleanPin, generatedName, isPin } from '../engine/names'
 import { findGame, joinGame, myPlayer, playerWatchGame, type GameDoc } from '../firebase/api'
 import { TeamPicker } from '../components/Teams'
+import { reloadIfNewVersion } from '../../lib/newVersion'
 
 export const offsetKey = (gameId: string) => `khelaghor-play-offset-${gameId}`
 
@@ -19,6 +20,8 @@ export function Join() {
   const [game, setGame] = useState<GameDoc | null>(null)
   const [error, setError] = useState('')
   const [looking, setLooking] = useState(false)
+  // A version published after this page was opened: move to it before joining, so the join form is current.
+  useEffect(() => reloadIfNewVersion(), [])
 
   const look = async (p: string) => {
     setLooking(true)

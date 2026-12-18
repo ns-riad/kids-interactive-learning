@@ -27,35 +27,35 @@ export function BookMap() {
 
   return (
     <Page title={`${pick(style.title)} · ${pick(classTitle(book.classNo))}`} backTo="/">
-      <section className="mt-2 flex items-center gap-4 rounded-[2rem] bg-white p-4 shadow">
-        <img src={coverUrl(book)} alt="" className="h-32 w-24 shrink-0 rounded-xl object-cover shadow sm:h-40 sm:w-30" />
-        <div className="flex min-w-0 flex-1 flex-col gap-2">
-          <h2 className="text-2xl font-extrabold sm:text-3xl">{pick(book.title)}</h2>
-          <p className="text-lg text-ink/70">
-            {L(`${N(prog.done)}টি পাঠ শেষ, মোট ${N(prog.total)}টি`, `${prog.done} of ${prog.total} lessons done`)}
-          </p>
-          <div className="h-4 overflow-hidden rounded-full bg-cream">
-            <motion.div className={`h-full rounded-full ${style.bg}`} initial={{ width: 0 }} animate={{ width: `${prog.share * 100}%` }} />
+      <section className="mt-2 flex flex-col gap-3 rounded-[2rem] bg-white p-4 shadow">
+        <div className="flex items-center gap-4">
+          <img src={coverUrl(book)} alt="" className="h-32 w-24 shrink-0 rounded-xl object-cover shadow sm:h-40 sm:w-30" />
+          <div className="flex min-w-0 flex-1 flex-col gap-2">
+            <h2 className="text-2xl font-extrabold sm:text-3xl">{pick(book.title)}</h2>
+            <p className="text-lg text-ink/70">{L(`${N(prog.done)}টি পাঠ শেষ, মোট ${N(prog.total)}টি`, `${prog.done} of ${prog.total} lessons done`)}</p>
+            <div className="h-4 overflow-hidden rounded-full bg-cream">
+              <motion.div className={`h-full rounded-full ${style.bg}`} initial={{ width: 0 }} animate={{ width: `${prog.share * 100}%` }} />
+            </div>
+            {prog.mastery !== null && (
+              <p className="text-base text-ink/60">
+                {L('কুইজের প্রশ্ন ভালোভাবে শেখা:', 'Quiz questions learned well:')} {N(Math.round(prog.mastery * 100))}%
+              </p>
+            )}
           </div>
-          {prog.mastery !== null && (
-            <p className="text-base text-ink/60">
-              {L('কুইজের প্রশ্ন ভালোভাবে শেখা:', 'Quiz questions learned well:')} {N(Math.round(prog.mastery * 100))}%
-            </p>
-          )}
-          <div className="mt-1 grid max-w-md grid-cols-2 gap-2">
-            <Link
-              to={`/book/${book.id}/${upNext.no}`}
-              className={`lift flex items-center justify-center gap-1.5 rounded-full ${style.bg} px-3 py-2.5 text-base font-bold whitespace-nowrap text-white shadow sm:gap-2 sm:text-xl`}
-            >
-              <BookOpen size={20} className="shrink-0" /> {prog.done ? L('চালিয়ে যাই', 'Continue') : L('শুরু করি', 'Start')}
-            </Link>
-            <Link
-              to="/grades"
-              className="lift flex items-center justify-center gap-1.5 rounded-full border-2 border-ink/10 bg-white px-3 py-2 text-base font-bold whitespace-nowrap shadow-sm sm:gap-2 sm:text-xl"
-            >
-              <ClipboardList size={20} className="shrink-0" /> {L('গ্রেডবুক', 'Gradebook')}
-            </Link>
-          </div>
+        </div>
+        <div className="grid w-full grid-cols-2 gap-2" data-cover-actions>
+          <Link
+            to={`/book/${book.id}/${upNext.no}`}
+            className={`lift flex min-w-0 items-center justify-center gap-1.5 rounded-full border-2 border-transparent ${style.bg} px-3 py-2 text-base font-bold whitespace-nowrap text-white shadow sm:gap-2 sm:text-xl`}
+          >
+            <BookOpen size={20} className="shrink-0" /> {prog.done ? L('চালিয়ে যাই', 'Continue') : L('শুরু করি', 'Start')}
+          </Link>
+          <Link
+            to="/grades"
+            className="lift flex min-w-0 items-center justify-center gap-1.5 rounded-full border-2 border-ink/10 bg-white px-3 py-2 text-base font-bold whitespace-nowrap shadow-sm sm:gap-2 sm:text-xl"
+          >
+            <ClipboardList size={20} className="shrink-0" /> {L('গ্রেডবুক', 'Gradebook')}
+          </Link>
         </div>
       </section>
 
@@ -83,43 +83,37 @@ export function BookMap() {
                 transition={isNext && !reduce ? { scale: { duration: 2, repeat: Infinity }, opacity: { delay: Math.min(i, 12) * 0.03 } } : { delay: Math.min(i, 12) * 0.03 }}
               >
                 <div className="flex items-center gap-2 sm:w-[85%]">
-                <Link
-                  to={`/book/${book.id}/${l.no}`}
-                  className={`lift flex min-w-0 flex-1 items-center gap-3 rounded-3xl p-3 shadow ${
-                    isNext ? 'bg-white ring-4 ring-sun' : open ? 'bg-white' : 'bg-white/50 text-ink/50'
-                  }`}
-                >
-                  <span
-                    className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-full text-2xl font-extrabold ${
-                      done ? `${style.bg} text-white` : open ? 'bg-cream' : 'bg-ink/10'
-                    }`}
+                  <Link
+                    to={`/book/${book.id}/${l.no}`}
+                    className={`lift flex min-w-0 flex-1 items-center gap-3 rounded-3xl p-3 shadow ${isNext ? 'bg-white ring-4 ring-sun' : open ? 'bg-white' : 'bg-white/50 text-ink/50'}`}
                   >
-                    {open ? num(l.unitLesson ?? l.no) : <Lock size={22} />}
-                  </span>
-                  <span className="flex min-w-0 flex-1 flex-col">
-                    <span className="truncate text-xl font-bold">{pick(l.title)}</span>
-                    <span className="flex items-center gap-2 text-sm text-ink/55">
-                      {L('পৃষ্ঠা', 'Page')} {N(l.pages[0])}
-                      {l.content && (
-                        <span className="flex items-center gap-1 rounded-full bg-grape/10 px-2 text-grape">
-                          <Sparkles size={13} /> {L('খেলা ও কুইজ', 'Games & quiz')}
+                    <span className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-full text-2xl font-extrabold ${done ? `${style.bg} text-white` : open ? 'bg-cream' : 'bg-ink/10'}`}>
+                      {open ? num(l.unitLesson ?? l.no) : <Lock size={22} />}
+                    </span>
+                    <span className="flex min-w-0 flex-1 flex-col">
+                      <span className="truncate text-xl font-bold">{pick(l.title)}</span>
+                      <span className="flex items-center gap-2 text-sm text-ink/55">
+                        {L('পৃষ্ঠা', 'Page')} {N(l.pages[0])}
+                        {l.content && (
+                          <span className="flex items-center gap-1 rounded-full bg-grape/10 px-2 text-grape">
+                            <Sparkles size={13} /> {L('খেলা ও কুইজ', 'Games & quiz')}
+                          </span>
+                        )}
+                      </span>
+                      {m !== null && m > 0 && (
+                        <span className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-cream">
+                          <span className="block h-full rounded-full bg-leaf" style={{ width: `${m * 100}%` }} />
                         </span>
                       )}
                     </span>
-                    {m !== null && m > 0 && (
-                      <span className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-cream">
-                        <span className="block h-full rounded-full bg-leaf" style={{ width: `${m * 100}%` }} />
+                    {done && (
+                      <span className="flex shrink-0" aria-label={`${stars} stars`}>
+                        {[1, 2, 3].map((s) => (
+                          <Star key={s} size={18} className={s <= stars ? 'text-sun' : 'text-ink/15'} fill="currentColor" strokeWidth={1.2} />
+                        ))}
                       </span>
                     )}
-                  </span>
-                  {done && (
-                    <span className="flex shrink-0" aria-label={`${stars} stars`}>
-                      {[1, 2, 3].map((s) => (
-                        <Star key={s} size={18} className={s <= stars ? 'text-sun' : 'text-ink/15'} fill="currentColor" strokeWidth={1.2} />
-                      ))}
-                    </span>
-                  )}
-                </Link>
+                  </Link>
                   {open && l.content?.quiz?.length ? (
                     <Link
                       to={`/book/${book.id}/${l.no}?step=quiz`}

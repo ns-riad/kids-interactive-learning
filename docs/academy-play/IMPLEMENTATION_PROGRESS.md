@@ -172,8 +172,34 @@ show as two even tiles from one shared `ScoreCard` in `src/play/components/ui.ts
 | Rules tests (`npm run test:rules`) | 62 passed (2 new: picking a valid team, changing only in the lobby, host moves; no team in a game without teams) |
 | Team end-to-end (`npm run test:e2e:teams`) | See below |
 
+## Phase 4: series (tournaments) (2026-12-17)
+
+- [x] 2026-12-17 Series. A series groups several games with a running total, for example the weekly quizzes of
+  a course. In the hosting dialog, "Part of a series" picks an existing series or makes a new one by title; past
+  games can be added later on the series page (`/play/series/:id`, up to 60 games), and a game can be taken out
+  again (the game and its report stay). Each game also remembers its series, so its report links to the
+  standings and "Play again" stays in the same series. Players have a new guest identity in every game, so they
+  are matched by student ID when the game asked for one, otherwise by nickname (case and spacing ignored); the
+  newest name is shown, and someone who joined one game twice keeps their better score. A missed game counts 0
+  out of that game's maximum. Standings show each game's score, the total, the percent of the series maximum,
+  games played and wins. "Bonus marks out of N" turns the percent into marks to two decimals. The Excel and
+  CSV downloads have a Series Standings sheet (a column per game, total, percent, bonus), a Games sheet and an
+  About sheet explaining the matching and the bonus formula. "Show full screen" presents the top three on a
+  podium and the next seven for the class (Escape closes). Entry points: the live quiz home, My quizzes
+  ("Series and bonus marks") and each report of a game in a series. Stored in `series/{id}`, readable and
+  writable by its owner only (rules check the fields, at most 60 games, bonus 0 to 1000). Code:
+  `engine/series.ts`, `export/seriesTables.ts`, `pages/Series.tsx`.
+
+### Verification: series (2026-12-17)
+
+| Check | Result |
+|---|---|
+| Unit tests (`src/play/engine/series.test.ts`) | 5 passed: matching by ID or name, totals in date order, missed games, ties, duplicates, removed players, bonus rounding, export columns |
+| Rules tests (`npm run test:rules`) | 63 passed (1 new: owner only, field and size checks) |
+| Series end-to-end (`npm run test:e2e:series`) | Passed: a new series made while hosting, a second game into it, a third added from the series page, players matched by ID under their newest name, bonus marks, the saved setting, the Excel file, full screen, 390 px without sideways scrolling, no page errors |
+
 ## Next
 
-Phase 4: tournaments across several games, then adventure and arcade modes; Phase 3 leftover (spaced
+Phase 4: adventure and arcade modes (series extras: best N of M, team totals); Phase 3 leftover (spaced
 repetition) waits for Phase 7. See
 `IMPLEMENTATION_PLAN.md`.
