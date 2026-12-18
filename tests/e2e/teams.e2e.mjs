@@ -251,6 +251,24 @@ for (let qi = 0; qi < 2; qi++) {
     await players[1].waitForSelector('[data-team-standings]', { timeout: 10000 })
     await players[1].screenshot({ path: OUT + '/player-leaderboard-bn.png', fullPage: true })
   }
+  // After question 2 the board is a race between the teams.
+  if (qi === 1) {
+    const r = await fetch(`${FS}/games/${gameId}?updateMask.fieldPaths=game.race`, {
+      method: 'PATCH',
+      headers: { Authorization: 'Bearer owner', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ fields: { game: { mapValue: { fields: { race: { booleanValue: true } } } } } }),
+    })
+    await check(r.ok, 'race view switched on')
+    await clickText(host, /স্কোর তালিকা|Leaderboard/)
+    for (const pg of [host, ...players]) await pg.waitForSelector('[data-race]', { timeout: 10000 }).catch(() => fail(`${pg.name}: no race track`))
+    const lanes = await host.$$eval('[data-race-lane]', (ls) => ls.map((l) => l.getAttribute('data-race-lane')))
+    await check(lanes.length === 3 && lanes.every((l) => l.startsWith('team-')), `the race has a lane for each team (${lanes.join(', ')})`)
+    const mine = await dipu.$eval('[data-race-lane].ring-4', (l) => l.getAttribute('data-race-lane')).catch(() => null)
+    await check(mine?.startsWith('team-'), `a player's own team lane stands out (${mine})`)
+    await sleep(1800)
+    await host.screenshot({ path: OUT + '/host-race-teams.png', fullPage: true })
+    await dipu.screenshot({ path: OUT + '/player-race-teams.png', fullPage: true })
+  }
   await clickText(host, /পরের প্রশ্ন|Next question|ফলাফল|Final results/)
 }
 

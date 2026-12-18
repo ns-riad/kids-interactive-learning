@@ -30,7 +30,7 @@ The user-facing app uses its own names and original visuals. It never refers to 
 | Partial credit, negative marking, streak bonus | Done | |
 | Ties share a rank | Done | |
 | Play again with a new PIN | Done | |
-| Tournaments / series with a running total | Done | `/play/series`: games joined when hosting or added later; players matched by student ID or nickname; missed game counts 0; bonus marks out of N; Excel and CSV with a column per game; full-screen standings |
+| Tournaments / series with a running total | Done | `/play/series`: games joined when hosting or added later; players matched by student ID or nickname; missed game counts 0; optional best N of M games; bonus marks out of N; Excel and CSV with a column per game; full-screen standings |
 | Team mode | Done | 2 to 6 colour teams; players pick as they join (and may change in the lobby), the host moves or balances; team score = members' average; standings on the leaderboard, big screen, phones, podium, report, print and exports |
 | Host-independent scoring (server) | Later | Needs the Blaze plan; see KNOWN_LIMITATIONS |
 
@@ -94,7 +94,7 @@ The user-facing app uses its own names and original visuals. It never refers to 
 | Study Zone: solo quizzes, flashcards, spaced repetition (12) | Site (the review page, quizzes and gradebook); live quizzes can be practised alone (Done); in spaced repetition: Phase 3 |
 | Homework: a self-paced link open for a set time, same report (addendum, 12) | Done |
 | Adaptive learning engine (12) | Partial on the site (spaced repetition); Phase 3 |
-| Competitive, adventure, arcade, cooperative modes (11) | Phase 4 |
+| Competitive, adventure, arcade, cooperative modes (11) | Partly: team mode and the race view are done; adventure and cooperative modes are Phase 4 |
 | Presenter, discussion, device-free, shared-screen family modes (11, 18) | Phase 8 |
 | Math, reading, language, chess, coding, science, SEL labs (13) | Phase 5 |
 | Learning worlds, avatars, collectibles (14, 15) | Partial on the site (avatars, stars, stickers); Phase 6 |

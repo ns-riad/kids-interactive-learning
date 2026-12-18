@@ -519,6 +519,26 @@ for (let qi = 0; qi < qs.length; qi++) {
     await check(true, 'the leaderboard shows')
     await screenPage.screenshot({ path: OUT + '/screen-leaderboard.png' })
   }
+  // Race view: the host turns it on, and the board after question 3 shows lanes on every screen.
+  if (qi === 2) {
+    const r = await fetch(`${FS}/games/${gameId}?updateMask.fieldPaths=game.race`, {
+      method: 'PATCH',
+      headers: { ...admin, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ fields: { game: { mapValue: { fields: { race: { booleanValue: true } } } } } }),
+    })
+    await check(r.ok, 'race view switched on')
+    await clickText(host, /স্কোর তালিকা|Leaderboard/)
+    await waitAttr(host, '[data-phase]', 'data-phase', (v) => v === 'leaderboard', 10000, 'leaderboard')
+    for (const pg of [host, screenPage, ...players]) await pg.waitForSelector('[data-race]', { timeout: 10000 }).catch(() => fail(`${pg.name ?? 'screen'}: no race track`))
+    const lanes = await host.$$eval('[data-race-lane]', (ls) => ls.length)
+    await check(lanes === 3, `the race has a lane for each of the 3 players (${lanes})`)
+    const pos = await host.$$eval('[data-race-token]', (ts) => ts.map((t) => Number(t.getAttribute('data-race-token'))))
+    await check(pos[0] > 0 && pos[0] <= 100 && pos.every((p, i) => i === 0 || p <= pos[i - 1]), `tokens stand in score order (${pos.join(', ')} % of the way)`)
+    await sleep(1800)
+    await screenPage.screenshot({ path: OUT + '/screen-race.png' })
+    await players[1].screenshot({ path: OUT + '/player-race.png', fullPage: true })
+    await host.screenshot({ path: OUT + '/host-race.png', fullPage: true })
+  }
   await clickText(host, /পরের প্রশ্ন|Next question|ফলাফল|Final results/)
 }
 

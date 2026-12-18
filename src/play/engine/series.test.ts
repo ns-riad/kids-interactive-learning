@@ -95,4 +95,37 @@ describe('series standings', () => {
     expect(about.rows[0]).toEqual(['Series', 'DLD Lab'])
     expect(seriesTables('x', s, 0)[0].columns.some((c) => c.header.startsWith('Bonus'))).toBe(false)
   })
+
+  it('counts only the best N games by percent, a missed game being the first to go, and ranks by percent', () => {
+    const games = [
+      game('a', 1, 1000, [
+        { nickname: 'Asha', score: 1000, rank: 1 },
+        { nickname: 'Babu', score: 200, rank: 2 },
+      ]),
+      game('b', 2, 2000, [
+        { nickname: 'Asha', score: 500, rank: 2 },
+        { nickname: 'Babu', score: 1800, rank: 1 },
+      ]),
+      game('c', 3, 1000, [{ nickname: 'Babu', score: 900, rank: 1 }]),
+    ]
+    const s = seriesStandings(games, 2)
+    const by = Object.fromEntries(s.rows.map((r) => [r.name, r]))
+    // Asha: 100% and 25% played, c missed (0%): best two are a and b.
+    expect(by.Asha.counted).toEqual([true, true, false])
+    expect([by.Asha.total, by.Asha.max]).toEqual([1500, 3000])
+    // Babu: 20%, 90%, 90%: a is dropped.
+    expect(by.Babu.counted).toEqual([false, true, true])
+    expect([by.Babu.total, by.Babu.max]).toEqual([2700, 3000])
+    expect(by.Babu.percent).toBe(90)
+    expect(s.rows.map((r) => [r.name, r.rank])).toEqual([
+      ['Babu', 1],
+      ['Asha', 2],
+    ])
+    // N at or above the number of games means every game counts.
+    expect(seriesStandings(games, 3).rows.find((r) => r.name === 'Asha')!.counted).toEqual([true, true, true])
+    const [st, , about] = seriesTables('x', s, 0, 2)
+    const ci = st.columns.findIndex((c) => c.header === 'Counted (best 2)')
+    expect(st.rows.find((r) => r[1] === 'Babu')![ci]).toBe('G2 G3')
+    expect(about.rows.find((r) => r[0] === 'Games counted')![1]).toMatch(/best 2 of 3/)
+  })
 })

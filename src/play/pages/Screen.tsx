@@ -11,6 +11,8 @@ import { Center, Leaderboard, Podium, QrCode, TimerRing, useTick } from '../comp
 import { useHostGame } from '../components/useHostGame'
 import { joinUrl } from '../engine/names'
 import { timeLeft } from '../firebase/api'
+import { playerRows, RaceTrack, teamRows } from '../components/Race'
+import { maxScore } from '../engine/score'
 import { TeamDot, TeamStandings, TeamWinner } from '../components/Teams'
 
 export function Screen() {
@@ -99,8 +101,12 @@ function BigScreen() {
     body = (
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 text-2xl">
         <h2 className="text-center text-5xl font-extrabold">{L('স্কোর তালিকা', 'Leaderboard')}</h2>
-        {board?.teams && <TeamStandings rows={board.teams} big />}
-        {board && <Leaderboard rows={board.top.slice(0, board.teams ? 5 : 8)} lang={lang} />}
+        {board && g.game.race ? (
+          <RaceTrack rows={board.teams ? teamRows(board.teams, lang) : playerRows(board.top.slice(0, 6))} max={maxScore(g.questions, g.settings.streak)} big />
+        ) : (
+          board?.teams && <TeamStandings rows={board.teams} big />
+        )}
+        {board && (!g.game.race || board.teams) && <Leaderboard rows={board.top.slice(0, board.teams ? 5 : 8)} lang={lang} />}
       </div>
     )
   else if (phase === 'ended')

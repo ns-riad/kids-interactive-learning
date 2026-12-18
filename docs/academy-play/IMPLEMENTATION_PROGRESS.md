@@ -198,8 +198,31 @@ show as two even tiles from one shared `ScoreCard` in `src/play/components/ui.ts
 | Rules tests (`npm run test:rules`) | 63 passed (1 new: owner only, field and size checks) |
 | Series end-to-end (`npm run test:e2e:series`) | Passed: a new series made while hosting, a second game into it, a third added from the series page, players matched by ID under their newest name, bonus marks, the saved setting, the Excel file, full screen, 390 px without sideways scrolling, no page errors |
 
+## Phase 4: best N of M games and the race view (2026-12-17)
+
+- [x] 2026-12-17 Best N of M. On the series page, "Count the best" keeps each player's N best games by percent
+  of that game's maximum (a missed game is 0 and goes first); totals, percent, ranking and bonus use only the
+  counted games, and the left-out scores are struck through. Ranking is by percent, so players are compared
+  fairly when the games differ in size. Saved as `bestOf` on the series (rules: whole number 0 to 60); the Excel
+  and CSV files add a "Counted (best N)" column and an About line. Team totals across a series are not planned:
+  teams are picked afresh in every game.
+- [x] 2026-12-17 Race view. A new hosting option, "Show it as a race" (also a switch in the lobby), turns the
+  leaderboard between questions into lanes: one lucide vehicle per player, or per team in team mode, that drives
+  from where it stood before the question to its new place, so the biggest gains show at a glance. The finish
+  line is the best possible score for the whole game. The big screen shows the top 6, the host the top 8, and a
+  phone the top 5 plus the player's own lane, which is outlined. Reduced motion shows the positions without
+  movement. Code: `engine/race.ts`, `components/Race.tsx`.
+
+### Verification: best N of M and race view (2026-12-17)
+
+| Check | Result |
+|---|---|
+| Unit tests | `series.test.ts` 6 passed (1 new: counted games, ranking by percent, export column); `race.test.ts` 5 passed (positions, clamping, no maximum, own lane added, one vehicle per lane) |
+| Rules tests (`npm run test:rules`) | 63 passed (series test extended: `bestOf` 1 accepted, 61 and 1.5 refused) |
+| End-to-end | `test:e2e` passed (race lanes for 3 players on host, big screen and phones, tokens in score order); `test:e2e:teams` passed (a lane per team, the player's own team outlined); `test:e2e:series` passed (best 2 of 3 strikes one game per player, a missed game first, setting saved); `test:e2e:homework` passed |
+| Browser | Hosting dialog at 390 px and 1280 px in Bangla and English: the new option shows, no sideways scrolling, no page errors |
+
 ## Next
 
-Phase 4: adventure and arcade modes (series extras: best N of M, team totals); Phase 3 leftover (spaced
-repetition) waits for Phase 7. See
+Phase 4: adventure and cooperative modes; Phase 3 leftover (spaced repetition) waits for Phase 7. See
 `IMPLEMENTATION_PLAN.md`.

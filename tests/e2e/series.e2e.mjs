@@ -283,6 +283,21 @@ await host.screenshot({ path: OUT + '/present-1280.png' })
 await host.keyboard.press('Escape')
 await check(!(await host.$('[data-present-view]')), 'the full-screen standings show and close with Escape')
 
+// Best 2 of 3: each player's weakest game (a missed one first) is struck through and left out.
+await host.select('[data-best-of]', '2')
+await host.waitForFunction(() => document.querySelectorAll('[data-dropped]').length === 3, { timeout: 10000 }).catch(() => fail('best 2 of 3 does not strike one game per player'))
+await check(true, 'best 2 of 3: one game per player is struck through')
+for (let i = 0; i < 40 && (await getDocAdmin(`series/${seriesId}`)).bestOf !== 2; i++) await sleep(200)
+await check((await getDocAdmin(`series/${seriesId}`)).bestOf === 2, 'the best-of choice is saved with the series')
+const rafiDropped = await host.$$eval('[data-standings] tbody tr', (trs) =>
+  trs
+    .find((tr) => tr.children[1].textContent.trim() === 'rafi k')
+    ?.querySelector('[data-dropped]')
+    ?.textContent.trim(),
+)
+await check(rafiDropped === '-', `Rafi's missed game is the one left out (${rafiDropped})`)
+await host.screenshot({ path: OUT + '/series-best-of.png', fullPage: true })
+
 log('6. phone and Bangla')
 const phone = host
 await phone.setViewport({ width: 390, height: 844 })

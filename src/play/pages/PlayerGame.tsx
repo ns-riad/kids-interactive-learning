@@ -16,6 +16,9 @@ import { changeMyTeam, myAnswer, playerWatchBoard, playerWatchGame, submitAnswer
 import { guestUid } from '../firebase/playApp'
 import { HomeworkPlay } from './HomeworkPlay'
 import { offsetKey } from './Join'
+import { playerRows, RaceTrack, teamRows } from '../components/Race'
+import { maxScore } from '../engine/score'
+import { raceTop } from '../engine/race'
 import { TeamDot, TeamPicker, TeamStandings, TeamWinner } from '../components/Teams'
 import { teamName } from '../engine/teams'
 
@@ -310,8 +313,15 @@ export function PlayerGame() {
     body = (
       <div className="mx-auto flex max-w-lg flex-col gap-4 py-6">
         {mine && <ScoreCard score={mine.score} rank={mine.rank} players={board?.players} lang={lang} />}
-        {board?.teams && <TeamStandings rows={board.teams} highlight={me.team} />}
-        {game.game.leaderboard && board && <Leaderboard rows={board.top.slice(0, 5)} highlight={uid} lang={lang} />}
+        {board && game.game.race && board.teams ? (
+          <RaceTrack rows={teamRows(board.teams, lang)} max={maxScore(game.questions, game.settings.streak)} highlight={me.team !== undefined ? `team-${me.team}` : undefined} />
+        ) : (
+          board?.teams && <TeamStandings rows={board.teams} highlight={me.team} />
+        )}
+        {game.game.leaderboard && board && game.game.race && !board.teams && (
+          <RaceTrack rows={playerRows(raceTop(board.top, board.all[uid], 5))} max={maxScore(game.questions, game.settings.streak)} highlight={uid} />
+        )}
+        {game.game.leaderboard && board && (!game.game.race || board.teams) && <Leaderboard rows={board.top.slice(0, 5)} highlight={uid} lang={lang} />}
       </div>
     )
   else if (phase === 'ended')

@@ -116,7 +116,8 @@ service cloud.firestore {
     // A series (tournament) of the owner's games with a running total. Only the owner reads or changes it.
     match /series/{seriesId} {
       function validSeries(d) {
-        return d.keys().hasOnly(['ownerUid', 'title', 'gameIds', 'bonusOutOf', 'createdAt', 'updatedAt'])
+        return d.keys().hasOnly(['ownerUid', 'title', 'gameIds', 'bonusOutOf', 'bestOf', 'createdAt', 'updatedAt'])
+          && (!('bestOf' in d) || (d.bestOf is int && d.bestOf >= 0 && d.bestOf <= 60))
           && d.ownerUid == me() && d.title is string && d.title.size() <= 80
           && d.gameIds is list && d.gameIds.size() <= 60
           && d.bonusOutOf is number && d.bonusOutOf >= 0 && d.bonusOutOf <= 1000;

@@ -49,7 +49,7 @@ export function HostSetup({
   const set = <K extends keyof GameSettings>(k: K, v: GameSettings[K]) => setGs((g) => ({ ...g, [k]: v }))
   const toggle = (k: keyof GameSettings, label: string, help: string) => (
     <label className="flex items-start gap-3 rounded-2xl bg-cream/60 p-3">
-      <input type="checkbox" className="mt-1 size-6 accent-tiger" checked={Boolean(gs[k])} onChange={(e) => set(k, e.target.checked as never)} />
+      <input type="checkbox" className="mt-1 size-6 shrink-0 accent-tiger" checked={Boolean(gs[k])} onChange={(e) => set(k, e.target.checked as never)} />
       <span>
         <b className="text-lg">{label}</b>
         <span className="block text-ink/70">{help}</span>
@@ -161,6 +161,12 @@ export function HostSetup({
               {toggle('approve', L('ঢোকার আগে অনুমতি লাগবে', 'Approve each player'), L('আপনি অনুমতি দিলে তবেই খেলোয়াড় খেলতে পারবে।', 'Players wait until you let them in.'))}
               {toggle('lateJoin', L('দেরিতে যোগ দেওয়া যাবে', 'Allow late joining'), L('খেলা শুরুর পরেও যোগ দেওয়া যাবে।', 'Players can join after the game starts.'))}
               {toggle('leaderboard', L('স্কোর তালিকা দেখাও', 'Show the leaderboard'), L('প্রশ্নের মাঝে সেরা খেলোয়াড়দের দেখাও।', 'Show the top players between questions.'))}
+              {gs.leaderboard &&
+                toggle(
+                  'race',
+                  L('দৌড়ের ট্র্যাক হিসেবে দেখাও', 'Show it as a race'),
+                  L('প্রত্যেকের একটি গাড়ি শেষ দাগের দিকে এগোয়; শেষ দাগ মানে সব প্রশ্নে পুরো নম্বর।', 'Each player drives towards the finish line, which stands for full marks on every question.'),
+                )}
               {toggle('lockWhenAllAnswered', L('সবাই উত্তর দিলে প্রশ্ন বন্ধ', 'Close when everyone has answered'), L('সময় শেষের আগেই ফলাফল দেখাও।', 'Show results without waiting for the timer.'))}
               {toggle('autoAdvance', L('নিজে থেকে এগোবে', 'Move on automatically'), L('ফলাফল আর স্কোর কয়েক সেকেন্ড দেখিয়ে পরের প্রশ্নে যাবে।', 'Show results and scores for a few seconds, then go on.'))}
             </>

@@ -1,6 +1,6 @@
 # Live quiz: implementation plan
 
-Part of the [master plan](../../MASTERPLAN.md). Status: Phase 1 done (2026-12-14); Phase 2b done (2026-12-16); Phase 3 homework, solo practice (2026-12-16) and teacher-marked long answers (2026-12-17) done; Phase 4 team mode and series done (2026-12-17); the rest not started.
+Part of the [master plan](../../MASTERPLAN.md). Status: Phase 1 done (2026-12-14); Phase 2b done (2026-12-16); Phase 3 homework, solo practice (2026-12-16) and teacher-marked long answers (2026-12-17) done; Phase 4 team mode, series with best N of M, and the race view done (2026-12-17); the rest not started.
 
 The master prompt describes a very large learning platform. It is built in phases. Each phase must ship working
 and tested, and must keep the rest of Khelaghor working. Phase 1 is the live quiz described in the addendum; it is
@@ -34,14 +34,19 @@ marking (with partial credit where it makes sense), report columns and tests.
 - [x] Long-form or reflection answers marked by the teacher (2026-12-17).
 - [ ] Live-quiz questions join the site's spaced-repetition review.
 
-## Phase 4: game modes (team mode and series done 2026-12-17)
+## Phase 4: game modes (team mode, series and race view done 2026-12-17)
 
 - [x] Team mode: 2 to 6 colour teams, picked by players as they join, moved or balanced by the host; team score
   is the members' average (2026-12-17).
 - [x] Tournaments across several games: a series with a running total, bonus marks, downloads and a
   full-screen view (2026-12-17).
-- [ ] Series: optional "best N of M games" rule and team totals across a series.
-- [ ] Original adventure and arcade modes that use the same question engine.
+- [x] Series: optional "best N of M games" rule; each player's weakest games are left out (2026-12-17).
+- [x] Race view: the leaderboard between questions as lanes, one vehicle per player or team, moving on by the
+  points just won towards a finish line that stands for full marks (2026-12-17).
+- Not planned: team totals across a series. Teams are picked afresh in every game, so a team has no identity
+  from one game to the next; each game's report keeps its own team standings.
+- [ ] Original adventure mode (a journey map that opens a stop for each right answer) and a cooperative class
+  goal mode, using the same question engine.
 
 The engine already separates questions, marking and scoring, so a mode mostly adds a new host and player view.
 

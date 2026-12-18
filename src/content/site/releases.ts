@@ -11,6 +11,15 @@ export const developer = {
 export const releaseNotes: { date: string; title: Bi; body: Bi; to: string }[] = [
   {
     date: releaseDate,
+    title: { en: 'A race between questions', bn: 'প্রশ্নের মাঝে দৌড়' },
+    body: {
+      en: 'Show the live quiz leaderboard as a race: every player or team drives towards the finish line. A series can now count each player’s best games only.',
+      bn: 'লাইভ কুইজের স্কোর তালিকা দৌড় হিসেবে দেখান: প্রত্যেক খেলোয়াড় বা দল শেষ দাগের দিকে এগোয়। সিরিজে এখন প্রত্যেকের সেরা খেলাগুলোই গোনা যায়।',
+    },
+    to: '/teach',
+  },
+  {
+    date: releaseDate,
     title: { en: 'Series and bonus marks for live quizzes', bn: 'লাইভ কুইজে সিরিজ আর বোনাস নম্বর' },
     body: {
       en: 'Group the quizzes of a course into a series to see a running total, work out bonus marks and download them, or show the standings full screen.',

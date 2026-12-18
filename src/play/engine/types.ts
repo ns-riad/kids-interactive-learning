@@ -199,6 +199,8 @@ export type GameSettings = {
   lockWhenAllAnswered: boolean
   /** Team mode: number of teams (2 to 6), or 0 for everyone on their own. */
   teams: number
+  /** Show the leaderboard as a race: a vehicle per player (or team) driving towards the finish line. */
+  race: boolean
 }
 
 export const defaultGameSettings: GameSettings = {
@@ -211,6 +213,7 @@ export const defaultGameSettings: GameSettings = {
   leaderboard: true,
   lockWhenAllAnswered: true,
   teams: 0,
+  race: false,
 }
 
 export type Phase = 'lobby' | 'countdown' | 'question' | 'paused' | 'locked' | 'reveal' | 'leaderboard' | 'ended'

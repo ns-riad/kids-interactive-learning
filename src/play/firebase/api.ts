@@ -192,7 +192,8 @@ export const newQuizId = () => doc(collection(hostDb(), 'quizzes')).id
 // ---------- series (tournaments) ----------
 
 /** A series of games with a running total (Firestore: series/{id}, owner only). */
-export type SeriesDoc = { id: string; ownerUid: string; title: string; gameIds: string[]; bonusOutOf: number; createdAt: number; updatedAt: number }
+/** `bestOf`: count only each player's best N games (0 = all). */
+export type SeriesDoc = { id: string; ownerUid: string; title: string; gameIds: string[]; bonusOutOf: number; bestOf: number; createdAt: number; updatedAt: number }
 export const SERIES_MAX_GAMES = 60
 
 const toSeries = (id: string, d: DocumentData): SeriesDoc => ({
@@ -201,6 +202,7 @@ const toSeries = (id: string, d: DocumentData): SeriesDoc => ({
   title: d.title ?? '',
   gameIds: d.gameIds ?? [],
   bonusOutOf: d.bonusOutOf ?? 0,
+  bestOf: d.bestOf ?? 0,
   createdAt: d.createdAt ?? 0,
   updatedAt: d.updatedAt ?? 0,
 })
@@ -221,7 +223,7 @@ export async function createSeries(title: string): Promise<string> {
   return ref.id
 }
 
-export const updateSeries = (id: string, patch: Partial<Pick<SeriesDoc, 'title' | 'bonusOutOf'>>) => updateDoc(doc(hostDb(), 'series', id), { ...patch, updatedAt: Date.now() })
+export const updateSeries = (id: string, patch: Partial<Pick<SeriesDoc, 'title' | 'bonusOutOf' | 'bestOf'>>) => updateDoc(doc(hostDb(), 'series', id), { ...patch, updatedAt: Date.now() })
 
 export const addToSeries = (id: string, gameIds: string[]) => updateDoc(doc(hostDb(), 'series', id), { gameIds: arrayUnion(...gameIds), updatedAt: Date.now() })
 

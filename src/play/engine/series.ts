@@ -17,8 +17,11 @@ export type SeriesRow = {
   perGame: (number | null)[]
   /** Percent of the maximum in each game; null when not played. */
   perGamePct: (number | null)[]
+  /** Which games count towards the total ("best N of M"; all of them otherwise). */
+  counted: boolean[]
+  /** Sum of the counted games' scores. */
   total: number
-  /** Sum of every game's maximum (missed games included). */
+  /** Sum of the counted games' maxima (missed games included). */
   max: number
   percent: number
   played: number
@@ -37,7 +40,12 @@ export function playerKey(p: { studentId: string; nickname: string }): string {
   return `name:${p.nickname.trim().toLowerCase().replace(/\s+/g, ' ')}`
 }
 
-export function seriesStandings(gamesIn: SeriesGame[]): SeriesStandings {
+/**
+ * `bestOf` (0 = every game): count only each player's best N games, chosen by their percent of each game's
+ * maximum (a missed game is 0%), the usual "lowest quiz dropped" rule. Players are then ranked by percent,
+ * because the counted maxima can differ from player to player.
+ */
+export function seriesStandings(gamesIn: SeriesGame[], bestOf = 0): SeriesStandings {
   const games = [...gamesIn].sort((a, b) => a.date - b.date)
   const maxOf = games.map((g) => g.report.summary.maxScore)
   const totalMax = maxOf.reduce((a, b) => a + b, 0)
@@ -54,6 +62,7 @@ export function seriesStandings(gamesIn: SeriesGame[]): SeriesStandings {
           studentId: p.studentId,
           perGame: games.map(() => null),
           perGamePct: games.map(() => null),
+          counted: games.map(() => true),
           total: 0,
           max: totalMax,
           percent: 0,
@@ -82,9 +91,21 @@ export function seriesStandings(gamesIn: SeriesGame[]): SeriesStandings {
       }
     }
   })
-  const list = [...rows.values()].map(({ lastDate: _lastDate, ...r }) => ({ ...r, percent: totalMax ? Math.max(0, (r.total / totalMax) * 100) : 0 }))
-  list.sort((a, b) => b.total - a.total || b.played - a.played || a.name.localeCompare(b.name))
-  list.forEach((r, i) => (r.rank = i > 0 && r.total === list[i - 1].total ? list[i - 1].rank : i + 1))
+  const best = bestOf > 0 && bestOf < games.length ? bestOf : 0
+  const list = [...rows.values()].map(({ lastDate: _lastDate, ...r }) => {
+    if (best) {
+      const order = r.perGamePct.map((p, i) => ({ i, p: p ?? 0 })).sort((a, b) => b.p - a.p || a.i - b.i)
+      const keep = new Set(order.slice(0, best).map((x) => x.i))
+      r.counted = games.map((_, i) => keep.has(i))
+      r.total = r.perGame.reduce<number>((a, x, i) => a + (keep.has(i) ? (x ?? 0) : 0), 0)
+      r.max = maxOf.reduce((a, m, i) => a + (keep.has(i) ? m : 0), 0)
+    }
+    return { ...r, percent: r.max ? Math.max(0, (r.total / r.max) * 100) : 0 }
+  })
+  // Ties share a rank (equal total, or equal percent under "best N").
+  const value = (r: SeriesRow) => (best ? Math.round(r.percent * 1000) : r.total)
+  list.sort((a, b) => value(b) - value(a) || b.total - a.total || b.played - a.played || a.name.localeCompare(b.name))
+  list.forEach((r, i) => (r.rank = i > 0 && value(r) === value(list[i - 1]) ? list[i - 1].rank : i + 1))
   return {
     games: games.map((g, i) => ({ id: g.id, title: g.title, date: g.date, max: maxOf[i], players: g.report.players.filter((p) => !p.removed).length })),
     rows: list,

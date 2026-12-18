@@ -209,7 +209,9 @@ d('live quiz rules', () => {
     await assertFails(setDoc(doc(anon('teacher'), 'series/s3'), s)) // guests cannot make one
     await assertFails(setDoc(doc(teacher(), 'series/s4'), { ...s, gameIds: Array.from({ length: 61 }, (_, i) => `g${i}`) }))
     await assertFails(setDoc(doc(teacher(), 'series/s5'), { ...s, extra: true }))
-    await assertSucceeds(updateDoc(doc(teacher(), 'series/s1'), { bonusOutOf: 10, gameIds: ['g1', 'g2'] }))
+    await assertSucceeds(updateDoc(doc(teacher(), 'series/s1'), { bonusOutOf: 10, gameIds: ['g1', 'g2'], bestOf: 1 }))
+    await assertFails(updateDoc(doc(teacher(), 'series/s1'), { bestOf: 61 }))
+    await assertFails(updateDoc(doc(teacher(), 'series/s1'), { bestOf: 1.5 }))
     await assertFails(updateDoc(doc(teacher(), 'series/s1'), { ownerUid: 'other' }))
     await assertFails(updateDoc(doc(teacher('other'), 'series/s1'), { title: 'Mine now' }))
   })

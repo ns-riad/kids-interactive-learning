@@ -134,7 +134,7 @@ function SeriesView() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [load])
 
-  const standings = useMemo(() => (data ? seriesStandings(data.games) : null), [data])
+  const standings = useMemo(() => (data ? seriesStandings(data.games, data.series.bestOf) : null), [data])
   if (!data || !standings)
     return (
       <Page title={L('সিরিজ', 'Series')} backTo="/play/series">
@@ -143,7 +143,7 @@ function SeriesView() {
     )
   const { series } = data
   const out = series.bonusOutOf
-  const tables = () => seriesTables(series.title, standings, out)
+  const tables = () => seriesTables(series.title, standings, out, series.bestOf)
   const save = (patch: Parameters<typeof updateSeries>[1]) => {
     setData({ ...data, series: { ...series, ...patch } })
     updateSeries(series.id, patch).catch((e) => setError(authMessage(e, L)))
@@ -193,10 +193,22 @@ function SeriesView() {
                 data-bonus
               />
             </label>
+            <label className="flex flex-col gap-1 font-bold">
+              {L('যে কয়টি সেরা খেলা গোনা হবে', 'Count the best')}
+              <select className={input} value={series.bestOf} onChange={(e) => save({ bestOf: Number(e.target.value) })} data-best-of>
+                <option value={0}>{L('সব খেলা', 'All games')}</option>
+                {Array.from({ length: Math.max(0, standings.games.length - 1) }, (_, i) => i + 1).map((n) => (
+                  <option key={n} value={n}>
+                    {L(`সেরা ${N(n)}টি (মোট ${N(standings.games.length)})`, `Best ${n} of ${standings.games.length}`)}
+                  </option>
+                ))}
+                {series.bestOf >= standings.games.length && series.bestOf > 0 && <option value={series.bestOf}>{L(`সেরা ${N(series.bestOf)}টি`, `Best ${series.bestOf}`)}</option>}
+              </select>
+            </label>
             <p className="min-w-48 flex-1 text-ink/70">
               {L(
-                'বোনাস = সিরিজের সর্বোচ্চ স্কোরের কত শতাংশ পেয়েছে, গুণ এই নম্বর। বাদ পড়া খেলায় ০। খেলোয়াড় মেলানো হয় শিক্ষার্থী আইডি দিয়ে, না থাকলে নাম দিয়ে।',
-                'Bonus = share of the series maximum, times this number. A missed game counts 0. Players are matched by student ID, or by name when there is none.',
+                'বোনাস = গোনা খেলাগুলোর সর্বোচ্চ স্কোরের কত শতাংশ পেয়েছে, গুণ এই নম্বর। বাদ পড়া খেলায় ০। "সেরা কয়টি" বাছলে প্রত্যেকের সবচেয়ে খারাপ খেলাগুলো বাদ যায়। খেলোয়াড় মেলানো হয় শিক্ষার্থী আইডি দিয়ে, না থাকলে নাম দিয়ে।',
+                'Bonus = share of the maximum of the counted games, times this number. A missed game counts 0. "Count the best" drops each player\'s weakest games. Players are matched by student ID, or by name when there is none.',
               )}
             </p>
           </div>
@@ -330,7 +342,12 @@ function Standings({ s, out }: { s: SeriesStandings; out: number }) {
                 <td className="p-2 font-bold whitespace-nowrap">{r.name}</td>
                 {hasIds && <td className="p-2 whitespace-nowrap text-ink/70">{r.studentId}</td>}
                 {r.perGame.map((x, i) => (
-                  <td key={i} className={`p-2 text-right tabular-nums ${x === null ? 'text-ink/30' : ''}`}>
+                  <td
+                    key={i}
+                    className={`p-2 text-right tabular-nums ${x === null ? 'text-ink/30' : ''} ${r.counted[i] ? '' : x === null ? 'text-ink/20' : 'text-ink/35 line-through'}`}
+                    title={r.counted[i] ? undefined : L('গোনা হয়নি (সেরাগুলোর মধ্যে নেই)', 'Not counted (not among the best)')}
+                    data-dropped={r.counted[i] ? undefined : true}
+                  >
                     {x === null ? '-' : N(x)}
                   </td>
                 ))}
