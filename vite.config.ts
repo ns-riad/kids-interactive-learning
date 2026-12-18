@@ -12,9 +12,14 @@ export default defineConfig({
   build: {
     rolldownOptions: {
       output: {
-        // The Firebase SDK is shared by sign-in, the live quiz and the student registry. Keep it in its
-        // own "firebase" file, which is fetched when first needed (see globIgnores below), not up front.
-        manualChunks: (id) => (/node_modules\/(firebase|@firebase)\//.test(id) ? 'firebase' : undefined),
+        // Keep Firebase in its own on-demand chunk (ignored in globIgnores below), and split
+        // textbook lessons per class so no precached bundle crosses Workbox's 2 MiB limit.
+        manualChunks: (id) => {
+          if (/node_modules\/(firebase|@firebase)\//.test(id)) return 'firebase'
+          const m = /src\/content\/curriculum\/lessons\/(c\d)-/.exec(id)
+          if (m) return `lessons-${m[1]}`
+          return undefined
+        },
       },
     },
   },

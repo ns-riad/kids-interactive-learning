@@ -46,7 +46,8 @@ Counted from the code on 2026-12-17.
 | Class 4 English (`c4-english`) | 18 | 18 | 18 | 108 | 0 | 18 |
 | Class 4 Math (`c4-math`) | 11 | 11 | 11 | 110 | 0 | 11 |
 | Class 4 Science (`c4-science`) | 11 | 11 | 11 | 110 | 0 | 11 |
-| **Total** | **387** | **387** | **387** | **3,519** | **4** | **387** |
+| Class 4 Global Studies (`c4-bgs`) | 14 | 14 | 14 | 140 | 0 | 14 |
+| **Total** | **401** | **401** | **401** | **3,659** | **4** | **401** |
 
 ## Class 3 rollout (2026-12-17)
 
@@ -82,12 +83,14 @@ Add one complete book at a time using the existing reader, activities, quiz, pro
 - [x] Extracted 182 WebP pages from `books/class4/2. Math_G4_Bangla_AY-2026_(in-25)      24.09.25_compressed.pdf`. PDF page 8 is printed page 1; printed page 174 ends Chapter 11. Covers and front matter are not lessons.
 - [x] Science (`c4-science`): all 11 chapters and glossary across 151 printed pages (glossary pp. 149-151 included with chapter 11), key-idea and observation steps, chicken life cycle / moon phases / water cycle drawing steps, 110 chapter-specific questions (germination & pollination, health & hygiene, first aid, matter & changes, energy, motion & force, natural resources, universe & Bangladesh Satellite-1, weather & water cycle, ICT & Scratch block coding), bilingual parent notes and `public/covers/c4-science.webp` shelf thumbnail.
 - [x] Extracted 158 WebP pages from `books/class4/6. Elementary Science TB BV Class IV for 29-09-2025_compressed.pdf`. PDF page 7 is printed page 1; printed pages 149-151 are the glossary (`শব্দকোষ`). Covers and front matter are not lessons.
-- [ ] Remaining Class 4 subjects next: Global Studies and Religion from the supplied PDFs.
+- [x] Global Studies (`c4-bgs`): all 14 chapters and glossary across 116 printed pages (glossary p. 116 included with chapter 14), key-idea and observation steps, Asia map & Bangladesh landform map drawing steps on pp. 49 and 78, 140 chapter-specific questions (environment, religious harmony, gender equality, ethnic communities, 1952-1970 Liberation War background, cultural festivals, Asia diversity, civic rights, moral values, Bangladesh geography, census & density, labour & professions, thrift & saving, disaster readiness), bilingual parent notes and `public/covers/c4-bgs.webp` shelf thumbnail.
+- [x] Extracted 122 WebP pages from `books/class4/5. BGS Class Four, BV outline 25.09.25_compressed.pdf`. PDF page 6 is printed page 1; printed page 116 is the glossary (`শব্দভাণ্ডার`). Covers and front matter are not lessons.
+- [ ] Remaining Class 4 subject next: Religion from the supplied PDF.
 
 ## Done
 
-- [x] Page images for all sixteen books (1,947 PDF page images), lazy-loaded and cached for offline use.
-- [x] Table of contents for all sixteen books; every lesson opens its book pages.
+- [x] Page images for all seventeen books (2,069 PDF page images), lazy-loaded and cached for offline use.
+- [x] Table of contents for all seventeen books; every lesson opens its book pages.
 - [x] Book map with progress and stars per lesson; lessons unlock in order (a grown-up can open all).
 - [x] Lesson player: book pages, steps, quiz, result (stars, points, grade).
 - [x] Page and part buttons (2026-12-17): on a step with several book pages the main orange button reads "Next page"
@@ -99,7 +102,7 @@ Add one complete book at a time using the existing reader, activities, quiz, pro
 - [x] Quiz answers fill the full width on a desktop: one column per answer up to four (rows of 3 or 4 beyond), and a
   row that is not full is centred, on phones too (`.quiz-choices`).
 - [x] Mobile and desktop reader layouts, zoom, page turning, drawing mode on any page.
-- [x] Quizzes for every lesson of all sixteen books (3,519 questions).
+- [x] Quizzes for every lesson of all seventeen books (3,659 questions).
 - [x] Interactive steps for every Bangla, English, Science, Global Studies and Religion lesson.
 - [x] Interactive steps for every Math lesson (16 math step kinds, 1 to 3 steps per lesson) (2026-12-15).
 - [x] Word bank for Bangla with word families per letter and category.

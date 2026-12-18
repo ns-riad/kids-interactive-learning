@@ -583,4 +583,32 @@ const c4Science: Book = {
   ]),
 }
 
-export const books: Book[] = [c1Bangla, c1English, c1Math, c2Bangla, c2English, c2Math, c3Bangla, c3English, c3Math, c3Science, c3Bgs, c3Religion, c4Bangla, c4English, c4Math, c4Science]
+/** Class 4 Bangladesh and Global Studies (বাংলাদেশ ও বিশ্বপরিচয়, চতুর্থ শ্রেণি), 2026: five front-matter pages and 116 teaching and glossary pages across 14 chapters. */
+const c4Bgs: Book = {
+  id: 'c4-bgs',
+  classNo: 4,
+  subject: 'bgs',
+  lang: 'bn',
+  title: { bn: 'বাংলাদেশ ও বিশ্বপরিচয়', en: 'Bangladesh and Global Studies' },
+  pdfPageOffset: 5,
+  pdfPages: 122,
+  lastPage: 116,
+  toc: lessons([
+    [1, 'প্রাকৃতিক ও সামাজিক পরিবেশ', 'Natural and Social Environment'],
+    [9, 'ধর্মীয় সম্প্রীতি', 'Religious Harmony'],
+    [18, 'ছেলে-মেয়ে সমতা', 'Gender Equality'],
+    [25, 'বাংলাদেশের ক্ষুদ্র নৃগোষ্ঠী', 'Ethnic Groups of Bangladesh'],
+    [35, 'বাংলাদেশের মুক্তিযুদ্ধের পটভূমি', 'Background of the Liberation War'],
+    [42, 'বাংলাদেশের চিরায়ত সাংস্কৃতিক উৎসব', 'Traditional Cultural Festivals'],
+    [49, 'এশিয়ার ভৌগোলিক ও সাংস্কৃতিক বৈচিত্র্য', 'Geographical and Cultural Diversity of Asia'],
+    [59, 'সামাজিক দায়িত্ব ও নাগরিক অধিকার', 'Social Responsibility and Civic Rights'],
+    [71, 'নৈতিক ও মানবিক গুণাবলি', 'Moral and Human Qualities'],
+    [77, 'আমাদের দেশ', 'Our Country'],
+    [89, 'বাংলাদেশের জনসংখ্যা', 'Population of Bangladesh'],
+    [95, 'শ্রম ও পেশা', 'Labour and Occupations'],
+    [102, 'অর্থ ও সম্পদ', 'Money and Resources'],
+    [108, 'জরুরি পরিস্থিতি মোকাবিলা', 'Handling Emergencies'],
+  ]),
+}
+
+export const books: Book[] = [c1Bangla, c1English, c1Math, c2Bangla, c2English, c2Math, c3Bangla, c3English, c3Math, c3Science, c3Bgs, c3Religion, c4Bangla, c4English, c4Math, c4Science, c4Bgs]

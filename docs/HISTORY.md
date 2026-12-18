@@ -8,6 +8,8 @@ For any line, `git show <hash> --stat` lists the files it changed.
 
 | Date | Milestone |
 |---|---|
+| 2026-12-17 | Live quiz: Maths answer question type (Phase 5): players type a Boolean or algebra expression and any equivalent one is marked right (truth table, or sample points); helper keys and a live formula preview on phones; a "Try an answer" check in the editor; the right answer shown as a formula at the reveal; template example and spreadsheet import |
+| 2026-12-17 | Added Class 4 Global Studies (`c4-bgs`) with `covers/c4-bgs.webp` shelf thumbnail: 122 page images, all 14 chapters and glossary across 116 teaching pages, key-idea/observation and map drawing steps, 140 chapter-specific questions and bilingual parent notes. |
 | 2026-12-17 | Added Class 4 Science (`c4-science`) with `covers/c4-science.webp` shelf thumbnail: 158 page images, all 11 chapters and glossary across 151 teaching pages, key-idea/observation and drawing steps, 110 chapter-specific questions (including solar system and Scratch block coding) and bilingual parent notes. |
 | 2026-12-17 | Added Class 4 Math (`c4-math`) with `covers/c4-math.webp` shelf thumbnail: 182 page images, all 11 chapters across 174 teaching pages, interactive math steps and dot-paper drawing step on p. 167, 110 chapter-specific questions and bilingual parent notes. |
 | 2026-12-17 | Live quiz template: "New quiz from the template" opens one complete example of every question type to keep and edit, and "From the template" adds chosen types in the editor. Maths in questions (Phase 5): LaTeX between dollar signs drawn as formulas on every screen with KaTeX, loaded only when needed. |
