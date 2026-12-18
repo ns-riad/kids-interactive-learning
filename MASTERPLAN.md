@@ -4,7 +4,7 @@ The single place to see what this project is, what is done and what comes next.
 **Read this file first before any work**, then the module plan you will work on.
 **Update it in the same change** whenever you finish, start or re-plan something (see section 8, "How to work on this project").
 
-Last updated: 2026-12-17 (Class 3 and Class 4 complete across all six subjects with cover thumbnails; book page-jump input and Contents link inside chapters; Bangladeshi grades, synced learner photo, realistic medals, glass navigation, lesson page and quiz buttons; live quiz long answers, team mode, series with bonus marks and best N of M, race view, class goal, class journey; class and book dropdowns for book questions; template quiz; maths formulas in questions; typed maths answers checked for equivalence; truth tables)
+Last updated: 2026-12-17 (Class 3 and Class 4 complete across all six subjects with cover thumbnails; book page-jump input and Contents link inside chapters; standalone `npm run book:import` CLI for zero-LLM PDF extraction and yearly edition updates; Bangladeshi grades, synced learner photo, realistic medals, glass navigation, lesson page and quiz buttons; live quiz long answers, team mode, series with bonus marks and best N of M, race view, class goal, class journey; class and book dropdowns for book questions; template quiz; maths formulas in questions; typed maths answers checked for equivalence; truth tables)
 
 ---
 

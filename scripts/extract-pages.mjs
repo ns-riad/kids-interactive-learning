@@ -10,10 +10,9 @@
  * Output: public/books/<bookId>/p001.webp ... (numbered by PDF page, not printed page;
  * the site converts printed page numbers using each book's pdfPageOffset).
  */
-import { execFileSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { existsSync } from 'node:fs'
 import { join } from 'node:path'
+import { assertPdfTools, renderPdfPages } from './lib/pdfRender.mjs'
 
 const root = new URL('..', import.meta.url).pathname
 const books = {
@@ -40,34 +39,14 @@ const books = {
 const args = process.argv.slice(2)
 const force = args.includes('--force')
 const only = args.filter((a) => !a.startsWith('--'))
-const DPI = 150
-const WIDTH = 1100
-const QUALITY = 72
+assertPdfTools()
 
 for (const [id, rel] of Object.entries(books)) {
   if (only.length && !only.includes(id)) continue
-  const pdf = join(root, rel)
-  if (!existsSync(pdf)) {
+  const pdfPath = join(root, rel)
+  if (!existsSync(pdfPath)) {
     console.warn(`skip ${id}: ${rel} not found`)
     continue
   }
-  const out = join(root, 'public/books', id)
-  mkdirSync(out, { recursive: true })
-  const tmp = mkdtempSync(join(tmpdir(), `pages-${id}-`))
-  try {
-    console.log(`${id}: rendering with Ghostscript...`)
-    execFileSync('gs', ['-q', '-dNOPAUSE', '-dBATCH', '-dSAFER', '-sDEVICE=png16m', `-r${DPI}`,
-      '-dTextAlphaBits=4', '-dGraphicsAlphaBits=4', `-sOutputFile=${join(tmp, 'p%03d.png')}`, pdf])
-    const pngs = readdirSync(tmp).filter((f) => f.endsWith('.png')).sort()
-    let made = 0
-    for (const png of pngs) {
-      const target = join(out, png.replace('.png', '.webp'))
-      if (!force && existsSync(target)) continue
-      execFileSync('magick', [join(tmp, png), '-resize', `${WIDTH}x>`, '-quality', String(QUALITY), '-define', 'webp:method=6', target])
-      made++
-    }
-    console.log(`${id}: ${pngs.length} pages, ${made} written to public/books/${id}/`)
-  } finally {
-    rmSync(tmp, { recursive: true, force: true })
-  }
+  renderPdfPages({ id, pdfPath, outDir: join(root, 'public/books', id), force })
 }

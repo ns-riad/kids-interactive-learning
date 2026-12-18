@@ -11,6 +11,7 @@
     "emoji": "node scripts/fetch-emoji.mjs",
     "voices": "node scripts/generate-voices.mjs",
     "pages": "node scripts/extract-pages.mjs",
+    "book:import": "node scripts/import-book.mjs",
     "test": "vitest run",
     "test:rules": "npx -y firebase-tools@13.35.1 emulators:exec --only firestore --project demo-khelaghor \"vitest run tests/rules\"",
     "test:e2e": "node tests/e2e/live-quiz.e2e.mjs",

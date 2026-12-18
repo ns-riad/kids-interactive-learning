@@ -15,7 +15,8 @@ path and a quiz, and a learning loop that brings back what the child got wrong.
 | Types (Book, Lesson, Step, QuizItem) | `src/content/curriculum/types.ts` |
 | Look-ups (`bookById`, `lessonsOf`, `pageUrl`, `quizItemById`) | `src/content/curriculum/index.ts` |
 | Word bank (word families per letter) | `src/content/wordbank/bn.ts` |
-| Page images (WebP, by PDF page) | `public/books/<bookId>/pNNN.webp`, made by `scripts/extract-pages.mjs` |
+| Page images (WebP, by PDF page) | `public/books/<bookId>/pNNN.webp`, made by `scripts/extract-pages.mjs` or `scripts/import-book.mjs` |
+| Standalone PDF importer / yearly updater | `scripts/import-book.mjs` (`npm run book:import`), pure helpers in `scripts/lib/bookImport.mjs` |
 | Book map, lesson player, reader, steps | `src/pages/BookMap.tsx`, `src/pages/LessonPlayer.tsx`, `src/components/BookPageView.tsx`, `src/components/lesson/Steps.tsx` |
 | Quiz runner | `src/components/QuizSession.tsx` |
 | Spaced repetition, grades | `src/lib/srs.ts`, `src/lib/grades.ts` |
@@ -187,3 +188,7 @@ Lessons (1 to 3 math steps each, plus a teacher note):
 
 - [x] On each book page, Start or Continue and Gradebook sit side by side as two equal buttons (filled and
   outlined), on phones and desktop, instead of a button with a text link on the next line.
+
+### Standalone textbook PDF importer (2026-12-17)
+
+- [x] Added `scripts/import-book.mjs` (`npm run book:import`) + `scripts/lib/bookImport.mjs` + `scripts/lib/pdfRender.mjs` so adding a new textbook PDF or updating an existing book for a new edition year extracts WebPs (`public/books/<id>/pNNN.webp`), creates `public/covers/<id>.webp`, partitions chapters from a plain-text/JSON TOC (`@unit` supported), and updates `scripts/extract-pages.mjs`, `types.ts`, `shelf.ts`, and `books.ts` without manual code edits or an LLM; updated `content.test.ts` so page-only imported books pass page/TOC/image checks before optional interactive lessons are authored.

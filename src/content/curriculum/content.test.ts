@@ -6,7 +6,7 @@ import { activities } from '../activities'
 import { banglaConsonants, banglaVowels } from '../bangla-alphabet'
 import { englishLetters } from '../english-alphabet'
 import { bnQuizWords, enQuizWords, preschoolQuizzes } from '../preschool-quiz'
-import { books, lessonsOf, quizItemById } from './index'
+import { books, lessonContent, lessonsOf, quizItemById } from './index'
 import { checkMathStep, isMathStep } from './mathSteps'
 import type { Book, Choice, Pic } from './types'
 
@@ -48,8 +48,10 @@ describe('quiz items', () => {
     }
   })
 
-  it('every lesson of every book has a quiz of at least 5 questions', () => {
-    const short = books.flatMap((b) => lessonsOf(b).filter((l) => (l.content?.quiz?.length ?? 0) < 5).map((l) => `${l.id} ${l.title.en} (${l.content?.quiz?.length ?? 0})`))
+  it('every lesson of every book with interactive content has a quiz of at least 5 questions', () => {
+    const short = books
+      .filter((b) => Boolean(lessonContent[b.id]))
+      .flatMap((b) => lessonsOf(b).filter((l) => (l.content?.quiz?.length ?? 0) < 5).map((l) => `${l.id} ${l.title.en} (${l.content?.quiz?.length ?? 0})`))
     expect(short).toEqual([])
   })
 
@@ -114,7 +116,7 @@ describe('Pre-School quizzes', () => {
 })
 
 describe('math lessons', () => {
-  const math = books.filter((b) => b.subject === 'math').flatMap((b) => lessonsOf(b))
+  const math = books.filter((b) => b.subject === 'math' && Boolean(lessonContent[b.id])).flatMap((b) => lessonsOf(b))
 
   it('every math lesson has 1 to 3 interactive math steps and a teacher note', () => {
     for (const l of math) {

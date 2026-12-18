@@ -73,13 +73,19 @@ e.g. `http://localhost:5173/?now=+1d#/review`.
   flower, bird, food...) and a picture: an emoji, or a crop of a book page (`b1(page, x, y, w, h)` in
   percent of the page).
 
-`npm test` checks that every lesson page exists, every lesson has a quiz of at least 5 questions,
+`npm test` checks that every lesson page exists, every book with interactive lessons has a quiz of at least 5 questions per lesson,
 quiz ids are unique and answers are valid.
 
-**Book pages:** the PDFs go in `books/class1/`, `books/class2/` and `books/class3/` (not uploaded to git). Run
-`npm run pages` (needs `brew install ghostscript imagemagick`) to make the WebP pages in
-`public/books/<bookId>/`, numbered by PDF page. Each book's `pdfPageOffset` converts printed page
-numbers.
+**Book pages and adding/updating books:** Textbook PDFs go in `books/class1/` .. `books/class5/` (not uploaded to git).
+
+- To render pages from already-registered PDFs: run `npm run pages` (needs `brew install ghostscript imagemagick`), which writes WebP images in `public/books/<bookId>/` numbered by PDF page (`p001.webp`, `p002.webp`, ...). Each book's `pdfPageOffset` maps printed page numbers to PDF pages.
+- To add a brand-new PDF textbook or update an existing book for a new academic year without editing TypeScript by hand, use `npm run book:import`:
+  1. Extract WebP pages and cover first so you can open `public/books/<id>/p001.webp..p010.webp` to read the printed TOC, `offset`, and `lastPage`:
+     `npm run book:import -- --id c5-bangla --pdf "books/class5/<file>.pdf" --extract-only`
+     `npm run book:import -- --id c5-bangla --pdf "books/class5/<file>.pdf" --scaffold-toc toc-c5-bangla.txt`
+  2. Fill in `toc-c5-bangla.txt` (`<startPage> | <Bangla title> | <English title>`), then register the book:
+     `npm run book:import -- --id c5-bangla --pdf "books/class5/<file>.pdf" --offset <n> --last-page <n> --toc toc-c5-bangla.txt --skip-render`
+  3. Or run `npm run book:import` with no flags for the interactive wizard. Run `npm run book:import -- --help` for all options (`--force` for yearly PDF replacements, `--config`, `--dry-run`).
 
 **Free games** are plain data in [`src/content/`](src/content/):
 
