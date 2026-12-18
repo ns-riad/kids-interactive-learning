@@ -464,4 +464,41 @@ const c3Religion: Book = {
   ]),
 }
 
-export const books: Book[] = [c1Bangla, c1English, c1Math, c2Bangla, c2English, c2Math, c3Bangla, c3English, c3Math, c3Science, c3Bgs, c3Religion]
+/** Class 4 Amar Bangla Boi (আমার বাংলা বই, চতুর্থ শ্রেণি), 2026: nine front-matter pages and 123 teaching pages plus closing review page across 23 lessons. */
+const c4Bangla: Book = {
+  id: 'c4-bangla',
+  classNo: 4,
+  subject: 'bangla',
+  lang: 'bn',
+  title: { bn: 'আমার বাংলা বই', en: 'My Bangla Book' },
+  pdfPageOffset: 9,
+  pdfPages: 134,
+  lastPage: 124,
+  toc: lessons([
+    [1, 'রূপময় বাংলাদেশ', 'Colorful Bangladesh'],
+    [7, 'কেমন বড়াই', 'What Bragging'],
+    [11, 'শুভেচ্ছা জানাই', 'Wishing Well'],
+    [16, 'ভাষার খেলা', 'Language Games'],
+    [22, 'জন্মেছি এই দেশে', 'Born in This Land'],
+    [27, 'দোয়েল পাখি', 'The Magpie-Robin'],
+    [34, 'একুশের কবিতা', 'Poem of Ekushey'],
+    [38, 'চিল ও বিড়াল', 'The Kite and the Cat'],
+    [44, 'বৃষ্টির ছড়া', 'Rhyme of Rain'],
+    [48, 'ময়নামতি', 'Mainamati'],
+    [56, 'বাঘখেকো শিয়ালের ছানা', 'The Tiger-Eating Fox Cubs'],
+    [63, 'কাজলা দিদি', 'Kajla Didi'],
+    [68, 'দানবীর মুহসিন', 'Philanthropist Muhsin'],
+    [73, 'অমল ও দইওয়ালা', 'Amal and the Curd-Seller'],
+    [79, 'প্রিয় স্বাধীনতা', 'Dear Independence'],
+    [83, 'সোনার থালা', 'The Golden Plate'],
+    [89, 'লিচু-চোর', 'The Litchi Thief'],
+    [94, 'মহীয়সী নারী', 'The Noble Woman'],
+    [99, 'লাল জামা', 'The Red Shirt'],
+    [104, 'চারদিকে দেখি', 'Looking Around'],
+    [109, 'ভয় পেয়ো না', 'Do Not Be Afraid'],
+    [113, 'খলিফা উমর (রা)', 'Caliph Umar (RA)'],
+    [120, 'পাঠাগারের সদস্য হই', 'Joining the Library'],
+  ]),
+}
+
+export const books: Book[] = [c1Bangla, c1English, c1Math, c2Bangla, c2English, c2Math, c3Bangla, c3English, c3Math, c3Science, c3Bgs, c3Religion, c4Bangla]

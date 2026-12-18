@@ -8,6 +8,7 @@ For any line, `git show <hash> --stat` lists the files it changed.
 
 | Date | Milestone |
 |---|---|
+| 2026-12-17 | Added Class 4 Bangla (`c4-bangla`) with `covers/c4-bangla.webp` shelf thumbnail: 134 page images, all 23 lessons across 124 pages (123 teaching pages plus closing review page), reading/discussion steps, favourite-lesson drawing step on p. 124, 138 chapter-specific questions and bilingual parent notes. |
 | 2026-12-17 | Live quiz class goal (cooperative mode): the host sets a target of 50 to 90 percent and one bar shows the class average against it after each question and at the end, on every screen. Book pages on desktop: the drawing tools now open right under "Draw and colour" and push the Quiz and Next part card down, in every class's books. |
 | 2026-12-17 | Added Class 3 Religion (`c3-religion`, Islam Education) and the `religion` subject: 74 page images, all 5 chapters across 68 teaching pages, key-idea/discussion steps, nature drawing step on p. 64, 60 chapter-specific questions, bilingual parent notes, plus subject styles, achievements and leaderboard/analytics wiring. All six Class 3 textbooks are now live. |
 | 2026-12-17 | Added Class 3 Global Studies (`c3-bgs`) and the `bgs` subject: 118 page images, all 12 chapters and glossary across 112 teaching pages, key-idea/observation steps, continent map drawing, 120 chapter-specific questions, bilingual parent notes, plus subject styles, achievements and leaderboard/analytics wiring. |

@@ -46,6 +46,7 @@ const covers: Partial<Record<`${ClassNo}-${ShelfSubject}`, string>> = {
   '3-science': 'covers/c3-science.webp',
   '3-bgs': 'covers/c3-bgs.webp',
   '3-religion': 'covers/c3-religion.webp',
+  '4-bangla': 'covers/c4-bangla.webp',
 }
 
 export type ShelfItem = { classNo: ClassNo; subject: ShelfSubject; book?: Book; cover?: string }
