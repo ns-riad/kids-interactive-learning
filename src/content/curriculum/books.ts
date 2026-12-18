@@ -419,4 +419,30 @@ const c3Science: Book = {
   ]),
 }
 
-export const books: Book[] = [c1Bangla, c1English, c1Math, c2Bangla, c2English, c2Math, c3Bangla, c3English, c3Math, c3Science]
+/** Class 3 Bangladesh and Global Studies, 2026: five front-matter pages and 112 teaching pages across 12 chapters (glossary on p. 112). */
+const c3Bgs: Book = {
+  id: 'c3-bgs',
+  classNo: 3,
+  subject: 'bgs',
+  lang: 'bn',
+  title: { bn: 'বাংলাদেশ ও বিশ্বপরিচয়', en: 'Bangladesh and Global Studies' },
+  pdfPageOffset: 5,
+  pdfPages: 118,
+  lastPage: 112,
+  toc: lessons([
+    [1, 'আমাদের পরিবেশ', 'Our environment'],
+    [12, 'আমরা সবাই মানুষ', 'We are all human'],
+    [21, 'আমাদের ইতিহাস', 'Our history'],
+    [35, 'আমাদের সংস্কৃতি', 'Our culture'],
+    [42, 'মহাদেশ ও মহাসাগর', 'Continents and oceans'],
+    [53, 'পরিবার ও বিদ্যালয়ে শিশুর ভূমিকা', 'Our role in family and school'],
+    [62, 'শিশু অধিকার ও নিরাপত্তা', 'Child rights and safety'],
+    [72, 'নৈতিক ও মানবিক গুণ', 'Moral and human qualities'],
+    [78, 'আমাদের দেশ', 'Our country'],
+    [90, 'বিভিন্ন পেশা', 'Different occupations'],
+    [100, 'টাকার ব্যবহার', 'Using money'],
+    [105, 'জরুরি পরিস্থিতি মোকাবিলা', 'Handling emergencies'],
+  ]),
+}
+
+export const books: Book[] = [c1Bangla, c1English, c1Math, c2Bangla, c2English, c2Math, c3Bangla, c3English, c3Math, c3Science, c3Bgs]

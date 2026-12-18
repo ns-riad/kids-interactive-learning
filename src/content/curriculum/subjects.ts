@@ -7,6 +7,7 @@ export const subjectStyle: Record<Subject, { title: Bi; icon: string; bg: string
   english: { title: { bn: 'ইংরেজি', en: 'English' }, icon: 'A', bg: 'bg-sky', text: 'text-sky' },
   math: { title: { bn: 'গণিত', en: 'Math' }, icon: '১২৩', bg: 'bg-leaf', text: 'text-leaf' },
   science: { title: { bn: 'বিজ্ঞান', en: 'Science' }, icon: 'বি', bg: 'bg-grape', text: 'text-grape' },
+  bgs: { title: { bn: 'বিশ্বপরিচয়', en: 'Global Studies' }, icon: 'বিশ্ব', bg: 'bg-berry', text: 'text-berry' },
 }
 
 const classTitles: Record<ClassNo, Bi> = {

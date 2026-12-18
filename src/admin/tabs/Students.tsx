@@ -274,7 +274,9 @@ function Drawer({ s, onClose, onDeleted }: { s: Student; onClose: () => void; on
                               ? L('গণিত', 'Math')
                               : c === 'science'
                                 ? L('বিজ্ঞান', 'Science')
-                                : c}
+                                : c === 'bgs'
+                                  ? L('বিশ্বপরিচয়', 'Global Studies')
+                                  : c}
                     <b className="num">{f.full(Math.round(r.r))}</b>
                     <span className="num text-xs text-[var(--text-secondary)]">({r.n >= PROVISIONAL ? L(`${f.digits(String(r.n))}টি`, `${r.n} played`) : L('স্থির হচ্ছে', 'settling')})</span>
                   </span>

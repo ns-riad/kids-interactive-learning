@@ -13,7 +13,7 @@
 import { ratingScores } from './ratings.mjs'
 
 export const PERIODS = ['week', 'month', 'all']
-export const SUBJECTS = ['bangla', 'english', 'math', 'science']
+export const SUBJECTS = ['bangla', 'english', 'math', 'science', 'bgs']
 export const TOP = 20
 const LADDER_MAX = 200
 
