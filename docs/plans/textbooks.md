@@ -104,6 +104,7 @@ Add one complete book at a time using the existing reader, activities, quiz, pro
 - [x] Quiz answers fill the full width on a desktop: one column per answer up to four (rows of 3 or 4 beyond), and a
   row that is not full is centred, on phones too (`.quiz-choices`).
 - [x] Mobile and desktop reader layouts, zoom, page turning, drawing mode on any page.
+- [x] Whole-book page jump & Contents navigation (2026-12-17): editable page-number field (accepting both Bangla and English digits) in the book reader controls and on each book's Contents page (`/book/:bookId`) jumps to any printed page `1..lastPage` (opening its lesson directly if unlocked, or a clean whole-book page reader at `/book/:bookId/page/:pageNo` if locked); an explicit Contents (`সূচিপত্র`) button inside every chapter (desktop side panel and mobile/step top bar) returns directly to `/book/:bookId`.
 - [x] Quizzes for every lesson of all eighteen books (3,719 questions).
 - [x] Interactive steps for every Bangla, English, Science, Global Studies and Religion lesson.
 - [x] Interactive steps for every Math lesson (16 math step kinds, 1 to 3 steps per lesson) (2026-12-15).

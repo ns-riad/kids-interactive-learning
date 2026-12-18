@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, BookOpen, Check, CircleHelp, Gamepad2, Lightbulb, Lock, SkipForward, Star, Telescope, UserRound } from 'lucide-react'
+import { ArrowLeft, ArrowRight, BookOpen, Check, CircleHelp, Gamepad2, Lightbulb, List, Lock, SkipForward, Star, Telescope, UserRound } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
@@ -10,12 +10,13 @@ import { Page } from '../components/Page'
 import { QuizSession } from '../components/QuizSession'
 import { activities } from '../content/activities'
 import { bookById, lessonsOf } from '../content/curriculum'
+import { parsePageNumber } from '../content/numbers'
 import type { Lesson, QuizItem, Step } from '../content/curriculum/types'
 import { isMathStep, mathStepLabels } from '../content/curriculum/mathSteps'
 import { useT } from '../i18n/useT'
 import { now } from '../lib/clock'
 import { cardQuizItems, cardsFor, useCardCache } from '../lib/customCards'
-import { isUnlocked, lessonTitle } from '../lib/learning'
+import { bookPagePath, isUnlocked, lessonTitle } from '../lib/learning'
 import { useTeaching } from '../lib/teaching'
 import { useKid, useProgress, useStore } from '../lib/progress/ProgressContext'
 import { stopSpeaking } from '../lib/speech'
@@ -84,16 +85,31 @@ function Player({ lesson }: { lesson: Lesson }) {
   )
   const quizIndex = steps.findIndex((s) => s.kind === 'quiz')
   const [notesOpen, setNotesOpen] = useState(false)
-  // ?step=quiz opens the quiz straight away.
+  const initialPage = parsePageNumber(params.get('page') ?? '')
+  const initialPageIdx = initialPage !== null ? lesson.pages.indexOf(initialPage) : -1
+  // ?step=quiz opens the quiz straight away; ?page=<n> opens on that printed page.
   const [index, setIndex] = useState(() => (params.get('step') === 'quiz' && quizIndex > 0 ? quizIndex : 0))
   const current = steps[Math.min(index, steps.length - 1)]
   const reader = current.kind === 'pages' || (current.kind === 'step' && current.step.kind === 'draw')
   // Book pages shown in a step (the lesson pages, or the pages of a drawing step), turned by the main button.
   const pagesOf = (s: PlayerStep | undefined) => (s?.kind === 'pages' ? lesson.pages : s?.kind === 'step' && s.step.kind === 'draw' ? s.step.pages : [])
-  const [pageI, setPageI] = useState(0)
+  const [pageI, setPageI] = useState(() => (initialPageIdx >= 0 ? initialPageIdx : 0))
   const pageCount = pagesOf(current).length
   const pageAt = Math.min(pageI, Math.max(0, pageCount - 1))
   const morePages = pageAt < pageCount - 1
+
+  const jumpBookPage = (targetPage: number) => {
+    stopSpeaking()
+    setNotesOpen(false)
+    const inCurrent = lesson.pages.indexOf(targetPage)
+    if (inCurrent >= 0) {
+      setIndex(0)
+      setPageI(inCurrent)
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+      return
+    }
+    navigate(bookPagePath(book, targetPage, kid, settings, !!teaching))
+  }
 
   useEffect(() => store.openedLesson(lesson.id), [store, lesson.id])
   useEffect(() => {
@@ -136,17 +152,27 @@ function Player({ lesson }: { lesson: Lesson }) {
 
   const progress = (
     <div className="lesson-progress sticky top-16 z-10 -mx-3 bg-cream/85 px-3 pt-1 pb-2 backdrop-blur sm:-mx-6 sm:px-6">
-      <div className="flex gap-1.5">
-        {steps.map((s, i) => (
-          <button
-            key={i}
-            onClick={() => go(i)}
-            aria-current={i === index ? 'step' : undefined}
-            aria-label={stepLabel(s, L, pick)}
-            title={stepLabel(s, L, pick)}
-            className={`h-3 flex-1 rounded-full transition-colors ${i < index ? 'bg-leaf' : i === index ? 'bg-tiger' : 'bg-ink/10 hover:bg-ink/20'}`}
-          />
-        ))}
+      <div className="flex items-center gap-2">
+        <Link
+          to={back}
+          onClick={stopSpeaking}
+          className="lesson-contents-pill lift flex shrink-0 items-center gap-1 rounded-full bg-white px-2.5 py-1 text-xs font-bold text-ink/80 shadow-sm sm:px-3 sm:text-sm"
+        >
+          <List size={14} className="shrink-0" />
+          <span>{L('সূচিপত্র', 'Contents')}</span>
+        </Link>
+        <div className="flex flex-1 gap-1.5">
+          {steps.map((s, i) => (
+            <button
+              key={i}
+              onClick={() => go(i)}
+              aria-current={i === index ? 'step' : undefined}
+              aria-label={stepLabel(s, L, pick)}
+              title={stepLabel(s, L, pick)}
+              className={`h-3 flex-1 rounded-full transition-colors ${i < index ? 'bg-leaf' : i === index ? 'bg-tiger' : 'bg-ink/10 hover:bg-ink/20'}`}
+            />
+          ))}
+        </div>
       </div>
       <p className="mt-1 text-center text-lg font-bold text-ink/70">{stepLabel(current, L, pick)}</p>
     </div>
@@ -197,7 +223,7 @@ function Player({ lesson }: { lesson: Lesson }) {
         {reader && progress}
         {current.kind === 'pages' && (
           <div className="reader-pages flex flex-col gap-3">
-            <BookPageView book={book} pages={lesson.pages} index={pageAt} onIndex={setPageI} />
+            <BookPageView book={book} pages={lesson.pages} index={pageAt} onIndex={setPageI} onJumpPage={jumpBookPage} />
             {notesOpen && content?.teacherNotes && (
               <p id="teacher-notes" className="rounded-3xl bg-white p-4 text-lg shadow">
                 <b className="flex items-center gap-2 text-grape">
@@ -214,8 +240,15 @@ function Player({ lesson }: { lesson: Lesson }) {
           </div>
         )}
 
-        {current.kind === 'step' && <StepView step={current.step} lessonId={lesson.id} book={book.id} lang={book.lang} page={pageAt} onPage={setPageI} />}
-        {reader && jumps.length > 0 && <div className="reader-jumps">{jumps}</div>}
+        {current.kind === 'step' && <StepView step={current.step} lessonId={lesson.id} book={book.id} lang={book.lang} page={pageAt} onPage={setPageI} onJumpPage={jumpBookPage} />}
+        {reader && (
+          <div className="reader-jumps">
+            {jumps}
+            <Link to={back} onClick={stopSpeaking} className={`jump-contents ${jumpBtn}`}>
+              <List size={20} /> <span className="jump-label">{L('সূচিপত্র', 'Contents')}</span>
+            </Link>
+          </div>
+        )}
 
         {current.kind === 'teacher' && <TeacherCardsStep cards={cards} lessonId={lesson.id} />}
 
@@ -351,4 +384,91 @@ function LessonQuiz({ all, lessonId, onDone, onRestart }: { all: QuizItem[]; les
     return (nCards ? ids.sort(() => Math.random() - 0.5) : ids).map((id) => byId.get(id)!)
   })
   return <QuizSession items={items} lessonId={lessonId} onDone={onDone} onRestart={onRestart} />
+}
+
+/** Whole-book page reader used when jumping to a printed page in a locked lesson. */
+export function BookPageReader() {
+  const { bookId = '', pageNo = '' } = useParams()
+  const book = bookById(bookId)
+  const { L, N, pick } = useT()
+  const { settings } = useProgress()
+  const kid = useKid()
+  const teaching = useTeaching()
+  const navigate = useNavigate()
+  const allPages = useMemo(() => (book ? Array.from({ length: book.lastPage }, (_, i) => i + 1) : []), [book])
+
+  if (!book) return <Navigate to="/" replace />
+
+  const parsed = parsePageNumber(pageNo) ?? 1
+  const currentPage = Math.max(1, Math.min(book.lastPage, parsed))
+  const lessons = lessonsOf(book)
+  const targetLesson = lessons.find((l) => l.pages.includes(currentPage))
+  const canOpenLesson = !!targetLesson && (isUnlocked(targetLesson, kid, settings) || !!teaching)
+  const back = `/book/${book.id}`
+
+  const openPage = (rawPage: number) => {
+    stopSpeaking()
+    const clamped = Math.max(1, Math.min(book.lastPage, rawPage))
+    const target = lessons.find((l) => l.pages.includes(clamped))
+    if (target && (isUnlocked(target, kid, settings) || teaching)) {
+      navigate(`/book/${book.id}/${target.no}?page=${clamped}`)
+      return
+    }
+    navigate(`/book/${book.id}/page/${clamped}`, { replace: true })
+  }
+
+  return (
+    <Page title={`${pick(book.title)} · ${L('পৃ.', 'p.')} ${N(currentPage)}`} backTo={back} className={`lesson-reader pb-10 ${teaching ? 'is-teaching' : ''}`}>
+      <motion.section key={book.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="py-3">
+        <div className="lesson-progress sticky top-16 z-10 -mx-3 bg-cream/85 px-3 pt-1 pb-2 backdrop-blur sm:-mx-6 sm:px-6">
+          <div className="flex items-center gap-2">
+            <Link to={back} onClick={stopSpeaking} className="lesson-contents-pill lift flex shrink-0 items-center gap-1 rounded-full bg-white px-2.5 py-1 text-xs font-bold text-ink/80 shadow-sm sm:px-3 sm:text-sm">
+              <List size={14} className="shrink-0" />
+              <span>{L('সূচিপত্র', 'Contents')}</span>
+            </Link>
+            <span className="truncate text-sm font-bold text-ink/65 lg:hidden">{targetLesson ? lessonTitle(targetLesson, L, N, pick) : pick(book.title)}</span>
+          </div>
+          <p className="mt-1 text-center text-base font-bold text-ink/70">{targetLesson ? lessonTitle(targetLesson, L, N, pick) : L('বইয়ের পাতা', 'Book page')}</p>
+        </div>
+
+        <div className="reader-pages flex flex-col gap-3">
+          <BookPageView book={book} pages={allPages} index={currentPage - 1} onIndex={(idx) => openPage(idx + 1)} onJumpPage={openPage} />
+        </div>
+
+        <div className="reader-jumps">
+          {canOpenLesson ? (
+            <Link to={`/book/${book.id}/${targetLesson.no}?page=${currentPage}`} className="lift flex items-center justify-center gap-2 rounded-full bg-grape font-bold text-white shadow [&>svg]:shrink-0">
+              <BookOpen size={20} /> <span className="jump-label">{L('পাঠ ও কুইজে যান', 'Open lesson & quiz')}</span>
+            </Link>
+          ) : (
+            <p className="flex items-start gap-2 rounded-2xl bg-cream px-3 py-2 text-sm text-ink/70">
+              <Lock size={15} className="mt-0.5 shrink-0 text-grape" />
+              <span>{L('এই পাঠের কুইজ ও খেলা খুলতে আগের পাঠটি শেষ করুন।', 'Finish the earlier lesson to unlock this chapter’s activities & quiz.')}</span>
+            </p>
+          )}
+          <Link to={back} onClick={stopSpeaking} className="jump-contents lift flex items-center justify-center gap-2 rounded-full font-bold shadow [&>svg]:shrink-0">
+            <List size={20} /> <span className="jump-label">{L('সূচিপত্র', 'Contents')}</span>
+          </Link>
+        </div>
+      </motion.section>
+
+      <div className="lesson-actions flex items-center justify-between gap-2 pb-6">
+        <button
+          onClick={() => openPage(currentPage - 1)}
+          disabled={currentPage <= 1}
+          aria-label={L('আগের পৃষ্ঠা', 'Previous page')}
+          className="lift flex items-center gap-2 rounded-full bg-white px-4 py-3 text-xl font-bold shadow disabled:invisible sm:px-5"
+        >
+          <ArrowLeft size={22} /> <span className="hidden sm:inline">{L('আগের পৃষ্ঠা', 'Prev page')}</span>
+        </button>
+        <button
+          onClick={() => openPage(currentPage + 1)}
+          disabled={currentPage >= book.lastPage}
+          className="lift flex items-center gap-2 rounded-full bg-tiger px-5 py-3 text-xl font-bold whitespace-nowrap text-white shadow disabled:invisible sm:px-6"
+        >
+          {L('পরের পৃষ্ঠা', 'Next page')} <ArrowRight size={22} />
+        </button>
+      </div>
+    </Page>
+  )
 }

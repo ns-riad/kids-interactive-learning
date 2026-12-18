@@ -1,12 +1,14 @@
-import { BookOpen, CircleHelp, ClipboardList, Lock, Sparkles, Star } from 'lucide-react'
+import { ArrowRight, BookOpen, CircleHelp, ClipboardList, Lock, Sparkles, Star } from 'lucide-react'
 import { motion, useReducedMotion } from 'framer-motion'
-import { Fragment } from 'react'
-import { Link, Navigate, useParams } from 'react-router-dom'
+import { Fragment, useState, type FormEvent } from 'react'
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { Page } from '../components/Page'
 import { bookById, coverUrl, lessonsOf } from '../content/curriculum'
+import { parsePageNumber } from '../content/numbers'
 import { classTitle, subjectStyle } from '../content/curriculum/subjects'
 import { useT } from '../i18n/useT'
-import { bookProgress, isDone, isUnlocked, lessonMastery, nextLesson } from '../lib/learning'
+import { bookPagePath, bookProgress, isDone, isUnlocked, lessonMastery, nextLesson } from '../lib/learning'
+import { useTeaching } from '../lib/teaching'
 import { useKid, useProgress } from '../lib/progress/ProgressContext'
 
 /** A book as a path of lessons, like a map: done lessons have stars, the next one glows. */
@@ -16,7 +18,10 @@ export function BookMap() {
   const { L, N, pick } = useT()
   const { settings } = useProgress()
   const kid = useKid()
+  const teaching = useTeaching()
+  const navigate = useNavigate()
   const reduce = useReducedMotion()
+  const [pageDraft, setPageDraft] = useState('')
   if (!book) return <Navigate to="/" replace />
 
   const style = subjectStyle[book.subject]
@@ -24,6 +29,13 @@ export function BookMap() {
   const prog = bookProgress(book, kid)
   const upNext = nextLesson(book, kid)
   const num = (n: number) => (book.lang === 'bn' ? N(n) : String(n))
+
+  const jumpPage = (e: FormEvent) => {
+    e.preventDefault()
+    const parsed = parsePageNumber(pageDraft)
+    if (parsed === null) return
+    navigate(bookPagePath(book, parsed, kid, settings, !!teaching))
+  }
 
   return (
     <Page title={`${pick(style.title)} · ${pick(classTitle(book.classNo))}`} backTo="/">
@@ -57,6 +69,25 @@ export function BookMap() {
             <ClipboardList size={20} className="shrink-0" /> {L('গ্রেডবুক', 'Gradebook')}
           </Link>
         </div>
+        <form onSubmit={jumpPage} className="flex items-center justify-between gap-2 rounded-2xl bg-cream/70 px-3 py-2">
+          <label htmlFor="book-page-jump" className="min-w-0 truncate text-sm font-bold text-ink/75 sm:text-base">
+            {L(`পৃষ্ঠায় যান (১-${N(book.lastPage)})`, `Go to page (1-${book.lastPage})`)}
+          </label>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <input
+              id="book-page-jump"
+              type="text"
+              inputMode="numeric"
+              value={pageDraft}
+              onChange={(e) => setPageDraft(e.target.value)}
+              placeholder={L(`১-${N(book.lastPage)}`, `1-${book.lastPage}`)}
+              className="w-16 rounded-xl border border-ink/15 bg-white px-2 py-1 text-center text-base font-bold focus:border-tiger focus:outline-none focus:ring-2 focus:ring-tiger/30 sm:w-20 sm:px-2.5"
+            />
+            <button type="submit" className="lift flex items-center gap-1 rounded-xl bg-tiger px-3 py-1 text-sm font-bold text-white shadow-sm sm:text-base">
+              {L('যান', 'Go')} <ArrowRight size={16} />
+            </button>
+          </div>
+        </form>
       </section>
 
       <ol className="relative mx-auto mt-6 flex max-w-xl flex-col gap-3 pb-10">

@@ -39,3 +39,11 @@ export function lessonTitle(l: Lesson, L: (bn: string, en: string) => string, N:
   const prefix = l.unit && l.unitLesson ? L(`ইউনিট ${N(l.unit.no)}, পাঠ ${N(l.unitLesson)}`, `Unit ${l.unit.no}, lesson ${l.unitLesson}`) : L(`পাঠ ${N(l.no)}`, `Lesson ${l.no}`)
   return `${prefix}: ${pick(l.title)}`
 }
+
+/** Route for jumping to any printed page of a book (into its lesson if unlocked, else whole-book page reader). */
+export function bookPagePath(book: Book, rawPage: number, kid: KidProgress, settings: Settings, teaching = false): string {
+  const page = Math.max(1, Math.min(book.lastPage, rawPage))
+  const target = lessonsOf(book).find((l) => l.pages.includes(page))
+  if (target && (isUnlocked(target, kid, settings) || teaching)) return `/book/${book.id}/${target.no}?page=${page}`
+  return `/book/${book.id}/page/${page}`
+}

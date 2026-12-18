@@ -2,7 +2,15 @@
 export type NumberItem = { value: number; bnDigit: string; bnWord: string; enWord: string }
 
 const bnDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯']
+const bnDigitMap: Record<string, string> = { '০': '0', '১': '1', '২': '2', '৩': '3', '৪': '4', '৫': '5', '৬': '6', '৭': '7', '৮': '8', '৯': '9' }
 export const toBnDigits = (n: number) => String(n).replace(/\d/g, (d) => bnDigits[Number(d)])
+
+/** Parse a positive integer typed with English or Bangla digits, or return null. */
+export function parsePageNumber(raw: string): number | null {
+  const ascii = raw.trim().replace(/[০-৯]/g, (d) => bnDigitMap[d])
+  if (!/^\d+$/.test(ascii)) return null
+  return Number(ascii)
+}
 
 const bnWords = [
   'শূন্য', 'এক', 'দুই', 'তিন', 'চার', 'পাঁচ', 'ছয়', 'সাত', 'আট', 'নয়', 'দশ',

@@ -124,18 +124,22 @@
   .book-controls > div:first-child {
     justify-content: space-between;
   }
-  .book-controls > div:first-child > span {
+  .book-controls > div:first-child > :is(span, form) {
     box-shadow: none;
     background: none;
+    padding-inline: 0.25rem;
     white-space: nowrap;
   }
   .book-controls > div:last-child {
     flex-direction: column;
     gap: 0.5rem;
   }
-  .book-controls button {
+  .book-controls button:not(.book-page-go) {
     background: var(--color-cream);
     box-shadow: none;
+  }
+  .lesson-reader .lesson-contents-pill {
+    display: none;
   }
   .book-controls > div:last-child button {
     width: 100%;
@@ -164,7 +168,7 @@
     background: white;
     box-shadow: 0 4px 12px rgb(43 26 16 / 0.1);
   }
-  .reader-jumps button {
+  .reader-jumps :is(button, a) {
     width: 100%;
     min-height: 2.5rem;
     height: auto;
@@ -177,7 +181,8 @@
     display: inline;
   }
   .reader-jumps .jump-notes:not([aria-expanded='true']),
-  .reader-jumps .jump-skip {
+  .reader-jumps .jump-skip,
+  .reader-jumps .jump-contents {
     background: var(--color-cream);
   }
   .reader-jumps .jump-skip {
@@ -337,17 +342,22 @@
   .book-controls {
     inset: calc(-1 * var(--controls-space)) auto auto 50%;
     transform: translateX(-50%);
-    width: max(100%, min(17rem, 100cqw));
+    width: max(100%, min(22rem, 100cqw));
   }
-  .book-controls button {
-    width: 2.5rem;
-    height: 2.5rem;
+  .book-controls button:not(.book-page-go) {
+    width: 2.25rem;
+    height: 2.25rem;
     padding: 0;
   }
-  .book-controls button span {
+  .book-controls button:not(.book-page-go) span {
     display: none;
   }
+  .book-controls .book-page-form {
+    height: 2.25rem;
+    padding-inline: 0.5rem;
+  }
   .book-controls > div > span {
+    height: 2.25rem;
     padding-inline: 0.5rem;
     white-space: nowrap;
   }

@@ -18,7 +18,7 @@ import { MathStepView } from './math/MathStepView'
 const tileColors = ['bg-tiger', 'bg-sky', 'bg-leaf', 'bg-berry', 'bg-grape']
 
 /** One interactive step of a lesson. */
-export function StepView({ step, lessonId, book, lang, page, onPage }: { step: Step; lessonId: string; book: BookId; lang: Lang; page?: number; onPage?: (i: number) => void }) {
+export function StepView({ step, lessonId, book, lang, page, onPage, onJumpPage }: { step: Step; lessonId: string; book: BookId; lang: Lang; page?: number; onPage?: (i: number) => void; onJumpPage?: (printedPage: number) => void }) {
   switch (step.kind) {
     case 'letters':
       return <LettersStep step={step} lessonId={lessonId} book={book} lang={lang} />
@@ -29,7 +29,7 @@ export function StepView({ step, lessonId, book, lang, page, onPage }: { step: S
     case 'trace':
       return <TraceStep step={step} lessonId={lessonId} lang={lang} />
     case 'draw':
-      return <BookPageView book={bookById(book)!} pages={step.pages} startDrawing index={page} onIndex={onPage} />
+      return <BookPageView book={bookById(book)!} pages={step.pages} startDrawing index={page} onIndex={onPage} onJumpPage={onJumpPage} />
     default:
       return <MathStepView step={step} lessonId={lessonId} />
   }

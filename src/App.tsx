@@ -20,7 +20,7 @@ import { FirstWords } from './modules/words/FirstWords'
 import { BookMap } from './pages/BookMap'
 import { Explore } from './pages/Explore'
 import { Gradebook } from './pages/Gradebook'
-import { LessonPlayer } from './pages/LessonPlayer'
+import { BookPageReader, LessonPlayer } from './pages/LessonPlayer'
 import { ModuleHub } from './pages/ModuleHub'
 import { Parents } from './pages/Parents'
 import { Privacy } from './pages/Privacy'
@@ -95,6 +95,7 @@ export default function App() {
             <Route path="/whats-new" element={<WhatsNew />} />
             <Route path="/profiles" element={<Profiles />} />
             <Route path="/book/:bookId" element={<BookMap />} />
+            <Route path="/book/:bookId/page/:pageNo" element={<BookPageReader />} />
             <Route path="/book/:bookId/:no" element={<LessonPlayer />} />
             <Route path="/review" element={<Review />} />
             <Route path="/quizzes" element={<Quizzes />} />
