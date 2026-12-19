@@ -35,7 +35,7 @@ const BN_STOP = new Set(
   ),
 )
 const EN_STOP = new Set(
-  'a an the and or but if then than that this these those is are was were be been being am do does did to of in on at by for with from up down out into over under again once here there when where why how all any both each few more most other some such no nor not only own same so too very can will just should now you your we our they their he she it its his her i me my what which who whom let lets look talk read write answer listen say draw page unit lesson'.split(
+  'a an the and or but if then than that this these those is are was were be been being am do does did to of in on at by for with from up down out into over under again once here there when where why how all any both each few more most other some such no nor not only own same so too very can will just should now you your we our they their he she it its his her i me my what which who whom let lets look talk read write answer listen say draw page unit lesson couldn wouldn shouldn didn doesn isn aren wasn weren haven hasn hadn'.split(
     ' ',
   ),
 )
@@ -81,7 +81,7 @@ const wordsOf = (s) => s.split(/[\s,।?!.;:'"“”‘’()\-–]+/).filter(Boo
 /** Exercise instructions and numbered exercise items are not facts to learn or quiz on. */
 const INSTRUCTION_RE = {
   bn: /(^\(?([কখগঘঙচছজ]|[০-৯\d]{1,2})[.)।]\s)|\/|নিচের|শূন্যস্থান|সঠিক উত্তর|প্রশ্নের উত্তর|উত্তর দিই|(লিখি|বলি|পড়ি|শুনি|আঁকি|মিলাই|বাছাই করি|খুঁজে বের করি|আলোচনা করি)[।!]$/,
-  en: /^(\(?([a-h]|\d{1,2})[.)]\s)|\/|^(write|read|say|talk|match|fill|answer|look|listen|ask|tick|circle|draw|complete|work|copy|choose|find|discuss|practise|practice)\b/i,
+  en: /^(\(?([a-h]|\d{1,2})[.)]\s)|\/|done for you|for example|^example\b|English for Today|^(write|read|say|talk|match|fill|answer|look|listen|ask|tick|circle|draw|complete|work|copy|choose|find|discuss|practise|practice)\b/i,
 }
 
 export function sentencesOf(lines, lang, { minWords = 4, maxWords = 24, minConf = 75 } = {}) {
@@ -92,11 +92,13 @@ export function sentencesOf(lines, lang, { minWords = 4, maxWords = 24, minConf 
     const text = tidy(buf.map((l) => l.text).join(' '))
     const conf = buf.reduce((s, l) => s + l.conf, 0) / buf.length
     buf = []
-    const parts = text.split(lang === 'en' ? /(?<=[.?!])\s+/ : /(?<=[।?!])\s*/)
+    const parts = text.split(lang === 'en' ? /(?<!\b(?:Mr|Mrs|Ms|Dr|St)\.)(?<=[.?!])\s+/ : /(?<=[।?!])\s*/)
     for (let p of parts) {
       if (INSTRUCTION_RE[lang === 'en' ? 'en' : 'bn'].test(p.trim())) continue
       p = cleanStart(p.trim(), lang)
       if (INSTRUCTION_RE[lang === 'en' ? 'en' : 'bn'].test(p)) continue
+      // A sentence that starts in lower case lost its beginning at a line or column break.
+      if (lang === 'en' && /^[a-z]/.test(p)) continue
       const n = wordsOf(p).length
       if (n < minWords || n > maxWords) continue
       if (conf < minConf) continue
@@ -191,7 +193,7 @@ const PROMPTS = {
 /** One question in the app's shape: right choice first (the quiz shuffles), spoken in the book's language. */
 function question(lessonId, kind, stem, prompt, right, wrong, lang, show) {
   const choices = []
-  for (const c of [right, ...wrong]) if (c && !choices.some((x) => x.text === c)) choices.push({ text: c })
+  for (const c of [right, ...wrong]) if (c && !choices.some((x) => x.text.toLowerCase() === c.toLowerCase())) choices.push({ text: c })
   return {
     id: `${lessonId}:${kind}-${hash(`${stem}|${right}`)}`,
     prompt,
@@ -222,7 +224,8 @@ export function distractorsNear(own, pool, right, n, seedText, avoid = '') {
 /** Pick `n` distractors near the right answer's length from a pool, in a fixed order for the seed. */
 export function distractors(pool, right, n, seedText, avoid = '') {
   const r = rng(seedText)
-  const cand = [...new Set(pool)].filter((x) => x && x !== right && !avoid.includes(x) && !right.includes(x) && !x.includes(right))
+  const low = right.toLowerCase()
+  const cand = [...new Set(pool)].filter((x) => x && x.toLowerCase() !== low && !avoid.includes(x) && !low.includes(x.toLowerCase()) && !x.toLowerCase().includes(low))
   cand.sort((a, b) => Math.abs(a.length - right.length) - Math.abs(b.length - right.length) || a.localeCompare(b))
   const near = cand.slice(0, Math.max(n * 3, 6))
   const out = []

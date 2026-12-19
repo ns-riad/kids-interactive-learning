@@ -15,15 +15,15 @@
    "no": 1,
    "start": 1,
    "title": {
-    "bn": "L At the Library",
-    "en": "L At the Library"
+    "bn": "লাইব্রেরিতে",
+    "en": "At the Library"
    }
   },
   {
    "no": 2,
    "start": 7,
    "title": {
-    "bn": "Our School Garden",
+    "bn": "আমাদের স্কুলের বাগান",
     "en": "Our School Garden"
    }
   },
@@ -31,7 +31,7 @@
    "no": 3,
    "start": 12,
    "title": {
-    "bn": "Be Quiet, Please",
+    "bn": "দয়া করে চুপ করো",
     "en": "Be Quiet, Please"
    }
   },
@@ -39,7 +39,7 @@
    "no": 4,
    "start": 16,
    "title": {
-    "bn": "My Home District",
+    "bn": "আমার নিজ জেলা",
     "en": "My Home District"
    }
   },
@@ -47,7 +47,7 @@
    "no": 5,
    "start": 24,
    "title": {
-    "bn": "Student Council",
+    "bn": "ছাত্র পরিষদ",
     "en": "Student Council"
    }
   },
@@ -55,7 +55,7 @@
    "no": 6,
    "start": 30,
    "title": {
-    "bn": "An Email from Indonesia",
+    "bn": "ইন্দোনেশিয়া থেকে একটি ইমেইল",
     "en": "An Email from Indonesia"
    }
   },
@@ -63,23 +63,23 @@
    "no": 7,
    "start": 35,
    "title": {
-    "bn": "Unit",
-    "en": "Unit"
+    "bn": "সুন্দরবন",
+    "en": "The Sundarbans"
    }
   },
   {
    "no": 8,
    "start": 39,
    "title": {
-    "bn": "W W A Field Trip to Remember",
-    "en": "W W A Field Trip to Remember"
+    "bn": "মনে রাখার মতো একটি শিক্ষাসফর",
+    "en": "A Field Trip to Remember"
    }
   },
   {
    "no": 9,
    "start": 47,
    "title": {
-    "bn": "Get Ready to Listen",
+    "bn": "শোনার জন্য প্রস্তুত হও",
     "en": "Get Ready to Listen"
    }
   },
@@ -87,7 +87,7 @@
    "no": 10,
    "start": 52,
    "title": {
-    "bn": "Poem: The Swing",
+    "bn": "কবিতা: দোলনা",
     "en": "Poem: The Swing"
    }
   },
@@ -95,7 +95,7 @@
    "no": 11,
    "start": 54,
    "title": {
-    "bn": "Making Requests",
+    "bn": "অনুরোধ করা",
     "en": "Making Requests"
    }
   },
@@ -103,39 +103,39 @@
    "no": 12,
    "start": 61,
    "title": {
-    "bn": "Unit Eating Healthy",
-    "en": "Unit Eating Healthy"
+    "bn": "স্বাস্থ্যকর খাবার খাওয়া",
+    "en": "Eating Healthy"
    }
   },
   {
    "no": 13,
    "start": 69,
    "title": {
-    "bn": "Time Together",
-    "en": "Time Together"
+    "bn": "একসাথে মানসম্মত সময়",
+    "en": "Quality Time Together"
    }
   },
   {
    "no": 14,
    "start": 74,
    "title": {
-    "bn": "L nit The Champion Girl",
-    "en": "L nit The Champion Girl"
+    "bn": "চ্যাম্পিয়ন মেয়ে",
+    "en": "The Champion Girl"
    }
   },
   {
    "no": 15,
    "start": 79,
    "title": {
-    "bn": "Unit Poem: The Secret Song",
-    "en": "Unit Poem: The Secret Song"
+    "bn": "কবিতা: গোপন গান",
+    "en": "Poem: The Secret Song"
    }
   },
   {
    "no": 16,
    "start": 82,
    "title": {
-    "bn": "The Giving Tree",
+    "bn": "দানশীল গাছ",
     "en": "The Giving Tree"
    }
   },
@@ -143,7 +143,7 @@
    "no": 17,
    "start": 91,
    "title": {
-    "bn": "The Air We Share",
+    "bn": "আমাদের সবার বাতাস",
     "en": "The Air We Share"
    }
   },
@@ -151,15 +151,15 @@
    "no": 18,
    "start": 97,
    "title": {
-    "bn": "Unit 18 Nakshi Kantha",
-    "en": "Unit 18 Nakshi Kantha"
+    "bn": "নকশি কাঁথা",
+    "en": "Nakshi Kantha"
    }
   },
   {
    "no": 19,
    "start": 100,
    "title": {
-    "bn": "The Wind and the Sun",
+    "bn": "বাতাস ও সূর্য",
     "en": "The Wind and the Sun"
    }
   },
@@ -167,7 +167,7 @@
    "no": 20,
    "start": 106,
    "title": {
-    "bn": "Writing a Story",
+    "bn": "গল্প লেখা",
     "en": "Writing a Story"
    }
   }

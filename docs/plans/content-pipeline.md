@@ -155,8 +155,22 @@ change, so children's review history carries over to a new edition.
   - history with restore;
   - GitHub connection.
 - [ ] First real run of the workflow on GitHub (needs the workflow on `main` and a token)
-- [ ] AI pass on a real book (needs `ant auth login` or the API key); until then, English chapter titles of
-      Bangla books repeat the Bangla title and can be typed in the draft review
+- [x] AI pass on Class 5 Bangla (2026-12-18): all 23 chapters improved, none failed. It fixed OCR misreadings
+      such as "বেঙল" and "বেঙ্জল" for "বেঙ্গল" and added the English chapter titles. The answers are saved in
+      `content-cache/ai/`; commit them with the book, so a rebuild costs nothing. `--ai` now rebuilds a book
+      whose PDF is unchanged when its last build had no AI pass.
+- [x] Class 5 English (`c5-english`) built from its PDF (2026-12-18): 20 units, all start pages and titles
+      match the printed contents, 208 questions, 49 steps. Fixes made for English books:
+  - the contents page is read with the English model alone (cached separately), which reads
+    "Unit 7 The Sundarbans" cleanly where the mixed Bangla and English model left scraps;
+  - unit labels and number-column scraps are cut from titles, and a page heading may no longer replace a
+    contents title it drops words from ("Time Together" for "Quality Time Together");
+  - sentences that start in lower case (cut at a line break), the running header "English for Today",
+    "done for you" instructions and cuts after Mr., Mrs., Ms., Dr. and St. stay out of steps and quizzes;
+  - choices that differ only in case are never offered together;
+  - the detection check over the 18 hand-made books is unchanged (11 exact).
+- [ ] AI pass on Class 5 English (optional: the rule-based draft is usable; the AI pass writes cleaner key
+      ideas and questions)
 - [ ] Owner review of `c5-bangla` against the printed book before publishing
 - [ ] Other Class 5 books when their PDFs are supplied
 - [ ] Better detection for books with units that hold lessons (Class 3 English: 30 of 41 starts found)

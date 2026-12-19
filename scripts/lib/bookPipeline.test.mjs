@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { makeCorrector } from './bnSpell.mjs'
 import { definitionsOf, distractors, generateBook, mathSteps, sentencesOf, wholeWord } from './bookGenerate.mjs'
 import { checkMathStep } from '../../src/content/curriculum/mathSteps.ts'
-import { betterTitle, bookDigits, chaptersFromRows, detectOffset, locateChapters, numberTokens, parseContentsRow, splitColumns, titleMatch } from './bookStructure.mjs'
+import { betterTitle, bookDigits, cleanTitle, chaptersFromRows, detectOffset, locateChapters, numberTokens, parseContentsRow, splitColumns, titleMatch } from './bookStructure.mjs'
 import { diffEditions, validateGenerated } from './bookValidate.mjs'
 
 const line = (text, y, h = 20, conf = 95) => ({ text, y, x: 0, w: 500, h, wordHeight: h, conf, words: [] })
@@ -93,6 +93,16 @@ describe('contents', () => {
     expect(betterTitle('Have a Great Day', ['Have a Great Day ve'])).toBe('Have a Great Day')
     expect(titleMatch('The Little Doctor', 'U | The Little Doctor a')).toBe(1)
   })
+
+  it('cleans English contents titles: unit labels, number-column scraps, dropped words', () => {
+    expect(cleanTitle('Unit 7 The Sundarbans', 'en')).toBe('The Sundarbans')
+    expect(cleanTitle('Unit = At the Library', 'en')).toBe('At the Library')
+    expect(cleanTitle('Unit S A Field Trip to Remember', 'en')).toBe('A Field Trip to Remember')
+    expect(cleanTitle('Unit WN Our School Garden', 'en')).toBe('Our School Garden')
+    expect(betterTitle('Quality Time Together', ['Time Together'])).toBe('Quality Time Together')
+    expect(betterTitle('At the Library', ['L At the Library'])).toBe('At the Library')
+    expect(betterTitle('A Field Trip to Remember', ['W W A Field Trip to Remember'])).toBe('A Field Trip to Remember')
+  })
 })
 
 describe('Bangla spelling correction', () => {
@@ -107,6 +117,15 @@ describe('Bangla spelling correction', () => {
 })
 
 describe('content generation', () => {
+  it('keeps English fragments, page headers, instructions and abbreviation cuts out of the sentences', () => {
+    const lines = [line('One is done for you. put books in the school bag and go home today.', 0), line('Their class teacher Ms. Anita makes sure that Lipi feels comfortable.', 22), line('English for Today 7 The Sundarbans in Khulna and Bagerhat districts.', 44)]
+    expect(sentencesOf(lines, 'en')).toEqual(['Their class teacher Ms. Anita makes sure that Lipi feels comfortable.'])
+  })
+
+  it('never offers two choices that differ only in case', () => {
+    expect(distractors(['school', 'School', 'garden', 'teacher', 'library'], 'School', 3, 'seed')).not.toContain('school')
+  })
+
   const lines = [
     line('বীজ থেকে নতুন চারাগাছ জন্মানোর প্রক্রিয়াই হলো অঙ্কুরোদ্‌গম।', 100),
     line('এই প্রক্রিয়াকে পরাগায়ন বলে। পরাগায়নের জন্য পোকামাকড় প্রয়োজন।', 130),

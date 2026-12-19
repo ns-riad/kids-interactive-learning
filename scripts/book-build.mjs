@@ -151,7 +151,8 @@ async function buildBook(t, tessdata) {
   progress(id, 'hash', `Reading ${t.rel}`)
   const sourceHash = sha256File(t.abs)
   const oldReport = readJson(join(root, 'src/content/generated', id, 'report.json'))
-  if (!flag('force') && !dry && oldReport?.source?.sha256 === sourceHash) {
+  // Same PDF: nothing to do, unless the AI pass is asked for and the last build was made without it.
+  if (!flag('force') && !dry && oldReport?.source?.sha256 === sourceHash && (!flag('ai') || oldReport.ai)) {
     progress(id, 'skip', 'The PDF has not changed since the last build; nothing to do (use --force to build again).')
     return { id, skipped: true }
   }
@@ -191,7 +192,7 @@ async function buildBook(t, tessdata) {
   // Every front-matter page (before printed page 1) is read again as a possible contents table.
   const front = Math.min(detectOffset(pages, lang).offset ?? 12, 16)
   const frontPages = Array.from({ length: front }, (_, i) => i + 1)
-  const contents = new Map(await Promise.all(frontPages.map(async (p) => [p, await ocrContentsPage(files[p - 1], { cacheDir: CACHE, tessdata })])))
+  const contents = new Map(await Promise.all(frontPages.map(async (p) => [p, await ocrContentsPage(files[p - 1], { cacheDir: CACHE, tessdata, lang })])))
   const found = detectBookStructure({ pages, pageLines, contents, lang })
   const warnings = [...found.warnings]
   const offset = opts.offset !== undefined ? Number(opts.offset) : found.pdfPageOffset

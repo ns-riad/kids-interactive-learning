@@ -131,6 +131,14 @@ export function cleanTitle(t, lang) {
     // A token that begins with a vowel sign is a broken fragment ("ে পাখির মতো").
     t = t.replace(/^[\u09BE-\u09CC\u09D7]\S*\s+/, '')
   }
+  if (lang === 'en') {
+    // "Unit 7 The Sundarbans", "Unit = At the Library": the label, its number, and scraps of the number column
+    // ("WN", "S") before the title. "A" and "I" are words, so they stay.
+    t = t.replace(/^\s*(chapter|unit|lesson)\b\s*(\d{1,2}\b)?\s*[:.)\-–=]?\s*/i, '')
+    const toks = t.trim().split(/\s+/)
+    while (toks.length > 2 && /^([^A-Za-z]+|[A-Z]{2,3}|[B-HJ-Z])$/.test(toks[0])) toks.shift()
+    t = toks.join(' ')
+  }
   // The chapter column's label ("প্রথম অধ্যায়") often lands in the same row.
   t = t.replace(/(প্রথম|দ্বিতীয়|তৃতীয়|চতুর্থ|পঞ্চম|ষষ্ঠ|সপ্তম|অষ্টম|নবম|দশম|একাদশ|দ্বাদশ|ত্রয়োদশ|চতুর্দশ|পঞ্চদশ)\s*অধ্যায়/g, ' ')
   if (/\S\s+\S*ধ্যায়\s+\S/.test(t)) t = t.replace(/^\S*\s*\S*ধ্যায়\s+/, '')
@@ -138,6 +146,7 @@ export function cleanTitle(t, lang) {
   return asciiDigits(t)
     .replace(/\.{2,}|…+|_{2,}/g, ' ')
     .replace(/^\s*(অধ্যায়|অধ্যায|অধ্যয়|অথ্যায়|অন্যায়|পাঠ|ইউনিট|পরিচ্ছেদ|chapter|unit|lesson)?\s*[-–]?\s*\d{0,2}\s*[:：.)\-–]\s*/i, '')
+    .replace(/^\s*(chapter|unit|lesson)\s*\d{1,2}\s+(?=\S)/i, '')
     .replace(/^\d{1,2}\s+(?=\D)/, '')
     .replace(/\s+/g, ' ')
     .trim()
@@ -203,12 +212,12 @@ export function mergeContentsPasses(passes, lang) {
       }
     }
   }
-  // The longest title wins (a pass may drop a wrapped line), except in a Bangla book where most passes agree on a
-  // title that the longest one only adds scraps of the number column to ("দল রয়েল বেঙাল টাইগার").
+  // The longest title wins (a pass may drop a wrapped line), except where most passes agree on a title that the
+  // longest one only adds scraps of the number column to ("দল রয়েল বেঙাল টাইগার", "Re My Home District").
   for (const m of merged) {
     const longest = [...m.titles].sort((a, b) => letters(b) - letters(a))[0]
     const votes = (t) => m.titles.filter((x) => x === t).length
-    const inner = lang === 'bn' && m.titles.find((t) => t !== longest && votes(t) >= 2 && votes(t) > votes(longest) && ` ${longest} `.includes(` ${t} `))
+    const inner = m.titles.find((t) => t !== longest && votes(t) >= 2 && votes(t) > votes(longest) && ` ${longest} `.includes(` ${t} `))
     m.title = inner || longest
     delete m.titles
   }
@@ -426,9 +435,13 @@ const tidyTitle = (t) =>
 export function betterTitle(title, lines) {
   let best = tidyTitle(title)
   let bestScore = 0
+  // English contents are read cleanly, so a heading that drops one of their words ("Time Together" for
+  // "Quality Time Together") is a worse spelling, not a better one.
+  const latin = !/[\u0980-\u09FF]/.test(title)
   for (const raw of lines) {
     const line = tidyTitle(raw)
     if (!line || line.length > 80) continue
+    if (latin && titleMatch(title, line) < 1) continue
     const score = Math.min(titleMatch(title, line), titleMatch(line, title))
     if (score >= 0.5 && score > bestScore) {
       best = line
@@ -437,7 +450,8 @@ export function betterTitle(title, lines) {
   }
   // Trim OCR scraps at either end: words the contents title does not have.
   const own = new Set(title.toLowerCase().match(/[\p{L}\p{M}]+/gu) ?? [])
-  const keep = (w) => (w.toLowerCase().match(/[\p{L}\p{M}]+/gu) ?? []).every((part) => own.has(part)) || !w.match(/[\p{L}\p{M}]{2,}/u)
+  // A single Latin letter the title does not have ("L At the Library", "W W A Field Trip") is a scrap too.
+  const keep = (w) => (w.toLowerCase().match(/[\p{L}\p{M}]+/gu) ?? []).every((part) => own.has(part)) || !w.match(latin ? /\p{L}/u : /[\p{L}\p{M}]{2,}/u)
   // In a Bangla title, Latin words are OCR scraps.
   if (/[\u0980-\u09FF]/.test(best))
     best = best

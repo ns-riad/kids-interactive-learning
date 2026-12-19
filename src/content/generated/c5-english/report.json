@@ -1,5 +1,5 @@
 {
- "builtAt": "2026-12-19T00:34:14.504Z",
+ "builtAt": "2026-12-19T02:05:31.663Z",
  "source": {
   "file": "3.English_Class_5     30.09.25.pdf",
   "sha256": "c3b4e33127fcdbbd0b3e5045cf13f3d23d8e747d16dc77cf31f8571e69c57d9f",
@@ -22,14 +22,70 @@
  },
  "counts": {
   "chapters": 20,
-  "questions": 214,
-  "steps": 49,
+  "questions": 200,
+  "steps": 50,
   "thinChapters": []
  },
- "ai": null,
+ "ai": {
+  "model": "claude-opus-5-5",
+  "called": 20,
+  "cached": 0,
+  "failed": []
+ },
  "replacedHandWritten": false,
  "changes": {
-  "firstEdition": true
+  "firstEdition": false,
+  "pages": {
+   "before": 111,
+   "after": 111
+  },
+  "chaptersAdded": [
+   "1:লাইব্রেরিতে",
+   "7:আমাদের স্কুলের বাগান",
+   "12:দয়া করে চুপ করো",
+   "16:আমার নিজ জেলা",
+   "24:ছাত্র পরিষদ",
+   "30:ইন্দোনেশিয়া থেকে একটি ইমেইল",
+   "35:সুন্দরবন",
+   "39:মনে রাখার মতো একটি শিক্ষাসফর",
+   "47:শোনার জন্য প্রস্তুত হও",
+   "52:কবিতা: দোলনা",
+   "54:অনুরোধ করা",
+   "61:স্বাস্থ্যকর খাবার খাওয়া",
+   "69:একসাথে মানসম্মত সময়",
+   "74:চ্যাম্পিয়ন মেয়ে",
+   "79:কবিতা: গোপন গান",
+   "82:দানশীল গাছ",
+   "91:আমাদের সবার বাতাস",
+   "97:নকশি কাঁথা",
+   "100:বাতাস ও সূর্য",
+   "106:গল্প লেখা"
+  ],
+  "chaptersRemoved": [
+   "1:At the Library",
+   "7:Our School Garden",
+   "12:Be Quiet, Please",
+   "16:My Home District",
+   "24:Student Council",
+   "30:An Email from Indonesia",
+   "35:The Sundarbans",
+   "39:A Field Trip to Remember",
+   "47:Get Ready to Listen",
+   "52:Poem: The Swing",
+   "54:Making Requests",
+   "61:Eating Healthy",
+   "69:Quality Time Together",
+   "74:The Champion Girl",
+   "79:Poem: The Secret Song",
+   "82:The Giving Tree",
+   "91:The Air We Share",
+   "97:Nakshi Kantha",
+   "100:The Wind and the Sun",
+   "106:Writing a Story"
+  ],
+  "questionsKept": 0,
+  "questionsAdded": 200,
+  "questionsRemoved": 208
  },
  "errors": [],
  "warnings": []

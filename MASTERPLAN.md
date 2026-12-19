@@ -110,9 +110,9 @@ The owner may reorder this list. Take the top item that is not blocked.
 
 1. **Textbook pipeline, first run on GitHub** (2026-12-18): push `.github/workflows/book-pipeline.yml`, make a
    fine-grained token (Contents and Actions, read and write) and paste it in `#/admin/content` > Connection.
-   Class 5 Bangla (`c5-bangla`: 23 chapters, 200 questions) is built locally in `src/content/generated/c5-bangla`,
-   `public/books/c5-bangla` and `public/covers/c5-bangla.webp`; committing those to `main` publishes it, so check
-   it against the printed book first and add English chapter titles (by hand or with `--ai`).
+   Class 5 Bangla (`c5-bangla`: 23 chapters, improved by the AI pass) and Class 5 English (`c5-english`: 20
+   units, 208 questions) are built locally in `src/content/generated/`, `public/books/` and `public/covers/`;
+   committing those to `main` publishes them. Commit `content-cache/ai/` with them so rebuilds cost nothing.
    Other Class 5 books: drop each PDF into `books/class5/` and run `npm run book:build -- --class 5`, or
    upload it in the admin panel. [content-pipeline.md](docs/plans/content-pipeline.md)
 2. **Class 4 all six subjects complete**: Class 4 Bangla (`c4-bangla`), English (`c4-english`), Math (`c4-math`), Science (`c4-science`), Global Studies (`c4-bgs`) and Religion (`c4-religion`) are all live (82 lessons, 666 questions, parent notes, 776 original page images and shelf cover thumbnails), matching all six Class 3 subjects (111 lessons, 972 questions). Next: Class 5 textbooks through the pipeline (item 1). [textbooks.md](docs/plans/textbooks.md#class-4-rollout-2026-12-17)

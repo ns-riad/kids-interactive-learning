@@ -105,8 +105,8 @@ export function linesOf(page) {
   return lines
 }
 
-async function tesseract(imagePath, tessdata, psm) {
-  const { stdout } = await run('tesseract', [imagePath, 'stdout', '--tessdata-dir', tessdata, '-l', 'ben+eng', '--psm', String(psm), '-c', 'tessedit_create_tsv=1'], {
+async function tesseract(imagePath, tessdata, psm, langs = 'ben+eng') {
+  const { stdout } = await run('tesseract', [imagePath, 'stdout', '--tessdata-dir', tessdata, '-l', langs, '--psm', String(psm), '-c', 'tessedit_create_tsv=1'], {
     maxBuffer: 64 * 1024 * 1024,
     env: { ...process.env, OMP_THREAD_LIMIT: '1' },
   })
@@ -114,12 +114,12 @@ async function tesseract(imagePath, tessdata, psm) {
 }
 
 /** Run ImageMagick on a page image into a temporary PNG, OCR it, and remove the PNG. */
-async function ocrVariant(imagePath, tmpDir, tag, magickArgs, tessdata, psm) {
+async function ocrVariant(imagePath, tmpDir, tag, magickArgs, tessdata, psm, langs) {
   mkdirSync(tmpDir, { recursive: true })
   const out = join(tmpDir, `${process.pid}-${Math.random().toString(36).slice(2)}-${tag}.png`)
   try {
     await run(magickCmd(), [imagePath, ...magickArgs, out])
-    return await tesseract(out, tessdata, psm)
+    return await tesseract(out, tessdata, psm, langs)
   } finally {
     rmSync(out, { force: true })
   }
@@ -158,15 +158,17 @@ export async function ocrPage(imagePath, { cacheDir, tessdata }) {
  * black-and-white copy read as a page (titles) and the original read as sparse text (page numbers). Words are
  * scaled back to the original image size, so they can be merged into rows by position.
  */
-export async function ocrContentsPage(imagePath, { cacheDir, tessdata }) {
+export async function ocrContentsPage(imagePath, { cacheDir, tessdata, lang = 'bn' }) {
   const bytes = readFileSync(imagePath)
   const hash = createHash('sha1').update(bytes).digest('hex')
-  const cacheFile = join(cacheDir, 'ocr', `${hash}.toc.v${OCR_VERSION}.json`)
+  // English books are read with the English model alone: mixed with Bangla it turns "Unit 7" into scraps.
+  const langs = lang === 'en' ? 'eng' : 'ben+eng'
+  const cacheFile = join(cacheDir, 'ocr', `${hash}.toc${lang === 'en' ? '.eng' : ''}.v${OCR_VERSION}.json`)
   if (existsSync(cacheFile)) return JSON.parse(readFileSync(cacheFile, 'utf8'))
   const tmp = join(cacheDir, 'tmp')
-  const clean = await ocrVariant(imagePath, tmp, 'clean', ['-colorspace', 'Gray', '-resize', '200%', '-level', '10%,75%', '-threshold', '50%'], tessdata, 3)
+  const clean = await ocrVariant(imagePath, tmp, 'clean', ['-colorspace', 'Gray', '-resize', '200%', '-level', '10%,75%', '-threshold', '50%'], tessdata, 3, langs)
   const half = (w) => ({ ...w, x: w.x / 2, y: w.y / 2, w: w.w / 2, h: w.h / 2 })
-  const passes = [clean.words.map(half), (await tesseract(imagePath, tessdata, 11)).words, (await tesseract(imagePath, tessdata, 3)).words]
+  const passes = [clean.words.map(half), (await tesseract(imagePath, tessdata, 11, langs)).words, (await tesseract(imagePath, tessdata, 3, langs)).words]
   mkdirSync(join(cacheDir, 'ocr'), { recursive: true })
   writeFileSync(cacheFile, JSON.stringify(passes))
   return passes

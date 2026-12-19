@@ -31,7 +31,7 @@ for (const b of books) {
   const pageLines = pages.map(linesOf)
   const lang = b.subject === 'english' ? 'en' : 'bn'
   const front = Math.min(detectOffset(pages, lang).offset ?? 12, 16)
-  const contents = new Map(await Promise.all(Array.from({ length: front }, (_, i) => i + 1).map(async (p) => [p, await ocrContentsPage(files[p - 1], { cacheDir, tessdata })])))
+  const contents = new Map(await Promise.all(Array.from({ length: front }, (_, i) => i + 1).map(async (p) => [p, await ocrContentsPage(files[p - 1], { cacheDir, tessdata, lang })])))
   const r = detectBookStructure({ pages, pageLines, contents, lang })
   const truth = b.toc.map((t) => t.start)
   const got = r.toc.map((t) => t.start)
