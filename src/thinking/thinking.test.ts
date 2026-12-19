@@ -39,6 +39,7 @@ describe('mini sudoku', () => {
 })
 
 describe('mental maths', () => {
+  const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a)
   const check = (m: MathQ) => {
     const toNum = (x: number | string) => (x === '?' ? m.answer : Number(x))
     const p = m.parts
@@ -46,12 +47,26 @@ describe('mental maths', () => {
     const eq = p.indexOf('=')
     const left = p.slice(0, eq)
     const right = toNum(p[eq + 1])
-    let total = toNum(left[0])
-    for (let i = 1; i < left.length; i += 2) {
-      const x = toNum(left[i + 1])
-      total = left[i] === '+' ? total + x : left[i] === '−' ? total - x : left[i] === '×' ? total * x : total / x
+    if (left.length === 3 && left[1] === '×' && typeof left[0] === 'string') {
+      const fracs: Record<string, number> = { '½': 0.5, '¼': 0.25, '¾': 0.75, '⅔': 2 / 3, '⅖': 0.4, '⅜': 0.375 }
+      if (left[0] in fracs) return expect(Math.round(fracs[left[0]] * Number(left[2]))).toBe(right)
+      if (left[0].endsWith('%')) return expect((Number(left[0].slice(0, -1)) * Number(left[2])) / 100).toBe(right)
     }
-    expect(total).toBe(right)
+    if (left.length === 1 && typeof left[0] === 'string') {
+      if (left[0].endsWith('²')) return expect(Number(left[0].slice(0, -1)) ** 2).toBe(right)
+      if (left[0].endsWith('³')) return expect(Number(left[0].slice(0, -1)) ** 3).toBe(right)
+    }
+    if (left.length === 2 && typeof left[0] === 'object' && left[0] !== null && 'en' in left[0] && typeof left[1] === 'string') {
+      const fn = (left[0] as { en: string }).en
+      const nums = left[1].slice(1, -1).split(',').map((s) => Number(s.trim()))
+      if (fn === 'LCM') return expect((nums[0] * nums[1]) / gcd(nums[0], nums[1])).toBe(right)
+      if (fn === 'HCF') return expect(gcd(nums[0], nums[1])).toBe(right)
+      if (fn === 'Average of') return expect(nums.reduce((a, b) => a + b, 0) / nums.length).toBe(right)
+    }
+    // Evaluate expressions with optional brackets and × / ÷ precedence before + / −.
+    const expr = left.map((x) => (x === '−' ? '-' : x === '×' ? '*' : x === '÷' ? '/' : x === '?' ? String(m.answer) : String(x))).join(' ')
+    const total = Function(`"use strict"; return (${expr})`)() as number
+    expect(Math.round(total * 1e6) / 1e6).toBe(Math.round(right * 1e6) / 1e6)
   }
 
   it('makes 10 different, correct questions at every level', () => {
@@ -61,7 +76,7 @@ describe('mental maths', () => {
       round.forEach((m) => {
         check(m)
         expect(m.answer).toBeGreaterThanOrEqual(0)
-        expect(Number.isInteger(m.answer)).toBe(true)
+        if (!level.decimals) expect(Number.isInteger(m.answer)).toBe(true)
       })
       if (i >= 20) expect(new Set(round.map((m) => m.key)).size).toBe(ROUND)
     })

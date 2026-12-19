@@ -1,15 +1,18 @@
 import { expect, it } from 'vitest'
-import { CHESS_LEVELS, fewestMoves, makeChess } from './games/chess'
+import { applyMove, CHESS_LEVELS, fewestMoves, isMate, legalMoves, makeChess } from './games/chess'
 import { TANGRAM_LEVELS, fitOf, makeTangram, overlaps, sameShape, shapeOf, slotCentre } from './games/tangram'
 import { makeRng } from './rng'
 import { GAMES, isOpen, nextLevel } from './ladder'
 import { emptyKid } from '../lib/progress/ProgressStore'
 
+const isSolvableChess = (p: ReturnType<typeof makeChess>) =>
+  p.spec.mode === 'mate' ? legalMoves(p.board, p.spec.n, true).some((m) => isMate(applyMove(p.board, p.spec.n, m), p.spec.n, false)) : fewestMoves(p) > 0
+
 it('generates solvable chess puzzles throughout the available class bands', () => {
   CHESS_LEVELS.forEach((spec, i) => {
     for (let seed = 0; seed < 3; seed++) {
       const p = makeChess(spec, makeRng(i * 100 + seed))
-      expect(fewestMoves(p)).toBeGreaterThan(0)
+      expect(isSolvableChess(p)).toBe(true)
     }
   })
 }, 20000)
@@ -29,34 +32,47 @@ it('generates tangrams whose pieces fit without overlap', () => {
 it('opens the correct class entry and marks each champion', () => {
   const kid = emptyKid()
   for(const g of GAMES) {
-    expect(g.levels).toBe(60)
-    expect(nextLevel(kid,g,2)).toBe(40)
-    expect(isOpen(kid,g,40,2)).toBe(true)
-    expect(isOpen(kid,g,41,2)).toBe(false)
-    expect(g.topic(19).en).toContain('champion')
-    expect(g.topic(39).en).toContain('champion')
-    expect(g.topic(59).en).toContain('champion')
+    expect(g.levels).toBe(120)
+    expect(nextLevel(kid,g,5)).toBe(100)
+    expect(isOpen(kid,g,100,5)).toBe(true)
+    expect(isOpen(kid,g,101,5)).toBe(false)
+    for (const champ of [19, 39, 59, 79, 99, 119]) {
+      expect(g.topic(champ).en).toContain('champion')
+    }
   }
 })
 
 it('parental override opens only available levels and preserves normal locks', () => {
   const kid = emptyKid()
   const game = GAMES[0]
-  expect(isOpen(kid, game, 59, 0, true)).toBe(true)
-  expect(isOpen(kid, game, 59, 0, false)).toBe(false)
-  expect(isOpen(kid, game, 60, 0, true)).toBe(false)
+  expect(isOpen(kid, game, 119, 0, true)).toBe(true)
+  expect(isOpen(kid, game, 119, 0, false)).toBe(false)
+  expect(isOpen(kid, game, 120, 0, true)).toBe(false)
   expect(kid.stars).toEqual({})
 })
 
 it('each selectable chess piece has a solvable puzzle in its band', () => {
   CHESS_LEVELS.forEach((spec, level) => {
-    const choices = level < 20 ? ['R', 'B', 'K'] as const : level < 40 ? ['R', 'B', 'K', 'N'] as const : ['R', 'B', 'K', 'N', 'Q', 'P'] as const
+    const band = Math.floor(level / 20)
+    const choices =
+      band === 0
+        ? (['R', 'B', 'K'] as const)
+        : band === 1
+          ? (['R', 'B', 'K', 'N'] as const)
+          : band === 2
+            ? (['R', 'B', 'K', 'N', 'Q', 'P'] as const)
+            : band === 3
+              ? (['R', 'B', 'K', 'N', 'Q'] as const)
+              : band === 4
+                ? (['Q', 'R'] as const)
+                : (['Q', 'R', 'B', 'N'] as const)
     for (const piece of choices) {
-      const puzzle = makeChess({ ...spec, pieces: [piece] }, makeRng(level + piece.charCodeAt(0)))
-      expect(fewestMoves(puzzle)).toBeGreaterThan(0)
+      const pieces = spec.mode === 'mate' && (piece === 'B' || piece === 'N') ? [piece, 'R' as const] : [piece]
+      const puzzle = makeChess({ ...spec, pieces }, makeRng(level + piece.charCodeAt(0)))
+      expect(isSolvableChess(puzzle)).toBe(true)
     }
   })
-}, 20000)
+}, 30000)
 
 it('allows same-size triangles to exchange targets regardless of rotation', async () => {
   const { fitsSlot, placeShape } = await import('./games/tangram')

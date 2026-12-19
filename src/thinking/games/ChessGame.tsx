@@ -12,7 +12,18 @@ import type { GameProps } from './types'
 export function ChessGame(props: GameProps) {
   const { L, pick } = useT()
   const band = place(props.level).band
-  const choices: PieceType[] = band === 0 ? ['R', 'B', 'K'] : band === 1 ? ['R', 'B', 'K', 'N'] : ['R', 'B', 'K', 'N', 'Q', 'P']
+  const choices: PieceType[] =
+    band === 0
+      ? ['R', 'B', 'K']
+      : band === 1
+        ? ['R', 'B', 'K', 'N']
+        : band === 2
+          ? ['R', 'B', 'K', 'N', 'Q', 'P']
+          : band === 3
+            ? ['R', 'B', 'K', 'N', 'Q']
+            : band === 4
+              ? ['Q', 'R']
+              : ['Q', 'R', 'B', 'N']
   const [type, setType] = useState<PieceType>(choices[0])
   return <div className="chess-layout">
     <aside className="chess-picker text-center">
@@ -30,7 +41,18 @@ export function ChessGame(props: GameProps) {
 
 function ChessRound({ level, kidId, onFinish, type }: GameProps & { type: PieceType }) {
   const { L, N, pick } = useT()
-  const [p] = useState(() => freshPuzzle(kidId, `chess-${level}-${type}`, r => makeChess({ ...chessLevel(level), pieces: [type] }, r), chessSig))
+  const [p] = useState(() =>
+    freshPuzzle(
+      kidId,
+      `chess-${level}-${type}`,
+      (r) => {
+        const spec = chessLevel(level)
+        const pieces: PieceType[] = spec.mode === 'mate' && (type === 'B' || type === 'N') ? [type, 'R'] : [type]
+        return makeChess({ ...spec, pieces }, r)
+      },
+      chessSig,
+    ),
+  )
   const [board, setBoard] = useState(p.board)
   const [selected, select] = useState(p.start)
   const [stars, setStars] = useState(p.stars)

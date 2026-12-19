@@ -8,6 +8,7 @@ For any line, `git show <hash> --stat` lists the files it changed.
 
 | Date | Milestone |
 |---|---|
+| 2026-12-18 | Creative Zone / Explore ladders extended to 120 levels across all 5 games (`ACTIVE_BANDS = 6` in `src/thinking/bands.ts`): added 60 upper-class levels (20 each for Class 3, Class 4 and Class 5, with Class 3–5 champions at levels 80, 100 and 120), including 9×9 Sudoku, diagonal/half-turn Symmetry, Class 3–5 Mental maths, 7-piece Tangram shadows, and Chess safe-squares & checkmate-in-one puzzles (`ChessGame.tsx` piece choices updated for mate/safe modes). |
 | 2026-12-18 | Avatar/sticker update & live quiz UX improvements: replaced pig avatar (`deer`) and farm sticker (`hamster`), redesigned My quizzes toolbar into a symmetrical 4-column action grid with a compact folder dropdown, and replaced the 19-item question-type dropdowns in the quiz editor with a searchable, categorized modal picker. |
 | 2026-12-18 | Status check after Class 5: all six Class 5 books done (87 chapters, 870 questions; AI pass on Bangla and English, the rest revised from OCR and page images). Textbook pipeline stays partly done until the GitHub workflow has its first real run from the admin panel. Progress report regenerated. |
 | 2026-12-18 | Leaderboard page cleanup: moved the weekly challenge announcement (and rating explanation) below the leaderboard table into a dedicated footer so the rankings appear immediately. |

@@ -18,7 +18,7 @@ export const BANDS: Band[] = [
   { classNo: 5, title: { bn: 'পঞ্চম শ্রেণি', en: 'Class 5' }, short: { bn: 'শ্রেণি ৫', en: 'Class 5' }, color: '#d18f00' },
 ]
 
-export const ACTIVE_BANDS = 3
+export const ACTIVE_BANDS = 6
 export const LEVELS = ACTIVE_BANDS * PER_BAND
 
 /** Where a level sits: its band, its place in the band (0..19), how far through (0..1), and champion or not. */

@@ -1,6 +1,6 @@
 # Explore further (enrichment)
 
-Part of the [master plan](../../MASTERPLAN.md). Last updated: 2026-12-16.
+Part of the [master plan](../../MASTERPLAN.md). Last updated: 2026-12-18.
 
 Optional, harder challenges for curious children, in the spirit of East Asian enrichment: puzzles, mental maths,
 logic, chess and art. Always marked as optional, never needed to unlock lessons.
@@ -28,22 +28,23 @@ logic, chess and art. Always marked as optional, never needed to unlock lessons.
 - [x] Tangram with tap placement, rotation, flipping and hints (2026-12-15).
 - [ ] Mental maths with a bead frame (soroban style).
 - [x] Chess movement and capture puzzles for the active class bands (2026-12-15).
-- [ ] Review and enable future chess safety and checkmate puzzles with upper-class content.
+- [x] Review and enable future chess safety and checkmate puzzles with upper-class content (2026-12-18).
 - [x] Symmetry drawing.
 - [ ] Step-by-step drawing.
 - [ ] Magic squares and simple logic grids for Class 2.
 
-## Class bands (2026-12-15)
+## Class bands (2026-12-18)
 
-Five playable ladders have 60 levels each. Pre-School uses 1–20, Class 1 uses 21–40,
-and Class 2 uses 41–60. Each band's final level is its champion. Existing star keys
-are preserved, though the difficulty assigned to those levels has changed.
-Class labels are enrichment difficulty guides. Mental maths uses the available textbook
-topics; chess and tangram are enrichment activities, not textbook coverage claims.
-
-The six-band structure reserves 61–120 for Classes 3–5. Future generators remain
-inactive until their content is reviewed alongside the new books. The active-band count
-is in src/thinking/bands.ts. Coming soon shows route puzzles, bridge building and coding pictures.
+Five playable ladders now have 120 levels each (`ACTIVE_BANDS = 6` in `src/thinking/bands.ts`):
+Pre-School uses 1–20, Class 1 uses 21–40, Class 2 uses 41–60, Class 3 uses 61–80,
+Class 4 uses 81–100, and Class 5 uses 101–120. Each band's final level is its champion.
+Existing star keys are preserved.
+Class labels are enrichment difficulty guides: Sudoku scales up to 9×9 (easy to hard),
+Symmetry adds two-axis, diagonal and half-turn reflection, Mental maths covers Classes 3–5
+topics (tables, division, LCM/HCF, squares/cubes, fractions, percentages, averages, decimals, brackets),
+Tangram scales to 7-piece shadow puzzles and the classic square, and Chess introduces
+safe-square navigation (Class 3) and checkmate-in-one puzzles (Classes 4–5).
+Coming soon shows route puzzles, bridge building and coding pictures.
 
 Tangram uses keyboard-accessible selection and tap placement, with rotation, flipping
 and hints. Free dragging is still a possible enhancement. Chess is a puzzle activity,
