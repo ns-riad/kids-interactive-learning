@@ -196,24 +196,6 @@ export function Leaderboards() {
             </section>
           )}
 
-          {period === 'week' && (
-            <section className="mt-3 flex items-start gap-3 rounded-[2rem] bg-sun/25 p-4 shadow">
-              <Flag className="mt-1 shrink-0 text-berry" size={28} />
-              <p className="text-lg">
-                <b>{L('সাপ্তাহিক চ্যালেঞ্জ:', 'Weekly challenge:')}</b>{' '}
-                {L(
-                  'রবিবার রাতের হিসাবে প্রতিটি শ্রেণির প্রথম ১০ জন একটি পদক পাবে। পদকগুলো অর্জন পাতার পদক অংশে থাকবে।',
-                  'the top 10 of each class by Sunday night win a medal. Find your medals under Achievements.',
-                )}{' '}
-                {cat.id !== `class${classNo}` && (
-                  <button onClick={() => set('cat', `class${classNo}`)} className="font-bold text-grape underline underline-offset-4">
-                    {L('আমার শ্রেণির বোর্ড', 'My class board')}
-                  </button>
-                )}
-              </p>
-            </section>
-          )}
-
           <section className="mt-3 rounded-[2rem] bg-white p-4 shadow">
             <h2 className="flex items-center gap-2 text-2xl font-extrabold">
               <Trophy className="text-sun" /> {pick(cat.title)}
@@ -221,14 +203,6 @@ export function Leaderboards() {
             <p className="flex items-center gap-1 text-base text-ink/60">
               <Calendar size={16} /> {rating ? L('সব সময়', 'All time') : since}
             </p>
-            {rating && (
-              <p className="mt-1 text-base text-ink/70">
-                {L(
-                  `দাবার মতো রেটিং: সবাই ${N(START)} থেকে শুরু করে, কঠিন প্রশ্নে ঠিক উত্তর দিলে বেশি বাড়ে। ${N(PROVISIONAL)}টি প্রশ্ন বা ধাপ খেলার পর বোর্ডে ওঠে।`,
-                  `Like chess ratings: everyone starts at ${START}, and a right answer to a hard question counts more. A rating joins the board after ${PROVISIONAL} questions or levels.`,
-                )}
-              </p>
-            )}
             {!b ? (
               <p className="py-8 text-center text-xl text-ink/60">{L('এখানে এখনো কেউ নেই। প্রথম হও তুমিই!', 'Nobody here yet. You could be the first!')}</p>
             ) : (
@@ -267,10 +241,38 @@ export function Leaderboards() {
               </ol>
             )}
           </section>
-          <p className="mt-3 text-center text-base text-ink/60">
-            {L('প্রতি রাতে একবার হালনাগাদ হয়', 'Updated once every night')}
-            {updated ? L(` (শেষ হিসাব: ${updated})`, ` (last counted: ${updated})`) : ''}. {L('শুধু ডাকনাম আর ছবি দেখানো হয়।', 'Only nicknames and pictures are shown.')}
-          </p>
+
+          <footer className="mt-5 flex flex-col gap-2.5 border-t border-ink/10 pt-4 text-sm text-ink/70">
+            {period === 'week' && (
+              <div className="flex items-start gap-2.5 rounded-2xl bg-sun/15 px-3.5 py-2.5">
+                <Flag className="mt-0.5 shrink-0 text-berry" size={18} />
+                <p className="leading-relaxed">
+                  <b className="text-ink">{L('সাপ্তাহিক চ্যালেঞ্জ:', 'Weekly challenge:')}</b>{' '}
+                  {L(
+                    'রবিবার রাতের হিসাবে প্রতিটি শ্রেণির প্রথম ১০ জন একটি পদক পাবে। পদকগুলো অর্জন পাতার পদক অংশে থাকবে।',
+                    'the top 10 of each class by Sunday night win a medal. Find your medals under Achievements.',
+                  )}{' '}
+                  {cat.id !== `class${classNo}` && (
+                    <button onClick={() => set('cat', `class${classNo}`)} className="font-bold text-grape underline underline-offset-4">
+                      {L('আমার শ্রেণির বোর্ড', 'My class board')}
+                    </button>
+                  )}
+                </p>
+              </div>
+            )}
+            {rating && (
+              <p className="rounded-2xl bg-white/70 px-3.5 py-2.5 leading-relaxed">
+                {L(
+                  `দাবার মতো রেটিং: সবাই ${N(START)} থেকে শুরু করে, কঠিন প্রশ্নে ঠিক উত্তর দিলে বেশি বাড়ে। ${N(PROVISIONAL)}টি প্রশ্ন বা ধাপ খেলার পর বোর্ডে ওঠে।`,
+                  `Like chess ratings: everyone starts at ${START}, and a right answer to a hard question counts more. A rating joins the board after ${PROVISIONAL} questions or levels.`,
+                )}
+              </p>
+            )}
+            <p className="text-center text-ink/60">
+              {L('প্রতি রাতে একবার হালনাগাদ হয়', 'Updated once every night')}
+              {updated ? L(` (শেষ হিসাব: ${updated})`, ` (last counted: ${updated})`) : ''}. {L('শুধু ডাকনাম আর ছবি দেখানো হয়।', 'Only nicknames and pictures are shown.')}
+            </p>
+          </footer>
         </>
       )}
     </Page>
