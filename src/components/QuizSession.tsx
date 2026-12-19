@@ -2,9 +2,10 @@ import { ArrowRight, RotateCcw, Star, Volume2, Zap } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import type { BookId, Choice, QuizItem } from '../content/curriculum/types'
+import { bookById } from '../content/curriculum'
 import { useT } from '../i18n/useT'
 import { attemptsFor } from '../lib/grades'
-import { useKid, useStore } from '../lib/progress/ProgressContext'
+import { useKid, useProfile, useStore } from '../lib/progress/ProgressContext'
 import { playTryAgain } from '../lib/sfx'
 import { speak, stopSpeaking } from '../lib/speech'
 import { gradeFor, requeueIndex, starsFor, XP_AFTER_RETRY, XP_FIRST_TRY } from '../lib/srs'
@@ -50,6 +51,7 @@ export function QuizSession({
   const { t, L, N } = useT()
   const store = useStore()
   const kid = useKid()
+  const profile = useProfile()
   const celebrate = useCelebrate()
   const [queue, setQueue] = useState<QuizItem[]>(items)
   const [pos, setPos] = useState(0)
@@ -70,9 +72,12 @@ export function QuizSession({
     if (item?.say) void speak(item.say.text, item.say.lang, { clipId: item.say.clip })
   }, [item])
 
+  const itemClass = item ? (bookById(bookOf(item))?.classNo ?? (item.id.startsWith('pre:') ? 0 : (profile?.classNo ?? 0))) : 0
+  const autoSpeak = itemClass <= 1
+
   useEffect(() => {
-    if (!finished) sayPrompt()
-  }, [pos, finished, sayPrompt])
+    if (!finished && autoSpeak) sayPrompt()
+  }, [pos, finished, autoSpeak, sayPrompt])
 
   useEffect(
     () => () => {
@@ -84,6 +89,7 @@ export function QuizSession({
 
   const next = () => {
     window.clearTimeout(timer.current)
+    stopSpeaking()
     setWrong(new Set())
     setSolved(false)
     setPos((p) => p + 1)
