@@ -452,6 +452,13 @@ export const pinsOf = (values: unknown[]) =>
     .slice(0, 200)
     .map(([x, y]) => ({ x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 }))
 
+/** Where players placed their points on a number line, for the reveal (at most 200). */
+export const placedOf = (values: unknown[]) =>
+  values
+    .filter((v): v is number => typeof v === 'number' && Number.isFinite(v))
+    .slice(0, 200)
+    .map((v) => Math.round(v * 1e4) / 1e4)
+
 /** Shows the right answer and how everyone answered, and publishes the scores. */
 export async function revealQuestion(g: GameDoc, keys: KeyEntry[], players: Player[], answers: Answer[]) {
   const q = g.state.q
@@ -483,6 +490,7 @@ export async function revealQuestion(g: GameDoc, keys: KeyEntry[], players: Play
     ...(key?.table ? { table: key.table } : {}),
     ...(key?.number ? { number: key.number } : {}),
     ...(key?.target ? { target: key.target } : {}),
+    ...(qq.type === 'numline' ? { placed: placedOf(report.answers.filter((a) => a.q === q && a.answered).map((a) => a.value)) } : {}),
     ...(qq.type === 'pin' ? { pins: pinsOf(report.answers.filter((a) => a.q === q && a.answered).map((a) => a.value)) } : {}),
     ...(row?.parts.length ? { parts: row.parts.map((p) => Math.round(p)) } : {}),
   }

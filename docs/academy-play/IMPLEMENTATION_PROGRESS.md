@@ -337,7 +337,52 @@ show as two even tiles from one shared `ScoreCard` in `src/play/components/ui.ts
 | Other suites | `test:e2e` (now plays the Maths answer and both truth table rows of the sample spreadsheet), `test:e2e:teams`, `test:e2e:series`, `test:e2e:homework`: all passed |
 | Browser | The fill-in pad and the write pad at 390 px, the host reveal and the editor at 1280 px, in Bangla and English: no sideways scrolling, no page errors |
 
+## Number line question type (2026-12-18)
+
+- [x] 2026-12-18 Number line, the 18th question type (Phase 5). The teacher sets the start, end and step between
+  marks (fractions such as 1/4 can be typed), the right value and an allowed margin. Options: place anywhere,
+  not only on a mark (estimating; rounded to a thousandth of the line), label only the two ends, labels as
+  fractions (a step of 1/2 to 1/12, drawn as stacked and mixed fractions with Bangla digits in Bangla). Labels
+  thin out on a narrow line so they never run into each other, preferring an even spacing (0, 1, 2 rather than
+  0, 3/4, 1 1/2). The player taps, drags or uses the arrow keys (Home and End too); the value itself is not
+  shown, so estimating stays a task. Marking: right within the margin; with partial credit, up to half the
+  points fading to none a quarter of the line away (as the slider). The reveal shows the right value, the
+  margin as a green stretch and every player's point (equal places counted together); the report gives the
+  average distance from the answer. The editor checks the line (whole number of steps, at most 40, the right
+  value on a mark unless a margin or free placing allows otherwise) and previews it. Import: type `numline`
+  (or `number line`) with Min, Max, Step, Answer and Margin; Unit may say `free`, `ends`, `fractions`. The
+  answer is a number, so no rules change. Code: `engine/numline.ts`, `components/NumberLine.tsx`.
+
+## Code question type (2026-12-18)
+
+- [x] 2026-12-18 Code, the 19th question type (Phase 5). A short program (at most 30 lines, 1,500 characters)
+  shown with line numbers and syntax colours from a small built-in highlighter (keywords, strings, numbers,
+  comments, calls; Verilog sized numbers such as `4'b1010` and system tasks such as `$display`) for Python,
+  C / C++, Java, JavaScript, Verilog and plain text. Two tasks:
+  - What does it print: players type the output (several lines are fine). It must match exactly, capital
+    letters included; only spaces at line ends, blank lines around it, line endings and curly quotes from phone
+    keyboards are ignored. The reveal shows the output.
+  - Write the missing line: the teacher taps the line to leave out; players see its indentation and a box in
+    its place. Spacing does not count (`total=total+i` and `total = total + i` are the same); the teacher may
+    accept other lines too. The left-out line never reaches the players' devices; the reveal fills it in.
+  The editor has a "Try an answer" box. New code questions get at least 60 seconds. Answers stay strings of at
+  most 60 characters, so no rules change. Import: type `code`, the program in Text, the language in Unit, and
+  either the output in Accepted or a line number (from 1) in Answer with other accepted lines in Accepted, split
+  by |. The template has a Python example; the sample spreadsheet has a Python output row and a Verilog
+  missing-line row. Code is not run (see `KNOWN_LIMITATIONS.md`). Code: `engine/code.ts`, `components/Code.tsx`.
+
+### Verification: number line and code (2026-12-18)
+
+| Check | Result |
+|---|---|
+| Unit tests | `numline.test.ts` 8 passed (marks and labels, narrow lines, fractions written and read back, snapping and free placing, secret answer, margin and partial credit, report distance, refused lines, import); `code.test.ts` 9 passed (highlighting in every language keeps every character, Verilog numbers, output and line comparison, hidden line, marking in both tasks, refused programs, import); 381 passed in all |
+| Rules tests | 63 passed (unchanged) |
+| End-to-end (`npm run test:e2e:template`) | Passed: the template has 19 questions; the number line editor refuses 0.8 off the marks and accepts 3/4 typed as a fraction; the code editor highlights the program and judges trial answers; a copy is turned into a missing-line question by tapping line 3. On a phone: Submit waits for a point, Home and three arrow steps place 3/4, marked right, and the host reveal shows the right value and the player's point; the output "6" with a trailing new line is marked right and the reveal shows the output; the missing line is not on the phone, "total=total+i" (another accepted line, other spacing) is marked right and the reveal fills in `total += i` |
+| Other suites | `test:e2e` (now also plays the number line and both code rows of the sample spreadsheet, tapping the line), `test:e2e:teams`, `test:e2e:series`, `test:e2e:homework`: all passed |
+| Browser | Editor panels, phone preview and big-screen preview of both types at 390 px and 1280 px in English, and the played game in Bangla: no sideways scrolling, no page errors; labels thin out on a phone |
+
 ## Next
 
-Phase 5: code questions and the number line; Phase 3 leftover (spaced repetition) waits for Phase 7. See
-`IMPLEMENTATION_PLAN.md`.
+Phase 6 (rewards and worlds). Phase 5 leftovers: a code block on other question types, and the other learning
+labs (reading, language, science, chess, social and emotional learning). Phase 3 leftover (spaced repetition)
+waits for Phase 7. See `IMPLEMENTATION_PLAN.md`.

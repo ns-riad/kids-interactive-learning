@@ -327,7 +327,7 @@ export function buildReport(input: ReportInput): Report {
     const offs = ans
       .map((r) => {
         const k = keys[i]
-        if (q.type === 'number' && typeof r.value === 'number' && k?.number) return Math.abs(r.value - k.number.answer)
+        if ((q.type === 'number' || q.type === 'numline') && typeof r.value === 'number' && k?.number) return Math.abs(r.value - k.number.answer)
         if (q.type === 'pin' && Array.isArray(r.value) && r.value.length === 2 && k?.target) return pinDistance(Number(r.value[0]), Number(r.value[1]), k.target)
         return null
       })

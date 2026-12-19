@@ -54,6 +54,8 @@ The user-facing app uses its own names and original visuals. It never refers to 
 | Video comprehension | Later (needs video hosting; not free on the current plan) |
 | Mathematical expressions | Done: LaTeX formulas in questions, answers and explanations; Maths answer type with typed Boolean or algebra expressions checked for equivalence (a fuller maths keyboard is Phase 10) |
 | Truth tables (digital logic) | Done: fill in the output column (marked row by row) or write an expression for a table (marked by meaning), 1 to 4 inputs |
+| Number line | Done: place a value by tapping, dragging or arrow keys; snaps to the marks or anywhere (estimating); number or fraction labels; margin and partial credit; reveal shows everyone's points |
+| Code (programming) | Done: highlighted program in Python, C / C++, Java, JavaScript, Verilog or plain text; "what does this print" or "write the missing line" (spacing ignored, other lines may be accepted). Code is not run: the teacher gives the output |
 | Long-form written answers, reflection, open-ended | Done (Long answer: up to 500 letters, marked right, partly or not right by the teacher during the game or on the report page; self-marked in solo practice) |
 | Rating, Likert, confidence, brainstorming | Phase 8 |
 | Slides (information, story, worked examples, discussion) | Phase 8 |

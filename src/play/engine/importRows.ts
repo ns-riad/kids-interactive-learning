@@ -3,7 +3,7 @@
  *   Type | Question | Option 1..6 | Correct | Time | Points | Accepted | Explanation | Hint | Min | Max | Step | Answer | Margin
  *   | Option 7 | Option 8 | Text | Unit | Groups | Say | Say language | Picture | Pin X | Pin Y | Pin size
  * Type: quiz, multi, truefalse, type, slider, order, poll, wordcloud, blanks, number, match, classify, pin, audio,
- * open, expr, truth.
+ * open, expr, truth, numline, code.
  * Correct: option numbers from 1, e.g. "2" or "1;3"; for truefalse "true" or "false".
  * Order questions: list the options in the right order.
  * blanks: Text holds the sentence with [missing words] (or the Question itself, if it has brackets).
@@ -15,9 +15,16 @@
  * expr: Accepted is the right expression; Unit "algebra" for algebra (Boolean otherwise).
  * truth: Accepted is the expression the table comes from; Unit "write" has players write an expression for the
  * table (otherwise they fill in the output column).
+ * numline: Min, Max, Step, Answer and Margin (fractions such as 1/4 are fine); Unit may list "free" (place
+ * anywhere, not only on a mark), "ends" (label only the two ends) and "fractions" (fraction labels).
+ * code: Text is the program, Unit its language (python, c, java, javascript, verilog or text). With a line number
+ * (from 1) in Answer, players write that left-out line and Accepted may list other lines that count, split by |;
+ * otherwise Accepted is what the program prints.
  */
 import { importOrReload } from '../../lib/newVersion'
 import { blankQuestion, TRUE_FALSE, validate } from './questions'
+import { CODE_LANGS, type CodeLang } from './code'
+import { readLineValue } from './numline'
 import type { PointsMode, QType, Question } from './types'
 
 export const TEMPLATE_HEADERS = [
@@ -72,6 +79,33 @@ export const TEMPLATE_ROWS: string[][] = [
   ['expr', 'Write A XOR B using AND, OR and NOT', '', '', '', '', '', '', '', '30', 'standard', "A'B + AB'", '', '', '', '', '', '', '', '', '', '', 'boolean'],
   ['truth', 'Fill in the output column', '', '', '', '', '', '', '', '60', 'standard', 'AB + C', '', '', '', '', '', '', '', '', '', '', 'fill'],
   ['truth', 'Write an expression for this table', '', '', '', '', '', '', '', '60', 'standard', 'A xor B', '', '', '', '', '', '', '', '', '', '', 'write'],
+  ['numline', 'Place 1/2 on the number line', '', '', '', '', '', '', '', '30', 'standard', '', '', '', '0', '2', '1/4', '1/2', '0', '', '', '', 'fractions'],
+  ['code', 'What does this program print?', '', '', '', '', '', '', '', '60', 'standard', '6', '', '', '', '', '', '', '', '', '', 'x = 2\nprint(x * 3)', 'python'],
+  [
+    'code',
+    'Write the missing line',
+    '',
+    '',
+    '',
+    '',
+    '',
+    '',
+    '',
+    '60',
+    'standard',
+    'assign y = b & a;',
+    '',
+    '',
+    '',
+    '',
+    '',
+    '2',
+    '',
+    '',
+    '',
+    'module and2(input a, b, output y);\n  assign y = a & b;\nendmodule',
+    'verilog',
+  ],
 ]
 
 /** Reads CSV text (quotes, commas and new lines inside quotes, and a byte-order mark). */
@@ -128,6 +162,13 @@ const TYPES: Record<string, QType> = {
   truth: 'truth',
   'truth table': 'truth',
   truthtable: 'truth',
+  numline: 'numline',
+  'number line': 'numline',
+  numberline: 'numline',
+  code: 'code',
+  program: 'code',
+  'code output': 'code',
+  'missing line': 'code',
   text: 'type',
   short: 'type',
   slider: 'slider',
@@ -257,6 +298,40 @@ export function rowsToQuestions(rows: string[][], defaultTime: number): ImportRe
     if (type === 'truth') {
       q.truth = { mode: get(r, 'unit').toLowerCase() === 'write' ? 'write' : 'fill' }
       q.accepted = [get(r, 'accepted').trim()].filter(Boolean)
+    }
+    if (type === 'numline') {
+      const v = (name: string, d: number) => {
+        const raw = get(r, name)
+        return raw === '' ? d : (readLineValue(raw) ?? NaN)
+      }
+      const flags = get(r, 'unit').toLowerCase()
+      q.line = {
+        min: v('min', 0),
+        max: v('max', 10),
+        step: v('step', 1),
+        answer: v('answer', NaN),
+        margin: v('margin', 0),
+        ...(/free|any/.test(flags) ? { free: true } : {}),
+        ...(/ends/.test(flags) ? { ends: true } : {}),
+        ...(/frac/.test(flags) ? { frac: true } : {}),
+      }
+    }
+    // Code: the program in "text", the language in "unit"; a line number in "answer" makes it a missing-line question.
+    if (type === 'code') {
+      const name = get(r, 'unit').toLowerCase().replace('c++', 'c').replace(/^js$/, 'javascript')
+      const lang: CodeLang = (CODE_LANGS as string[]).includes(name) ? (name as CodeLang) : 'text'
+      const lineNo = num(r, 'answer')
+      const src = (col('text') >= 0 ? (r[col('text')] ?? '') : '').replace(/\s+$/, '')
+      if (lineNo !== undefined) {
+        q.code = { lang, src, mode: 'line', line: lineNo - 1 }
+        q.accepted = get(r, 'accepted')
+          .split('|')
+          .map((s) => s.trim())
+          .filter(Boolean)
+      } else {
+        q.code = { lang, src, mode: 'output' }
+        q.accepted = [col('accepted') >= 0 ? (r[col('accepted')] ?? '') : ''].filter((s) => s.trim())
+      }
     }
     if (type === 'type')
       q.accepted = get(r, 'accepted')

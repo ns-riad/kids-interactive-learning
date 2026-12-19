@@ -8,6 +8,8 @@ import { DistributionChart, OPTION_STYLES, OptionBadge, OptionContent, ShowBox, 
 import { MathText } from './MathText'
 import { exprTex } from '../engine/expr'
 import { TruthExpr, TruthGrid } from './Truth'
+import { LineValue, NumberLineBoard } from './NumberLine'
+import { CodeBlock, CodeOutput } from './Code'
 
 export function QuestionView({ q, reveal, big }: { q: PublicQuestion; reveal?: Reveal | null; big?: boolean }) {
   const { L, N } = useT()
@@ -52,7 +54,7 @@ export function QuestionView({ q, reveal, big }: { q: PublicQuestion; reveal?: R
           {L('একক', 'Unit')}: {q.unit}
         </p>
       )}
-      {reveal && (q.type === 'pin' || q.type === 'blanks' || q.type === 'match' || q.type === 'classify' || q.type === 'number' || q.type === 'truth') && (
+      {reveal && (q.type === 'pin' || q.type === 'blanks' || q.type === 'match' || q.type === 'classify' || q.type === 'number' || q.type === 'truth' || q.type === 'numline' || q.type === 'code') && (
         <p className="text-2xl font-bold">{L(`${N(reveal.counts[0] ?? 0)} জন / ${N(reveal.answered)} জন পুরো ঠিক`, `${reveal.counts[0] ?? 0} of ${reveal.answered} fully right`)}</p>
       )}
       {reveal && reveal.q !== undefined && (q.type === 'quiz' || q.type === 'multi' || q.type === 'truefalse' || q.type === 'poll' || q.type === 'audio') && (
@@ -70,6 +72,35 @@ export function QuestionView({ q, reveal, big }: { q: PublicQuestion; reveal?: R
         <p className="text-4xl font-extrabold text-leaf">
           {L('সঠিক উত্তর', 'Answer')}: {N(reveal.sliderAnswer)}
         </p>
+      )}
+      {q.type === 'numline' && q.line && (
+        <div className={`flex w-full flex-col items-center gap-3 ${big ? 'max-w-5xl' : 'max-w-3xl'}`} data-numline-view>
+          <NumberLineBoard line={q.line} answer={reveal?.number?.answer} margin={reveal?.number?.tolerance} placed={reveal?.placed} big={big} />
+          {reveal?.number && (
+            <p className="flex flex-wrap items-center justify-center gap-2 text-4xl font-extrabold text-leaf" data-numline-answer-shown>
+              {L('সঠিক উত্তর', 'Answer')}: <LineValue v={reveal.number.answer} line={q.line} />
+              {reveal.number.tolerance > 0 && (
+                <span className="text-2xl">
+                  ± <LineValue v={reveal.number.tolerance} line={{ ...q.line, frac: false }} />
+                </span>
+              )}
+            </p>
+          )}
+        </div>
+      )}
+      {q.type === 'code' && q.code && (
+        <div className={`flex w-full flex-col items-center gap-3 ${big ? 'max-w-5xl' : 'max-w-3xl'}`} data-code-view>
+          <CodeBlock code={q.code} big={big} answer={reveal && q.code.mode === 'line' ? reveal.accepted[0] : undefined} />
+          {reveal && q.code.mode === 'output' && reveal.accepted.length > 0 && <CodeOutput text={reveal.accepted[0]} big={big} />}
+          {reveal && q.code.mode === 'line' && reveal.accepted.length > 1 && (
+            <p className="text-xl">
+              {L('এগুলোও সঠিক', 'Also right')}:{' '}
+              <code className="rounded bg-white px-2 font-mono" dir="ltr">
+                {reveal.accepted.slice(1).join('  |  ')}
+              </code>
+            </p>
+          )}
+        </div>
       )}
       {q.type === 'truth' && q.table && (
         <div className="flex flex-col items-center gap-3" data-truth-view={q.table.mode}>

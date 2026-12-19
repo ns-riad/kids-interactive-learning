@@ -40,6 +40,7 @@ export function practiceReveal(q: PublicQuestion, key: KeyEntry, i: number, valu
     ...(key.number ? { number: key.number } : {}),
     ...(key.target ? { target: key.target } : {}),
     ...(q.type === 'pin' && Array.isArray(value) && value.length === 2 ? { pins: [{ x: Number(value[0]), y: Number(value[1]) }] } : {}),
+    ...(q.type === 'numline' && typeof value === 'number' ? { placed: [value] } : {}),
     ...(parts ? { parts: parts.map((p) => (p ? 100 : 0)) } : {}),
   }
 }

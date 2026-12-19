@@ -10,8 +10,11 @@ import type { Choice, Say } from '../../content/curriculum/types'
 
 import type { ExprMode } from './expr'
 import type { TruthMode } from './truth'
+import type { CodeLang, CodeMode } from './code'
+import type { NumLine, PublicLine } from './numline'
 
-export type QType = 'quiz' | 'multi' | 'truefalse' | 'type' | 'slider' | 'order' | 'poll' | 'wordcloud' | 'blanks' | 'number' | 'match' | 'classify' | 'pin' | 'audio' | 'open' | 'expr' | 'truth'
+export type QType =
+  'quiz' | 'multi' | 'truefalse' | 'type' | 'slider' | 'order' | 'poll' | 'wordcloud' | 'blanks' | 'number' | 'match' | 'classify' | 'pin' | 'audio' | 'open' | 'expr' | 'truth' | 'numline' | 'code'
 
 /** Question types that give points. Polls and word clouds only collect opinions. */
 export const SCORED: Record<QType, boolean> = {
@@ -32,6 +35,8 @@ export const SCORED: Record<QType, boolean> = {
   open: true,
   expr: true,
   truth: true,
+  numline: true,
+  code: true,
 }
 
 /** A point on a picture, in percent of its width (x) and height (y), with a radius in percent of the width. */
@@ -92,6 +97,13 @@ export type Question = {
    * expression is accepted[0].
    */
   truth?: { mode: TruthMode; hideExpr?: boolean }
+  /** numline: the line, the right value and how far off still counts (see engine/numline.ts). */
+  line?: NumLine
+  /**
+   * code: the program, its language and the task: output (players type what it prints; accepted holds the output)
+   * or line (players write the left-out line `line`, counted from 0; accepted holds other lines that also count).
+   */
+  code?: { lang: CodeLang; src: string; mode: CodeMode; line?: number }
   /** Where the question came from in the academy's books, for traceability. */
   source?: { itemId?: string; lessonId?: string }
 }
@@ -150,7 +162,7 @@ export type QuizDoc = {
 // ---------- running games ----------
 
 /** What players see of a question: no right answers. Order questions show options shuffled. */
-export type PublicQuestion = Omit<Question, 'correct' | 'accepted' | 'slider' | 'explanation' | 'cloze' | 'number' | 'pairs' | 'target' | 'guide'> & {
+export type PublicQuestion = Omit<Question, 'correct' | 'accepted' | 'slider' | 'explanation' | 'cloze' | 'number' | 'pairs' | 'target' | 'guide' | 'line' | 'code'> & {
   slider?: { min: number; max: number; step: number }
   /** blanks: the text around the blanks (one more piece than blanks). */
   segments?: string[]
@@ -160,6 +172,10 @@ export type PublicQuestion = Omit<Question, 'correct' | 'accepted' | 'slider' | 
   right?: Option[]
   /** truth: the inputs; in fill mode the expression (unless hidden); in write mode the output column ("0110..."). */
   table?: { mode: TruthMode; vars: string[]; expr?: string; out?: string }
+  /** numline: the line without its answer. */
+  line?: PublicLine
+  /** code: the program; in line mode the left-out line is empty (only its indentation is kept). */
+  code?: { lang: CodeLang; src: string; mode: CodeMode; line?: number }
 }
 
 /** The right answers of one question, kept where only the host can read them. */
@@ -276,6 +292,8 @@ export type Reveal = {
   target?: Spot
   /** pin: where players put their pins (at most 200). */
   pins?: { x: number; y: number }[]
+  /** numline: where players placed their points (at most 200). */
+  placed?: number[]
   /** truth: the right output column. */
   table?: string
   /** match, classify, blanks, truth (fill): share right (0 to 100) per pair, item, blank or row. */

@@ -4,7 +4,7 @@ The single place to see what this project is, what is done and what comes next.
 **Read this file first before any work**, then the module plan you will work on.
 **Update it in the same change** whenever you finish, start or re-plan something (see section 8, "How to work on this project").
 
-Last updated: 2026-12-18 (textbook pipeline: `npm run book:build` turns a PDF into a complete book with OCR, chapters, steps and quizzes; admin Content section uploads, reviews, publishes and restores books from any device; Class 5 Bangla built as the first generated book; earlier: Class 3 and Class 4 complete across all six subjects with cover thumbnails; book page-jump input and Contents link inside chapters; standalone `npm run book:import` CLI for zero-LLM PDF extraction and yearly edition updates; Bangladeshi grades, synced learner photo, realistic medals, glass navigation, lesson page and quiz buttons; live quiz long answers, team mode, series with bonus marks and best N of M, race view, class goal, class journey; class and book dropdowns for book questions; template quiz; maths formulas in questions; typed maths answers checked for equivalence; truth tables)
+Last updated: 2026-12-18 (textbook pipeline: `npm run book:build` turns a PDF into a complete book with OCR, chapters, steps and quizzes; admin Content section uploads, reviews, publishes and restores books from any device; Class 5 Bangla built as the first generated book; earlier: Class 3 and Class 4 complete across all six subjects with cover thumbnails; book page-jump input and Contents link inside chapters; standalone `npm run book:import` CLI for zero-LLM PDF extraction and yearly edition updates; Bangladeshi grades, synced learner photo, realistic medals, glass navigation, lesson page and quiz buttons; live quiz long answers, team mode, series with bonus marks and best N of M, race view, class goal, class journey; class and book dropdowns for book questions; template quiz; maths formulas in questions; typed maths answers checked for equivalence; truth tables; live quiz number line and code questions)
 
 ---
 
@@ -97,7 +97,7 @@ Done in this round (2026-12-16):
 
 | Stream | Result | Plan |
 |---|---|---|
-| A | Live quiz: fill in the blanks, number answer, pair matching, sorting into groups, pin on a picture, listen and answer; homework games with a closing time; solo practice; long answers marked by the teacher; team mode; series with bonus marks and best N of M; race view; class goal; class journey (Phase 4 complete); template quiz; maths formulas; maths answer type checked for equivalence; truth tables | [IMPLEMENTATION_PROGRESS.md](docs/academy-play/IMPLEMENTATION_PROGRESS.md) |
+| A | Live quiz: fill in the blanks, number answer, pair matching, sorting into groups, pin on a picture, listen and answer; homework games with a closing time; solo practice; long answers marked by the teacher; team mode; series with bonus marks and best N of M; race view; class goal; class journey (Phase 4 complete); template quiz; maths formulas; maths answer type checked for equivalence; truth tables; number line; code questions | [IMPLEMENTATION_PROGRESS.md](docs/academy-play/IMPLEMENTATION_PROGRESS.md) |
 | B | Math interactive steps for all 40 Class 1 and 2 Math lessons (16 step kinds), Math teacher notes | [textbooks.md](docs/plans/textbooks.md#math-interactive-steps) |
 | C | Teacher notes for all 173 Bangla and English lessons | [teacher-notes.md](docs/plans/teacher-notes.md) |
 | D | Teacher word cards shown to linked students, privacy page, progress backup and restore | [accounts-and-teaching.md](docs/plans/accounts-and-teaching.md) |
@@ -127,8 +127,10 @@ The owner may reorder this list. Take the top item that is not blocked.
    step-by-step drawing, magic squares. Owned by the Explore work. [explore.md](docs/plans/explore.md)
 5. **Pre-School quiz voice clips** (231 clips, about 7,100 characters): blocked on the ElevenLabs monthly
    quota. Run `npm run voices -- --book=preschool --quiz` when it resets. [voice.md](docs/plans/voice.md)
-6. **Live quiz next**: Phase 5 learning labs: code questions, number line; then Phases 6 to 10.
-   Done (2026-12-17): Phase 4 (team mode, series, race view, class goal, class journey), the template quiz with
+6. **Live quiz next**: Phase 6 (rewards and worlds), then Phases 7 to 10. Phase 5 leftovers: a code block on
+   other question types; the reading, language, science, chess and social learning labs.
+   Done (2026-12-18): number line and code questions (highlighted programs; "what does it print" or "write the
+   missing line"). Done (2026-12-17): Phase 4 (team mode, series, race view, class goal, class journey), the template quiz with
    every question type, maths formulas (LaTeX) in questions, typed maths answers (Boolean or algebra)
    checked for equivalence, and truth tables. The owner may later run the live quiz as a standalone site for university teaching: keep it
    generic and self-contained. The last Phase 3 item (spaced repetition) waits for Phase 7.

@@ -1,6 +1,6 @@
 # Live quiz: implementation plan
 
-Part of the [master plan](../../MASTERPLAN.md). Status: Phase 1 done (2026-12-14); Phase 2b done (2026-12-16); Phase 3 homework, solo practice (2026-12-16) and teacher-marked long answers (2026-12-17) done; Phase 4 done (2026-12-17); Phase 5 maths in questions done (2026-12-17); the rest not started.
+Part of the [master plan](../../MASTERPLAN.md). Status: Phase 1 done (2026-12-14); Phase 2b done (2026-12-16); Phase 3 homework, solo practice (2026-12-16) and teacher-marked long answers (2026-12-17) done; Phase 4 done (2026-12-17); Phase 5 maths in questions done (2026-12-17); Phase 5 number line and code questions done (2026-12-18); the rest not started.
 
 The master prompt describes a very large learning platform. It is built in phases. Each phase must ship working
 and tested, and must keep the rest of Khelaghor working. Phase 1 is the live quiz described in the addendum; it is
@@ -58,7 +58,7 @@ Direction (owner, 2026-12-17): the live quiz may later become a standalone site 
 teaching. Keep its wording generic (teacher, participant), keep it self-contained, and favour features that
 help in a classroom: statistics, exports for bonus marks, team work.
 
-## Phase 5: learning labs (maths in questions done 2026-12-17)
+## Phase 5: learning labs (maths, truth tables, number line and code questions done 2026-12-18)
 
 Mathematics (expressions, number lines), reading and literacy, language, science, coding, chess and social and
 emotional learning, each as its own module using the shared question engine where questions are involved.
@@ -68,8 +68,16 @@ emotional learning, each as its own module using the shared question engine wher
 - [x] Maths answers: players type an expression (a Boolean expression, or algebra such as fractions and
   powers) that is checked for being equivalent, not just equal as text; helper keys for awkward symbols on
   phones and a live formula preview (2026-12-17). A fuller on-screen maths keyboard is left for Phase 10.
-- [ ] Number line question type (place a value on a line).
-- [ ] Code questions: code shown with highlighting; "what does this print"; fill in the missing line.
+- [x] Number line question type (place a value on a line): marks every step, labels as numbers or fractions
+  (every few marks or only the ends), snapping to the marks or placing anywhere to estimate, a margin and partial
+  credit; the reveal shows the right value and where everyone placed theirs (2026-12-18).
+- [x] Code questions: code shown with highlighting (Python, C / C++, Java, JavaScript, Verilog, plain text);
+  "what does this print" (typed output, compared exactly apart from line-end spaces); write the missing line
+  (spacing does not count, other lines may be accepted) (2026-12-18).
+- [ ] A code block on other question types (e.g. a multiple-choice question about a program). Today a code
+  question is either "what does it print" or "write the missing line".
+- [ ] The other learning labs (reading and literacy, language, science, chess, social and emotional learning) as
+  their own modules. Not started; Phase 6 comes first unless the owner reorders.
 - [x] Truth tables for digital logic: fill in the output column, or write an expression for a given table
   (2026-12-17).
 

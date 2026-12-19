@@ -8,6 +8,8 @@ import type { AnswerValue, PublicQuestion } from '../engine/types'
 import { BlanksPad, ClassifyPad, ListenButton, MatchPad, NumberPad, PinPad } from './NewTypes'
 import { MathText } from './MathText'
 import { TruthFillPad, TruthGrid } from './Truth'
+import { NumberLinePad } from './NumberLine'
+import { CodePad } from './Code'
 import { btnMain, input, OPTION_STYLES, OptionBadge, OptionContent } from './ui'
 
 export function AnswerPad({ q, onAnswer, busy, solo }: { q: PublicQuestion; onAnswer: (v: AnswerValue) => void; busy: boolean; solo?: boolean }) {
@@ -40,6 +42,10 @@ export function AnswerPad({ q, onAnswer, busy, solo }: { q: PublicQuestion; onAn
       ) : (
         <TruthFillPad q={q} onAnswer={onAnswer} busy={busy} />
       )
+    case 'numline':
+      return <NumberLinePad q={q} onAnswer={onAnswer} busy={busy} />
+    case 'code':
+      return <CodePad q={q} onAnswer={onAnswer} busy={busy} />
     case 'match':
       return <MatchPad q={q} onAnswer={onAnswer} busy={busy} />
     case 'classify':

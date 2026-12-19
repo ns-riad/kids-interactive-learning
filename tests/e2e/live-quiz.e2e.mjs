@@ -363,6 +363,21 @@ async function answer(p, q, k, right) {
       else for (const [r, bit] of [...k.table].entries()) await p.click(`[data-truth-pick="${r}:${right ? bit : bit === '1' ? '0' : '1'}"]`)
       await p.$eval('[data-submit]', (b) => b.click())
       return
+    case 'numline': {
+      // Tap the line where the value is (a wrong answer goes to the far end).
+      const l = q.line
+      const v = right ? k.number.answer : k.number.answer - l.min > (l.max - l.min) / 2 ? l.min : l.max
+      const track = await p.$('[data-numline-track]')
+      const box = await track.boundingBox()
+      await track.click({ offset: { x: (box.width * (v - l.min)) / (l.max - l.min), y: 24 } })
+      await p.$eval('[data-submit]', (b) => b.click())
+      return
+    }
+    case 'code':
+      // A missing line is typed with other spacing (still right); an output exactly.
+      await setValue(p, '[data-code-input]', right ? (q.code.mode === 'line' ? k.accepted[0].replace(/\s*([=&;])\s*/g, '$1') : k.accepted[0]) : 'nope')
+      await p.$eval('[data-submit]', (b) => b.click())
+      return
     case 'open':
       await setValue(p, 'textarea', right ? 'গাছ ছায়া দেয়, ফল দেয় আর বাতাস পরিষ্কার রাখে।\nTrees give shade.' : 'জানি না')
       await p.$eval('[data-submit]', (b) => b.click())
@@ -461,7 +476,7 @@ for (let qi = 0; qi < qs.length; qi++) {
     { right: false, skip: qi === 3 }, // Mitu: wrong, and misses question 4
   ]
   plan.push(doing)
-  if (['blanks', 'number', 'match', 'classify', 'pin', 'audio'].includes(q.type)) await players[1].screenshot({ path: `${OUT}/player-${q.type}.png`, fullPage: true })
+  if (['blanks', 'number', 'match', 'classify', 'pin', 'audio', 'numline', 'code'].includes(q.type)) await players[1].screenshot({ path: `${OUT}/player-${q.type}.png`, fullPage: true })
   // 10. each answers on their own device.
   if (qi === 0) {
     await answer(players[0], q, key[qi], true)
@@ -479,7 +494,7 @@ for (let qi = 0; qi < qs.length; qi++) {
   // 11. results and scores update live.
   await waitAttr(host, '[data-phase]', 'data-phase', (v) => v === 'reveal', 30000, 'reveal')
   for (const p of players) await waitAttr(p, '[data-phase]', 'data-phase', (v) => v === 'reveal', 15000, 'reveal')
-  if (['blanks', 'number', 'match', 'classify', 'pin', 'audio'].includes(q.type)) {
+  if (['blanks', 'number', 'match', 'classify', 'pin', 'audio', 'numline', 'code'].includes(q.type)) {
     await sleep(600)
     await screenPage.screenshot({ path: `${OUT}/screen-reveal-${q.type}.png` })
   }

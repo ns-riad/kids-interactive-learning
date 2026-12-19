@@ -159,6 +159,8 @@ const TYPE_LABELS: Record<QType, [string, string]> = {
   open: ['বড় উত্তর (আপনি নম্বর দেবেন)', 'Long answer (you mark it)'],
   expr: ['গাণিতিক উত্তর (রাশি)', 'Maths answer (expression)'],
   truth: ['সত্যক সারণি (ডিজিটাল লজিক)', 'Truth table (digital logic)'],
+  numline: ['সংখ্যারেখা', 'Number line'],
+  code: ['কোড (আউটপুট বা হারানো লাইন)', 'Code (output or missing line)'],
 }
 
 export function Editor() {

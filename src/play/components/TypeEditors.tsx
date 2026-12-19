@@ -1,6 +1,7 @@
 /**
  * Editor fields for the newer question types: fill in the blanks, number answer, matching pairs,
- * sorting into groups, pin on a picture, listen-and-answer and long answers. The quiz editor shows the right one.
+ * sorting into groups, pin on a picture, listen-and-answer, long answers, number lines and code. The quiz editor
+ * shows the right one.
  */
 import { ImagePlus, Plus, Trash2, Volume2, X } from 'lucide-react'
 import { useState } from 'react'
@@ -9,6 +10,10 @@ import { useT } from '../../i18n/useT'
 import { GUIDE_LEN, MAX_IMAGE, maxOptions, OPEN_LEN, parseCloze, readNumber } from '../engine/questions'
 import type { Question } from '../engine/types'
 import { PinBoard } from './NewTypes'
+import { lineProblems, lineText, readLineValue, type NumLine } from '../engine/numline'
+import { CODE_ANSWER_LEN, CODE_LANG_NAMES, CODE_LANGS, CODE_LEN, codeLines, publicCode, sameLine, sameOutput, missingLine, type CodeLang, type CodeMode } from '../engine/code'
+import { NumberLineBoard } from './NumberLine'
+import { CodeBlock } from './Code'
 import { btnSoft, input, OPTION_STYLES } from './ui'
 
 type Props = { q: Question; onChange: (f: (q: Question) => Question) => void }
@@ -32,6 +37,10 @@ export function TypeFields({ q, onChange }: Props) {
       return <AudioFields q={q} onChange={onChange} />
     case 'open':
       return <OpenFields q={q} onChange={onChange} />
+    case 'numline':
+      return <NumberLineFields q={q} onChange={onChange} />
+    case 'code':
+      return <CodeFields q={q} onChange={onChange} />
     default:
       return null
   }
@@ -421,6 +430,180 @@ function OpenFields({ q, onChange }: Props) {
           `Players write up to ${OPEN_LEN} letters in their own words. You mark each answer right, partly right or not right, during the game or later on the report page. It adds to the score only once marked, and speed does not count here. In solo practice the learner sees this after answering and marks their own answer.`,
         )}
       </p>
+    </div>
+  )
+}
+
+/** Number line: start, end, step (fractions such as 1/4 are fine), right value and margin; a preview with the answer. */
+function NumberLineFields({ q, onChange }: Props) {
+  const { L } = useT()
+  const l: NumLine = q.line ?? { min: 0, max: 10, step: 1, answer: 5, margin: 0 }
+  const fmt = (v: number) => (Number.isFinite(v) ? String(Math.round(v * 1e6) / 1e6) : '')
+  const [text, setText] = useState<Record<string, string>>(() => ({
+    min: fmt(l.min),
+    max: fmt(l.max),
+    step: l.frac && Math.abs(1 / l.step - Math.round(1 / l.step)) < 1e-6 ? `1/${Math.round(1 / l.step)}` : fmt(l.step),
+    answer: l.frac && Number.isFinite(l.answer) ? lineText(l.answer, true, l.step) : fmt(l.answer),
+    margin: fmt(l.margin),
+  }))
+  const set = (patch: Partial<NumLine>) => onChange((x) => ({ ...x, line: { ...(x.line ?? l), ...patch } }))
+  const fields = [
+    ['min', L('শুরু', 'Start')],
+    ['max', L('শেষ', 'End')],
+    ['step', L('দাগের দূরত্ব', 'Step between marks')],
+    ['answer', L('সঠিক মান', 'Right value')],
+    ['margin', L('কতটা কাছে চলবে', 'Allowed margin')],
+  ] as const
+  const flags = [
+    ['free', L('দাগের বাইরেও যেকোনো জায়গায় বসানো যাবে (আন্দাজ)', 'Players may place anywhere, not only on a mark (estimating)')],
+    ['ends', L('শুধু দুই প্রান্তে সংখ্যা লেখা থাকবে', 'Label only the two ends')],
+    ['frac', L('সংখ্যাগুলো ভগ্নাংশে দেখাও (ধাপ যেমন 1/4)', 'Show labels as fractions (a step such as 1/4)')],
+  ] as const
+  const ok = lineProblems(l).length === 0
+  return (
+    <div className="flex flex-col gap-3" data-numline-editor>
+      <div className="grid gap-3 sm:grid-cols-5">
+        {fields.map(([k, label]) => (
+          <label key={k} className="flex flex-col gap-1 font-bold">
+            {label}
+            <input
+              className={input}
+              inputMode="decimal"
+              value={text[k]}
+              data-numline-field={k}
+              onChange={(e) => {
+                setText((t) => ({ ...t, [k]: e.target.value }))
+                set({ [k]: readLineValue(e.target.value) ?? NaN })
+              }}
+            />
+          </label>
+        ))}
+      </div>
+      <div className="flex flex-col gap-1">
+        {flags.map(([k, label]) => (
+          <label key={k} className="flex items-center gap-2">
+            <input type="checkbox" className="size-5 accent-tiger" checked={!!l[k]} onChange={(e) => set({ [k]: e.target.checked || undefined })} data-numline-flag={k} />
+            {label}
+          </label>
+        ))}
+      </div>
+      <p className="text-sm text-ink/60">
+        {L(
+          'খেলোয়াড় রেখায় চাপ দিয়ে বা টেনে বিন্দু বসাবে; মানটি দেখানো হয় না। আংশিক নম্বর চালু থাকলে কাছাকাছি বসালে কিছু পয়েন্ট (রেখার এক-চতুর্থাংশ দূরে গেলে শূন্য)।',
+          'Players tap or drag on the line to place a point; the value is not shown to them. With partial credit on, a near miss earns some points (none at a quarter of the line away).',
+        )}
+      </p>
+      {ok && <NumberLineBoard line={l} answer={l.answer} margin={l.margin} label={L('নমুনা: সবুজ বিন্দু সঠিক মান', 'Preview: the green dot is the right value')} />}
+    </div>
+  )
+}
+
+/** Code: language, task, the program, and the output or the line to leave out; a box to try an answer. */
+function CodeFields({ q, onChange }: Props) {
+  const { L, N } = useT()
+  const c = q.code ?? { lang: 'python' as CodeLang, src: '', mode: 'output' as CodeMode }
+  const [trial, setTrial] = useState('')
+  const set = (patch: Partial<NonNullable<Question['code']>>) => onChange((x) => ({ ...x, code: { ...c, ...x.code, ...patch } }))
+  const lineMode = c.mode === 'line'
+  const gone = missingLine(c.src, c.line)
+  const accepted = lineMode ? [gone, ...q.accepted].filter((a) => a.trim()) : q.accepted.filter((a) => a.trim())
+  const right = trial.trim() !== '' && accepted.some((a) => (lineMode ? sameLine(trial, a) : sameOutput(trial, a)))
+  return (
+    <div className="flex flex-col gap-3" data-code-editor>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="flex flex-col gap-1 font-bold">
+          {L('ভাষা', 'Language')}
+          <select className={input} value={c.lang} onChange={(e) => set({ lang: e.target.value as CodeLang })} data-code-lang>
+            {CODE_LANGS.map((l) => (
+              <option key={l} value={l}>
+                {l === 'text' ? L('সাধারণ লেখা', 'Plain text') : CODE_LANG_NAMES[l]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="flex flex-col gap-1 font-bold">
+          {L('খেলোয়াড় কী করবে', 'Players')}
+          <select
+            className={input}
+            value={c.mode}
+            onChange={(e) => {
+              const mode = e.target.value as CodeMode
+              onChange((x) => ({ ...x, accepted: [''], code: { ...c, ...x.code, mode, ...(mode === 'line' ? { line: x.code?.line ?? 0 } : {}) } }))
+            }}
+            data-code-mode
+          >
+            <option value="output">{L('প্রোগ্রাম কী ছাপবে তা লিখবে', 'type what the program prints')}</option>
+            <option value="line">{L('হারানো লাইনটি লিখবে', 'write the missing line')}</option>
+          </select>
+        </label>
+      </div>
+      <label className="flex flex-col gap-1 font-bold">
+        {L('প্রোগ্রাম', 'Program')}
+        <textarea
+          className={`${input} min-h-40 font-mono text-base leading-relaxed`}
+          value={c.src}
+          maxLength={CODE_LEN}
+          onChange={(e) => set({ src: e.target.value })}
+          spellCheck={false}
+          autoCapitalize="off"
+          autoCorrect="off"
+          dir="ltr"
+          data-code-src
+        />
+        <span className="text-sm font-normal text-ink/60">{L(`${N(codeLines(c.src).length)} লাইন`, `${codeLines(c.src).length} lines`)}</span>
+      </label>
+      {c.src.trim() && (
+        <div className="flex flex-col gap-1">
+          {lineMode && <p className="font-bold">{L('যে লাইনটি খেলোয়াড় লিখবে তাতে চাপ দিন', 'Tap the line players must write')}</p>}
+          <CodeBlock code={{ ...c, src: lineMode ? c.src : publicCode(c.src, 'output') }} pick={lineMode ? (i) => set({ line: i }) : undefined} answer={lineMode ? gone : undefined} />
+        </div>
+      )}
+      {lineMode ? (
+        <label className="flex flex-col gap-1 font-bold">
+          {L('আরও যে লাইনগুলো সঠিক ধরা হবে (প্রতি লাইনে একটি, ঐচ্ছিক)', 'Other lines that also count (one per line, optional)')}
+          <textarea
+            className={`${input} min-h-16 font-mono`}
+            value={q.accepted.join('\n')}
+            onChange={(e) => onChange((x) => ({ ...x, accepted: e.target.value.split('\n') }))}
+            spellCheck={false}
+            dir="ltr"
+            data-code-also
+          />
+          <span className="text-sm font-normal text-ink/60">{L('ফাঁকা জায়গার পার্থক্য গোনা হয় না: x=x+1 আর x = x + 1 একই।', 'Spacing does not matter: x=x+1 and x = x + 1 are the same.')}</span>
+        </label>
+      ) : (
+        <label className="flex flex-col gap-1 font-bold">
+          {L('প্রোগ্রামটি যা ছাপবে', 'What the program prints')}
+          <textarea
+            className={`${input} min-h-16 font-mono`}
+            value={q.accepted[0] ?? ''}
+            maxLength={CODE_ANSWER_LEN}
+            onChange={(e) => onChange((x) => ({ ...x, accepted: [e.target.value] }))}
+            spellCheck={false}
+            dir="ltr"
+            data-code-output-answer
+          />
+          <span className="text-sm font-normal text-ink/60">
+            {L(
+              `হুবহু মিলতে হবে (বড়-ছোট হাতের অক্ষরসহ); শুধু লাইনের শেষের ফাঁকা আর শুরু-শেষের খালি লাইন গোনা হয় না। সর্বোচ্চ ${N(CODE_ANSWER_LEN)} অক্ষর।`,
+              `Must match exactly (capital letters too); only spaces at line ends and blank lines around it are ignored. At most ${CODE_ANSWER_LEN} characters.`,
+            )}
+          </span>
+        </label>
+      )}
+      <label className="flex flex-col gap-1 font-bold">
+        {L('একটি উত্তর যাচাই করে দেখুন', 'Try an answer')}
+        {lineMode ? (
+          <input className={`${input} font-mono`} value={trial} onChange={(e) => setTrial(e.target.value)} spellCheck={false} dir="ltr" data-code-trial />
+        ) : (
+          <textarea className={`${input} min-h-12 font-mono`} value={trial} onChange={(e) => setTrial(e.target.value)} spellCheck={false} dir="ltr" data-code-trial />
+        )}
+      </label>
+      {trial.trim() && (
+        <p className={`font-bold ${right ? 'text-leaf' : 'text-berry'}`} data-code-verdict={right ? 'right' : 'wrong'}>
+          {right ? L('এটি সঠিক ধরা হবে।', 'This would be marked right.') : L('এটি ভুল ধরা হবে।', 'This would be marked wrong.')}
+        </p>
+      )}
     </div>
   )
 }

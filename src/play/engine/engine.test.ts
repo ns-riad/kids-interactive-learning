@@ -279,6 +279,9 @@ describe('spreadsheet import', async () => {
       'expr',
       'truth',
       'truth',
+      'numline',
+      'code',
+      'code',
     ])
     expect(questions[1].correct).toEqual([0, 2])
     expect(questions[1].points).toBe('double')

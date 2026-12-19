@@ -32,6 +32,8 @@ const typeName: Record<QType, string> = {
   open: 'Long answer',
   expr: 'Maths answer',
   truth: 'Truth table',
+  numline: 'Number line',
+  code: 'Code',
 }
 
 /** Per-part results of a many-part question, e.g. "Blank 1: 80%; Blank 2: 40%". */

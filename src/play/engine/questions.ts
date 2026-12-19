@@ -3,6 +3,8 @@ import type { AnswerValue, KeyEntry, Option, PublicQuestion, QType, Question, Sp
 
 import { equivalent, parseExpr } from './expr'
 import { isTableAnswer, tableOf, truthSpec } from './truth'
+import { CODE_ANSWER_LEN, CODE_LEN, CODE_LINES, codeLines, missingLine, publicCode, sameLine, sameOutput } from './code'
+import { lineFraction, lineProblems, lineText } from './numline'
 
 export const TRUE_FALSE: Option[] = [{ text: 'সত্য / True' }, { text: 'মিথ্যা / False' }]
 
@@ -43,6 +45,10 @@ export function blankQuestion(type: QType, time: number | null = 20): Question {
       return { ...base, accepted: [''], exprMode: 'boolean' }
     case 'truth':
       return { ...base, accepted: [''], truth: { mode: 'fill' } }
+    case 'numline':
+      return { ...base, line: { min: 0, max: 10, step: 1, answer: 5, margin: 0 } }
+    case 'code':
+      return { ...base, accepted: [''], code: { lang: 'python', src: '', mode: 'output' }, time: time === null ? null : Math.max(time, CODE_TIME) }
     case 'open':
       // Writing a few sentences takes longer than tapping an answer.
       return { ...base, time: time === null ? null : Math.max(time, OPEN_TIME), guide: '' }
@@ -55,6 +61,8 @@ export const OPEN_LEN = 500
 export const GUIDE_LEN = 1000
 /** Seconds a new long-answer question gets at least. */
 export const OPEN_TIME = 120
+/** Seconds a new code question gets at least: reading a program takes a while. */
+export const CODE_TIME = 60
 
 /** Most answers or items a question may have. Sorting questions may have more items. */
 export const maxOptions = (type: QType) => (type === 'classify' ? 8 : 6)
@@ -209,6 +217,27 @@ export function validate(q: Question): string[] {
       if (q.truth?.mode === 'fill' && q.truth.hideExpr && !q.prompt.trim() && !q.show) p.push('With the expression hidden, say in the question or a picture what to work out.')
       break
     }
+    case 'numline':
+      p.push(...lineProblems(q.line))
+      break
+    case 'code': {
+      const c = q.code
+      const src = c?.src ?? ''
+      if (!src.trim()) p.push('Write the program.')
+      else if (src.length > CODE_LEN) p.push(`The program may be at most ${CODE_LEN} characters.`)
+      else if (codeLines(src).length > CODE_LINES) p.push(`The program may be at most ${CODE_LINES} lines.`)
+      if (c?.mode === 'line') {
+        const gone = missingLine(src, c.line)
+        if (!gone) p.push('Choose the line players must write (not an empty one).')
+        else if (gone.length > CODE_ANSWER_LEN) p.push(`The left-out line may be at most ${CODE_ANSWER_LEN} characters.`)
+        if (q.accepted.some((a) => a.trim().length > CODE_ANSWER_LEN)) p.push(`Other accepted lines may be at most ${CODE_ANSWER_LEN} characters.`)
+      } else {
+        const out = q.accepted.filter((a) => a.trim())
+        if (!out.length) p.push('Write what the program prints.')
+        if (out.some((a) => a.length > CODE_ANSWER_LEN)) p.push(`The output may be at most ${CODE_ANSWER_LEN} characters (players type it).`)
+      }
+      break
+    }
     case 'open':
       if ((q.guide ?? '').length > GUIDE_LEN) p.push(`The marking guide may be at most ${GUIDE_LEN} letters.`)
       break
@@ -277,6 +306,7 @@ export function publish(q: Question, shuffleAnswers: boolean, seed: number): { p
   const cloze = q.type === 'blanks' ? parseCloze(q.cloze ?? '') : null
   const truth = q.type === 'truth' ? truthSpec(q.accepted[0] ?? '') : null
   const tMode = q.truth?.mode ?? 'fill'
+  const code = q.type === 'code' ? q.code : undefined
   const pub: PublicQuestion = {
     id: q.id,
     type: q.type,
@@ -306,13 +336,25 @@ export function publish(q: Question, shuffleAnswers: boolean, seed: number): { p
           },
         }
       : {}),
+    ...(q.type === 'numline' && q.line
+      ? { line: { min: q.line.min, max: q.line.max, step: q.line.step, ...(q.line.free ? { free: true } : {}), ...(q.line.ends ? { ends: true } : {}), ...(q.line.frac ? { frac: true } : {}) } }
+      : {}),
+    ...(code ? { code: { lang: code.lang, src: publicCode(code.src, code.mode, code.line), mode: code.mode, ...(code.mode === 'line' && code.line !== undefined ? { line: code.line } : {}) } } : {}),
   }
+  // Code: an output keeps its line breaks; in line mode the left-out line itself is the first accepted answer.
+  const accepted =
+    code?.mode === 'line'
+      ? [missingLine(code.src, code.line), ...q.accepted.map((a) => a.trim())].filter(Boolean)
+      : code
+        ? q.accepted.filter((a) => a.trim())
+        : q.accepted.map((a) => a.trim()).filter(Boolean)
   const key: KeyEntry = {
     correct,
-    accepted: q.accepted.map((a) => a.trim()).filter(Boolean),
+    accepted,
     ...(q.slider && q.type === 'slider' ? { slider: { answer: q.slider.answer, margin: q.slider.margin } } : {}),
     ...(cloze ? { blanks: cloze.blanks.map((a) => ({ a })) } : {}),
     ...(q.type === 'number' && q.number ? { number: { answer: q.number.answer, tolerance: q.number.tolerance } } : {}),
+    ...(q.type === 'numline' && q.line ? { number: { answer: q.line.answer, tolerance: q.line.margin } } : {}),
     ...(q.type === 'pin' && q.target ? { target: q.target } : {}),
     ...(q.explanation ? { explanation: q.explanation } : {}),
     ...(q.type === 'open' && q.guide?.trim() ? { guide: q.guide.trim() } : {}),
@@ -404,6 +446,16 @@ export function evaluate(q: PublicQuestion, key: KeyEntry, value: AnswerValue | 
     case 'expr':
       // Right when equivalent to an accepted answer (same truth table, or same values), however it is written.
       return typeof value === 'string' && key.accepted.some((a) => equivalent(value, a, key.exprMode ?? q.exprMode ?? 'boolean')) ? { correct: true, fraction: 1 } : wrong
+    case 'numline': {
+      if (typeof value !== 'number' || !Number.isFinite(value) || !key.number || !q.line) return wrong
+      const f = lineFraction(q.line, key.number.answer, key.number.tolerance, value, partial)
+      return f >= 1 ? { correct: true, fraction: 1 } : f > 0 ? { correct: false, fraction: f } : wrong
+    }
+    case 'code': {
+      if (typeof value !== 'string') return wrong
+      const same = q.code?.mode === 'line' ? sameLine : sameOutput
+      return key.accepted.some((a) => same(value, a)) ? { correct: true, fraction: 1 } : wrong
+    }
     case 'slider': {
       if (typeof value !== 'number' || !key.slider) return wrong
       const off = Math.abs(value - key.slider.answer)
@@ -482,6 +534,10 @@ export function isValidAnswer(q: PublicQuestion, v: AnswerValue): boolean {
       return q.table.mode === 'fill' ? isTableAnswer(v, q.table.vars.length) : typeof v === 'string' && tableOf(v, q.table.vars) !== null
     case 'slider':
       return typeof v === 'number' && !!q.slider && v >= q.slider.min && v <= q.slider.max
+    case 'numline':
+      return typeof v === 'number' && Number.isFinite(v) && !!q.line && v >= q.line.min && v <= q.line.max
+    case 'code':
+      return typeof v === 'string' && v.trim().length > 0 && v.length <= CODE_ANSWER_LEN
   }
 }
 
@@ -509,6 +565,8 @@ export function answerText(q: PublicQuestion, v: AnswerValue | undefined): strin
       return Array.isArray(v) ? v.map((w) => (typeof w === 'string' && w.trim() ? w.trim() : '_')).join(' | ') : ''
     case 'number':
       return typeof v === 'number' ? `${v}${q.unit ? ` ${q.unit}` : ''}` : ''
+    case 'numline':
+      return typeof v === 'number' ? lineText(v, q.line?.frac, q.line?.step) : ''
     case 'match':
       return Array.isArray(v) ? v.map((r, i) => `${opt(i)} = ${typeof r === 'number' ? optionLabel(q.right?.[r], r) : '?'}`).join('; ') : ''
     case 'classify':
@@ -545,6 +603,10 @@ export function correctText(q: PublicQuestion, key: KeyEntry): string {
       return (key.blanks ?? []).map((b) => b.a.join(' / ')).join(' | ')
     case 'number':
       return key.number ? `${key.number.answer}${key.number.tolerance ? ` ± ${key.number.tolerance}` : ''}${q.unit ? ` ${q.unit}` : ''}` : ''
+    case 'numline':
+      return key.number ? `${lineText(key.number.answer, q.line?.frac, q.line?.step)}${key.number.tolerance ? ` ± ${lineText(key.number.tolerance)}` : ''}` : ''
+    case 'code':
+      return key.accepted.join(' / ')
     case 'pin':
       return key.target ? `(${Math.round(key.target.x)}, ${Math.round(key.target.y)}) ± ${Math.round(key.target.r)}` : ''
     case 'poll':
