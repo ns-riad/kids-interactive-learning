@@ -33,10 +33,10 @@ Khelaghor Kids
 ├── Platform and app shell ................................ [x]  (this file, section 6)
 │   └── Homepage fit, footer and update notices ............ [x]  docs/plans/homepage.md
 ├── Textbooks: 24 books, every lesson ..................... [~]  docs/plans/textbooks.md
-│   ├── Textbook pipeline: PDF to book, admin Content ..... [x]  docs/plans/content-pipeline.md
+│   ├── Textbook pipeline: PDF to book, admin Content ..... [~]  docs/plans/content-pipeline.md
 │   ├── Book pages, reader, lesson player ................. [x]
 │   ├── Quizzes for every lesson (4,589 questions) ........ [x]
-│   ├── Interactive steps: Bangla, English, Science, BGS, Religion [x]
+│   ├── Interactive steps: Bangla, English, Science, BGS, Religion .. [x]
 │   ├── Interactive steps: Math (74 of 74 lessons) ........ [x]
 │   ├── Explore-further items per lesson (4 of 493) ....... [~]
 │   ├── Teacher notes per lesson (493 of 493) ............. [x]  docs/plans/teacher-notes.md
@@ -108,14 +108,12 @@ Done in this round (2026-12-16):
 
 The owner may reorder this list. Take the top item that is not blocked.
 
-1. **Textbook pipeline, first run on GitHub** (2026-12-18): push `.github/workflows/book-pipeline.yml`, make a
-   fine-grained token (Contents and Actions, read and write) and paste it in `#/admin/content` > Connection.
-   Class 5 Bangla (`c5-bangla`: 23 chapters, improved by the AI pass) and Class 5 English (`c5-english`: 20
-   units, 208 questions) are built locally in `src/content/generated/`, `public/books/` and `public/covers/`;
-   committing those to `main` publishes them. Commit `content-cache/ai/` with them so rebuilds cost nothing.
-   Other Class 5 books: drop each PDF into `books/class5/` and run `npm run book:build -- --class 5`, or
-   upload it in the admin panel. [content-pipeline.md](docs/plans/content-pipeline.md)
-2. **Class 4 all six subjects complete**: Class 4 Bangla (`c4-bangla`), English (`c4-english`), Math (`c4-math`), Science (`c4-science`), Global Studies (`c4-bgs`) and Religion (`c4-religion`) are all live (82 lessons, 666 questions, parent notes, 776 original page images and shelf cover thumbnails), matching all six Class 3 subjects (111 lessons, 972 questions). Next: Class 5 textbooks through the pipeline (item 1). [textbooks.md](docs/plans/textbooks.md#class-4-rollout-2026-12-17)
+1. **Textbook pipeline, first run on GitHub** (2026-12-18): the workflow `.github/workflows/book-pipeline.yml`
+   is on `main` but has never run. Make a fine-grained token (Contents and Actions, read and write), paste it
+   in `#/admin/content` > Connection and upload one PDF as a test; check the draft, then Discard or Publish.
+   All six Class 5 books are built and revised (87 chapters, 870 questions); after every `--ai` run, commit
+   `content-cache/ai/` with the book so rebuilds cost nothing. [content-pipeline.md](docs/plans/content-pipeline.md)
+2. **Class 4 all six subjects complete**: Class 4 Bangla (`c4-bangla`), English (`c4-english`), Math (`c4-math`), Science (`c4-science`), Global Studies (`c4-bgs`) and Religion (`c4-religion`) are all live (82 lessons, 666 questions, parent notes, 776 original page images and shelf cover thumbnails), matching all six Class 3 subjects (111 lessons, 972 questions) and all six Class 5 subjects (87 chapters, 870 questions). [textbooks.md](docs/plans/textbooks.md#class-4-rollout-2026-12-17)
 
    **Owner check of lessons** against the printed books, book by book: lesson text, words and quiz answers, and
    now also the Math steps on each page. [textbooks.md: review](docs/plans/textbooks.md#owner-review)
@@ -233,6 +231,6 @@ English. Formatting: `npx prettier --write --no-semi --single-quote --print-widt
 
 ## Content quality revision (2026-12-18)
 
-- [~] Audit all six generated Class 5 books against cached OCR and source pages; correct chapter boundaries, incomplete generation, question answers and extracted text.
-- [ ] Run content checks across the full catalogue and verify revised books in both languages on phone and desktop.
-- [ ] Record reviewed coverage and remaining source-review limitations. No paid generation calls.
+- [x] Audit all six generated Class 5 books against cached OCR and source pages; correct chapter boundaries, incomplete generation, question answers and extracted text.
+- [x] Run content checks across the full catalogue and verify revised books in both languages on phone and desktop.
+- [x] Record reviewed coverage and remaining source-review limitations. No paid generation calls.

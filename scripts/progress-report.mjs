@@ -207,7 +207,7 @@ const html = `<!DOCTYPE html>
   footer { margin-top: 8mm; color: var(--muted); font-size: 8.5pt; }
 </style></head><body>
 <h1>Khelaghor</h1>
-<p class="lead">Progress report, ${esc(updated || new Date().toISOString().slice(0, 10))}. Interactive NCTB textbooks for Class 1 to 3, Pre-School, teaching tools and a live classroom quiz.</p>
+<p class="lead">Progress report, ${esc(updated || new Date().toISOString().slice(0, 10))}. Interactive NCTB textbooks for Class 1 to 5, Pre-School, teaching tools and a live classroom quiz.</p>
 
 <div class="tiles">
   <div class="tile"><div class="v">${modDone} / ${modules.length}</div><div class="l">modules finished</div></div>

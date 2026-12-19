@@ -154,7 +154,8 @@ change, so children's review history carries over to a new edition.
   - publish and discard;
   - history with restore;
   - GitHub connection.
-- [ ] First real run of the workflow on GitHub (needs the workflow on `main` and a token)
+- [ ] First real run of the workflow on GitHub. The workflow is on `main` but has never run (0 runs on
+      2026-12-18): make the token, paste it in `#/admin/content` > Connection and upload one PDF as a test
 - [x] AI pass on Class 5 Bangla (2026-12-18): all 23 chapters improved, none failed. It fixed OCR misreadings
       such as "বেঙল" and "বেঙ্জল" for "বেঙ্গল" and added the English chapter titles. The answers are saved in
       `content-cache/ai/`; commit them with the book, so a rebuild costs nothing. `--ai` now rebuilds a book
@@ -169,9 +170,12 @@ change, so children's review history carries over to a new edition.
     "done for you" instructions and cuts after Mr., Mrs., Ms., Dr. and St. stay out of steps and quizzes;
   - choices that differ only in case are never offered together;
   - the detection check over the 18 hand-made books is unchanged (11 exact).
-- [ ] AI pass on Class 5 English (optional: the rule-based draft is usable; the AI pass writes cleaner key
-      ideas and questions)
-- [ ] Owner review of `c5-bangla` against the printed book before publishing
+- [x] AI pass on Class 5 English (2026-12-18): all 20 chapters improved, none failed; answers committed in
+      `content-cache/ai/`. On the other Class 5 books the AI pass ran only in part (Maths 9 of 10, Global
+      Studies 2 of 16, Science none: 10 chapters failed); their content was completed in the content quality
+      revision below instead.
+- [ ] Owner check of the six Class 5 books against the printed books (the revision checked them against the
+      OCR text and page images, not line by line against print); tracked in MASTERPLAN under "Owner check"
 - [x] Class 5 Bangla (`c5-bangla`), English (`c5-english`), Math (`c5-math`), Science (`c5-science`), Global Studies (`c5-bgs`), and Religion (`c5-religion`) complete for edition 2026 (2026-12-18): 87 chapters, 870 questions (10 per chapter), interactive math/drawing steps, and bilingual parent notes.
 - [ ] Better detection for books with units that hold lessons (Class 3 English: 30 of 41 starts found)
 - [ ] OCR sometimes drops a danda (।), joining two sentences in one quiz line; the draft review can fix it
