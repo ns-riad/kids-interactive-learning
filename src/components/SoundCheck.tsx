@@ -27,15 +27,15 @@ export function SoundCheck({ L }: { L: (bn: string, en: string) => string }) {
 
   return (
     <div className="flex flex-col gap-3 text-lg">
-      <div className="flex flex-wrap gap-2">
-        <button onClick={playCorrect} className="lift rounded-full bg-cream px-4 py-2 font-bold shadow">
+      <div className="grid grid-cols-3 gap-2">
+        <button onClick={playCorrect} className="lift flex w-full items-center justify-center rounded-full bg-cream px-3 py-2 font-bold shadow">
           {L('টুং শব্দ', 'Beep')}
         </button>
-        <button onClick={() => test('en')} className="lift flex items-center gap-2 rounded-full bg-sky px-4 py-2 font-bold text-white shadow">
-          <Volume2 size={20} /> English
+        <button onClick={() => test('en')} className="lift flex w-full items-center justify-center gap-1.5 rounded-full bg-sky px-3 py-2 font-bold text-white shadow">
+          <Volume2 size={18} className="shrink-0" /> English
         </button>
-        <button onClick={() => test('bn')} className="lift flex items-center gap-2 rounded-full bg-tiger px-4 py-2 font-bold text-white shadow">
-          <Volume2 size={20} /> বাংলা
+        <button onClick={() => test('bn')} className="lift flex w-full items-center justify-center gap-1.5 rounded-full bg-tiger px-3 py-2 font-bold text-white shadow">
+          <Volume2 size={18} className="shrink-0" /> বাংলা
         </button>
       </div>
 

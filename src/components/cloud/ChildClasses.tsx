@@ -83,7 +83,7 @@ export function ChildClasses({ childId, name }: { childId: string; name: string 
             )}
           </p>
           <p className="text-ink/70">{L(`এই শিক্ষক ${name}-এর অগ্রগতি দেখতে পারবেন।`, `This teacher will be able to see ${name}'s progress.`)}</p>
-          <div className="mt-2 flex gap-2">
+          <div className="mt-2 grid grid-cols-2 gap-2">
             <button
               disabled={busy}
               onClick={() =>
@@ -94,18 +94,18 @@ export function ChildClasses({ childId, name }: { childId: string; name: string 
                   await cloud.engine?.refresh()
                 })
               }
-              className="rounded-full bg-leaf px-4 py-1 font-bold text-white shadow disabled:opacity-50"
+              className="w-full rounded-full bg-leaf px-4 py-1.5 font-bold text-white shadow disabled:opacity-50"
             >
               {L('যোগ দিন', 'Join')}
             </button>
-            <button onClick={() => setFound(null)} className="rounded-full bg-cream px-4 py-1 font-bold shadow">
+            <button onClick={() => setFound(null)} className="w-full rounded-full bg-cream px-4 py-1.5 font-bold shadow">
               {L('থাক', 'Cancel')}
             </button>
           </div>
         </div>
       ) : (
         <form
-          className="flex flex-wrap items-center gap-2"
+          className="grid grid-cols-1 gap-2 sm:grid-cols-2"
           onSubmit={(e) => {
             e.preventDefault()
             void act(async () => {
@@ -121,9 +121,9 @@ export function ChildClasses({ childId, name }: { childId: string; name: string 
             onChange={(e) => setCode(e.target.value.toUpperCase())}
             placeholder={L('ক্লাস কোড', 'Class code')}
             maxLength={8}
-            className="w-32 rounded-full border-2 border-ink/15 px-3 py-1 font-bold tracking-widest"
+            className="w-full rounded-full border-2 border-ink/15 bg-white px-4 py-1.5 font-bold tracking-widest"
           />
-          <button disabled={busy || code.trim().length < 6} className="rounded-full bg-grape px-4 py-1 font-bold text-white shadow disabled:opacity-40">
+          <button disabled={busy || code.trim().length < 6} className="w-full rounded-full bg-grape px-4 py-1.5 font-bold text-white shadow disabled:opacity-40">
             {L('ক্লাসে যোগ দিন', 'Join a class')}
           </button>
         </form>

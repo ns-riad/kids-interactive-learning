@@ -47,8 +47,8 @@ export function AccountCard({ need }: { need?: string } = {}) {
               : L('অ্যাকাউন্টে রাখা হচ্ছে।', 'Saving to the account.')}
       </p>
       {s.phase === 'error' && s.error && <p className="text-sm text-berry">{s.error}</p>}
-      <div className="mt-3 flex flex-wrap gap-2">
-        <button onClick={() => void cloud.engine?.syncNow()} className="lift flex items-center gap-2 rounded-full bg-cream px-4 py-2 text-lg font-bold shadow">
+      <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <button onClick={() => void cloud.engine?.syncNow()} className="lift flex w-full items-center justify-center gap-2 rounded-full bg-cream px-4 py-2 text-lg font-bold shadow">
           <RefreshCw size={18} /> {L('এখনই মেলাও', 'Sync now')}
         </button>
         <SignOutButton />
@@ -73,13 +73,13 @@ function SignOutButton() {
   }
   if (!asking) {
     return (
-      <button onClick={() => setAsking(true)} className="lift flex items-center gap-2 rounded-full bg-cream px-4 py-2 text-lg font-bold shadow">
+      <button onClick={() => setAsking(true)} className="lift flex w-full items-center justify-center gap-2 rounded-full bg-cream px-4 py-2 text-lg font-bold shadow">
         <LogOut size={18} /> {L('সাইন আউট', 'Sign out')}
       </button>
     )
   }
   return (
-    <div className="flex w-full flex-col gap-2 rounded-2xl bg-cream/70 p-3">
+    <div className="col-span-full flex w-full flex-col gap-2 rounded-2xl bg-cream/70 p-3">
       <p className="text-lg">
         {L('অন্য পরিবারের শিক্ষার্থীরা এই ডিভাইস থেকে সরে যাবে। আপনার নিজের শিশুরা কি থাকবে?', 'Students from other families leave this device. Should your own children stay on it?')}
       </p>
