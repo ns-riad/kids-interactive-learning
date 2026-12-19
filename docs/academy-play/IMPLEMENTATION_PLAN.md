@@ -1,6 +1,10 @@
 # Live quiz: implementation plan
 
-Part of the [master plan](../../MASTERPLAN.md). Status: Phase 1 done (2026-12-14); Phase 2b done (2026-12-16); Phase 3 homework, solo practice (2026-12-16) and teacher-marked long answers (2026-12-17) done; Phase 4 done (2026-12-17); Phase 5 maths in questions done (2026-12-17); Phase 5 number line and code questions done (2026-12-18); the rest not started.
+Part of the [master plan](../../MASTERPLAN.md). **Status: complete in version 2.0 (2026-12-19).** All ten phases are
+built and tested, and the owner closed feature work on the live quiz. Items still marked `[ ]` below are ideas kept
+for reference, not planned work.
+
+By phase: Phase 1 done (2026-12-14); Phase 2b done (2026-12-16); Phase 3 homework, solo practice (2026-12-16) and teacher-marked long answers (2026-12-17) done; Phase 4 done (2026-12-17); Phase 5 maths in questions done (2026-12-17); Phase 5 number line and code questions done (2026-12-18); Phases 6 to 8 done (2026-12-18 and 2026-12-19); Phases 9 and 10 done (2026-12-19).
 
 The master prompt describes a very large learning platform. It is built in phases. Each phase must ship working
 and tested, and must keep the rest of Khelaghor working. Phase 1 is the live quiz described in the addendum; it is

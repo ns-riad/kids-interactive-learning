@@ -50,16 +50,22 @@ try {
         if (width >= 960) assert.ok(size.footer <= height && size.height <= height + 1, `Footer below fold ${lang} ${width} shelf ${shelf}: ${JSON.stringify(size)}`)
         if (width >= 960) assert.ok(height - size.footer <= 24, `Footer must sit at the bottom: ${lang} ${width} shelf ${shelf}`)
         assert.equal((await page.$$('footer a[href="#/whats-new"]')).length, 1)
-
       }
       await page.locator('footer a[href="#/about"]').click()
       await page.waitForSelector('article a[href="https://ns-riad.github.io/"]')
       assert.ok(await page.$('a[href="mailto:mdnazmus.shakib.cse@gmail.com"]'))
       await page.locator('header > button:first-child').click()
       await page.waitForSelector('footer')
+      assert.match(await page.$eval('footer', (f) => f.textContent), /Version|সংস্করণ/)
       await page.locator('footer a[href="#/whats-new"]').click()
-      await page.waitForSelector('article time')
-      assert.equal((await page.$$('article')).length, 4)
+      await page.waitForSelector('[data-version] article')
+      // What's new: one section per version, newest first, each with a date heading over its notes.
+      const versions = await page.$$eval('[data-version]', (l) => l.map((s) => ({ v: s.dataset.version, days: s.querySelectorAll('h3 time').length, notes: s.querySelectorAll('article').length })))
+      assert.ok(versions.length >= 2 && versions[0].v > versions.at(-1).v, JSON.stringify(versions))
+      assert.ok(
+        versions.every((x) => x.days >= 1 && x.notes >= x.days),
+        JSON.stringify(versions),
+      )
       await page.keyboard.press('Tab')
       assert.ok(await page.evaluate(() => document.activeElement?.tagName === 'A' || document.activeElement?.tagName === 'BUTTON'))
       console.log(`Homepage passed: ${lang} ${width}x${height}, three shelves, completed weekly goal and info pages`)

@@ -1,6 +1,6 @@
 # Homepage layout, developer identity and updates
 
-Part of the [master plan](../../MASTERPLAN.md). Last updated: 2026-12-19.
+Part of the [master plan](../../MASTERPLAN.md). Last updated: 2026-12-19 (versions on What's new).
 
 Status: implemented 2026-12-16. The optional moving ticker remains deferred.
 
@@ -64,11 +64,15 @@ Status: implemented 2026-12-16. The optional moving ticker remains deferred.
 
 ## Last updated and releases
 
-- [x] Localized month/year footer label, backed by the bundled release date `2026-12-19`.
+- [x] Localized month/year footer label, taken from the newest note of the current version (`2026-12-19`).
 - [x] `/whats-new` shows dated, bilingual notes with links to implemented features. The footer has one
   What's new link. Removed the duplicate announcement pill and sparkle icons.
-- Source of truth: `src/content/site/releases.ts`. Update the date and family-facing notes together when
-  shipping a release. Do not derive the release date from the visitor's clock. Offline copies retain their own date.
+- [x] Versions (2026-12-19): What's new is grouped by version (2.0 current, 1.0 first), each with a title,
+  summary and date, then its notes by date, newest first. The footer shows "Version 2.0". Notes written on
+  2026-12-17 had followed the release date to 2026-12-19; they now keep their own date.
+- Source of truth: `src/content/site/releases.ts` (`releases`; `releaseDate` and `currentVersion` come from it).
+  Add a note at the top of the newest version; start a new version with its own entry. Unit test:
+  `releases.test.ts`. Do not derive the release date from the visitor's clock. Offline copies retain their own date.
 - Developer details also live in this file. Review the biography if the developer's role changes.
 
 ## Optional news-style ticker

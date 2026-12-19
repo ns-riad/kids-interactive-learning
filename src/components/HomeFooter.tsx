@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { useT } from '../i18n/useT'
-import { developer, formatReleaseDate, releaseDate } from '../content/site/releases'
+import { currentVersion, developer, formatReleaseDate, releaseDate, versionLabel } from '../content/site/releases'
 
 const link = 'font-bold text-sky-700 underline decoration-sky-700/40 underline-offset-2 hover:text-sky-800 hover:decoration-sky-800'
 
@@ -53,6 +53,10 @@ export function HomeFooter() {
           ·
         </span>
         <p>
+          <span className="whitespace-nowrap">
+            {L('সংস্করণ', 'Version')} {versionLabel(currentVersion, lang)}
+          </span>
+          {dot}
           <span className="whitespace-nowrap">
             {L('সর্বশেষ হালনাগাদ:', 'Last updated:')} <time dateTime={releaseDate}>{formatReleaseDate(releaseDate, lang)}</time>
           </span>

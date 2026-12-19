@@ -1,8 +1,8 @@
 import { motion, useReducedMotion } from 'framer-motion'
-import { ArrowUpRight, GraduationCap, Globe, Mail } from 'lucide-react'
+import { ArrowUpRight, CalendarDays, GraduationCap, Globe, Mail, Tag } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Page } from '../components/Page'
-import { developer, formatReleaseDate, releaseNotes } from '../content/site/releases'
+import { byDate, developer, formatReleaseDate, releases, versionLabel } from '../content/site/releases'
 import { useT } from '../i18n/useT'
 
 const photo = `${import.meta.env.BASE_URL}images/developer.webp`
@@ -103,19 +103,44 @@ export function WhatsNew() {
   const { L, pick, lang } = useT()
   return (
     <Page title={L('নতুন কী আছে', 'What’s new')} backTo="/">
-      <div className="mx-auto mt-5 max-w-2xl space-y-4">
-        <p className="text-lg text-ink/70">{L('শেখা ও খেলার নতুন সুবিধাগুলো এক নজরে।', 'The latest additions for learning and playing together.')}</p>
-        {releaseNotes.map((note) => (
-          <article key={note.title.en} className="rounded-3xl bg-white p-5 shadow-sm">
-            <time dateTime={note.date} className="text-sm text-ink/60">
-              {formatReleaseDate(note.date, lang, true)}
-            </time>
-            <h2 className="mt-1 flex items-center gap-2 text-xl font-extrabold">{pick(note.title)}</h2>
-            <p className="mt-2 text-lg">{pick(note.body)}</p>
-            <Link to={note.to} className="mt-3 inline-flex items-center gap-1 rounded-lg py-1 font-bold text-grape hover:underline">
-              {L('দেখি', 'Take a look')} <ArrowUpRight size={18} />
-            </Link>
-          </article>
+      <div className="mx-auto mt-5 max-w-2xl space-y-8">
+        <p className="text-lg text-ink/70">{L('শেখা ও খেলার নতুন সুবিধাগুলো, সংস্করণ আর তারিখ অনুযায়ী।', 'The latest additions for learning and playing together, by version and date.')}</p>
+        {releases.map((release, i) => (
+          <section key={release.version} aria-labelledby={`v-${release.version}`} data-version={release.version} className="space-y-4">
+            <header className="rounded-3xl bg-grape-deep p-5 text-white shadow-sm">
+              <div className="flex flex-wrap items-center gap-2 text-sm font-bold">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1">
+                  <Tag size={16} aria-hidden />
+                  {L('সংস্করণ', 'Version')} {versionLabel(release.version, lang)}
+                </span>
+                {i === 0 && <span className="rounded-full bg-white px-3 py-1 text-grape-deep">{L('বর্তমান', 'Current')}</span>}
+                <time dateTime={release.date} className="opacity-95">
+                  {formatReleaseDate(release.date, lang, true)}
+                </time>
+              </div>
+              <h2 id={`v-${release.version}`} className="mt-2 text-2xl font-extrabold">
+                {pick(release.title)}
+              </h2>
+              <p className="mt-1 text-lg">{pick(release.summary)}</p>
+            </header>
+            {byDate(release.notes).map((day) => (
+              <div key={day.date} className="space-y-3">
+                <h3 className="flex items-center gap-2 px-1 text-base font-bold text-ink/70">
+                  <CalendarDays size={18} aria-hidden />
+                  <time dateTime={day.date}>{formatReleaseDate(day.date, lang, true)}</time>
+                </h3>
+                {day.notes.map((note) => (
+                  <article key={note.title.en} className="rounded-3xl bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+                    <h4 className="text-xl font-extrabold">{pick(note.title)}</h4>
+                    <p className="mt-2 text-lg">{pick(note.body)}</p>
+                    <Link to={note.to} className="mt-3 inline-flex items-center gap-1 rounded-lg py-1 font-bold text-grape-deep hover:underline">
+                      {L('দেখি', 'Take a look')} <ArrowUpRight size={18} aria-hidden />
+                    </Link>
+                  </article>
+                ))}
+              </div>
+            ))}
+          </section>
         ))}
       </div>
     </Page>

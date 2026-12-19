@@ -1,6 +1,7 @@
 # Live quiz: feature matrix
 
-This file maps the "Academy Play" master prompt and its live-quiz addendum to what exists now.
+This file maps the "Academy Play" master prompt and its live-quiz addendum to what exists now. The live quiz is
+complete in version 2.0 (2026-12-19); rows not marked Done are not planned.
 
 Status:
 - **Done**: built and covered by tests.

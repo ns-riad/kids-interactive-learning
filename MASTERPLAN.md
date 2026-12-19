@@ -4,7 +4,14 @@ The single place to see what this project is, what is done and what comes next.
 **Read this file first before any work**, then the module plan you will work on.
 **Update it in the same change** whenever you finish, start or re-plan something (see section 8, "How to work on this project").
 
-Last updated: 2026-12-19 (live quiz leftovers grouped by what they wait on; Class 5 complete across all six subjects: Bangla, English, Math, Science, Global Studies and Religion audited and enriched to 87 chapters and 870 questions, bringing the catalogue to 24 books, 493 lessons and 4,589 questions; textbook pipeline `npm run book:build` + admin Content section; standalone `npm run book:import` CLI; book page-jump input and Contents link; live quiz number line and code questions; live quiz rewards and worlds; live quiz family and classroom; live quiz presentations and AI; live quiz analytics and administration; live quiz production readiness)
+Last updated: 2026-12-19 (version 2.0 released: the plan is complete and the live quiz is finished; What's new grouped by version, then date; Class 5 complete across all six subjects: Bangla, English, Math, Science, Global Studies and Religion audited and enriched to 87 chapters and 870 questions, bringing the catalogue to 24 books, 493 lessons and 4,589 questions; textbook pipeline `npm run book:build` + admin Content section; standalone `npm run book:import` CLI; book page-jump input and Contents link; live quiz number line and code questions; live quiz rewards and worlds; live quiz family and classroom; live quiz presentations and AI; live quiz analytics and administration; live quiz production readiness)
+
+**Version 2.0** (released 2026-12-19): everything this plan set out to build is built, and the content is in
+place (24 textbooks with a quiz in every lesson, Pre-School, the Creative zone, accounts, drawing, rewards and the
+live quiz). The live quiz is complete; no more features are planned for it.
+**Version 2.1 and on** improve what is there instead of adding modules: hard and delicate fixes, quality, and
+better and more content (section 5). Each version's changes for families are listed on the What's new page
+(`src/content/site/releases.ts`), by version, then date.
 
 ---
 
@@ -59,12 +66,12 @@ Khelaghor Kids
 │   ├── Phase D: admin dashboard at #/admin (10 tabs) ..... [x]
 │   ├── Phase E: leaderboards, hide requests, admin hide .. [x]
 │   └── Phase F: ratings, weekly challenge medals ......... [x]
-└── Live quiz (Kahoot-style, /play) ....................... [~]  docs/academy-play/IMPLEMENTATION_PLAN.md
+└── Live quiz (Kahoot-style, /play) ....................... [x]  docs/academy-play/IMPLEMENTATION_PLAN.md
     ├── Phase 1: live game, reports, exports .............. [x]  docs/academy-play/IMPLEMENTATION_PROGRESS.md
     ├── Phase 2b: six more question types ................. [x]
-    ├── Phase 3: homework and solo practice ............... [~]
+    ├── Phase 3: homework and solo practice ............... [x]
     ├── Phase 4: team, series, race, goal, journey ........ [x]
-    ├── Phase 5: learning labs (maths, logic, code) ....... [~]
+    ├── Phase 5: learning labs (maths, logic, code) ....... [x]
     ├── Phase 6: rewards and worlds ....................... [x]
     ├── Phase 7: family and classroom ..................... [x]
     ├── Phase 8: presentations and AI ..................... [x]
@@ -103,7 +110,7 @@ Done in this round (2026-12-16):
 
 | Stream | Result | Plan |
 |---|---|---|
-| A | Live quiz: fill in the blanks, number answer, pair matching, sorting into groups, pin on a picture, listen and answer; homework games with a closing time; solo practice; long answers marked by the teacher; team mode; series with bonus marks and best N of M; race view; class goal; class journey (Phase 4 complete); template quiz; maths formulas; maths answer type checked for equivalence; truth tables; number line; code questions; badges, player pictures, missions and a collection page; journey worlds; live results in a learner's gradebook; team libraries | [IMPLEMENTATION_PROGRESS.md](docs/academy-play/IMPLEMENTATION_PROGRESS.md) |
+| A | Live quiz: fill in the blanks, number answer, pair matching, sorting into groups, pin on a picture, listen and answer; homework games with a closing time; solo practice; long answers marked by the teacher; team mode; series with bonus marks and best N of M; race view; class goal; class journey (Phase 4 complete); template quiz; maths formulas; maths answer type checked for equivalence; truth tables; number line; code questions; badges, player pictures, missions and a collection page; journey worlds; live results in a learner's gradebook; team libraries; presentations; insights and a public library; load, accessibility and security testing. Complete in version 2.0 (2026-12-19) | [IMPLEMENTATION_PROGRESS.md](docs/academy-play/IMPLEMENTATION_PROGRESS.md) |
 | B | Math interactive steps for all 40 Class 1 and 2 Math lessons (16 step kinds), Math teacher notes | [textbooks.md](docs/plans/textbooks.md#math-interactive-steps) |
 | C | Teacher notes for all 173 Bangla and English lessons | [teacher-notes.md](docs/plans/teacher-notes.md) |
 | D | Teacher word cards shown to linked students, privacy page, progress backup and restore | [accounts-and-teaching.md](docs/plans/accounts-and-teaching.md) |
@@ -112,7 +119,7 @@ Done in this round (2026-12-16):
 
 ## 5. Next up (in order)
 
-The owner may reorder this list. Take the top item that is not blocked.
+Version 2.1 work: improvements and content, no new modules. The owner may reorder this list. Take the top item that is not blocked.
 
 1. **Textbook pipeline, first run on GitHub** (2026-12-19): the first upload from the admin panel ran on GitHub
    but stopped (Class 1 Maths had too few questions, and the failure was hidden); both are fixed. Next: upload
@@ -131,41 +138,11 @@ The owner may reorder this list. Take the top item that is not blocked.
    step-by-step drawing, magic squares. Owned by the Explore work. [explore.md](docs/plans/explore.md)
 5. **Pre-School quiz voice clips** (231 clips, about 7,100 characters): blocked on the ElevenLabs monthly
    quota. Run `npm run voices -- --book=preschool --quiz` when it resets. [voice.md](docs/plans/voice.md)
-6. **Live quiz next**: all ten phases are built. What is left, grouped by what it waits on:
-   **Owner, now:** deploy the rules (item 3), or badges, pictures, team libraries, the public library and long
-   answers are refused in production; test on real phones with TalkBack and VoiceOver.
-   **Owner decision on the Blaze plan** (paid, with a free allowance): scoring on a server, a built-in AI helper,
-   e-mail on review, copy counts in the public library. One decision unlocks all four.
-   **Free, can be built next:** App Check against fake players and a clean-up of old games; load the site's own
-   pages on demand (main bundle about 1.7 MB); the admin Content and Leaderboards chips' contrast; live-quiz
-   questions in the spaced-repetition review; badges from homework and solo practice; solo practice from a
-   team library; a class roster per game; voting on brainstormed ideas; more scales; a phone as a presenter
-   remote; a code block on other question types; a fuller maths keyboard; ratings in the public library; a
-   school or department view across teachers.
-   **Larger, later:** the reading, language, science, chess and social learning labs; running `/play` as a
-   standalone site (the only link to the site's learners is `src/play/learner.ts`).
-   Done (2026-12-19): Phase 10 (a load test with up to 300 simulated players, `npm run test:load`; the host
-   listens only to the open question, so reveals stay quick; host pages load on demand; an accessibility audit
-   of 30 screens with 0 problems, `npm run test:a11y`, with deeper colours and a spoken announcement on the
-   phone; phone sizes at 320 px and sideways; 7 more rules tests); no rules change.
-   Done (2026-12-19): Phase 9 (insights across a teacher's games at `#/play/insights` with learners flagged for
-   attention, the hardest questions and weak lessons; a trend in the gradebook; a public library with review at
-   `#/play/public` and a Quiz review tab on the admin panel; games per day and top hosts from the daily job; a
-   fix for pages that re-read Firestore on every render); needs the rules deploy in item 3.
-   Done (2026-12-19): Phase 8 (slides with worked-example steps, a presenter view with speaker notes and
-   keyboard control, rating, agree-or-disagree and brainstorm questions, a name, colour and logo per game, and
-   "Draft with AI" by copy and paste, no key); no rules change.
-   Done (2026-12-18): Phase 7 (a grown-up allows saving a learner's live games, chosen when joining; results in
-   the gradebook for parents and class teachers; the learner's collection follows the account; team libraries
-   with a join code at `#/play/shared`); needs the rules deploy in item 3.
-   Done (2026-12-18): Phase 6 (badges in live games, player pictures with frames, missions and a collection
-   page at `#/play/me`, four journey worlds); needs the rules deploy in item 3.
-   Done (2026-12-18): number line and code questions (highlighted programs; "what does it print" or "write the
-   missing line"). Done (2026-12-17): Phase 4 (team mode, series, race view, class goal, class journey), the template quiz with
-   every question type, maths formulas (LaTeX) in questions, typed maths answers (Boolean or algebra)
-   checked for equivalence, and truth tables. The owner may later run the live quiz as a standalone site for university teaching: keep it
-   generic and self-contained (the only link to the site's learners is `src/play/learner.ts`).
-   [IMPLEMENTATION_PLAN.md](docs/academy-play/IMPLEMENTATION_PLAN.md)
+6. **Live quiz: complete** (version 2.0, 2026-12-19). All ten phases are built and tested; the owner closed
+   feature work on it. What remains is the owner's: deploy the rules (item 3) and try a game on real phones.
+   Ideas not taken up are kept, unplanned, in [IMPLEMENTATION_PLAN.md](docs/academy-play/IMPLEMENTATION_PLAN.md);
+   the work by phase is in [docs/HISTORY.md](docs/HISTORY.md). Keep `/play` generic and self-contained (the
+   only link to the site's learners is `src/play/learner.ts`) in case it later runs as its own site.
 7. **Small extras**: stickers placed on a drawing, avatar items unlocked by medals, tap a word on the book page
    to hear it, English dialogue step with two voices.
 8. **Optional homepage ticker**: review whether moving feature announcements would help families. The compact
@@ -236,6 +213,9 @@ Every change that finishes, starts or re-plans work updates, in the same commit:
 1. The module plan: tick `[x]` what is done (with the date), add what was found missing as new `[ ]` items.
 2. This file: the tree status, "Next up" and "Last updated".
 3. [docs/HISTORY.md](docs/HISTORY.md): one line per commit or milestone (date, short hash, what changed).
+4. For a change families will notice, a note at the top of the newest version in `src/content/site/releases.ts`
+   (What's new groups notes by version, then date). A new version (2.1, 2.2 and on) gets its own entry above
+   the last one, with a short title and summary, when the owner starts it.
 
 A new module gets its own file in `docs/plans/` when its plan is longer than about 30 lines; shorter plans live
 in this file. Link every new plan file from the tree and the table above.

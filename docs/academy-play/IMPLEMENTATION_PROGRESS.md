@@ -583,19 +583,9 @@ show as two even tiles from one shared `ScoreCard` in `src/play/components/ui.ts
 | End-to-end | `test:e2e`, `:teams`, `:series`, `:homework`, `:template`, `:rewards`, `:family`, `:presentation`, `:insights`: all passed (selectors follow the deep colours) |
 | Browser | The audit's screenshots at 390 px in Bangla and 1280 px in English: no clipped Bangla; answer tiles in deep orange, blue, green and purple with white text |
 
-## Next
+## Status
 
-All ten phases are built (2026-12-19). What is left, by what it waits on:
-
-- **The owner, now:** deploy the Firestore rules (Phases 6, 7 and 9 need them in production); test on real phones
-  and tablets with TalkBack and VoiceOver.
-- **The owner's decision on the Blaze plan:** scoring on a server, a built-in AI helper, e-mail when a quiz is
-  reviewed, copy counts in the public library.
-- **Free, ready to build:** App Check and a clean-up of old games; the site's own pages loaded on demand; the
-  admin Content and Leaderboards chips' contrast; live-quiz questions in the spaced-repetition review; badges from
-  homework and solo practice; solo practice from a team library; a class roster per game; voting on brainstormed
-  ideas; more scales; a phone as a presenter remote; a code block on other question types; a fuller maths
-  keyboard; ratings in the public library; a school or department view across teachers.
-- **Larger, later:** the reading, language, science, chess and social learning labs; `/play` as a standalone site.
-
-See `IMPLEMENTATION_PLAN.md`.
+Complete in version 2.0 (2026-12-19): all ten phases are built and tested, and the owner closed feature work on
+the live quiz. Two owner tasks remain: deploy the Firestore rules (Phases 6, 7 and 9 need them in production), and
+try a game on real phones with TalkBack and VoiceOver. The ideas not taken up stay in `IMPLEMENTATION_PLAN.md` as
+unplanned `[ ]` items.

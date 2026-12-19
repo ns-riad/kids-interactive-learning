@@ -1,14 +1,32 @@
 import type { Bi } from '../../lib/types'
 
-// Update this date and the family-facing notes together when shipping a release.
-// Bundled metadata keeps the date accurate for the version available offline.
-export const releaseDate = '2026-12-19'
 export const developer = {
   name: { en: 'Md Nazmus Shakib Riad', bn: 'মোঃ নাজমুস সাকিব রিয়াদ' } as Bi,
   website: 'https://ns-riad.github.io/',
   email: 'mdnazmus.shakib.cse@gmail.com',
 }
-export const releaseNotes: { date: string; title: Bi; body: Bi; to: string }[] = [
+export type ReleaseNote = { date: string; title: Bi; body: Bi; to: string }
+export type Release = { version: string; date: string; title: Bi; summary: Bi; notes: ReleaseNote[] }
+
+const v2Notes: ReleaseNote[] = [
+  {
+    date: '2026-12-19',
+    title: { en: 'Version 2.0: the full plan is complete', bn: 'সংস্করণ ২.০: পুরো পরিকল্পনা সম্পূর্ণ' },
+    body: {
+      en: 'All 24 textbooks for Pre-School to Class 5 with a quiz in every lesson, the Creative zone, drawing and achievements, accounts for families and teachers, and the live quiz are finished. From here on, updates improve what is there and add more content.',
+      bn: 'প্রাক্‌-প্রাথমিক থেকে পঞ্চম শ্রেণির ২৪টি বই, প্রতিটি পাঠে কুইজ, সৃজনশীল জগৎ, আঁকা ও অর্জন, পরিবার ও শিক্ষকের অ্যাকাউন্ট এবং লাইভ কুইজ সম্পূর্ণ হয়েছে। এখন থেকে হালনাগাদে যা আছে তা আরও ভালো হবে, আর নতুন বিষয়বস্তু যোগ হবে।',
+    },
+    to: '/',
+  },
+  {
+    date: '2026-12-19',
+    title: { en: 'Live quiz: insights, a shared library and easier to use for everyone', bn: 'লাইভ কুইজ: অগ্রগতির বিশ্লেষণ, সবার জন্য লাইব্রেরি ও সহজ ব্যবহার' },
+    body: {
+      en: 'Teachers see how a class does across games and who needs help, and can share quizzes in a reviewed public library. Clearer colours, screen reader announcements and phone layouts make games easier for every player, and a game stays quick with a few hundred players.',
+      bn: 'শিক্ষক কয়েকটি খেলা মিলিয়ে ক্লাসের অগ্রগতি আর কার সাহায্য দরকার দেখতে পান, এবং যাচাই করা সবার লাইব্রেরিতে কুইজ ভাগ করতে পারেন। স্পষ্ট রং, স্ক্রিন রিডারের ঘোষণা ও ফোনের উপযোগী পাতায় সব খেলোয়াড়ের জন্য খেলা সহজ হয়েছে, আর কয়েকশো খেলোয়াড় থাকলেও খেলা দ্রুত চলে।',
+    },
+    to: '/play',
+  },
   {
     date: '2026-12-19',
     title: { en: 'Smarter quiz voice and cleaner Parental Control', bn: 'শ্রেণি অনুযায়ী কুইজের কণ্ঠ ও সহজ অভিভাবক পাতা' },
@@ -55,7 +73,7 @@ export const releaseNotes: { date: string; title: Bi; body: Bi; to: string }[] =
     to: '/teach',
   },
   {
-    date: releaseDate,
+    date: '2026-12-17',
     title: { en: 'Series and bonus marks for live quizzes', bn: 'লাইভ কুইজে সিরিজ আর বোনাস নম্বর' },
     body: {
       en: 'Group the quizzes of a course into a series to see a running total, work out bonus marks and download them, or show the standings full screen.',
@@ -64,7 +82,7 @@ export const releaseNotes: { date: string; title: Bi; body: Bi; to: string }[] =
     to: '/teach',
   },
   {
-    date: releaseDate,
+    date: '2026-12-17',
     title: { en: 'Play the live quiz in teams', bn: 'লাইভ কুইজ এখন দলে খেলা যায়' },
     body: {
       en: 'Split the class into 2 to 6 colour teams. Each team scores the average of its players, so small teams can win too.',
@@ -73,7 +91,7 @@ export const releaseNotes: { date: string; title: Bi; body: Bi; to: string }[] =
     to: '/teach',
   },
   {
-    date: releaseDate,
+    date: '2026-12-17',
     title: { en: 'Long answers in the live quiz', bn: 'লাইভ কুইজে বড় উত্তর' },
     body: {
       en: 'Teachers can now ask a question that players answer in their own words. The teacher reads each answer and marks it right, partly right or not right, and the scores update at once.',
@@ -82,7 +100,7 @@ export const releaseNotes: { date: string; title: Bi; body: Bi; to: string }[] =
     to: '/teach',
   },
   {
-    date: releaseDate,
+    date: '2026-12-17',
     title: { en: 'Real medals and school grades', bn: 'আসল পদক আর স্কুলের গ্রেড' },
     body: {
       en: 'Medals now look like real medals, stickers stay sharp when you tap them, and the Gradebook uses the school letter grades from A+ to F.',
@@ -91,7 +109,7 @@ export const releaseNotes: { date: string; title: Bi; body: Bi; to: string }[] =
     to: '/grades',
   },
   {
-    date: releaseDate,
+    date: '2026-12-17',
     title: { en: 'New pictures and My profile', bn: 'নতুন ছবি আর আমার প্রোফাইল' },
     body: {
       en: 'Tap your picture to open your profile. Choose from 48 colourful pictures, or a grown-up can add a photo. The photo is never shown on leaderboards.',
@@ -100,7 +118,7 @@ export const releaseNotes: { date: string; title: Bi; body: Bi; to: string }[] =
     to: '/profile',
   },
   {
-    date: releaseDate,
+    date: '2026-12-17',
     title: { en: 'Achievements, and classes up to 5', bn: 'অর্জন পাতা, আর পঞ্চম শ্রেণি পর্যন্ত' },
     body: {
       en: 'Stickers and medals now live together on the Achievements page, the home shortcuts are in a clearer order, and a learner can now be in any class up to Class 5.',
@@ -109,7 +127,7 @@ export const releaseNotes: { date: string; title: Bi; body: Bi; to: string }[] =
     to: '/achievements',
   },
   {
-    date: releaseDate,
+    date: '2026-12-17',
     title: { en: 'See where you stand', bn: 'লিডারবোর্ডে নিজের জায়গা দেখো' },
     body: {
       en: 'Leaderboards for this week, this month and all time: for everyone, your country and your district, by subject and by game. Only nicknames and pictures are shown.',
@@ -118,7 +136,7 @@ export const releaseNotes: { date: string; title: Bi; body: Bi; to: string }[] =
     to: '/leaderboards',
   },
   {
-    date: releaseDate,
+    date: '2026-12-17',
     title: { en: 'Ratings like chess', bn: 'দাবার মতো রেটিং' },
     body: {
       en: 'Every quiz question and puzzle level now counts towards a rating, and a right answer to a hard question counts more. Find your ratings on the Achievements page, under Medals.',
@@ -127,7 +145,7 @@ export const releaseNotes: { date: string; title: Bi; body: Bi; to: string }[] =
     to: '/leaderboards?mode=rating',
   },
   {
-    date: releaseDate,
+    date: '2026-12-17',
     title: { en: 'Weekly challenge medals', bn: 'সাপ্তাহিক চ্যালেঞ্জের পদক' },
     body: {
       en: 'The top 10 of each class by Sunday night win a medal, kept on the Achievements page.',
@@ -166,6 +184,59 @@ export const releaseNotes: { date: string; title: Bi; body: Bi; to: string }[] =
     to: '/achievements',
   },
 ]
+
+/**
+ * Releases, newest first. Each version has its notes, newest first; the What's new page groups them by date.
+ * For an update, add a note at the top of the newest version. For a new version (2.1 and on: improvements and
+ * more content), add a release above this one with its own notes.
+ */
+export const releases: Release[] = [
+  {
+    version: '2.0',
+    date: '2026-12-19',
+    title: { en: 'Everything in the plan', bn: 'পরিকল্পনার সবকিছু' },
+    summary: {
+      en: 'The rebuilt Khelaghor, finished: textbooks from Pre-School to Class 5, the Creative zone, accounts for families and teachers, and the live quiz.',
+      bn: 'নতুন করে গড়া খেলাঘর, সম্পূর্ণ: প্রাক্‌-প্রাথমিক থেকে পঞ্চম শ্রেণির বই, সৃজনশীল জগৎ, পরিবার ও শিক্ষকের অ্যাকাউন্ট এবং লাইভ কুইজ।',
+    },
+    notes: v2Notes,
+  },
+  {
+    version: '1.0',
+    date: '2026-12-14',
+    title: { en: 'The first Khelaghor', bn: 'প্রথম খেলাঘর' },
+    summary: {
+      en: 'Where it started: Bangla, English and Maths learning with voice.',
+      bn: 'যেখান থেকে শুরু: কণ্ঠসহ বাংলা, ইংরেজি ও গণিত শেখা।',
+    },
+    notes: [
+      {
+        date: '2026-12-14',
+        title: { en: 'Bangla, English and Maths with voice', bn: 'কণ্ঠসহ বাংলা, ইংরেজি ও গণিত' },
+        body: {
+          en: 'Letters, words and numbers to learn by listening and playing, for children aged 1 to 10.',
+          bn: '১ থেকে ১০ বছরের শিশুদের জন্য শুনে ও খেলে বর্ণ, শব্দ আর সংখ্যা শেখা।',
+        },
+        to: '/',
+      },
+    ],
+  },
+]
+export const currentVersion = releases[0].version
+/** The newest date in the newest version: the footer's "Last updated" and the app version in analytics. */
+export const releaseDate = [releases[0].date, ...releases[0].notes.map((n) => n.date)].sort().at(-1)!
+/** "2.0" in Bangla digits for Bangla. */
+export const versionLabel = (v: string, lang: 'bn' | 'en') => (lang === 'bn' ? v.replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)]) : v)
+/** Notes grouped by date, newest first (notes keep their order within a day). */
+export function byDate(notes: ReleaseNote[]) {
+  const days: { date: string; notes: ReleaseNote[] }[] = []
+  for (const n of [...notes].sort((a, b) => b.date.localeCompare(a.date))) {
+    const last = days.at(-1)
+    if (last?.date === n.date) last.notes.push(n)
+    else days.push({ date: n.date, notes: [n] })
+  }
+  return days
+}
 export function formatReleaseDate(date: string, lang: 'bn' | 'en', full = false) {
   return new Intl.DateTimeFormat(lang === 'bn' ? 'bn-BD' : 'en-US', {
     month: 'long',
