@@ -224,6 +224,18 @@ export async function runSteps(runId: number): Promise<JobStep[]> {
   return j.jobs[0]?.steps ?? []
 }
 
+/** Why a book build failed: the "Build failed" error notes the workflow writes (empty when there are none). */
+export async function runFailure(runId: number): Promise<string> {
+  const j = await gh<{ jobs: { id: number }[] }>(`/actions/runs/${runId}/jobs`)
+  const id = j.jobs[0]?.id
+  if (!id) return ''
+  const notes = await gh<{ annotation_level: string; title?: string | null; message: string }[]>(`/check-runs/${id}/annotations`)
+  return notes
+    .filter((n) => n.annotation_level === 'failure' && n.title === 'Build failed')
+    .map((n) => n.message)
+    .join('\n')
+}
+
 /** The book id and request id that the book workflow puts in its run name: "Book c5-bangla (r123)". */
 export function parseRunTitle(title: string): { bookId: string; request: string } | null {
   const m = /^Book (c\d-[a-z]+) \(([^)]*)\)$/.exec(title)

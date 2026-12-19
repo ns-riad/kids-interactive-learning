@@ -236,6 +236,8 @@ export function distractors(pool, right, n, seedText, avoid = '') {
 // ---------- math ----------
 
 const MATH_TOPICS = [
+  ['count', /গণনা|গুনি|গুনে|count/i],
+  ['compare', /তুলনা|ছোট.?বড়|বড়.?ছোট|compar|bigger|smaller/i],
   ['add', /যোগ|addition|\badd/i],
   ['sub', /বিয়োগ|subtract/i],
   ['mul', /গুণ(?!িতক|নীয়ক)|multipl/i],
@@ -279,7 +281,7 @@ export function mathSteps(topics, classNo, seed) {
       })
       steps.push({ kind: 'addTake', rounds })
     } else if (t === 'mul') steps.push({ kind: 'groups', rounds: Array.from({ length: 3 }, () => ({ groups: intIn(r, 2, 6), each: intIn(r, 2, 9), emoji: ['🍎', '⭐', '🌸', '🐟'][intIn(r, 0, 3)] })) })
-    else if (t === 'place') steps.push({ kind: 'placeValue', rounds: Array.from({ length: 4 }, () => ({ n: intIn(r, 101, 999), mode: 'build' })) })
+    else if (t === 'place') steps.push({ kind: 'placeValue', rounds: Array.from({ length: 4 }, () => ({ n: classNo <= 2 ? intIn(r, 11, Math.min(99, rangeFor(classNo) * 5)) : intIn(r, 101, 999), mode: 'build' })) })
     else if (t === 'time') steps.push({ kind: 'clock', rounds: Array.from({ length: 4 }, (_, i) => ({ h: intIn(r, 1, 12), ...(i % 2 ? { m: 30, mode: 'read' } : { mode: 'set' }) })) })
     else if (t === 'money') steps.push({ kind: 'money', rounds: Array.from({ length: 3 }, () => ({ target: intIn(r, 3, 50) * 10, use: [10, 20, 50, 100] })) })
     else if (t === 'measure')
@@ -297,13 +299,15 @@ export function mathSteps(topics, classNo, seed) {
         rounds: ['round', 'three', 'four'].map((target) => ({ target, items: ['round', 'three', 'four', 'round', 'three', 'four', { emoji: '⚽', shape: 'round' }, { emoji: '📘', shape: 'four' }] })),
       })
     else if (t === 'data') steps.push({ kind: 'tally', items: ['🍎', '🍎', '🍎', '🍎', '🍎', '🍌', '🍌', '🍌', '🍊', '🍊'] })
-    else if (t === 'pattern') {
+    else if (t === 'pattern' || t === 'count') {
+      // Counting is a pattern that goes up by one (Class 1) or by small steps.
       const rounds = Array.from({ length: 3 }, () => {
-        const start = intIn(r, 1, 20)
-        const stepBy = intIn(r, 2, 10)
+        const start = intIn(r, 1, t === 'count' ? Math.max(2, rangeFor(classNo) - 6) : 20)
+        const stepBy = t === 'count' ? (classNo <= 1 ? 1 : intIn(r, 1, 2)) : intIn(r, 2, 10)
         const items = Array.from({ length: 6 }, (_, i) => start + i * stepBy)
         const hide = [intIn(r, 2, 5)]
-        return { items, hide, choices: [items[hide[0]], items[hide[0]] + 1, items[hide[0]] - 1, items[hide[0]] + stepBy] }
+        const v = items[hide[0]]
+        return { items, hide, choices: [...new Set([v, v + 1, v - 1, v + stepBy, v + 2])].slice(0, 4) }
       })
       steps.push({ kind: 'pattern', rounds })
     }
@@ -353,6 +357,21 @@ export function mathQuestions(lessonId, topics, classNo, lang, seed, max = 6) {
       const x = intIn(r, 2, 10)
       const y = intIn(r, 2, classNo <= 2 ? 10 : 50)
       ask('div', `${x * y} ÷ ${x}`, y, [y + 1, y - 1, y + x, x])
+    } else if (t === 'count' || (t === 'place' && classNo <= 1)) {
+      const n = intIn(r, 1, N - 2)
+      const prompt = { bn: `${fmt(n)}-এর পরের সংখ্যা কোনটি?`, en: `Which number comes after ${n}?` }
+      out.push(question(lessonId, 'next', String(n), prompt, fmt(n + 1), [n - 1, n + 2, n + 10].filter((v) => v >= 0).map(fmt), lang))
+    } else if (t === 'compare') {
+      const x = intIn(r, 1, N)
+      let y = intIn(r, 1, N)
+      if (y === x) y = x === N ? x - 1 : x + 1
+      const prompt = { bn: 'কোন সংখ্যাটি বড়?', en: 'Which number is bigger?' }
+      out.push(question(lessonId, 'cmp', `${x}|${y}`, prompt, fmt(Math.max(x, y)), [fmt(Math.min(x, y))], lang))
+    } else if (t === 'place' && N < 1000) {
+      const n = intIn(r, 11, Math.min(99, N * 5))
+      const prompt = { bn: `${fmt(n)} সংখ্যায় দশকের ঘরে কোন অঙ্ক?`, en: `Which digit is in the tens place of ${n}?` }
+      const d = String(n)
+      out.push(question(lessonId, 'place', String(n), prompt, fmt(d[0]), [...new Set([d[1], String((+d[0] + 1) % 10), String(Math.max(0, +d[0] - 1))].filter((c) => c !== d[0]))].slice(0, 3).map(fmt), lang))
     } else if (t === 'place') {
       const n = intIn(r, 1000, Math.max(1001, Math.min(N, 99999)))
       const d = String(n)
@@ -484,6 +503,11 @@ export function generateBook({ bookId, classNo, subject, lang, chapters, glossar
     for (const s of facts.slice(0, 6)) {
       if (quiz.length >= 6) break
       add(question(lessonId, 'which', s, PROMPTS.which, s, distractors(otherSentences, s, 2, s), L))
+    }
+    // A picture-heavy Maths chapter (Class 1 and 2) has little text to quiz on: top it up with computed questions.
+    if (subject === 'math' && quiz.length < 5) {
+      const fill = topics.length ? topics : classNo <= 2 ? ['count', 'compare', 'add'] : ['add', 'sub', 'mul']
+      for (const q of mathQuestions(lessonId, fill, classNo, L, `${lessonId}+fill`, 8)) if (quiz.length < 6) add(q)
     }
     if (quiz.length < 5 && titles.length >= 3) add(question(lessonId, 'title', titles[i], PROMPTS.title, titles[i], distractors(titles, titles[i], 3, titles[i]), L))
 

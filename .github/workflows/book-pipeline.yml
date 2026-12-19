@@ -103,6 +103,8 @@ jobs:
           head -c 5 books/incoming/source.pdf | grep -q '%PDF-' || { echo "::error::The uploaded file is not a PDF."; exit 1; }
 
       - name: Build the book
+        # bash with pipefail: a failed build must stop here, not be hidden by tee.
+        shell: bash
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           YEAR: ${{ inputs.year }}
@@ -115,7 +117,15 @@ jobs:
             if [ -z "$ANTHROPIC_API_KEY" ]; then echo "::warning::No ANTHROPIC_API_KEY secret: building without the AI pass."; else ARGS+=(--ai); fi
           fi
           if [ "$REPLACE" = "true" ]; then ARGS+=(--replace); fi
-          node scripts/book-build.mjs books/incoming/source.pdf "${ARGS[@]}" | tee build.log
+          set +e
+          node scripts/book-build.mjs books/incoming/source.pdf "${ARGS[@]}" 2>&1 | tee build.log
+          code=${PIPESTATUS[0]}
+          set -e
+          if [ "$code" -ne 0 ]; then
+            # The reason as an error note (the admin panel shows it) and in the run summary.
+            node scripts/build-failure.mjs build.log "$BOOK_ID"
+            exit 1
+          fi
 
       - name: Save the draft
         run: |

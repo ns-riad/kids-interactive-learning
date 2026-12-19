@@ -154,8 +154,17 @@ change, so children's review history carries over to a new edition.
   - publish and discard;
   - history with restore;
   - GitHub connection.
-- [ ] First real run of the workflow on GitHub. The workflow is on `main` but has never run (0 runs on
-      2026-12-18): make the token, paste it in `#/admin/content` > Connection and upload one PDF as a test
+- [~] First real run of the workflow on GitHub (2026-12-19). The upload, the dispatch and the run worked from
+      the admin panel; the test book (Class 1 Maths) did not pass the checks, and the run then stopped at
+      "Save the draft" with `pathspec ... did not match`, hiding the real reason. Fixed:
+  - the build step now runs with pipefail, so a failed build stops there; `scripts/build-failure.mjs` writes
+    the reason to the run summary and as a "Build failed" error note, which the Upload page now shows;
+  - picture-heavy Maths books (Class 1 and 2): counting and comparing topics, numbers sized to the class
+    (no hundreds-place questions in Class 1), and computed questions that top every Maths chapter up to at
+    least 5; Class 1 Maths now builds with 17 chapters and 129 questions (dry run);
+  - a misread contents header ("বিষয়বস্ধু") is no longer taken as a chapter, and Bangla chapter titles keep
+    Bangla digits ("সংখ্যা (১ থেকে ১০)").
+  - Still to do: one upload that reaches a draft, then Discard (or Publish) from the admin panel.
 - [x] AI pass on Class 5 Bangla (2026-12-18): all 23 chapters improved, none failed. It fixed OCR misreadings
       such as "বেঙল" and "বেঙ্জল" for "বেঙ্গল" and added the English chapter titles. The answers are saved in
       `content-cache/ai/`; commit them with the book, so a rebuild costs nothing. `--ai` now rebuilds a book

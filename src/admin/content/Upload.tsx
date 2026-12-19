@@ -10,7 +10,7 @@ import { shelfSubjects } from '../../content/curriculum/shelf'
 import { useT } from '../../i18n/useT'
 import { toBn } from '../labels'
 import { useRepo } from './repo'
-import { commitFiles, dispatch, parseRunTitle, runSteps, runs as listRuns, uploadBlob, type Run } from './github'
+import { commitFiles, dispatch, parseRunTitle, runFailure, runSteps, runs as listRuns, uploadBlob, type Run } from './github'
 import { CLASSES, bookIdOf, guessFromFileName, newRequestId, stageOf, subjectsOf, type StageKey } from './meta'
 import { Btn, Card, ErrorNote, Stepper } from './ui'
 
@@ -28,7 +28,7 @@ export default function Upload() {
   const [replace, setReplace] = useState(false)
   const [drag, setDrag] = useState(false)
   const [error, setError] = useState<unknown>(null)
-  const [job, setJob] = useState<{ request: string; bookId: string; stage: StageKey; failed: boolean; run: Run | null } | null>(null)
+  const [job, setJob] = useState<{ request: string; bookId: string; stage: StageKey; failed: boolean; run: Run | null; reason?: string } | null>(null)
   const input = useRef<HTMLInputElement>(null)
 
   const bookId = subject ? bookIdOf(classNo, subject) : ''
@@ -81,7 +81,13 @@ export default function Upload() {
         if (!live) return
         const s = stageOf(run, steps)
         setJob((j) => j && { ...j, run, stage: s.stage, failed: s.failed })
-        if (run.status === 'completed') reload()
+        if (run.status === 'completed') {
+          reload()
+          if (s.failed) {
+            const reason = await runFailure(run.id).catch(() => '')
+            if (live && reason) setJob((j) => j && { ...j, reason })
+          }
+        }
       } catch (e) {
         if (live) setError(e)
       }
@@ -234,12 +240,19 @@ export default function Upload() {
           >
             <Stepper stage={job.stage} failed={job.failed} />
             {job.failed && (
-              <p className="mt-4 text-sm text-[var(--bad-text)]">
-                {L(
-                  'তৈরি করা যায়নি। গিটহাবের লগে কারণ দেখুন, বা কম্পিউটারে npm run book:build চালিয়ে দেখুন।',
-                  'The build failed. See the reason in the GitHub log, or try npm run book:build on a computer.',
+              <div className="mt-4 flex flex-col gap-2 text-sm text-[var(--bad-text)]">
+                <p>
+                  {job.reason
+                    ? L('তৈরি করা যায়নি। কারণ:', 'The build failed. The reason:')
+                    : L(
+                        'তৈরি করা যায়নি। গিটহাবের লগে কারণ দেখুন, বা কম্পিউটারে npm run book:build চালিয়ে দেখুন।',
+                        'The build failed. See the reason in the GitHub log, or try npm run book:build on a computer.',
+                      )}
+                </p>
+                {job.reason && (
+                  <pre className="max-h-60 overflow-auto whitespace-pre-wrap rounded-lg border border-[#fecdca] bg-[#fef3f2] p-3 font-[inherit] text-[13px] leading-relaxed">{job.reason}</pre>
                 )}
-              </p>
+              </div>
             )}
             {job.stage === 'done' && (
               <div className="mt-4 flex flex-wrap gap-2">

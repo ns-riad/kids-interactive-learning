@@ -8,6 +8,7 @@ const BN_DIGITS = '০১২৩৪৫৬৭৮৯'
 
 /** Bangla digits to ASCII digits; everything else unchanged. */
 export const asciiDigits = (s) => s.replace(/[০-৯]/g, (d) => String(BN_DIGITS.indexOf(d)))
+export const bnDigits = (s) => s.replace(/[0-9]/g, (d) => BN_DIGITS[d])
 
 /** Characters OCR often reads in place of digits in page numbers. */
 const DIGIT_LOOKALIKES = { O: '0', o: '0', l: '1', I: '1', '|': '1', S: '5', B: '8' }
@@ -227,7 +228,7 @@ export function mergeContentsPasses(passes, lang) {
 const words2 = (s) => (s.match(/[\p{L}\p{M}]+/gu) ?? []).length >= 2 || (s.match(/[\p{L}\p{M}]/gu) ?? []).length >= 6
 const letters = (s) => (s.match(/[\p{L}\p{M}]/gu) ?? []).length
 
-const HEADER_RE = /(প[ৃূ]ষ্[ঠট]া|শিরোনাম|বিষয়বস্তু|অধ্যায়ের নাম|পাঠের নাম|\bpages?\b|\bcontents\b)/i
+const HEADER_RE = /(প[ৃূ]ষ্[ঠট]া|শিরোনাম|বিষয়বস্[তধ]ু|অধ্যায়ের নাম|পাঠের নাম|\bpages?\b|\bcontents\b)/i
 /** A row that is only column labels ("Unit Unit", "অধ্যায়", "Lesson No."). */
 const LABEL_ONLY_RE = /^\s*((unit|lesson|chapter|no\.?|অধ্যায়|পাঠ|ক্রম|নং)\s*)+$/i
 const EXERCISE_RE = /^(অনুশীলনী|অনুশীলন|মূল্যায়ন|পুনরালোচনা|exercise|review|revision|practice)(?=$|[\s\-–:.\d])/i
@@ -566,7 +567,8 @@ export function detectBookStructure({ pages, pageLines, contents, lang }) {
     pdfPageOffset: off.offset,
     pdfPages,
     lastPage,
-    toc: entries.map((e, i) => ({ no: i + 1, title: betterTitle(e.title, linesNear(e.start)), start: e.start })),
+    // Bangla titles keep the book's own digits ("সংখ্যা (১ থেকে ১০)"); digits are read as ASCII only to parse them.
+    toc: entries.map((e, i) => ({ no: i + 1, title: lang === 'bn' ? bnDigits(betterTitle(e.title, linesNear(e.start))) : betterTitle(e.title, linesNear(e.start)), start: e.start })),
     glossaryPages,
     confidence: Math.round(confidence * 100) / 100,
     contentsPages: usedContents,

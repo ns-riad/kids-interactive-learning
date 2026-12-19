@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { makeCorrector } from './bnSpell.mjs'
-import { definitionsOf, distractors, generateBook, mathSteps, sentencesOf, wholeWord } from './bookGenerate.mjs'
+import { definitionsOf, distractors, generateBook, mathQuestions, mathSteps, sentencesOf, wholeWord } from './bookGenerate.mjs'
 import { checkMathStep } from '../../src/content/curriculum/mathSteps.ts'
 import { betterTitle, bookDigits, cleanTitle, chaptersFromRows, detectOffset, locateChapters, numberTokens, parseContentsRow, splitColumns, titleMatch } from './bookStructure.mjs'
 import { diffEditions, validateGenerated } from './bookValidate.mjs'
@@ -117,6 +117,21 @@ describe('Bangla spelling correction', () => {
 })
 
 describe('content generation', () => {
+  it('gives Class 1 Maths counting and comparing questions with small numbers', () => {
+    const qs = mathQuestions('c1-math:2', ['count', 'compare'], 1, 'bn', 'seed', 6)
+    expect(qs.length).toBe(6)
+    expect(qs.some((q) => q.prompt.bn.includes('পরের সংখ্যা'))).toBe(true)
+    expect(qs.some((q) => q.prompt.bn === 'কোন সংখ্যাটি বড়?')).toBe(true)
+    for (const q of qs) for (const c of q.choices) expect(Number(c.text.replace(/[০-৯]/g, (d) => '০১২৩৪৫৬৭৮৯'.indexOf(d)))).toBeLessThanOrEqual(30)
+  })
+
+  it('tops a picture-heavy Maths chapter up to at least 5 questions', () => {
+    const ch = { no: 1, title: { bn: 'তুলনা করি', en: 'তুলনা করি' }, pages: [1, 2], lines: [line('ছবি দেখি।', 0)], linesByPage: {} }
+    const { lessons } = generateBook({ bookId: 'c1-math', classNo: 1, subject: 'math', lang: 'bn', chapters: [ch, { ...ch, no: 2, title: { bn: 'গণনা', en: 'গণনা' } }, { ...ch, no: 3, title: { bn: 'জ্যামিতি', en: 'জ্যামিতি' } }] })
+    for (const l of Object.values(lessons)) expect(l.quiz.length).toBeGreaterThanOrEqual(5)
+    for (const l of Object.values(lessons)) for (const s of l.steps) expect(checkMathStep(s), JSON.stringify(s)).toEqual([])
+  })
+
   it('keeps English fragments, page headers, instructions and abbreviation cuts out of the sentences', () => {
     const lines = [line('One is done for you. put books in the school bag and go home today.', 0), line('Their class teacher Ms. Anita makes sure that Lipi feels comfortable.', 22), line('English for Today 7 The Sundarbans in Khulna and Bagerhat districts.', 44)]
     expect(sentencesOf(lines, 'en')).toEqual(['Their class teacher Ms. Anita makes sure that Lipi feels comfortable.'])
@@ -155,7 +170,7 @@ describe('content generation', () => {
 
   it('makes math steps that pass the app checks', () => {
     for (const classNo of [1, 2, 3, 4, 5])
-      for (const s of mathSteps(['add', 'sub', 'mul', 'place', 'time', 'money', 'measure', 'shape', 'data', 'pattern'], classNo, `c${classNo}`)) expect(checkMathStep(s), JSON.stringify(s)).toEqual([])
+      for (const s of mathSteps(['add', 'sub', 'mul', 'place', 'time', 'money', 'measure', 'shape', 'data', 'pattern', 'count', 'compare'], classNo, `c${classNo}`)) expect(checkMathStep(s), JSON.stringify(s)).toEqual([])
   })
 
   it('keeps question ids stable and rejects chapters with too little source material', () => {
