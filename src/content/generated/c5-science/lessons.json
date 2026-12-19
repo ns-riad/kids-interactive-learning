@@ -1,0 +1,3867 @@
+{
+ "1": {
+  "steps": [
+   {
+    "kind": "read",
+    "title": {
+     "bn": "পাঠের মূল কথা",
+     "en": "Key ideas"
+    },
+    "lang": "bn",
+    "lines": [
+     "জীব যেখানে বাস করে, খাদ্য ও আশ্রয় পায়, সেটিই তার আবাসস্থল।",
+     "স্থলজ, জলজ ও উভচর জীবের বৈশিষ্ট্য তাদের পরিবেশে টিকে থাকতে সাহায্য করে।",
+     "হাঁসের পায়ের জালিকা সাঁতারে এবং মাছের ফুলকা পানিতে শ্বাস নিতে সাহায্য করে।"
+    ]
+   },
+   {
+    "kind": "read",
+    "title": {
+     "bn": "ভেবে দেখি ও কাজে লাগাই",
+     "en": "Think and apply"
+    },
+    "lang": "bn",
+    "lines": [
+     "মাছ ও হাঁসের শরীরের বৈশিষ্ট্য তুলনা করো।",
+     "বইয়ের ছবিতে দুটি আবাসস্থল খুঁজে সেখানে কোন জীব থাকে বলো।"
+    ]
+   }
+  ],
+  "quiz": [
+   {
+    "id": "c5-science:1:review-1",
+    "prompt": {
+     "bn": "জীবের বাস করার স্থানকে কী বলে?",
+     "en": "What is the place where an organism lives called?"
+    },
+    "say": {
+     "text": "জীবের বাস করার স্থানকে কী বলে?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "আবাসস্থল"
+     },
+     {
+      "text": "খাদ্যশৃঙ্খল"
+     },
+     {
+      "text": "বল"
+     },
+     {
+      "text": "জলবায়ু"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:1:review-2",
+    "prompt": {
+     "bn": "কোনটি জলজ আবাসস্থল?",
+     "en": "Which is an aquatic habitat?"
+    },
+    "say": {
+     "text": "কোনটি জলজ আবাসস্থল?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "পুকুর"
+     },
+     {
+      "text": "মরুভূমি"
+     },
+     {
+      "text": "শুকনো মাঠ"
+     },
+     {
+      "text": "পাহাড়ের চূড়া"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:1:review-3",
+    "prompt": {
+     "bn": "কোন প্রাণী পানি ও স্থল উভয় স্থানে থাকতে পারে?",
+     "en": "Which animal can live in water and on land?"
+    },
+    "say": {
+     "text": "কোন প্রাণী পানি ও স্থল উভয় স্থানে থাকতে পারে?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "পূর্ণবয়স্ক ব্যাঙ"
+     },
+     {
+      "text": "রুই মাছ"
+     },
+     {
+      "text": "হরিণ"
+     },
+     {
+      "text": "বাঘ"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:1:review-4",
+    "prompt": {
+     "bn": "হাঁসের পায়ের জালিকা কী কাজে সাহায্য করে?",
+     "en": "What do a duck’s webbed feet help it do?"
+    },
+    "say": {
+     "text": "হাঁসের পায়ের জালিকা কী কাজে সাহায্য করে?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "সাঁতার কাটতে"
+     },
+     {
+      "text": "মাটিতে শিকড় গজাতে"
+     },
+     {
+      "text": "পাথর কাটতে"
+     },
+     {
+      "text": "ফুল ফোটাতে"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:1:review-5",
+    "prompt": {
+     "bn": "মাছ পানিতে শ্বাস নিতে কোন অঙ্গ ব্যবহার করে?",
+     "en": "Which organ do fish use to breathe in water?"
+    },
+    "say": {
+     "text": "মাছ পানিতে শ্বাস নিতে কোন অঙ্গ ব্যবহার করে?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "ফুলকা"
+     },
+     {
+      "text": "ডানা"
+     },
+     {
+      "text": "ঠোঁট"
+     },
+     {
+      "text": "লোম"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:1:review-6",
+    "prompt": {
+     "bn": "আবাসস্থলের সঙ্গে মানানসই বৈশিষ্ট্য জীবকে কীভাবে সাহায্য করে?",
+     "en": "How do features suited to a habitat help an organism?"
+    },
+    "say": {
+     "text": "আবাসস্থলের সঙ্গে মানানসই বৈশিষ্ট্য জীবকে কীভাবে সাহায্য করে?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "টিকে থাকতে"
+     },
+     {
+      "text": "সব পরিবেশ একই করতে"
+     },
+     {
+      "text": "খাদ্য ছাড়া বাঁচতে"
+     },
+     {
+      "text": "সব জীবকে এক রকম করতে"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:1:review-7",
+    "prompt": {
+     "bn": "কচুরিপানাকে জলজ পরিবেশে ভেসে থাকতে কোনটি সাহায্য করে?",
+     "en": "Which part helps water hyacinth float in aquatic habitats?"
+    },
+    "say": {
+     "text": "কচুরিপানাকে জলজ পরিবেশে ভেসে থাকতে কোনটি সাহায্য করে?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "বায়ুকুঠুরি"
+     },
+     {
+      "text": "শক্ত মোটা মূল"
+     },
+     {
+      "text": "শুকনো কাঁটা"
+     },
+     {
+      "text": "পুরু চর্বির স্তর"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:1:review-8",
+    "prompt": {
+     "bn": "জলমগ্ন অবস্থায় সুন্দরী গাছে শ্বাসকার্য চালানোর জন্য কী বের হয়?",
+     "en": "What grows out to help Sundari trees breathe in waterlogged wetlands?"
+    },
+    "say": {
+     "text": "জলমগ্ন অবস্থায় সুন্দরী গাছে শ্বাসকার্য চালানোর জন্য কী বের হয়?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "শ্বাসমূল"
+     },
+     {
+      "text": "বায়ুথলি"
+     },
+     {
+      "text": "চর্বির স্তর"
+     },
+     {
+      "text": "পাখনা"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:1:review-9",
+    "prompt": {
+     "bn": "মরুভূমির উদ্ভিদে পানি জমা রাখার জন্য পাতা ও কাণ্ড কেমন হয়?",
+     "en": "How are desert plant leaves and stems shaped to store water?"
+    },
+    "say": {
+     "text": "মরুভূমির উদ্ভিদে পানি জমা রাখার জন্য পাতা ও কাণ্ড কেমন হয়?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "মোটা ও রসালো"
+     },
+     {
+      "text": "পাতলা ও প্রশস্ত"
+     },
+     {
+      "text": "জলমগ্ন ও নরম"
+     },
+     {
+      "text": "শুকনো খড়ের মতো"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:1:review-10",
+    "prompt": {
+     "bn": "মেরু অঞ্চলের প্রাণীদের তীব্র ঠান্ডায় উষ্ণ থাকতে চামড়ার নিচে কী থাকে?",
+     "en": "What is under the skin of polar animals to keep them warm in extreme cold?"
+    },
+    "say": {
+     "text": "মেরু অঞ্চলের প্রাণীদের তীব্র ঠান্ডায় উষ্ণ থাকতে চামড়ার নিচে কী থাকে?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "পুরু চর্বির স্তর"
+     },
+     {
+      "text": "বায়ুকুঠুরি"
+     },
+     {
+      "text": "শ্বাসমূল"
+     },
+     {
+      "text": "বড়ো কাঁটা"
+     }
+    ],
+    "answer": 0
+   }
+  ],
+  "teacherNotes": {
+   "bn": "জীবকে ধরার বদলে ছবি বা নিরাপদ দূরত্ব থেকে পর্যবেক্ষণ করুন। কোন বৈশিষ্ট্য কোন কাজে সাহায্য করে তা জিজ্ঞেস করুন।",
+   "en": "Observe pictures or wildlife from a safe distance. Ask how each feature helps the organism."
+  }
+ },
+ "2": {
+  "steps": [
+   {
+    "kind": "read",
+    "title": {
+     "bn": "পাঠের মূল কথা",
+     "en": "Key ideas"
+    },
+    "lang": "bn",
+    "lines": [
+     "জীব বায়ু, পানি, আলো ও মাটির মতো জড় উপাদানের ওপর নির্ভরশীল।",
+     "উদ্ভিদ খাদ্য তৈরি করে; প্রাণী খাদ্যের জন্য উদ্ভিদ বা অন্য প্রাণীর ওপর নির্ভর করে।",
+     "খাদ্যশৃঙ্খলে খাদ্য ও খাদকের সম্পর্কের মাধ্যমে শক্তি স্থানান্তরিত হয়।"
+    ]
+   },
+   {
+    "kind": "read",
+    "title": {
+     "bn": "ভেবে দেখি ও কাজে লাগাই",
+     "en": "Think and apply"
+    },
+    "lang": "bn",
+    "lines": [
+     "বই দেখে তিনটি জীব নিয়ে একটি খাদ্যশৃঙ্খল আঁকো।",
+     "গাছ ও প্রাণী কীভাবে একে অন্যকে সাহায্য করে, দুটি উদাহরণ বলো।"
+    ]
+   }
+  ],
+  "quiz": [
+   {
+    "id": "c5-science:2:review-1",
+    "prompt": {
+     "bn": "কোনটি পরিবেশের জড় উপাদান?",
+     "en": "Which is a non-living component of the environment?"
+    },
+    "say": {
+     "text": "কোনটি পরিবেশের জড় উপাদান?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "পানি"
+     },
+     {
+      "text": "গাছ"
+     },
+     {
+      "text": "হরিণ"
+     },
+     {
+      "text": "মানুষ"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:2:review-2",
+    "prompt": {
+     "bn": "খাদ্যশৃঙ্খলে সবুজ উদ্ভিদের ভূমিকা কী?",
+     "en": "What is the role of green plants in a food chain?"
+    },
+    "say": {
+     "text": "খাদ্যশৃঙ্খলে সবুজ উদ্ভিদের ভূমিকা কী?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "উৎপাদক"
+     },
+     {
+      "text": "শুধু খাদক"
+     },
+     {
+      "text": "খনিজ পদার্থ"
+     },
+     {
+      "text": "সরল যন্ত্র"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:2:review-3",
+    "prompt": {
+     "bn": "উদ্ভিদ খাদ্য তৈরিতে কোন শক্তি ব্যবহার করে?",
+     "en": "Which energy do plants use to make food?"
+    },
+    "say": {
+     "text": "উদ্ভিদ খাদ্য তৈরিতে কোন শক্তি ব্যবহার করে?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "সূর্যের আলোকশক্তি"
+     },
+     {
+      "text": "ব্যাটারির বিদ্যুৎ"
+     },
+     {
+      "text": "শব্দশক্তি"
+     },
+     {
+      "text": "চুম্বকের শক্তি"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:2:review-4",
+    "prompt": {
+     "bn": "ঘাস → ঘাসফড়িং → ব্যাঙ: ঘাসফড়িংয়ের খাদ্য কী?",
+     "en": "Grass → grasshopper → frog: what does the grasshopper eat?"
+    },
+    "say": {
+     "text": "ঘাস → ঘাসফড়িং → ব্যাঙ: ঘাসফড়িংয়ের খাদ্য কী?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "ঘাস"
+     },
+     {
+      "text": "ব্যাঙ"
+     },
+     {
+      "text": "মাটি"
+     },
+     {
+      "text": "পাথর"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:2:review-5",
+    "prompt": {
+     "bn": "ফুলের পরাগায়নে কোন প্রাণী সাহায্য করতে পারে?",
+     "en": "Which animal can help pollinate flowers?"
+    },
+    "say": {
+     "text": "ফুলের পরাগায়নে কোন প্রাণী সাহায্য করতে পারে?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "মৌমাছি"
+     },
+     {
+      "text": "রুই মাছ"
+     },
+     {
+      "text": "কুমির"
+     },
+     {
+      "text": "তিমি"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:2:review-6",
+    "prompt": {
+     "bn": "খাদ্যশৃঙ্খলের একটি জীব কমে গেলে কী হতে পারে?",
+     "en": "What may happen if one organism in a food chain declines?"
+    },
+    "say": {
+     "text": "খাদ্যশৃঙ্খলের একটি জীব কমে গেলে কী হতে পারে?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "অন্য জীবও প্রভাবিত হতে পারে"
+     },
+     {
+      "text": "কোনো প্রভাব হয় না"
+     },
+     {
+      "text": "সব জীব একই হয়"
+     },
+     {
+      "text": "সব খাদ্য বেড়ে যায়"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:2:review-7",
+    "prompt": {
+     "bn": "অধিকাংশ সবুজ উদ্ভিদের দেহে প্রায় কত শতাংশ পানি থাকে?",
+     "en": "About what percentage of most green plants' bodies is water?"
+    },
+    "say": {
+     "text": "অধিকাংশ সবুজ উদ্ভিদের দেহে প্রায় কত শতাংশ পানি থাকে?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "৭০ থেকে ৯০ শতাংশ"
+     },
+     {
+      "text": "৫ থেকে ১০ শতাংশ"
+     },
+     {
+      "text": "১৫ থেকে ২০ শতাংশ"
+     },
+     {
+      "text": "শুধু ১ শতাংশ"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:2:review-8",
+    "prompt": {
+     "bn": "প্রকৃতিতে খাদ্যস্তরে শক্তির প্রবাহ কেমন?",
+     "en": "How does energy flow through trophic levels in nature?"
+    },
+    "say": {
+     "text": "প্রকৃতিতে খাদ্যস্তরে শক্তির প্রবাহ কেমন?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "একমুখী"
+     },
+     {
+      "text": "সবসময় উল্টো দিকে"
+     },
+     {
+      "text": "সূর্য ছাড়া বৃত্তাকার"
+     },
+     {
+      "text": "শুধু মাটির নিচে"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:2:review-9",
+    "prompt": {
+     "bn": "বই অনুযায়ী কোনটি দ্বিতীয় স্তরের খাদক?",
+     "en": "According to the textbook, which is a secondary consumer?"
+    },
+    "say": {
+     "text": "বই অনুযায়ী কোনটি দ্বিতীয় স্তরের খাদক?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "ব্যাঙ"
+     },
+     {
+      "text": "সবুজ ঘাস"
+     },
+     {
+      "text": "ঘাসফড়িং"
+     },
+     {
+      "text": "হরিণ"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:2:review-10",
+    "prompt": {
+     "bn": "বাস্তুসংস্থানে একাধিক খাদ্যশৃঙ্খল পরস্পর যুক্ত হয়ে জালের মতো কী তৈরি করে?",
+     "en": "What is formed when several food chains link together like a web in an ecosystem?"
+    },
+    "say": {
+     "text": "বাস্তুসংস্থানে একাধিক খাদ্যশৃঙ্খল পরস্পর যুক্ত হয়ে জালের মতো কী তৈরি করে?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "খাদ্যজাল"
+     },
+     {
+      "text": "পরাগায়ন"
+     },
+     {
+      "text": "অভিযোজন"
+     },
+     {
+      "text": "সালোকসংশ্লেষণ"
+     }
+    ],
+    "answer": 0
+   }
+  ],
+  "teacherNotes": {
+   "bn": "তীর কোন দিকে শক্তি যায় তা বোঝায়, এটি দেখান। একটি জীব হারালে পুরো সম্পর্ক কীভাবে বদলাতে পারে তা আলোচনা করুন।",
+   "en": "Explain that arrows follow energy transfer. Discuss how losing one organism can affect the wider relationship."
+  }
+ },
+ "3": {
+  "steps": [
+   {
+    "kind": "read",
+    "title": {
+     "bn": "পাঠের মূল কথা",
+     "en": "Key ideas"
+    },
+    "lang": "bn",
+    "lines": [
+     "খাদ্য শরীরে শক্তি জোগায়, বৃদ্ধি ও ক্ষয়পূরণে সাহায্য করে।",
+     "সুষম খাদ্যে বিভিন্ন পুষ্টি উপাদান প্রয়োজনমতো থাকে।",
+     "শুকানো, ঠান্ডায় রাখা ও বায়ুরোধী পাত্র ব্যবহার খাদ্য সংরক্ষণের কিছু পদ্ধতি।"
+    ]
+   },
+   {
+    "kind": "read",
+    "title": {
+     "bn": "ভেবে দেখি ও কাজে লাগাই",
+     "en": "Think and apply"
+    },
+    "lang": "bn",
+    "lines": [
+     "বইয়ের খাদ্যতালিকা দেখে একটি বৈচিত্র্যময় দিনের খাবার পরিকল্পনা করো।",
+     "বাড়িতে বড়রা দুটি খাবার কীভাবে সংরক্ষণ করেন জানো।"
+    ]
+   }
+  ],
+  "quiz": [
+   {
+    "id": "c5-science:3:review-1",
+    "prompt": {
+     "bn": "সুষম খাদ্যে কী থাকে?",
+     "en": "What does a balanced diet provide?"
+    },
+    "say": {
+     "text": "সুষম খাদ্যে কী থাকে?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "প্রয়োজনমতো বিভিন্ন পুষ্টি উপাদান"
+     },
+     {
+      "text": "শুধু চিনি"
+     },
+     {
+      "text": "শুধু তেল"
+     },
+     {
+      "text": "একটি খাবারই"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:3:review-2",
+    "prompt": {
+     "bn": "খাদ্য শরীরের কোন কাজে সাহায্য করে?",
+     "en": "What does food help the body do?"
+    },
+    "say": {
+     "text": "খাদ্য শরীরের কোন কাজে সাহায্য করে?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "শক্তি পাওয়া ও বৃদ্ধি"
+     },
+     {
+      "text": "পানি ছাড়া বাঁচা"
+     },
+     {
+      "text": "ঘুমের সব প্রয়োজন দূর করা"
+     },
+     {
+      "text": "কখনো অসুস্থ না হওয়া"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:3:review-3",
+    "prompt": {
+     "bn": "কোনটি খাদ্য সংরক্ষণের পদ্ধতি?",
+     "en": "Which is a method of preserving food?"
+    },
+    "say": {
+     "text": "কোনটি খাদ্য সংরক্ষণের পদ্ধতি?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "রোদে শুকানো"
+     },
+     {
+      "text": "ময়লায় রাখা"
+     },
+     {
+      "text": "খোলা নর্দমার পাশে রাখা"
+     },
+     {
+      "text": "ভেজা অবস্থায় ফেলে রাখা"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:3:review-4",
+    "prompt": {
+     "bn": "খাদ্য সংরক্ষণের একটি উদ্দেশ্য কী?",
+     "en": "What is one purpose of preserving food?"
+    },
+    "say": {
+     "text": "খাদ্য সংরক্ষণের একটি উদ্দেশ্য কী?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "দ্রুত নষ্ট হওয়া কমানো"
+     },
+     {
+      "text": "সব পুষ্টি সরিয়ে ফেলা"
+     },
+     {
+      "text": "ময়লা বাড়ানো"
+     },
+     {
+      "text": "স্বাদ সবসময় এক করা"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:3:review-5",
+    "prompt": {
+     "bn": "খাবার রাখার পাত্র কেমন হওয়া দরকার?",
+     "en": "What should a food storage container be like?"
+    },
+    "say": {
+     "text": "খাবার রাখার পাত্র কেমন হওয়া দরকার?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "পরিষ্কার ও উপযোগী"
+     },
+     {
+      "text": "নোংরা"
+     },
+     {
+      "text": "ভাঙা ও ধুলাযুক্ত"
+     },
+     {
+      "text": "রাসায়নিক বর্জ্যযুক্ত"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:3:review-6",
+    "prompt": {
+     "bn": "একই ধরনের খাবারই বারবার খেলে কী সমস্যা হতে পারে?",
+     "en": "What can be a problem with eating only one type of food?"
+    },
+    "say": {
+     "text": "একই ধরনের খাবারই বারবার খেলে কী সমস্যা হতে পারে?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "সব পুষ্টি যথেষ্ট নাও পাওয়া যেতে পারে"
+     },
+     {
+      "text": "সব প্রয়োজন সবসময় পূরণ হয়"
+     },
+     {
+      "text": "পানি আর লাগে না"
+     },
+     {
+      "text": "সংরক্ষণ দরকার হয় না"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:3:review-7",
+    "prompt": {
+     "bn": "খাবার হজম হতে সাধারণত প্রায় কত সময় লাগে?",
+     "en": "About how long does food usually take to digest?"
+    },
+    "say": {
+     "text": "খাবার হজম হতে সাধারণত প্রায় কত সময় লাগে?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "৩ থেকে ৪ ঘণ্টা"
+     },
+     {
+      "text": "১০ থেকে ১৫ মিনিট"
+     },
+     {
+      "text": "পুরো ২ দিন"
+     },
+     {
+      "text": "আধা মিনিট"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:3:review-8",
+    "prompt": {
+     "bn": "ভালো ঘুম ও হজমের জন্য রাতের খাবার অন্তত ঘুমানোর কত সময় আগে খাওয়া উচিত?",
+     "en": "At least how long before bed should dinner be eaten for healthy digestion?"
+    },
+    "say": {
+     "text": "ভালো ঘুম ও হজমের জন্য রাতের খাবার অন্তত ঘুমানোর কত সময় আগে খাওয়া উচিত?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "তিন ঘণ্টা আগে"
+     },
+     {
+      "text": "পাঁচ মিনিট আগে"
+     },
+     {
+      "text": "ঘুমানোর ঠিক পরে"
+     },
+     {
+      "text": "পরদিন সকালে"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:3:review-9",
+    "prompt": {
+     "bn": "খাবার লবণ বা এর দ্রবণ দ্বারা খাদ্য সংরক্ষণ করার প্রক্রিয়াকে কী বলে?",
+     "en": "What is preserving food with common salt or brine called?"
+    },
+    "say": {
+     "text": "খাবার লবণ বা এর দ্রবণ দ্বারা খাদ্য সংরক্ষণ করার প্রক্রিয়াকে কী বলে?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "কিউরিং"
+     },
+     {
+      "text": "বাষ্পীভবন"
+     },
+     {
+      "text": "পরাগায়ন"
+     },
+     {
+      "text": "বিকিরণ"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:3:review-10",
+    "prompt": {
+     "bn": "বাড়িতে রেফ্রিজারেটরে সাধারণত কত তাপমাত্রায় খাদ্য সংরক্ষণ করা হয়?",
+     "en": "At around what temperature is food normally stored in a home refrigerator?"
+    },
+    "say": {
+     "text": "বাড়িতে রেফ্রিজারেটরে সাধারণত কত তাপমাত্রায় খাদ্য সংরক্ষণ করা হয়?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "৪° সে. থেকে -১৮° সে."
+     },
+     {
+      "text": "৫০° সে. থেকে ৮০° সে."
+     },
+     {
+      "text": "১০০° সে."
+     },
+     {
+      "text": "৩০° সে. থেকে ৪০° সে."
+     }
+    ],
+    "answer": 0
+   }
+  ],
+  "teacherNotes": {
+   "bn": "খাবার নিয়ে লজ্জা বা তুলনা নয়; স্থানীয় সহজলভ্য খাবারের বৈচিত্র্য নিয়ে কথা বলুন। সংরক্ষণের পরীক্ষা বড়দের তত্ত্বাবধানে করুন।",
+   "en": "Discuss variety using accessible local foods, without shame or comparison. Supervise any food-storage activity."
+  }
+ },
+ "4": {
+  "steps": [
+   {
+    "kind": "read",
+    "title": {
+     "bn": "পাঠের মূল কথা",
+     "en": "Key ideas"
+    },
+    "lang": "bn",
+    "lines": [
+     "শৈশব থেকে কৈশোরে যাওয়ার সময় শরীর ও মনে পরিবর্তন আসে।",
+     "সবার পরিবর্তন একই সময়ে বা একই গতিতে হয় না।",
+     "পরিচ্ছন্নতা, সুষম খাবার, বিশ্রাম ও বিশ্বস্ত বড়দের সঙ্গে কথা বলা গুরুত্বপূর্ণ।"
+    ]
+   },
+   {
+    "kind": "read",
+    "title": {
+     "bn": "ভেবে দেখি ও কাজে লাগাই",
+     "en": "Think and apply"
+    },
+    "lang": "bn",
+    "lines": [
+     "পরিবর্তন নিয়ে বন্ধুকে আশ্বস্ত করার দুটি বাক্য বলো।",
+     "কোনো ব্যক্তিগত তথ্য না দিয়ে বিশ্বস্ত বড়দের কাছে করার একটি সাধারণ প্রশ্ন লেখো।"
+    ]
+   }
+  ],
+  "quiz": [
+   {
+    "id": "c5-science:4:review-1",
+    "prompt": {
+     "bn": "বয়ঃসন্ধিকাল কোন পরিবর্তনের সময়?",
+     "en": "Puberty is a period of what kind of change?"
+    },
+    "say": {
+     "text": "বয়ঃসন্ধিকাল কোন পরিবর্তনের সময়?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "শারীরিক ও মানসিক পরিবর্তন"
+     },
+     {
+      "text": "শুধু পোশাক পরিবর্তন"
+     },
+     {
+      "text": "ঋতু পরিবর্তন"
+     },
+     {
+      "text": "ভূমিরূপ পরিবর্তন"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:4:review-2",
+    "prompt": {
+     "bn": "সবার বয়ঃসন্ধির পরিবর্তন কি একই সময়ে হয়?",
+     "en": "Does everyone experience puberty changes at exactly the same time?"
+    },
+    "say": {
+     "text": "সবার বয়ঃসন্ধির পরিবর্তন কি একই সময়ে হয়?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "না, সময়ে ভিন্নতা থাকে"
+     },
+     {
+      "text": "হ্যাঁ, একই দিনে"
+     },
+     {
+      "text": "শুধু স্কুলের সময়ে"
+     },
+     {
+      "text": "শুধু শীতকালে"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:4:review-3",
+    "prompt": {
+     "bn": "শরীরের পরিবর্তন নিয়ে প্রশ্ন হলে কার সঙ্গে কথা বলা ভালো?",
+     "en": "Who can help with questions about body changes?"
+    },
+    "say": {
+     "text": "শরীরের পরিবর্তন নিয়ে প্রশ্ন হলে কার সঙ্গে কথা বলা ভালো?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "বিশ্বস্ত বড় মানুষ"
+     },
+     {
+      "text": "অচেনা অনলাইন ব্যক্তি"
+     },
+     {
+      "text": "উপহাসকারী বন্ধু"
+     },
+     {
+      "text": "গুজব ছড়ানো ব্যক্তি"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:4:review-4",
+    "prompt": {
+     "bn": "বন্ধুর কণ্ঠ বা উচ্চতা বদলালে কেমন আচরণ করব?",
+     "en": "How should we respond to a friend’s changing voice or height?"
+    },
+    "say": {
+     "text": "বন্ধুর কণ্ঠ বা উচ্চতা বদলালে কেমন আচরণ করব?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "সম্মান দেখাব"
+     },
+     {
+      "text": "উপহাস করব"
+     },
+     {
+      "text": "গোপনে ছবি ছড়াব"
+     },
+     {
+      "text": "দলে নেব না"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:4:review-5",
+    "prompt": {
+     "bn": "পরিচ্ছন্নতার একটি ভালো অভ্যাস কী?",
+     "en": "Which is a good hygiene habit?"
+    },
+    "say": {
+     "text": "পরিচ্ছন্নতার একটি ভালো অভ্যাস কী?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "পরিষ্কার পোশাক পরা"
+     },
+     {
+      "text": "ময়লা পোশাক না বদলানো"
+     },
+     {
+      "text": "হাত না ধোয়া"
+     },
+     {
+      "text": "ব্যক্তিগত পরিচ্ছন্নতা এড়ানো"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:4:review-6",
+    "prompt": {
+     "bn": "কোনটি শরীর ও মনের যত্নের অংশ?",
+     "en": "Which supports care for body and mind?"
+    },
+    "say": {
+     "text": "কোনটি শরীর ও মনের যত্নের অংশ?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "বিশ্রাম ও নিয়মিত খেলাধুলা"
+     },
+     {
+      "text": "সারারাত জেগে থাকা"
+     },
+     {
+      "text": "সব উদ্বেগ লুকানো"
+     },
+     {
+      "text": "অন্যের সঙ্গে শরীরের তুলনা"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:4:review-7",
+    "prompt": {
+     "bn": "সাধারণত মেয়েদের বয়ঃসন্ধিকাল কত থেকে কত বছর ধরা হয়?",
+     "en": "Usually, what age range is considered puberty for girls?"
+    },
+    "say": {
+     "text": "সাধারণত মেয়েদের বয়ঃসন্ধিকাল কত থেকে কত বছর ধরা হয়?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "৮ থেকে ১৩ বছর"
+     },
+     {
+      "text": "১ থেকে ৩ বছর"
+     },
+     {
+      "text": "২০ থেকে ২৫ বছর"
+     },
+     {
+      "text": "৩০ থেকে ৩৫ বছর"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:4:review-8",
+    "prompt": {
+     "bn": "সাধারণত ছেলেদের বয়ঃসন্ধিকাল কত থেকে কত বছর ধরা হয়?",
+     "en": "Usually, what age range is considered puberty for boys?"
+    },
+    "say": {
+     "text": "সাধারণত ছেলেদের বয়ঃসন্ধিকাল কত থেকে কত বছর ধরা হয়?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "৯ থেকে ১৫ বছর"
+     },
+     {
+      "text": "২ থেকে ৪ বছর"
+     },
+     {
+      "text": "২২ থেকে ২৮ বছর"
+     },
+     {
+      "text": "৩৫ থেকে ৪০ বছর"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:4:review-9",
+    "prompt": {
+     "bn": "বয়ঃসন্ধিকালে সুস্থ বিকাশের জন্য প্রতিদিন নিয়মিত কমপক্ষে কত ঘণ্টা ঘুমানো দরকার?",
+     "en": "At least how many hours of sleep per day are needed for healthy growth during puberty?"
+    },
+    "say": {
+     "text": "বয়ঃসন্ধিকালে সুস্থ বিকাশের জন্য প্রতিদিন নিয়মিত কমপক্ষে কত ঘণ্টা ঘুমানো দরকার?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "৮ ঘণ্টা"
+     },
+     {
+      "text": "২ ঘণ্টা"
+     },
+     {
+      "text": "৪ ঘণ্টা"
+     },
+     {
+      "text": "১৫ মিনিট"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:4:review-10",
+    "prompt": {
+     "bn": "বয়ঃসন্ধিকালে কোন খাবারগুলো বর্জন করা উচিত?",
+     "en": "Which foods should be avoided during puberty?"
+    },
+    "say": {
+     "text": "বয়ঃসন্ধিকালে কোন খাবারগুলো বর্জন করা উচিত?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "অতিরিক্ত ভাজাপোড়া ও জাঙ্ক ফুড"
+     },
+     {
+      "text": "ডিম ও দুধ"
+     },
+     {
+      "text": "রঙিন শাকসবজি"
+     },
+     {
+      "text": "ছোটো মাছ ও ফল"
+     }
+    ],
+    "answer": 0
+   }
+  ],
+  "teacherNotes": {
+   "bn": "ব্যক্তিগত অভিজ্ঞতা প্রকাশে চাপ দেবেন না। স্বাভাবিক ভিন্নতা ও গোপনীয়তাকে সম্মান করুন; প্রশ্নের উত্তর শান্তভাবে দিন।",
+   "en": "Do not require personal disclosures. Respect normal variation and privacy, and answer questions calmly."
+  }
+ },
+ "5": {
+  "steps": [
+   {
+    "kind": "read",
+    "title": {
+     "bn": "পাঠের মূল কথা",
+     "en": "Key ideas"
+    },
+    "lang": "bn",
+    "lines": [
+     "পদার্থ ক্ষুদ্র কণা দিয়ে গঠিত; অণু পরমাণু দিয়ে তৈরি।",
+     "কঠিন, তরল ও গ্যাসীয় অবস্থায় কণার বিন্যাস ও চলাচলে পার্থক্য থাকে।",
+     "তাপ দিলে বা সরালে পদার্থের অবস্থার পরিবর্তন হতে পারে।"
+    ]
+   },
+   {
+    "kind": "read",
+    "title": {
+     "bn": "ভেবে দেখি ও কাজে লাগাই",
+     "en": "Think and apply"
+    },
+    "lang": "bn",
+    "lines": [
+     "বরফ, পানি ও বাষ্পের অবস্থার পরিবর্তনের চিত্র আঁকো।",
+     "শরীরকে কণা না ধরে কাগজে বিন্দু দিয়ে তিন অবস্থার মডেল বানাও।"
+    ]
+   },
+   {
+    "kind": "draw",
+    "title": {
+     "bn": "পানির অণু আঁকি",
+     "en": "Draw a water molecule"
+    },
+    "pages": [
+     41
+    ]
+   }
+  ],
+  "quiz": [
+   {
+    "id": "c5-science:5:review-1",
+    "prompt": {
+     "bn": "অণু কী দিয়ে গঠিত?",
+     "en": "What are molecules made of?"
+    },
+    "say": {
+     "text": "অণু কী দিয়ে গঠিত?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "পরমাণু"
+     },
+     {
+      "text": "পাতা"
+     },
+     {
+      "text": "কাপড়"
+     },
+     {
+      "text": "বালি মাত্র"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:5:review-2",
+    "prompt": {
+     "bn": "পানির তিনটি অবস্থা কোনগুলো?",
+     "en": "Which are the three states of water?"
+    },
+    "say": {
+     "text": "পানির তিনটি অবস্থা কোনগুলো?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "বরফ, তরল পানি, জলীয় বাষ্প"
+     },
+     {
+      "text": "মাটি, বালি, পাথর"
+     },
+     {
+      "text": "আলো, শব্দ, বল"
+     },
+     {
+      "text": "সূর্য, চাঁদ, তারা"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:5:review-3",
+    "prompt": {
+     "bn": "নির্দিষ্ট আকার ও আয়তন থাকে কোন অবস্থায়?",
+     "en": "Which state has a fixed shape and volume?"
+    },
+    "say": {
+     "text": "নির্দিষ্ট আকার ও আয়তন থাকে কোন অবস্থায়?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "কঠিন"
+     },
+     {
+      "text": "তরল"
+     },
+     {
+      "text": "গ্যাসীয়"
+     },
+     {
+      "text": "জলীয় বাষ্প"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:5:review-4",
+    "prompt": {
+     "bn": "কোন পদার্থ পাত্রের আকার নেয় কিন্তু আয়তন বজায় রাখে?",
+     "en": "Which takes its container’s shape while keeping its volume?"
+    },
+    "say": {
+     "text": "কোন পদার্থ পাত্রের আকার নেয় কিন্তু আয়তন বজায় রাখে?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "তরল"
+     },
+     {
+      "text": "কঠিন পাথর"
+     },
+     {
+      "text": "কাঠের টুকরা"
+     },
+     {
+      "text": "বরফের টুকরা"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:5:review-5",
+    "prompt": {
+     "bn": "বরফ গলে কী হয়?",
+     "en": "What does melting ice become?"
+    },
+    "say": {
+     "text": "বরফ গলে কী হয়?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "তরল পানি"
+     },
+     {
+      "text": "কাঠ"
+     },
+     {
+      "text": "লোহা"
+     },
+     {
+      "text": "বালি"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:5:review-6",
+    "prompt": {
+     "bn": "গ্যাসের কণা সম্পর্কে কোনটি সঠিক?",
+     "en": "Which is true of particles in a gas?"
+    },
+    "say": {
+     "text": "গ্যাসের কণা সম্পর্কে কোনটি সঠিক?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "এদিক-ওদিক চলাচল করে"
+     },
+     {
+      "text": "সব সময় এক স্থানে স্থির"
+     },
+     {
+      "text": "কণা নেই"
+     },
+     {
+      "text": "সব কণা দৃশ্যমান বড় পাথর"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:5:review-7",
+    "prompt": {
+     "bn": "যে পদার্থের অণুতে একই ধরনের পরমাণু থাকে তাকে কী বলে?",
+     "en": "What is a substance whose molecules contain only one kind of atom called?"
+    },
+    "say": {
+     "text": "যে পদার্থের অণুতে একই ধরনের পরমাণু থাকে তাকে কী বলে?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "মৌলিক পদার্থ"
+     },
+     {
+      "text": "যৌগিক পদার্থ"
+     },
+     {
+      "text": "অসমসত্ব মিশ্রণ"
+     },
+     {
+      "text": "জলীয় বাষ্প"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:5:review-8",
+    "prompt": {
+     "bn": "পানি কোন দুটি পরমাণু দিয়ে গঠিত যৌগিক পদার্থ?",
+     "en": "Water is a compound made of which two elements?"
+    },
+    "say": {
+     "text": "পানি কোন দুটি পরমাণু দিয়ে গঠিত যৌগিক পদার্থ?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "হাইড্রোজেন ও অক্সিজেন"
+     },
+     {
+      "text": "লোহা ও বালু"
+     },
+     {
+      "text": "নাইট্রোজেন ও সোডিয়াম"
+     },
+     {
+      "text": "চিনি ও লবণ"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:5:review-9",
+    "prompt": {
+     "bn": "বালু ও লোহার গুঁড়ার মিশ্রণ থেকে লোহার গুঁড়া আলাদা করতে কী ব্যবহার করা হয়?",
+     "en": "What is used to separate iron filings from a mixture of sand and iron filings?"
+    },
+    "say": {
+     "text": "বালু ও লোহার গুঁড়ার মিশ্রণ থেকে লোহার গুঁড়া আলাদা করতে কী ব্যবহার করা হয়?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "চুম্বক"
+     },
+     {
+      "text": "বরফ"
+     },
+     {
+      "text": "রঙিন কাগজ"
+     },
+     {
+      "text": "পানির বোতল"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:5:review-10",
+    "prompt": {
+     "bn": "বাষ্পীভবন প্রক্রিয়ায় তাপ দিয়ে চিনির শরবত থেকে কী আলাদা করা যায়?",
+     "en": "Using heat and evaporation, what stays behind from a sugar solution?"
+    },
+    "say": {
+     "text": "বাষ্পীভবন প্রক্রিয়ায় তাপ দিয়ে চিনির শরবত থেকে কী আলাদা করা যায়?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "চিনি"
+     },
+     {
+      "text": "বালু"
+     },
+     {
+      "text": "লোহা"
+     },
+     {
+      "text": "কয়লা"
+     }
+    ],
+    "answer": 0
+   }
+  ],
+  "teacherNotes": {
+   "bn": "কণার ছবি একটি মডেল, প্রকৃত আকার নয়, তা বলুন। গরম পানি বা আগুনের কাজ শিশুকে একা করতে দেবেন না।",
+   "en": "Explain that particle diagrams are models, not actual sizes. Adults should handle heat and hot water."
+  }
+ },
+ "6": {
+  "steps": [
+   {
+    "kind": "read",
+    "title": {
+     "bn": "পাঠের মূল কথা",
+     "en": "Key ideas"
+    },
+    "lang": "bn",
+    "lines": [
+     "শক্তি আলো, তাপ, শব্দ, বিদ্যুৎ ও রাসায়নিক শক্তিসহ বিভিন্ন রূপে থাকে।",
+     "শক্তি এক রূপ থেকে অন্য রূপে রূপান্তরিত হতে পারে।",
+     "পাখায় বিদ্যুৎ গতিতে এবং বাতিতে বিদ্যুৎ আলো ও তাপে রূপান্তরিত হয়।"
+    ]
+   },
+   {
+    "kind": "read",
+    "title": {
+     "bn": "ভেবে দেখি ও কাজে লাগাই",
+     "en": "Think and apply"
+    },
+    "lang": "bn",
+    "lines": [
+     "ঘরের তিনটি যন্ত্রে শক্তির রূপান্তর তীর দিয়ে লেখো।",
+     "একটি বাতি অপ্রয়োজনে জ্বালালে কেন অপচয় হয় ব্যাখ্যা করো।"
+    ]
+   }
+  ],
+  "quiz": [
+   {
+    "id": "c5-science:6:review-1",
+    "prompt": {
+     "bn": "বৈদ্যুতিক পাখায় বিদ্যুৎ প্রধানত কী কাজে লাগে?",
+     "en": "What useful change occurs in an electric fan?"
+    },
+    "say": {
+     "text": "বৈদ্যুতিক পাখায় বিদ্যুৎ প্রধানত কী কাজে লাগে?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "পাখার গতি তৈরি"
+     },
+     {
+      "text": "পানি বরফ করা"
+     },
+     {
+      "text": "খাদ্য তৈরি"
+     },
+     {
+      "text": "মাটি তৈরি"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:6:review-2",
+    "prompt": {
+     "bn": "বৈদ্যুতিক বাতিতে কোন শক্তি দেখা যায়?",
+     "en": "Which useful energy output do we see from a lamp?"
+    },
+    "say": {
+     "text": "বৈদ্যুতিক বাতিতে কোন শক্তি দেখা যায়?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "আলোকশক্তি"
+     },
+     {
+      "text": "শুধু রাসায়নিক শক্তি"
+     },
+     {
+      "text": "শুধু চৌম্বক শক্তি"
+     },
+     {
+      "text": "খাদ্যশক্তি"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:6:review-3",
+    "prompt": {
+     "bn": "খাবারে কোন শক্তি সঞ্চিত থাকে?",
+     "en": "Which form of energy is stored in food?"
+    },
+    "say": {
+     "text": "খাবারে কোন শক্তি সঞ্চিত থাকে?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "রাসায়নিক শক্তি"
+     },
+     {
+      "text": "শুধু শব্দশক্তি"
+     },
+     {
+      "text": "শুধু আলোকশক্তি"
+     },
+     {
+      "text": "কোনো শক্তি নেই"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:6:review-4",
+    "prompt": {
+     "bn": "টেলিভিশনে বিদ্যুৎ থেকে কী পাওয়া যায়?",
+     "en": "What outputs does a television produce from electricity?"
+    },
+    "say": {
+     "text": "টেলিভিশনে বিদ্যুৎ থেকে কী পাওয়া যায়?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "আলো ও শব্দ"
+     },
+     {
+      "text": "শুধু মাটি"
+     },
+     {
+      "text": "শুধু পানি"
+     },
+     {
+      "text": "শুধু খাদ্য"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:6:review-5",
+    "prompt": {
+     "bn": "সূর্য আমাদের প্রধানত কী দেয়?",
+     "en": "What does the Sun provide us with?"
+    },
+    "say": {
+     "text": "সূর্য আমাদের প্রধানত কী দেয়?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "আলো ও তাপ"
+     },
+     {
+      "text": "কয়লা ও তেল সরাসরি"
+     },
+     {
+      "text": "প্লাস্টিক"
+     },
+     {
+      "text": "লোহা সরাসরি"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:6:review-6",
+    "prompt": {
+     "bn": "শক্তির রূপান্তর বলতে কী বোঝায়?",
+     "en": "What does energy transformation mean?"
+    },
+    "say": {
+     "text": "শক্তির রূপান্তর বলতে কী বোঝায়?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "এক রূপ থেকে অন্য রূপে পরিবর্তন"
+     },
+     {
+      "text": "শুধু বস্তু সরানো"
+     },
+     {
+      "text": "কণার নাম বদলানো"
+     },
+     {
+      "text": "শুধু রং পরিবর্তন"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:6:review-7",
+    "prompt": {
+     "bn": "সোলার প্যানেলের মাধ্যমে সৌরশক্তি কোন শক্তিতে রূপান্তরিত হয়?",
+     "en": "Into which energy does a solar panel transform solar energy?"
+    },
+    "say": {
+     "text": "সোলার প্যানেলের মাধ্যমে সৌরশক্তি কোন শক্তিতে রূপান্তরিত হয়?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "বৈদ্যুতিক শক্তি"
+     },
+     {
+      "text": "শব্দশক্তি"
+     },
+     {
+      "text": "চুম্বক শক্তি"
+     },
+     {
+      "text": "স্থিতিশক্তি"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:6:review-8",
+    "prompt": {
+     "bn": "কঠিন পদার্থের মধ্য দিয়ে তাপ কোন পদ্ধতিতে সঞ্চালিত হয়?",
+     "en": "Through which method is heat transferred through solids?"
+    },
+    "say": {
+     "text": "কঠিন পদার্থের মধ্য দিয়ে তাপ কোন পদ্ধতিতে সঞ্চালিত হয়?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "পরিবহণ"
+     },
+     {
+      "text": "পরিচলন"
+     },
+     {
+      "text": "বিকিরণ"
+     },
+     {
+      "text": "বাষ্পীভবন"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:6:review-9",
+    "prompt": {
+     "bn": "সূর্য থেকে পৃথিবীতে তাপ ও আলো কোনো মাধ্যম ছাড়াই কোন পদ্ধতিতে আসে?",
+     "en": "By which method do heat and light travel from the Sun to Earth without a medium?"
+    },
+    "say": {
+     "text": "সূর্য থেকে পৃথিবীতে তাপ ও আলো কোনো মাধ্যম ছাড়াই কোন পদ্ধতিতে আসে?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "বিকিরণ"
+     },
+     {
+      "text": "পরিবহণ"
+     },
+     {
+      "text": "পরিচলন"
+     },
+     {
+      "text": "ঘর্ষণ"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:6:review-10",
+    "prompt": {
+     "bn": "তিনটি ছিদ্রযুক্ত কাগজের পরীক্ষায় কী প্রমাণিত হয়?",
+     "en": "What does the experiment with three pinhole cards prove about light?"
+    },
+    "say": {
+     "text": "তিনটি ছিদ্রযুক্ত কাগজের পরীক্ষায় কী প্রমাণিত হয়?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "আলো সরলপথে চলে"
+     },
+     {
+      "text": "আলো বাঁকা পথে ঘোরে"
+     },
+     {
+      "text": "আলো কেবল পানিতে চলে"
+     },
+     {
+      "text": "আলোর কোনো উৎস নেই"
+     }
+    ],
+    "answer": 0
+   }
+  ],
+  "teacherNotes": {
+   "bn": "যন্ত্র না খুলে তার কাজ পর্যবেক্ষণ করুন। একই যন্ত্রে একাধিক শক্তির রূপ পাওয়া যেতে পারে, তা দেখান।",
+   "en": "Observe appliances without opening them. Point out that a device may produce several energy outputs."
+  }
+ },
+ "7": {
+  "steps": [
+   {
+    "kind": "read",
+    "title": {
+     "bn": "পাঠের মূল কথা",
+     "en": "Key ideas"
+    },
+    "lang": "bn",
+    "lines": [
+     "টান ও ঠেলা হলো বল; বল বস্তুর গতি, দিক বা আকার বদলাতে পারে।",
+     "ঘর্ষণ চলাচলের বিরোধিতা করে, আবার হাঁটতে ও বস্তু ধরতেও সাহায্য করে।",
+     "সরল যন্ত্র বলের দিক বা প্রয়োজনীয় মাত্রা বদলে কাজ সহজ করে।"
+    ]
+   },
+   {
+    "kind": "read",
+    "title": {
+     "bn": "ভেবে দেখি ও কাজে লাগাই",
+     "en": "Think and apply"
+    },
+    "lang": "bn",
+    "lines": [
+     "একটি নরম বল ঠেলে তার গতি কীভাবে বদলায় দেখো।",
+     "হাঁটা ও সাইকেলের ব্রেকে ঘর্ষণের ভূমিকা তুলনা করো।"
+    ]
+   }
+  ],
+  "quiz": [
+   {
+    "id": "c5-science:7:review-1",
+    "prompt": {
+     "bn": "বল বলতে কোনটি বোঝায়?",
+     "en": "Which describes a force?"
+    },
+    "say": {
+     "text": "বল বলতে কোনটি বোঝায়?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "টান বা ঠেলা"
+     },
+     {
+      "text": "শুধু রং"
+     },
+     {
+      "text": "শুধু তাপমাত্রা"
+     },
+     {
+      "text": "শুধু নাম"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:7:review-2",
+    "prompt": {
+     "bn": "চলন্ত বলকে অন্যদিকে ঠেলে দিলে কী বদলাতে পারে?",
+     "en": "What can change when a moving ball is pushed sideways?"
+    },
+    "say": {
+     "text": "চলন্ত বলকে অন্যদিকে ঠেলে দিলে কী বদলাতে পারে?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "গতির দিক"
+     },
+     {
+      "text": "বলের উপাদান সবসময়"
+     },
+     {
+      "text": "বলের নাম"
+     },
+     {
+      "text": "বলের জন্মস্থান"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:7:review-3",
+    "prompt": {
+     "bn": "নরম মাটি চাপলে কোন পরিবর্তন দেখা যায়?",
+     "en": "What change can pressing soft clay cause?"
+    },
+    "say": {
+     "text": "নরম মাটি চাপলে কোন পরিবর্তন দেখা যায়?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "আকারের পরিবর্তন"
+     },
+     {
+      "text": "সব সময় আলো তৈরি"
+     },
+     {
+      "text": "পরমাণুর নাম পরিবর্তন"
+     },
+     {
+      "text": "কোনো বল লাগে না"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:7:review-4",
+    "prompt": {
+     "bn": "কোন বল চলাচলের বিরোধিতা করে?",
+     "en": "Which force opposes motion between rubbing surfaces?"
+    },
+    "say": {
+     "text": "কোন বল চলাচলের বিরোধিতা করে?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "ঘর্ষণ"
+     },
+     {
+      "text": "আলোকশক্তি"
+     },
+     {
+      "text": "শব্দ"
+     },
+     {
+      "text": "তাপমাত্রা"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:7:review-5",
+    "prompt": {
+     "bn": "সরল যন্ত্রের কাজ কী?",
+     "en": "What is a purpose of a simple machine?"
+    },
+    "say": {
+     "text": "সরল যন্ত্রের কাজ কী?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "বল প্রয়োগ সহজ করা"
+     },
+     {
+      "text": "কোনো শক্তি ছাড়াই সব কাজ করা"
+     },
+     {
+      "text": "পদার্থ অদৃশ্য করা"
+     },
+     {
+      "text": "সব ঘর্ষণ বন্ধ করা"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:7:review-6",
+    "prompt": {
+     "bn": "মসৃণ ভেজা মেঝেতে পিছলে যাওয়ার সঙ্গে কোনটি সম্পর্কিত?",
+     "en": "Which helps explain slipping on a smooth wet floor?"
+    },
+    "say": {
+     "text": "মসৃণ ভেজা মেঝেতে পিছলে যাওয়ার সঙ্গে কোনটি সম্পর্কিত?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "ঘর্ষণ কমে যাওয়া"
+     },
+     {
+      "text": "মাধ্যাকর্ষণ বন্ধ হওয়া"
+     },
+     {
+      "text": "আলো বেড়ে যাওয়া"
+     },
+     {
+      "text": "বায়ু না থাকা"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:7:review-7",
+    "prompt": {
+     "bn": "কোন বিজ্ঞানী গাছ থেকে আপেল পড়তে দেখে পৃথিবীর আকর্ষণ বল নিয়ে ভেবেছিলেন?",
+     "en": "Which scientist thought about Earth's gravitational pull after seeing an apple fall?"
+    },
+    "say": {
+     "text": "কোন বিজ্ঞানী গাছ থেকে আপেল পড়তে দেখে পৃথিবীর আকর্ষণ বল নিয়ে ভেবেছিলেন?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "নিউটন"
+     },
+     {
+      "text": "রাদারফোর্ড"
+     },
+     {
+      "text": "গ্যালিলিও"
+     },
+     {
+      "text": "আর্কিমিডিস"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:7:review-8",
+    "prompt": {
+     "bn": "হুইলচেয়ারের র‍্যাম্প কোন ধরনের সরল যন্ত্রের উদাহরণ?",
+     "en": "A wheelchair ramp is an example of which simple machine?"
+    },
+    "say": {
+     "text": "হুইলচেয়ারের র‍্যাম্প কোন ধরনের সরল যন্ত্রের উদাহরণ?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "হেলানো সমতল"
+     },
+     {
+      "text": "কপিকল"
+     },
+     {
+      "text": "চুম্বক"
+     },
+     {
+      "text": "ব্যাটারি"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:7:review-9",
+    "prompt": {
+     "bn": "পতাকা তোলার খুঁটিতে দড়ি নিচে টেনে পতাকা উপরে তুলতে কোন যন্ত্র ব্যবহৃত হয়?",
+     "en": "Which simple machine raises a flag when you pull the rope downward?"
+    },
+    "say": {
+     "text": "পতাকা তোলার খুঁটিতে দড়ি নিচে টেনে পতাকা উপরে তুলতে কোন যন্ত্র ব্যবহৃত হয়?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "কপিকল"
+     },
+     {
+      "text": "হেলানো সমতল"
+     },
+     {
+      "text": "চিনি"
+     },
+     {
+      "text": "থার্মোমিটার"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:7:review-10",
+    "prompt": {
+     "bn": "সিঁড়ি বেয়ে উপরে উঠার সময় আমরা কোন বলের বিরুদ্ধে কাজ করি?",
+     "en": "Which force do we work against when climbing stairs upward?"
+    },
+    "say": {
+     "text": "সিঁড়ি বেয়ে উপরে উঠার সময় আমরা কোন বলের বিরুদ্ধে কাজ করি?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "পৃথিবীর আকর্ষণ বল (মাধ্যাকর্ষণ)"
+     },
+     {
+      "text": "বায়ুপ্রবাহ"
+     },
+     {
+      "text": "আলোকশক্তি"
+     },
+     {
+      "text": "শব্দশক্তি"
+     }
+    ],
+    "answer": 0
+   }
+  ],
+  "teacherNotes": {
+   "bn": "নিরাপদ হালকা জিনিস দিয়ে টান-ঠেলা দেখান। পিছল মেঝেতে হাঁটা বা ভারী বস্তু তোলার পরীক্ষা করাবেন না।",
+   "en": "Use lightweight objects. Do not test slipping or lifting heavy loads."
+  }
+ },
+ "8": {
+  "steps": [
+   {
+    "kind": "read",
+    "title": {
+     "bn": "পাঠের মূল কথা",
+     "en": "Key ideas"
+    },
+    "lang": "bn",
+    "lines": [
+     "পৃথিবীর স্থলভাগের নানা আকৃতি হলো ভূমিরূপ।",
+     "পাহাড়, সমভূমি ও উপত্যকায় পরিবেশ ও মানুষের কাজকর্মে পার্থক্য থাকে।",
+     "ক্ষয় ও পলি জমা ধীরে ভূমিরূপ বদলায়; কিছু প্রাকৃতিক ঘটনায় দ্রুত পরিবর্তন হয়।"
+    ]
+   },
+   {
+    "kind": "read",
+    "title": {
+     "bn": "ভেবে দেখি ও কাজে লাগাই",
+     "en": "Think and apply"
+    },
+    "lang": "bn",
+    "lines": [
+     "বইয়ের মানচিত্রে পাহাড়ি ও সমতল এলাকা খুঁজে দেখাও।",
+     "একটি নদীর পলি জমার ছবি এঁকে ভূমির পরিবর্তন বোঝাও।"
+    ]
+   },
+   {
+    "kind": "draw",
+    "title": {
+     "bn": "মানচিত্রে ভূমিরূপ আঁকি",
+     "en": "Mark landforms on the map"
+    },
+    "pages": [
+     75
+    ]
+   }
+  ],
+  "quiz": [
+   {
+    "id": "c5-science:8:review-1",
+    "prompt": {
+     "bn": "ভূমিরূপ কী বোঝায়?",
+     "en": "What do landforms describe?"
+    },
+    "say": {
+     "text": "ভূমিরূপ কী বোঝায়?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "ভূমির আকৃতি ও গঠন"
+     },
+     {
+      "text": "শুধু আবহাওয়া"
+     },
+     {
+      "text": "মানুষের নাম"
+     },
+     {
+      "text": "শুধু পোশাক"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:8:review-2",
+    "prompt": {
+     "bn": "কোনটি ভূমিরূপের উদাহরণ?",
+     "en": "Which is an example of a landform?"
+    },
+    "say": {
+     "text": "কোনটি ভূমিরূপের উদাহরণ?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "পাহাড়"
+     },
+     {
+      "text": "বৈদ্যুতিক পাখা"
+     },
+     {
+      "text": "কাগজের বই"
+     },
+     {
+      "text": "কাপড়ের জামা"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:8:review-3",
+    "prompt": {
+     "bn": "সমভূমি সাধারণত কেমন?",
+     "en": "What is a plain generally like?"
+    },
+    "say": {
+     "text": "সমভূমি সাধারণত কেমন?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "তুলনামূলক সমতল বিস্তীর্ণ ভূমি"
+     },
+     {
+      "text": "শুধু খাড়া চূড়া"
+     },
+     {
+      "text": "সবসময় বরফের দেয়াল"
+     },
+     {
+      "text": "শুধু গভীর সমুদ্র"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:8:review-4",
+    "prompt": {
+     "bn": "নদীর পলি জমে কী বদলাতে পারে?",
+     "en": "What can deposited river sediment change?"
+    },
+    "say": {
+     "text": "নদীর পলি জমে কী বদলাতে পারে?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "ভূমির আকৃতি"
+     },
+     {
+      "text": "সূর্যের আকার"
+     },
+     {
+      "text": "দিনের সংজ্ঞা"
+     },
+     {
+      "text": "অণুর নাম"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:8:review-5",
+    "prompt": {
+     "bn": "ভূমিরূপের পরিবর্তন কেমন গতিতে হতে পারে?",
+     "en": "How quickly can landforms change?"
+    },
+    "say": {
+     "text": "ভূমিরূপের পরিবর্তন কেমন গতিতে হতে পারে?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "ধীরে বা আকস্মিকভাবে"
+     },
+     {
+      "text": "শুধু এক সেকেন্ডে"
+     },
+     {
+      "text": "কখনোই নয়"
+     },
+     {
+      "text": "শুধু দিনে"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:8:review-6",
+    "prompt": {
+     "bn": "পাহাড়ি ও সমতল অঞ্চলের জীবিকা আলাদা হতে পারে কেন?",
+     "en": "Why may livelihoods differ between hills and plains?"
+    },
+    "say": {
+     "text": "পাহাড়ি ও সমতল অঞ্চলের জীবিকা আলাদা হতে পারে কেন?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "ভূমি ও পরিবেশে পার্থক্য"
+     },
+     {
+      "text": "সব মানুষ একই কাজ করে"
+     },
+     {
+      "text": "কোনো পরিবেশ নেই"
+     },
+     {
+      "text": "সব মাটি একই"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:8:review-7",
+    "prompt": {
+     "bn": "সমুদ্রপৃষ্ঠ থেকে পর্বতের উচ্চতা সাধারণত কত মিটার বা তার বেশি হয়?",
+     "en": "Usually, what height above sea level is a mountain (parbat)?"
+    },
+    "say": {
+     "text": "সমুদ্রপৃষ্ঠ থেকে পর্বতের উচ্চতা সাধারণত কত মিটার বা তার বেশি হয়?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "৬০০ মিটার বা তার বেশি"
+     },
+     {
+      "text": "১০ মিটার"
+     },
+     {
+      "text": "৫০ মিটার"
+     },
+     {
+      "text": "১০০ মিটার"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:8:review-8",
+    "prompt": {
+     "bn": "বিশ্বের সবচেয়ে উঁচু মালভূমি কোনটি?",
+     "en": "Which is the highest plateau in the world?"
+    },
+    "say": {
+     "text": "বিশ্বের সবচেয়ে উঁচু মালভূমি কোনটি?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "তিব্বতের মালভূমি"
+     },
+     {
+      "text": "বরেন্দ্র ভূমি"
+     },
+     {
+      "text": "সাহারা মরুভূমি"
+     },
+     {
+      "text": "সুন্দরবন ব-দ্বীপ"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:8:review-9",
+    "prompt": {
+     "bn": "বাংলাদেশের অধিকাংশ অঞ্চল কোন ভূমিরূপ নিয়ে গঠিত?",
+     "en": "Most of Bangladesh consists of which landform?"
+    },
+    "say": {
+     "text": "বাংলাদেশের অধিকাংশ অঞ্চল কোন ভূমিরূপ নিয়ে গঠিত?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "সমভূমি"
+     },
+     {
+      "text": "মরুভূমি"
+     },
+     {
+      "text": "বরফের মালভূমি"
+     },
+     {
+      "text": "উঁচু পর্বতমালা"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:8:review-10",
+    "prompt": {
+     "bn": "কোনটি ভূমিরূপ পরিবর্তনের মানবসৃষ্ট কারণ?",
+     "en": "Which is a human-made cause of landform change?"
+    },
+    "say": {
+     "text": "কোনটি ভূমিরূপ পরিবর্তনের মানবসৃষ্ট কারণ?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "পাহাড় কাটা ও বন ধ্বংস"
+     },
+     {
+      "text": "আগ্নেয়গিরির অগ্ন্যুৎপাত"
+     },
+     {
+      "text": "ভূমিকম্প"
+     },
+     {
+      "text": "সুনামি"
+     }
+    ],
+    "answer": 0
+   }
+  ],
+  "teacherNotes": {
+   "bn": "মডেল বা ছবি ব্যবহার করুন। বাস্তবে নদীর পাড় বা খাড়া ঢালে নিয়ে পরীক্ষা করার দরকার নেই।",
+   "en": "Use diagrams or models instead of experiments near riverbanks or steep slopes."
+  }
+ },
+ "9": {
+  "steps": [
+   {
+    "kind": "read",
+    "title": {
+     "bn": "পাঠের মূল কথা",
+     "en": "Key ideas"
+    },
+    "lang": "bn",
+    "lines": [
+     "বায়ু, পানি ও মাটির দূষণ জীব ও পরিবেশের ক্ষতি করে।",
+     "বর্জ্য ঠিকভাবে ফেলা, গাছ রক্ষা ও সম্পদের অপচয় কমানো সংরক্ষণের উপায়।",
+     "পরিবেশ রক্ষায় ব্যক্তিগত অভ্যাস ও সম্মিলিত কাজ দুটোই দরকার।"
+    ]
+   },
+   {
+    "kind": "read",
+    "title": {
+     "bn": "ভেবে দেখি ও কাজে লাগাই",
+     "en": "Think and apply"
+    },
+    "lang": "bn",
+    "lines": [
+     "বিদ্যালয়ে দূষণ কমানোর তিনটি কাজ পরিকল্পনা করো।",
+     "ব্যবহার কমানো ও পুনরায় ব্যবহারের আলাদা উদাহরণ দাও।"
+    ]
+   }
+  ],
+  "quiz": [
+   {
+    "id": "c5-science:9:review-1",
+    "prompt": {
+     "bn": "কারখানার অপরিশোধিত বর্জ্য নদীতে ফেললে কী হয়?",
+     "en": "What can untreated factory waste do to a river?"
+    },
+    "say": {
+     "text": "কারখানার অপরিশোধিত বর্জ্য নদীতে ফেললে কী হয়?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "পানি দূষিত করে"
+     },
+     {
+      "text": "সব পানি বিশুদ্ধ করে"
+     },
+     {
+      "text": "নদীকে সবসময় গভীর করে"
+     },
+     {
+      "text": "সব জীবের উপকার করে"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:9:review-2",
+    "prompt": {
+     "bn": "কোনটি বায়ুদূষণের উৎস?",
+     "en": "Which can be a source of air pollution?"
+    },
+    "say": {
+     "text": "কোনটি বায়ুদূষণের উৎস?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "যানবাহনের ধোঁয়া"
+     },
+     {
+      "text": "গাছের ছায়া"
+     },
+     {
+      "text": "পরিষ্কার পানির পাত্র"
+     },
+     {
+      "text": "বই পড়া"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:9:review-3",
+    "prompt": {
+     "bn": "বর্জ্য কোথায় ফেলব?",
+     "en": "Where should waste be placed?"
+    },
+    "say": {
+     "text": "বর্জ্য কোথায় ফেলব?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "নির্দিষ্ট উপযুক্ত স্থানে"
+     },
+     {
+      "text": "নদীতে"
+     },
+     {
+      "text": "রাস্তার মাঝখানে"
+     },
+     {
+      "text": "ফসলের জমিতে"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:9:review-4",
+    "prompt": {
+     "bn": "গাছ রক্ষা কেন জরুরি?",
+     "en": "Why protect trees?"
+    },
+    "say": {
+     "text": "গাছ রক্ষা কেন জরুরি?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "জীবের আবাস ও পরিবেশ রক্ষায়"
+     },
+     {
+      "text": "সব বৃষ্টি বন্ধ করতে"
+     },
+     {
+      "text": "দিন-রাত বদলাতে"
+     },
+     {
+      "text": "মাটি সরিয়ে ফেলতে"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:9:review-5",
+    "prompt": {
+     "bn": "একই জিনিস আবার ব্যবহার করলে কী কমতে পারে?",
+     "en": "What can reusing an item reduce?"
+    },
+    "say": {
+     "text": "একই জিনিস আবার ব্যবহার করলে কী কমতে পারে?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "বর্জ্য ও অপচয়"
+     },
+     {
+      "text": "সব আলো"
+     },
+     {
+      "text": "সব পানি"
+     },
+     {
+      "text": "দিনের দৈর্ঘ্য"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:9:review-6",
+    "prompt": {
+     "bn": "বিদ্যালয়ের পরিবেশ ভালো রাখতে কোন কাজটি করব?",
+     "en": "Which action helps the school environment?"
+    },
+    "say": {
+     "text": "বিদ্যালয়ের পরিবেশ ভালো রাখতে কোন কাজটি করব?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "দল মিলে পরিচ্ছন্ন রাখা"
+     },
+     {
+      "text": "যেখানে-সেখানে ময়লা ফেলা"
+     },
+     {
+      "text": "সব গাছ ভাঙা"
+     },
+     {
+      "text": "পানি নষ্ট করা"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:9:review-7",
+    "prompt": {
+     "bn": "দূষিত পানি পান করলে কোন রোগগুলো হতে পারে?",
+     "en": "Which diseases can polluted water cause?"
+    },
+    "say": {
+     "text": "দূষিত পানি পান করলে কোন রোগগুলো হতে পারে?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "কলেরা ও ডায়রিয়া"
+     },
+     {
+      "text": "শুধু হাড় ভাঙা"
+     },
+     {
+      "text": "রাতকানা মাত্র"
+     },
+     {
+      "text": "দাঁতে ক্যাভিটি মাত্র"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:9:review-8",
+    "prompt": {
+     "bn": "বায়ুদূষণ মানুষের শরীরের কোন অঙ্গের রোগ সৃষ্টি করে?",
+     "en": "Air pollution primarily causes diseases of which organ?"
+    },
+    "say": {
+     "text": "বায়ুদূষণ মানুষের শরীরের কোন অঙ্গের রোগ সৃষ্টি করে?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "ফুসফুস"
+     },
+     {
+      "text": "নখ"
+     },
+     {
+      "text": "দাঁত"
+     },
+     {
+      "text": "চুল"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:9:review-9",
+    "prompt": {
+     "bn": "কারখানার তরল বর্জ্য নদীতে ফেলার আগে কী দিয়ে পরিশোধন করা উচিত?",
+     "en": "Before releasing factory wastewater into a river, what should purify it?"
+    },
+    "say": {
+     "text": "কারখানার তরল বর্জ্য নদীতে ফেলার আগে কী দিয়ে পরিশোধন করা উচিত?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "ট্রিটমেন্ট প্ল্যান্ট"
+     },
+     {
+      "text": "ইটভাটা"
+     },
+     {
+      "text": "পলিথিন ব্যাগ"
+     },
+     {
+      "text": "অতিরিক্ত রাসায়নিক সার"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:9:review-10",
+    "prompt": {
+     "bn": "মাটির ক্ষয়রোধে নিচের কোন কাজটি সবচেয়ে কার্যকর?",
+     "en": "Which action helps prevent soil erosion?"
+    },
+    "say": {
+     "text": "মাটির ক্ষয়রোধে নিচের কোন কাজটি সবচেয়ে কার্যকর?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "বেশি করে গাছ লাগানো"
+     },
+     {
+      "text": "পাহাড় কেটে ফেলা"
+     },
+     {
+      "text": "জমিতে পলিথিন ফেলা"
+     },
+     {
+      "text": "অতিরিক্ত রাসায়নিক সার ছিটানো"
+     }
+    ],
+    "answer": 0
+   }
+  ],
+  "teacherNotes": {
+   "bn": "কাজ বাছাইয়ে শিশুর নিরাপত্তা দেখুন; ধারালো, রাসায়নিক বা অপরিচিত বর্জ্য ধরতে দেবেন না।",
+   "en": "Choose safe tasks. Children should not handle sharp, chemical or unknown waste."
+  }
+ },
+ "10": {
+  "steps": [
+   {
+    "kind": "read",
+    "title": {
+     "bn": "পাঠের মূল কথা",
+     "en": "Key ideas"
+    },
+    "lang": "bn",
+    "lines": [
+     "পৃথিবী নিজ অক্ষের চারদিকে ঘোরে এবং সূর্যকে প্রদক্ষিণ করে।",
+     "নিজ অক্ষে ঘোরার ফলে দিন-রাত হয়; একবার ঘুরতে প্রায় ২৪ ঘণ্টা লাগে।",
+     "পৃথিবীর অক্ষের হেলানো অবস্থান ও সূর্যকে প্রদক্ষিণের ফলে ঋতু পরিবর্তন হয়।"
+    ]
+   },
+   {
+    "kind": "read",
+    "title": {
+     "bn": "ভেবে দেখি ও কাজে লাগাই",
+     "en": "Think and apply"
+    },
+    "lang": "bn",
+    "lines": [
+     "বল ও টর্চ দিয়ে দিন-রাতের মডেল দেখাও।",
+     "আবর্তন ও প্রদক্ষিণের পার্থক্য দুটি তীর দিয়ে আঁকো।"
+    ]
+   },
+   {
+    "kind": "draw",
+    "title": {
+     "bn": "পৃথিবী ও সূর্য আঁকি",
+     "en": "Draw Earth and the Sun"
+    },
+    "pages": [
+     92
+    ]
+   }
+  ],
+  "quiz": [
+   {
+    "id": "c5-science:10:review-1",
+    "prompt": {
+     "bn": "দিন-রাত কেন হয়?",
+     "en": "What causes day and night?"
+    },
+    "say": {
+     "text": "দিন-রাত কেন হয়?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "পৃথিবীর নিজ অক্ষে ঘোরা"
+     },
+     {
+      "text": "সূর্য পৃথিবীকে ঘোরা"
+     },
+     {
+      "text": "চাঁদ আলো বন্ধ করা"
+     },
+     {
+      "text": "মেঘ সব সময় থাকা"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:10:review-2",
+    "prompt": {
+     "bn": "পৃথিবীর নিজ অক্ষে একবার ঘুরতে প্রায় কত সময় লাগে?",
+     "en": "About how long does one Earth rotation take?"
+    },
+    "say": {
+     "text": "পৃথিবীর নিজ অক্ষে একবার ঘুরতে প্রায় কত সময় লাগে?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "২৪ ঘণ্টা"
+     },
+     {
+      "text": "১২ মাস"
+     },
+     {
+      "text": "৩০ দিন"
+     },
+     {
+      "text": "১ ঘণ্টা"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:10:review-3",
+    "prompt": {
+     "bn": "পৃথিবী কাকে প্রদক্ষিণ করে?",
+     "en": "What does Earth orbit?"
+    },
+    "say": {
+     "text": "পৃথিবী কাকে প্রদক্ষিণ করে?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "সূর্য"
+     },
+     {
+      "text": "ধ্রুবতারা"
+     },
+     {
+      "text": "মঙ্গল"
+     },
+     {
+      "text": "শুক্র"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:10:review-4",
+    "prompt": {
+     "bn": "পৃথিবীর যে পাশে সূর্যের আলো পড়ে সেখানে কী থাকে?",
+     "en": "What is it on the side of Earth facing sunlight?"
+    },
+    "say": {
+     "text": "পৃথিবীর যে পাশে সূর্যের আলো পড়ে সেখানে কী থাকে?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "দিন"
+     },
+     {
+      "text": "রাত"
+     },
+     {
+      "text": "সব সময় শীত"
+     },
+     {
+      "text": "সব সময় বর্ষা"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:10:review-5",
+    "prompt": {
+     "bn": "ঋতু পরিবর্তনের সঙ্গে কোনটি যুক্ত?",
+     "en": "What contributes to the seasons?"
+    },
+    "say": {
+     "text": "ঋতু পরিবর্তনের সঙ্গে কোনটি যুক্ত?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "অক্ষের হেলানো অবস্থান ও সূর্যকে প্রদক্ষিণ"
+     },
+     {
+      "text": "শুধু মেঘের রং"
+     },
+     {
+      "text": "শুধু চাঁদের আকার"
+     },
+     {
+      "text": "শুধু পৃথিবীর নাম"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:10:review-6",
+    "prompt": {
+     "bn": "পৃথিবী সূর্যকে একবার প্রদক্ষিণ করতে প্রায় কত সময় নেয়?",
+     "en": "About how long does Earth take to orbit the Sun once?"
+    },
+    "say": {
+     "text": "পৃথিবী সূর্যকে একবার প্রদক্ষিণ করতে প্রায় কত সময় নেয়?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "এক বছর"
+     },
+     {
+      "text": "এক দিন"
+     },
+     {
+      "text": "এক ঘণ্টা"
+     },
+     {
+      "text": "এক সপ্তাহ"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:10:review-7",
+    "prompt": {
+     "bn": "পৃথিবীর কোন গতির কারণে ঋতু পরিবর্তন হয়?",
+     "en": "Which motion of Earth causes the seasons to change?"
+    },
+    "say": {
+     "text": "পৃথিবীর কোন গতির কারণে ঋতু পরিবর্তন হয়?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "বার্ষিক গতি"
+     },
+     {
+      "text": "আহ্নিক গতি"
+     },
+     {
+      "text": "ঘর্ষণ বল"
+     },
+     {
+      "text": "জলবায়ুর গতি"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:10:review-8",
+    "prompt": {
+     "bn": "পৃথিবী নিজ অক্ষের চারদিকে একবার ঘুরে আসতে সঠিক কত সময় লাগে?",
+     "en": "More precisely, how long does Earth take to rotate once on its axis?"
+    },
+    "say": {
+     "text": "পৃথিবী নিজ অক্ষের চারদিকে একবার ঘুরে আসতে সঠিক কত সময় লাগে?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "২৩ ঘণ্টা ৫৬ মিনিট ৪ সেকেন্ড"
+     },
+     {
+      "text": "৩৬৫ দিন ৬ ঘণ্টা"
+     },
+     {
+      "text": "১২ ঘণ্টা"
+     },
+     {
+      "text": "৩০ দিন"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:10:review-9",
+    "prompt": {
+     "bn": "পৃথিবী সূর্যের চারদিকে একবার ঘুরে আসতে কত সময় নেয়?",
+     "en": "How long does Earth take to complete one orbit around the Sun?"
+    },
+    "say": {
+     "text": "পৃথিবী সূর্যের চারদিকে একবার ঘুরে আসতে কত সময় নেয়?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "৩৬৫ দিন ৬ ঘণ্টা"
+     },
+     {
+      "text": "২৪ ঘণ্টা"
+     },
+     {
+      "text": "২৯ দিন"
+     },
+     {
+      "text": "৬ মাস"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:10:review-10",
+    "prompt": {
+     "bn": "বাংলাদেশ পৃথিবীর কোন গোলার্ধে অবস্থিত?",
+     "en": "In which hemisphere of Earth is Bangladesh located?"
+    },
+    "say": {
+     "text": "বাংলাদেশ পৃথিবীর কোন গোলার্ধে অবস্থিত?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "উত্তর গোলার্ধে"
+     },
+     {
+      "text": "দক্ষিণ গোলার্ধে"
+     },
+     {
+      "text": "শুধু পশ্চিম গোলার্ধে"
+     },
+     {
+      "text": "দক্ষিণ মেরুতে"
+     }
+    ],
+    "answer": 0
+   }
+  ],
+  "teacherNotes": {
+   "bn": "টর্চের আলো চোখে ফেলবেন না। ঋতুর কারণকে শুধু সূর্যের কাছে-দূরে যাওয়া হিসেবে বোঝাবেন না।",
+   "en": "Keep the torch away from eyes. Do not explain seasons simply as moving nearer to or farther from the Sun."
+  }
+ },
+ "11": {
+  "steps": [
+   {
+    "kind": "read",
+    "title": {
+     "bn": "পাঠের মূল কথা",
+     "en": "Key ideas"
+    },
+    "lang": "bn",
+    "lines": [
+     "আবহাওয়া প্রতিদিন বদলাতে পারে; জলবায়ু দীর্ঘ সময়ের গড় আবহাওয়া।",
+     "গ্রিনহাউস গ্যাসের বৃদ্ধি পৃথিবীর তাপ ধরে রাখার মাত্রা বাড়ায়।",
+     "জ্বালানির অপচয় কমানো ও বন রক্ষা জলবায়ু পরিবর্তন মোকাবিলায় সহায়ক।"
+    ]
+   },
+   {
+    "kind": "read",
+    "title": {
+     "bn": "ভেবে দেখি ও কাজে লাগাই",
+     "en": "Think and apply"
+    },
+    "lang": "bn",
+    "lines": [
+     "এক সপ্তাহের আবহাওয়া লিখে বলো কেন এটি জলবায়ুর পূর্ণ হিসাব নয়।",
+     "ঘরে শক্তি সাশ্রয়ের একটি পরিকল্পনা করো।"
+    ]
+   }
+  ],
+  "quiz": [
+   {
+    "id": "c5-science:11:review-1",
+    "prompt": {
+     "bn": "আবহাওয়া ও জলবায়ুর মূল পার্থক্য কোনটি?",
+     "en": "What is a key difference between weather and climate?"
+    },
+    "say": {
+     "text": "আবহাওয়া ও জলবায়ুর মূল পার্থক্য কোনটি?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "সময়ের ব্যাপ্তি"
+     },
+     {
+      "text": "শুধু ভাষা"
+     },
+     {
+      "text": "শুধু রং"
+     },
+     {
+      "text": "শুধু দেশের নাম"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:11:review-2",
+    "prompt": {
+     "bn": "বায়ুতে থাকা জলীয় বাষ্পের সঙ্গে কোনটি সম্পর্কিত?",
+     "en": "Which is related to water vapour in air?"
+    },
+    "say": {
+     "text": "বায়ুতে থাকা জলীয় বাষ্পের সঙ্গে কোনটি সম্পর্কিত?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "আর্দ্রতা"
+     },
+     {
+      "text": "মাটির রং"
+     },
+     {
+      "text": "পাথরের ওজন"
+     },
+     {
+      "text": "দিনের নাম"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:11:review-3",
+    "prompt": {
+     "bn": "কোনটি গ্রিনহাউস গ্যাস?",
+     "en": "Which is a greenhouse gas?"
+    },
+    "say": {
+     "text": "কোনটি গ্রিনহাউস গ্যাস?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "কার্বন ডাইঅক্সাইড"
+     },
+     {
+      "text": "অক্সিজেন"
+     },
+     {
+      "text": "নাইট্রোজেন"
+     },
+     {
+      "text": "হিলিয়াম"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:11:review-4",
+    "prompt": {
+     "bn": "মেরু অঞ্চলের স্থলভাগের বরফ গলে সমুদ্রে গেলে কী হতে পারে?",
+     "en": "What can melting land ice flowing into the ocean contribute to?"
+    },
+    "say": {
+     "text": "মেরু অঞ্চলের স্থলভাগের বরফ গলে সমুদ্রে গেলে কী হতে পারে?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "সমুদ্রপৃষ্ঠের উচ্চতা বৃদ্ধি"
+     },
+     {
+      "text": "সব সমুদ্র শুকিয়ে যাওয়া"
+     },
+     {
+      "text": "দিন-রাত বন্ধ হওয়া"
+     },
+     {
+      "text": "পৃথিবীর ঘূর্ণন থামা"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:11:review-5",
+    "prompt": {
+     "bn": "জীবাশ্ম জ্বালানি পোড়ানো কমাতে কোনটি সাহায্য করে?",
+     "en": "What can help reduce fossil fuel use?"
+    },
+    "say": {
+     "text": "জীবাশ্ম জ্বালানি পোড়ানো কমাতে কোনটি সাহায্য করে?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "শক্তির সাশ্রয়"
+     },
+     {
+      "text": "অপ্রয়োজনীয় বিদ্যুৎ খরচ"
+     },
+     {
+      "text": "বন কাটা"
+     },
+     {
+      "text": "অকারণে ইঞ্জিন চালানো"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:11:review-6",
+    "prompt": {
+     "bn": "এক দিনের বৃষ্টি থেকে কি দীর্ঘমেয়াদি জলবায়ুর সিদ্ধান্ত হয়?",
+     "en": "Can one rainy day establish a long-term climate pattern?"
+    },
+    "say": {
+     "text": "এক দিনের বৃষ্টি থেকে কি দীর্ঘমেয়াদি জলবায়ুর সিদ্ধান্ত হয়?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "না, দীর্ঘ সময়ের তথ্য দরকার"
+     },
+     {
+      "text": "হ্যাঁ, আর তথ্য লাগে না"
+     },
+     {
+      "text": "শুধু একটি ছবি যথেষ্ট"
+     },
+     {
+      "text": "শুধু গুজব যথেষ্ট"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:11:review-7",
+    "prompt": {
+     "bn": "সাধারণত কত বছরের আবহাওয়ার গড় অবস্থা থেকে জলবায়ু হিসাব করা হয়?",
+     "en": "Over how many years of average weather is climate typically calculated?"
+    },
+    "say": {
+     "text": "সাধারণত কত বছরের আবহাওয়ার গড় অবস্থা থেকে জলবায়ু হিসাব করা হয়?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "২৫ থেকে ৩০ বছর"
+     },
+     {
+      "text": "১ থেকে ২ দিন"
+     },
+     {
+      "text": "১ সপ্তাহ"
+     },
+     {
+      "text": "১ মাস"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:11:review-8",
+    "prompt": {
+     "bn": "পাহাড়ের উপরে প্রতি ১০০০ মিটার উচ্চতা বাড়লে তাপমাত্রা প্রায় কত কমে যায়?",
+     "en": "About how much does temperature drop for every 1000 metres rise in elevation?"
+    },
+    "say": {
+     "text": "পাহাড়ের উপরে প্রতি ১০০০ মিটার উচ্চতা বাড়লে তাপমাত্রা প্রায় কত কমে যায়?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "৬ ডিগ্রি সেলসিয়াস"
+     },
+     {
+      "text": "১ ডিগ্রি সেলসিয়াস"
+     },
+     {
+      "text": "৫০ ডিগ্রি সেলসিয়াস"
+     },
+     {
+      "text": "কোনো পরিবর্তন হয় না"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:11:review-9",
+    "prompt": {
+     "bn": "সমুদ্রের পাশে হওয়ায় কোন শহরের আবহাওয়া রাজশাহীর তুলনায় বেশি সহনশীল?",
+     "en": "Which coastal city's climate is milder than Rajshahi's because it sits by the sea?"
+    },
+    "say": {
+     "text": "সমুদ্রের পাশে হওয়ায় কোন শহরের আবহাওয়া রাজশাহীর তুলনায় বেশি সহনশীল?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "কক্সবাজার"
+     },
+     {
+      "text": "দিনাজপুর"
+     },
+     {
+      "text": "শিলং"
+     },
+     {
+      "text": "রংপুর"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:11:review-10",
+    "prompt": {
+     "bn": "শীতপ্রধান দেশে কাচের ঘরে তাপ আটকে সবুজ উদ্ভিদ জন্মানোর ঘরকে কী বলে?",
+     "en": "What is a glass house that traps heat to grow green plants in cold countries called?"
+    },
+    "say": {
+     "text": "শীতপ্রধান দেশে কাচের ঘরে তাপ আটকে সবুজ উদ্ভিদ জন্মানোর ঘরকে কী বলে?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "গ্রিনহাউস"
+     },
+     {
+      "text": "হিমাগার"
+     },
+     {
+      "text": "ট্রিটমেন্ট প্ল্যান্ট"
+     },
+     {
+      "text": "সৌরপ্যানেল"
+     }
+    ],
+    "answer": 0
+   }
+  ],
+  "teacherNotes": {
+   "bn": "আবহাওয়া ও জলবায়ুর সময়সীমার পার্থক্য বোঝান। কারণ, প্রভাব ও করণীয় আলাদা করতে সাহায্য করুন।",
+   "en": "Distinguish timescales, and separate causes, effects and actions."
+  }
+ },
+ "12": {
+  "steps": [
+   {
+    "kind": "read",
+    "title": {
+     "bn": "পাঠের মূল কথা",
+     "en": "Key ideas"
+    },
+    "lang": "bn",
+    "lines": [
+     "প্রযুক্তি শিক্ষা, কৃষি, চিকিৎসা ও যোগাযোগের কাজ সহজ করে।",
+     "কম্পিউটারে ইনপুট নেওয়া, প্রক্রিয়াকরণ এবং আউটপুট দেওয়ার ধাপ থাকে।",
+     "যন্ত্রের সঠিক ও নিরাপদ ব্যবহার জানা প্রযুক্তির সুবিধা পাওয়ার অংশ।"
+    ]
+   },
+   {
+    "kind": "read",
+    "title": {
+     "bn": "ভেবে দেখি ও কাজে লাগাই",
+     "en": "Think and apply"
+    },
+    "lang": "bn",
+    "lines": [
+     "একটি কাজের পুরোনো ও নতুন প্রযুক্তির তুলনা করো।",
+     "কিবোর্ডে লেখা থেকে পর্দায় দেখা পর্যন্ত ইনপুট-প্রক্রিয়া-আউটপুট আঁকো।"
+    ]
+   }
+  ],
+  "quiz": [
+   {
+    "id": "c5-science:12:review-1",
+    "prompt": {
+     "bn": "কোনটি কম্পিউটারের ইনপুট যন্ত্র?",
+     "en": "Which is a computer input device?"
+    },
+    "say": {
+     "text": "কোনটি কম্পিউটারের ইনপুট যন্ত্র?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "কিবোর্ড"
+     },
+     {
+      "text": "মনিটর"
+     },
+     {
+      "text": "স্পিকার"
+     },
+     {
+      "text": "প্রিন্টার"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:12:review-2",
+    "prompt": {
+     "bn": "কোনটি আউটপুট যন্ত্র?",
+     "en": "Which is an output device?"
+    },
+    "say": {
+     "text": "কোনটি আউটপুট যন্ত্র?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "মনিটর"
+     },
+     {
+      "text": "কিবোর্ড"
+     },
+     {
+      "text": "মাউস"
+     },
+     {
+      "text": "মাইক্রোফোন"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:12:review-3",
+    "prompt": {
+     "bn": "কম্পিউটারের তথ্য প্রক্রিয়াকরণে কোনটি প্রধান ভূমিকা রাখে?",
+     "en": "Which plays the main role in processing computer data?"
+    },
+    "say": {
+     "text": "কম্পিউটারের তথ্য প্রক্রিয়াকরণে কোনটি প্রধান ভূমিকা রাখে?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "সিপিইউ"
+     },
+     {
+      "text": "কাগজ"
+     },
+     {
+      "text": "টেবিল"
+     },
+     {
+      "text": "চেয়ার"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:12:review-4",
+    "prompt": {
+     "bn": "প্রিন্টার কী কাজে লাগে?",
+     "en": "What does a printer do?"
+    },
+    "say": {
+     "text": "প্রিন্টার কী কাজে লাগে?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "কাগজে ফলাফল ছাপে"
+     },
+     {
+      "text": "শুধু শব্দ গ্রহণ করে"
+     },
+     {
+      "text": "পানি ঠান্ডা করে"
+     },
+     {
+      "text": "বিদ্যুৎ তৈরি করে"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:12:review-5",
+    "prompt": {
+     "bn": "প্রযুক্তির উন্নয়নের ফলে কী হতে পারে?",
+     "en": "What can technological development do?"
+    },
+    "say": {
+     "text": "প্রযুক্তির উন্নয়নের ফলে কী হতে পারে?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "কাজের সময় ও শ্রম কমাতে পারে"
+     },
+     {
+      "text": "সব কাজ নিজে বন্ধ করে"
+     },
+     {
+      "text": "নিরাপত্তার দরকার দূর করে"
+     },
+     {
+      "text": "সব সমস্যা একসঙ্গে শেষ করে"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:12:review-6",
+    "prompt": {
+     "bn": "অপরিচিত যন্ত্র ব্যবহার করার আগে কী করা উচিত?",
+     "en": "What should we do before using an unfamiliar device?"
+    },
+    "say": {
+     "text": "অপরিচিত যন্ত্র ব্যবহার করার আগে কী করা উচিত?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "নির্দেশনা ও বড়দের সাহায্য নেওয়া"
+     },
+     {
+      "text": "ইচ্ছামতো খুলে ফেলা"
+     },
+     {
+      "text": "ভেজা হাতে ধরতে থাকা"
+     },
+     {
+      "text": "তার কেটে দেখা"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:12:review-7",
+    "prompt": {
+     "bn": "কম্পিউটারের প্রধান ৪টি অংশ কোনগুলো?",
+     "en": "What are the 4 main functional units of a computer?"
+    },
+    "say": {
+     "text": "কম্পিউটারের প্রধান ৪টি অংশ কোনগুলো?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "ইনপুট, প্রসেসিং, মেমোরি ও আউটপুট"
+     },
+     {
+      "text": "কাগজ, কলম, স্কেল ও রাবার"
+     },
+     {
+      "text": "চাকা, অক্ষ, লিভার ও পুলি"
+     },
+     {
+      "text": "র‍্যাম্প, ব্যাটারি, বাল্ব ও তার"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:12:review-8",
+    "prompt": {
+     "bn": "RAM ও ROM-এর মধ্যে কোনটি অস্থায়ী মেমোরি?",
+     "en": "Between RAM and ROM, which is temporary memory?"
+    },
+    "say": {
+     "text": "RAM ও ROM-এর মধ্যে কোনটি অস্থায়ী মেমোরি?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "RAM"
+     },
+     {
+      "text": "ROM"
+     },
+     {
+      "text": "প্রিন্টার"
+     },
+     {
+      "text": "স্পিকার"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:12:review-9",
+    "prompt": {
+     "bn": "মানুষ দূর থেকে নিয়ন্ত্রণ করে এমন উড়ন্ত রোবোটকে কী বলে?",
+     "en": "What is a flying robot controlled from a distance called?"
+    },
+    "say": {
+     "text": "মানুষ দূর থেকে নিয়ন্ত্রণ করে এমন উড়ন্ত রোবোটকে কী বলে?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "ড্রোন"
+     },
+     {
+      "text": "স্ক্যানার"
+     },
+     {
+      "text": "প্রজেক্টর"
+     },
+     {
+      "text": "সিটিস্ক্যান"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:12:review-10",
+    "prompt": {
+     "bn": "জরুরি স্বাস্থ্যসেবা বা ভ্যাকসিন দ্রুত হাসপাতালে পৌঁছাতে আধুনিক কোন যন্ত্র ব্যবহার করা যায়?",
+     "en": "Which device can deliver urgent vaccines or medical supplies quickly?"
+    },
+    "say": {
+     "text": "জরুরি স্বাস্থ্যসেবা বা ভ্যাকসিন দ্রুত হাসপাতালে পৌঁছাতে আধুনিক কোন যন্ত্র ব্যবহার করা যায়?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "ড্রোন"
+     },
+     {
+      "text": "ইটভাটা"
+     },
+     {
+      "text": "লিভার"
+     },
+     {
+      "text": "কপিকল"
+     }
+    ],
+    "answer": 0
+   }
+  ],
+  "teacherNotes": {
+   "bn": "যন্ত্রের অংশ চেনান কিন্তু খুলতে দেবেন না। সুবিধার পাশাপাশি নিরাপদ ও প্রয়োজনমতো ব্যবহারের কথা বলুন।",
+   "en": "Identify parts without opening devices. Discuss safe and purposeful use alongside benefits."
+  }
+ },
+ "13": {
+  "steps": [
+   {
+    "kind": "read",
+    "title": {
+     "bn": "পাঠের মূল কথা",
+     "en": "Key ideas"
+    },
+    "lang": "bn",
+    "lines": [
+     "তথ্য ও যোগাযোগ প্রযুক্তি ছবি আঁকা, তথ্য খোঁজা ও সমস্যা সমাধানে সাহায্য করে।",
+     "Scratch-এ নির্দেশনার ব্লক যুক্ত করে প্রোগ্রাম তৈরি করা যায়; ভ্যারিয়েবলে মান রাখা যায়।",
+     "ইন্টারনেটে তথ্য যাচাই ও ব্যক্তিগত তথ্য গোপন রাখা নিরাপদ ব্যবহারের অংশ।"
+    ]
+   },
+   {
+    "kind": "read",
+    "title": {
+     "bn": "ভেবে দেখি ও কাজে লাগাই",
+     "en": "Think and apply"
+    },
+    "lang": "bn",
+    "lines": [
+     "কাগজে দুটি সংখ্যা তুলনা করার ধাপ লেখো, তারপর বড়দের সঙ্গে Scratch-এ চেষ্টা করো।",
+     "অনলাইনে নিজের তথ্য রক্ষার তিনটি নিয়ম লিখো।"
+    ]
+   }
+  ],
+  "quiz": [
+   {
+    "id": "c5-science:13:review-1",
+    "prompt": {
+     "bn": "Paint-এর কাজ কোনটি?",
+     "en": "Which task can Paint help with?"
+    },
+    "say": {
+     "text": "Paint-এর কাজ কোনটি?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "ছবি আঁকা"
+     },
+     {
+      "text": "খাবার রান্না"
+     },
+     {
+      "text": "পানি বিশুদ্ধ করা"
+     },
+     {
+      "text": "কাপড় সেলাই"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:13:review-2",
+    "prompt": {
+     "bn": "অনলাইনে তথ্য খুঁজতে কোনটি ব্যবহার করা হয়?",
+     "en": "What helps find information online?"
+    },
+    "say": {
+     "text": "অনলাইনে তথ্য খুঁজতে কোনটি ব্যবহার করা হয়?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "সার্চ ইঞ্জিন"
+     },
+     {
+      "text": "শুধু ক্যালকুলেটর"
+     },
+     {
+      "text": "প্রিন্টারের কালি"
+     },
+     {
+      "text": "কম্পিউটারের পাখা"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:13:review-3",
+    "prompt": {
+     "bn": "Scratch-এ প্রোগ্রাম কীভাবে তৈরি করা যায়?",
+     "en": "How can a program be built in Scratch?"
+    },
+    "say": {
+     "text": "Scratch-এ প্রোগ্রাম কীভাবে তৈরি করা যায়?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "নির্দেশনার ব্লক সাজিয়ে"
+     },
+     {
+      "text": "তার কেটে"
+     },
+     {
+      "text": "মনিটরে আঘাত করে"
+     },
+     {
+      "text": "কিবোর্ডের রং বদলে"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:13:review-4",
+    "prompt": {
+     "bn": "ভ্যারিয়েবলের কাজে কোনটি পড়ে?",
+     "en": "What is a variable used for?"
+    },
+    "say": {
+     "text": "ভ্যারিয়েবলের কাজে কোনটি পড়ে?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "মান সংরক্ষণ"
+     },
+     {
+      "text": "পর্দা পরিষ্কার"
+     },
+     {
+      "text": "যন্ত্র ঠান্ডা করা"
+     },
+     {
+      "text": "বই বাঁধাই"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:13:review-5",
+    "prompt": {
+     "bn": "২৫ ও ১৭ তুলনা করলে বড় সংখ্যা কোনটি?",
+     "en": "When comparing 25 and 17, which is larger?"
+    },
+    "say": {
+     "text": "২৫ ও ১৭ তুলনা করলে বড় সংখ্যা কোনটি?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "২৫"
+     },
+     {
+      "text": "১৭"
+     },
+     {
+      "text": "দুটি সমান"
+     },
+     {
+      "text": "কোনোটিই সংখ্যা নয়"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:13:review-6",
+    "prompt": {
+     "bn": "অচেনা কেউ অনলাইনে ঠিকানা চাইলে কী করব?",
+     "en": "What should we do if a stranger online asks for our address?"
+    },
+    "say": {
+     "text": "অচেনা কেউ অনলাইনে ঠিকানা চাইলে কী করব?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "না দিয়ে বিশ্বস্ত বড়কে জানাব"
+     },
+     {
+      "text": "সব তথ্য পাঠাব"
+     },
+     {
+      "text": "বন্ধুর ঠিকানা দেব"
+     },
+     {
+      "text": "পাসওয়ার্ডও পাঠাব"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:13:review-7",
+    "prompt": {
+     "bn": "অনলাইনে পাওয়া তথ্য ব্যবহারের আগে কী করব?",
+     "en": "What should we do before using information found online?"
+    },
+    "say": {
+     "text": "অনলাইনে পাওয়া তথ্য ব্যবহারের আগে কী করব?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "বিশ্বস্ত উৎসে মিলিয়ে দেখব"
+     },
+     {
+      "text": "যাচাই ছাড়া ছড়াব"
+     },
+     {
+      "text": "শুধু ছবির রং দেখব"
+     },
+     {
+      "text": "সব তথ্য সত্য ধরব"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:13:review-8",
+    "prompt": {
+     "bn": "একটি কাজের নির্দেশনা যৌক্তিকভাবে সাজানো কেন দরকার?",
+     "en": "Why put instructions in a logical order?"
+    },
+    "say": {
+     "text": "একটি কাজের নির্দেশনা যৌক্তিকভাবে সাজানো কেন দরকার?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "কাজটি সঠিকভাবে সম্পন্ন করতে"
+     },
+     {
+      "text": "যন্ত্রের রং বদলাতে"
+     },
+     {
+      "text": "তথ্য লুকাতে"
+     },
+     {
+      "text": "সব ধাপ বাদ দিতে"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:13:review-9",
+    "prompt": {
+     "bn": "বাংলাদেশে যেকোনো জরুরি প্রয়োজনে জাতীয় জরুরি সেবা নম্বর কোনটি?",
+     "en": "Which is the National Emergency Service number in Bangladesh?"
+    },
+    "say": {
+     "text": "বাংলাদেশে যেকোনো জরুরি প্রয়োজনে জাতীয় জরুরি সেবা নম্বর কোনটি?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "৯৯৯"
+     },
+     {
+      "text": "৩৩৩"
+     },
+     {
+      "text": "১৬২৬৩"
+     },
+     {
+      "text": "১৬১২৩"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-science:13:review-10",
+    "prompt": {
+     "bn": "ডাক্তারের পরামর্শ নিতে স্বাস্থ্য বাতায়নের কল সেন্টার নম্বর কোনটি?",
+     "en": "Which call centre number connects to Shastho Batayon for a doctor's advice?"
+    },
+    "say": {
+     "text": "ডাক্তারের পরামর্শ নিতে স্বাস্থ্য বাতায়নের কল সেন্টার নম্বর কোনটি?",
+     "lang": "bn"
+    },
+    "choices": [
+     {
+      "text": "১৬২৬৩"
+     },
+     {
+      "text": "১৬১২৩"
+     },
+     {
+      "text": "১০৯"
+     },
+     {
+      "text": "৯৯৯"
+     }
+    ],
+    "answer": 0
+   }
+  ],
+  "teacherNotes": {
+   "bn": "অনলাইন কাজ তত্ত্বাবধানে করুন। বাস্তব ঠিকানা, পাসওয়ার্ড বা ব্যক্তিগত তথ্য লিখতে বলবেন না; কাল্পনিক উদাহরণ নিন।",
+   "en": "Supervise online tasks. Use fictional examples, never real addresses, passwords or private details."
+  }
+ }
+}

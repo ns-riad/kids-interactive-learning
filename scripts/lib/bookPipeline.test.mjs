@@ -158,7 +158,7 @@ describe('content generation', () => {
       for (const s of mathSteps(['add', 'sub', 'mul', 'place', 'time', 'money', 'measure', 'shape', 'data', 'pattern'], classNo, `c${classNo}`)) expect(checkMathStep(s), JSON.stringify(s)).toEqual([])
   })
 
-  it('builds a valid book whose question ids stay the same between runs', () => {
+  it('keeps question ids stable and rejects chapters with too little source material', () => {
     const chapters = [1, 2, 3].map((no) => ({
       no,
       title: { bn: ['বীজ ও চারা', 'ফুল ও ফল', 'প্রাণী'][no - 1], en: ['Seeds', 'Flowers', 'Animals'][no - 1] },
@@ -171,7 +171,35 @@ describe('content generation', () => {
     const b = generateBook(args)
     expect(JSON.stringify(a.lessons)).toBe(JSON.stringify(b.lessons))
     const book = { id: 'c5-science', pdfPageOffset: 2, pdfPages: 10, lastPage: 6, toc: chapters.map((c) => ({ no: c.no, start: c.pages[0], title: c.title })) }
-    expect(validateGenerated(book, a.lessons).errors).toEqual([])
+    expect(validateGenerated(book, a.lessons).errors).toEqual(['Chapter 2 (ফুল ও ফল) has only 2 questions.', 'Chapter 3 (প্রাণী) has only 2 questions.'])
     expect(diffEditions(book, a.lessons, book, b.lessons)).toMatchObject({ questionsAdded: 0, questionsRemoved: 0 })
+  })
+})
+
+describe('generated book review safeguards', () => {
+  const book = (changes = {}) => ({ id: 'c5-bgs', pdfPageOffset: 5, pdfPages: 166, lastPage: 160, toc: [{ no: 1, start: 1, title: { bn: 'পাঠ', en: 'Lesson' } }], ...changes })
+  const content = () => ({ 1: { steps: [], teacherNotes: { bn: 'আলোচনা করুন।', en: 'Discuss together.' }, quiz: Array.from({ length: 5 }, (_, i) => ({ id: `c5-bgs:1:q${i}`, prompt: { bn: 'কোনটি?', en: 'Which one?' }, choices: [{ text: 'Yes' }, { text: 'No' }], answer: 0 })) } })
+
+  it('rejects the truncated BGS detection instead of publishing nine pages of a 160-page book', () => {
+    expect(validateGenerated(book({ pdfPageOffset: 16, lastPage: 9 }), content()).errors.some((e) => e.includes('PDF pages follow'))).toBe(true)
+  })
+
+  it('rejects a science contents list starting at chapter number 4 instead of page 1', () => {
+    expect(validateGenerated(book({ toc: [{ no: 1, start: 4, title: { bn: 'বয়ঃসন্ধিকাল', en: 'Puberty' } }] }), content()).errors.some((e) => e.includes('printed page 1'))).toBe(true)
+  })
+
+  it('rejects incomplete quizzes, fractional answer indices and visually duplicated choices', () => {
+    const lessons = content()
+    lessons[1].quiz.pop()
+    lessons[1].quiz[0].answer = 0.5
+    lessons[1].quiz[1].choices = [{ text: 'Yes' }, { text: ' Yes ' }]
+    const errors = validateGenerated(book(), lessons).errors
+    expect(errors.some((e) => e.includes('only 4 questions'))).toBe(true)
+    expect(errors.some((e) => e.includes('no valid answer'))).toBe(true)
+    expect(errors.some((e) => e.includes('repeats a choice'))).toBe(true)
+  })
+
+  it('accepts the complete book with a back cover', () => {
+    expect(validateGenerated(book(), content()).errors).toEqual([])
   })
 })

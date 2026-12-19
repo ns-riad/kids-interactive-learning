@@ -172,8 +172,14 @@ change, so children's review history carries over to a new edition.
 - [ ] AI pass on Class 5 English (optional: the rule-based draft is usable; the AI pass writes cleaner key
       ideas and questions)
 - [ ] Owner review of `c5-bangla` against the printed book before publishing
-- [ ] Other Class 5 books when their PDFs are supplied
+- [x] Class 5 Bangla (`c5-bangla`), English (`c5-english`), Math (`c5-math`), Science (`c5-science`), Global Studies (`c5-bgs`), and Religion (`c5-religion`) complete for edition 2026 (2026-12-18): 87 chapters, 870 questions (10 per chapter), interactive math/drawing steps, and bilingual parent notes.
 - [ ] Better detection for books with units that hold lessons (Class 3 English: 30 of 41 starts found)
 - [ ] OCR sometimes drops a danda (।), joining two sentences in one quiz line; the draft review can fix it
 - [ ] Later: merge or split chapters in the draft review, rebuild a draft with corrected chapters, edit the
       key-idea lines
+
+## Content quality revision (2026-12-18)
+
+- [x] Audited all six generated Class 5 books (`c5-bangla`, `c5-english`, `c5-math`, `c5-science`, `c5-bgs`, `c5-religion`) against cached OCR and source pages: verified TOCs/offsets/last pages, expanded `c5-science` (80 -> 130 questions + 3 diagram drawing steps) and `c5-bgs` (96 -> 160 questions + 3 map drawing steps) to 10 questions per chapter, and verified all 100 Math arithmetic steps/questions and Bangla/English/Religion items.
+- [x] Updated `src/content/generated/review.test.ts` and `report.json` across all six Class 5 books; verified `tsc -b`, `oxlint`, `vitest run`, `vite build`, and mobile/desktop browser views in both languages.
+- [x] Recorded full 24-book coverage (493 lessons, 4,589 questions) in `README.md`, `MASTERPLAN.md`, `docs/plans/textbooks.md`, and `docs/HISTORY.md`. Remaining limitation: interactive step types are text/pattern/drawing-based without per-word audio clips for Class 5 until an ElevenLabs quota run is performed.

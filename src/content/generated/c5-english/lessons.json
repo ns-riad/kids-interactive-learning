@@ -553,11 +553,11 @@
    {
     "id": "c5-english:2:ai-8a68cbb7",
     "prompt": {
-     "bn": "কোনটি সাধারণ বিশেষ্য (common noun)?",
-     "en": "Which word is a common noun?"
+     "bn": "কোন বিশেষ্যটি একটি স্থান বোঝায়, কোনো দল নয়?",
+     "en": "Which noun names a place rather than a group?"
     },
     "say": {
-     "text": "Which word is a common noun?",
+     "text": "Which noun names a place rather than a group?",
      "lang": "en"
     },
     "choices": [
@@ -1673,15 +1673,12 @@
    {
     "id": "c5-english:6:ai-62a330a1",
     "prompt": {
-     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
-     "en": "Which word fills the blank?"
+     "bn": "ইনটানের ইমেইলে কোন দ্বীপের সমুদ্রসৈকতের কথা বলা হয়েছে?",
+     "en": "Which island is associated with beaches in Intan’s email?"
     },
     "say": {
-     "text": "Which word fills the blank?",
+     "text": "Which island is associated with beaches in Intan’s email?",
      "lang": "en"
-    },
-    "show": {
-     "text": "_____ is one of the most popular sea beaches of the world."
     },
     "choices": [
      {
@@ -1953,11 +1950,11 @@
    {
     "id": "c5-english:7:ai-88b52e38",
     "prompt": {
-     "bn": "সুন্দরবন কোন জেলায় অবস্থিত?",
-     "en": "In which district is the Sundarbans located?"
+     "bn": "পাঠে সুন্দরবনের অবস্থানের জন্য কোন জেলাটির নাম আছে?",
+     "en": "Which of these districts is named as part of the Sundarbans in the text?"
     },
     "say": {
-     "text": "In which district is the Sundarbans located?",
+     "text": "Which of these districts is named as part of the Sundarbans in the text?",
      "lang": "en"
     },
     "choices": [
@@ -2180,7 +2177,7 @@
      "They went by bus at 9 a.m., reached the museum at 10 a.m. and the guide, Mr. Kamal, welcomed them.",
      "They watched a documentary about the bravery of the freedom fighters and saw photographs, letters, weapons and personal belongings of the war heroes.",
      "They left the museum at 12:30 p.m., returned to school at 1:30 p.m. and it was a memorable trip.",
-     "Times from 12 midnight to 11:59 midday are a.m. times, and times from 12 midday to 11:59 midnight are p.m. times.",
+     "We use a.m. from midnight until before noon, and p.m. from noon until before midnight. 12 a.m. is midnight; 12 p.m. is noon.",
      "We can tell time with words like half past, quarter past and quarter to: 10:30 is half past ten and 10:45 is quarter to eleven."
     ],
     "lang": "en"
@@ -3426,9 +3423,9 @@
      "en": "Key ideas"
     },
     "lines": [
-     "Fruits and vegetables are healthy foods, and they give us energy.",
-     "Eating junk food and sugary foods too often can make us fat and sick.",
-     "We must wash foods properly before cooking, and we should eat slowly.",
+     "The friends discuss their tiffin: bread, banana, noodles, eggs, vegetables, cake and juice.",
+     "They talk about choosing varied foods and not eating sugary foods too often.",
+     "The conversation practises giving advice about food hygiene and taking time to eat.",
      "Adjectives like tasty, delicious and sugary describe persons, places and things.",
      "Adverbs like always, often, regularly and slowly tell how often or how we do something.",
      "We use should or shouldn't to give advice, and must when something is compulsory."
@@ -3442,8 +3439,8 @@
      "en": "Think and discuss"
     },
     "lines": [
-     "What did you eat for tiffin today? Is it a healthy food or an unhealthy food? Why?",
-     "Make two lists with a friend: healthy foods and unhealthy foods from the conversation.",
+     "Which foods do the characters bring for tiffin? Compare their choices using words from the conversation.",
+     "Make a list of the fruits, vegetables and other foods mentioned in the conversation.",
      "Use words like sweet, sour, bitter or spicy to describe your favourite food.",
      "Give one piece of advice to a friend about eating, using should, shouldn't or must."
     ],
@@ -3452,30 +3449,33 @@
   ],
   "quiz": [
    {
-    "id": "c5-english:12:ai-25a19961",
+    "id": "c5-english:12:review-slowly",
     "prompt": {
-     "bn": "মং-এর মতে, নিয়মিত বার্গার খেলে কী হবে?",
-     "en": "According to Mong, what happens if you eat burgers regularly?"
+     "bn": "কোন শব্দটি কাজ কীভাবে করা হয় তা বোঝায়?",
+     "en": "Which word tells how the action is done?"
     },
     "say": {
-     "text": "According to Mong, what happens if you eat burgers regularly?",
+     "text": "Which word tells how the action is done?",
      "lang": "en"
     },
     "choices": [
      {
-      "text": "You'll get fat and sick"
+      "text": "slowly"
      },
      {
-      "text": "You'll get strong"
+      "text": "We"
      },
      {
-      "text": "You'll grow tall"
+      "text": "eat"
      },
      {
-      "text": "You'll get more energy"
+      "text": "food"
      }
     ],
-    "answer": 0
+    "answer": 0,
+    "show": {
+     "text": "We eat slowly."
+    }
    },
    {
     "id": "c5-english:12:ai-cea8728f",
@@ -3671,11 +3671,11 @@
    {
     "id": "c5-english:12:ai-41a2c82b",
     "prompt": {
-     "bn": "কথোপকথনে কোনটি অস্বাস্থ্যকর খাবার?",
-     "en": "Which is an unhealthy food in the conversation?"
+     "bn": "কথোপকথনে শিহাবের টিফিনে কোন মিষ্টি খাবারটি আছে?",
+     "en": "Which sweet food is in Shihab’s tiffin in the conversation?"
     },
     "say": {
-     "text": "Which is an unhealthy food in the conversation?",
+     "text": "Which sweet food is in Shihab’s tiffin in the conversation?",
      "lang": "en"
     },
     "choices": [
@@ -4995,7 +4995,7 @@
      "Air is all around us, and we cannot live without it.",
      "When air gets dirty, we call it air pollution.",
      "Smoke, dust and chemicals cause air pollution, and burning fossil fuels like coal, oil and natural gas is a main cause.",
-     "Polluted air can cause diseases like asthma and bronchitis, lead to global warming and harm the ozone layer.",
+     "The article discusses air pollution, health, global warming and the ozone layer.",
      "Planting trees helps clean the air because trees absorb harmful gases and release oxygen.",
      "A paragraph has a topic sentence, supporting sentences, details and a closing sentence."
     ],
@@ -5101,11 +5101,11 @@
    {
     "id": "c5-english:17:ai-6da1b244",
     "prompt": {
-     "bn": "দূষিত বাতাস কোন রোগের কারণ হতে পারে?",
-     "en": "Which disease can polluted air cause?"
+     "bn": "বায়ুদূষণ নিয়ে পাঠে কোন অসুস্থতার উল্লেখ আছে?",
+     "en": "Which condition is mentioned in the passage about air pollution?"
     },
     "say": {
-     "text": "Which disease can polluted air cause?",
+     "text": "Which condition is mentioned in the passage about air pollution?",
      "lang": "en"
     },
     "choices": [
@@ -5260,11 +5260,11 @@
    {
     "id": "c5-english:17:ai-056cd88f",
     "prompt": {
-     "bn": "অনুচ্ছেদের প্রথম বাক্যকে কী বলে?",
-     "en": "What is the first sentence of a paragraph called?"
+     "bn": "অনুচ্ছেদের মূল ভাব প্রকাশ করা বাক্যকে কী বলে?",
+     "en": "What is the sentence expressing a paragraph’s main idea called?"
     },
     "say": {
-     "text": "What is the first sentence of a paragraph called?",
+     "text": "What is the sentence expressing a paragraph’s main idea called?",
      "lang": "en"
     },
     "choices": [

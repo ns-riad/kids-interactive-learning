@@ -1,0 +1,146 @@
+{
+ "id": "c5-bgs",
+ "classNo": 5,
+ "subject": "bgs",
+ "lang": "bn",
+ "title": {
+  "bn": "বাংলাদেশ ও বিশ্বপরিচয়",
+  "en": "Bangladesh and Global Studies"
+ },
+ "pdfPageOffset": 5,
+ "pdfPages": 166,
+ "lastPage": 160,
+ "toc": [
+  {
+   "no": 1,
+   "start": 1,
+   "title": {
+    "bn": "জলবায়ু পরিবর্তন",
+    "en": "Climate Change"
+   }
+  },
+  {
+   "no": 2,
+   "start": 9,
+   "title": {
+    "bn": "আমরা মানুষ",
+    "en": "We Are Human"
+   }
+  },
+  {
+   "no": 3,
+   "start": 19,
+   "title": {
+    "bn": "বাংলাদেশের ক্ষুদ্র নৃগোষ্ঠী",
+    "en": "Ethnic Communities of Bangladesh"
+   }
+  },
+  {
+   "no": 4,
+   "start": 32,
+   "title": {
+    "bn": "আমাদের স্মরণীয় নেতা",
+    "en": "Our Remembered Leaders"
+   }
+  },
+  {
+   "no": 5,
+   "start": 41,
+   "title": {
+    "bn": "আমাদের মুক্তিযুদ্ধ",
+    "en": "Our Liberation War"
+   }
+  },
+  {
+   "no": 6,
+   "start": 61,
+   "title": {
+    "bn": "বাংলাদেশের ঐতিহাসিক স্থান ও নিদর্শন",
+    "en": "Historic Places and Artefacts of Bangladesh"
+   }
+  },
+  {
+   "no": 7,
+   "start": 77,
+   "title": {
+    "bn": "দক্ষিণ এশিয়ার সাংস্কৃতিক বৈচিত্র্য",
+    "en": "Cultural Diversity of South Asia"
+   }
+  },
+  {
+   "no": 8,
+   "start": 87,
+   "title": {
+    "bn": "আঞ্চলিক ও আন্তর্জাতিক সংস্থা",
+    "en": "Regional and International Organisations"
+   }
+  },
+  {
+   "no": 9,
+   "start": 94,
+   "title": {
+    "bn": "রাষ্ট্র এবং সমাজে আমার অধিকার ও কর্তব্য",
+    "en": "My Rights and Duties in the State and Society"
+   }
+  },
+  {
+   "no": 10,
+   "start": 110,
+   "title": {
+    "bn": "নৈতিক ও সামাজিক আচরণ",
+    "en": "Moral and Social Behaviour"
+   }
+  },
+  {
+   "no": 11,
+   "start": 115,
+   "title": {
+    "bn": "বাংলাদেশের যোগাযোগ মানচিত্র",
+    "en": "Transport Map of Bangladesh"
+   }
+  },
+  {
+   "no": 12,
+   "start": 126,
+   "title": {
+    "bn": "বাংলাদেশের বনভূমি ও প্রাকৃতিক পর্যটন স্থান",
+    "en": "Forests and Natural Tourist Sites of Bangladesh"
+   }
+  },
+  {
+   "no": 13,
+   "start": 133,
+   "title": {
+    "bn": "বাংলাদেশের প্রাকৃতিক সম্পদ",
+    "en": "Natural Resources of Bangladesh"
+   }
+  },
+  {
+   "no": 14,
+   "start": 141,
+   "title": {
+    "bn": "বাংলাদেশের জনসংখ্যা ও জনসম্পদ",
+    "en": "Population and Human Resources of Bangladesh"
+   }
+  },
+  {
+   "no": 15,
+   "start": 148,
+   "title": {
+    "bn": "ব্যক্তিগত বাজেট ও ব্যাংক",
+    "en": "Personal Budgets and Banks"
+   }
+  },
+  {
+   "no": 16,
+   "start": 154,
+   "title": {
+    "bn": "জরুরি পরিস্থিতি",
+    "en": "Emergencies"
+   }
+  }
+ ],
+ "edition": 2026,
+ "source": "generated",
+ "cover": "covers/c5-bgs.webp"
+}

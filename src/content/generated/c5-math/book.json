@@ -1,0 +1,98 @@
+{
+ "id": "c5-math",
+ "classNo": 5,
+ "subject": "math",
+ "lang": "bn",
+ "title": {
+  "bn": "প্রাথমিক গণিত",
+  "en": "Primary Mathematics"
+ },
+ "pdfPageOffset": 7,
+ "pdfPages": 190,
+ "lastPage": 182,
+ "toc": [
+  {
+   "no": 1,
+   "start": 1,
+   "title": {
+    "bn": "গুণ ও ভাগ",
+    "en": "Multiplication and Division"
+   }
+  },
+  {
+   "no": 2,
+   "start": 17,
+   "title": {
+    "bn": "গাণিতিক বাক্য",
+    "en": "Mathematical Sentences"
+   }
+  },
+  {
+   "no": 3,
+   "start": 31,
+   "title": {
+    "bn": "গুণিতক ও গুণনীয়ক",
+    "en": "Multiples and Factors"
+   }
+  },
+  {
+   "no": 4,
+   "start": 49,
+   "title": {
+    "bn": "সাধারণ ভগ্নাংশ",
+    "en": "Common Fractions"
+   }
+  },
+  {
+   "no": 5,
+   "start": 63,
+   "title": {
+    "bn": "দশমিক ভগ্নাংশ",
+    "en": "Decimal Fractions"
+   }
+  },
+  {
+   "no": 6,
+   "start": 91,
+   "title": {
+    "bn": "শতকরা",
+    "en": "Percentage"
+   }
+  },
+  {
+   "no": 7,
+   "start": 105,
+   "title": {
+    "bn": "গড়",
+    "en": "Average"
+   }
+  },
+  {
+   "no": 8,
+   "start": 115,
+   "title": {
+    "bn": "পরিমাপ",
+    "en": "Measurement"
+   }
+  },
+  {
+   "no": 9,
+   "start": 149,
+   "title": {
+    "bn": "জ্যামিতি",
+    "en": "Geometry"
+   }
+  },
+  {
+   "no": 10,
+   "start": 171,
+   "title": {
+    "bn": "উপাত্ত বিন্যস্তকরণ",
+    "en": "Organising Data"
+   }
+  }
+ ],
+ "edition": 2026,
+ "source": "generated",
+ "cover": "covers/c5-math.webp"
+}

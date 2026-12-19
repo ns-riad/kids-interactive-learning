@@ -1,0 +1,58 @@
+{
+ "id": "c5-religion",
+ "classNo": 5,
+ "subject": "religion",
+ "lang": "bn",
+ "title": {
+  "bn": "ইসলাম শিক্ষা",
+  "en": "Islam Education"
+ },
+ "pdfPageOffset": 5,
+ "pdfPages": 86,
+ "lastPage": 80,
+ "toc": [
+  {
+   "no": 1,
+   "start": 1,
+   "title": {
+    "bn": "আকাইদ ও ইবাদত",
+    "en": "Beliefs and Worship"
+   }
+  },
+  {
+   "no": 2,
+   "start": 36,
+   "title": {
+    "bn": "নবি, রাসুল ও মহানবি (স.)-এর সাহাবিগণের জীবনচরিত",
+    "en": "Life Stories of the Prophets, Messengers and the Companions of the Holy Prophet (S.)"
+   }
+  },
+  {
+   "no": 3,
+   "start": 54,
+   "title": {
+    "bn": "নৈতিক ও মানবিক গুণাবলি অর্জন",
+    "en": "Acquiring Moral and Human Qualities"
+   }
+  },
+  {
+   "no": 4,
+   "start": 66,
+   "title": {
+    "bn": "ধর্মীয় সম্প্রীতি",
+    "en": "Religious Harmony"
+   }
+  },
+  {
+   "no": 5,
+   "start": 72,
+   "title": {
+    "bn": "জীবজগৎ ও প্রকৃতির প্রতি ভালোবাসা",
+    "en": "Love for the Living World and Nature"
+   }
+  }
+ ],
+ "edition": 2026,
+ "source": "generated",
+ "cover": "covers/c5-religion.webp"
+}

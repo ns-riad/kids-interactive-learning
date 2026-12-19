@@ -1,0 +1,100 @@
+{
+ "builtAt": "2026-12-19T02:49:52.147Z",
+ "source": {
+  "file": "c5_BGS.pdf",
+  "sha256": "e1aa30e733133bbc3b5743aa81113929e3dd54ed8147d58ad7bebe8d5c0ca748",
+  "pages": 166
+ },
+ "detection": {
+  "method": "contents",
+  "confidence": 0.04,
+  "offset": 16,
+  "lastPage": 9,
+  "contentsPages": [
+   5
+  ],
+  "glossaryPages": []
+ },
+ "overrides": {
+  "offset": null,
+  "lastPage": null,
+  "toc": null
+ },
+ "counts": {
+  "chapters": 16,
+  "questions": 160,
+  "steps": 35,
+  "thinChapters": []
+ },
+ "ai": {
+  "model": "claude-opus-5-5",
+  "called": 2,
+  "cached": 0,
+  "failed": []
+ },
+ "replacedHandWritten": false,
+ "changes": {
+  "firstEdition": false,
+  "pages": {
+   "before": 9,
+   "after": 9
+  },
+  "chaptersAdded": [
+   "1:ছেলেমেয়ের সমতাভিত্তিক শিখন পরিবেশ"
+  ],
+  "chaptersRemoved": [
+   "1:জলবায়ু পরিবর্তন"
+  ],
+  "questionsKept": 0,
+  "questionsAdded": 20,
+  "questionsRemoved": 15
+ },
+ "errors": [],
+ "warnings": [],
+ "review": {
+  "status": "revised",
+  "date": "2026-12-18",
+  "scope": "All 16 chapters audited against cached OCR and inspected textbook pages: verified offset (5), lastPage (160), chapter boundaries, map drawing activities (pages 30, 78, 121), and 10 bilingual textbook questions per chapter (160 total).",
+  "originalDetection": {
+   "method": "contents",
+   "confidence": 0.04,
+   "offset": 16,
+   "lastPage": 9,
+   "contentsPages": [
+    5
+   ],
+   "glossaryPages": []
+  },
+  "originalCounts": {
+   "chapters": 2,
+   "questions": 20,
+   "steps": 4,
+   "thinChapters": [
+    2
+   ]
+  },
+  "originalWarnings": [
+   "Only 2% of pages showed a readable page number; check the offset (16)."
+  ],
+  "verifiedOffset": 5,
+  "verifiedLastPage": 160,
+  "verifiedStarts": [
+   1,
+   9,
+   19,
+   32,
+   41,
+   61,
+   77,
+   87,
+   94,
+   110,
+   115,
+   126,
+   133,
+   141,
+   148,
+   154
+  ]
+ }
+}

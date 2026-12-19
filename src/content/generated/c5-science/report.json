@@ -1,0 +1,129 @@
+{
+ "builtAt": "2026-12-19T03:01:39.350Z",
+ "source": {
+  "file": "c5_science.pdf",
+  "sha256": "0bc5c6e8e4a3f7a4417a6bd38b613e740d94a9aceb13fecd35450f209d197d40",
+  "pages": 166
+ },
+ "detection": {
+  "method": "contents",
+  "confidence": 1,
+  "offset": 6,
+  "lastPage": 159,
+  "contentsPages": [
+   6
+  ],
+  "glossaryPages": [
+   156,
+   157,
+   158,
+   159
+  ]
+ },
+ "overrides": {
+  "offset": null,
+  "lastPage": null,
+  "toc": null
+ },
+ "counts": {
+  "chapters": 13,
+  "questions": 130,
+  "steps": 29,
+  "thinChapters": []
+ },
+ "ai": {
+  "model": "claude-opus-5-5",
+  "called": 0,
+  "cached": 0,
+  "failed": [
+   2,
+   3,
+   1,
+   5,
+   6,
+   4,
+   7,
+   8,
+   9,
+   10
+  ]
+ },
+ "replacedHandWritten": false,
+ "changes": {
+  "firstEdition": false,
+  "pages": {
+   "before": 159,
+   "after": 159
+  },
+  "chaptersAdded": [],
+  "chaptersRemoved": [],
+  "questionsKept": 71,
+  "questionsAdded": 0,
+  "questionsRemoved": 0
+ },
+ "errors": [],
+ "warnings": [],
+ "review": {
+  "status": "revised",
+  "date": "2026-12-18",
+  "scope": "All 13 chapters audited against cached OCR and inspected textbook pages: verified offset (6), lastPage (159), chapter boundaries, diagram drawing steps (pages 41, 75, 92), and 10 bilingual textbook questions per chapter (130 total).",
+  "originalDetection": {
+   "method": "contents",
+   "confidence": 1,
+   "offset": 6,
+   "lastPage": 159,
+   "contentsPages": [
+    6
+   ],
+   "glossaryPages": [
+    156,
+    157,
+    158,
+    159
+   ]
+  },
+  "originalCounts": {
+   "chapters": 10,
+   "questions": 71,
+   "steps": 13,
+   "thinChapters": [
+    5,
+    6,
+    10
+   ]
+  },
+  "originalWarnings": [
+   "1 contents page number was out of page order; the start page was looked up from the page headings.",
+   "AI pass failed for chapter 2; the rule-based content is kept (400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits. (request_id: req_011CiALdrgkU2tjHWKZpyfwa, path: /v1/messages, type: invalid_request_error)).",
+   "AI pass failed for chapter 3; the rule-based content is kept (400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits. (request_id: req_011CiALdrgVtG5X3Xu6EFkpp, path: /v1/messages, type: invalid_request_error)).",
+   "AI pass failed for chapter 1; the rule-based content is kept (400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits. (request_id: req_011CiALdrkDgfb3Tnyej9r7a, path: /v1/messages, type: invalid_request_error)).",
+   "AI pass failed for chapter 5; the rule-based content is kept (400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits. (request_id: req_011CiALdsfnGz5imvH3wCLW1, path: /v1/messages, type: invalid_request_error)).",
+   "AI pass failed for chapter 6; the rule-based content is kept (400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits. (request_id: req_011CiALdsjkSYeu7CxGiSMYN, path: /v1/messages, type: invalid_request_error)).",
+   "AI pass failed for chapter 4; the rule-based content is kept (400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits. (request_id: req_011CiALdsj1KLqgDk58uuEqY, path: /v1/messages, type: invalid_request_error)).",
+   "AI pass failed for chapter 7; the rule-based content is kept (400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits. (request_id: req_011CiALdtMhq6pac7jS3qoWx, path: /v1/messages, type: invalid_request_error)).",
+   "AI pass failed for chapter 8; the rule-based content is kept (400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits. (request_id: req_011CiALdtTAFcMvvpGUApULL, path: /v1/messages, type: invalid_request_error)).",
+   "AI pass failed for chapter 9; the rule-based content is kept (400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits. (request_id: req_011CiALdtPgrZmkVJrf1LgJx, path: /v1/messages, type: invalid_request_error)).",
+   "AI pass failed for chapter 10; the rule-based content is kept (400 Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits. (request_id: req_011CiALdu1eWdvgZYtn2MAfj, path: /v1/messages, type: invalid_request_error)).",
+   "Chapter 5 (পরিবেশ সংরক্ষণ) has only 2 questions.",
+   "Chapter 6 (পৃথিবীর গতি) has only 1 questions.",
+   "Chapter 10 (পিদকোষ) has only 1 questions."
+  ],
+  "verifiedOffset": 6,
+  "verifiedLastPage": 159,
+  "verifiedStarts": [
+   1,
+   11,
+   22,
+   31,
+   40,
+   48,
+   61,
+   72,
+   85,
+   91,
+   102,
+   118,
+   129
+  ]
+ }
+}

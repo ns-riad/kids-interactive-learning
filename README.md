@@ -1,7 +1,7 @@
 # খেলাঘর (Khelaghor Kids)
 
 A free learning website for children: an **interactive version of the Bangladesh NCTB textbooks**
-for Class 1 and Class 2 (Bangla, English, Math) and Class 3 and Class 4 (Bangla, English, Math, Science, Global Studies, Religion), with voice, games, quizzes that remember what a child
+for Class 1 and Class 2 (Bangla, English, Math) and Class 3, Class 4 and Class 5 (Bangla, English, Math, Science, Global Studies, Religion), with voice, games, quizzes that remember what a child
 finds hard, progress for each child, and a Pre-School corner. Bangla first, international friendly. Works on
 phones, can be installed as an app, and works offline.
 
@@ -13,7 +13,7 @@ module plans, how to work on the project). Timeline: [docs/HISTORY.md](docs/HIST
 | Area | What it does |
 |---|---|
 | Learners | Several children on one device ("Who is learning today?"), each with their own stars, points, streak and progress. Only a nickname is kept. |
-| Books | All 18 textbooks, every lesson in book order, with the real book pages (zoom, swipe). Lessons open one after another (grown-ups can open all). |
+| Books | All 24 textbooks (Classes 1 to 5), every lesson in book order, with the real book pages (zoom, swipe). Lessons open one after another (grown-ups can open all). |
 | Lessons | Book pages you can draw and colour on (tap to fill a shape, brush, eraser that rubs out or removes a whole shape, undo and redo, tools that stay in view while scrolling; saved on the device), then interactive steps (letter cards with the book's own pictures, word cards by category, read-along lines, tracing), a quiz, "explore further" challenges, and stars. |
 | Quizzes | Wrong answers come back a few questions later, and again on later days (spaced repetition, Leitner boxes 1, 3, 7, 16, 35 days). Points, 1 to 3 stars, grade A to D. |
 | Today's review | The questions due today, weakest first. |
@@ -25,20 +25,15 @@ module plans, how to work on the project). Timeline: [docs/HISTORY.md](docs/HIST
 | Teaching | Any signed-in grown-up can open a class and share its code; a parent types the code under their child's name and the teacher then sees that child's progress. "Teach now" picks the children and lessons, opens the first lesson (all lessons open while teaching, with a small bar to move between them and finish), then logs the session; "What I taught" shows minutes, sessions and how much of each book was covered. |
 | Grown-ups | Behind a sum: learners, a progress report per child (books, recent quizzes, hard questions), open all lessons, break reminder, sound check. |
 
-Every lesson of all eighteen books has a quiz (3,719 questions), written from the book's own words,
+Every lesson of all twenty-four books has a quiz (4,589 questions across 493 lessons), written from the book's own words,
 dialogues, rhymes, poems and stories:
 
-- **Bangla:** Class 1 (all 54 lessons: letters with the book's sentences, কার signs, poems such as
-  মামার বাড়ি, ভোর হলো, ছুটি, the stories, numbers in words), Class 2 (all 29 lessons: stories,
-  poems, যুক্তবর্ণ, ফলা and রেফ, the six seasons, নববর্ষ, the national poet), Class 3 (all 29 lessons: stories, poems, language practice, creative writing and form reading) and Class 4 (all 23 lessons: nature, poetry, history of Mainamati, Begum Rokeya, road signs, library membership and folk stories).
-- **English:** Class 1 (all 39 lessons: greetings, the alphabet with the book's words, numbers,
-  classroom instructions, animal sounds, family), Class 2 (all 51 lessons: dialogues, words for
-  every letter, numbers to 30, days, colours, shapes, road signs, family texts, two stories), Class 3
-  (41 lessons in 8 units: conversation, numbers to 100, vowel sounds, school and home life, cleanliness, water and stories) and Class 4 (18 units: school assembly, annual sports, little doctor, syllables and numbers to 1,000, telling the time, family, gardening, letters, pollution, Nepal and stories).
-- **Math:** Class 1 (18 chapters), Class 2 (22 topics), Class 3 (13 chapters) and Class 4 (11 chapters: place value to crore, four operations, math sentences, multiples and factors, fractions, decimals, measurement, angles and bar graphs), with numbers in Bangla digits.
-- **Science:** Class 3 (11 chapters and glossary: plants, animals, food, matter, energy, forces, water, soil, the sun, technology and information/communication) and Class 4 (11 chapters and glossary: living things and reproduction, health care, first aid, matter, energy, motion and force, natural resources, universe, weather and water cycle, ICT and Scratch programming).
-- **Global Studies:** Class 3 (12 chapters and glossary: environment, society, history, culture, continents and oceans, family and school, child rights, values, Bangladesh, occupations, money and emergencies) and Class 4 (14 chapters and glossary: natural and social environment, religious harmony, gender equality, ethnic groups, Liberation War background, cultural festivals, Asian diversity, civic rights, moral values, Bangladesh landforms, census and density, labour, thrift and emergencies).
-- **Religion:** Class 3 (5 chapters: Creator and creation, lives of the Prophet (PBUH) and Hazrat Abu Bakr (RA), moral values, religious harmony, and love for living beings and nature) and Class 4 (5 chapters: Asmaul Husna and worship, lives of Prophets and Companions, moral qualities and patriotism, religious harmony, and care for nature).
+- **Bangla:** Class 1 (54 lessons), Class 2 (29 lessons), Class 3 (29 lessons), Class 4 (23 lessons) and Class 5 (23 lessons: stories, poems, history, letters, grammar and civic awareness).
+- **English:** Class 1 (39 lessons), Class 2 (51 lessons), Class 3 (41 lessons in 8 units), Class 4 (18 units) and Class 5 (20 units: library, school garden, Kishoreganj, Sundarbans, poetry, health, technology and stories).
+- **Math:** Class 1 (18 chapters), Class 2 (22 topics), Class 3 (13 chapters), Class 4 (11 chapters) and Class 5 (10 chapters: multiplication/division, math sentences, factors/multiples, common and decimal fractions, percentage, average, measurement, geometry and data), with numbers in Bangla digits.
+- **Science:** Class 3 (11 chapters and glossary), Class 4 (11 chapters and glossary) and Class 5 (13 chapters and glossary: habitats, food chains, nutrition, puberty, matter and molecules, energy transfer, forces and simple machines, landforms, environmental conservation, Earth motions, climate change, technology and Scratch ICT).
+- **Global Studies:** Class 3 (12 chapters and glossary), Class 4 (14 chapters and glossary) and Class 5 (16 chapters and glossary: climate change, inclusion, ethnic communities, national leaders, Liberation War, historic sites, South Asia, SAARC/OIC/UN, rights and bullying, democracy, transport maps, forests/tourism, resources, human capital, budgeting/banking and emergencies).
+- **Religion:** Class 3 (5 chapters), Class 4 (5 chapters) and Class 5 (5 chapters: Tawhid and worship, lives of Prophets and Companions, moral qualities, Madinah Charter and religious harmony, and care for nature).
 
 Class 1 Bangla lessons 1 to 19 also have the book's own pictures cut from the pages.
 
@@ -62,7 +57,7 @@ e.g. `http://localhost:5173/?now=+1d#/review`.
 
 **Textbooks** live in [`src/content/curriculum/`](src/content/curriculum/):
 
-- `books.ts`: the 18 books and their tables of contents (lesson titles and printed start pages).
+- `books.ts` + `src/content/generated/<id>/`: the 24 books (Classes 1 to 4 hand-written in `books.ts`, Class 5 generated in `src/content/generated/<id>/`) and their tables of contents.
 - `lessons/<book>.ts` (`c1-bangla.ts` and `c1-bangla-2.ts`, `c1-english.ts`, `c1-math.ts`,
   `c2-bangla.ts`, `c2-english.ts`, `c2-math.ts`, `c3-bangla.ts`, `c3-english.ts`, `c3-math.ts`, `c3-science.ts`, `c3-bgs.ts`, `c3-religion.ts`, `c4-bangla.ts`, `c4-english.ts`, `c4-math.ts`, `c4-science.ts`, `c4-bgs.ts`, `c4-religion.ts`): the interactive layer of each lesson, by lesson
   number: `steps` (letters, words, read, trace, draw), `quiz`, `explore`, `teacherNotes`.

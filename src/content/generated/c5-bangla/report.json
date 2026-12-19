@@ -50,7 +50,56 @@
   "questionsRemoved": 200
  },
  "errors": [],
- "warnings": [
-  "1 contents page number was out of page order; the start page was looked up from the page headings."
- ]
+ "warnings": [],
+ "review": {
+  "status": "revised",
+  "date": "2026-12-18",
+  "scope": "Source contents, chapter boundaries, companion text, quizzes, chapter activities and parent notes. Cached OCR consulted; selected source pages inspected directly. Raw OCR is not a verified transcription.",
+  "originalDetection": {
+   "method": "contents",
+   "confidence": 1,
+   "offset": 9,
+   "lastPage": 132,
+   "contentsPages": [
+    8
+   ],
+   "glossaryPages": []
+  },
+  "originalCounts": {
+   "chapters": 23,
+   "questions": 230,
+   "steps": 48,
+   "thinChapters": []
+  },
+  "originalWarnings": [
+   "1 contents page number was out of page order; the start page was looked up from the page headings."
+  ],
+  "verifiedOffset": 9,
+  "verifiedLastPage": 132,
+  "verifiedStarts": [
+   1,
+   6,
+   19,
+   24,
+   28,
+   32,
+   38,
+   42,
+   47,
+   53,
+   57,
+   63,
+   69,
+   74,
+   84,
+   90,
+   98,
+   102,
+   107,
+   112,
+   119,
+   124,
+   130
+  ]
+ }
 }

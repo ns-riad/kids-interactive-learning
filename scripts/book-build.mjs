@@ -151,6 +151,9 @@ async function buildBook(t, tessdata) {
   progress(id, 'hash', `Reading ${t.rel}`)
   const sourceHash = sha256File(t.abs)
   const oldReport = readJson(join(root, 'src/content/generated', id, 'report.json'))
+  if (oldReport?.review?.status === 'revised' && !dry && !flag('replace')) {
+    throw new Error(`${id} has source-reviewed corrections. Use --dry-run to inspect a rebuild, or --replace to explicitly replace the reviewed content.`)
+  }
   // Same PDF: nothing to do, unless the AI pass is asked for and the last build was made without it.
   if (!flag('force') && !dry && oldReport?.source?.sha256 === sourceHash && (!flag('ai') || oldReport.ai)) {
     progress(id, 'skip', 'The PDF has not changed since the last build; nothing to do (use --force to build again).')

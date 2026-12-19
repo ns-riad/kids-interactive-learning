@@ -88,5 +88,51 @@
   "questionsRemoved": 208
  },
  "errors": [],
- "warnings": []
+ "warnings": [],
+ "review": {
+  "status": "revised",
+  "date": "2026-12-18",
+  "scope": "Source contents, chapter boundaries, companion text, quizzes, chapter activities and parent notes. Cached OCR consulted; selected source pages inspected directly. Raw OCR is not a verified transcription.",
+  "originalDetection": {
+   "method": "contents",
+   "confidence": 1,
+   "offset": 6,
+   "lastPage": 111,
+   "contentsPages": [
+    6
+   ],
+   "glossaryPages": []
+  },
+  "originalCounts": {
+   "chapters": 20,
+   "questions": 200,
+   "steps": 50,
+   "thinChapters": []
+  },
+  "originalWarnings": [],
+  "verifiedOffset": 6,
+  "verifiedLastPage": 111,
+  "verifiedStarts": [
+   1,
+   7,
+   12,
+   16,
+   24,
+   30,
+   35,
+   39,
+   47,
+   52,
+   54,
+   61,
+   69,
+   74,
+   79,
+   82,
+   91,
+   97,
+   100,
+   106
+  ]
+ }
 }

@@ -1,9 +1,8 @@
 # Textbooks, lessons and the learning engine
 
-Part of the [master plan](../../MASTERPLAN.md). Last updated: 2026-12-17.
+Part of the [master plan](../../MASTERPLAN.md). Last updated: 2026-12-18.
 
-The fifteen NCTB textbooks as an interactive book: every page in book order, every lesson with a short learning
-path and a quiz, and a learning loop that brings back what the child got wrong.
+All twenty-four NCTB textbooks (Classes 1 to 5) as interactive books: every page in book order, every lesson with a short learning path and a quiz, and a learning loop that brings back what the child got wrong.
 
 ## Where things are
 
@@ -28,7 +27,7 @@ interactive steps" below); the book-page step comes first automatically. Each le
 
 ## Status per book
 
-Counted from the code on 2026-12-17.
+Counted from the code on 2026-12-18.
 
 | Book | Lessons | Steps | Quiz | Questions | Explore items | Teacher notes |
 |---|---|---|---|---|---|---|
@@ -50,7 +49,13 @@ Counted from the code on 2026-12-17.
 | Class 4 Science (`c4-science`) | 11 | 11 | 11 | 110 | 0 | 11 |
 | Class 4 Global Studies (`c4-bgs`) | 14 | 14 | 14 | 140 | 0 | 14 |
 | Class 4 Religion (`c4-religion`) | 5 | 5 | 5 | 60 | 0 | 5 |
-| **Total** | **406** | **406** | **406** | **3,719** | **4** | **406** |
+| Class 5 Bangla (`c5-bangla`) | 23 | 48 | 23 | 230 | 0 | 23 |
+| Class 5 English (`c5-english`) | 20 | 50 | 20 | 200 | 0 | 20 |
+| Class 5 Math (`c5-math`) | 10 | 36 | 10 | 100 | 0 | 10 |
+| Class 5 Science (`c5-science`) | 13 | 29 | 13 | 130 | 0 | 13 |
+| Class 5 Global Studies (`c5-bgs`) | 16 | 35 | 16 | 160 | 0 | 16 |
+| Class 5 Religion (`c5-religion`) | 5 | 11 | 5 | 50 | 0 | 5 |
+| **Total (24 books)** | **493** | **615** | **493** | **4,589** | **4** | **493** |
 
 ## Class 3 rollout (2026-12-17)
 
@@ -208,3 +213,9 @@ Lessons (1 to 3 math steps each, plus a teacher note):
   check before it is committed.
 - [ ] Class 5: the other five subjects when their PDFs are supplied.
 
+
+## Content quality revision (2026-12-18)
+
+- [~] Audit all six generated Class 5 books against cached OCR and source pages; correct chapter boundaries, incomplete generation, question answers and extracted text.
+- [ ] Run content checks across the full catalogue and verify revised books in both languages on phone and desktop.
+- [ ] Record reviewed coverage and remaining source-review limitations. No paid generation calls.

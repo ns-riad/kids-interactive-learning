@@ -1,0 +1,94 @@
+{
+ "builtAt": "2026-12-19T03:00:03.707Z",
+ "source": {
+  "file": "c5_Math.pdf",
+  "sha256": "7fff12c46094a25c890a686d1f1ea0df71ef6d3b4aa58990e8934dcfdf85f3aa",
+  "pages": 190
+ },
+ "detection": {
+  "method": "contents",
+  "confidence": 1,
+  "offset": 7,
+  "lastPage": 182,
+  "contentsPages": [
+   6
+  ],
+  "glossaryPages": []
+ },
+ "overrides": {
+  "offset": null,
+  "lastPage": null,
+  "toc": null
+ },
+ "counts": {
+  "chapters": 10,
+  "questions": 100,
+  "steps": 36,
+  "thinChapters": []
+ },
+ "ai": {
+  "model": "claude-opus-5-5",
+  "called": 9,
+  "cached": 0,
+  "failed": [
+   10
+  ]
+ },
+ "replacedHandWritten": false,
+ "changes": {
+  "firstEdition": false,
+  "pages": {
+   "before": 182,
+   "after": 182
+  },
+  "chaptersAdded": [
+   "31:গুণিতক ও গুণনীয়ক"
+  ],
+  "chaptersRemoved": [
+   "31:গুঁণিতক ও গুণনীয়ক"
+  ],
+  "questionsKept": 46,
+  "questionsAdded": 90,
+  "questionsRemoved": 62
+ },
+ "errors": [],
+ "warnings": [],
+ "review": {
+  "status": "revised",
+  "date": "2026-12-18",
+  "scope": "Source contents, chapter boundaries, companion text, quizzes, chapter activities and parent notes. Cached OCR consulted; selected source pages inspected directly. Raw OCR is not a verified transcription.",
+  "originalDetection": {
+   "method": "contents",
+   "confidence": 1,
+   "offset": 7,
+   "lastPage": 182,
+   "contentsPages": [
+    6
+   ],
+   "glossaryPages": []
+  },
+  "originalCounts": {
+   "chapters": 10,
+   "questions": 136,
+   "steps": 36,
+   "thinChapters": []
+  },
+  "originalWarnings": [
+   "AI pass failed for chapter 10; the rule-based content is kept (Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits. (request_id: req_011CiALVMrvZzspEZVf69DUv, path: /v1/messages, type: invalid_request_error))."
+  ],
+  "verifiedOffset": 7,
+  "verifiedLastPage": 182,
+  "verifiedStarts": [
+   1,
+   17,
+   31,
+   49,
+   63,
+   91,
+   105,
+   115,
+   149,
+   171
+  ]
+ }
+}

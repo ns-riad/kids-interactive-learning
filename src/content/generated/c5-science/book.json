@@ -1,0 +1,122 @@
+{
+ "id": "c5-science",
+ "classNo": 5,
+ "subject": "science",
+ "lang": "bn",
+ "title": {
+  "bn": "প্রাথমিক বিজ্ঞান",
+  "en": "Elementary Science"
+ },
+ "pdfPageOffset": 6,
+ "pdfPages": 166,
+ "lastPage": 159,
+ "toc": [
+  {
+   "no": 1,
+   "start": 1,
+   "title": {
+    "bn": "জীবের আবাসস্থল",
+    "en": "Habitats"
+   }
+  },
+  {
+   "no": 2,
+   "start": 11,
+   "title": {
+    "bn": "জীব ও পরিবেশের পারস্পরিক নির্ভরশীলতা",
+    "en": "Interdependence of Living Things and the Environment"
+   }
+  },
+  {
+   "no": 3,
+   "start": 22,
+   "title": {
+    "bn": "খাদ্য",
+    "en": "Food"
+   }
+  },
+  {
+   "no": 4,
+   "start": 31,
+   "title": {
+    "bn": "বয়ঃসন্ধিকাল",
+    "en": "Puberty"
+   }
+  },
+  {
+   "no": 5,
+   "start": 40,
+   "title": {
+    "bn": "পদার্থের গঠন",
+    "en": "Structure of Matter"
+   }
+  },
+  {
+   "no": 6,
+   "start": 48,
+   "title": {
+    "bn": "শক্তির রূপান্তর",
+    "en": "Energy Transformations"
+   }
+  },
+  {
+   "no": 7,
+   "start": 61,
+   "title": {
+    "bn": "বলের ধারণা",
+    "en": "Understanding Force"
+   }
+  },
+  {
+   "no": 8,
+   "start": 72,
+   "title": {
+    "bn": "ভূমিরূপ",
+    "en": "Landforms"
+   }
+  },
+  {
+   "no": 9,
+   "start": 85,
+   "title": {
+    "bn": "পরিবেশ সংরক্ষণ",
+    "en": "Environmental Conservation"
+   }
+  },
+  {
+   "no": 10,
+   "start": 91,
+   "title": {
+    "bn": "পৃথিবীর গতি",
+    "en": "Movements of the Earth"
+   }
+  },
+  {
+   "no": 11,
+   "start": 102,
+   "title": {
+    "bn": "জলবায়ু পরিবর্তন",
+    "en": "Climate Change"
+   }
+  },
+  {
+   "no": 12,
+   "start": 118,
+   "title": {
+    "bn": "আমাদের জীবনে প্রযুক্তি",
+    "en": "Technology in Our Lives"
+   }
+  },
+  {
+   "no": 13,
+   "start": 129,
+   "title": {
+    "bn": "সমস্যা সমাধানে তথ্য ও যোগাযোগ প্রযুক্তি",
+    "en": "Solving Problems with ICT"
+   }
+  }
+ ],
+ "edition": 2026,
+ "source": "generated",
+ "cover": "covers/c5-science.webp"
+}

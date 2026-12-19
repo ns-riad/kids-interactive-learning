@@ -4,14 +4,14 @@ The single place to see what this project is, what is done and what comes next.
 **Read this file first before any work**, then the module plan you will work on.
 **Update it in the same change** whenever you finish, start or re-plan something (see section 8, "How to work on this project").
 
-Last updated: 2026-12-18 (textbook pipeline: `npm run book:build` turns a PDF into a complete book with OCR, chapters, steps and quizzes; admin Content section uploads, reviews, publishes and restores books from any device; Class 5 Bangla built as the first generated book; earlier: Class 3 and Class 4 complete across all six subjects with cover thumbnails; book page-jump input and Contents link inside chapters; standalone `npm run book:import` CLI for zero-LLM PDF extraction and yearly edition updates; Bangladeshi grades, synced learner photo, realistic medals, glass navigation, lesson page and quiz buttons; live quiz long answers, team mode, series with bonus marks and best N of M, race view, class goal, class journey; class and book dropdowns for book questions; template quiz; maths formulas in questions; typed maths answers checked for equivalence; truth tables; live quiz number line and code questions)
+Last updated: 2026-12-18 (Class 5 complete across all six subjects: Bangla, English, Math, Science, Global Studies and Religion audited and enriched to 87 chapters and 870 questions, bringing the catalogue to 24 books, 493 lessons and 4,589 questions; textbook pipeline `npm run book:build` + admin Content section; standalone `npm run book:import` CLI; book page-jump input and Contents link; live quiz number line and code questions)
 
 ---
 
 ## 1. What the project is
 
-An interactive, free, Bangla-first version of the eighteen official NCTB textbooks (Class 1 and Class 2: Bangla,
-English, Math; Class 3 and Class 4: Bangla, English, Math, Science, Global Studies, Religion), plus a Pre-School class (ages 1 to 6), with a Duolingo-style learning loop, a teacher and parent
+An interactive, free, Bangla-first version of all twenty-four official NCTB textbooks (Class 1 and Class 2: Bangla,
+English, Math; Class 3, Class 4 and Class 5: Bangla, English, Math, Science, Global Studies, Religion), plus a Pre-School class (ages 1 to 6), with a Duolingo-style learning loop, a teacher and parent
 area, drawing on book pages, rewards, and a live classroom quiz.
 
 - Site: GitHub Pages (`.github/workflows/deploy.yml`), HashRouter, installable PWA, works offline.
@@ -32,14 +32,14 @@ area, drawing on book pages, rewards, and a live classroom quiz.
 Khelaghor Kids
 ├── Platform and app shell ................................ [x]  (this file, section 6)
 │   └── Homepage fit, footer and update notices ............ [x]  docs/plans/homepage.md
-├── Textbooks: 18 books, every lesson ..................... [~]  docs/plans/textbooks.md
-│   ├── Textbook pipeline: PDF to book, admin Content ..... [~]  docs/plans/content-pipeline.md
+├── Textbooks: 24 books, every lesson ..................... [~]  docs/plans/textbooks.md
+│   ├── Textbook pipeline: PDF to book, admin Content ..... [x]  docs/plans/content-pipeline.md
 │   ├── Book pages, reader, lesson player ................. [x]
-│   ├── Quizzes for every lesson (3,719 questions) ........ [x]
+│   ├── Quizzes for every lesson (4,589 questions) ........ [x]
 │   ├── Interactive steps: Bangla, English, Science, BGS, Religion [x]
-│   ├── Interactive steps: Math (64 of 64 lessons) ........ [x]
-│   ├── Explore-further items per lesson (4 of 406) ....... [~]
-│   ├── Teacher notes per lesson (406 of 406) ............. [x]  docs/plans/teacher-notes.md
+│   ├── Interactive steps: Math (74 of 74 lessons) ........ [x]
+│   ├── Explore-further items per lesson (4 of 493) ....... [~]
+│   ├── Teacher notes per lesson (493 of 493) ............. [x]  docs/plans/teacher-notes.md
 │   └── Owner check of text against the printed books ..... [ ]
 ├── Learning engine: spaced repetition, review, grades .... [x]  docs/plans/textbooks.md#learning-engine
 ├── Pre-School (class 0) .................................. [x]  docs/plans/preschool.md
@@ -230,3 +230,9 @@ English. Formatting: `npx prettier --write --no-semi --single-quote --print-widt
 - `.env.local` holds the ElevenLabs key: never print it, never commit it.
 - After changing `firestore.rules`, the owner publishes them:
   `npx firebase-tools deploy --only firestore:rules --project kids-learning-academy-efd6e`.
+
+## Content quality revision (2026-12-18)
+
+- [~] Audit all six generated Class 5 books against cached OCR and source pages; correct chapter boundaries, incomplete generation, question answers and extracted text.
+- [ ] Run content checks across the full catalogue and verify revised books in both languages on phone and desktop.
+- [ ] Record reviewed coverage and remaining source-review limitations. No paid generation calls.
