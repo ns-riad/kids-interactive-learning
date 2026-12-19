@@ -1,4 +1,5 @@
 /** Live quiz games saved to a learner (Phase 7 of the live quiz): totals and a grade for the gradebook. */
+import { slope } from '../play/engine/trend'
 import type { LiveResult } from './progress/ProgressStore'
 import { gradeFor, type Grade } from './srs'
 
@@ -33,4 +34,11 @@ export function liveSummary(live: LiveResult[] | undefined): LiveSummary {
     wins: all.filter((g) => g.players > 1 && g.rank === 1 && g.score > 0).length,
     badges: all.reduce((s, g) => s + g.badges.length, 0),
   }
+}
+
+/** Right answers per game (percent), oldest first, for the last `n` games with marked questions; and the trend. */
+export function liveTrend(live: LiveResult[] | undefined, n = 20): { points: number[]; dates: number[]; slope: number } {
+  const games = (live ?? []).filter((g) => g.marked > 0).slice(-n)
+  const points = games.map((g) => Math.round((Math.min(g.right, g.marked) / g.marked) * 1000) / 10)
+  return { points, dates: games.map((g) => g.at), slope: slope(points) }
 }

@@ -2,7 +2,7 @@
  * /play/reports: every game this grown-up hosted, with search, dates and comparison.
  * /play/reports/:id: one game's full report, tables, charts and downloads.
  */
-import { BarChart3, Download, ExternalLink, FileSpreadsheet, FileText, Play, Printer, Search, Table2, Trash2, Unplug, Trophy } from 'lucide-react'
+import { BarChart3, Download, LineChart, ExternalLink, FileSpreadsheet, FileText, Play, Printer, Search, Table2, Trash2, Unplug, Trophy } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Page } from '../../components/Page'
@@ -89,6 +89,9 @@ function ReportList() {
           <button className={btnSoft} disabled={picked.length < 2} onClick={() => void runCompare()}>
             <BarChart3 size={20} /> {L(`তুলনা (${N(picked.length)})`, `Compare (${picked.length})`)}
           </button>
+          <Link to="/play/insights" className={btnSoft} data-insights-link>
+            <LineChart size={20} /> {L('অগ্রগতি বিশ্লেষণ', 'Insights')}
+          </Link>
         </div>
         {error && <p className="text-berry">{error}</p>}
         {compare && <Comparison rows={compare} onClose={() => setCompare(null)} />}

@@ -24,7 +24,8 @@
     "test:e2e:template": "node tests/e2e/template.e2e.mjs",
     "test:e2e:rewards": "node tests/e2e/rewards.e2e.mjs",
     "test:e2e:family": "node tests/e2e/family.e2e.mjs",
-    "test:e2e:presentation": "node tests/e2e/presentation.e2e.mjs"
+    "test:e2e:presentation": "node tests/e2e/presentation.e2e.mjs",
+    "test:e2e:insights": "node tests/e2e/insights.e2e.mjs"
   },
   "dependencies": {
     "@fontsource/baloo-da-2": "^5.3.1",

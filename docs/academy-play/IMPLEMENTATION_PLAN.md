@@ -131,7 +131,7 @@ progress and gradebook. Shared quiz libraries for a class or school. Parent view
 - [ ] Solo practice of a quiz on a team library shelf, and solo practice results saved to a learner.
 - [ ] A class roster: a teacher sees, per game, which of their class's learners played (today each learner's
   own gradebook shows it).
-- [ ] A public library (a catalogue any teacher can browse), with moderation (Phase 9).
+- [x] A public library (a catalogue any teacher can browse), with moderation (done in Phase 9, 2026-12-19).
 
 ## Phase 8: presentations and AI (done 2026-12-19)
 
@@ -167,10 +167,45 @@ needs a server or a paid API and the owner's decision.
 - [ ] Presenter view on a second device (a phone as a remote) and slide transitions.
 - [ ] Import slides from a presentation file.
 
-## Phase 9: analytics and administration
+## Phase 9: analytics and administration (done 2026-12-19)
 
 Long-term analytics per class and per child, trends across games, moderation tools, usage monitoring, an admin
 panel.
+
+- [x] A summary per finished game (players, average, median, pass rate, percent right per question with its book
+  lesson, each player's percent, score, place and answers), kept host-only beside the answer key
+  (`games/{id}/secret/summary`), so the insights page reads one document per game. Older games are summed up
+  once, the first time the page opens, with a progress bar. No rules change (2026-12-19).
+- [x] Insights page (`#/play/insights`, from My quizzes and Past games): period, kind, folder and series filters;
+  games, learners, average, the change over the last three games and the pass rate; the average per game as a
+  line; each learner across games (played, average, best, a small line per learner) with "needs attention" flags
+  (average under 50%, falling 5 points a game or more, missed two of the last three games) and a CSV export; the
+  hardest questions over all runs; quizzes played more than once with their change; the weakest book lessons
+  (2026-12-19).
+- [x] The trend of a learner's live quiz results in the gradebook: right answers per game over the last 20 games,
+  rising, steady or falling (2026-12-19).
+- [x] Public library (`#/play/public`): a teacher sends a copy of a quiz for review with a description, subject
+  and level; automatic checks point out unsuitable words, links, email addresses, phone numbers and very short
+  quizzes; approved quizzes can be searched, looked inside, hosted and copied; any teacher can report one, once;
+  "My submissions" shows the state and the administrator's note. Rules and rules tests (2026-12-19).
+- [x] Admin panel, "Quiz review" tab: the queue with the checks worked out again, the questions with their right
+  answers, approve, send back with a note, take down or delete; the reports grouped by quiz, with "take down" and
+  "dismiss" (2026-12-19).
+- [x] Usage monitoring: the daily job counts the games made each day from the game records (live and homework,
+  played to the end, players, questions, question types, games per host, up to 50 hosts by name a day) and the
+  quizzes, public quizzes and reports among the document counts. The admin Live tab shows games per day, top
+  hosts, question types and players a game (2026-12-19).
+- [x] Fixed on the way: the language helper gave new functions on every render, so pages that load in an effect
+  (My quizzes, Past games, team libraries) loaded again and again, over a thousand reads in a few seconds. The
+  helper now keeps one set of functions per language (2026-12-19).
+- [ ] A class view across hosts: today the insights cover one teacher's own games; a school or department view
+  (several teachers) needs shared summaries and rules for who may see them.
+- [ ] Insights per learner over time on the learner's own account (the gradebook shows a trend of the saved
+  games; the teacher's insights match learners only by student ID or nickname).
+- [ ] Ratings and "most copied" in the public library (a copy count needs a write by people who are not the
+  author, so a server or a counter document with its own rules).
+- [ ] Moderation by more than one administrator with roles, and an e-mail to the author when a quiz is reviewed
+  (needs a server).
 
 ## Phase 10: production readiness
 

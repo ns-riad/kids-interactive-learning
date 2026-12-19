@@ -8,9 +8,11 @@ import { Collection } from './pages/Collection'
 import { SharedLibraries, SharedLibrary } from './pages/SharedLibraries'
 import { Editor } from './pages/Editor'
 import { HostConsole } from './pages/HostConsole'
+import { Insights } from './pages/Insights'
 import { Join } from './pages/Join'
 import { Library } from './pages/Library'
 import { PlayerGame } from './pages/PlayerGame'
+import { PublicLibrary } from './pages/PublicLibrary'
 import { PlayHome } from './pages/PlayHome'
 import { Practice } from './pages/Practice'
 import { PrintReport } from './pages/PrintReport'
@@ -39,6 +41,8 @@ export default function PlayRoutes() {
       <Route path="host/:id" element={<HostConsole />} />
       <Route path="screen/:id" element={<Screen />} />
       <Route path="reports" element={<Reports />} />
+      <Route path="insights" element={<Insights />} />
+      <Route path="public" element={<PublicLibrary />} />
       <Route path="reports/:id" element={<ReportPage />} />
       <Route path="print/:id" element={<PrintReport />} />
       <Route path="practice/:id" element={<Practice />} />

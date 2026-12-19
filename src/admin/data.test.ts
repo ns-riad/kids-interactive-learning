@@ -23,8 +23,9 @@ describe('admin range sums', () => {
     expect(a.items.q1).toEqual([1, 2])
   })
 
-  it('merges nested maps without touching text', () => {
-    expect(mergeSum({ x: 1, m: { a: 1 } }, { x: 2, m: { a: 1, b: 2 }, s: 'text' })).toEqual({ x: 3, m: { a: 2, b: 2 } })
+  it('merges nested maps and keeps the first text it sees', () => {
+    expect(mergeSum({ x: 1, m: { a: 1 }, t: 'first' }, { x: 2, m: { a: 1, b: 2 }, s: 'text', t: 'second' })).toEqual({ x: 3, m: { a: 2, b: 2 }, s: 'text', t: 'first' })
+    expect(mergeSum({ names: { h1: 'Dr Alam' } }, { names: { h1: 'Dr Alam', h2: 'Ms Bose' } })).toEqual({ names: { h1: 'Dr Alam', h2: 'Ms Bose' } })
   })
 
   it('gives no change when there is nothing to compare with', () => {

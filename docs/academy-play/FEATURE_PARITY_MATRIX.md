@@ -73,7 +73,7 @@ The user-facing app uses its own names and original visuals. It never refers to 
 | Template quiz with every question type | Done | "New quiz from the template" in My quizzes, and "From the template" in the editor to add chosen types; one complete example per type in Bangla or English |
 | Library: folders, search, drafts, duplicate, delete | Done | |
 | Question pool, shuffled questions and answers | Done | |
-| Shared or public content library | Done (team libraries, Phase 7) | A public catalogue with moderation is left for Phase 9 |
+| Shared or public content library | Done (team libraries, Phase 7; public library with review, Phase 9) | Approved quizzes only; search, look inside, host, copy, report. No ratings or copy counts yet |
 | Rich visual authoring (themes, media upload) | Partial | Pictures on slides and pin questions, branding per game (name, colour, logo); no full themes yet |
 | AI question generation | Partial (Phase 8) | Free copy-and-paste helper: the editor writes the request (topic, book lesson, level, types) for any chat assistant and imports the CSV answer. A built-in helper needs a paid API on a server: the owner's decision |
 
@@ -89,7 +89,7 @@ The user-facing app uses its own names and original visuals. It never refers to 
 | PDF via a print page | Done | |
 | Google Sheets: new spreadsheet or append | Partial | Built; needs the API enabled to test (DEPLOYMENT) |
 | Results feed into the child's own progress and gradebook | Done (Phase 7) | With the grown-up's permission, chosen when joining; the game sees only the nickname |
-| Classroom and long-term analytics | Phase 9 | |
+| Classroom and long-term analytics | Done (Phase 9) | Insights across a teacher's games: trends, each learner across games with flags, hardest questions, weak lessons, CSV; a trend in the gradebook. No school-wide view across teachers |
 
 ## The rest of the master prompt
 
@@ -105,5 +105,5 @@ The user-facing app uses its own names and original visuals. It never refers to 
 | Family ecosystem, parent dashboards (16) | Site (grown-ups page, reports); live quiz results in the gradebook (Phase 7) |
 | Teacher and classroom management (17) | Site (teacher's room, class codes, teaching log); team libraries and learners' live results (Phase 7); a roster per game is a Phase 7 leftover |
 | Custom branding (21) | Done (Phase 8): per game, a name, one of eight colours and a small logo on every screen |
-| Admin panel, moderation, monitoring (27) | Phase 9 |
+| Admin panel, moderation, monitoring (27) | Done (Phase 9): Quiz review tab (queue, checks, approve, send back, take down, reports); games per day, top hosts and question types from the daily job |
 | Load, accessibility, mobile and security testing (10, 23, 26) | Phase 10 (keyboard use and reduced motion are respected now) |

@@ -20,6 +20,7 @@ import {
   RefreshCw,
   Server,
   ShieldAlert,
+  ShieldCheck,
   Trophy,
   Users,
   UserSearch,
@@ -44,6 +45,7 @@ import Learning from './tabs/Learning'
 import Questions from './tabs/Questions'
 import CreativeZone from './tabs/CreativeZone'
 import Live from './tabs/Live'
+import LibraryReview from './tabs/LibraryReview'
 import Leaderboards from './tabs/Leaderboards'
 import System from './tabs/System'
 
@@ -123,6 +125,7 @@ const TABS = [
   { path: 'questions', icon: CircleHelp, bn: 'প্রশ্ন', en: 'Questions', el: <Questions /> },
   { path: 'creative', icon: Puzzle, bn: 'সৃজনশীল অঞ্চল', en: 'Creative zone', el: <CreativeZone /> },
   { path: 'live', icon: Radio, bn: 'লাইভ কুইজ', en: 'Live quiz', el: <Live /> },
+  { path: 'library', icon: ShieldCheck, bn: 'কুইজ পর্যালোচনা', en: 'Quiz review', el: <LibraryReview />, noRange: true },
   { path: 'leaderboards', icon: Trophy, bn: 'লিডারবোর্ড', en: 'Leaderboards', el: <Leaderboards /> },
   { path: 'system', icon: Server, bn: 'সিস্টেম', en: 'System', el: <System /> },
   { path: 'content', icon: LibraryBig, bn: 'বই ও কনটেন্ট', en: 'Books and content', el: <Content />, nested: true, noRange: true },

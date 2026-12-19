@@ -2,12 +2,13 @@
  * Live quiz games saved to a learner (the grown-up allowed it and the child chose it when joining): totals and one
  * row per game, newest first. Shown in the gradebook for parents and for teachers who follow the learner.
  */
-import { BookCheck, ChevronDown, Medal, Radio, Trophy } from 'lucide-react'
+import { BookCheck, ChevronDown, Medal, Minus, Radio, TrendingDown, TrendingUp, Trophy } from 'lucide-react'
 import { useState } from 'react'
 import { useT } from '../i18n/useT'
-import { liveAccuracy, liveSummary } from '../lib/liveGrades'
+import { liveAccuracy, liveSummary, liveTrend } from '../lib/liveGrades'
 import type { LiveResult } from '../lib/progress/ProgressStore'
 import { gradeFor } from '../lib/srs'
+import { PercentLine } from '../play/components/charts'
 import { BADGE_ART, badgeName } from '../play/components/rewardText'
 import type { BadgeId } from '../play/engine/badges'
 import { GradeBadge } from './GradeBadge'
@@ -21,6 +22,9 @@ export function LiveResults({ live }: { live: LiveResult[] }) {
   const s = liveSummary(live)
   const rows = [...live].reverse()
   const shown = all ? rows : rows.slice(0, SHOWN)
+  const trend = liveTrend(live)
+  // Within one point a game either way counts as steady.
+  const dir = trend.slope >= 1 ? 'up' : trend.slope <= -1 ? 'down' : 'flat'
   return (
     <section className="mt-6 overflow-hidden rounded-[2rem] bg-white shadow" data-live-results={s.games}>
       <div className="flex flex-wrap items-center gap-3 bg-berry px-4 py-3 text-white">
@@ -34,6 +38,20 @@ export function LiveResults({ live }: { live: LiveResult[] }) {
         <Stat label={L('সেরা তিনে', 'Top three')} value={N(s.podiums)} />
         <Stat label={L('ব্যাজ', 'Badges')} value={N(s.badges)} />
       </div>
+      {trend.points.length >= 3 && (
+        <div className="border-t border-ink/5 px-4 py-3" data-live-trend={dir}>
+          <p className="mb-1 flex items-center gap-2 font-bold">
+            {dir === 'up' ? <TrendingUp size={20} className="text-leaf" /> : dir === 'down' ? <TrendingDown size={20} className="text-berry" /> : <Minus size={20} className="text-ink/50" />}
+            {dir === 'up'
+              ? L('ঠিক উত্তরের হার বাড়ছে', 'Right answers are rising')
+              : dir === 'down'
+                ? L('ঠিক উত্তরের হার কমছে', 'Right answers are falling')
+                : L('ঠিক উত্তরের হার প্রায় একই', 'Right answers are steady')}
+            <span className="text-sm font-normal text-ink/60">{L(`শেষ ${N(trend.points.length)}টি খেলা`, `last ${trend.points.length} games`)}</span>
+          </p>
+          <PercentLine points={trend.points} labels={trend.dates.map((t) => new Date(t).toLocaleDateString(L('bn-BD', 'en-GB'), { day: 'numeric', month: 'short' }))} height={180} num={N} />
+        </div>
+      )}
       <ul>
         {shown.map((g) => {
           const acc = liveAccuracy(g)

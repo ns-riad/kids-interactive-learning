@@ -5,7 +5,8 @@
  *
  * For each Bangladesh day not yet summed (yesterday, plus any of the 7 days before that a failed run
  * missed):
- *   analytics_daily/{YYYY-MM-DD}   the day's totals and breakdowns (kept for good)
+ *   analytics_daily/{YYYY-MM-DD}   the day's totals and breakdowns (kept for good), with the live quiz games made
+ *                                  that day (liveGames: kinds, players, question types, games per host)
  *   students/{id}.totals           per learner: active days, sessions, minutes, answers, xp, ...
  *   students/{id}.periods          per learner: week, month and all-time scores for the leaderboards
  *   students/{id}.ratings          per learner: rating per category (ratings.mjs)
@@ -26,8 +27,8 @@
  *   emulator: FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 GCLOUD_PROJECT=kids-learning-academy-efd6e node scripts/analytics/rollup.mjs
  */
 import { applicationDefault, initializeApp } from 'firebase-admin/app'
-import { FieldValue, getFirestore } from 'firebase-admin/firestore'
-import { aggregateDay, DAY, dayOf, dayRange, mergeSum, mostMissed, yesterday } from './aggregate.mjs'
+import { FieldValue, getFirestore, Timestamp } from 'firebase-admin/firestore'
+import { aggregateDay, aggregateGames, DAY, dayOf, dayRange, mergeSum, mostMissed, yesterday } from './aggregate.mjs'
 import { addDay, buildBoards, endsWeek, weeklyAwards } from './boards.mjs'
 import { rateDay } from './ratings.mjs'
 
@@ -69,6 +70,20 @@ async function readStudents(ids) {
   return out
 }
 
+/** Live quiz games made that day (one count read per game for its players). */
+async function gamesOfDay(start, end) {
+  const q = await db.collection('games').where('createdAt', '>=', Timestamp.fromMillis(start)).where('createdAt', '<', Timestamp.fromMillis(end)).get()
+  report.reads += Math.max(1, q.size)
+  const games = []
+  for (const d of q.docs) {
+    const g = d.data()
+    const players = (await d.ref.collection('players').count().get()).data().count
+    report.reads++
+    games.push({ hostUid: g.hostUid, hostName: g.hostName, mode: g.mode, phase: g.state?.phase, types: (g.questions ?? []).map((x) => x.type), players })
+  }
+  return aggregateGames(games)
+}
+
 async function runDay(date) {
   const [start, end] = dayRange(date)
   const ref = db.doc(`analytics_daily/${date}`)
@@ -90,6 +105,7 @@ async function runDay(date) {
   report.reads++
   daily.learnersRegistered = created.data().count
   daily.bytes = sessions.reduce((n, s) => n + JSON.stringify(s).length, 0)
+  daily.liveGames = await gamesOfDay(start, end)
   log(`${date}: ${daily.sessions} sessions, ${daily.installs} devices, ${daily.children} learners (${daily.newChildren} new), ${daily.answers} answers`)
   report.days.push({ date, sessions: daily.sessions, children: daily.children })
   if (DRY) return
@@ -242,7 +258,7 @@ async function purge() {
 }
 
 async function system() {
-  const names = ['students', 'analytics_sessions', 'analytics_backfill', 'analytics_daily', 'leaderboards', 'children', 'games']
+  const names = ['students', 'analytics_sessions', 'analytics_backfill', 'analytics_daily', 'leaderboards', 'children', 'games', 'quizzes', 'public_quizzes', 'quiz_reports']
   const counts = {}
   for (const c of names) {
     counts[c] = (await db.collection(c).count().get()).data().count

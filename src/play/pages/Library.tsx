@@ -1,5 +1,5 @@
 /** /play/library: the teacher's quizzes, in folders, ready to edit, copy or host. */
-import { BarChart3, ChevronDown, Copy, Dumbbell, Folder, LayoutTemplate, Pencil, Play, Plus, Search, Trash2, Trophy, Users } from 'lucide-react'
+import { BarChart3, ChevronDown, Copy, Dumbbell, Folder, Globe, LayoutTemplate, LineChart, Pencil, Play, Plus, Search, Trash2, Trophy, Users } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Page } from '../../components/Page'
@@ -7,6 +7,7 @@ import { authMessage } from '../../components/cloud/authMessage'
 import { useT } from '../../i18n/useT'
 import { HostGate } from '../components/HostGate'
 import { HostSetup } from '../components/HostSetup'
+import { SharePublic } from '../components/SharePublic'
 import { btnMain, btnSoft, card, input } from '../components/ui'
 import { validate } from '../engine/questions'
 import type { GameSettings, QuizDoc } from '../engine/types'
@@ -26,6 +27,7 @@ function LibraryInner() {
   const nav = useNavigate()
   const [quizzes, setQuizzes] = useState<QuizDoc[] | null>(null)
   const [folder, setFolder] = useState<string | null>(null)
+  const [sharing, setSharing] = useState<QuizDoc | null>(null)
   const [search, setSearch] = useState('')
   const [hosting, setHosting] = useState<QuizDoc | null>(null)
   const [busy, setBusy] = useState(false)
@@ -64,8 +66,8 @@ function LibraryInner() {
   return (
     <Page title={L('আমার কুইজ', 'My quizzes')} backTo="/play">
       <div className="flex flex-col gap-4 py-4">
-        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
-          <Link to="/play/create" className={`${actionTile} bg-tiger text-white`}>
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+          <Link to="/play/create" className={`${actionTile} col-span-2 bg-tiger text-white`}>
             <Plus size={20} className="shrink-0" /> <span className="truncate">{L('নতুন কুইজ', 'New quiz')}</span>
           </Link>
           <Link to="/play/create?template=1" className={`${actionTile} bg-white text-ink`} data-new-template>
@@ -77,8 +79,14 @@ function LibraryInner() {
           <Link to="/play/series" className={`${actionTile} bg-white text-ink`}>
             <Trophy size={20} className="shrink-0 text-leaf" /> <span className="truncate">{L('সিরিজ ও বোনাস', 'Series & bonus')}</span>
           </Link>
-          <Link to="/play/shared" className={`${actionTile} col-span-2 bg-white text-ink sm:col-span-1`} data-team-libraries>
+          <Link to="/play/insights" className={`${actionTile} bg-white text-ink`} data-insights-link>
+            <LineChart size={20} className="shrink-0 text-sky" /> <span className="truncate">{L('অগ্রগতি', 'Insights')}</span>
+          </Link>
+          <Link to="/play/shared" className={`${actionTile} bg-white text-ink`} data-team-libraries>
             <Users size={20} className="shrink-0 text-sky" /> <span className="truncate">{L('দলের লাইব্রেরি', 'Team libraries')}</span>
+          </Link>
+          <Link to="/play/public" className={`${actionTile} bg-white text-ink`} data-public-library>
+            <Globe size={20} className="shrink-0 text-tiger" /> <span className="truncate">{L('সবার লাইব্রেরি', 'Public library')}</span>
           </Link>
         </div>
 
@@ -146,6 +154,16 @@ function LibraryInner() {
                     </Link>
                     <button
                       className={btnSoft}
+                      disabled={!ready}
+                      onClick={() => setSharing(q)}
+                      aria-label={L('সবার সাথে শেয়ার', 'Share publicly')}
+                      title={L('সবার সাথে শেয়ার', 'Share publicly')}
+                      data-share-open
+                    >
+                      <Globe size={20} />
+                    </button>
+                    <button
+                      className={btnSoft}
                       onClick={() => void saveQuiz({ ...q, id: newQuizId(), title: `${q.title} (${L('কপি', 'copy')})`, status: 'draft', createdAt: Date.now(), version: 0 }).then(load)}
                       aria-label={L('কপি করুন', 'Duplicate')}
                     >
@@ -167,6 +185,7 @@ function LibraryInner() {
           </ul>
         )}
       </div>
+      {sharing && <SharePublic quiz={sharing} onClose={() => setSharing(null)} />}
       {hosting && <HostSetup title={hosting.title} busy={busy} error={error} onClose={() => setHosting(null)} onStart={(gs, hours, series) => void host(gs, hours, series)} />}
     </Page>
   )

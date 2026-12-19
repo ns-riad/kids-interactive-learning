@@ -15,6 +15,8 @@ The rules are in `firestore.rules` under "Live quiz" and are tested in `tests/ru
 | A removed or not-yet-approved player keeps playing | Answers need `approved == true` and `removed == false`. |
 | Joining a locked, ended or old game | Joining checks phase, `locked`, `lateJoin`, guest access and a 1-day age limit. |
 | Someone plants an answer key in a game | The key can be created only by the game's host, in the same write as the game. |
+| A teacher shows an unreviewed quiz to everyone, or approves their own | `public_quizzes/{quizId}`: the author can only create or replace a copy as "pending" with no note and no review time; only an administrator (`admins/{uid}`) changes the status, note and review time, and nothing else. Others see a quiz only once approved; a quiz taken down cannot be sent again by its author. Rules tests: `tests/rules/publicLibrary.rules.test.ts`. |
+| Reports are used to spam or to read who reported | `quiz_reports/{quizId_uid}`: one per grown-up and quiz, only for approved quizzes, a fixed list of reasons and a note of at most 300 letters; only the administrator reads or deletes them. |
 | A stranger reads or changes a team library | Only signed-in grown-ups who know the 8-character code can look a library up; joining adds only yourself. Only members read the shelf; each member changes only their own copies; only the owner renames, removes members or deletes. Guests (players) can do nothing there. |
 
 **Not guaranteed:** the host's browser does the scoring, so a host could change scores in their own report.
@@ -42,6 +44,12 @@ Players cannot. Moving scoring to a Cloud Function (Blaze plan) would close this
   choice, so whatever is pasted there leaves the site under that service's terms. The request holds only the
   topic, book text and the grown-up's own material; the panel asks them to leave out learner names and personal
   details. The pasted answer is read as plain CSV text through the normal import.
+- Game summaries for the insights page (`games/{id}/secret/summary`) sit beside the answer key and are readable by
+  the host only; they hold nicknames and student IDs exactly as the game had them, and go when the game is deleted.
+- The public library holds quizzes only, never results or player names. Children never see it (grown-ups only).
+  A copy carries the author's display name; the folder and owner fields are removed.
+- The daily statistics job keeps, per day, the number of games each host ran with the host's uid and display name
+  (grown-up accounts), shown only on the admin panel. Nothing about players is kept there except counts.
 - A game logo must be a small PNG, JPEG or WebP data picture; anything else (a web address, SVG) is dropped when
   the game is made, so a logo cannot load content from elsewhere or carry script.
 

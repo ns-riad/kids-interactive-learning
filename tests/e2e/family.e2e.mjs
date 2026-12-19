@@ -204,7 +204,10 @@ await check(true, "the end screen shows mission news from Mitu's own collection"
 log("4. the result is in Mitu's progress, gradebook and collection")
 const saved = await child.evaluate(() => JSON.parse(localStorage.getItem('khelaghor.progress.v2')).kids.kmitu.live ?? [])
 await check(saved.length === 1, 'one live game saved to Mitu')
-await check(saved[0].marked === 2 && saved[0].right === 2 && saved[0].rank === 1 && saved[0].players === 2 && saved[0].mode === 'live', `saved: ${saved[0].right}/${saved[0].marked} right, rank ${saved[0].rank} of ${saved[0].players}`)
+await check(
+  saved[0].marked === 2 && saved[0].right === 2 && saved[0].rank === 1 && saved[0].players === 2 && saved[0].mode === 'live',
+  `saved: ${saved[0].right}/${saved[0].marked} right, rank ${saved[0].rank} of ${saved[0].players}`,
+)
 await check(saved[0].title === 'Family check' && saved[0].badges.some((b) => b.id === 'podium' && b.n === 1), 'with the title and the badges')
 await check(!nickname || !JSON.stringify(saved).includes(nickname), 'the nickname is not saved with the result')
 await child.reload({ waitUntil: 'load' })
@@ -263,6 +266,7 @@ await check(true, 'teacher B hosts the shared quiz')
 
 log('7. teacher A sees two members')
 await host.goto(BASE + `#/play/shared/${code}`, { waitUntil: 'load' })
+await host.reload({ waitUntil: 'load' }) // the same address: load the page again to read the new member
 await waitText(host, /Members \(2\)|সদস্য \(২\)/)
 await check(/Ms Bose/.test(await host.evaluate(() => document.body.textContent)), 'teacher B is listed as a member')
 

@@ -41,6 +41,7 @@ import { publish, seededOrder, validate } from '../engine/questions'
 import { buildReport, type Report } from '../engine/score'
 import { REST } from '../engine/journey'
 import { cleanBrand, collectIdeas, scaleAverage } from '../engine/audience'
+import { gameSummary, readSummary, type GameSummary } from '../engine/insights'
 import {
   defaultGameSettings,
   SCORED,
@@ -555,6 +556,38 @@ export async function revealQuestion(g: GameDoc, keys: KeyEntry[], players: Play
 export async function publishBoard(g: GameDoc, keys: KeyEntry[], players: Player[], answers: Answer[], final = g.state.phase === 'ended') {
   const report = reportOf(g, keys, players, answers)
   await setDoc(doc(hostDb(), 'games', g.id, 'board', 'live'), boardOf(report, g.state.q, { final, goal: g.game.goal }))
+  // A finished game keeps a small host-only summary for the insights across games (marking later updates it).
+  if (final) await saveSummary(g, report).catch(() => {})
+}
+
+const saveSummary = (g: GameDoc, report: Report) => setDoc(doc(hostDb(), 'games', g.id, 'secret', 'summary'), gameSummary(g, report))
+
+/**
+ * The summaries of my finished games, for the insights page. A finished game made before summaries existed gets
+ * one now (its answers are read once). `onProgress` tells how many of those older games are done.
+ */
+export async function loadSummaries(games: GameDoc[], onProgress?: (done: number, of: number) => void): Promise<GameSummary[]> {
+  const ended = games.filter((g) => g.state.phase === 'ended')
+  const found = await Promise.all(
+    ended.map((g) =>
+      getDoc(doc(hostDb(), 'games', g.id, 'secret', 'summary')).then(
+        (s) => (s.exists() ? readSummary(s.data()) : null),
+        () => null,
+      ),
+    ),
+  )
+  const missing = ended.filter((_, i) => !found[i])
+  const made: GameSummary[] = []
+  for (const [i, g] of missing.entries()) {
+    onProgress?.(i, missing.length)
+    const data = await loadGameData(g.id).catch(() => null)
+    if (!data?.keys) continue
+    const s = gameSummary(data.game, data.report)
+    made.push(s)
+    await setDoc(doc(hostDb(), 'games', g.id, 'secret', 'summary'), s).catch(() => {})
+  }
+  onProgress?.(missing.length, missing.length)
+  return [...found.filter((x): x is GameSummary => x !== null), ...made]
 }
 
 export async function endGame(g: GameDoc, keys: KeyEntry[], players: Player[], answers: Answer[]) {
@@ -594,6 +627,7 @@ export async function deleteGame(g: GameDoc) {
   await Promise.all([
     deleteDoc(doc(db, 'games', g.id, 'secret', 'key')).catch(() => {}),
     deleteDoc(doc(db, 'games', g.id, 'secret', 'marks')).catch(() => {}),
+    deleteDoc(doc(db, 'games', g.id, 'secret', 'summary')).catch(() => {}),
     deleteDoc(doc(db, 'games', g.id, 'board', 'live')).catch(() => {}),
   ])
   if (g.state.phase !== 'ended') await updateDoc(doc(db, 'pins', g.pin), { active: false }).catch(() => {})

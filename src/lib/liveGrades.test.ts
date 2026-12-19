@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { mergeKid } from './cloud/merge'
-import { liveAccuracy, liveSummary } from './liveGrades'
+import { liveAccuracy, liveSummary, liveTrend } from './liveGrades'
 import { createLocalStore } from './progress/localStore'
 import { emptyKid, LIVE_LIMIT, type KidProgress, type LiveResult } from './progress/ProgressStore'
 
@@ -76,5 +76,24 @@ describe('live quiz results in a learner progress', () => {
     expect(s.grade).not.toBeNull()
     expect(liveAccuracy(game('c', 3, { marked: 0 }))).toBeNull()
     expect(liveSummary(undefined)).toMatchObject({ games: 0, accuracy: null, grade: null })
+  })
+})
+
+describe('the trend of live results in the gradebook', () => {
+  it('gives the percent right per game, oldest first, leaving out games without marks, and the slope', () => {
+    const t = liveTrend([game('a', 1, { right: 1 }), game('p', 2, { marked: 0, right: 0 }), game('b', 3, { right: 2 }), game('c', 4, { right: 4 })])
+    expect(t.points).toEqual([25, 50, 100])
+    expect(t.dates).toEqual([1, 3, 4])
+    expect(t.slope).toBeCloseTo(37.5)
+  })
+  it('keeps only the last games asked for, and is flat with one game', () => {
+    expect(
+      liveTrend(
+        Array.from({ length: 30 }, (_, i) => game(String(i), i)),
+        20,
+      ).points,
+    ).toHaveLength(20)
+    expect(liveTrend([game('a', 1)]).slope).toBe(0)
+    expect(liveTrend(undefined).points).toEqual([])
   })
 })

@@ -28,8 +28,28 @@ export function generatedName(rand: () => number = Math.random): string {
 // A short block list. It is a first line of defence; the host can always remove a player.
 const BLOCKED = [
   // Only longer, unambiguous words: short ones would block real names (Iqbal, Skill, Essex).
-  'fuck', 'shit', 'bitch', 'bastard', 'cunt', 'asshole', 'slut', 'whore', 'nigga', 'nigger', 'porn',
-  'nazi', 'chudi', 'chod', 'khanki', 'harami', 'kuttarbaccha', 'চোদ', 'মাগি', 'খানকি', 'হারামি', 'কুত্তার',
+  'fuck',
+  'shit',
+  'bitch',
+  'bastard',
+  'cunt',
+  'asshole',
+  'slut',
+  'whore',
+  'nigga',
+  'nigger',
+  'porn',
+  'nazi',
+  'chudi',
+  'chod',
+  'khanki',
+  'harami',
+  'kuttarbaccha',
+  'চোদ',
+  'মাগি',
+  'খানকি',
+  'হারামি',
+  'কুত্তার',
 ]
 
 /** Trims a typed name. Returns null if it is empty or not allowed. */
@@ -39,6 +59,15 @@ export function cleanNickname(raw: string): string | null {
   const flat = s.toLowerCase().replace(/[^a-zঀ-৿]/g, '')
   if (BLOCKED.some((w) => flat.includes(w))) return null
   return s
+}
+
+/** True when any word of a longer text holds a blocked word (words are checked one by one, so two words never join into one). */
+export function hasBlockedWord(text: string): boolean {
+  return text
+    .normalize('NFC')
+    .toLowerCase()
+    .split(/[^a-zঀ-৿]+/)
+    .some((t) => t.length > 2 && BLOCKED.some((w) => t.includes(w)))
 }
 
 /** The join link for a PIN; it opens the join page with the PIN filled in. */

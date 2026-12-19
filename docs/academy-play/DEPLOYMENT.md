@@ -23,6 +23,10 @@ npx firebase-tools deploy --only firestore:rules --project kids-learning-academy
 
 The live quiz rules are added to the existing ones; nothing else changes. Re-run this whenever `firestore.rules` changes.
 
+Phase 9 added rules for the public library (`public_quizzes`, `quiz_reports`): deploy them before using "Share
+publicly". The administrator is whoever has a document in `admins/{uid}` (already used by the statistics
+dashboard). The daily statistics job now also counts the games of each day; it needs no new setting.
+
 ## 3. Google Sheets export (optional)
 
 Without this, everything else works; the Sheets button shows an error from Google instead.

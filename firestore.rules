@@ -176,6 +176,55 @@ service cloud.firestore {
       }
     }
 
+    // Public library: a teacher sends a copy of a quiz for review; an administrator approves, rejects or takes it
+    // down. Grown-ups see approved quizzes; authors see their own in any state. The author may only (re)send a quiz
+    // for review (status pending, no note); the administrator changes only the status, note and review time.
+    match /public_quizzes/{quizId} {
+      function validPublic(d) {
+        return d.keys().hasOnly(['authorUid', 'authorName', 'title', 'description', 'lang', 'subject', 'level', 'count',
+            'types', 'flags', 'status', 'note', 'submittedAt', 'reviewedAt', 'quiz'])
+          && d.authorName is string && d.authorName.size() <= 80
+          && d.title is string && d.title.size() >= 1 && d.title.size() <= 200
+          && d.description is string && d.description.size() <= 300
+          && d.lang in ['bn', 'en']
+          && d.subject is string && d.subject.size() <= 40
+          && d.level is string && d.level.size() <= 40
+          && d.count is int && d.count >= 1 && d.count <= 500
+          && d.types is list && d.types.size() <= 30
+          && d.flags is list && d.flags.size() <= 10
+          && d.note is string && d.note.size() <= 300
+          && d.submittedAt is number && d.reviewedAt is number
+          && d.quiz is map;
+      }
+      function sentByAuthor(d) {
+        return validPublic(d) && d.authorUid == me() && d.status == 'pending' && d.note == '' && d.reviewedAt == 0;
+      }
+      allow get, list: if grownUp() && (resource.data.status == 'approved' || resource.data.authorUid == me() || isAdmin());
+      allow create: if grownUp() && sentByAuthor(request.resource.data);
+      allow update: if grownUp() && (
+        (resource.data.authorUid == me() && resource.data.status != 'removed' && sentByAuthor(request.resource.data))
+        || (isAdmin()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'note', 'reviewedAt'])
+          && request.resource.data.status in ['approved', 'rejected', 'removed']
+          && request.resource.data.note is string && request.resource.data.note.size() <= 300
+          && request.resource.data.reviewedAt is number)
+      );
+      allow delete: if grownUp() && (resource.data.authorUid == me() || isAdmin());
+    }
+
+    // A grown-up reports an approved public quiz, once per quiz. Only the administrator reads and clears reports.
+    match /quiz_reports/{reportId} {
+      allow create: if grownUp()
+        && reportId == request.resource.data.quizId + '_' + me()
+        && request.resource.data.keys().hasOnly(['quizId', 'reporterUid', 'reason', 'note', 'at'])
+        && request.resource.data.reporterUid == me()
+        && request.resource.data.reason in ['wrong', 'unsuitable', 'copyright', 'spam', 'other']
+        && request.resource.data.note is string && request.resource.data.note.size() <= 300
+        && request.resource.data.at is number
+        && get(/databases/$(database)/documents/public_quizzes/$(request.resource.data.quizId)).data.status == 'approved';
+      allow read, delete: if isAdmin();
+    }
+
     // A series (tournament) of the owner's games with a running total. Only the owner reads or changes it.
     match /series/{seriesId} {
       function validSeries(d) {

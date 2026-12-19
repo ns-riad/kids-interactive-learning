@@ -46,7 +46,22 @@ export type Daily = {
   items: Record<string, [number, number]>
   wrong: Record<string, Record<string, number>>
   live: { live: number; homework: number; players: number }
+  /** Live quiz games made that day, from the game records (days summed before Phase 9 have none). */
+  liveGames?: LiveGames
 }
+
+export type LiveGames = {
+  hosted: number
+  live: number
+  homework: number
+  ended: number
+  players: number
+  questions: number
+  types: Record<string, number>
+  hosts: Record<string, number>
+  hostNames: Record<string, string>
+}
+export const emptyLiveGames = (): LiveGames => ({ hosted: 0, live: 0, homework: 0, ended: 0, players: 0, questions: 0, types: {}, hosts: {}, hostNames: {} })
 
 export type HistoryEvent = { type: string; at: number; by?: string; device?: string; from?: string | number; to?: string | number; fields?: string[] }
 
@@ -246,7 +261,7 @@ export function daysBetween(from: string, to: string) {
   return out
 }
 
-/** Adds numbers in b into a (numbers, arrays of numbers by position, maps). */
+/** Adds numbers in b into a (numbers, arrays of numbers by position, maps); a text is kept the first time it is seen (host names). */
 export function mergeSum<T extends object>(a: T, b: object): T {
   const A = a as Record<string, unknown>
   for (const [k, v] of Object.entries(b)) {
@@ -255,6 +270,7 @@ export function mergeSum<T extends object>(a: T, b: object): T {
       const t = Array.isArray(A[k]) ? (A[k] as number[]) : []
       A[k] = v.map((x, i) => (typeof x === 'number' ? (t[i] ?? 0) + x : x))
     } else if (v && typeof v === 'object') A[k] = mergeSum((A[k] && typeof A[k] === 'object' && !Array.isArray(A[k]) ? A[k] : {}) as object, v)
+    else if (typeof v === 'string' && !(k in A)) A[k] = v
   }
   return a
 }
@@ -290,6 +306,7 @@ export const emptyDaily = (date: string): Daily => ({
   items: {},
   wrong: {},
   live: { live: 0, homework: 0, players: 0 },
+  liveGames: emptyLiveGames(),
 })
 
 /** Every day of a range, with empty days filled in, and their sum. */

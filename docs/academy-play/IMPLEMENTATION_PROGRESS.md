@@ -494,9 +494,59 @@ show as two even tiles from one shared `ScoreCard` in `src/play/components/ui.ts
 | Other suites | `test:e2e` (now plays the template's slides, rating, agree-or-disagree and brainstorm too), `test:e2e:teams`, `test:e2e:series`, `test:e2e:homework`, `test:e2e:template` (23 items), `test:e2e:rewards`, `test:e2e:family`: all passed |
 | Browser | Editor (slide and rating fields, Draft with AI), host setup with branding, host console with the presenter view, phone (slide, rating, agree or disagree, brainstorm) and big screen at 390 px and 1280 px in Bangla and English: no clipped Bangla, no page errors; the stars now fit one row on a phone |
 
+## Analytics and administration (2026-12-19)
+
+- [x] 2026-12-19 Game summaries (Phase 9). When a game ends, the host's browser writes a small summary next to the
+  answer key (`games/{id}/secret/summary`, readable by the host only, so no rules change): the players, average,
+  median and pass rate, each question's type, shortened text, percent right and book lesson, and each player's
+  key (student ID, else nickname), percent, score, place and answers. Games finished earlier get one the first
+  time the insights page opens. Code: `src/play/engine/insights.ts`, `loadSummaries` in `firebase/api.ts`.
+- [x] 2026-12-19 Insights page (`#/play/insights`): filters for the last 30, 90 or 365 days or all time, live or
+  homework, a folder and a series. Tiles (games, learners, average, change over the last three games, pass rate),
+  the average per game as a line, a learners table (played, average, best, a small line) with "needs attention"
+  flags and a CSV export (one column per game), the hardest questions (the same question over runs counted
+  together, weighted by players, at least 3 answers), quizzes played more than once and the weakest book
+  lessons. On a phone the table scrolls inside its card.
+- [x] 2026-12-19 Gradebook trend: the "Live quizzes" section shows right answers per game for the last 20 games
+  with marks, and whether they are rising, steady or falling (at least 3 games).
+- [x] 2026-12-19 Public library (`#/play/public`). The globe button on a quiz in My quizzes sends a copy for
+  review (description, subject, level). Checks in the browser (`engine/moderation.ts`) point out unsuitable words
+  (word by word, from the nickname block list), web links, e-mail addresses, phone numbers and fewer than three
+  questions. Teachers search approved quizzes by title, subject, level or author, filter by language and
+  subject, look inside (prompts only), host, copy to their own quizzes and report a problem (one report each).
+  "My submissions" shows each state with the administrator's note; the author can take a copy back.
+  Firestore: `public_quizzes/{quizId}` and `quiz_reports/{quizId_uid}`, with rules (approved ones to grown-ups,
+  the rest to the author and the administrator; the author sends only as pending; the administrator changes only
+  status, note and review time; a quiz taken down cannot be sent again; reports only on approved quizzes, read
+  by the administrator).
+- [x] 2026-12-19 Admin panel "Quiz review" tab (`src/admin/tabs/LibraryReview.tsx`): waiting, reports, shown, sent
+  back and taken down; the checks worked out again on the copy; the questions with their right answers; approve,
+  send back (a note is needed), take down, delete; reports grouped by quiz with take down and dismiss.
+- [x] 2026-12-19 Usage monitoring: `aggregateGames` in `scripts/analytics/aggregate.mjs` and `gamesOfDay` in
+  `rollup.mjs` count each day's games into `analytics_daily/{date}.liveGames` (kinds, ended, players by a count
+  read per game, questions, question types, games per host and up to 50 host names). The document counts now
+  include quizzes, public quizzes and reports. The admin Live tab shows games per day, top hosts, question types
+  and players a game, beside the results seen on learners' devices. The dashboard's sum now keeps text the first
+  time it sees it (host names), as the job's own does.
+- [x] 2026-12-19 Fix: `useT` returned new functions on every render, so pages that load in an effect depending on
+  `L` loaded without end (My quizzes sent about 1,450 requests in 4 seconds, Past games about 2,270). It now
+  keeps one set of functions per language; the same pages send 1 and 2. The family test now reloads the library
+  page to see a new member, which it had seen only through that loop.
+
+### Verification: analytics and administration (2026-12-19)
+
+| Check | Result |
+|---|---|
+| Unit tests | `insights.test.ts` 10 (summaries, choosing games, slope, overview, learners and flags, duplicates in one game, quiz runs, hardest questions, weak lessons), `moderation.test.ts` 5, `aggregate.test.ts` 2 new (games of a day, top 50 hosts, summing days), `liveGrades.test.ts` 2 new (trend), `data.test.ts` (text kept when summing); 437 passed in all |
+| Rules tests | 72 passed (5 new: sending for review, who sees what, what the administrator may change, a quiz taken down, reports) |
+| End-to-end (`npm run test:e2e:insights`) | Passed: a quiz played twice by two players; the finished game keeps a summary; a lost summary is made again; insights show 2 games and 2 learners, Ben flagged low and Ana not, the quiz played twice and both questions among the hardest; "Needs attention" leaves Ben; no sideways scroll on a phone; sending for review shows the "short" check; another teacher sees nothing until the administrator approves; then looks inside, copies and reports it (a second report is refused); the administrator takes it down from the reports; the author sees "Taken down" with the note; the daily job counts the games with the host name and types, and the admin Live tab lists the host |
+| Other suites | `test:e2e`, `test:e2e:teams`, `test:e2e:series`, `test:e2e:homework`, `test:e2e:template`, `test:e2e:rewards`, `test:e2e:family`, `test:e2e:presentation`: all passed |
+| Browser | Insights, My quizzes, the share dialog, the public library and My submissions at 390 px and 1280 px in Bangla and English; admin Quiz review and Live tabs at 1280 px in Bangla: no clipped Bangla, no page errors. The share and report dialogs now open on the page body (inside the page they were held by its motion) |
+
 ## Next
 
-Phase 9 (analytics and administration). Phase 8 leftovers: the owner's decision on a built-in AI helper (paid API
+Phase 10 (production readiness). Phase 9 leftovers: a school or department view across teachers, ratings and copy
+counts in the public library, several administrators and e-mail on review. Phase 8 leftovers: the owner's decision on a built-in AI helper (paid API
 on a server), voting on brainstormed ideas, more scales, a phone as a presenter remote. Phase 7 leftovers:
 live-quiz questions in the spaced-repetition review, solo practice from a team library, a class roster per game.
 Phase 6 leftover: badges from homework and solo practice. Phase 5 leftovers: a code block on other question

@@ -9,12 +9,21 @@ import { strings, type StringKey } from './strings'
  */
 export function useT() {
   const { settings } = useProgress()
-  const lang = settings.uiLang
-  return {
-    lang,
-    t: (key: StringKey) => strings[key][lang],
-    pick: (b: Bi) => b[lang],
-    L: (bn: string, en: string) => (lang === 'bn' ? bn : en),
-    N: (n: number) => (lang === 'bn' ? toBnDigits(n) : String(n)),
-  }
+  return forLang(settings.uiLang)
 }
+
+// One set of functions per language, so they keep their identity between renders: pages that load data in an
+// effect depending on L would otherwise load again on every render.
+const cache = new Map<'bn' | 'en', ReturnType<typeof make>>()
+const forLang = (lang: 'bn' | 'en') => {
+  let v = cache.get(lang)
+  if (!v) cache.set(lang, (v = make(lang)))
+  return v
+}
+const make = (lang: 'bn' | 'en') => ({
+  lang,
+  t: (key: StringKey) => strings[key][lang],
+  pick: (b: Bi) => b[lang],
+  L: (bn: string, en: string) => (lang === 'bn' ? bn : en),
+  N: (n: number) => (lang === 'bn' ? toBnDigits(n) : String(n)),
+})

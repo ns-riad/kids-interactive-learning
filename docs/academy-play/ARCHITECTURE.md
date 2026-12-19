@@ -25,6 +25,8 @@ timer; the host gets live results and, afterwards, a full report with CSV, Excel
 | `src/play/PlayRoutes.tsx` | Routes under `/play`, loaded lazily from `src/App.tsx`. |
 | `src/play/engine/audience.ts`, `src/play/engine/aiPrompt.ts` | Phase 8 logic: slide and scale checks, worked-example steps, idea counting, branding, numbering without slides; the drafting request and reading an assistant's answer. |
 | `src/play/components/Audience.tsx`, `Presenter.tsx`, `presenterKeys.ts`, `shrinkImage.ts` | Slide view, rating, agree-or-disagree and brainstorm pads and results, brand bar; the presenter panel and its keyboard control; picture shrinking shared by pin questions, slides and logos. |
+| `src/play/engine/insights.ts`, `moderation.ts`, `trend.ts` | Phase 9 logic: game summaries, choosing games, the class over time, each learner across games with flags, quiz runs, hardest questions, weak lessons; checks for the public library; a straight-line trend. |
+| `src/play/firebase/publicLibrary.ts`, `src/admin/tabs/LibraryReview.tsx` | The public library (send for review, browse, copy, report) and the administrator's review tab. |
 | `src/play/learner.ts` | The only bridge to the site's learner profiles (saving live results to a learner); a standalone site would replace it. |
 | `tests/rules/` | Firestore rules tests (emulator). |
 | `tests/e2e/` | The end-to-end classroom test (emulator and Chrome). |
@@ -43,6 +45,9 @@ timer; the host gets live results and, afterwards, a full report with CSV, Excel
 | `/play/reports`, `/play/reports/:id` | host | Past games, one game's report and downloads |
 | `/play/print/:id` | host | Printable report ("Save as PDF") |
 | `/play/practice/:id` | host | Solo practice of one of their quizzes on this device |
+| `/play/insights` | host | Trends across the host's games, learners across games, hardest questions |
+| `/play/public` | grown-ups | The public library and "My submissions" |
+| `/admin/library` | administrator | Quiz review: the queue, reports, take down |
 
 Entry points: a **Live quiz** card in the teacher's room (`/teach`) and a **Live quiz** button on the child's home.
 
@@ -64,6 +69,9 @@ Entry points: a **Live quiz** card in the teacher's room (`/teach`) and a **Live
 | `libraries/{code}` | owner (create, rename, remove members, delete); a grown-up adds or removes only themselves | grown-ups with the code | A team library: name, owner, member ids and names (at most 100) |
 | `libraries/{code}/quizzes/{quizId}` | the member who shared it; the owner may delete | members | A copy of a shared quiz, its title, question count, who shared it and when |
 | `series/{id}` | owner | owner | A series (tournament): title, game ids (at most 60), bonus marks out of N; standings are worked out from the games' reports |
+| `games/{id}/secret/summary` | host (when the game ends, or later from the insights page) | host | A small summary of the finished game for the insights page |
+| `public_quizzes/{quizId}` | the author (send as pending), the administrator (status, note, review time) | grown-ups when approved; the author and the administrator always | A copy of a quiz for the public library, with its description, subject, level, checks and review state |
+| `quiz_reports/{quizId_uid}` | a grown-up, once per approved quiz | the administrator | A report: reason and a short note |
 | `games/{id}/secret/marks` | host | host | The teacher's marks for long answers (`m[q][uid]` = 1, 0.5 or 0); merged into the key when it loads |
 | `games/{id}/players/{uid}` | that player (join; own team while in the lobby), host (approve, remove, move team) | that player, host | Nickname, optional ID, approved, removed, team (team mode) |
 | `games/{id}/answers/{uid}_{q}` | that player, once | that player, host | Value, server time, the question's clock anchor |

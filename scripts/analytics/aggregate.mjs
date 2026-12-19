@@ -207,6 +207,33 @@ export function mergeSum(a, b) {
   return a
 }
 
+/** Most hosts kept by name in one day's document (the busiest first). */
+export const TOP_HOSTS = 50
+
+/**
+ * Live quiz games made in one day, from the game records: how many, of which kind, how many players and questions,
+ * the question types, and games per host (grown-up accounts only; the uid and display name, for the admin).
+ * Each game: { hostUid, hostName, mode, phase, types: [question type], players }.
+ */
+export function aggregateGames(games) {
+  const out = { hosted: 0, live: 0, homework: 0, ended: 0, players: 0, questions: 0, types: {}, hosts: {}, hostNames: {} }
+  for (const g of games) {
+    out.hosted++
+    out[g.mode === 'homework' ? 'homework' : 'live']++
+    if (g.phase === 'ended') out.ended++
+    out.players += g.players ?? 0
+    out.questions += g.types?.length ?? 0
+    for (const t of g.types ?? []) out.types[t] = (out.types[t] ?? 0) + 1
+    if (g.hostUid) out.hosts[g.hostUid] = (out.hosts[g.hostUid] ?? 0) + 1
+  }
+  const top = Object.entries(out.hosts)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, TOP_HOSTS)
+  out.hosts = Object.fromEntries(top)
+  for (const g of games) if (g.hostUid in out.hosts && !(g.hostUid in out.hostNames)) out.hostNames[g.hostUid] = String(g.hostName ?? '').slice(0, 80)
+  return out
+}
+
 /** The most-missed quiz items: at least `minAsked` first tries, highest wrong rate first. */
 export function mostMissed(items, wrong, limit = 200, minAsked = 5) {
   return Object.entries(items)

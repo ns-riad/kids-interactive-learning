@@ -244,7 +244,8 @@ district or game opens a detail drawer.
 | 5. Learning | Per book: lessons opened vs finished (funnel) and average stars per lesson. Grade distribution per class and subject. Review cards due vs done. Most and least used lessons. |
 | 6. Questions | Most-missed items with the wrong answers chosen most. Accuracy by question type and by subject. Item difficulty scatter (attempts vs wrong rate). Click an item to see the question as children see it. |
 | 7. Creative zone | Plays per game. Highest level reached (distribution) and drop-off level per game. Average stars per level. Time per level. |
-| 8. Live quiz and homework | Games hosted, players per game, homework completion, average scores, top hosts. |
+| 8. Live quiz and homework | Games hosted, players per game, homework completion, average scores, top hosts. Built 2026-12-19: the daily job sums each day's games from the game records into `analytics_daily/{date}.liveGames` (hosted, live, homework, ended, players by one count read per game, questions, question types, games per host and up to 50 host names); the tab shows games per day, top hosts, question types and players a game, beside the results seen on learners' devices. |
+| Quiz review (live quiz Phase 9) | The public library's queue, reports, approve, send back, take down; reads `public_quizzes` and `quiz_reports` directly (no summary documents). |
 | 9. Leaderboards | Current boards per category and scope, with a "hide this child" action. |
 | 10. System | Daily reads, writes and storage against the Spark limits (from the job's counters). Last job run, status and errors. Rows purged by retention. |
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 // @ts-expect-error plain JavaScript module of the daily job
-import { aggregateDay, dayOf, dayRange, mergeSum, mostMissed, yesterday } from '../../../scripts/analytics/aggregate.mjs'
+import { aggregateDay, aggregateGames, dayOf, dayRange, mergeSum, mostMissed, yesterday } from '../../../scripts/analytics/aggregate.mjs'
 
 const [start] = dayRange('2026-12-16')
 const s = (over: Record<string, unknown>) => ({
@@ -77,5 +77,36 @@ describe('daily analytics sums', () => {
     const top = mostMissed({ a: [1, 9], b: [8, 2], c: [0, 3], d: [5, 0] }, { a: { '2': 7 } })
     expect(top.map((x: { id: string }) => x.id)).toEqual(['a', 'b'])
     expect(top[0]).toMatchObject({ asked: 10, wrong: 9, rate: 0.9, picks: { '2': 7 } })
+  })
+})
+
+describe('aggregateGames', () => {
+  it('counts games, kinds, players, question types and hosts', () => {
+    const out = aggregateGames([
+      { hostUid: 'h1', hostName: 'Teacher One', mode: undefined, phase: 'ended', types: ['quiz', 'quiz', 'truefalse'], players: 20 },
+      { hostUid: 'h1', hostName: 'Teacher One', mode: 'homework', phase: 'lobby', types: ['type'], players: 5 },
+      { hostUid: 'h2', hostName: 'Teacher Two', mode: undefined, phase: 'ended', types: [], players: 0 },
+    ])
+    expect(out).toEqual({
+      hosted: 3,
+      live: 2,
+      homework: 1,
+      ended: 2,
+      players: 25,
+      questions: 4,
+      types: { quiz: 2, truefalse: 1, type: 1 },
+      hosts: { h1: 2, h2: 1 },
+      hostNames: { h1: 'Teacher One', h2: 'Teacher Two' },
+    })
+  })
+  it('keeps only the busiest hosts by name, and sums across days', () => {
+    const many = Array.from({ length: 60 }, (_, i) => ({ hostUid: `h${i}`, hostName: `T${i}`, phase: 'ended', types: [], players: 1 }))
+    const out = aggregateGames([...many, { hostUid: 'h59', hostName: 'T59', phase: 'ended', types: [], players: 1 }])
+    expect(Object.keys(out.hosts)).toHaveLength(50)
+    expect(out.hosts.h59).toBe(2)
+    expect(out.hosted).toBe(61)
+    const sum = mergeSum(mergeSum({}, aggregateGames(many.slice(0, 2))), aggregateGames(many.slice(1, 3)))
+    expect(sum.hosts).toEqual({ h0: 1, h1: 2, h2: 1 })
+    expect(sum.hostNames).toEqual({ h0: 'T0', h1: 'T1', h2: 'T2' })
   })
 })
