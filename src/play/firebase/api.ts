@@ -12,6 +12,8 @@
  *
  * The host (a signed-in grown-up) uses the site's own Firebase app; players use the guest app.
  */
+import { gameBadges, type Badge, type BadgeOptions } from '../engine/badges'
+import { AVATAR_RE } from '../engine/avatar'
 import {
   arrayRemove,
   arrayUnion,
@@ -127,6 +129,7 @@ const toPlayer = (d: DocumentData): Player => ({
   approved: Boolean(d.approved),
   removed: Boolean(d.removed),
   ...(typeof d.team === 'number' ? { team: d.team } : {}),
+  ...(typeof d.avatar === 'string' && AVATAR_RE.test(d.avatar) ? { avatar: d.avatar } : {}),
 })
 
 const toAnswer = (d: DocumentData): Answer => ({
@@ -139,10 +142,35 @@ const toAnswer = (d: DocumentData): Answer => ({
 })
 
 /** pending: the player's last answer is a long answer the teacher has not marked yet. */
-export type BoardEntry = { uid: string; nickname: string; score: number; rank: number; last: number; correct: boolean | null; pending?: boolean; team?: number }
+/**
+ * One participant on the board. `badges`: what they have earned so far (all of them once the game is over);
+ * `right` and `done`: marked questions right and answered, for their own collection.
+ */
+export type BoardEntry = {
+  uid: string
+  nickname: string
+  score: number
+  rank: number
+  last: number
+  correct: boolean | null
+  pending?: boolean
+  team?: number
+  avatar?: string
+  badges?: Badge[]
+  right?: number
+  done?: number
+}
 export type BoardTeam = { team: number; members: number; score: number; rank: number }
 /** `path`: per question so far, the percent of the class right, or -1 for a question without marks (class journey). */
-export type Board = { q: number; players: number; top: BoardEntry[]; all: Record<string, BoardEntry>; teams?: BoardTeam[]; path?: number[] }
+export type Board = {
+  q: number
+  players: number
+  top: BoardEntry[]
+  all: Record<string, BoardEntry>
+  teams?: BoardTeam[]
+  path?: number[]
+  /** The game is over: the badges are final. */ final?: boolean
+}
 
 /**
  * Difference between server time and this device's clock, from a server time read back after a
@@ -418,10 +446,11 @@ export function reportOf(g: GameDoc, keys: KeyEntry[], players: Player[], answer
   return buildReport({ questions: g.questions, keys, settings: g.settings, players, answers, played: g.played, logs: g.logs, teams: g.game.teams })
 }
 
-/** The scores players see: everyone's rank and points, and the top ten. */
-export function boardOf(report: Report, q: number): Board {
+/** The scores players see: everyone's rank, points and badges, and the top ten. `final`: the game is over. */
+export function boardOf(report: Report, q: number, opts: BadgeOptions = { final: false }): Board {
   const all: Record<string, BoardEntry> = {}
   const ranked = report.players.filter((p) => !p.removed)
+  const badges = gameBadges(report, opts)
   for (const p of ranked) {
     const row = report.answers.find((a) => a.uid === p.uid && a.q === q)
     all[p.uid] = {
@@ -433,6 +462,10 @@ export function boardOf(report: Report, q: number): Board {
       correct: row ? row.correct : null,
       ...(row?.pending ? { pending: true } : {}),
       ...(p.team !== undefined ? { team: p.team } : {}),
+      ...(p.avatar ? { avatar: p.avatar } : {}),
+      ...(badges[p.uid]?.length ? { badges: badges[p.uid] } : {}),
+      right: p.correct,
+      done: p.correct + p.wrong + p.pending,
     }
   }
   return {
@@ -442,6 +475,7 @@ export function boardOf(report: Report, q: number): Board {
     all,
     path: report.questions.filter((r) => r.q <= q).map((r) => (SCORED[r.question.type] && !r.skipped ? Math.round(r.correctPct) : REST)),
     ...(report.teams.length ? { teams: report.teams.map(({ team, members, score, rank }) => ({ team, members, score, rank })) } : {}),
+    ...(opts.final ? { final: true } : {}),
   }
 }
 
@@ -494,17 +528,18 @@ export async function revealQuestion(g: GameDoc, keys: KeyEntry[], players: Play
     ...(qq.type === 'pin' ? { pins: pinsOf(report.answers.filter((a) => a.q === q && a.answered).map((a) => a.value)) } : {}),
     ...(row?.parts.length ? { parts: row.parts.map((p) => Math.round(p)) } : {}),
   }
-  await setDoc(doc(hostDb(), 'games', g.id, 'board', 'live'), boardOf(report, q))
+  await setDoc(doc(hostDb(), 'games', g.id, 'board', 'live'), boardOf(report, q, { final: false, goal: g.game.goal }))
   await updateGame(g.id, { reveal, state: { ...g.state, phase: 'reveal' } })
 }
 
-export async function publishBoard(g: GameDoc, keys: KeyEntry[], players: Player[], answers: Answer[]) {
+/** Publishes the scores; at the end of the game (or `final`) with the whole-game badges. */
+export async function publishBoard(g: GameDoc, keys: KeyEntry[], players: Player[], answers: Answer[], final = g.state.phase === 'ended') {
   const report = reportOf(g, keys, players, answers)
-  await setDoc(doc(hostDb(), 'games', g.id, 'board', 'live'), boardOf(report, g.state.q))
+  await setDoc(doc(hostDb(), 'games', g.id, 'board', 'live'), boardOf(report, g.state.q, { final, goal: g.game.goal }))
 }
 
 export async function endGame(g: GameDoc, keys: KeyEntry[], players: Player[], answers: Answer[]) {
-  await publishBoard(g, keys, players, answers)
+  await publishBoard(g, keys, players, answers, true)
   await updateGame(g.id, { state: { ...g.state, phase: 'ended', anchor: null }, endedAt: serverTimestamp(), locked: true })
   await updateDoc(doc(hostDb(), 'pins', g.pin), { active: false }).catch(() => {})
 }
@@ -584,13 +619,20 @@ export function watchMe(gameId: string, uid: string, fn: (p: Player | null) => v
 }
 
 /** Joins a game. Returns the clock offset measured on the way. */
-export async function joinGame(g: GameDoc, info: { nickname: string; studentId: string; custom: string; team?: number }): Promise<number> {
+export async function joinGame(g: GameDoc, info: { nickname: string; studentId: string; custom: string; team?: number; avatar?: string }): Promise<number> {
   const uid = await guestUid()
   const { db } = playApp()
   const ref = doc(db, 'games', g.id, 'players', uid)
   const sent = Date.now()
-  const { team, ...rest } = info
-  await setDoc(ref, { uid, ...rest, ...(g.game.teams >= 2 && team !== undefined ? { team } : {}), joinedAt: serverTimestamp(), approved: !g.game.approve, removed: false })
+  const { team, avatar, ...rest } = info
+  const data = { uid, ...rest, ...(g.game.teams >= 2 && team !== undefined ? { team } : {}), joinedAt: serverTimestamp(), approved: !g.game.approve, removed: false }
+  try {
+    await setDoc(ref, { ...data, ...(avatar && AVATAR_RE.test(avatar) ? { avatar } : {}) })
+  } catch (e) {
+    // Security rules published before avatars existed refuse the field: join without it (a picture is picked from the id).
+    if (!avatar || (e as { code?: string }).code !== 'permission-denied') throw e
+    await setDoc(ref, data)
+  }
   const s = await getDoc(ref)
   return offsetFrom(ms(s.data()?.joinedAt) ?? sent, sent, Date.now())
 }

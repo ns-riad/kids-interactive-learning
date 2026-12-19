@@ -381,8 +381,44 @@ show as two even tiles from one shared `ScoreCard` in `src/play/components/ui.ts
 | Other suites | `test:e2e` (now also plays the number line and both code rows of the sample spreadsheet, tapping the line), `test:e2e:teams`, `test:e2e:series`, `test:e2e:homework`: all passed |
 | Browser | Editor panels, phone preview and big-screen preview of both types at 390 px and 1280 px in English, and the played game in Bangla: no sideways scrolling, no page errors; labels thin out on a phone |
 
+## Rewards and worlds (2026-12-18)
+
+- [x] 2026-12-18 Badges (Phase 6). Nine kinds, each bronze, silver or gold, drawn with the site's medal art:
+  top three (gold for first), perfect game (at least 3 marked questions, all right), hot streak (3, 5 or 10 in
+  a row), quickest right answer (1, 3 or 5 times), climber (2, 4 or 8 places up from halfway, with at least 4
+  players), strong finish (the last 3 right), answered every question, winning team and class goal reached.
+  The host's browser works them out with the scores and puts them on the board, so players cannot give
+  themselves badges and the rules did not change. Streak and quickest can only grow, so they appear during the
+  game with a short note on the phone; the others are added when the game ends (`board.final`). The end screen
+  shows the player's badges; the host and big screen show who earned the best ones. The report's Players tab
+  and the CSV, Excel and Sheets exports gain a Badges column when anyone has one. Code: `engine/badges.ts`.
+- [x] 2026-12-18 Player pictures. 16 pictures (animals, rocket, robot and others, all lucide icons), 8 colours
+  and 5 frames (bronze to diamond). Players pick one when joining (the default is chosen from the device's id);
+  it is remembered on the device and shown in the lobby, leaderboard, podium, team lists and highlights. The
+  rules accept `avatar` only in the form `icon.colour.frame` (for example `rocket.2.0`), set once on joining.
+  Until the new rules are deployed, joining retries without the picture. Code: `engine/avatar.ts`.
+- [x] 2026-12-18 Collection and missions (`#/play/me`, linked from the live quiz home and the end screen).
+  Totals (games, right answers, badges, wins), six missions with five tiers each (games played, right answers,
+  badges collected, top-three finishes, perfect games, different badges), a badge book and the last 30 games.
+  Each game is counted once, even after a reload. Kept in this device's storage only; nothing is uploaded and no
+  account is needed. Collecting 1, 10, 25, 50 and 100 badges opens the frames. Code: `engine/collection.ts`,
+  `pages/Collection.tsx`.
+- [x] 2026-12-18 Journey worlds: meadow, ocean, space and city, each with its own landmarks, rest stops, goal,
+  title badge and ground colour; picked in the host setup when the class journey is on.
+
+### Verification: rewards and worlds (2026-12-18)
+
+| Check | Result |
+|---|---|
+| Unit tests | `badges.test.ts` 10 passed (every badge rule and its limits, ranks with ties, new badges, collection counted once, missions and frames, picture format) |
+| Rules tests | 64 passed (new: a picture of the right shape is accepted; a bad colour, HTML, a number and a later change are refused) |
+| End-to-end (`npm run test:e2e:rewards`) | Passed: a 3-question game in the ocean world; one player picks a rocket in colour 3. Quickest and streak notes appear during play; at the end that player has perfect (gold), first place, quickest, answered every question and streak; mission news appears; the host highlights show the picture; the report lists "Perfect game"; the collection page shows the game, opens the bronze frame (silver still locked) and keeps it after a reload |
+| Other suites | `test:e2e`, `test:e2e:teams`, `test:e2e:series`, `test:e2e:homework`, `test:e2e:template`: all passed |
+| Browser | Join picker, end screens, host highlights and collection page at 390 px and 1280 px in Bangla and English: no sideways scrolling, no page errors |
+
 ## Next
 
-Phase 6 (rewards and worlds). Phase 5 leftovers: a code block on other question types, and the other learning
+Phase 7 (family and classroom). Phase 6 leftovers: badges from homework and solo practice, and keeping the
+collection with a child profile. Phase 5 leftovers: a code block on other question types, and the other learning
 labs (reading, language, science, chess, social and emotional learning). Phase 3 leftover (spaced repetition)
 waits for Phase 7. See `IMPLEMENTATION_PLAN.md`.

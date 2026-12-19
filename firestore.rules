@@ -178,8 +178,10 @@ service cloud.firestore {
           return t is int && t >= 0 && t < g.game.get('teams', 0);
         }
         function validPlayer(d, g) {
-          return d.keys().hasOnly(['uid', 'nickname', 'studentId', 'custom', 'joinedAt', 'approved', 'removed', 'team'])
+          return d.keys().hasOnly(['uid', 'nickname', 'studentId', 'custom', 'joinedAt', 'approved', 'removed', 'team', 'avatar'])
             && (!('team' in d) || validTeam(d.team, g))
+            // A picture: "icon.colour.frame" (src/play/engine/avatar.ts).
+            && (!('avatar' in d) || (d.avatar is string && d.avatar.matches('^[a-z]{2,12}[.][0-7][.][0-5]$')))
             && d.uid == uid && d.joinedAt == request.time && d.removed == false
             && d.approved == (g.game.approve == false)
             && d.nickname is string && d.nickname.size() >= 2 && d.nickname.size() <= 20

@@ -1,4 +1,5 @@
 /** /play/screen/:id: full-screen view for a projector or TV. It only shows; the host console controls. */
+import { BadgeHighlights, PlayerAvatar } from '../components/Rewards'
 import { Maximize, Users } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { useEffect } from 'react'
@@ -51,7 +52,7 @@ function BigScreen() {
   const journey = (ended: boolean, big = true) =>
     g.game.journey && board?.path && (ended || board.q === q) ? (
       <div className="mx-auto w-full max-w-4xl">
-        <JourneyMap path={board.path} total={g.questions.length} per={10} ended={ended} big={big} />
+        <JourneyMap path={board.path} total={g.questions.length} per={10} ended={ended} big={big} world={g.game.world} />
       </div>
     ) : null
   const goal = (ended: boolean, big = true) =>
@@ -82,6 +83,7 @@ function BigScreen() {
           {active.map((p) => (
             <motion.li key={p.uid} initial={{ scale: 0 }} animate={{ scale: 1 }} className="flex items-center gap-2 rounded-full bg-white px-5 py-2 text-2xl font-bold shadow">
               {p.team !== undefined && <TeamDot team={p.team} size={18} />}
+              <PlayerAvatar avatar={p.avatar} uid={p.uid} size={40} />
               {p.nickname}
             </motion.li>
           ))}
@@ -142,6 +144,7 @@ function BigScreen() {
         {journey(true)}
         {board?.teams && <TeamWinner rows={board.teams} />}
         {board && <Podium rows={board.top.slice(0, 3)} lang={lang} />}
+        {board?.final && <BadgeHighlights entries={Object.values(board.all)} big />}
         {board?.teams && (
           <div className="mx-auto w-full max-w-3xl text-left">
             <TeamStandings rows={board.teams} big />

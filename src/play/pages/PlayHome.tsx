@@ -1,10 +1,10 @@
 /** /play: join a game with a PIN; grown-ups also find their quizzes, hosting and reports here. */
-import { BarChart3, FolderOpen, LogIn, Plus, Trophy } from 'lucide-react'
+import { BarChart3, FolderOpen, Library, LogIn, Plus, Trophy } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Page } from '../../components/Page'
 import { useT } from '../../i18n/useT'
-import { btnMain, card, input } from '../components/ui'
+import { btnMain, btnSoft, card, input } from '../components/ui'
 import { cleanPin, isPin } from '../engine/names'
 
 export function PlayHome() {
@@ -36,6 +36,9 @@ export function PlayHome() {
             <LogIn /> {L('যোগ দাও', 'Join')}
           </button>
           <p className="text-sm text-ink/60">{L('অ্যাকাউন্ট বা ইমেইল লাগবে না।', 'No account or email needed.')}</p>
+          <Link to="/play/me" className={btnSoft} data-collection-link>
+            <Library size={20} /> {L('আমার সংগ্রহ: ব্যাজ ও মিশন', 'My collection: badges and missions')}
+          </Link>
         </form>
 
         <section className={card}>

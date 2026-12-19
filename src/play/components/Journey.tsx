@@ -1,10 +1,11 @@
 /** Class journey (adventure mode): a winding map with a stop per question; the class earns stars together. */
 import { motion, useReducedMotion } from 'framer-motion'
-import { Castle, Compass, Flower2, Mountain, Star, Tent, TreePalm, TreePine, Waves } from 'lucide-react'
+import { Star } from 'lucide-react'
+import type { JourneyWorld } from '../engine/types'
+import { WORLDS } from './worlds'
 import { useT } from '../../i18n/useT'
 import { journeySummary, REST, stopStars, windingRows } from '../engine/journey'
 
-const LANDMARKS = [TreePine, Mountain, Waves, TreePalm, Flower2, Compass]
 const STAR_BG = ['#c9a08a', 'var(--color-sun)', 'var(--color-sky)', 'var(--color-leaf)']
 
 /**
@@ -12,7 +13,8 @@ const STAR_BG = ['#c9a08a', 'var(--color-sun)', 'var(--color-sky)', 'var(--color
  * @param total number of questions (stops on the map)
  * @param per stops per row
  */
-export function JourneyMap({ path, total, per, big, ended }: { path: number[]; total: number; per: number; big?: boolean; ended?: boolean }) {
+export function JourneyMap({ path, total, per, big, ended, world = 'meadow' }: { path: number[]; total: number; per: number; big?: boolean; ended?: boolean; world?: JourneyWorld }) {
+  const w = WORLDS[world] ?? WORLDS.meadow
   const { L, N } = useT()
   const reduce = useReducedMotion()
   const sum = journeySummary(path)
@@ -22,10 +24,16 @@ export function JourneyMap({ path, total, per, big, ended }: { path: number[]; t
   const icon = big ? 28 : 20
   // Rows of `per` cells; a cell is as wide as the map allows, and the lines run from centre to centre.
   return (
-    <div className={`w-full rounded-3xl bg-white text-left shadow-sm ${big ? 'p-6' : 'p-4'}`} data-journey={sum.stars} data-journey-stops={path.length}>
+    <div
+      className={`w-full rounded-3xl text-left shadow-sm ${big ? 'p-6' : 'p-4'}`}
+      style={{ background: w.ground }}
+      data-journey={sum.stars}
+      data-journey-stops={path.length}
+      data-journey-world={world}
+    >
       <div className={`flex flex-wrap items-center justify-between gap-x-4 gap-y-1 ${big ? 'text-3xl' : 'text-xl'}`}>
         <span className="flex items-center gap-2 font-extrabold">
-          <Compass className="shrink-0 text-tiger" size={big ? 36 : 24} />
+          <w.badge className="shrink-0 text-tiger" size={big ? 36 : 24} />
           {L('ক্লাসের অভিযান', 'Class journey')}
         </span>
         <span className="flex items-center gap-1 font-extrabold" aria-label={L(`${N(sum.stars)}টি তারা, ${N(sum.maxStars)}টির মধ্যে`, `${sum.stars} of ${sum.maxStars} stars`)}>
@@ -43,7 +51,7 @@ export function JourneyMap({ path, total, per, big, ended }: { path: number[]; t
               const rest = pct === REST
               const stars = pct !== undefined && !rest ? stopStars(pct) : 0
               const last = i === total - 1
-              const Icon = last ? Castle : rest ? Tent : LANDMARKS[i % LANDMARKS.length]
+              const Icon = last ? w.goal : rest ? w.rest : w.marks[i % w.marks.length]
               const nextInRow = (i + 1) % per !== 0 && i + 1 < total
               const down = (i + 1) % per === 0 && i < total - 1
               const lineDone = i < here

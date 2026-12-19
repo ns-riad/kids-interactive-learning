@@ -1,4 +1,5 @@
 /** Team mode views: picking a team, the host's team lobby, team standings and the winning team. */
+import { PlayerAvatar } from './Rewards'
 import { motion, useReducedMotion } from 'framer-motion'
 import { Crown, Scale, Users } from 'lucide-react'
 import { useState } from 'react'
@@ -64,7 +65,8 @@ export function TeamLobby({ players, gameId, count }: { players: Player[]; gameI
     }
   }
   const chip = (p: Player) => (
-    <li key={p.uid} className="flex items-center gap-1 rounded-full bg-white py-1 pr-1 pl-3 font-bold shadow-sm">
+    <li key={p.uid} className="flex items-center gap-1.5 rounded-full bg-white py-1 pr-1 pl-1.5 font-bold shadow-sm">
+      <PlayerAvatar avatar={p.avatar} uid={p.uid} size={26} />
       <span className="min-w-0 truncate">{p.nickname}</span>
       <select
         className="ml-auto max-w-24 rounded-full bg-cream px-2 py-1 text-sm"

@@ -28,6 +28,10 @@ Players cannot. Moving scoring to a Cloud Function (Blaze plan) would close this
 - There is no chat and players never see each other's answers, only the leaderboard (which the host can switch off).
 - The host can require approval for each player, lock the lobby and remove players.
 - Reports are visible only to the host who ran the game.
+- A player picture is a choice from a fixed list (`icon.colour.frame`); the rules refuse anything else, so it
+  cannot carry a photo, a name or a link.
+- Badges are worked out by the host and shown with the nickname only. The badge collection and missions stay in
+  the player's own browser storage and are never uploaded; "Clear collection" removes them.
 
 ## Google Sheets export
 

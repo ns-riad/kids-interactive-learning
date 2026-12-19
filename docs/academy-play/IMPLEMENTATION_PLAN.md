@@ -77,14 +77,33 @@ emotional learning, each as its own module using the shared question engine wher
 - [ ] A code block on other question types (e.g. a multiple-choice question about a program). Today a code
   question is either "what does it print" or "write the missing line".
 - [ ] The other learning labs (reading and literacy, language, science, chess, social and emotional learning) as
-  their own modules. Not started; Phase 6 comes first unless the owner reorders.
+  their own modules. Not started; Phase 7 comes first unless the owner reorders.
 - [x] Truth tables for digital logic: fill in the output column, or write an expression for a given table
   (2026-12-17).
 
-## Phase 6: rewards and worlds
+## Phase 6: rewards and worlds (done 2026-12-18)
 
 Achievements for live games, avatar items, collectibles, missions. Build on the site's existing stars, stickers
 and avatars.
+
+- [x] Badges for live games (nine kinds, bronze to gold using the site's medal art): top three, perfect game,
+  hot streak, quickest right answer, climber, strong finish, answered every question, winning team, class goal
+  reached. Worked out by the host's browser and sent on the board, so no rules change; streak and quickest
+  show during the game, the rest at the end (2026-12-18).
+- [x] New-badge notes on the phone during the game; badge shelf and mission news on the end screen; badge
+  highlights on the host and big screen; a Badges column in the report and its exports (2026-12-18).
+- [x] Player pictures: 16 pictures, 8 colours and 5 frames, picked when joining and shown in the lobby,
+  leaderboard, podium, team lists and badge highlights. Rules allow an `avatar` field of a fixed shape only
+  (2026-12-18).
+- [x] Collection page (`#/play/me`): games, right answers, badges and wins; six missions with five tiers each;
+  a badge book; recent games. Kept on the device only, no account; collecting badges opens the frames
+  (2026-12-18).
+- [x] Worlds for the class journey: meadow, ocean, space and city, each with its own landmarks, rest stops,
+  goal and colours, picked in the host setup (2026-12-18).
+- [ ] Badges from homework games and solo practice (today only live games count).
+- [ ] Keep the collection with a child profile, so it moves between devices (with Phase 7).
+- [ ] Frames are opened on the device only; they are cosmetic, so the rules do not check them.
+- [ ] Link the collection to the site's stickers and stars (for example a sticker for a mission tier).
 
 ## Phase 7: family and classroom
 

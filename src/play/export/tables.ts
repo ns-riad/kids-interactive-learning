@@ -7,6 +7,7 @@ import type { Report } from '../engine/score'
 import { SCORED, type QType } from '../engine/types'
 import type { GameDoc } from '../firebase/api'
 import { teamName } from '../engine/teams'
+import { badgeText, gameBadges } from '../engine/badges'
 
 export type Cell = string | number | boolean | null
 /** `num2`: a number with two decimals (bonus marks). */
@@ -58,6 +59,9 @@ export function reportTables(g: GameDoc, r: Report): Table[] {
   const durationMs = g.endedAt && g.createdAt ? g.endedAt - g.createdAt : null
   const started = g.logs.length ? Math.min(...g.logs.map((l) => l.startedAt)) : g.createdAt
   const players = r.players.filter((p) => !p.removed)
+  // Badges as the participants saw them: whole-game badges once the game is over.
+  const badges = gameBadges(r, { final: g.state?.phase === 'ended', goal: g.game?.goal })
+  const hasBadges = Object.values(badges).some((b) => b.length > 0)
   const hasIds = players.some((p) => p.studentId)
   const hasCustom = players.some((p) => p.custom)
   // Long answers still waiting for the teacher's mark (the column only appears while there are some).
@@ -135,6 +139,7 @@ export function reportTables(g: GameDoc, r: Report): Table[] {
       col('Completed', 'text', 10),
       col('Passed', 'text', 8),
       col('Best streak', 'int', 10),
+      ...(hasBadges ? [col('Badges', 'text', 34)] : []),
       col('Joined', 'date', 18),
       col('Last answer', 'date', 18),
     ],
@@ -157,6 +162,7 @@ export function reportTables(g: GameDoc, r: Report): Table[] {
       p.completed ? 'Yes' : 'No',
       p.passed === null ? '' : p.passed ? 'Yes' : 'No',
       p.streak,
+      ...(hasBadges ? [(badges[p.uid] ?? []).map(badgeText).join('; ')] : []),
       date(p.joinedAt)?.toLocaleString() ?? '',
       date(p.lastAt)?.toLocaleString() ?? '',
     ]),

@@ -1,4 +1,5 @@
 /** Shared pieces of the live quiz screens, in the site's own colours and shapes. */
+import { PlayerAvatar } from './Rewards'
 import { importOrReload } from '../../lib/newVersion'
 import confetti from 'canvas-confetti'
 import { motion, useReducedMotion } from 'framer-motion'
@@ -167,7 +168,7 @@ export function WordCloud({ words }: { words: { text: string; n: number }[] }) {
   )
 }
 
-export type Ranked = { uid: string; nickname: string; score: number; rank: number; last?: number; team?: number }
+export type Ranked = { uid: string; nickname: string; score: number; rank: number; last?: number; team?: number; avatar?: string }
 
 export function Leaderboard({ rows, highlight, lang }: { rows: Ranked[]; highlight?: string; lang: 'bn' | 'en' }) {
   const num = (n: number) => (lang === 'bn' ? toBnDigits(n) : String(n))
@@ -177,6 +178,7 @@ export function Leaderboard({ rows, highlight, lang }: { rows: Ranked[]; highlig
         <motion.li layout key={r.uid} className={`flex items-center gap-3 rounded-2xl px-4 py-2 text-xl shadow-sm ${r.uid === highlight ? 'bg-sun' : 'bg-white'}`}>
           <span className="w-10 text-center text-2xl font-extrabold">{num(r.rank)}</span>
           {r.team !== undefined && TEAMS[r.team] && <span aria-hidden className="size-3.5 shrink-0 rounded-full" style={{ background: TEAMS[r.team].color }} />}
+          <PlayerAvatar avatar={r.avatar} uid={r.uid} size={34} />
           <span className="min-w-0 flex-1 truncate font-bold">{r.nickname}</span>
           {r.last !== undefined && r.last > 0 && <span className="text-base text-leaf">+{num(r.last)}</span>}
           <span className="font-extrabold">{num(r.score)}</span>
@@ -208,6 +210,7 @@ export function Podium({ rows, lang }: { rows: Ranked[]; lang: 'bn' | 'en' }) {
         r ? (
           <motion.div key={r.uid} initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: [0.4, 0.8, 0][i] }} className="flex w-28 flex-col items-center gap-1 sm:w-40">
             {i === 1 && <Crown className="text-sun" size={40} fill="currentColor" />}
+            <PlayerAvatar avatar={r.avatar} uid={r.uid} size={i === 1 ? 64 : 52} />
             <span className="w-full truncate text-center text-xl font-extrabold">{r.nickname}</span>
             <span className="text-lg">{num(r.score)}</span>
             <div className={`flex w-full items-start justify-center rounded-t-3xl ${colors[i]} ${heights[i]} pt-2 text-4xl font-extrabold text-white`}>{num(r.rank)}</div>

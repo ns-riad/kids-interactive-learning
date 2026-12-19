@@ -4,6 +4,7 @@
  * /play/rhymes links still go to the Pre-school pages.
  */
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { Collection } from './pages/Collection'
 import { Editor } from './pages/Editor'
 import { HostConsole } from './pages/HostConsole'
 import { Join } from './pages/Join'
@@ -28,6 +29,7 @@ export default function PlayRoutes() {
       <Route path="join" element={<Join />} />
       <Route path="join/:pin" element={<Join />} />
       <Route path="game/:id" element={<PlayerGame />} />
+      <Route path="me" element={<Collection />} />
       <Route path="create" element={<Editor />} />
       <Route path="edit/:id" element={<Editor />} />
       <Route path="library" element={<Library />} />

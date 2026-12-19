@@ -1,5 +1,8 @@
 /** /play/game/:id: the player's own screen during a live game. Survives reloads and lost connections. */
-import { CheckCircle2, Clock, Hourglass, NotebookPen, PauseCircle, Volume2, WifiOff, XCircle } from 'lucide-react'
+import { BadgeShelf, MissionNews, NewBadgeNote, PlayerAvatar } from '../components/Rewards'
+import { newBadges, type Badge } from '../engine/badges'
+import { addGame, loadCollection, newMissionTiers, saveCollection, type MissionState } from '../engine/collection'
+import { CheckCircle2, Clock, Library, Hourglass, NotebookPen, PauseCircle, Volume2, WifiOff, XCircle } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
@@ -105,6 +108,47 @@ export function PlayerGame() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase, mine?.score, board?.players])
 
+  // Badges earned during the game: a short note for each new one. After a reload mid-game the badges already
+  // there are not announced again.
+  const [fresh, setFresh] = useState<Badge[]>([])
+  const seenBadges = useRef<Badge[] | null>(null)
+  const badgeKey = JSON.stringify(mine?.badges ?? [])
+  useEffect(() => {
+    if (!mine) return
+    if (seenBadges.current === null) seenBadges.current = q <= 0 ? [] : (mine.badges ?? [])
+    const add = phase === 'ended' ? [] : newBadges(seenBadges.current, mine.badges)
+    seenBadges.current = mine.badges ?? []
+    if (add.length) setFresh(add)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [badgeKey])
+  useEffect(() => {
+    if (!fresh.length) return
+    const t = setTimeout(() => setFresh([]), 4500)
+    return () => clearTimeout(t)
+  }, [fresh])
+
+  // At the end, once the final badges are in: keep the game in this device's collection (once per game).
+  const [news, setNews] = useState<MissionState[] | null>(null)
+  useEffect(() => {
+    if (phase !== 'ended' || !board?.final || !mine || !game || game.mode === 'homework') return
+    const before = loadCollection()
+    const after = addGame(before, {
+      gameId: game.id,
+      at: Date.now(),
+      title: game.title,
+      score: mine.score,
+      rank: mine.rank,
+      players: board.players,
+      right: mine.right ?? 0,
+      answered: mine.done ?? 0,
+      badges: mine.badges ?? [],
+    })
+    if (after === before) return
+    saveCollection(after)
+    setNews(newMissionTiers(before, after))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase, board?.final, !!mine])
+
   if (game === undefined || me === undefined)
     return (
       <Page title={L('লাইভ কুইজ', 'Live quiz')}>
@@ -169,7 +213,7 @@ export function PlayerGame() {
   const journey = (ended: boolean) =>
     game.game.journey && board?.path && (ended || board.q === q) ? (
       <div className="w-full max-w-lg">
-        <JourneyMap path={board.path} total={game.questions.length} per={5} ended={ended} />
+        <JourneyMap path={board.path} total={game.questions.length} per={5} ended={ended} world={game.game.world} />
       </div>
     ) : null
 
@@ -196,7 +240,10 @@ export function PlayerGame() {
           <CheckCircle2 size={72} className="text-leaf" />
         </motion.div>
         <p className="text-2xl">{L('তুমি খেলায় আছ!', 'You are in!')}</p>
-        <p className="rounded-3xl bg-white px-6 py-3 text-4xl font-extrabold shadow">{me.nickname}</p>
+        <p className="flex items-center gap-3 rounded-3xl bg-white px-6 py-3 text-4xl font-extrabold shadow">
+          <PlayerAvatar avatar={me.avatar} uid={me.uid} size={56} />
+          {me.nickname}
+        </p>
         {teams > 0 && (
           <div className="flex w-full max-w-sm flex-col gap-2" data-my-team={me.team ?? ''}>
             <p className="text-lg font-bold">{L('তোমার দল (শুরুর আগে বদলানো যায়)', 'Your team (you can change it before the start)')}</p>
@@ -356,7 +403,12 @@ export function PlayerGame() {
         {board?.teams && <TeamWinner rows={board.teams} />}
         {game.game.leaderboard && board && <Podium rows={board.top.slice(0, 3)} lang={lang} />}
         {mine && <ScoreCard score={mine.score} rank={mine.rank} players={board?.players} lang={lang} />}
+        {board?.final && mine && <BadgeShelf badges={mine.badges ?? []} />}
+        {news && news.length > 0 && <MissionNews items={news} />}
         {board?.teams && <TeamStandings rows={board.teams} highlight={me.team} />}
+        <button className="lift flex items-center gap-2 self-center rounded-full bg-white px-6 py-3 text-xl font-bold shadow" onClick={() => nav('/play/me')} data-my-collection>
+          <Library /> {L('আমার সংগ্রহ', 'My collection')}
+        </button>
         <button className="lift self-center rounded-full bg-tiger px-6 py-3 text-xl font-bold text-white shadow" onClick={() => nav('/play')}>
           {L('আরেকটি খেলায় যোগ দাও', 'Join another game')}
         </button>
@@ -373,6 +425,7 @@ export function PlayerGame() {
       <div data-phase={phase} data-q={q} data-sent={sent[q] !== undefined} data-approved={me.approved}>
         {body}
       </div>
+      <NewBadgeNote badges={fresh} />
     </Page>
   )
 }

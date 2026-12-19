@@ -86,6 +86,7 @@ export type PlayerRow = {
   lastAt: number | null
   /** Team mode: the player's team. */
   team?: number
+  avatar?: string
 }
 
 export type QuestionRow = {
@@ -284,6 +285,7 @@ export function buildReport(input: ReportInput): Report {
       streak: bestStreak,
       lastAt,
       ...(input.teams && validTeam(p.team, input.teams) ? { team: p.team } : {}),
+      ...(p.avatar ? { avatar: p.avatar } : {}),
     }
   })
 

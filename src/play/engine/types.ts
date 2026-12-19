@@ -240,7 +240,13 @@ export type GameSettings = {
   goal: number
   /** Adventure mode: a class journey map with a stop per question, shown after each question and at the end. */
   journey: boolean
+  /** The look of the class journey map (missing = meadow). */
+  world?: JourneyWorld
 }
+
+/** Themes for the class journey map. */
+export type JourneyWorld = 'meadow' | 'ocean' | 'space' | 'city'
+export const JOURNEY_WORLDS: JourneyWorld[] = ['meadow', 'ocean', 'space', 'city']
 
 export const defaultGameSettings: GameSettings = {
   guests: true,
@@ -310,6 +316,8 @@ export type Player = {
   removed: boolean
   /** Team mode: the player's team (0 to teams - 1). */
   team?: number
+  /** Picture as "icon.colour.frame" (engine/avatar.ts); missing = one picked from the uid. */
+  avatar?: string
 }
 
 export type Answer = {

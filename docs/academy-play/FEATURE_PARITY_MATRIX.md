@@ -101,7 +101,7 @@ The user-facing app uses its own names and original visuals. It never refers to 
 | Competitive, adventure, arcade, cooperative modes (11) | Done (Phase 4): team mode, race view, cooperative class goal, class journey (adventure map) |
 | Presenter, discussion, device-free, shared-screen family modes (11, 18) | Phase 8 |
 | Math, reading, language, chess, coding, science, SEL labs (13) | Phase 5 |
-| Learning worlds, avatars, collectibles (14, 15) | Partial on the site (avatars, stars, stickers); Phase 6 |
+| Learning worlds, avatars, collectibles (14, 15) | Done (Phase 6): badges, player pictures with frames, missions and a collection page; four journey worlds. Kept on the device; with child profiles in Phase 7 |
 | Family ecosystem, parent dashboards (16) | Site (grown-ups page, reports); Phase 7 |
 | Teacher and classroom management (17) | Site (teacher's room, class codes, teaching log); Phase 7 |
 | Custom branding (21) | Phase 8 |

@@ -3,6 +3,7 @@
  * pause, add time, end early, skip, reveal, leaderboard, next, and finally the podium and report.
  * The host's browser runs the game's steps; the server's clock and the security rules keep it fair.
  */
+import { BadgeHighlights, PlayerAvatar } from '../components/Rewards'
 import { BarChart3, Check, Copy, FastForward, Flag, Lock, LockOpen, Monitor, Pause, Play, Plus, RotateCcw, SkipForward, Square, Trophy, UserCheck, UserX, Users } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
@@ -173,7 +174,7 @@ function Console() {
   const journey = (ended: boolean) =>
     g.game.journey && board?.path && (ended || board.q === q) ? (
       <div className="mx-auto w-full max-w-3xl">
-        <JourneyMap path={board.path} total={g.questions.length} per={8} ended={ended} />
+        <JourneyMap path={board.path} total={g.questions.length} per={8} ended={ended} world={g.game.world} />
       </div>
     ) : null
 
@@ -329,6 +330,7 @@ function Console() {
         {board?.teams && <TeamStandings rows={board.teams} />}
         {board && <Podium rows={board.top.slice(0, 3)} lang={lang} />}
         {board && <Leaderboard rows={board.top.slice(3)} lang={lang} />}
+        {board?.final && <BadgeHighlights entries={Object.values(board.all)} />}
         <div className="flex flex-wrap justify-center gap-3">
           <Link to={`/play/reports/${g.id}`} className={btnMain}>
             <BarChart3 /> {L('পুরো ফলাফল ও ডাউনলোড', 'Full report and downloads')}
@@ -374,8 +376,9 @@ function PlayerList({ players, gameId, approve, title }: { players: Player[]; ga
       {title && <h3 className="mb-1 text-lg font-bold text-grape">{title}</h3>}
       <ul className="flex flex-wrap gap-2">
         {players.map((p) => (
-          <li key={p.uid} className={`flex items-center gap-1 rounded-full py-1 pr-1 pl-4 text-lg font-bold shadow-sm ${approve ? 'bg-sun/50' : 'bg-cream'}`}>
-            {p.nickname}
+          <li key={p.uid} className={`flex items-center gap-1.5 rounded-full py-1 pr-1 pl-1.5 text-lg font-bold shadow-sm ${approve ? 'bg-sun/50' : 'bg-cream'}`}>
+            <PlayerAvatar avatar={p.avatar} uid={p.uid} size={30} />
+            <span className="pr-2">{p.nickname}</span>
             {p.studentId && <span className="text-sm font-normal text-ink/60">({p.studentId})</span>}
             {approve && (
               <button

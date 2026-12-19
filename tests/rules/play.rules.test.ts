@@ -182,6 +182,17 @@ d('live quiz rules', () => {
     await assertFails(join('new5'))
   })
 
+  it('lets players join with a picture of the right shape only', async () => {
+    await seed({ phase: 'lobby' })
+    const join = (uid: string, avatar: unknown) =>
+      setDoc(doc(anon(uid), `games/g1/players/${uid}`), { uid, nickname: 'Happy Fox 12', studentId: '', custom: '', joinedAt: serverTimestamp(), approved: true, removed: false, avatar })
+    await assertSucceeds(join('a1', 'rocket.3.2'))
+    await assertFails(join('a2', 'rocket.9.2'))
+    await assertFails(join('a3', '<img src=x>'))
+    await assertFails(join('a4', 12))
+    await assertFails(updateDoc(doc(anon('a1'), 'games/g1/players/a1'), { avatar: 'cat.1.5' })) // not after joining
+  })
+
   it('lets players pick a team, change it only in the lobby, and the host move anyone', async () => {
     await seed({ phase: 'lobby' }, { game: { guests: true, approve: false, lateJoin: true, teams: 3 } })
     const join = (uid: string, team: unknown) =>

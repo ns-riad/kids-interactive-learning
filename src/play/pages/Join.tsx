@@ -1,5 +1,5 @@
 /** /play/join/:pin: find the game, choose a name, join. Guests need no account. */
-import { Dices, LogIn } from 'lucide-react'
+import { Dices, LogIn, Pencil } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Page } from '../../components/Page'
@@ -9,6 +9,9 @@ import { cleanNickname, cleanPin, generatedName, isPin } from '../engine/names'
 import { findGame, joinGame, myPlayer, playerWatchGame, type GameDoc } from '../firebase/api'
 import { TeamPicker } from '../components/Teams'
 import { reloadIfNewVersion } from '../../lib/newVersion'
+import { AvatarArt, AvatarPicker } from '../components/Rewards'
+import { AVATAR_COLORS, AVATAR_ICONS, formatAvatar, parseAvatar, saveAvatar, savedAvatar, type Avatar } from '../engine/avatar'
+import { framesOpen, loadCollection } from '../engine/collection'
 
 export const offsetKey = (gameId: string) => `khelaghor-play-offset-${gameId}`
 
@@ -94,6 +97,14 @@ function NameStep({ game, onJoined }: { game: GameDoc; onJoined: () => void }) {
   const [studentId, setStudentId] = useState('')
   const [custom, setCustom] = useState('')
   const [team, setTeam] = useState<number | undefined>(undefined)
+  // The picture last used on this device, else a random one; frames only as far as the collection has opened them.
+  const [opened] = useState(() => framesOpen(loadCollection()))
+  const [avatar, setAvatar] = useState<Avatar>(() => {
+    const s = savedAvatar()
+    const a = s ? parseAvatar(s, '') : { icon: AVATAR_ICONS[Math.floor(Math.random() * AVATAR_ICONS.length)], color: Math.floor(Math.random() * AVATAR_COLORS.length), frame: 0 }
+    return { ...a, frame: Math.min(a.frame, opened - 1) }
+  })
+  const [picking, setPicking] = useState(false)
   const teams = game.game.teams >= 2 ? game.game.teams : 0
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -128,7 +139,8 @@ function NameStep({ game, onJoined }: { game: GameDoc; onJoined: () => void }) {
     setBusy(true)
     setError('')
     try {
-      const offset = await joinGame(game, { nickname: nick, studentId: studentId.trim().slice(0, 40), custom: custom.trim().slice(0, 40), team })
+      saveAvatar(formatAvatar(avatar))
+      const offset = await joinGame(game, { nickname: nick, studentId: studentId.trim().slice(0, 40), custom: custom.trim().slice(0, 40), team, avatar: formatAvatar(avatar) })
       sessionStorage.setItem(offsetKey(game.id), String(offset))
       onJoined()
     } catch (e) {
@@ -166,6 +178,16 @@ function NameStep({ game, onJoined }: { game: GameDoc; onJoined: () => void }) {
         )}
       </label>
       {generated && <p className="text-sm text-ink/60">{L('নিরাপদ থাকতে আসল নামের বদলে মজার নাম।', 'A fun name instead of your real one, to stay safe.')}</p>}
+      <div className="flex flex-col gap-2">
+        <div className="flex items-center gap-3">
+          <AvatarArt a={avatar} size={48} />
+          <span className="flex-1 text-lg font-bold">{L('তোমার ছবি', 'Your picture')}</span>
+          <button type="button" className={btnSoft} onClick={() => setPicking((p) => !p)} aria-expanded={picking} data-avatar-change>
+            <Pencil size={18} /> {picking ? L('ঠিক আছে', 'Done') : L('বদলাও', 'Change')}
+          </button>
+        </div>
+        {picking && <AvatarPicker value={avatar} onChange={setAvatar} framesOpen={opened} />}
+      </div>
       {game.game.identity === 'studentId' && (
         <label className="flex flex-col gap-1 text-lg font-bold">
           {L('শিক্ষার্থী আইডি / রোল', 'Student ID or roll number')}

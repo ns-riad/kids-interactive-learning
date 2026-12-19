@@ -3,7 +3,8 @@ import { GOAL_CHOICES } from '../engine/goal'
 import { CalendarClock, Play, Radio, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useT } from '../../i18n/useT'
-import { defaultGameSettings, HOMEWORK_HOURS, type GameSettings, type IdentityMode } from '../engine/types'
+import { defaultGameSettings, HOMEWORK_HOURS, JOURNEY_WORLDS, type GameSettings, type IdentityMode, type JourneyWorld } from '../engine/types'
+import { WORLDS } from './worlds'
 import { btnMain, btnSoft, input } from './ui'
 import { mySeries, type SeriesDoc } from '../firebase/api'
 
@@ -193,6 +194,32 @@ export function HostSetup({
                 'journey',
                 L('ক্লাসের অভিযান', 'Class journey'),
                 L('প্রতিটি প্রশ্ন মানচিত্রের একটি থামা; যত বেশি জন ঠিক বলবে, থামায় তত তারা।', 'Each question is a stop on a map; the more of the class gets it right, the more stars it earns.'),
+              )}
+              {gs.journey && (
+                <div className="flex flex-col gap-1 sm:col-span-2" role="radiogroup" aria-label={L('অভিযানের জগৎ', 'Journey world')}>
+                  <span className="font-bold">{L('অভিযানের জগৎ', 'Journey world')}</span>
+                  <div className="flex flex-wrap gap-2">
+                    {JOURNEY_WORLDS.map((w) => {
+                      const Icon = WORLDS[w].badge
+                      const on = (gs.world ?? 'meadow') === w
+                      const name: Record<JourneyWorld, string> = { meadow: L('মাঠ ও বন', 'Meadow'), ocean: L('সাগর', 'Ocean'), space: L('মহাকাশ', 'Space'), city: L('শহর', 'City') }
+                      return (
+                        <button
+                          key={w}
+                          type="button"
+                          role="radio"
+                          aria-checked={on}
+                          className={`lift flex items-center gap-2 rounded-full px-4 py-2 font-bold shadow-sm ${on ? 'bg-ink text-white' : ''}`}
+                          style={on ? undefined : { background: WORLDS[w].ground }}
+                          onClick={() => set('world', w)}
+                          data-world={w}
+                        >
+                          <Icon size={20} /> {name[w]}
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
               )}
               {toggle('lockWhenAllAnswered', L('সবাই উত্তর দিলে প্রশ্ন বন্ধ', 'Close when everyone has answered'), L('সময় শেষের আগেই ফলাফল দেখাও।', 'Show results without waiting for the timer.'))}
               {toggle('autoAdvance', L('নিজে থেকে এগোবে', 'Move on automatically'), L('ফলাফল আর স্কোর কয়েক সেকেন্ড দেখিয়ে পরের প্রশ্নে যাবে।', 'Show results and scores for a few seconds, then go on.'))}

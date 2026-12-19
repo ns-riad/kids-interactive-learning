@@ -21,7 +21,8 @@
     "test:e2e:teams": "node tests/e2e/teams.e2e.mjs",
     "test:e2e:series": "node tests/e2e/series.e2e.mjs",
     "report": "node scripts/progress-report.mjs",
-    "test:e2e:template": "node tests/e2e/template.e2e.mjs"
+    "test:e2e:template": "node tests/e2e/template.e2e.mjs",
+    "test:e2e:rewards": "node tests/e2e/rewards.e2e.mjs"
   },
   "dependencies": {
     "@fontsource/baloo-da-2": "^5.3.1",
