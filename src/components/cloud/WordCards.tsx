@@ -1,4 +1,4 @@
-import { BookOpen, Layers, Pencil, Plus, Save, Trash2, Type, Volume2, X } from 'lucide-react'
+import { BookOpen, ChevronDown, Layers, Pencil, Plus, Save, Trash2, Type, Volume2, X } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { bookById, books, lessonsOf } from '../../content/curriculum'
@@ -112,33 +112,39 @@ export function WordCards() {
         )}
       </p>
 
-      <div className="mt-3 flex flex-wrap gap-2">
-        <select value={bookId} onChange={(e) => chooseBook(e.target.value as BookId)} className="rounded-full border-2 border-ink/15 bg-white px-3 py-1 text-lg">
-          {books.map((b) => (
-            <option key={b.id} value={b.id}>
-              {pick(subjectStyle[b.subject].title)} · {pick(classTitle(b.classNo))}
-            </option>
-          ))}
-        </select>
-        <select
-          value={lesson.no}
-          onChange={(e) => {
-            setNo(Number(e.target.value))
-            setDraft(blank(draft.lang))
-          }}
-          className="w-full min-w-0 rounded-full border-2 border-ink/15 bg-white px-3 py-1 text-lg sm:w-auto sm:flex-1"
-        >
-          {lessons.map((l) => {
-            const n = perLesson.get(l.id)
-            return (
-              <option key={l.id} value={l.no}>
-                {lessonTitle(l, L, N, pick)}
-                {n ? ` (${N(n)})` : ''}
+      <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
+        <label className="relative w-full">
+          <select value={bookId} onChange={(e) => chooseBook(e.target.value as BookId)} className="w-full appearance-none rounded-2xl border-2 border-ink/15 bg-white py-2 pr-9 pl-4 text-base font-bold focus:border-sky focus:outline-none">
+            {books.map((b) => (
+              <option key={b.id} value={b.id}>
+                {pick(subjectStyle[b.subject].title)} · {pick(classTitle(b.classNo))}
               </option>
-            )
-          })}
-        </select>
-        <Link to={`/book/${book.id}/${lesson.no}`} className="lift flex items-center gap-2 rounded-full bg-cream px-4 py-1 text-lg font-bold shadow">
+            ))}
+          </select>
+          <ChevronDown size={18} className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-ink/60" />
+        </label>
+        <label className="relative w-full">
+          <select
+            value={lesson.no}
+            onChange={(e) => {
+              setNo(Number(e.target.value))
+              setDraft(blank(draft.lang))
+            }}
+            className="w-full appearance-none rounded-2xl border-2 border-ink/15 bg-white py-2 pr-9 pl-4 text-base font-bold focus:border-sky focus:outline-none"
+          >
+            {lessons.map((l) => {
+              const n = perLesson.get(l.id)
+              return (
+                <option key={l.id} value={l.no}>
+                  {lessonTitle(l, L, N, pick)}
+                  {n ? ` (${N(n)})` : ''}
+                </option>
+              )
+            })}
+          </select>
+          <ChevronDown size={18} className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-ink/60" />
+        </label>
+        <Link to={`/book/${book.id}/${lesson.no}`} className="lift flex w-full items-center justify-center gap-2 rounded-2xl bg-cream px-4 py-2 text-base font-bold shadow">
           <BookOpen size={18} /> {L('পাঠ খুলি', 'Open lesson')}
         </Link>
       </div>
@@ -179,21 +185,21 @@ export function WordCards() {
         }}
       >
         <p className="text-lg font-bold">{draft.id ? L('কার্ড বদলাই', 'Edit the card') : L('নতুন কার্ড', 'New card')}</p>
-        <div className="flex flex-wrap gap-2">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_auto]">
           <input
             value={draft.word}
             onChange={(e) => setDraft({ ...draft, word: e.target.value })}
             maxLength={40}
             required
             placeholder={L('শব্দ, যেমন: কলা', 'Word, e.g. banana')}
-            className={`${input} flex-1`}
+            className={`${input} w-full`}
             aria-label={L('শব্দ', 'Word')}
           />
           <button
             type="button"
             disabled={!draft.word.trim()}
             onClick={() => void speak(draft.word.trim(), draft.lang)}
-            className="lift flex items-center gap-2 rounded-full bg-sun px-4 py-2 text-lg font-bold shadow disabled:opacity-40"
+            className="lift flex w-full items-center justify-center gap-2 rounded-full bg-sun px-5 py-2 text-lg font-bold shadow disabled:opacity-40"
           >
             <Volume2 size={20} /> {L('শুনি', 'Listen')}
           </button>
@@ -255,12 +261,12 @@ export function WordCards() {
             'Without a picture, the question asks to pick the word from the lesson’s other cards (needs at least two cards).',
           )}
         </p>
-        <div className="flex flex-wrap gap-2">
-          <button disabled={busy || !draft.word.trim()} className="lift flex items-center gap-2 rounded-full bg-leaf px-6 py-2 text-lg font-bold text-white shadow disabled:opacity-40">
+        <div className={`grid gap-2 ${draft.id ? 'sm:grid-cols-2' : ''}`}>
+          <button disabled={busy || !draft.word.trim()} className="lift flex w-full items-center justify-center gap-2 rounded-full bg-leaf px-6 py-2.5 text-lg font-bold text-white shadow disabled:opacity-40">
             {draft.id ? <Save size={20} /> : <Plus size={20} />} {draft.id ? L('রাখুন', 'Save') : L('কার্ড যোগ করুন', 'Add card')}
           </button>
           {draft.id && (
-            <button type="button" onClick={() => setDraft(blank(draft.lang))} className="rounded-full bg-white px-5 py-2 text-lg font-bold shadow">
+            <button type="button" onClick={() => setDraft(blank(draft.lang))} className="w-full rounded-full bg-white px-5 py-2.5 text-lg font-bold shadow">
               {L('থাক', 'Cancel')}
             </button>
           )}

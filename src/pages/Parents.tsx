@@ -111,7 +111,7 @@ function ParentDashboard() {
           <ChevronRight className="shrink-0" />
         </Link>
 
-        <section className={`${card} flex flex-col`}>
+        <section className={`${card} flex flex-col md:col-span-2`}>
           <div>
             <h2 className={h2}>
               <Users className="text-sky" /> {L('শিক্ষার্থীরা', 'Learners')}
@@ -201,7 +201,7 @@ function ParentDashboard() {
           </Link>
         </section>
 
-        <section className={`${card} flex flex-col`}>
+        <section id="progress-report" className={`${card} flex flex-col md:col-span-2`}>
           <h2 className={h2}>
             <BarChart3 className="text-tiger" /> {L('অগ্রগতির খবর', 'Progress report')}
           </h2>
@@ -586,30 +586,32 @@ export function Report({ profile }: { profile: Profile }) {
         <h3 className="flex items-center gap-2 text-xl font-bold">
           <BookOpen size={20} /> {L('বই', 'Books')}
         </h3>
-        {visibleBooks.map(({ book: b, progress: p }) => {
-          const s = subjectStyle[b.subject]
-          return (
-            <div key={b.id} className="mt-2">
-              <div className="flex justify-between text-base">
-                <span>
-                  {pick(s.title)} · {pick(classTitle(b.classNo))}
-                </span>
-                <span>
-                  {N(p.done)}/{N(p.total)}
-                  {p.mastery !== null && p.mastery > 0 && (
-                    <span className="text-ink/50">
-                      {' '}
-                      · {L('শেখা', 'learned')} {N(Math.round(p.mastery * 100))}%
-                    </span>
-                  )}
-                </span>
+        <div className="mt-2 grid gap-x-6 gap-y-2 md:grid-cols-2">
+          {visibleBooks.map(({ book: b, progress: p }) => {
+            const s = subjectStyle[b.subject]
+            return (
+              <div key={b.id}>
+                <div className="flex justify-between text-base">
+                  <span>
+                    {pick(s.title)} · {pick(classTitle(b.classNo))}
+                  </span>
+                  <span>
+                    {N(p.done)}/{N(p.total)}
+                    {p.mastery !== null && p.mastery > 0 && (
+                      <span className="text-ink/50">
+                        {' '}
+                        · {L('শেখা', 'learned')} {N(Math.round(p.mastery * 100))}%
+                      </span>
+                    )}
+                  </span>
+                </div>
+                <div className="mt-1 h-2.5 overflow-hidden rounded-full bg-cream">
+                  <div className={`h-full rounded-full ${s.bg}`} style={{ width: `${p.share * 100}%` }} />
+                </div>
               </div>
-              <div className="mt-1 h-2.5 overflow-hidden rounded-full bg-cream">
-                <div className={`h-full rounded-full ${s.bg}`} style={{ width: `${p.share * 100}%` }} />
-              </div>
-            </div>
-          )
-        })}
+            )
+          })}
+        </div>
         {bookRows.length > focusedBooks.length && (
           <button
             type="button"
@@ -625,48 +627,50 @@ export function Report({ profile }: { profile: Profile }) {
         <ClipboardList size={20} /> {L('পুরো গ্রেডবুক', 'Full gradebook')}
       </Link>
 
-      <div>
-        <h3 className="text-xl font-bold">{L('সাম্প্রতিক কুইজ', 'Recent quizzes')}</h3>
-        {recent.length === 0 && <p className="text-ink/60">{L('এখনো কোনো কুইজ খেলা হয়নি।', 'No quizzes yet.')}</p>}
-        <ul>
-          {recent.map((r, i) => {
-            const l = r.lessonId ? lessonById(r.lessonId) : undefined
-            const game = r.lessonId ? activityOfTeach(r.lessonId) : undefined
-            const acc = r.asked ? r.firstTry / r.asked : 0
-            return (
-              <li key={i} className="flex justify-between gap-2 border-b border-ink/5 py-1 text-lg">
-                <span className="truncate">
-                  {date(r.at)} · {l ? pick(l.title) : game ? `${pick(classTitle(0))}: ${pick(game.title)}` : L('দৈনিক অনুশীলন', 'Daily review')}
-                </span>
-                <span className="shrink-0 font-bold">
-                  {N(r.firstTry)}/{N(r.asked)} · {gradeFor(acc)}
-                </span>
-              </li>
-            )
-          })}
-        </ul>
-      </div>
+      <div className="grid gap-4 md:grid-cols-2 md:gap-6">
+        <div className="rounded-2xl border border-ink/10 bg-cream/35 p-3.5">
+          <h3 className="text-xl font-bold">{L('সাম্প্রতিক কুইজ', 'Recent quizzes')}</h3>
+          {recent.length === 0 && <p className="mt-1 text-ink/60">{L('এখনো কোনো কুইজ খেলা হয়নি।', 'No quizzes yet.')}</p>}
+          <ul className="mt-1">
+            {recent.map((r, i) => {
+              const l = r.lessonId ? lessonById(r.lessonId) : undefined
+              const game = r.lessonId ? activityOfTeach(r.lessonId) : undefined
+              const acc = r.asked ? r.firstTry / r.asked : 0
+              return (
+                <li key={i} className="flex justify-between gap-2 border-b border-ink/5 py-1.5 text-base last:border-b-0">
+                  <span className="truncate">
+                    {date(r.at)} · {l ? pick(l.title) : game ? `${pick(classTitle(0))}: ${pick(game.title)}` : L('দৈনিক অনুশীলন', 'Daily review')}
+                  </span>
+                  <span className="shrink-0 font-bold">
+                    {N(r.firstTry)}/{N(r.asked)} · {gradeFor(acc)}
+                  </span>
+                </li>
+              )
+            })}
+          </ul>
+        </div>
 
-      <div>
-        <h3 className="text-xl font-bold">{L('যেগুলো কঠিন লাগছে', 'Finding these hard')}</h3>
-        {hard.length === 0 && <p className="text-ink/60">{L('এখনো কিছু নেই।', 'Nothing yet.')}</p>}
-        <ul>
-          {hard.map(([id, c]) => {
-            const q = quizItemById(id) ?? cardQuizItemById(id)
-            const l = lessonById(lessonIdOfItem(id))
-            const game = activityOfTeach(lessonIdOfItem(id))
-            if (!q) return null
-            return (
-              <li key={id} className="flex justify-between gap-2 border-b border-ink/5 py-1 text-lg">
-                <span className="truncate">{q.show?.text ?? q.choices[q.answer].text ?? pick(q.prompt)}</span>
-                <span className="shrink-0 text-ink/60">
-                  {l ? L(`পাঠ ${N(l.no)}`, `Lesson ${l.no}`) : game ? pick(game.title) : ''} · {N(c.lapses)}
-                  {L('বার ভুল', ' misses')}
-                </span>
-              </li>
-            )
-          })}
-        </ul>
+        <div className="rounded-2xl border border-ink/10 bg-cream/35 p-3.5">
+          <h3 className="text-xl font-bold">{L('যেগুলো কঠিন লাগছে', 'Finding these hard')}</h3>
+          {hard.length === 0 && <p className="mt-1 text-ink/60">{L('এখনো কিছু নেই।', 'Nothing yet.')}</p>}
+          <ul className="mt-1">
+            {hard.map(([id, c]) => {
+              const q = quizItemById(id) ?? cardQuizItemById(id)
+              const l = lessonById(lessonIdOfItem(id))
+              const game = activityOfTeach(lessonIdOfItem(id))
+              if (!q) return null
+              return (
+                <li key={id} className="flex justify-between gap-2 border-b border-ink/5 py-1.5 text-base last:border-b-0">
+                  <span className="truncate">{q.show?.text ?? q.choices[q.answer].text ?? pick(q.prompt)}</span>
+                  <span className="shrink-0 text-ink/60">
+                    {l ? L(`পাঠ ${N(l.no)}`, `Lesson ${l.no}`) : game ? pick(game.title) : ''} · {N(c.lapses)}
+                    {L('বার ভুল', ' misses')}
+                  </span>
+                </li>
+              )
+            })}
+          </ul>
+        </div>
       </div>
     </div>
   )

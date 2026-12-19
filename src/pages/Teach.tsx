@@ -1,7 +1,6 @@
-import { BarChart3, BookOpen, Copy, GraduationCap, NotebookPen, Play, Plus, Radio, Square, Trash2, Users } from 'lucide-react'
+import { BarChart3, BookOpen, ChevronDown, Copy, GraduationCap, NotebookPen, Play, Plus, Radio, Square, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Avatar } from '../components/Avatar'
 import { AccountCard } from '../components/cloud/AccountCard'
 import { WordCards } from '../components/cloud/WordCards'
 import { authMessage } from '../components/cloud/authMessage'
@@ -16,7 +15,6 @@ import { lessonTitle } from '../lib/learning'
 import { useProgress, useStore } from '../lib/progress/ProgressContext'
 import { lessonPath, preTeachId, PRE, setTeaching, teachLabel, useTeaching } from '../lib/teaching'
 import { activities, modules } from '../content/activities'
-import { Report } from './Parents'
 
 const card = 'rounded-[2rem] bg-white p-5 shadow'
 const h2 = 'flex items-center gap-2 text-2xl font-extrabold'
@@ -81,7 +79,6 @@ function TeachRoom() {
           <LiveQuiz />
           <Classes classes={classes} onChange={reload} />
           <Delivery sessions={sessions} onChange={reload} />
-          <Students />
           <WordCards />
         </div>
       )}
@@ -101,55 +98,57 @@ function Classes({ classes, onChange }: { classes: ClassDoc[]; onChange: () => P
   const studentsIn = (code: string) => data.profiles.filter((p) => meta?.classCodes[p.id]?.includes(code))
 
   return (
-    <section className={card}>
-      <h2 className={h2}>
-        <GraduationCap className="text-grape" /> {L('আমার ক্লাস', 'My classes')}
-      </h2>
-      <p className="mt-1 text-lg text-ink/70">
-        {L(
-          'ক্লাস কোডটি শিশুর মা-বাবাকে দিন। তাঁরা "অভিভাবকের নিয়ন্ত্রণ" পাতায় শিশুর নামের নিচে কোডটি লিখলে শিশুটি আপনার শিক্ষার্থী হবে।',
-          'Give the class code to a child’s parent. When they type it under the child’s name on their "Parental Control" page, the child becomes your student.',
-        )}
-      </p>
-      <ul className="mt-3 flex flex-col gap-2">
-        {classes.map((c) => {
-          const kids = studentsIn(c.code)
-          return (
-            <li key={c.code} className="rounded-2xl bg-cream/60 p-3">
-              <div className="flex flex-wrap items-center gap-3">
-                <span className="flex-1 text-xl font-bold">{c.name}</span>
-                <span className="rounded-xl bg-white px-3 py-1 font-mono text-2xl font-extrabold tracking-widest shadow-sm">{c.code}</span>
-                <button
-                  onClick={() => {
-                    void navigator.clipboard?.writeText(c.code)
-                    setCopied(c.code)
-                  }}
-                  className="lift rounded-full bg-white p-2 shadow"
-                  aria-label={L('কোড কপি', 'Copy code')}
-                >
-                  <Copy size={18} />
-                </button>
-                <button
-                  onClick={() => {
-                    if (!confirm(L('ক্লাসটি মুছবেন? নতুন কেউ এই কোডে যোগ দিতে পারবে না। আগে যোগ দেওয়া শিক্ষার্থীরা থাকবে।', 'Delete this class? Nobody new can join with the code. Students who already joined stay.'))) return
-                    void cloud.fb().then((fb) => fb.deleteClass(c.code)).then(onChange)
-                  }}
-                  className="lift rounded-full bg-white p-2 text-berry shadow"
-                  aria-label={L('মুছুন', 'Delete')}
-                >
-                  <Trash2 size={18} />
-                </button>
-              </div>
-              {copied === c.code && <p className="text-sm text-leaf">{L('কপি হয়েছে', 'Copied')}</p>}
-              <p className="mt-1 text-ink/70">
-                {kids.length === 0 ? L('এখনো কেউ যোগ দেয়নি।', 'No students yet.') : `${N(kids.length)} ${L('জন', kids.length === 1 ? 'student' : 'students')}: ${kids.map((k) => k.name).join(', ')}`}
-              </p>
-            </li>
-          )
-        })}
-      </ul>
+    <section className={`${card} flex flex-col justify-between gap-4`}>
+      <div>
+        <h2 className={h2}>
+          <GraduationCap className="text-grape" /> {L('আমার ক্লাস', 'My classes')}
+        </h2>
+        <p className="mt-1 text-lg text-ink/70">
+          {L(
+            'ক্লাস কোডটি শিশুর মা-বাবাকে দিন। তাঁরা "অভিভাবকের নিয়ন্ত্রণ" পাতায় শিশুর নামের নিচে কোডটি লিখলে শিশুটি আপনার শিক্ষার্থী হবে।',
+            'Give the class code to a child’s parent. When they type it under the child’s name on their "Parental Control" page, the child becomes your student.',
+          )}
+        </p>
+        <ul className="mt-3 flex flex-col gap-2">
+          {classes.map((c) => {
+            const kids = studentsIn(c.code)
+            return (
+              <li key={c.code} className="rounded-2xl border border-ink/10 bg-cream/40 p-3">
+                <div className="flex flex-wrap items-center gap-3">
+                  <span className="flex-1 text-xl font-bold">{c.name}</span>
+                  <span className="rounded-xl bg-white px-3 py-1 font-mono text-2xl font-extrabold tracking-widest shadow-sm">{c.code}</span>
+                  <button
+                    onClick={() => {
+                      void navigator.clipboard?.writeText(c.code)
+                      setCopied(c.code)
+                    }}
+                    className="lift rounded-full bg-white p-2 shadow"
+                    aria-label={L('কোড কপি', 'Copy code')}
+                  >
+                    <Copy size={18} />
+                  </button>
+                  <button
+                    onClick={() => {
+                      if (!confirm(L('ক্লাসটি মুছবেন? নতুন কেউ এই কোডে যোগ দিতে পারবে না। আগে যোগ দেওয়া শিক্ষার্থীরা থাকবে।', 'Delete this class? Nobody new can join with the code. Students who already joined stay.'))) return
+                      void cloud.fb().then((fb) => fb.deleteClass(c.code)).then(onChange)
+                    }}
+                    className="lift rounded-full bg-white p-2 text-berry shadow"
+                    aria-label={L('মুছুন', 'Delete')}
+                  >
+                    <Trash2 size={18} />
+                  </button>
+                </div>
+                {copied === c.code && <p className="text-sm text-leaf">{L('কপি হয়েছে', 'Copied')}</p>}
+                <p className="mt-1 text-ink/70">
+                  {kids.length === 0 ? L('এখনো কেউ যোগ দেয়নি।', 'No students yet.') : `${N(kids.length)} ${L('জন', kids.length === 1 ? 'student' : 'students')}: ${kids.map((k) => k.name).join(', ')}`}
+                </p>
+              </li>
+            )
+          })}
+        </ul>
+      </div>
       <form
-        className="mt-3 flex flex-wrap gap-2"
+        className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_auto]"
         onSubmit={(e) => {
           e.preventDefault()
           if (!name.trim()) return
@@ -166,10 +165,10 @@ function Classes({ classes, onChange }: { classes: ClassDoc[]; onChange: () => P
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder={L('ক্লাসের নাম, যেমন: বিকেলের পড়া', 'Class name, e.g. Evening lessons')}
-          className="min-w-0 flex-1 rounded-full border-2 border-ink/15 px-4 py-2 text-lg"
+          className="w-full min-w-0 rounded-full border-2 border-ink/15 bg-white px-4 py-2 text-lg"
           maxLength={60}
         />
-        <button disabled={busy || !name.trim()} className="lift flex items-center gap-2 rounded-full bg-grape px-5 py-2 text-lg font-bold text-white shadow disabled:opacity-40">
+        <button disabled={busy || !name.trim()} className="lift flex w-full items-center justify-center gap-2 rounded-full bg-grape px-5 py-2 text-lg font-bold text-white shadow disabled:opacity-40">
           <Plus size={20} /> {L('নতুন ক্লাস', 'New class')}
         </button>
       </form>
@@ -219,7 +218,11 @@ function TeachNow({ onSaved }: { onSaved: () => Promise<void> }) {
     return [...ids]
   }
 
-  const toggleChild = (id: string) => setChildIds((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]))
+  const allSelected = data.profiles.length > 1 && childIds.length === data.profiles.length
+  const selectedLearner = allSelected ? '__all__' : (childIds[0] ?? '')
+  const selectLearner = (val: string) => {
+    setChildIds(val === '__all__' ? data.profiles.map((p) => p.id) : val ? [val] : [])
+  }
   const addLesson = (id: string) => {
     if (!id) return
     setLessonIds((x) => (x.includes(id) ? x : [...x, id]))
@@ -278,78 +281,96 @@ function TeachNow({ onSaved }: { onSaved: () => Promise<void> }) {
       </h2>
 
       <p className="mt-2 text-lg font-bold">{L('১. কাকে পড়াচ্ছেন?', '1. Who are you teaching?')}</p>
-      <div className="mt-1 flex flex-wrap gap-2">
-        {data.profiles.map((p) => (
-          <button
-            key={p.id}
-            onClick={() => toggleChild(p.id)}
-            className={`flex items-center gap-2 rounded-full py-1 pl-1 pr-4 text-lg font-bold shadow ${childIds.includes(p.id) ? 'bg-ink text-white' : 'bg-cream'}`}
+      {data.profiles.length > 0 ? (
+        <label className="relative mt-2 block w-full">
+          <select
+            value={selectedLearner}
+            onChange={(e) => selectLearner(e.target.value)}
+            aria-label={L('কাকে পড়াচ্ছেন?', 'Who are you teaching?')}
+            className="w-full appearance-none rounded-2xl border-2 border-ink/15 bg-white py-2 pr-10 pl-4 text-base font-bold focus:border-sky focus:outline-none"
           >
-            <Avatar profile={p} size={32} /> {p.name || L('শিক্ষার্থী', 'Learner')}
-          </button>
-        ))}
-        {data.profiles.length === 0 && <p className="text-ink/60">{L('এখনো কোনো শিক্ষার্থী নেই।', 'No learners yet.')}</p>}
-      </div>
+            {data.profiles.length > 1 && (
+              <option value="__all__">
+                {L(`সব শিক্ষার্থী (${N(data.profiles.length)})`, `All learners (${data.profiles.length})`)}
+              </option>
+            )}
+            {data.profiles.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name || L('শিক্ষার্থী', 'Learner')} · {pick(classTitle(p.classNo))}
+              </option>
+            ))}
+          </select>
+          <ChevronDown size={18} className="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-ink/60" />
+        </label>
+      ) : (
+        <p className="mt-1 text-ink/60">{L('এখনো কোনো শিক্ষার্থী নেই।', 'No learners yet.')}</p>
+      )}
 
       <p className="mt-4 text-lg font-bold">{L('২. কোন পাঠ পড়াবেন?', '2. Which lessons?')}</p>
       {lessonChips}
-      <div className="mt-2 flex flex-wrap gap-2">
-        <select value={bookId} onChange={(e) => setBookId(e.target.value)} className="rounded-full border-2 border-ink/15 bg-white px-3 py-1 text-lg">
-          <option value="preschool">{pick(classTitle(0))}</option>
-          {books.map((b) => (
-            <option key={b.id} value={b.id}>
-              {pick(subjectStyle[b.subject].title)} · {pick(classTitle(b.classNo))}
-            </option>
-          ))}
-        </select>
-        <select
-          value={pickLesson}
-          onChange={(e) => {
-            addLesson(e.target.value)
-            setPickLesson('')
-          }}
-          className="min-w-0 max-w-full flex-1 rounded-full border-2 border-ink/15 bg-white px-3 py-1 text-lg"
-        >
-          <option value="">{book ? L('পাঠ বাছুন (যোগ হবে)', 'Choose a lesson to add') : L('খেলা বাছুন (যোগ হবে)', 'Choose a game to add')}</option>
-          {book
-            ? lessonsOf(book).map((l) => (
-                <option key={l.id} value={l.id}>
-                  {lessonTitle(l, L, N, pick)}
-                </option>
-              ))
-            : modules.map((m) => (
-                <optgroup key={m.id} label={pick(m.title)}>
-                  {activities
-                    .filter((a) => a.module === m.id)
-                    .map((a) => (
-                      <option key={a.id} value={preTeachId(a.id)}>
-                        {pick(a.title)}
-                      </option>
-                    ))}
-                </optgroup>
-              ))}
-        </select>
+      <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <label className="relative w-full">
+          <select value={bookId} onChange={(e) => setBookId(e.target.value)} className="w-full appearance-none rounded-2xl border-2 border-ink/15 bg-white py-2 pr-9 pl-4 text-base font-bold focus:border-sky focus:outline-none">
+            <option value="preschool">{pick(classTitle(0))}</option>
+            {books.map((b) => (
+              <option key={b.id} value={b.id}>
+                {pick(subjectStyle[b.subject].title)} · {pick(classTitle(b.classNo))}
+              </option>
+            ))}
+          </select>
+          <ChevronDown size={18} className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-ink/60" />
+        </label>
+        <label className="relative w-full">
+          <select
+            value={pickLesson}
+            onChange={(e) => {
+              addLesson(e.target.value)
+              setPickLesson('')
+            }}
+            className="w-full appearance-none rounded-2xl border-2 border-ink/15 bg-white py-2 pr-9 pl-4 text-base font-bold focus:border-sky focus:outline-none"
+          >
+            <option value="">{book ? L('পাঠ বাছুন (যোগ হবে)', 'Choose a lesson to add') : L('খেলা বাছুন (যোগ হবে)', 'Choose a game to add')}</option>
+            {book
+              ? lessonsOf(book).map((l) => (
+                  <option key={l.id} value={l.id}>
+                    {lessonTitle(l, L, N, pick)}
+                  </option>
+                ))
+              : modules.map((m) => (
+                  <optgroup key={m.id} label={pick(m.title)}>
+                    {activities
+                      .filter((a) => a.module === m.id)
+                      .map((a) => (
+                        <option key={a.id} value={preTeachId(a.id)}>
+                          {pick(a.title)}
+                        </option>
+                      ))}
+                  </optgroup>
+                ))}
+          </select>
+          <ChevronDown size={18} className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-ink/60" />
+        </label>
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center gap-3">
+      <div className="mt-4">
         {!session ? (
-          <button onClick={start} className="lift flex items-center gap-2 rounded-full bg-leaf px-6 py-3 text-xl font-bold text-white shadow">
+          <button onClick={start} className="lift flex w-full items-center justify-center gap-2 rounded-full bg-leaf px-6 py-3 text-xl font-bold text-white shadow">
             <Play size={22} /> {lessonIds.length ? L('পড়ানো শুরু, পাঠ খুলি', 'Start teaching and open the lesson') : L('পড়ানো শুরু', 'Start teaching')}
           </button>
         ) : (
-          <>
-            <span className="text-xl font-bold">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 sm:items-center">
+            <span className="text-center text-xl font-bold sm:text-left">
               {L('চলছে', 'Teaching for')} {N(elapsed)} {L('মিনিট', 'min')}
             </span>
             {lessonIds[0] && (
-              <Link to={lessonPath(lessonIds[0])} className="lift flex items-center gap-2 rounded-full bg-grape px-5 py-2 text-lg font-bold text-white shadow">
+              <Link to={lessonPath(lessonIds[0])} className="lift flex w-full items-center justify-center gap-2 rounded-full bg-grape px-5 py-2.5 text-lg font-bold text-white shadow">
                 <BookOpen size={20} /> {L('পাঠে ফিরে যাই', 'Back to the lesson')}
               </Link>
             )}
-            <button onClick={finish} className="lift flex items-center gap-2 rounded-full bg-berry px-5 py-2 text-lg font-bold text-white shadow">
+            <button onClick={finish} className="lift flex w-full items-center justify-center gap-2 rounded-full bg-berry px-5 py-2.5 text-lg font-bold text-white shadow">
               <Square size={18} /> {L('শেষ', 'Finish')}
             </button>
-          </>
+          </div>
         )}
       </div>
       <p className="mt-1 text-ink/60">
@@ -408,11 +429,9 @@ function TeachNow({ onSaved }: { onSaved: () => Promise<void> }) {
           placeholder={L('নোট (ইচ্ছা হলে): কী ভালো হলো, কোথায় কঠিন লাগল', 'Note (optional): what went well, what was hard')}
           className="rounded-2xl border-2 border-ink/15 px-3 py-2 text-lg"
         />
-        <div className="flex items-center gap-3">
-          <button disabled={busy} className="lift rounded-full bg-tiger px-6 py-2 text-lg font-bold text-white shadow disabled:opacity-50">
-            {L('হিসাবে লিখি', 'Save to log')}
-          </button>
-        </div>
+        <button disabled={busy} className="lift flex w-full items-center justify-center rounded-full bg-tiger px-6 py-2.5 text-lg font-bold text-white shadow disabled:opacity-50">
+          {L('হিসাবে লিখি', 'Save to log')}
+        </button>
       </form>
       {msg && <p className={`mt-2 text-lg ${msg.ok ? 'text-leaf' : 'text-berry'}`}>{msg.text}</p>}
     </section>
@@ -432,7 +451,7 @@ function Delivery({ sessions, onChange }: { sessions: Session[]; onChange: () =>
   const shown = all ? sessions : sessions.slice(0, 8)
 
   return (
-    <section className={card}>
+    <section className={`${card} md:col-span-2`}>
       <h2 className={h2}>
         <BarChart3 className="text-tiger" /> {L('কতটা পড়ালাম', 'What I taught')}
       </h2>
@@ -520,34 +539,13 @@ function Delivery({ sessions, onChange }: { sessions: Session[]; onChange: () =>
         ))}
       </ul>
       {sessions.length > 8 && (
-        <button onClick={() => setAll(!all)} className="mt-2 underline">
+        <button onClick={() => setAll(!all)} className="mt-3 flex w-full items-center justify-center rounded-full bg-cream px-4 py-2 text-sm font-bold text-ink/80 hover:bg-cream/70">
           {all ? L('কম দেখাও', 'Show less') : L(`সব দেখাও (${N(sessions.length)})`, `Show all (${sessions.length})`)}
         </button>
       )}
-    </section>
-  )
-}
-
-// ---- students ----
-function Students() {
-  const { L } = useT()
-  const data = useProgress()
-  const [viewId, setViewId] = useState<string | null>(data.profiles[0]?.id ?? null)
-  // Learners can arrive later (from the account), so fall back to whoever is there.
-  const viewed = data.profiles.find((p) => p.id === viewId) ?? data.profiles.find((p) => p.id === data.activeId) ?? data.profiles[0]
-  return (
-    <section className={card}>
-      <h2 className={h2}>
-        <Users className="text-sky" /> {L('শিক্ষার্থীদের অগ্রগতি', 'Students’ progress')}
-      </h2>
-      <div className="mt-2 flex flex-wrap gap-2">
-        {data.profiles.map((p) => (
-          <button key={p.id} onClick={() => setViewId(p.id)} className={`flex items-center gap-2 rounded-full py-1 pl-1 pr-4 text-lg font-bold shadow ${p.id === viewed?.id ? 'bg-ink text-white' : 'bg-cream'}`}>
-            <Avatar profile={p} size={28} /> {p.name || L('শিক্ষার্থী', 'Learner')}
-          </button>
-        ))}
-      </div>
-      {viewed ? <Report profile={viewed} /> : <p className="mt-2 text-lg text-ink/60">{L('এখনো কোনো শিক্ষার্থী নেই।', 'No learners yet.')}</p>}
+      <Link to="/parents" className="lift mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-cream px-5 py-2.5 text-base font-bold text-ink shadow">
+        <BarChart3 size={18} className="text-tiger" /> {L('শিক্ষার্থীদের অগ্রগতির রিপোর্ট দেখুন', 'View student progress reports')}
+      </Link>
     </section>
   )
 }
@@ -555,19 +553,21 @@ function Students() {
 // ---- live quiz (src/play) ----
 function LiveQuiz() {
   const { L } = useT()
-  const link = 'lift flex items-center gap-2 rounded-full px-5 py-2 text-lg font-bold shadow'
+  const link = 'lift flex w-full items-center justify-center gap-2 rounded-full px-5 py-2.5 text-lg font-bold shadow'
   return (
-    <section className={`${card} md:col-span-2`}>
-      <h2 className={h2}>
-        <Radio className="text-berry" /> {L('লাইভ কুইজ', 'Live quiz')}
-      </h2>
-      <p className="mt-1 text-lg text-ink/70">
-        {L(
-          'কুইজ বানিয়ে ক্লাসের সাথে লাইভ খেলুন। শিক্ষার্থীরা পিন বা QR কোড দিয়ে ফোন থেকে যোগ দেয়, কোনো অ্যাকাউন্ট লাগে না।',
-          'Make a quiz and play it live with the class. Students join from a phone with the PIN or QR code, no account needed.',
-        )}
-      </p>
-      <div className="mt-3 flex flex-wrap gap-2">
+    <section className={`${card} flex flex-col justify-between gap-4`}>
+      <div>
+        <h2 className={h2}>
+          <Radio className="text-berry" /> {L('লাইভ কুইজ', 'Live quiz')}
+        </h2>
+        <p className="mt-1 text-lg text-ink/70">
+          {L(
+            'কুইজ বানিয়ে ক্লাসের সাথে লাইভ খেলুন। শিক্ষার্থীরা পিন বা QR কোড দিয়ে ফোন থেকে যোগ দেয়, কোনো অ্যাকাউন্ট লাগে না।',
+            'Make a quiz and play it live with the class. Students join from a phone with the PIN or QR code, no account needed.',
+          )}
+        </p>
+      </div>
+      <div className="grid grid-cols-1 gap-2">
         <Link to="/play/create" className={`${link} bg-tiger text-white`}>
           <Plus size={20} /> {L('নতুন কুইজ', 'New quiz')}
         </Link>
