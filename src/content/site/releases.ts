@@ -11,6 +11,15 @@ export type Release = { version: string; date: string; title: Bi; summary: Bi; n
 const v2Notes: ReleaseNote[] = [
   {
     date: '2026-12-19',
+    title: { en: 'Live leaderboard with the Khelaghor Learning Rating', bn: 'খেলাঘর লার্নিং রেটিংসহ লাইভ লিডারবোর্ড' },
+    body: {
+      en: 'The leaderboard now changes the moment anyone plays. One rating combines textbook learning and the Creative zone, weighted by class, and goes up or down with every answer. Skill is measured with the Glicko-2 rating system and progress with the OECD composite indicator method. Filter by class or place, and sort by rating, stars, XP, streak, medals or quizzes.',
+      bn: 'কেউ খেললেই এখন সাথে সাথে লিডারবোর্ড বদলায়। একটি রেটিংয়ে পাঠ্যবই আর সৃজনশীল জগৎ দুটোই আছে, শ্রেণি অনুযায়ী ওজন দিয়ে, আর প্রতিটি উত্তরে রেটিং বাড়ে বা কমে। দক্ষতা মাপা হয় Glicko-2 রেটিং পদ্ধতিতে, অগ্রগতি OECD-এর যৌগিক সূচক পদ্ধতিতে। শ্রেণি বা জায়গা বেছে দেখো, আর রেটিং, তারা, পয়েন্ট, টানা দিন, পদক বা কুইজ দিয়ে সাজাও।',
+    },
+    to: '/leaderboards',
+  },
+  {
+    date: '2026-12-19',
     title: { en: 'Version 2.0: the full plan is complete', bn: 'সংস্করণ ২.০: পুরো পরিকল্পনা সম্পূর্ণ' },
     body: {
       en: 'All 24 textbooks for Pre-School to Class 5 with a quiz in every lesson, the Creative zone, drawing and achievements, accounts for families and teachers, and the live quiz are finished. From here on, updates improve what is there and add more content.',

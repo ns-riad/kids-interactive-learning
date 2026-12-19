@@ -510,7 +510,7 @@ function EditorInner({ initial, isNew }: { initial: QuizDoc; isNew: boolean }) {
             {L('কুইজটি সংরক্ষণ করা গেল না: ', 'The quiz could not be saved: ')}
             {authMessage(saveErr, L)}
             {(saveErr as { code?: string } | null)?.code === 'permission-denied' &&
-              L(' সাইটের মালিককে Firestore rules ডিপ্লয় করতে হবে (docs/academy-play/DEPLOYMENT.md)।', ' The site owner needs to deploy the Firestore rules (docs/academy-play/DEPLOYMENT.md).')}
+              L(' সাইটের মালিককে Firestore rules ডিপ্লয় করতে হবে (docs/archive/academy-play/DEPLOYMENT.md)।', ' The site owner needs to deploy the Firestore rules (docs/archive/academy-play/DEPLOYMENT.md).')}
           </p>
         )}
         {tooBig && (

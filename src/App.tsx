@@ -38,6 +38,7 @@ import type { Lang } from './lib/types'
 import ThinkingRoutes from './thinking/ThinkingRoutes'
 import { PageGuard, PageLoading } from './components/PageGuard'
 import { Leaderboards } from './pages/Leaderboards'
+import { RatingMethod } from './pages/RatingMethod'
 import { importOrReload } from './lib/newVersion'
 import { activity } from './lib/analytics/activity'
 
@@ -279,6 +280,7 @@ export default function App() {
               <Route key={p} path={p} element={<ToPreschool />} />
             ))}
             <Route path="/leaderboards" element={<Leaderboards />} />
+            <Route path="/leaderboards/how" element={<RatingMethod />} />
             <Route path="/profile" element={<MyProfile />} />
             <Route path="/achievements" element={<Stickers />} />
             {/* Older links and installed shortcuts still open the achievements page. */}

@@ -1,6 +1,6 @@
 /**
  * One-time admin backfill for the student registry (analytics phase A,
- * docs/plans/analytics-and-leaderboards.md). Registers every learner already saved in a grown-up's
+ * docs/archive/analytics-and-leaderboards.md). Registers every learner already saved in a grown-up's
  * account (children/{id}) in students/{id}, links it to that account, and stores a summary of the
  * progress saved so far in analytics_backfill/{id}_account. Learners kept only on a device are
  * registered by the device itself the next time it opens the site.

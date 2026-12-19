@@ -1,5 +1,5 @@
 /**
- * Activity sessions (analytics phase B, docs/plans/analytics-and-leaderboards.md, section 7).
+ * Activity sessions (analytics phase B, docs/archive/analytics-and-leaderboards.md, section 7).
  *
  * One session per visit and learner: the pages opened, lessons opened and finished, quizzes, first-try
  * answers per question (and which wrong choice was picked), Creative zone levels started and cleared,

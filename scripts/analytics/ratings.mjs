@@ -1,5 +1,5 @@
 /**
- * Ratings (phase F of docs/plans/analytics-and-leaderboards.md), like chess ratings: every learner has a
+ * Ratings (phase F of docs/archive/analytics-and-leaderboards.md), like chess ratings: every learner has a
  * rating per category and every quiz question and Creative zone level has a difficulty rating. Each
  * first-try answer and each level played is a "game" between the learner and the question: a right
  * answer moves the learner up and the question down, more so when the question was rated harder than

@@ -1,6 +1,7 @@
 import type { ClassNo } from '../../content/curriculum/types'
 import type { Card, Streak } from '../srs'
 import type { AgeBand, Lang } from '../types'
+import type { RatingState } from '../rating/learner'
 
 /**
  * Everything the app remembers. Several children can learn on one device; each has a
@@ -144,6 +145,8 @@ export type KidProgress = {
   play?: Record<string, PlayResult>
   /** Live quiz games saved to this learner (missing until the first one). At most LIVE_LIMIT, newest last. */
   live?: LiveResult[]
+  /** The Khelaghor Learning Rating's state (src/lib/rating/learner.ts). Missing until worked out the first time. */
+  rating?: RatingState
   lastLessonId?: string
   /**
    * When a grown-up last erased this child's progress. Sync drops anything older, so the
@@ -196,6 +199,8 @@ export interface ProgressStore {
   playRound(activityId: string, firstTry: boolean): void
   /** A live quiz game for the given learner (not only the active one). Returns false if it was already saved. */
   addLiveResult(kidId: string, r: LiveResult): boolean
+  /** The learning rating of the given learner (src/lib/rating/live.ts keeps it up to date). */
+  setRating(kidId: string, r: RatingState): void
 
   /**
    * Cloud sync: put in learners and progress from the account (already merged with this

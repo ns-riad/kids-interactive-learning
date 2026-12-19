@@ -1,6 +1,6 @@
 # Live quiz: implementation plan
 
-Part of the [master plan](../../MASTERPLAN.md). **Status: complete in version 2.0 (2026-12-19).** All ten phases are
+Part of the [master plan](../../../MASTERPLAN.md). **Status: complete in version 2.0 (2026-12-19).** All ten phases are
 built and tested, and the owner closed feature work on the live quiz. Items still marked `[ ]` below are ideas kept
 for reference, not planned work.
 

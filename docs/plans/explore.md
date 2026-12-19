@@ -122,4 +122,4 @@ checks all five ladders and shared-game back navigation at phone and desktop wid
 ## Name on the home page (2026-12-16)
 
 - The home shortcut and the `/explore` page title read **Creative zone / সৃজনশীল জগৎ**, highlighted as the
-  first shortcut. See [homepage.md](homepage.md#creative-zone-shortcut-2026-12-16).
+  first shortcut. See [homepage.md](../archive/homepage.md#creative-zone-shortcut-2026-12-16).

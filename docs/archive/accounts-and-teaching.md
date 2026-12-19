@@ -25,7 +25,7 @@ classes/{code}                             teacherUid, teacherName, name, create
 sessions/{id}                              teacherUid, at, minutes, childIds[], childNames[], lessonIds[], note
 customCards/{id}                           ownerUid, lessonId, word, meaning?, emoji?, lang, createdAt
 cardLinks/{ownerUid}_{readerUid}           ownerUid, readerUid, childId (a child linked to both grown-ups)
-games/..., libraries/... (live quiz)      see docs/academy-play/ARCHITECTURE.md
+games/..., libraries/... (live quiz)      see docs/archive/academy-play/ARCHITECTURE.md
 ```
 
 ## Done

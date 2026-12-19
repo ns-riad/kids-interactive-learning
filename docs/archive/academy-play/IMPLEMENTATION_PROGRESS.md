@@ -1,6 +1,6 @@
 # Live quiz: implementation progress
 
-Part of the [master plan](../../MASTERPLAN.md).
+Part of the [master plan](../../../MASTERPLAN.md).
 
 ## Phase 1: live quiz (complete)
 
@@ -122,8 +122,8 @@ Works on the free Spark plan: no Cloud Functions. The server's clock and the sec
   on a long-answer question. Solo practice shows the guide after answering and the learner marks their own
   answer. The question gets at least 2 minutes (also when "Apply to all" sets a shorter time). Spreadsheet
   import: type `open` (or long, essay, reflection) with a `Guide` column; the template has an example row.
-- [ ] Live-quiz questions in the site's spaced-repetition review (not started; the profile link came in Phase 7,
-  but saved results do not hold the questions yet)
+- Not planned (the live quiz is complete in version 2.0): live-quiz questions in the site's spaced-repetition
+  review (the profile link came in Phase 7, but saved results do not hold the questions yet).
 
 ### Verification (2026-12-16)
 

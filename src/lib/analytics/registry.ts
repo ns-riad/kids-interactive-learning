@@ -1,5 +1,5 @@
 /**
- * Student registry (analytics phase A, docs/plans/analytics-and-leaderboards.md).
+ * Student registry (analytics phase A, docs/archive/analytics-and-leaderboards.md).
  *
  * Every learner created on any device, signed in or not, is recorded in `students/{childId}` for the
  * site's administrator: nickname, picture, class, optional age, country and district, when and on

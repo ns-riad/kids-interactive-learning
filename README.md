@@ -23,6 +23,7 @@ module plans, how to work on the project). Timeline: [docs/HISTORY.md](docs/HIST
 | Pre-School | A class of its own, before Class 1: alphabet cards, tracing, counting, shapes, patterns, sums, puzzles and rhymes, each linked to the lessons it practises, plus 6 graded quizzes (about 450 practice questions, 10 per run). Age groups: 1 to 3, and 4 to 6. |
 | Accounts (optional) | Grown-ups can sign in (Google or email) to keep children's progress in their account and on all their devices. Children never get a login. Without signing in everything works on the device. |
 | Teaching | Any signed-in grown-up can open a class and share its code; a parent types the code under their child's name and the teacher then sees that child's progress. "Teach now" picks the children and lessons, opens the first lesson (all lessons open while teaching, with a small bar to move between them and finish), then logs the session; "What I taught" shows minutes, sessions and how much of each book was covered. |
+| Leaderboards | A live board that changes the moment anyone plays, ranked by the **Khelaghor Learning Rating**: skill measured with the Glicko-2 rating system (each question's difficulty by the Elo and Rasch model), progress with the OECD composite indicator method, textbook and Creative zone branches weighted by class. Filter by class and place, sort by rating, stars, XP, streak, medals or quizzes. Plus week, month and all-time points boards. Method: `docs/plans/learning-rating.md`, and on the site at `#/leaderboards/how`. |
 | Grown-ups | Behind a sum: learners, a progress report per child (books, recent quizzes, hard questions), open all lessons, break reminder, sound check. |
 
 Every lesson of all twenty-four books has a quiz (4,589 questions across 493 lessons), written from the book's own words,
@@ -154,6 +155,8 @@ src/
   lib/learning.ts          lesson unlocking, book progress
   lib/clock.ts             now(), with the ?now= test offset
   lib/progress/            ProgressStore interface (profiles + per-child progress) + localStorage store
+  lib/rating/              Khelaghor Learning Rating: engine.mjs (Glicko-2, composite index, shared with the
+                           nightly job), learner state, live leaderboard entry and its Firebase side
   lib/speech.ts            speak(): recorded clip, else Web Speech API
   components/              Page, TopBar, QuizSession, BookPageView, PicView, lesson/Steps, TraceCanvas, ...
   modules/                 the Pre-School games
@@ -194,6 +197,12 @@ After changing `firestore.rules`, publish them: `npx firebase-tools deploy --onl
 (once: `npx firebase-tools login`), or paste the file into Firestore, Rules, in the Firebase console.
 
 ## Roadmap
+
+Current plans are in `docs/plans/` (finished ones in `docs/archive/`); the order is in MASTERPLAN.md.
+
+- Story books: a reading corner whose reading counts toward the rating (`docs/plans/storybooks.md`).
+- Science corner: the Science books' experiments as step-by-step animations, home experiments and a
+  drag-and-drop virtual lab (`docs/plans/science-corner.md`).
 
 - Book picture crops for the later lessons (they use emoji pictures for now), word families for
   every letter, voice clips for the new quizzes.

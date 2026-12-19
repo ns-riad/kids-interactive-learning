@@ -1,7 +1,7 @@
 /**
  * Pure summing for the daily analytics job (scripts/analytics/rollup.mjs): no Firebase here, so it is
  * unit-tested (src/lib/analytics/aggregate.test.ts). Days are Bangladesh days (UTC+6, no summer time).
- * The design is in docs/plans/analytics-and-leaderboards.md, sections 8 and 16.
+ * The design is in docs/archive/analytics-and-leaderboards.md, sections 8 and 16.
  */
 import { subjectOf } from './boards.mjs'
 

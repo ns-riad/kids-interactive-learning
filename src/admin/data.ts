@@ -3,7 +3,7 @@
  * (scripts/analytics/rollup.mjs); learners and sessions are read directly, a page at a time. Everything
  * read is kept for the rest of the browser session, so moving between tabs costs no new reads.
  *
- * Reads per view (see docs/plans/analytics-and-leaderboards.md, section 17): the overview of 30 days
+ * Reads per view (see docs/archive/analytics-and-leaderboards.md, section 17): the overview of 30 days
  * reads about 60 daily documents (the period and the one before, for comparison) plus 3 summary
  * documents; the learner list reads every registered learner once per session; the activity log 50
  * sessions a page.
@@ -228,7 +228,7 @@ export function loadLearner(childId: string) {
 /** Removes everything kept about a learner for the statistics (a grown-up's deletion request). */
 export async function deleteLearnerData(childId: string) {
   const { sessions, backfill } = await loadLearner(childId)
-  const refs = [...sessions.map((s) => doc(db, 'analytics_sessions', s.id)), ...backfill.map((b) => doc(db, 'analytics_backfill', b.id))]
+  const refs = [...sessions.map((s) => doc(db, 'analytics_sessions', s.id)), ...backfill.map((b) => doc(db, 'analytics_backfill', b.id)), doc(db, 'live_ratings', childId)]
   for (let i = 0; i < refs.length; i += 400) {
     const b = writeBatch(db)
     refs.slice(i, i + 400).forEach((r) => b.delete(r))
@@ -241,9 +241,13 @@ export async function deleteLearnerData(childId: string) {
 /** One leaderboard document (period and place), as the children see it. */
 export const loadBoard = (period: string, scope: string) => one<BoardDoc>(`leaderboards/${period}_${scope}`)
 
-/** Hides a nickname from the leaderboards (or shows it again); the boards change at the next nightly run. */
+/**
+ * Hides a nickname from the leaderboards (or shows it again). The live leaderboard loses the entry at once (the
+ * device can no longer write it); the nightly boards change at the next run.
+ */
 export async function setAdminHidden(id: string, hidden: boolean) {
   await updateDoc(doc(db, 'students', id), { adminHidden: hidden })
+  if (hidden) await deleteDoc(doc(db, 'live_ratings', id))
   const list = (await cache.get('students')) as Student[] | undefined
   const s = list?.find((x) => x.id === id)
   if (s) s.adminHidden = hidden

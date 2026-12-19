@@ -178,6 +178,11 @@ export function createLocalStore(): ProgressStore {
       commit({ ...data, kids: { ...data.kids, [kidId]: { ...k, live } } })
       return true
     },
+    setRating(kidId, r) {
+      const k = data.kids[kidId]
+      if (!k) return
+      commit({ ...data, kids: { ...data.kids, [kidId]: { ...k, rating: r } } })
+    },
     openedLesson(lessonId) {
       kid((k) => (k.lastLessonId === lessonId ? k : { ...k, lastLessonId: lessonId }))
     },

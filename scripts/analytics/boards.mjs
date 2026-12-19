@@ -1,5 +1,5 @@
 /**
- * Leaderboards for the daily job (phase E of docs/plans/analytics-and-leaderboards.md). Pure, so it is
+ * Leaderboards for the daily job (phase E of docs/archive/analytics-and-leaderboards.md). Pure, so it is
  * unit-tested (src/lib/analytics/boards.test.ts); rollup.mjs reads and writes Firestore around it.
  *
  * Each learner keeps three running scores on students/{id}.periods: this week (Monday to Sunday,

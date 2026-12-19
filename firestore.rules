@@ -477,6 +477,37 @@ service cloud.firestore {
       allow get: if signedIn();
     }
 
+    // Live leaderboard (docs/plans/learning-rating.md): one entry per learner with the learning rating, written by
+    // a device that holds the learner (it is in the registry's devices) as the learner plays, read by any device.
+    // Nickname, class and code must match the registry, so only names the site owner can moderate appear; a
+    // learner the owner hid or that was deleted cannot be written. Numbers are bounded; sends are 10 s apart.
+    match /live_ratings/{childId} {
+      function st() { return get(/databases/$(database)/documents/students/$(childId)).data; }
+      function holder() {
+        return signedIn() && exists(/databases/$(database)/documents/students/$(childId))
+          && me() in st().devices && st().deleted == false && st().get('adminHidden', false) != true;
+      }
+      function n(x, top) { return x is int && x >= 0 && x <= top; }
+      function validLive(d) {
+        return d.keys().hasOnly(['k', 'n', 'a', 'c', 'cl', 'co', 'di', 'rating', 'tb', 'cz', 'ts', 'cs', 'cons', 'stars', 'xp', 'medals',
+               'quizzes', 'streak', 'levels', 'd0', 'dd', 'm', 'v', 'updatedAt'])
+          && d.k == st().code && d.n == st().nickname && d.cl == st().classNo
+          && d.a is string && d.a.size() <= 20 && d.c is string && d.c.size() <= 12
+          && d.co is string && d.co.size() <= 8 && (d.di == null || (d.di is string && d.di.size() <= 40))
+          && n(d.rating, 6000) && n(d.tb, 6000) && n(d.cz, 6000) && n(d.ts, 5000) && n(d.cs, 5000) && n(d.cons, 100)
+          && n(d.stars, 100000) && n(d.xp, 10000000) && n(d.medals, 500) && n(d.quizzes, 100000) && n(d.streak, 5000)
+          && n(d.levels, 10000) && n(d.d0, 6000) && d.dd is string && d.dd.size() == 10
+          && d.m is map && d.v == 1 && d.updatedAt == request.time;
+      }
+      allow get, list: if signedIn();
+      allow create: if holder() && validLive(request.resource.data);
+      allow update: if holder() && validLive(request.resource.data) && request.time > resource.data.updatedAt + duration.value(10, 's');
+      allow delete: if isAdmin() || holder();
+    }
+
+    // Question and level difficulties for the learning rating, published by the nightly job.
+    match /rating_public/{doc} { allow get: if signedIn(); }
+
     // Activity sessions (phase B): one document per visit and learner, written whole a few times per
     // visit by the device that made it. Sizes are capped so a session stays small.
     match /analytics_sessions/{sessionId} {

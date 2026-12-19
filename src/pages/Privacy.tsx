@@ -71,8 +71,8 @@ export function Privacy() {
           </p>
           <p>
             {L(
-              'লিডারবোর্ডে অন্য শিক্ষার্থীরা শুধু ডাকনাম, ছবি, শ্রেণি আর পয়েন্ট দেখতে পায় (সব শিক্ষার্থী, দেশ বা জেলা অনুযায়ী)। বয়স, জেলার নাম বা কোড দেখানো হয় না। বিশেষ কারণে অভিভাবক অভিভাবকের নিয়ন্ত্রণ থেকে নাম লুকানোর অনুরোধ পাঠাতে পারেন; সাইটের পরিচালক অনুমোদন দিলে পরের দিন থেকে নাম আর দেখা যায় না।',
-              'On the leaderboards other learners see only the nickname, picture, class and points (for everyone, a country or a district). Age, the district name and the code are not shown. For a special reason a grown-up can ask, in Parental control, for the name to be hidden; once the site owner approves, the name is gone from the next day on.',
+              'লিডারবোর্ডে অন্য শিক্ষার্থীরা শুধু ডাকনাম, ছবি, শ্রেণি আর পয়েন্ট ও রেটিং দেখতে পায় (সব শিক্ষার্থী, দেশ বা জেলা অনুযায়ী)। লাইভ লিডারবোর্ডের জন্য শিক্ষার্থী খেলার সাথে সাথে এই ডিভাইস রেটিং, তারা, পয়েন্ট, পদক, কুইজ আর টানা দিনের সংখ্যা পাঠায়। বয়স, জেলার নাম বা কোড দেখানো হয় না। বিশেষ কারণে অভিভাবক অভিভাবকের নিয়ন্ত্রণ থেকে নাম লুকানোর অনুরোধ পাঠাতে পারেন; সাইটের পরিচালক অনুমোদন দিলে পরের দিন থেকে নাম আর দেখা যায় না।',
+              'On the leaderboards other learners see only the nickname, picture, class, points and rating (for everyone, a country or a district). For the live leaderboard, this device sends the rating and the numbers of stars, points, medals, quizzes and days in a row as the learner plays. Age, the district name and the code are not shown. For a special reason a grown-up can ask, in Parental control, for the name to be hidden; once the site owner approves, the name is gone from the next day on.',
             )}
           </p>
         </Part>

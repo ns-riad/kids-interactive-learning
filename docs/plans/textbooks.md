@@ -177,7 +177,7 @@ Lessons (1 to 3 math steps each, plus a teacher note):
 ### Teacher notes
 
 - [x] Short notes for the grown-up on each lesson: what to say, what to point at, a game to play away from the
-  screen. 319 of 319 lessons have them (Bangla and English in [teacher-notes.md](teacher-notes.md), Math, Science and Global Studies with
+  screen. 319 of 319 lessons have them (Bangla and English in [teacher-notes.md](../archive/teacher-notes.md), Math, Science and Global Studies with
   their lesson files). (2026-12-17)
 
 ### Owner review

@@ -3,6 +3,7 @@
  * Nothing learned is lost: the better or newer value of each piece wins.
  */
 import type { Card, Streak } from '../srs'
+import { mergeRating } from '../rating/learner'
 import { emptyKid, LIVE_LIMIT, type KidProgress, type LessonResult, type LiveResult, type QuizLog } from '../progress/ProgressStore'
 
 export const LOG_LIMIT = 300
@@ -81,6 +82,8 @@ export function mergeKid(a: KidProgress, b: KidProgress): KidProgress {
   }
   const play = mergeMap(a.play ?? {}, b.play ?? {}, (x, y) => (x.rounds >= y.rounds ? x : y))
   const live = mergeLive(a.live ?? [], b.live ?? [])
+  // A side that has not seen the latest reset brings no rating (afterReset starts it empty).
+  const rating = mergeRating(a.rating, b.rating)
   return {
     ...(resetAt > 0 ? { resetAt } : {}),
     ...(Object.keys(play).length ? { play } : {}),
@@ -92,6 +95,7 @@ export function mergeKid(a: KidProgress, b: KidProgress): KidProgress {
     cards: mergeMap(a.cards, b.cards, mergeCard),
     log: mergeLog(a.log, b.log),
     ...(live.length ? { live } : {}),
+    ...(rating ? { rating } : {}),
     ...((a.lastLessonId ?? b.lastLessonId) ? { lastLessonId: a.lastLessonId ?? b.lastLessonId } : {}),
   }
 }

@@ -7,6 +7,7 @@ import { createLocalStore } from './lib/progress/localStore'
 import { CloudProvider } from './lib/cloud/CloudContext'
 import { startRegistry } from './lib/analytics/registry'
 import { startActivity } from './lib/analytics/activity'
+import { startRating } from './lib/rating/live'
 import { startHoverEffects } from './lib/hoverEffects'
 import { watchNewVersion } from './lib/newVersion'
 
@@ -20,6 +21,8 @@ store.subscribe(() => {
 startRegistry(store)
 // Records what each visit does (pages, lessons, answers, games) for the same statistics.
 startActivity(store)
+// Keeps each learner's learning rating up to date and on the live leaderboard (docs/plans/learning-rating.md).
+startRating(store)
 
 startHoverEffects()
 

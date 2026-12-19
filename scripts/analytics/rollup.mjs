@@ -1,5 +1,5 @@
 /**
- * Daily analytics job (phase C of docs/plans/analytics-and-leaderboards.md). Runs once a day in GitHub
+ * Daily analytics job (phase C of docs/archive/analytics-and-leaderboards.md). Runs once a day in GitHub
  * Actions (.github/workflows/analytics.yml), or by hand. Uses the Firebase Admin SDK, so it runs only
  * on the owner's computer or in that private job, never in the browser.
  *
@@ -18,6 +18,8 @@
  *   analytics_totals/missed        the 200 most-missed items
  *   leaderboards/{period}_{scope}  week, month and all-time boards for everyone, each country and district
  *   students/{id}.awards           weekly challenge medals (top 10 of each class), after a Sunday
+ *   rating_public/items            calibrated question and level difficulties for devices (liveBoard.mjs)
+ *   live_ratings/{id}              live leaderboard upkeep: entries of learners away fade, hidden ones go
  *   deletes analytics_sessions past their expireAt (90 days)
  *   analytics_system/lastRun       what this run read, wrote and deleted, document counts, storage estimate
  *
@@ -30,6 +32,7 @@ import { applicationDefault, initializeApp } from 'firebase-admin/app'
 import { FieldValue, getFirestore, Timestamp } from 'firebase-admin/firestore'
 import { aggregateDay, aggregateGames, DAY, dayOf, dayRange, mergeSum, mostMissed, yesterday } from './aggregate.mjs'
 import { addDay, buildBoards, endsWeek, weeklyAwards } from './boards.mjs'
+import { publicDifficulty, refreshEntry } from './liveBoard.mjs'
 import { rateDay } from './ratings.mjs'
 
 const args = Object.fromEntries(process.argv.slice(2).map((a) => a.replace(/^--/, '').split('=')))
@@ -212,7 +215,10 @@ async function boards() {
   const old = await db.collection('leaderboards').listDocuments()
   const keep = new Set(docs.map((d) => d.id))
   const gone = old.filter((r) => !keep.has(r.id))
-  if (DRY) return log(`would write ${docs.length} boards, remove ${gone.length}`)
+  if (DRY) {
+    log(`would write ${docs.length} boards, remove ${gone.length}`)
+    return students
+  }
   for (let i = 0; i < docs.length; i += 400) {
     const b = db.batch()
     for (const { id, ...d } of docs.slice(i, i + 400)) b.set(db.doc(`leaderboards/${id}`), { ...d, date, updatedAt: FieldValue.serverTimestamp() })
@@ -237,6 +243,39 @@ async function boards() {
     report.writes += Object.keys(awards).length
     report.awards = Object.values(awards).flat().length
   }
+  return students
+}
+
+/** The live leaderboard (docs/plans/learning-rating.md): difficulties for devices, entries of learners away. */
+async function liveBoard(students) {
+  const ratings = await db.doc('analytics_ratings/items').get()
+  report.reads++
+  const items = publicDifficulty(ratings.exists ? ratings.data().items : {})
+  const q = await db.collection('live_ratings').get()
+  report.reads += Math.max(1, q.size)
+  const byId = Object.fromEntries(students.map((s) => [s.id, s]))
+  const today = dayOf(t0)
+  const prev = dayOf(t0 - DAY)
+  const changes = q.docs.map((d) => ({ ref: d.ref, ...refreshEntry(d.data(), byId[d.id], t0, today, prev) })).filter((c) => c.action !== 'keep')
+  report.live = {
+    entries: q.size,
+    refreshed: changes.filter((c) => c.action === 'update').length,
+    removed: changes.filter((c) => c.action === 'delete').length,
+    difficulties: Object.keys(items).length,
+  }
+  if (DRY) return log(`live board: ${JSON.stringify(report.live)}`)
+  await db.doc('rating_public/items').set({ items, updatedAt: FieldValue.serverTimestamp() })
+  report.writes++
+  for (let i = 0; i < changes.length; i += 400) {
+    const b = db.batch()
+    for (const c of changes.slice(i, i + 400)) {
+      if (c.action === 'delete') b.delete(c.ref)
+      else b.update(c.ref, { ...c.data, updatedAt: FieldValue.serverTimestamp() })
+    }
+    await b.commit()
+  }
+  report.writes += report.live.refreshed
+  report.deletes += report.live.removed
 }
 
 async function purge() {
@@ -258,7 +297,7 @@ async function purge() {
 }
 
 async function system() {
-  const names = ['students', 'analytics_sessions', 'analytics_backfill', 'analytics_daily', 'leaderboards', 'children', 'games', 'quizzes', 'public_quizzes', 'quiz_reports']
+  const names = ['students', 'analytics_sessions', 'analytics_backfill', 'analytics_daily', 'leaderboards', 'live_ratings', 'children', 'games', 'quizzes', 'public_quizzes', 'quiz_reports']
   const counts = {}
   for (const c of names) {
     counts[c] = (await db.collection(c).count().get()).data().count
@@ -294,7 +333,8 @@ try {
     }
   }
   await rolling()
-  await boards()
+  const students = await boards()
+  await liveBoard(students)
   await purge()
 } catch (e) {
   report.errors.push(e.message)

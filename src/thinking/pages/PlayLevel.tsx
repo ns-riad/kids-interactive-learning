@@ -8,6 +8,7 @@ import { useT } from '../../i18n/useT'
 import { useProgress, useStore } from '../../lib/progress/ProgressContext'
 import { activeKid } from '../../lib/progress/ProgressStore'
 import { activity } from '../../lib/analytics/activity'
+import { rating } from '../../lib/rating/live'
 import { speak } from '../../lib/speech'
 import { LevelFinish, StarRow } from '../components/LevelFinish'
 import { ChessGame } from '../games/ChessGame'
@@ -56,6 +57,7 @@ export function PlayLevel() {
 
   const finish = (stars: number, detail: string) => {
     activity.levelFinished(g.id, level, stars)
+    rating.level(g.id, level, stars)
     const before = levelStars(activeKid(store.get()), g.id, level)
     if (stars > before) {
       // The first new star celebrates (sound, confetti, sticker check); the rest are added quietly.

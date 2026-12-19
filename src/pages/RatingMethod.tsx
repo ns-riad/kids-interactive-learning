@@ -1,0 +1,200 @@
+import { BookOpen, BookMarked, Brain, CalendarCheck, Gauge, Puzzle, Scale, ShieldCheck, Sigma, TrendingDown, TrendingUp } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { Page } from '../components/Page'
+import { TIERS } from '../content/achievements'
+import { classTitle } from '../content/curriculum/subjects'
+import type { ClassNo } from '../content/curriculum/types'
+import { useT } from '../i18n/useT'
+import { CREATIVE, HALF_LIFE, LEAGUES, PROGRESS_POINTS, TEXTBOOK, TEXTBOOK_WEIGHT, WINDOW } from '../lib/rating/engine.mjs'
+import type { Bi } from '../lib/types'
+
+/** The indicators of each branch, named for children and grown-ups (weights come from engine.mjs). */
+const NAMES: Record<string, Bi> = {
+  mastered: { bn: 'ভালোভাবে শেখা প্রশ্ন (পুনরাবৃত্তির বাক্স ৩ বা বেশি)', en: 'Questions known well (spaced-repetition box 3 or higher)' },
+  stars: { bn: 'তারা', en: 'Stars' },
+  quizzes: { bn: 'শেষ করা কুইজ ও রিভিউ', en: 'Quizzes and reviews finished' },
+  xp: { bn: 'পয়েন্ট (XP)', en: 'Points (XP)' },
+  medals: { bn: 'অর্জনের পদকের ধাপ', en: 'Achievement medal tiers reached' },
+  consistency: { bn: 'নিয়মিত শেখা', en: 'Consistency' },
+  cleared: { bn: 'পার হওয়া ধাপ', en: 'Levels cleared' },
+  breadth: { bn: 'কয়টি খেলা খেলেছে', en: 'How many of the games are played' },
+  champions: { bn: 'চ্যাম্পিয়ন ধাপ', en: 'Champion levels cleared' },
+}
+
+const REFERENCES = [
+  'Elo, A. E. (1978). The Rating of Chessplayers, Past and Present. New York: Arco.',
+  'Rasch, G. (1960). Probabilistic Models for Some Intelligence and Attainment Tests. Copenhagen: Danish Institute for Educational Research.',
+  'Glickman, M. E. (1999). Parameter estimation in large dynamic paired comparison experiments. Journal of the Royal Statistical Society, Series C (Applied Statistics), 48(3), 377-394.',
+  'Glickman, M. E. (2001). Dynamic paired comparison models with stochastic variances. Journal of Applied Statistics, 28(6), 673-689.',
+  'Glickman, M. E. (2012). Example of the Glicko-2 system. Boston University (technical note).',
+  'Herbrich, R., Minka, T., & Graepel, T. (2007). TrueSkill: A Bayesian skill rating system. Advances in Neural Information Processing Systems 19, 569-576.',
+  'Klinkenberg, S., Straatemeier, M., & van der Maas, H. L. J. (2011). Computer adaptive practice of Maths ability using a new item response model for on the fly ability and difficulty estimation. Computers & Education, 57(2), 1813-1824.',
+  'Pelánek, R. (2016). Applications of the Elo rating system in adaptive educational systems. Computers & Education, 98, 169-179.',
+  'OECD & JRC (2008). Handbook on Constructing Composite Indicators: Methodology and User Guide. Paris: OECD Publishing.',
+  'Cepeda, N. J., Pashler, H., Vul, E., Wixted, J. T., & Rohrer, D. (2006). Distributed practice in verbal recall tasks: A review and quantitative synthesis. Psychological Bulletin, 132(3), 354-380.',
+  'Roediger, H. L., & Karpicke, J. D. (2006). Test-enhanced learning: Taking memory tests improves long-term retention. Psychological Science, 17(3), 249-255.',
+]
+
+/**
+ * How the Khelaghor Learning Rating works (#/leaderboards/how), for children and grown-ups: the three methods it
+ * is built on, by name, with the formulas, weights and references. Weights and limits are read from engine.mjs.
+ */
+export function RatingMethod() {
+  const { L, pick, N } = useT()
+  const pct = (w: number) => L(`${N(Math.round(w * 100))}%`, `${Math.round(w * 100)}%`)
+  return (
+    <Page title={L('রেটিং কীভাবে হিসাব হয়', 'How the rating works')} backTo="/leaderboards">
+      <section className="mt-3 rounded-[2rem] bg-gradient-to-r from-grape to-sky p-5 text-white shadow-lg">
+        <p className="flex items-center gap-2 text-2xl font-extrabold">
+          <Gauge /> {L('খেলাঘর লার্নিং রেটিং', 'Khelaghor Learning Rating')}
+        </p>
+        <p className="mt-2 text-lg leading-relaxed text-white/90">
+          {L(
+            'তিনটি প্রতিষ্ঠিত বৈজ্ঞানিক পদ্ধতির উপর গড়া: দক্ষতা মাপতে Glicko-2 রেটিং পদ্ধতি, প্রশ্নের কঠিনতা মাপতে Elo ও Rasch মডেল, আর অগ্রগতি মাপতে OECD-এর যৌগিক সূচক পদ্ধতি। প্রতিটি উত্তর ও খেলার সাথে সাথে রেটিং বাড়ে বা কমে।',
+            'Built on three established scientific methods: the Glicko-2 rating system for skill, the Elo and Rasch model for how hard each question is, and the OECD composite indicator method for progress. The rating goes up or down with every answer and every game.',
+          )}
+        </p>
+      </section>
+
+      <Card icon={<Brain className="text-grape" />} title={L('১. দক্ষতা: Glicko-2 রেটিং পদ্ধতি', '1. Skill: the Glicko-2 rating system')}>
+        <p>
+          {L(
+            'প্রতিটি প্রথম চেষ্টার উত্তর একটি "খেলা": শিক্ষার্থী বনাম প্রশ্ন। সৃজনশীল জগতের প্রতিটি ধাপও একটি খেলা (৩ তারা পূর্ণ জয়, কম তারা আংশিক জয়)। দাবার অনলাইন সাইট Lichess-ও এই Glicko-2 পদ্ধতি ব্যবহার করে।',
+            'Every first-try answer is a "game" between the learner and the question. Every Creative zone level is a game too (3 stars is a full win, fewer stars a partial win). Glicko-2 is the method the online chess site Lichess uses.',
+          )}
+        </p>
+        <Formula>E = 1 / (1 + e^(-g(φⱼ)(μ - μⱼ)))</Formula>
+        <ul className="mt-2 flex flex-col gap-1.5">
+          <Li icon={<TrendingUp size={18} className="text-emerald-700" />}>
+            {L('ঠিক উত্তরে রেটিং বাড়ে; কঠিন প্রশ্নে ঠিক হলে বেশি বাড়ে।', 'A right answer raises the rating; more so on a hard question.')}
+          </Li>
+          <Li icon={<TrendingDown size={18} className="text-berry" />}>{L('ভুল উত্তরে রেটিং কমে; সহজ প্রশ্নে ভুল হলে বেশি কমে।', 'A wrong answer lowers it; more so on an easy question.')}</Li>
+          <Li icon={<Sigma size={18} className="text-grape" />}>
+            {L(
+              'Glicko-2 শুধু রেটিং (r) নয়, অনিশ্চয়তাও (RD) রাখে। বোর্ডে দেখানো হয় সতর্ক হিসাব r − 2·RD, তাই নতুন শিক্ষার্থী ০ থেকে শুরু করে, আর যত বেশি খেলে তত নিশ্চিতভাবে রেটিং ওঠে। কিছুদিন না খেললে অনিশ্চয়তা বাড়ে, তাই রেটিং ধীরে ধীরে কমে।',
+              'Glicko-2 keeps both a rating (r) and its uncertainty (RD). The board shows the conservative estimate r − 2·RD, so a new learner starts at 0 and climbs as the evidence grows. Days away widen the uncertainty, so the rating slowly slips.',
+            )}
+          </Li>
+        </ul>
+      </Card>
+
+      <Card icon={<Scale className="text-sky" />} title={L('২. প্রশ্নের কঠিনতা: Elo ও Rasch মডেল', '2. Question difficulty: the Elo and Rasch model')}>
+        <p>
+          {L(
+            'প্রতিটি প্রশ্ন ও ধাপেরও নিজের রেটিং আছে: অনেক শিক্ষার্থী ভুল করলে প্রশ্নটি "কঠিন" হয়। প্রতি রাতে সব উত্তর থেকে এটি মাপা হয়। শেখার অ্যাপে Elo পদ্ধতি এভাবেই ব্যবহার হয় (Klinkenberg ও সহকর্মী ২০১১; Pelánek ২০১৬); প্রত্যাশিত ফলের সূত্রটি Rasch মডেলের সূত্রই।',
+            'Every question and level has its own rating too: when many learners miss it, it becomes "harder". It is measured every night from all answers. This is how the Elo method is used in learning apps (Klinkenberg et al. 2011; Pelánek 2016); the expected-score curve is the Rasch model’s.',
+          )}
+        </p>
+      </Card>
+
+      <Card icon={<CalendarCheck className="text-emerald-700" />} title={L('৩. অগ্রগতি: OECD যৌগিক সূচক', '3. Progress: an OECD composite indicator')}>
+        <p>
+          {L(
+            `প্রতিটি সংখ্যা লগ স্কেলে এক বছরের লক্ষ্যের সাথে তুলনা করে ০ থেকে ১ করা হয়, তারপর ওজন দিয়ে যোগ করা হয় (OECD/JRC ২০০৮)। পূর্ণ অগ্রগতি = ${N(PROGRESS_POINTS)} পয়েন্ট। নিয়মিত শেখা মাপা হয় গত ${N(WINDOW)} দিনের ওজনযুক্ত গড়ে (${N(HALF_LIFE)} দিনে ওজন অর্ধেক), কারণ ছড়িয়ে ছড়িয়ে অনুশীলন একবারে অনেক পড়ার চেয়ে ভালো মনে থাকে (Cepeda ও সহকর্মী ২০০৬)।`,
+            `Each number is put on a log scale against a year’s goal, from 0 to 1, then weighted and added (OECD/JRC 2008). Full progress = ${PROGRESS_POINTS} points. Consistency is a weighted average of the last ${WINDOW} days (weight halves every ${HALF_LIFE} days), because spread-out practice is remembered better than cramming (Cepeda et al. 2006).`,
+          )}
+        </p>
+        <Formula>{L('অংশ = লগ(১ + x) / লগ(১ + লক্ষ্য), সর্বোচ্চ ১', 'part = log(1 + x) / log(1 + goal), at most 1')}</Formula>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <Weights icon={<BookOpen size={18} />} title={L('পাঠ্যবই', 'Textbook')} weights={TEXTBOOK} pct={pct} pick={pick} />
+          <Weights icon={<Puzzle size={18} />} title={L('সৃজনশীল জগৎ', 'Creative zone')} weights={CREATIVE} pct={pct} pick={pick} />
+        </div>
+      </Card>
+
+      <Card icon={<Gauge className="text-sun" />} title={L('৪. সব মিলিয়ে রেটিং', '4. The overall rating')}>
+        <Formula>{L('শাখা = দক্ষতা + অগ্রগতি;  রেটিং = w × পাঠ্যবই + (১ − w) × সৃজনশীল জগৎ', 'branch = skill + progress;  rating = w × textbook + (1 − w) × Creative zone')}</Formula>
+        <div className="mt-3 overflow-x-auto">
+          <table className="w-full text-left text-base">
+            <thead>
+              <tr className="text-ink/60">
+                <th className="py-1 pr-3">{L('শ্রেণি', 'Class')}</th>
+                <th className="py-1 pr-3">{L('পাঠ্যবই', 'Textbook')}</th>
+                <th className="py-1">{L('সৃজনশীল জগৎ', 'Creative zone')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {TEXTBOOK_WEIGHT.map((w, c) => (
+                <tr key={c} className="border-t border-ink/10">
+                  <td className="py-1 pr-3 font-bold">{pick(classTitle(c as ClassNo))}</td>
+                  <td className="py-1 pr-3 tabular-nums">{pct(w)}</td>
+                  <td className="py-1 tabular-nums">{pct(1 - w)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="mt-2">
+          {L('ছোটরা খেলে খেলে বেশি শেখে, তাই ছোট শ্রেণিতে সৃজনশীল জগতের ওজন বেশি।', 'Younger children learn more through play, so the Creative zone weighs more in the lower classes.')}
+        </p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {LEAGUES.map((at, i) => (
+            <span key={at} className="rounded-full px-3 py-1 text-sm font-bold" style={{ background: TIERS[i].ring, color: '#1f2937' }}>
+              {pick(TIERS[i].name)} {L(`${N(at)}+`, `${at}+`)}
+            </span>
+          ))}
+        </div>
+      </Card>
+
+      <Card icon={<ShieldCheck className="text-emerald-700" />} title={L('ন্যায্য খেলা', 'Fair play')}>
+        <p>
+          {L(
+            'শুধু প্রথম চেষ্টার উত্তর গোনা হয়। প্রশ্নের কঠিনতা রাতের হিসাবে সবার উত্তর থেকে আসে, কোনো একটি ডিভাইস থেকে নয়। বোর্ডের সংখ্যার সীমা আছে, আর সাইটের পরিচালক অন্যায্য নাম সরাতে পারেন।',
+            'Only first tries count. Question difficulty comes from everyone’s answers in the nightly count, not from any one device. Numbers on the board are bounded, and the site owner can remove an unfair name.',
+          )}
+        </p>
+      </Card>
+
+      <Card icon={<BookMarked className="text-ink/70" />} title={L('তথ্যসূত্র', 'References')}>
+        <ol className="list-decimal pl-5 text-sm leading-relaxed text-ink/80">
+          {REFERENCES.map((r) => (
+            <li key={r} className="mt-1">
+              {r}
+            </li>
+          ))}
+        </ol>
+      </Card>
+    </Page>
+  )
+}
+
+function Card({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) {
+  return (
+    <section className="mt-3 rounded-[2rem] bg-white p-4 text-lg leading-relaxed shadow sm:p-5">
+      <h2 className="mb-2 flex items-center gap-2 text-xl font-extrabold">
+        {icon} {title}
+      </h2>
+      {children}
+    </section>
+  )
+}
+
+function Formula({ children }: { children: ReactNode }) {
+  return <p className="mt-3 overflow-x-auto rounded-2xl bg-cream px-4 py-2.5 font-mono text-base break-words text-ink">{children}</p>
+}
+
+function Li({ icon, children }: { icon: ReactNode; children: ReactNode }) {
+  return (
+    <li className="flex items-start gap-2">
+      <span className="mt-1 shrink-0">{icon}</span>
+      <span>{children}</span>
+    </li>
+  )
+}
+
+function Weights({ icon, title, weights, pct, pick }: { icon: ReactNode; title: string; weights: Record<string, { w: number }>; pct: (w: number) => string; pick: (b: Bi) => string }) {
+  return (
+    <div className="rounded-2xl bg-cream/60 p-3">
+      <p className="mb-1 flex items-center gap-1.5 font-extrabold">
+        {icon} {title}
+      </p>
+      <ul className="text-base">
+        {Object.entries(weights).map(([k, { w }]) => (
+          <li key={k} className="flex justify-between gap-3 border-t border-ink/10 py-1 first:border-0">
+            <span>{pick(NAMES[k] ?? { bn: k, en: k })}</span>
+            <span className="shrink-0 font-bold tabular-nums">{pct(w)}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}

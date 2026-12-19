@@ -16,6 +16,12 @@ try {
       page.on('request', (request) => {
         if (request.url().includes('/src/lib/analytics/boardsCloud.ts'))
           void request.respond({ status: 200, contentType: 'application/javascript', body: 'export const loadBoard=async()=>null; export const loadMine=async()=>null;' })
+        else if (request.url().includes('/src/lib/rating/liveCloud.ts'))
+          void request.respond({
+            status: 200,
+            contentType: 'application/javascript',
+            body: 'export const watchBoard=(f,n,cb)=>{setTimeout(()=>cb([]),0);return()=>{}}; export const placeOn=async()=>({place:1,total:1}); export const publishLive=async()=>{}; export const loadDifficulty=async()=>null;',
+          })
         else void request.continue()
       })
       await page.evaluateOnNewDocument(
@@ -49,11 +55,18 @@ try {
         assert.ok(buttons.every((b) => Math.abs(b.width - buttons[0].width) < 1))
       }
       await page.locator('a[href="#/leaderboards"]').click()
-      await page.waitForSelector('.board-controls')
-      // One card of controls: two lines on a phone, one line on a wide screen.
-      const rows = await page.$$eval('.board-controls fieldset, .board-controls select', (els) => els.map((e) => Math.round(e.getBoundingClientRect().y)))
+      // The live board first: class, place and sort menus, two lines on a phone, one on a wide screen.
+      await page.waitForSelector('.board-controls select[name="live-sort"]')
+      const rows = await page.$$eval('.board-controls select', (els) => els.map((e) => Math.round(e.getBoundingClientRect().y)))
       const lines = new Set(rows.map((y) => Math.round(y / 20))).size
-      assert.ok(width >= 1024 ? lines === 1 : lines <= 2, `Controls take ${lines} lines at ${width}px`)
+      assert.ok(width >= 640 ? lines === 1 : lines <= 2, `Controls take ${lines} lines at ${width}px`)
+      await page.select('select[name="live-class"]', '3')
+      await page.waitForFunction(() => location.hash.includes('class=3'))
+      await page.select('select[name="live-sort"]', 'streak')
+      await page.waitForFunction(() => location.hash.includes('sort=streak') && location.hash.includes('class=3'))
+      // The nightly boards keep their own menus.
+      await page.locator('label:has(> input[name="board-view"][value="week"])').click()
+      await page.waitForSelector('select[name="board-cat"]')
       await page.select('select[name="board-cat"]', 'game-chess')
       await page.waitForFunction(() => location.hash.includes('cat=game-chess'))
       await page.locator('label:has(> input[name="board-view"][value="month"])').click()
@@ -65,14 +78,8 @@ try {
       await page.keyboard.press('ArrowRight')
       await page.waitForFunction(() => location.hash.includes('period=all'))
       await page.keyboard.press('ArrowRight')
-      await page.waitForFunction(() => location.hash.includes('mode=rating'))
-      // Rating has its own boards: the board resets to all questions and offers the rating games.
-      await page.waitForFunction((v) => document.querySelector('select[name="board-cat"]')?.value === v, {}, 'rating-quiz')
-      await page.select('select[name="board-cat"]', 'rating-game-chess')
-      await page.waitForFunction(() => location.hash.includes('cat=rating-game-chess'))
-      await page.locator('label:has(> input[name="board-view"][value="week"])').click()
-      await page.waitForFunction(() => !location.hash.includes('mode=rating') && location.hash.includes('period=week'))
-      await page.waitForFunction((v) => document.querySelector('select[name="board-cat"]')?.value === v, {}, 'xp')
+      await page.waitForFunction(() => !location.hash.includes('period='))
+      await page.waitForSelector('select[name="live-sort"]')
       await page.screenshot({ path: `/private/tmp/leaderboard-nav-${lang}-${width}.png` })
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'No horizontal page overflow')
       assert.deepEqual(errors, [])

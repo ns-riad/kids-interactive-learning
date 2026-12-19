@@ -2,7 +2,7 @@
  * The site statistics dashboard at #/admin, for the administrator only (a uid listed in admins/{uid}).
  * Loaded on its own, like the live quiz, so learners never download it. One filter row on top (the
  * period and a compare switch) scopes every chart below it. The design is in
- * docs/plans/analytics-and-leaderboards.md, sections 9 and 17.
+ * docs/archive/analytics-and-leaderboards.md, sections 9 and 17.
  */
 import {
   Activity as ActivityIcon,

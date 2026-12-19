@@ -1,5 +1,11 @@
 # Analytics, activity history and leaderboards
 
+> **Archived (2026-12-19).** All six phases are done; this file stays as the reference for the analytics data,
+> the admin dashboard and the nightly job. The leaderboards are now planned in
+> [docs/plans/learning-rating.md](../plans/learning-rating.md): a live board with the Khelaghor Learning Rating
+> replaces the once-a-night "Rating" view of section 19. The week, month and all-time points boards of section 18
+> and the weekly challenge medals are unchanged.
+
 Part of the [master plan](../../MASTERPLAN.md). Status: **all six phases (A to F) done** (2026-12-17). Sections 14 to 19 say what was built; section 20 lists optional extras not built yet.
 
 This file is the full design, written so that any developer or coding assistant can implement it phase by

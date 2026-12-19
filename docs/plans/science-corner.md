@@ -1,0 +1,187 @@
+# Science corner: animated experiments, home experiments and a virtual lab
+
+Part of the [master plan](../../MASTERPLAN.md). Status: **planned, not started** (owner's idea, 2026-12-19; "the
+huge next step"). This file is written so that any developer or coding assistant can build it phase by phase
+without the original discussion. Tick the checkboxes in section 10 as work is done, and update MASTERPLAN.md and
+docs/HISTORY.md in the same change. Read [learning-rating.md](learning-rating.md) first: science becomes a branch
+of the rating.
+
+---
+
+## 1. Goal
+
+The Class 3, 4 and 5 Science books contain experiments that children read about but rarely do. The Science corner
+turns each one into three things:
+
+1. **Watch**: a step-by-step animation of the book's experiment, narrated, one step per tap, with the "why" at the
+   end.
+2. **Try at home**: a follow-up experiment with safe household things, so the child thinks and does it for real
+   with a grown-up, then records what happened.
+3. **Build it**: a virtual lab where the child drags the equipment and materials into place, sets it up, changes
+   one thing at a time and runs the experiment on screen.
+
+Plus **extra fun experiments** at each class level that are not in the book but grow from it (for example a
+lemon battery after the circuits chapter).
+
+## 2. The teaching method (named on the site, like the rating)
+
+- **Predict, Observe, Explain** (White and Gunstone 1992): before running, the child predicts what will happen
+  (a multiple-choice or a drawn guess); then watches or runs it; then explains with a short question. The
+  prediction step is what makes children think instead of just watching.
+- **The 5E model** (Bybee et al. 2006: Engage, Explore, Explain, Elaborate, Evaluate) shapes each experiment page:
+  Engage (a question or a surprising picture), Explore (the virtual lab), Explain (the animation's last step),
+  Elaborate (the home experiment and the extra experiment), Evaluate (questions that count toward the rating).
+- **Virtual and physical labs together** work better than either alone (de Jong, Linn and Zacharia 2013,
+  *Science* 340, 305-308), which is why every virtual experiment links to a home experiment.
+- **Control of variables** (Chen and Klahr 1999, *Child Development* 70, 1098-1120): the lab lets children change
+  one thing at a time and asks them which change made the difference.
+
+References to list on the Science corner's "How we teach" page:
+
+1. White, R., & Gunstone, R. (1992). *Probing Understanding.* London: Falmer Press.
+2. Bybee, R. W., Taylor, J. A., Gardner, A., Van Scotter, P., Powell, J. C., Westbrook, A., & Landes, N. (2006).
+   *The BSCS 5E Instructional Model: Origins and Effectiveness.* Colorado Springs: BSCS.
+3. de Jong, T., Linn, M. C., & Zacharia, Z. C. (2013). Physical and virtual laboratories in science and
+   engineering education. *Science, 340*(6130), 305-308.
+4. Chen, Z., & Klahr, D. (1999). All other things being equal: Acquisition and transfer of the control of
+   variables strategy. *Child Development, 70*(5), 1098-1120.
+
+## 3. Standing rules that apply
+
+- Free, Spark plan, works offline after first open; no new personal data (no photos of home experiments are
+  uploaded; a child records results by choosing and drawing on the device).
+- **Safety first**: home experiments use only safe household things; each is marked "with a grown-up" or "on your
+  own"; nothing with fire, sharp tools, mains electricity, strong chemicals or deep water without a grown-up, and
+  the riskiest ones only as animations. The book's own safety notes (for example "do this under adult
+  supervision" in Class 5) are always shown.
+- Materials must be easy to find in Bangladesh (glass, bowl, salt, lemon, torch, paper, seeds, clay, bottle).
+- Professional look (lucide icons, no decorative emoji in chrome), both languages at once, Bangla never clipped,
+  no long em dash.
+
+## 4. Phase 0: the inventory (do this first)
+
+Make `docs/plans/science-inventory.md`: every experiment, activity and "let us observe" in the three books, with
+book, chapter, printed page, what is done, materials, what it shows, safety, and which form fits (animation,
+home, virtual lab). Sources: `src/content/curriculum/lessons/c3-science.ts`, `c4-science.ts`,
+`src/content/generated/c5-science/lessons.json`, and the page images in `public/books/`. Examples already seen
+in the text: seed germination with three seeds in different conditions (Class 4), light through three pinhole
+cards in a line (Class 5). Expect about 15 to 25 per class.
+
+Then pick, per class, 6 book experiments for phase 1 and 3 extra experiments for phase 4.
+
+## 5. Content model
+
+`src/content/science/<id>.ts`, one file per experiment, registered in `src/content/science/index.ts` and loaded
+lazily per class.
+
+```ts
+type Experiment = {
+  id: string                      // 'c4-sci-germination'
+  classNo: 3 | 4 | 5              // Pre-School to Class 2 get simple "wonder" experiments later
+  source: { bookId: string; lesson: number; page: number } | null   // null: an extra experiment
+  title: Bi
+  question: Bi                    // Engage: "Do seeds need water to sprout?"
+  materials: { id: string; name: Bi; icon: string }[]
+  safety: { grownUp: boolean; notes: Bi[] }
+  steps: { say: Bi; scene: SceneState; seconds?: number }[]   // Watch: the animation, one step per tap
+  predict: QuizItem               // before running (POE)
+  explain: QuizItem[]             // after running; these count for the rating
+  lab?: LabSpec                   // Build it (section 6)
+  home?: { steps: Bi[]; record: 'choice' | 'draw' | 'count'; choices?: Bi[]; askAfterDays?: number }
+  extraOf?: string                // an extra experiment that grows from this one
+}
+```
+
+Question ids `sci-<experimentId>:<n>` use the normal quiz item shape, so spaced repetition, the gradebook and
+the nightly difficulty work unchanged.
+
+## 6. The virtual lab
+
+A small engine in `src/science/lab/`, loaded only on lab pages (like the live quiz, with `importOrReload`).
+
+- **Scene**: an SVG bench with **items** (beaker, glass, bowl, torch, card with a hole, battery, wire, bulb,
+  magnet, iron nails, seed, soil, cotton, water jug, salt, ice, thermometer, plant, mirror, ruler) and **zones**
+  (on the stand, in the beaker, connected to the battery). Items are drawn as simple, clean SVG in the site
+  palette (no stock clipart), each with a Bangla and English label.
+- **Drag and drop** with pointer events (mouse, touch and pen), snapping to zones, keyboard alternative (pick an
+  item, then a zone), and a "reset bench" button. Same accessibility bar as the live quiz (axe-core clean).
+- **Setup rules** in the spec: which items must be in which zones; a friendly hint when something is missing
+  ("the bulb needs two wires").
+- **Variables**: sliders or toggles the child may change (water: yes / no; light: on / off; number of batteries;
+  salt spoons). Only one variable may differ from the last run, then the lab asks which change made the difference
+  (control of variables).
+- **Run**: a simulation per experiment type, as small pure functions with unit tests, then an animation of the
+  result. Types to build, roughly in this order: sink or float and density (salt water egg), light travels in
+  straight lines and shadows, simple circuits (series bulbs, open and closed switch, conductors and insulators),
+  magnets (attract, repel, which materials), states of water (heat and cool, with a time slider), plant growth
+  (time-lapse of the germination conditions), dissolving (sugar in cold and warm water), evaporation and
+  condensation, air takes up space and has pressure, sound needs a medium (string telephone).
+- **Physics**: hand-written models are enough for primary school and stay tiny; a physics library (for example
+  matter.js, MIT licence) only if a later experiment truly needs it, and then lazy-loaded.
+- **Record**: each run is saved (setup, variables, result), and a "lab notebook" page shows the child's runs.
+
+`LabSpec` sketch:
+
+```ts
+type LabSpec = {
+  bench: { items: string[]; zones: { id: string; x: number; y: number; accepts: string[] }[] }
+  needs: { item: string; zone: string }[]
+  variables: { id: string; title: Bi; kind: 'toggle' | 'slider'; min?: number; max?: number; start: number | boolean }[]
+  model: 'float' | 'light' | 'circuit' | 'magnet' | 'heat' | 'growth' | 'dissolve' | 'evaporate' | 'air' | 'sound'
+  ask: QuizItem                   // "Which change made the bulb brighter?"
+}
+```
+
+## 7. Pages
+
+| Route | What |
+|---|---|
+| `#/science` | The corner: by class, then by chapter; each card shows Watch, Try at home and Build it |
+| `#/science/<id>` | The 5E page: Engage, predict, Watch (steps), Build it (lab), Explain questions, Try at home, the extra experiment |
+| `#/science/<id>/home` | The home experiment: steps, safety, then "what happened?" after `askAfterDays` (a reminder on the home page) |
+| `#/science/notebook` | The child's lab notebook: runs, predictions, home results |
+| `#/science/how` | How we teach (section 2) |
+
+Links both ways with the textbook: a "See it in the Science corner" button on the book lesson that contains the
+experiment, and the source page linked from the experiment.
+
+## 8. Progress and rating
+
+- `KidProgress.science?: Record<experimentId, { watched: boolean; predicted?: boolean; runs: number; explained?: number; home?: { doneAt: number; result: string } }>`,
+  merged across devices (the larger counts win); the activity session gets `science` with a cap.
+- **Science branch** of the rating, following section 11 of [learning-rating.md](learning-rating.md):
+  - Skill (Glicko-2): each first-try Explain answer and each prediction is a game (a prediction counts as a game
+    only after the child has seen the result once, so a guess is never punished on the first visit). Priors:
+    1400 + 50 x class.
+  - Progress (composite): experiments watched (ref 60), lab runs with a fair test (ref 120), home experiments
+    recorded (ref 30, the strongest weight), extra experiments (ref 20), consistency. Proposed weights: 15, 20, 30,
+    15, 20.
+  - Overall with science (Classes 3 to 5 only, since the books start at Class 3): for example textbook 45,
+    Creative zone 30, science 15, reading 10. The owner decides.
+- Achievements: "Young scientist" (experiments), "Fair tester" (one-variable runs), "Home lab" (home experiments).
+- Admin: a Science card on the Learning tab (watched, runs, home results, hardest explain questions).
+
+## 9. Risks
+
+- Effort: the lab engine is the largest single piece of new work in the project. Build the engine with two models
+  (float, circuit) first and prove it on phones before adding more.
+- Phones: drag and drop must work with fingers at 390 px; items at least 44 px; no page scroll while dragging.
+- Accuracy: every explanation is checked against the book's wording by the owner (the owner check of textbooks
+  applies here too).
+- Safety: section 3, reviewed by the owner for every home experiment before it is published.
+
+## 10. Phases
+
+| Phase | Work | Done when |
+|---|---|---|
+| [ ] 0 | Inventory of every experiment in the Class 3 to 5 Science books (section 4) | `science-inventory.md` lists them with page numbers and the chosen form |
+| [ ] 1 | Content model, `#/science`, the 5E page with Watch (step animations) and Explain questions for 6 book experiments per class | 18 experiments watchable on a phone in both languages |
+| [ ] 2 | Try at home: steps, safety, the later "what happened?" record, notebook | A home experiment recorded and shown in the notebook |
+| [ ] 3 | Virtual lab engine with the float and circuit models, then light, magnet and growth | Children set up and run 5 lab types with fair-test questions; axe-core clean |
+| [ ] 4 | Extra fun experiments (3 per class), links from the textbook lessons | Extra experiments reachable from the book and the corner |
+| [ ] 5 | Science branch in the rating (section 8), achievements, gradebook, admin card, method page | Rating moves with science answers; tests and rules tests pass |
+| [ ] 6 | Remaining lab models and the rest of the inventory | Every inventoried experiment has at least Watch and Explain |
+
+Checks: `npx tsc -b`, `npx vitest run` (each lab model is a pure, tested function), `npm run lint`,
+`npm run build`, `npm run test:rules` when rules change, an axe-core pass on the lab pages, and a look at 390 px
+and 1280 px in Bangla and English.

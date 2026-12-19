@@ -1,6 +1,6 @@
 # Daily site statistics: sums yesterday's activity into summary documents, keeps learner totals and the
 # most-missed questions up to date, and deletes activity older than 90 days.
-# Script: scripts/analytics/rollup.mjs. Design: docs/plans/analytics-and-leaderboards.md (phase C).
+# Script: scripts/analytics/rollup.mjs. Design: docs/archive/analytics-and-leaderboards.md (phase C).
 #
 # One-time setup on GitHub: Settings > Secrets and variables > Actions > New repository secret,
 # name FIREBASE_SERVICE_ACCOUNT, value: the whole JSON key file from Firebase console > Project settings >

@@ -30,7 +30,7 @@ Play-first learning before Class 1: letters, numbers, shapes, rhymes and short q
 
 ## Not done
 
-- [ ] Voice clips for the Pre-School quiz prompts (231 clips): see [voice.md](voice.md).
+- [ ] Voice clips for the Pre-School quiz prompts (231 clips): see [voice.md](../plans/voice.md).
 - [x] More picture words for the 1 to 3 age band (very first words: family, body, colours) (2026-12-15).
   "First words" in Bangla (`bn-words`) and English (`en-words`): `src/content/first-words.ts`, `src/modules/words/FirstWords.tsx`.
   - [x] Words list: 44 words in family, body, colours, things around me, animals (2026-12-15)

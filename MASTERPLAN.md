@@ -4,13 +4,17 @@ The single place to see what this project is, what is done and what comes next.
 **Read this file first before any work**, then the module plan you will work on.
 **Update it in the same change** whenever you finish, start or re-plan something (see section 8, "How to work on this project").
 
-Last updated: 2026-12-19 (version 2.0 released: the plan is complete and the live quiz is finished; What's new grouped by version, then date; Class 5 complete across all six subjects: Bangla, English, Math, Science, Global Studies and Religion audited and enriched to 87 chapters and 870 questions, bringing the catalogue to 24 books, 493 lessons and 4,589 questions; textbook pipeline `npm run book:build` + admin Content section; standalone `npm run book:import` CLI; book page-jump input and Contents link; live quiz number line and code questions; live quiz rewards and worlds; live quiz family and classroom; live quiz presentations and AI; live quiz analytics and administration; live quiz production readiness)
+Last updated: 2026-12-19 (live leaderboard with the Khelaghor Learning Rating: Glicko-2 skill, OECD composite progress, textbook and Creative zone branches weighted by class, updated as learners play; plans for story books and the Science corner; finished plans moved to docs/archive; version 2.0 released: the plan is complete and the live quiz is finished; What's new grouped by version, then date; Class 5 complete across all six subjects: Bangla, English, Math, Science, Global Studies and Religion audited and enriched to 87 chapters and 870 questions, bringing the catalogue to 24 books, 493 lessons and 4,589 questions; textbook pipeline `npm run book:build` + admin Content section; standalone `npm run book:import` CLI; book page-jump input and Contents link; live quiz number line and code questions; live quiz rewards and worlds; live quiz family and classroom; live quiz presentations and AI; live quiz analytics and administration; live quiz production readiness)
 
 **Version 2.0** (released 2026-12-19): everything this plan set out to build is built, and the content is in
 place (24 textbooks with a quiz in every lesson, Pre-School, the Creative zone, accounts, drawing, rewards and the
 live quiz). The live quiz is complete; no more features are planned for it.
 **Version 2.1 and on** improve what is there instead of adding modules: hard and delicate fixes, quality, and
-better and more content (section 5). Each version's changes for families are listed on the What's new page
+better and more content (section 5). After 2.0 the owner started the **live leaderboard** with the Khelaghor
+Learning Rating ([learning-rating.md](docs/plans/learning-rating.md), phases 1 and 2 done) and planned two new
+modules for the future: **story books** ([storybooks.md](docs/plans/storybooks.md)) and the **Science corner**
+([science-corner.md](docs/plans/science-corner.md)). Finished plans are kept in [docs/archive/](docs/archive/README.md),
+so the current plans in `docs/plans/` take precedence. Each version's changes for families are listed on the What's new page
 (`src/content/site/releases.ts`), by version, then date.
 
 ---
@@ -38,7 +42,7 @@ area, drawing on book pages, rewards, and a live classroom quiz.
 ```
 Khelaghor Kids
 ├── Platform and app shell ................................ [x]  (this file, section 6)
-│   └── Homepage fit, footer and update notices ............ [x]  docs/plans/homepage.md
+│   └── Homepage fit, footer and update notices ............ [x]  docs/archive/homepage.md
 ├── Textbooks: 24 books, every lesson ..................... [~]  docs/plans/textbooks.md
 │   ├── Textbook pipeline: PDF to book, admin Content ..... [~]  docs/plans/content-pipeline.md
 │   ├── Book pages, reader, lesson player ................. [x]
@@ -46,28 +50,36 @@ Khelaghor Kids
 │   ├── Interactive steps: Bangla, English, Science, BGS, Religion .. [x]
 │   ├── Interactive steps: Math (74 of 74 lessons) ........ [x]
 │   ├── Explore-further items per lesson (4 of 493) ....... [~]
-│   ├── Teacher notes per lesson (493 of 493) ............. [x]  docs/plans/teacher-notes.md
+│   ├── Teacher notes per lesson (493 of 493) ............. [x]  docs/archive/teacher-notes.md
 │   └── Owner check of text against the printed books ..... [ ]
 ├── Learning engine: spaced repetition, review, grades .... [x]  docs/plans/textbooks.md#learning-engine
-├── Pre-School (class 0) .................................. [x]  docs/plans/preschool.md
+├── Pre-School (class 0) .................................. [x]  docs/archive/preschool.md
 │   └── Sorting game, first words for ages 1 to 3 ......... [x]
-├── Accounts, sync, teaching area, reports ................ [x]  docs/plans/accounts-and-teaching.md
+├── Accounts, sync, teaching area, reports ................ [x]  docs/archive/accounts-and-teaching.md
 │   ├── Teacher's own word cards for a lesson ............. [x]
 │   └── Privacy page, progress backup and restore ......... [x]
-├── Drawing on book pages and My drawings ................. [x]  docs/plans/drawing-and-rewards.md
+├── Drawing on book pages and My drawings ................. [x]  docs/archive/drawing-and-rewards.md
 │   └── Trace-the-dots, print a drawing, weekly goal ...... [x]
-├── Rewards: Achievements page (180 stickers, medals) ..... [x]  docs/plans/drawing-and-rewards.md#rewards
+├── Rewards: Achievements page (180 stickers, medals) ..... [x]  docs/archive/drawing-and-rewards.md#rewards
 ├── Voice (ElevenLabs clips and device voice) ............. [~]  docs/plans/voice.md
 ├── Explore further (enrichment track) .................... [~]  docs/plans/explore.md
-├── Analytics, activity history, leaderboards ............ [x]  docs/plans/analytics-and-leaderboards.md
+├── Analytics, activity history, leaderboards ............ [x]  docs/archive/analytics-and-leaderboards.md
 │   ├── Phase A: student registry, profile, backfill ..... [x]
 │   ├── Phase B: activity sessions (visits, answers) ...... [x]
 │   ├── Phase C: daily summaries, totals, 90-day cleanup ... [x]
 │   ├── Phase D: admin dashboard at #/admin (10 tabs) ..... [x]
 │   ├── Phase E: leaderboards, hide requests, admin hide .. [x]
 │   └── Phase F: ratings, weekly challenge medals ......... [x]
-└── Live quiz (Kahoot-style, /play) ....................... [x]  docs/academy-play/IMPLEMENTATION_PLAN.md
-    ├── Phase 1: live game, reports, exports .............. [x]  docs/academy-play/IMPLEMENTATION_PROGRESS.md
+├── Learning rating and live leaderboard .................. [~]  docs/plans/learning-rating.md
+│   ├── Phase 1: engine, live entries, rules, nightly upkeep [x]
+│   ├── Phase 2: live board page, method page ............. [x]
+│   ├── Phase 3: fair play check against sessions ......... [ ]
+│   ├── Phase 4: rating chip, rank-up toast, weekly medal .. [ ]
+│   └── Phase 5: reading and science branches ............. [ ]
+├── Story books (reading corner, future) .................. [ ]  docs/plans/storybooks.md
+├── Science corner (experiments and virtual lab, future) .. [ ]  docs/plans/science-corner.md
+└── Live quiz (Kahoot-style, /play) ....................... [x]  docs/archive/academy-play/IMPLEMENTATION_PLAN.md
+    ├── Phase 1: live game, reports, exports .............. [x]  docs/archive/academy-play/IMPLEMENTATION_PROGRESS.md
     ├── Phase 2b: six more question types ................. [x]
     ├── Phase 3: homework and solo practice ............... [x]
     ├── Phase 4: team, series, race, goal, journey ........ [x]
@@ -79,23 +91,32 @@ Khelaghor Kids
     └── Phase 10: production readiness .................... [x]
 ```
 
-Plan files:
+Current plans (`docs/plans/`):
 
 | Module | Plan and progress |
 |---|---|
-| Homepage fit, developer footer and update notices | [docs/plans/homepage.md](docs/plans/homepage.md) |
 | Textbooks, lessons, learning engine | [docs/plans/textbooks.md](docs/plans/textbooks.md) |
 | Textbook pipeline (PDF to book, admin Content section) | [docs/plans/content-pipeline.md](docs/plans/content-pipeline.md) |
-| Teacher notes per lesson | [docs/plans/teacher-notes.md](docs/plans/teacher-notes.md) |
-| Pre-School | [docs/plans/preschool.md](docs/plans/preschool.md) |
-| Accounts, sync, teaching, reports | [docs/plans/accounts-and-teaching.md](docs/plans/accounts-and-teaching.md) |
-| Drawing, My drawings, stickers, medals | [docs/plans/drawing-and-rewards.md](docs/plans/drawing-and-rewards.md) |
 | Voice | [docs/plans/voice.md](docs/plans/voice.md) |
 | Explore further | [docs/plans/explore.md](docs/plans/explore.md) |
-| Analytics, admin dashboard, leaderboards (phases A to F done) | [docs/plans/analytics-and-leaderboards.md](docs/plans/analytics-and-leaderboards.md) |
-| Live quiz | [plan](docs/academy-play/IMPLEMENTATION_PLAN.md), [progress](docs/academy-play/IMPLEMENTATION_PROGRESS.md), [architecture](docs/academy-play/ARCHITECTURE.md), [feature matrix](docs/academy-play/FEATURE_PARITY_MATRIX.md), [limitations](docs/academy-play/KNOWN_LIMITATIONS.md), [deployment](docs/academy-play/DEPLOYMENT.md), [security](docs/academy-play/SECURITY_AND_PRIVACY.md) |
+| Khelaghor Learning Rating and the live leaderboard (phases 1 and 2 done) | [docs/plans/learning-rating.md](docs/plans/learning-rating.md) |
+| Story books (future) | [docs/plans/storybooks.md](docs/plans/storybooks.md) |
+| Science corner (future) | [docs/plans/science-corner.md](docs/plans/science-corner.md) |
 | Timeline of what was built | [docs/HISTORY.md](docs/HISTORY.md) |
 | Printable progress report (PDF, made from these files) | `npm run report` writes [docs/reports/progress-report.pdf](docs/reports/progress-report.pdf) |
+
+Finished plans (`docs/archive/`, index in [docs/archive/README.md](docs/archive/README.md)), kept as the reference
+for how each part was built:
+
+| Module | Plan and progress |
+|---|---|
+| Homepage fit, developer footer and update notices | [docs/archive/homepage.md](docs/archive/homepage.md) |
+| Teacher notes per lesson | [docs/archive/teacher-notes.md](docs/archive/teacher-notes.md) |
+| Pre-School | [docs/archive/preschool.md](docs/archive/preschool.md) |
+| Accounts, sync, teaching, reports | [docs/archive/accounts-and-teaching.md](docs/archive/accounts-and-teaching.md) |
+| Drawing, My drawings, stickers, medals | [docs/archive/drawing-and-rewards.md](docs/archive/drawing-and-rewards.md) |
+| Analytics, admin dashboard, points boards (phases A to F) | [docs/archive/analytics-and-leaderboards.md](docs/archive/analytics-and-leaderboards.md) |
+| Live quiz | [plan](docs/archive/academy-play/IMPLEMENTATION_PLAN.md), [progress](docs/archive/academy-play/IMPLEMENTATION_PROGRESS.md), [architecture](docs/archive/academy-play/ARCHITECTURE.md), [feature matrix](docs/archive/academy-play/FEATURE_PARITY_MATRIX.md), [limitations](docs/archive/academy-play/KNOWN_LIMITATIONS.md), [deployment](docs/archive/academy-play/DEPLOYMENT.md), [security](docs/archive/academy-play/SECURITY_AND_PRIVACY.md) |
 
 ## 4. Work in progress
 
@@ -110,12 +131,12 @@ Done in this round (2026-12-16):
 
 | Stream | Result | Plan |
 |---|---|---|
-| A | Live quiz: fill in the blanks, number answer, pair matching, sorting into groups, pin on a picture, listen and answer; homework games with a closing time; solo practice; long answers marked by the teacher; team mode; series with bonus marks and best N of M; race view; class goal; class journey (Phase 4 complete); template quiz; maths formulas; maths answer type checked for equivalence; truth tables; number line; code questions; badges, player pictures, missions and a collection page; journey worlds; live results in a learner's gradebook; team libraries; presentations; insights and a public library; load, accessibility and security testing. Complete in version 2.0 (2026-12-19) | [IMPLEMENTATION_PROGRESS.md](docs/academy-play/IMPLEMENTATION_PROGRESS.md) |
+| A | Live quiz: fill in the blanks, number answer, pair matching, sorting into groups, pin on a picture, listen and answer; homework games with a closing time; solo practice; long answers marked by the teacher; team mode; series with bonus marks and best N of M; race view; class goal; class journey (Phase 4 complete); template quiz; maths formulas; maths answer type checked for equivalence; truth tables; number line; code questions; badges, player pictures, missions and a collection page; journey worlds; live results in a learner's gradebook; team libraries; presentations; insights and a public library; load, accessibility and security testing. Complete in version 2.0 (2026-12-19) | [IMPLEMENTATION_PROGRESS.md](docs/archive/academy-play/IMPLEMENTATION_PROGRESS.md) |
 | B | Math interactive steps for all 40 Class 1 and 2 Math lessons (16 step kinds), Math teacher notes | [textbooks.md](docs/plans/textbooks.md#math-interactive-steps) |
-| C | Teacher notes for all 173 Bangla and English lessons | [teacher-notes.md](docs/plans/teacher-notes.md) |
-| D | Teacher word cards shown to linked students, privacy page, progress backup and restore | [accounts-and-teaching.md](docs/plans/accounts-and-teaching.md) |
-| E | Trace-the-dots on book pages, print a drawing, weekly goal with a medal | [drawing-and-rewards.md](docs/plans/drawing-and-rewards.md) |
-| F | Pre-School sorting game and first words (family, body, home) for ages 1 to 3 | [preschool.md](docs/plans/preschool.md) |
+| C | Teacher notes for all 173 Bangla and English lessons | [teacher-notes.md](docs/archive/teacher-notes.md) |
+| D | Teacher word cards shown to linked students, privacy page, progress backup and restore | [accounts-and-teaching.md](docs/archive/accounts-and-teaching.md) |
+| E | Trace-the-dots on book pages, print a drawing, weekly goal with a medal | [drawing-and-rewards.md](docs/archive/drawing-and-rewards.md) |
+| F | Pre-School sorting game and first words (family, body, home) for ages 1 to 3 | [preschool.md](docs/archive/preschool.md) |
 
 ## 5. Next up (in order)
 
@@ -130,23 +151,33 @@ Version 2.1 work: improvements and content, no new modules. The owner may reorde
 
    **Owner check of lessons** against the printed books, book by book: lesson text, words and quiz answers, and
    now also the Math steps on each page. [textbooks.md: review](docs/plans/textbooks.md#owner-review)
-3. **Deploy the Firestore rules again** with this release: long answers of up to 500 letters, player pictures and team libraries are
-   refused by the live rules until then (joining falls back to no picture).
-   `npx -y firebase-tools@13.35.1 deploy --only firestore:rules --project kids-learning-academy-efd6e`.
+3. **Deploy the Firestore rules and indexes** with this release: the live leaderboard (`live_ratings`,
+   `rating_public` and 40 indexes for its filters), long answers of up to 500 letters, player pictures and team
+   libraries are refused by the live rules until then (the live board then says it needs the internet; joining
+   falls back to no picture).
+   `npx -y firebase-tools@13.35.1 deploy --only firestore:rules,firestore:indexes --project kids-learning-academy-efd6e`.
    (Analytics owner setup was done on 2026-12-17; check that leaderboards appear after the nightly run.)
-4. **Explore further content**: 1 to 3 harder, optional challenges per lesson, bead-frame mental maths,
+4. **Learning rating, phases 3 and 4**: the nightly fair-play check of live entries against activity sessions,
+   then the "+12" rating chip on result screens, a rank-up toast and a weekly rating medal.
+   [learning-rating.md](docs/plans/learning-rating.md#12-phases-and-checks)
+5. **Science corner, phase 0**: the inventory of every experiment in the Class 3 to 5 Science books, then phase 1
+   (step-by-step animations with predict, observe, explain). The virtual lab is phase 3.
+   [science-corner.md](docs/plans/science-corner.md)
+6. **Story books, phase 1**: content model, import script and the first 20 openly licensed books.
+   [storybooks.md](docs/plans/storybooks.md)
+7. **Explore further content**: 1 to 3 harder, optional challenges per lesson, bead-frame mental maths,
    step-by-step drawing, magic squares. Owned by the Explore work. [explore.md](docs/plans/explore.md)
-5. **Pre-School quiz voice clips** (231 clips, about 7,100 characters): blocked on the ElevenLabs monthly
+8. **Pre-School quiz voice clips** (231 clips, about 7,100 characters): blocked on the ElevenLabs monthly
    quota. Run `npm run voices -- --book=preschool --quiz` when it resets. [voice.md](docs/plans/voice.md)
-6. **Live quiz: complete** (version 2.0, 2026-12-19). All ten phases are built and tested; the owner closed
+9. **Live quiz: complete** (version 2.0, 2026-12-19). All ten phases are built and tested; the owner closed
    feature work on it. What remains is the owner's: deploy the rules (item 3) and try a game on real phones.
-   Ideas not taken up are kept, unplanned, in [IMPLEMENTATION_PLAN.md](docs/academy-play/IMPLEMENTATION_PLAN.md);
+   Ideas not taken up are kept, unplanned, in [IMPLEMENTATION_PLAN.md](docs/archive/academy-play/IMPLEMENTATION_PLAN.md);
    the work by phase is in [docs/HISTORY.md](docs/HISTORY.md). Keep `/play` generic and self-contained (the
    only link to the site's learners is `src/play/learner.ts`) in case it later runs as its own site.
-7. **Small extras**: stickers placed on a drawing, avatar items unlocked by medals, tap a word on the book page
+10. **Small extras**: stickers placed on a drawing, avatar items unlocked by medals, tap a word on the book page
    to hear it, English dialogue step with two voices.
-8. **Optional homepage ticker**: review whether moving feature announcements would help families. The compact
-   homepage, developer footer, release date and single What's new link are complete. [homepage.md](docs/plans/homepage.md).
+11. **Optional homepage ticker**: review whether moving feature announcements would help families. The compact
+   homepage, developer footer, release date and single What's new link are complete. [homepage.md](docs/archive/homepage.md).
 
 ## 6. Platform and app shell (done)
 
@@ -154,7 +185,7 @@ Version 2.1 work: improvements and content, no new modules. The owner may reorde
   `/quizzes`, `/grades`, `/explore`, `/teach`, `/preschool/...`, `/achievements` (old `/stickers` still works), `/profile`, `/drawings`, `/parents`, `/play/...`
   (live quiz, lazy-loaded). Old v1 routes redirect.
 - [x] Child profiles on the device (nickname and avatar only), several children per device. Tapping the picture
-  opens My profile; 24 colour emoji pictures or a device-only photo (2026-12-17, [accounts-and-teaching.md](docs/plans/accounts-and-teaching.md)).
+  opens My profile; 24 colour emoji pictures or a device-only photo (2026-12-17, [accounts-and-teaching.md](docs/archive/accounts-and-teaching.md)).
 - [x] Progress store v2 in localStorage (`khelaghor.progress.v2`) with migration from v1. Shape: see
   `src/lib/progress/ProgressStore.ts`.
 - [x] Bangla and English interface; Bangla digits in Bangla mode; switching language updates every screen at once,
@@ -181,7 +212,7 @@ Version 2.1 work: improvements and content, no new modules. The owner may reorde
   rows; no sideways scrolling on All quizzes; short English leaderboard period names. Phone and desktop checked
   in both languages with the same component sizes.
 - [x] Second UI round (2026-12-17): All quizzes folds by class, then subject (all closed at first); home shelf
-  for every class up to 5 with "Coming soon" covers ([homepage.md](docs/plans/homepage.md)); even Coming soon
+  for every class up to 5 with "Coming soon" covers ([homepage.md](docs/archive/homepage.md)); even Coming soon
   tiles in the Creative zone; My profile page and the new picture library.
 
 ## 7. Standing decisions and constraints
@@ -189,7 +220,7 @@ Version 2.1 work: improvements and content, no new modules. The owner may reorde
 - Free to use; stays on the free Firebase Spark plan (no Cloud Functions, no Cloud Storage: drawings are stored
   as Firestore documents). Anything needing a paid plan is written down as a limitation, with a free alternative.
 - Children never sign in and never give personal data: a nickname and an avatar only. Grown-ups sign in.
-  Changed by the owner on 2026-12-16 (phase A of [analytics-and-leaderboards.md](docs/plans/analytics-and-leaderboards.md)):
+  Changed by the owner on 2026-12-16 (phase A of [analytics-and-leaderboards.md](docs/archive/analytics-and-leaderboards.md)):
   a grown-up may also give an age, country and district; every learner is registered for the site's
   administrator, with a history of changes, as the privacy page lists. Raw activity (phase B) will be kept 90 days.
 - No Firebase Analytics (the planned admin statistics use plain Firestore documents, not the Analytics SDK).
@@ -218,7 +249,9 @@ Every change that finishes, starts or re-plans work updates, in the same commit:
    the last one, with a short title and summary, when the owner starts it.
 
 A new module gets its own file in `docs/plans/` when its plan is longer than about 30 lines; shorter plans live
-in this file. Link every new plan file from the tree and the table above.
+in this file. Link every new plan file from the tree and the table above. When a plan is finished, move it to
+`docs/archive/` with `git mv`, fix its links and every reference to its path, and list it in
+[docs/archive/README.md](docs/archive/README.md) and the finished table above.
 
 ### Checks before a change is finished
 

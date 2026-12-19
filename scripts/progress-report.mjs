@@ -2,7 +2,7 @@
 //
 //   npm run report            writes docs/reports/progress-report.html and .pdf
 //
-// Sources: MASTERPLAN.md (status tree, next up), docs/plans/*.md and docs/academy-play/IMPLEMENTATION_*.md
+// Sources: MASTERPLAN.md (status tree, next up), docs/plans/*.md, docs/archive/*.md and docs/archive/academy-play/IMPLEMENTATION_PROGRESS.md
 // (checklists), docs/HISTORY.md (milestones), and the lesson content itself (counted, not estimated).
 // The PDF is printed with Google Chrome (set CHROME=/path/to/chrome if it is elsewhere).
 import './ts-resolve.mjs'
@@ -51,12 +51,12 @@ function checklist(path) {
   }
   return { path, title, items }
 }
-const planFiles = [
-  ...readdirSync(join(ROOT, 'docs/plans'))
-    .filter((f) => f.endsWith('.md'))
-    .map((f) => `docs/plans/${f}`),
-  'docs/academy-play/IMPLEMENTATION_PROGRESS.md',
-].filter((p) => existsSync(join(ROOT, p)))
+// Current plans first, then the finished ones kept in docs/archive (their done items still count).
+const mdIn = (dir) =>
+  readdirSync(join(ROOT, dir))
+    .filter((f) => f.endsWith('.md') && f !== 'README.md')
+    .map((f) => `${dir}/${f}`)
+const planFiles = [...mdIn('docs/plans'), ...mdIn('docs/archive'), 'docs/archive/academy-play/IMPLEMENTATION_PROGRESS.md'].filter((p) => existsSync(join(ROOT, p)))
 const plans = planFiles.map(checklist).filter((p) => p.items.length)
 
 // ---------- master plan ----------
@@ -81,6 +81,11 @@ const milestones = [
     .split('## All commits')[0]
     .matchAll(/^\| (\d{4}-\d\d-\d\d) \| ([^|]+?) \|$/gm),
 ].map((m) => ({ date: m[1], text: m[2].trim() }))
+
+// ---------- versions (src/content/site/releases.ts) and the version note at the top of MASTERPLAN.md ----------
+const { releases } = await import(join(ROOT, 'src/content/site/releases.ts'))
+const current = releases[0]
+const versionNote = (master.match(/\n(\*\*Version [\s\S]*?)\n\n/) ?? [, ''])[1].replace(/\s+/g, ' ').trim()
 
 // ---------- content counted from the code ----------
 const { books, lessonsOf } = await import(join(ROOT, 'src/content/curriculum/index.ts'))
@@ -169,6 +174,9 @@ const html = `<!DOCTYPE html>
   h3 { font-size: 11pt; margin: 4mm 0 1.5mm; break-after: avoid; }
   .sub { color: var(--muted); font-size: 8.5pt; font-weight: normal; }
   .lead { color: var(--muted); font-size: 11pt; margin: 0 0 6mm; }
+  .ver { font-size: 14pt; font-weight: 600; color: var(--accent); margin-left: 2mm; }
+  .nowrap { white-space: nowrap; }
+  .callout { border-left: 3px solid var(--accent); background: #fbf6f0; padding: 3mm 4mm; margin: 0 0 4mm; }
   .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; margin: 5mm 0; }
   .tile { border: 1px solid var(--line); border-radius: 3mm; padding: 3.5mm; }
   .tile .v { font-size: 20pt; font-weight: 700; line-height: 1.1; }
@@ -211,8 +219,8 @@ const html = `<!DOCTYPE html>
   .pagebreak { break-before: page; }
   footer { margin-top: 8mm; color: var(--muted); font-size: 8.5pt; }
 </style></head><body>
-<h1>Khelaghor</h1>
-<p class="lead">Progress report, ${esc(updated || new Date().toISOString().slice(0, 10))}. Interactive NCTB textbooks for Class 1 to 5, Pre-School, teaching tools and a live classroom quiz.</p>
+<h1>Khelaghor <span class="ver">version ${esc(current.version)}</span></h1>
+<p class="lead">Progress report, ${esc(updated || new Date().toISOString().slice(0, 10))}. Current version ${esc(current.version)}. Interactive NCTB textbooks for Class 1 to 5, Pre-School, teaching tools and a live classroom quiz.</p>
 
 <div class="tiles">
   <div class="tile"><div class="v">${modDone} / ${modules.length}</div><div class="l">modules finished</div></div>
@@ -221,6 +229,15 @@ const html = `<!DOCTYPE html>
   <div class="tile"><div class="v">${sum('questions').toLocaleString('en')}</div><div class="l">quiz questions in the books</div></div>
 </div>
 <div class="overall"><b>All plan items</b>${bar(done, allItems.length, `${done} of ${allItems.length} done`)}</div>
+
+<h2>Versions</h2>
+${versionNote ? `<p class="callout">${md(versionNote)}</p>` : ''}
+<table><thead><tr><th>Version</th><th>Released</th><th>What it is</th><th class="c">Notes on What's new</th></tr></thead><tbody>${releases
+  .map(
+    (r, i) =>
+      `<tr><td class="name"><b>${esc(r.version)}</b>${i === 0 ? ' <span class="chip ok">Current</span>' : ''}</td><td class="nowrap">${esc(r.date)}</td><td><b>${esc(r.title.en)}</b><div class="sub">${esc(r.summary.en)}</div></td><td class="c">${r.notes.length}</td></tr>`,
+  )
+  .join('')}</tbody></table>
 
 <h2>Modules at a glance</h2>
 <ul class="tree">${treeRows}</ul>
@@ -245,7 +262,7 @@ ${commits ? `<p class="sub">${commits} commits so far. Every commit is listed in
 <h2 class="pagebreak">Done, by plan</h2>
 <div class="cols">${doneLists}</div>
 
-<footer>Made by <code>npm run report</code> from MASTERPLAN.md, docs/plans, docs/academy-play and docs/HISTORY.md. The plan files are the source of truth; run the command again after they change.</footer>
+<footer>Made by <code>npm run report</code> from MASTERPLAN.md, docs/plans, docs/archive and docs/HISTORY.md. The plan files are the source of truth; run the command again after they change.</footer>
 </body></html>`
 
 mkdirSync(OUT, { recursive: true })

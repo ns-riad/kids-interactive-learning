@@ -5,7 +5,7 @@
  * narrowest Drive permission. The access token lives in memory only and is never stored or sent
  * anywhere except Google. Values are sent as RAW, so nothing a player typed can become a formula.
  *
- * Setup (once, by the site owner): see docs/academy-play/DEPLOYMENT.md, "Google Sheets export".
+ * Setup (once, by the site owner): see docs/archive/academy-play/DEPLOYMENT.md, "Google Sheets export".
  * Without it, Google answers with an error and the page says so; it never pretends to succeed.
  */
 import { getApps, initializeApp } from 'firebase/app'
