@@ -35,7 +35,7 @@ export function PlayHome() {
           <button className={`${btnMain} text-2xl`} disabled={!isPin(cleanPin(pin))}>
             <LogIn /> {L('যোগ দাও', 'Join')}
           </button>
-          <p className="text-sm text-ink/60">{L('অ্যাকাউন্ট বা ইমেইল লাগবে না।', 'No account or email needed.')}</p>
+          <p className="text-sm text-ink/70">{L('অ্যাকাউন্ট বা ইমেইল লাগবে না।', 'No account or email needed.')}</p>
           <Link to="/play/me" className={btnSoft} data-collection-link>
             <Library size={20} /> {L('আমার সংগ্রহ: ব্যাজ ও মিশন', 'My collection: badges and missions')}
           </Link>
@@ -47,16 +47,16 @@ export function PlayHome() {
             {L('কুইজ বানান, ক্লাস বা পরিবারের সাথে লাইভ খেলুন, আর ফলাফল দেখুন ও ডাউনলোড করুন।', 'Make quizzes, play them live with a class or family, and see and download the results.')}
           </p>
           <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <Link to="/play/create" className="lift flex flex-col items-center gap-2 rounded-3xl bg-tiger p-4 text-xl font-bold text-white shadow">
+            <Link to="/play/create" className="lift flex flex-col items-center gap-2 rounded-3xl bg-tiger-deep p-4 text-xl font-bold text-white shadow">
               <Plus size={32} /> {L('নতুন কুইজ', 'New quiz')}
             </Link>
-            <Link to="/play/library" className="lift flex flex-col items-center gap-2 rounded-3xl bg-sky p-4 text-xl font-bold text-white shadow">
+            <Link to="/play/library" className="lift flex flex-col items-center gap-2 rounded-3xl bg-sky-deep p-4 text-xl font-bold text-white shadow">
               <FolderOpen size={32} /> {L('আমার কুইজ ও খেলা', 'My quizzes')}
             </Link>
-            <Link to="/play/reports" className="lift flex flex-col items-center gap-2 rounded-3xl bg-grape p-4 text-xl font-bold text-white shadow">
+            <Link to="/play/reports" className="lift flex flex-col items-center gap-2 rounded-3xl bg-grape-deep p-4 text-xl font-bold text-white shadow">
               <BarChart3 size={32} /> {L('ফলাফল', 'Reports')}
             </Link>
-            <Link to="/play/series" className="lift flex flex-col items-center gap-2 rounded-3xl bg-leaf p-4 text-xl font-bold text-white shadow">
+            <Link to="/play/series" className="lift flex flex-col items-center gap-2 rounded-3xl bg-leaf-deep p-4 text-xl font-bold text-white shadow">
               <Trophy size={32} /> {L('সিরিজ', 'Series')}
             </Link>
           </div>

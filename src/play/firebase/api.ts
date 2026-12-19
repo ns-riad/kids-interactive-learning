@@ -343,11 +343,26 @@ export function watchPlayers(gameId: string, fn: (p: Player[]) => void) {
   return onSnapshot(collection(hostDb(), 'games', gameId, 'players'), (s) => fn(s.docs.map((d) => toPlayer(d.data())).sort((a, b) => a.joinedAt - b.joinedAt)))
 }
 
+// Answers still on their way to the server have no server time yet: wait for it.
+const answersOf = (docs: { data(): DocumentData }[]) => docs.filter((d) => d.data().at instanceof Timestamp).map((d) => toAnswer(d.data()))
+
+/** Every answer of a game, followed live (homework: any question can be answered at any time). */
 export function watchAnswers(gameId: string, fn: (a: Answer[]) => void) {
-  return onSnapshot(collection(hostDb(), 'games', gameId, 'answers'), (s) =>
-    // Answers still on their way to the server have no server time yet: wait for it.
-    fn(s.docs.filter((d) => d.data().at instanceof Timestamp).map((d) => toAnswer(d.data()))),
-  )
+  return onSnapshot(collection(hostDb(), 'games', gameId, 'answers'), (s) => fn(answersOf(s.docs)))
+}
+
+/**
+ * A live game: the answers to one question, followed live. Listening to only the open question keeps the listener
+ * at one answer per player; a listener on every answer grows by a class each question and, at a few hundred
+ * players, slowed the host by seconds (the load test, tests/load/live.load.mjs).
+ */
+export function watchAnswersOf(gameId: string, q: number, fn: (a: Answer[]) => void) {
+  return onSnapshot(query(collection(hostDb(), 'games', gameId, 'answers'), where('q', '==', q)), (s) => fn(answersOf(s.docs)))
+}
+
+/** Every answer of a game, read once (the host console opening in the middle of a game). */
+export async function loadAnswers(gameId: string): Promise<Answer[]> {
+  return answersOf((await getDocs(collection(hostDb(), 'games', gameId, 'answers'))).docs)
 }
 
 /** The teacher's marks for long answers: question number -> player -> 1, 0.5 or 0. */

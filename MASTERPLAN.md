@@ -4,7 +4,7 @@ The single place to see what this project is, what is done and what comes next.
 **Read this file first before any work**, then the module plan you will work on.
 **Update it in the same change** whenever you finish, start or re-plan something (see section 8, "How to work on this project").
 
-Last updated: 2026-12-19 (Class 5 complete across all six subjects: Bangla, English, Math, Science, Global Studies and Religion audited and enriched to 87 chapters and 870 questions, bringing the catalogue to 24 books, 493 lessons and 4,589 questions; textbook pipeline `npm run book:build` + admin Content section; standalone `npm run book:import` CLI; book page-jump input and Contents link; live quiz number line and code questions; live quiz rewards and worlds; live quiz family and classroom; live quiz presentations and AI; live quiz analytics and administration)
+Last updated: 2026-12-19 (Class 5 complete across all six subjects: Bangla, English, Math, Science, Global Studies and Religion audited and enriched to 87 chapters and 870 questions, bringing the catalogue to 24 books, 493 lessons and 4,589 questions; textbook pipeline `npm run book:build` + admin Content section; standalone `npm run book:import` CLI; book page-jump input and Contents link; live quiz number line and code questions; live quiz rewards and worlds; live quiz family and classroom; live quiz presentations and AI; live quiz analytics and administration; live quiz production readiness)
 
 ---
 
@@ -69,7 +69,7 @@ Khelaghor Kids
     ├── Phase 7: family and classroom ..................... [x]
     ├── Phase 8: presentations and AI ..................... [x]
     ├── Phase 9: analytics and administration ............. [x]
-    └── Phase 10: production readiness .................... [ ]
+    └── Phase 10: production readiness .................... [x]
 ```
 
 Plan files:
@@ -114,9 +114,9 @@ Done in this round (2026-12-16):
 
 The owner may reorder this list. Take the top item that is not blocked.
 
-1. **Textbook pipeline, first run on GitHub** (2026-12-18): the workflow `.github/workflows/book-pipeline.yml`
-   is on `main` but has never run. Make a fine-grained token (Contents and Actions, read and write), paste it
-   in `#/admin/content` > Connection and upload one PDF as a test; check the draft, then Discard or Publish.
+1. **Textbook pipeline, first run on GitHub** (2026-12-19): the first upload from the admin panel ran on GitHub
+   but stopped (Class 1 Maths had too few questions, and the failure was hidden); both are fixed. Next: upload
+   one PDF again, check that it reaches a draft, then Discard (or Publish).
    All six Class 5 books are built and revised (87 chapters, 870 questions); after every `--ai` run, commit
    `content-cache/ai/` with the book so rebuilds cost nothing. [content-pipeline.md](docs/plans/content-pipeline.md)
 2. **Class 4 all six subjects complete**: Class 4 Bangla (`c4-bangla`), English (`c4-english`), Math (`c4-math`), Science (`c4-science`), Global Studies (`c4-bgs`) and Religion (`c4-religion`) are all live (82 lessons, 666 questions, parent notes, 776 original page images and shelf cover thumbnails), matching all six Class 3 subjects (111 lessons, 972 questions) and all six Class 5 subjects (87 chapters, 870 questions). [textbooks.md](docs/plans/textbooks.md#class-4-rollout-2026-12-17)
@@ -131,13 +131,19 @@ The owner may reorder this list. Take the top item that is not blocked.
    step-by-step drawing, magic squares. Owned by the Explore work. [explore.md](docs/plans/explore.md)
 5. **Pre-School quiz voice clips** (231 clips, about 7,100 characters): blocked on the ElevenLabs monthly
    quota. Run `npm run voices -- --book=preschool --quiz` when it resets. [voice.md](docs/plans/voice.md)
-6. **Live quiz next**: Phase 10 (production readiness). Phase 9 leftovers: a school or department view across
+6. **Live quiz next**: Phase 10 leftovers: scoring on a server needs the Blaze plan (owner decision); test on real
+   phones with TalkBack and VoiceOver (owner); App Check and a clean-up of old games; load the site's own pages on
+   demand (the main bundle is about 1.7 MB). Phase 9 leftovers: a school or department view across
    teachers, ratings and copy counts in the public library, several administrators and e-mail on review. Phase 8 leftovers: the owner's
    decision on a built-in AI helper (a paid API on a server), voting on brainstormed ideas, more scales, a phone
    as a presenter remote. Phase 7 leftovers: live-quiz
    questions in the spaced-repetition review, solo practice from a team library, a class roster per game. Phase 6
    leftover: badges from homework and solo practice. Phase 5 leftovers: a code block on other question types; the
    reading, language, science, chess and social learning labs.
+   Done (2026-12-19): Phase 10 (a load test with up to 300 simulated players, `npm run test:load`; the host
+   listens only to the open question, so reveals stay quick; host pages load on demand; an accessibility audit
+   of 30 screens with 0 problems, `npm run test:a11y`, with deeper colours and a spoken announcement on the
+   phone; phone sizes at 320 px and sideways; 7 more rules tests); no rules change.
    Done (2026-12-19): Phase 9 (insights across a teacher's games at `#/play/insights` with learners flagged for
    attention, the hardest questions and weak lessons; a trend in the gradebook; a public library with review at
    `#/play/public` and a Quiz review tab on the admin panel; games per day and top hosts from the daily job; a

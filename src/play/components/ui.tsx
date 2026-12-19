@@ -15,7 +15,7 @@ import { MathText } from './MathText'
 
 export const card = 'rounded-[2rem] bg-white p-5 shadow'
 export const btn = 'lift inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-lg font-bold shadow disabled:opacity-50 disabled:pointer-events-none'
-export const btnMain = `${btn} bg-tiger text-white`
+export const btnMain = `${btn} bg-tiger-deep text-white`
 export const btnSoft = `${btn} bg-white text-ink`
 export const input = 'w-full rounded-2xl border-2 border-ink/15 bg-white px-3 py-2 text-lg focus:border-sky focus:outline-none'
 
@@ -24,11 +24,11 @@ export const input = 'w-full rounded-2xl border-2 border-ink/15 bg-white px-3 py
  * (colour-blind players, black-and-white projectors).
  */
 export const OPTION_STYLES: { bg: string; ring: string; icon: LucideIcon; letter: string }[] = [
-  { bg: 'bg-tiger', ring: 'ring-tiger', icon: Sun, letter: 'A' },
-  { bg: 'bg-sky', ring: 'ring-sky', icon: Cloud, letter: 'B' },
-  { bg: 'bg-leaf', ring: 'ring-leaf', icon: Leaf, letter: 'C' },
-  { bg: 'bg-grape', ring: 'ring-grape', icon: Moon, letter: 'D' },
-  { bg: 'bg-berry', ring: 'ring-berry', icon: Flower2, letter: 'E' },
+  { bg: 'bg-tiger-deep', ring: 'ring-tiger', icon: Sun, letter: 'A' },
+  { bg: 'bg-sky-deep', ring: 'ring-sky', icon: Cloud, letter: 'B' },
+  { bg: 'bg-leaf-deep', ring: 'ring-leaf', icon: Leaf, letter: 'C' },
+  { bg: 'bg-grape-deep', ring: 'ring-grape', icon: Moon, letter: 'D' },
+  { bg: 'bg-berry-deep', ring: 'ring-berry', icon: Flower2, letter: 'E' },
   { bg: 'bg-ink', ring: 'ring-ink', icon: Star, letter: 'F' },
 ]
 
@@ -92,7 +92,7 @@ export function TimerRing({ left, total, size = 88 }: { left: number | null; tot
           style={{ transition: 'stroke-dashoffset 0.25s linear' }}
         />
       </svg>
-      <span className={`absolute inset-0 flex items-center justify-center text-3xl font-extrabold ${low ? 'text-berry' : ''}`}>{secs === null ? '∞' : secs}</span>
+      <span className={`absolute inset-0 flex items-center justify-center text-3xl font-extrabold ${low ? 'text-berry-deep' : ''}`}>{secs === null ? '∞' : secs}</span>
     </div>
   )
 }
@@ -156,7 +156,7 @@ export function DistributionChart({ q, counts, correct, big }: { q: PublicQuesti
 
 export function WordCloud({ words }: { words: { text: string; n: number }[] }) {
   const max = Math.max(1, ...words.map((w) => w.n))
-  const colors = ['text-tiger', 'text-sky', 'text-leaf', 'text-grape', 'text-berry']
+  const colors = ['text-tiger-deep', 'text-sky-deep', 'text-leaf-deep', 'text-grape-deep', 'text-berry-deep']
   return (
     <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 p-4">
       {words.map((w, i) => (
@@ -180,7 +180,7 @@ export function Leaderboard({ rows, highlight, lang }: { rows: Ranked[]; highlig
           {r.team !== undefined && TEAMS[r.team] && <span aria-hidden className="size-3.5 shrink-0 rounded-full" style={{ background: TEAMS[r.team].color }} />}
           <PlayerAvatar avatar={r.avatar} uid={r.uid} size={34} />
           <span className="min-w-0 flex-1 truncate font-bold">{r.nickname}</span>
-          {r.last !== undefined && r.last > 0 && <span className="text-base text-leaf">+{num(r.last)}</span>}
+          {r.last !== undefined && r.last > 0 && <span className="text-base text-leaf-deep">+{num(r.last)}</span>}
           <span className="font-extrabold">{num(r.score)}</span>
         </motion.li>
       ))}
@@ -203,7 +203,7 @@ export function Podium({ rows, lang }: { rows: Ranked[]; lang: 'bn' | 'en' }) {
   const num = (n: number) => (lang === 'bn' ? toBnDigits(n) : String(n))
   const order = [rows[1], rows[0], rows[2]]
   const heights = ['h-28', 'h-40', 'h-20']
-  const colors = ['bg-sky', 'bg-sun', 'bg-tiger']
+  const colors = ['bg-sky-deep', 'bg-sun', 'bg-tiger-deep']
   return (
     <div className="flex items-end justify-center gap-3">
       {order.map((r, i) =>
@@ -232,23 +232,23 @@ export function ScoreCard({ score, rank, players, lang }: { score: number; rank:
   return (
     <div className="mx-auto grid w-full max-w-md grid-cols-2 gap-3" data-score={score}>
       <div className={tile}>
-        <span className={`${icon} bg-tiger`}>
+        <span className={`${icon} bg-tiger-deep`}>
           <Trophy size={22} />
         </span>
         <span className="flex min-w-0 flex-col items-start leading-tight">
-          <span className="text-sm font-bold text-ink/60">{L('স্কোর', 'Score')}</span>
+          <span className="text-sm font-bold text-ink/70">{L('স্কোর', 'Score')}</span>
           <span className="text-2xl font-extrabold whitespace-nowrap sm:text-3xl">{num(score)}</span>
         </span>
       </div>
       <div className={tile}>
-        <span className={`${icon} bg-sky`}>
+        <span className={`${icon} bg-sky-deep`}>
           <Medal size={22} />
         </span>
         <span className="flex min-w-0 flex-col items-start leading-tight">
-          <span className="text-sm font-bold text-ink/60">{L('অবস্থান', 'Place')}</span>
+          <span className="text-sm font-bold text-ink/70">{L('অবস্থান', 'Place')}</span>
           <span className="whitespace-nowrap">
             <span className="text-2xl font-extrabold sm:text-3xl">{num(rank)}</span>
-            {players ? <span className="text-base font-bold text-ink/60 sm:text-lg"> / {num(players)}</span> : null}
+            {players ? <span className="text-base font-bold text-ink/70 sm:text-lg"> / {num(players)}</span> : null}
           </span>
         </span>
       </div>

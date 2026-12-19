@@ -45,7 +45,7 @@ function PracticeLoader() {
   if (error || quiz === null)
     return (
       <Page title={L('একা অনুশীলন', 'Solo practice')} backTo="/play/library">
-        <p className="py-6 text-xl text-berry">{error || L('কুইজটি পাওয়া যায়নি।', 'Quiz not found.')}</p>
+        <p className="py-6 text-xl text-berry-deep">{error || L('কুইজটি পাওয়া যায়নি।', 'Quiz not found.')}</p>
       </Page>
     )
   if (!quiz)
@@ -131,7 +131,7 @@ function PracticeRun({ quiz }: { quiz: QuizDoc }) {
     body = (
       <div className="mx-auto flex max-w-2xl flex-col gap-4 py-6" data-practice-done data-score={me.score}>
         <section className={`${card} flex flex-col items-center gap-2 text-center`}>
-          <Trophy size={56} className="text-tiger" />
+          <Trophy size={56} className="text-tiger-deep" />
           <h1 className="text-3xl font-extrabold">{L('অনুশীলন শেষ!', 'Practice done!')}</h1>
           <p className="text-2xl">
             {L('স্কোর', 'Score')}: <b>{N(me.score)}</b> / {N(me.max)} ({N(Math.round(me.percent))}%)
@@ -147,13 +147,13 @@ function PracticeRun({ quiz }: { quiz: QuizDoc }) {
               return (
                 <li key={r.q} className="flex items-start gap-3 rounded-2xl bg-white p-3 shadow-sm">
                   {a?.pending ? (
-                    <NotebookPen className="shrink-0 text-sky" />
+                    <NotebookPen className="shrink-0 text-sky-deep" />
                   ) : a?.correct ? (
-                    <CheckCircle2 className="shrink-0 text-leaf" />
+                    <CheckCircle2 className="shrink-0 text-leaf-deep" />
                   ) : a?.answered && a.points > 0 ? (
                     <CheckCircle2 className="shrink-0 text-sun" />
                   ) : (
-                    <XCircle className="shrink-0 text-berry" />
+                    <XCircle className="shrink-0 text-berry-deep" />
                   )}
                   <span className="min-w-0 flex-1">
                     <b className="block break-words">
@@ -165,7 +165,7 @@ function PracticeRun({ quiz }: { quiz: QuizDoc }) {
                       </span>
                     )}
                     {r.correctText && (
-                      <span className="block break-words text-leaf">
+                      <span className="block break-words text-leaf-deep">
                         {r.question.type === 'open' ? L('ভালো উত্তরে থাকে', 'A good answer says') : L('সঠিক উত্তর', 'Right answer')}: {r.correctText}
                       </span>
                     )}
@@ -202,31 +202,31 @@ function PracticeRun({ quiz }: { quiz: QuizDoc }) {
       else playPop()
     }
     const SELF: Record<number, { on: string; icon: typeof Check; label: string }> = {
-      1: { on: 'bg-leaf text-white', icon: Check, label: L('ঠিক হয়েছে', 'I got it') },
+      1: { on: 'bg-leaf-deep text-white', icon: Check, label: L('ঠিক হয়েছে', 'I got it') },
       0.5: { on: 'bg-sun text-ink', icon: Minus, label: L('কিছুটা', 'Partly') },
-      0: { on: 'bg-berry text-white', icon: X, label: L('হয়নি', 'Not yet') },
+      0: { on: 'bg-berry-deep text-white', icon: X, label: L('হয়নি', 'Not yet') },
     }
     body = (
       <div className="flex flex-col gap-4 py-4" data-feedback={waiting ? 'self' : mark?.correct ? 'right' : 'wrong'}>
         <div className="flex flex-col items-center gap-1 text-center">
           {waiting ? (
             <>
-              <NotebookPen size={56} className="text-sky" />
+              <NotebookPen size={56} className="text-sky-deep" />
               <p className="text-3xl font-extrabold">{L('নিজের উত্তর মিলিয়ে দেখো', 'Check your own answer')}</p>
             </>
           ) : shown.value === undefined ? (
             <>
-              <Clock size={56} className="text-berry" />
+              <Clock size={56} className="text-berry-deep" />
               <p className="text-3xl font-extrabold">{L('সময় শেষ!', 'Time is up!')}</p>
             </>
           ) : mark?.correct ? (
             <>
-              <CheckCircle2 size={56} className="text-leaf" />
-              <p className="text-3xl font-extrabold text-leaf">{L('সঠিক!', 'Correct!')}</p>
+              <CheckCircle2 size={56} className="text-leaf-deep" />
+              <p className="text-3xl font-extrabold text-leaf-deep">{L('সঠিক!', 'Correct!')}</p>
             </>
           ) : (
             <>
-              <XCircle size={56} className="text-berry" />
+              <XCircle size={56} className="text-berry-deep" />
               <p className="text-3xl font-extrabold">{mark && mark.fraction > 0 ? L('কিছুটা ঠিক!', 'Partly right!') : L('এবার হয়নি', 'Not this time')}</p>
             </>
           )}
@@ -239,13 +239,13 @@ function PracticeRun({ quiz }: { quiz: QuizDoc }) {
             </h2>
             {typeof shown.value === 'string' && (
               <p className="rounded-2xl bg-cream/80 p-3 text-lg break-words whitespace-pre-wrap">
-                <b className="block text-base text-ink/60">{L('তোমার উত্তর', 'Your answer')}</b>
+                <b className="block text-base text-ink/70">{L('তোমার উত্তর', 'Your answer')}</b>
                 {shown.value}
               </p>
             )}
             {key.guide && (
               <p className="rounded-2xl bg-leaf/10 p-3 text-lg">
-                <b className="flex items-center gap-1 text-base text-leaf">
+                <b className="flex items-center gap-1 text-base text-leaf-deep">
                   <CircleHelp size={16} /> {L('ভালো উত্তরে থাকে', 'A good answer says')}
                 </b>
                 {key.guide}
@@ -308,7 +308,7 @@ function PracticeRun({ quiz }: { quiz: QuizDoc }) {
     <Page title={quiz.title} backTo="/play/library">
       <div data-practice data-q={i} lang={lang}>
         {i < total && (
-          <p className="mt-2 text-center text-ink/60">
+          <p className="mt-2 text-center text-ink/70">
             {L('একা অনুশীলন: কিছুই জমা হয় না।', 'Solo practice: nothing is saved.')}{' '}
             <button className={`${btnSoft} ml-2 px-3 py-1 text-base`} onClick={again}>
               <RotateCcw size={16} /> {L('আবার শুরু', 'Start over')}

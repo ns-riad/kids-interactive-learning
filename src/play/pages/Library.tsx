@@ -67,26 +67,26 @@ function LibraryInner() {
     <Page title={L('আমার কুইজ', 'My quizzes')} backTo="/play">
       <div className="flex flex-col gap-4 py-4">
         <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-          <Link to="/play/create" className={`${actionTile} col-span-2 bg-tiger text-white`}>
+          <Link to="/play/create" className={`${actionTile} col-span-2 bg-tiger-deep text-white`}>
             <Plus size={20} className="shrink-0" /> <span className="truncate">{L('নতুন কুইজ', 'New quiz')}</span>
           </Link>
           <Link to="/play/create?template=1" className={`${actionTile} bg-white text-ink`} data-new-template>
-            <LayoutTemplate size={20} className="shrink-0 text-sky" /> <span className="truncate">{L('টেমপ্লেট থেকে', 'From template')}</span>
+            <LayoutTemplate size={20} className="shrink-0 text-sky-deep" /> <span className="truncate">{L('টেমপ্লেট থেকে', 'From template')}</span>
           </Link>
           <Link to="/play/reports" className={`${actionTile} bg-white text-ink`}>
-            <BarChart3 size={20} className="shrink-0 text-grape" /> <span className="truncate">{L('আগের ফলাফল', 'Past games')}</span>
+            <BarChart3 size={20} className="shrink-0 text-grape-deep" /> <span className="truncate">{L('আগের ফলাফল', 'Past games')}</span>
           </Link>
           <Link to="/play/series" className={`${actionTile} bg-white text-ink`}>
-            <Trophy size={20} className="shrink-0 text-leaf" /> <span className="truncate">{L('সিরিজ ও বোনাস', 'Series & bonus')}</span>
+            <Trophy size={20} className="shrink-0 text-leaf-deep" /> <span className="truncate">{L('সিরিজ ও বোনাস', 'Series & bonus')}</span>
           </Link>
           <Link to="/play/insights" className={`${actionTile} bg-white text-ink`} data-insights-link>
-            <LineChart size={20} className="shrink-0 text-sky" /> <span className="truncate">{L('অগ্রগতি', 'Insights')}</span>
+            <LineChart size={20} className="shrink-0 text-sky-deep" /> <span className="truncate">{L('অগ্রগতি', 'Insights')}</span>
           </Link>
           <Link to="/play/shared" className={`${actionTile} bg-white text-ink`} data-team-libraries>
-            <Users size={20} className="shrink-0 text-sky" /> <span className="truncate">{L('দলের লাইব্রেরি', 'Team libraries')}</span>
+            <Users size={20} className="shrink-0 text-sky-deep" /> <span className="truncate">{L('দলের লাইব্রেরি', 'Team libraries')}</span>
           </Link>
           <Link to="/play/public" className={`${actionTile} bg-white text-ink`} data-public-library>
-            <Globe size={20} className="shrink-0 text-tiger" /> <span className="truncate">{L('সবার লাইব্রেরি', 'Public library')}</span>
+            <Globe size={20} className="shrink-0 text-tiger-deep" /> <span className="truncate">{L('সবার লাইব্রেরি', 'Public library')}</span>
           </Link>
         </div>
 
@@ -97,7 +97,7 @@ function LibraryInner() {
           </label>
           {folders.length > 0 && (
             <label className="relative sm:w-64">
-              <Folder className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-ink/50" size={18} />
+              <Folder className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-ink/70" size={18} />
               <select className={`${input} appearance-none pr-10 pl-10 font-bold`} value={folder ?? ''} onChange={(e) => setFolder(e.target.value || null)} aria-label={L('ফোল্ডার', 'Folders')}>
                 <option value="">{L(`সব ফোল্ডার (${N(quizzes?.length ?? 0)})`, `All folders (${quizzes?.length ?? 0})`)}</option>
                 {folders.map((f) => (
@@ -106,12 +106,12 @@ function LibraryInner() {
                   </option>
                 ))}
               </select>
-              <ChevronDown className="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-ink/50" size={18} />
+              <ChevronDown className="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-ink/70" size={18} />
             </label>
           )}
         </div>
         {error && (
-          <p className="text-lg text-berry" role="alert">
+          <p className="text-lg text-berry-deep" role="alert">
             {error}
           </p>
         )}
@@ -131,7 +131,7 @@ function LibraryInner() {
                 <li key={q.id} className={`${card} flex flex-col gap-2`}>
                   <div className="flex items-start gap-2">
                     <h3 className="min-w-0 flex-1 text-2xl font-extrabold break-words">{q.title || L('নাম নেই', 'Untitled')}</h3>
-                    <span className={`rounded-full px-3 py-0.5 text-sm font-bold ${q.status === 'published' ? 'bg-leaf/20 text-leaf' : 'bg-sun/40'}`}>
+                    <span className={`rounded-full px-3 py-0.5 text-sm font-bold ${q.status === 'published' ? 'bg-leaf/20 text-leaf-deep' : 'bg-sun/40'}`}>
                       {q.status === 'published' ? L('প্রকাশিত', 'Published') : L('খসড়া', 'Draft')}
                     </span>
                   </div>
@@ -170,7 +170,7 @@ function LibraryInner() {
                       <Copy size={20} />
                     </button>
                     <button
-                      className={`${btnSoft} text-berry`}
+                      className={`${btnSoft} text-berry-deep`}
                       onClick={() => {
                         if (confirm(L('কুইজটি মুছে ফেলবেন? আগের খেলার ফলাফল থেকে যাবে।', 'Delete this quiz? Results of past games stay.'))) void deleteQuiz(q.id).then(load)
                       }}

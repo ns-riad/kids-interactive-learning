@@ -55,7 +55,7 @@ export function SharePublic({ quiz, onClose }: { quiz: QuizDoc; onClose: () => v
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-3" role="dialog" aria-modal="true" aria-label={L('সবার সাথে শেয়ার', 'Share publicly')} data-share-public>
       <div className="max-h-[92dvh] w-full max-w-xl overflow-y-auto rounded-[2rem] bg-white p-5 shadow-xl">
         <div className="flex items-center gap-3">
-          <Globe className="shrink-0 text-sky" />
+          <Globe className="shrink-0 text-sky-deep" />
           <h2 className="min-w-0 flex-1 text-2xl font-extrabold break-words">{quiz.title || L('নাম নেই', 'Untitled')}</h2>
           <button className="lift flex size-10 shrink-0 items-center justify-center rounded-full bg-cream" onClick={onClose} aria-label={L('বন্ধ', 'Close')}>
             <X size={20} />
@@ -64,7 +64,7 @@ export function SharePublic({ quiz, onClose }: { quiz: QuizDoc; onClose: () => v
         {sent ? (
           <div className="mt-4 flex flex-col gap-3" data-share-sent>
             <p className="flex items-start gap-2 text-lg">
-              <CheckCircle2 className="mt-0.5 shrink-0 text-leaf" />
+              <CheckCircle2 className="mt-0.5 shrink-0 text-leaf-deep" />
               {L(
                 'পাঠানো হয়েছে। একজন পরিচালক পড়ে দেখার পর কুইজটি সবার জন্য খোলা লাইব্রেরিতে দেখা যাবে। অবস্থা দেখুন "সবার লাইব্রেরি" পাতার "আমার জমা" অংশে।',
                 'Sent. Once an administrator has read it, the quiz shows in the public library. Follow it under "My submissions" on the public library page.',
@@ -87,7 +87,7 @@ export function SharePublic({ quiz, onClose }: { quiz: QuizDoc; onClose: () => v
                 <span className={`rounded-full px-2.5 py-0.5 text-sm font-bold ${statusTone[current.status]}`}>{statusText(current.status, L)}</span>
                 {current.note && <p className="mt-2 text-ink/80">{L(`পরিচালকের মন্তব্য: ${current.note}`, `Note from the administrator: ${current.note}`)}</p>}
                 {current.status !== 'removed' && (
-                  <p className="mt-1 text-sm text-ink/60">{L('আবার পাঠালে কপিটি বদলে যাবে এবং নতুন করে পর্যালোচনা হবে।', 'Sending again replaces the copy and asks for a new review.')}</p>
+                  <p className="mt-1 text-sm text-ink/70">{L('আবার পাঠালে কপিটি বদলে যাবে এবং নতুন করে পর্যালোচনা হবে।', 'Sending again replaces the copy and asks for a new review.')}</p>
                 )}
               </div>
             )}
@@ -116,24 +116,24 @@ export function SharePublic({ quiz, onClose }: { quiz: QuizDoc; onClose: () => v
               <ul className="flex flex-col gap-1 rounded-2xl bg-sun/20 p-3" data-share-flags={flags.join(' ')}>
                 {flags.map((f) => (
                   <li key={f} className="flex items-center gap-2 font-bold">
-                    <AlertTriangle size={18} className="shrink-0 text-tiger" /> {flagText(f, L)}
+                    <AlertTriangle size={18} className="shrink-0 text-tiger-deep" /> {flagText(f, L)}
                   </li>
                 ))}
                 <li className="text-sm text-ink/70">{L('এগুলো পরিচালককে দেখানো হবে। দরকার হলে আগে কুইজটি ঠিক করে নিন।', 'The administrator will see these. Fix the quiz first if needed.')}</li>
               </ul>
             )}
-            {error && <p className="text-berry">{error}</p>}
+            {error && <p className="text-berry-deep">{error}</p>}
             <div className="flex flex-wrap gap-2">
               <button className={btnMain} disabled={busy || current === undefined || current?.status === 'removed' || !quiz.questions.length} onClick={() => void send()} data-share-send>
                 <Globe size={20} /> {current ? L('আবার পাঠান', 'Send again') : L('পর্যালোচনায় পাঠান', 'Send for review')}
               </button>
               {current && (
-                <button className={`${btnSoft} text-berry`} onClick={() => void withdraw()}>
+                <button className={`${btnSoft} text-berry-deep`} onClick={() => void withdraw()}>
                   {L('সরিয়ে নিন', 'Take back')}
                 </button>
               )}
             </div>
-            <p className="text-sm text-ink/60">{L(`${N(quiz.questions.length)}টি প্রশ্ন`, `${quiz.questions.length} questions`)}</p>
+            <p className="text-sm text-ink/70">{L(`${N(quiz.questions.length)}টি প্রশ্ন`, `${quiz.questions.length} questions`)}</p>
           </div>
         )}
       </div>

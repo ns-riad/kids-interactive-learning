@@ -138,7 +138,7 @@ await waitText(host, /৪টি প্রশ্ন পাওয়া গেছ�
 await host.screenshot({ path: OUT + '/ai-panel.png', fullPage: true })
 await host.click('[data-ai-add]')
 await sleep(400)
-const drafted = await host.$$eval('aside ol li', (l) => l.map((x) => ({ text: x.textContent, bad: !!x.querySelector('.bg-berry') })))
+const drafted = await host.$$eval('aside ol li', (l) => l.map((x) => ({ text: x.textContent, bad: !!x.querySelector('.bg-berry-deep') })))
 await check(drafted.length === 4 && drafted.every((x) => !x.bad), `the four pasted items replace the blank question, all complete (${drafted.length})`)
 await check(/What a gate does/.test(drafted[0].text) && /১|1/.test(drafted[1].text), 'the slide comes first and the first question is numbered 1')
 

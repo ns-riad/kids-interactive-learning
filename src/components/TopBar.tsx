@@ -48,7 +48,7 @@ export function TopBar({ title, backTo }: { title?: string; backTo?: string }) {
       )}
 
       {/* The logo and name always lead home. */}
-      <Link to="/" onClick={stopSpeaking} className="group flex shrink-0 items-center gap-2 rounded-full py-1 sm:pr-2" aria-label={t('home')} title={t('home')}>
+      <Link to="/" onClick={stopSpeaking} className="group flex shrink-0 items-center gap-2 rounded-full py-1 sm:pr-2" aria-label={`${t('appName')}, ${t('home')}`} title={t('home')}>
         <img src={logo} alt="" className="h-11 w-11 transition-transform duration-300 group-hover:-rotate-12 group-hover:scale-110" />
         <span className={`text-2xl font-extrabold text-tiger transition-colors group-hover:text-berry sm:text-3xl ${nested ? 'hidden md:inline' : ''}`}>{t('appName')}</span>
       </Link>
@@ -63,7 +63,7 @@ export function TopBar({ title, backTo }: { title?: string; backTo?: string }) {
       <Link
         to="/achievements"
         className="lift flex h-12 shrink-0 items-center gap-1.5 rounded-full bg-sun px-3 text-xl font-bold shadow sm:px-4"
-        aria-label={`${t('stars')}: ${stars}`}
+        aria-label={`${lang === 'bn' ? toBnDigits(stars) : stars} ${t('stars')}`}
         title={t('stickers')}
       >
         <Star size={22} fill="#fff" stroke="#e8a400" strokeWidth={2} />
@@ -72,7 +72,7 @@ export function TopBar({ title, backTo }: { title?: string; backTo?: string }) {
       <button
         onClick={() => store.updateSettings({ uiLang: lang === 'bn' ? 'en' : 'bn' })}
         className="lift h-12 shrink-0 rounded-full bg-white px-4 text-lg font-bold shadow"
-        aria-label="Change language / ভাষা বদলাও"
+        aria-label={`${lang === 'bn' ? 'EN' : 'বাং'}: Change language / ভাষা বদলাও`}
         title="Change language / ভাষা বদলাও"
       >
         {lang === 'bn' ? 'EN' : 'বাং'}

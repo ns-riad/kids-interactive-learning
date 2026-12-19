@@ -101,7 +101,7 @@ function PublicView() {
           {tabBtn('mine', L('আমার জমা', 'My submissions'), mine?.length)}
         </div>
         {(error || note) && (
-          <p className={`text-lg ${error ? 'text-berry' : 'text-leaf'}`} role={error ? 'alert' : 'status'}>
+          <p className={`text-lg ${error ? 'text-berry-deep' : 'text-leaf-deep'}`} role={error ? 'alert' : 'status'}>
             {error || note}
           </p>
         )}
@@ -143,7 +143,7 @@ function PublicView() {
                 {items.length
                   ? L('কিছু পাওয়া যায়নি।', 'Nothing found.')
                   : L('এখনো কোনো কুইজ নেই। নিজের কুইজের পাশে পৃথিবী চিহ্ন চেপে প্রথমটি শেয়ার করুন।', 'No quizzes yet. Share the first one with the globe button next to your quiz.')}{' '}
-                <Link to="/play/library" className="font-bold text-sky underline">
+                <Link to="/play/library" className="font-bold text-sky-deep underline">
                   {L('আমার কুইজ', 'My quizzes')}
                 </Link>
               </p>
@@ -160,7 +160,7 @@ function PublicView() {
                       ))}
                     </p>
                     {it.description && <p className="text-ink/80 break-words">{it.description}</p>}
-                    <p className="text-sm text-ink/60">{L(`শেয়ার করেছেন: ${it.authorName || 'একজন শিক্ষক'}`, `Shared by ${it.authorName || 'a teacher'}`)}</p>
+                    <p className="text-sm text-ink/70">{L(`শেয়ার করেছেন: ${it.authorName || 'একজন শিক্ষক'}`, `Shared by ${it.authorName || 'a teacher'}`)}</p>
                     {open === it.id && <QuizPeek quiz={it.quiz} />}
                     <div className="mt-1 flex flex-wrap gap-2">
                       <button className={btnMain} disabled={busy} onClick={() => setHosting(it.quiz)} data-public-host>
@@ -179,7 +179,7 @@ function PublicView() {
                         {open === it.id ? <EyeOff size={20} /> : <Eye size={20} />}
                       </button>
                       <button
-                        className={`${btnSoft} text-berry`}
+                        className={`${btnSoft} text-berry-deep`}
                         onClick={() => setReporting(it)}
                         aria-label={L('সমস্যা জানান', 'Report a problem')}
                         title={L('সমস্যা জানান', 'Report a problem')}
@@ -207,7 +207,7 @@ function PublicView() {
                   <h3 className="min-w-0 flex-1 text-xl font-extrabold break-words">{it.title}</h3>
                   <span className={`rounded-full px-2.5 py-0.5 text-sm font-bold ${statusTone[it.status]}`}>{statusText(it.status, L)}</span>
                   <button
-                    className="lift flex size-10 shrink-0 items-center justify-center rounded-full bg-white text-berry shadow"
+                    className="lift flex size-10 shrink-0 items-center justify-center rounded-full bg-white text-berry-deep shadow"
                     onClick={() => confirm(L('জমা দেওয়া কপিটি সরিয়ে নেবেন? আপনার মূল কুইজ থাকবে।', 'Take the shared copy back? Your own quiz stays.')) && void withdrawQuiz(it.id).then(load)}
                     aria-label={L('সরিয়ে নিন', 'Take back')}
                     title={L('সরিয়ে নিন', 'Take back')}
@@ -215,7 +215,7 @@ function PublicView() {
                     <Trash2 size={20} />
                   </button>
                 </div>
-                <p className="text-sm text-ink/60">
+                <p className="text-sm text-ink/70">
                   {L(`পাঠানো: ${new Date(it.submittedAt).toLocaleDateString('bn-BD')}`, `Sent ${new Date(it.submittedAt).toLocaleDateString('en-GB')}`)}
                   {it.reviewedAt > 0 && ` · ${L(`পর্যালোচনা: ${new Date(it.reviewedAt).toLocaleDateString('bn-BD')}`, `reviewed ${new Date(it.reviewedAt).toLocaleDateString('en-GB')}`)}`}
                 </p>
@@ -258,7 +258,7 @@ function ReportDialog({ item, onClose, onSent }: { item: PublicQuiz; onClose: ()
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-3" role="dialog" aria-modal="true" aria-label={L('সমস্যা জানান', 'Report a problem')} data-report-dialog>
       <div className="w-full max-w-md rounded-[2rem] bg-white p-5 shadow-xl">
         <h2 className="flex items-center gap-2 text-2xl font-extrabold">
-          <Flag className="shrink-0 text-berry" /> {L('সমস্যা জানান', 'Report a problem')}
+          <Flag className="shrink-0 text-berry-deep" /> {L('সমস্যা জানান', 'Report a problem')}
         </h2>
         <p className="mt-1 text-ink/70 break-words">{item.title}</p>
         <fieldset className="mt-3 flex flex-col gap-1.5">

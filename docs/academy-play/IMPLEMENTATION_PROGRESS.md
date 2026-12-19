@@ -543,9 +543,50 @@ show as two even tiles from one shared `ScoreCard` in `src/play/components/ui.ts
 | Other suites | `test:e2e`, `test:e2e:teams`, `test:e2e:series`, `test:e2e:homework`, `test:e2e:template`, `test:e2e:rewards`, `test:e2e:family`, `test:e2e:presentation`: all passed |
 | Browser | Insights, My quizzes, the share dialog, the public library and My submissions at 390 px and 1280 px in Bangla and English; admin Quiz review and Live tabs at 1280 px in Bangla: no clipped Bangla, no page errors. The share and report dialogs now open on the page body (inside the page they were held by its motion) |
 
+## Production readiness (2026-12-19)
+
+- [x] 2026-12-19 Load test `tests/load/live.load.mjs` (`npm run test:load`, `PLAYERS=N`, `PROFILE=1` for a CPU
+  profile of the host). The host signs up, makes a two-question quiz and hosts it in Chrome; N phones are Firebase
+  clients in Node with anonymous sign-in, listening to the game and the board like the real phone. They join,
+  answer within 0 to 3 s with the game's own timing, and the script measures joining, answer writes, the time to
+  the reveal, the board reaching every phone and the report. Results in `tests/load/out/result-N.json`.
+- [x] 2026-12-19 The host's answers listener (`useHostGame.ts`): a live game reads earlier answers once
+  (`loadAnswers`) and listens only to the open question (`watchAnswersOf`, `where q == n`). Before, one listener
+  grew by N answers a question and the SDK spent seconds comparing documents (8.1 s at 300 players). Homework
+  keeps one listener on every answer. The lobby title carries `data-lobby-players` for the test.
+- [x] 2026-12-19 Host and teacher pages (editor, host console, reports, insights, libraries and the rest) are
+  loaded on demand in `PlayRoutes.tsx`; the player pages (home, join, game, collection) stay in the first chunk. On
+  a slow 1.6 Mbps link the join page now loads 987 KB of script instead of 1,057 KB.
+- [x] 2026-12-19 Accessibility audit `tests/a11y/live.a11y.mjs` (`npm run test:a11y`, axe-core): play home, join,
+  the editor and template dialog, host setup, lobby, question, reveal and end, the big screen, the phone in each
+  phase, My quizzes, Past games, a report, insights, the public library, team libraries, series, the share dialog
+  and the admin Quiz review and Live tabs. Fails on serious or critical findings. Also checks phone screens at
+  320 px and sideways, controls under 24 px, and a visible focus ring on every Tab stop.
+- [x] 2026-12-19 Fixes from the audit (184 findings to 0): deep colours `--color-tiger-deep`, `sky-deep`,
+  `leaf-deep`, `berry-deep`, `grape-deep` in `src/index.css` for filled tiles, buttons and coloured text in the
+  live quiz; grey text at 70% ink; the top bar's logo, stars and language button named the way they read; the
+  editor's problems list and type picker; the admin chips at `--seq-600`; the insights table can be scrolled from
+  the keyboard; a polite announcement on the phone (question n of m with its text, answer sent, right with points,
+  final place).
+- [x] 2026-12-19 Security review: `describe('security review (Phase 10)')` in `tests/rules/play.rules.test.ts`,
+  7 tests. The rules held; see `SECURITY_AND_PRIVACY.md` for what remains.
+
+### Verification: production readiness (2026-12-19)
+
+| Check | Result |
+|---|---|
+| Unit tests | 437 passed |
+| Rules tests | 79 passed (7 new, no rules change) |
+| Load test, 100 players | Passed: 100 joined in 733 ms (each p50 393 ms, p95 597 ms), the host counted them 116 ms later; answer writes p50 8 ms, p95 12 ms; reveal 1.4 s after the last answer (1.2 s of it on purpose); every phone had its score at the reveal; the report listed all 100 players in 483 ms |
+| Load test, 300 players | Passed: 300 joined in 5.6 s; answer writes p95 34 to 162 ms; reveal 2.7 s (question 1) and 3.3 s (question 2) after the last answer, 8.0 s before the listener change |
+| Accessibility (`npm run test:a11y`) | 0 problems in 30 screens, no page errors; every player screen fits at 320 px and sideways; no Tab stop without a focus ring |
+| End-to-end | `test:e2e`, `:teams`, `:series`, `:homework`, `:template`, `:rewards`, `:family`, `:presentation`, `:insights`: all passed (selectors follow the deep colours) |
+| Browser | The audit's screenshots at 390 px in Bangla and 1280 px in English: no clipped Bangla; answer tiles in deep orange, blue, green and purple with white text |
+
 ## Next
 
-Phase 10 (production readiness). Phase 9 leftovers: a school or department view across teachers, ratings and copy
+Phase 10 leftovers: scoring on a server (Blaze plan, owner), real phones and screen readers (owner), App Check and
+clean-up of old games, the site's main bundle. Phase 9 leftovers: a school or department view across teachers, ratings and copy
 counts in the public library, several administrators and e-mail on review. Phase 8 leftovers: the owner's decision on a built-in AI helper (paid API
 on a server), voting on brainstormed ideas, more scales, a phone as a presenter remote. Phase 7 leftovers:
 live-quiz questions in the spaced-repetition review, solo practice from a team library, a class roster per game.

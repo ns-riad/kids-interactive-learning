@@ -73,7 +73,7 @@ export default function LibraryReview() {
             role="tab"
             aria-selected={view === v.id}
             onClick={() => setView(v.id)}
-            className={`rounded-full border px-3 py-1 text-sm ${view === v.id ? 'border-[var(--series-1)] bg-[var(--series-1)] text-white' : 'border-[var(--border)] bg-white hover:bg-[var(--page-plane)]'}`}
+            className={`rounded-full border px-3 py-1 text-sm ${view === v.id ? 'border-[var(--seq-600)] bg-[var(--seq-600)] text-white' : 'border-[var(--border)] bg-white hover:bg-[var(--page-plane)]'}`}
             data-review-view={v.id}
           >
             {v.label}

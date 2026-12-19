@@ -29,7 +29,7 @@ export function RaceTrack({ rows, max, highlight, big }: { rows: RaceRow[]; max:
               <div className={`flex items-center gap-2 ${big ? 'text-2xl' : 'text-lg'}`}>
                 <span className="w-8 text-center font-extrabold">{N(r.rank)}</span>
                 <span className="min-w-0 flex-1 truncate font-bold">{r.label}</span>
-                {r.last !== undefined && r.last > 0 && <span className="text-base text-leaf">+{N(r.last)}</span>}
+                {r.last !== undefined && r.last > 0 && <span className="text-base text-leaf-deep">+{N(r.last)}</span>}
                 <span className="font-extrabold">{N(r.score)}</span>
               </div>
               {/* The token's area is the track less its own width, so a full score ends exactly at the finish. */}
@@ -60,7 +60,7 @@ export function RaceTrack({ rows, max, highlight, big }: { rows: RaceRow[]; max:
           )
         })}
       </ol>
-      <p className="text-center text-base text-ink/60">{L('শেষ দাগ = সব প্রশ্নে পুরো নম্বর', 'Finish line = full marks on every question')}</p>
+      <p className="text-center text-base text-ink/70">{L('শেষ দাগ = সব প্রশ্নে পুরো নম্বর', 'Finish line = full marks on every question')}</p>
     </div>
   )
 }

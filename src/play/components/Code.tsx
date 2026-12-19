@@ -138,7 +138,7 @@ export function CodePad({ q, onAnswer, busy }: { q: PublicQuestion; onAnswer: (v
         </label>
       )}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-sm text-ink/60" aria-live="polite">
+        <span className="text-sm text-ink/70" aria-live="polite">
           {L(`${N(text.length)} / ${N(CODE_ANSWER_LEN)} অক্ষর`, `${text.length} / ${CODE_ANSWER_LEN} characters`)}
         </span>
         <button data-submit className={`${btnMain} text-2xl`} disabled={busy || !ok}>

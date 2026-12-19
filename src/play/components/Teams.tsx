@@ -98,7 +98,7 @@ export function TeamLobby({ players, gameId, count }: { players: Player[]; gameI
             <section key={t} className="rounded-2xl p-3" style={{ background: `${TEAMS[t].color}1f` }} data-team-column={t}>
               <h3 className="mb-2 flex items-center gap-2 text-lg font-extrabold">
                 <TeamDot team={t} size={14} /> {teamName(t, lang)}
-                <span className="ml-auto flex items-center gap-1 text-base font-bold text-ink/60">
+                <span className="ml-auto flex items-center gap-1 text-base font-bold text-ink/70">
                   <Users size={16} /> {N(m.length)}
                 </span>
               </h3>
@@ -114,7 +114,7 @@ export function TeamLobby({ players, gameId, count }: { players: Player[]; gameI
         </section>
       )}
       {err && (
-        <p className="text-berry" role="alert">
+        <p className="text-berry-deep" role="alert">
           {err}
         </p>
       )}
@@ -143,7 +143,7 @@ export function TeamStandings({ rows, highlight, big }: { rows: Standing[]; high
             <span className="w-8 text-center font-extrabold">{N(r.rank)}</span>
             <TeamDot team={r.team} size={big ? 22 : 16} />
             <span className="min-w-0 flex-1 truncate font-extrabold">{teamName(r.team, lang)}</span>
-            <span className={`flex items-center gap-1 text-ink/60 ${big ? 'text-xl' : 'text-base'}`}>
+            <span className={`flex items-center gap-1 text-ink/70 ${big ? 'text-xl' : 'text-base'}`}>
               <Users size={big ? 20 : 16} /> {N(r.members)}
             </span>
             <span className="font-extrabold">{N(r.score)}</span>

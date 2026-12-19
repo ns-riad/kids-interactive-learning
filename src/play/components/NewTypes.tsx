@@ -15,7 +15,7 @@ import { btnMain, OPTION_STYLES, OptionContent } from './ui'
 
 type PadProps = { q: PublicQuestion; onAnswer: (v: AnswerValue) => void; busy: boolean }
 
-const GROUP_STYLES = ['bg-sky', 'bg-leaf', 'bg-grape', 'bg-berry']
+const GROUP_STYLES = ['bg-sky-deep', 'bg-leaf-deep', 'bg-grape-deep', 'bg-berry-deep']
 
 function SubmitButton({ disabled, onClick }: { disabled: boolean; onClick?: () => void }) {
   const { L } = useT()
@@ -78,9 +78,9 @@ export function BlanksView({ q, reveal, big }: { q: PublicQuestion; reveal?: Rev
           <span className="whitespace-pre-wrap">{s}</span>
           {i < segs.length - 1 &&
             (reveal?.blanks ? (
-              <span className="mx-1 inline-flex items-baseline gap-1 rounded-xl bg-leaf/15 px-2 font-extrabold text-leaf">
+              <span className="mx-1 inline-flex items-baseline gap-1 rounded-xl bg-leaf/15 px-2 font-extrabold text-leaf-deep">
                 {reveal.blanks[i]?.a[0] ?? ''}
-                {reveal.parts?.[i] !== undefined && <span className="text-base font-bold text-ink/60">{N(Math.round(reveal.parts[i]))}%</span>}
+                {reveal.parts?.[i] !== undefined && <span className="text-base font-bold text-ink/70">{N(Math.round(reveal.parts[i]))}%</span>}
               </span>
             ) : (
               <span className="mx-1 inline-block min-w-24 border-b-4 border-ink/40 px-2 text-center text-ink/40">{N(i + 1)}</span>
@@ -119,7 +119,7 @@ export function NumberPad({ q, onAnswer, busy }: PadProps) {
         />
         {q.unit && <span className="text-2xl font-bold">{q.unit}</span>}
       </span>
-      {text.trim() && n === null && <p className="text-berry">{L('শুধু একটি সংখ্যা লেখো', 'Type just a number')}</p>}
+      {text.trim() && n === null && <p className="text-berry-deep">{L('শুধু একটি সংখ্যা লেখো', 'Type just a number')}</p>}
       <SubmitButton disabled={busy || n === null} />
     </form>
   )
@@ -218,7 +218,7 @@ export function MatchView({ q, reveal, big }: { q: PublicQuestion; reveal?: Reve
             </div>
             <div className={`flex min-h-16 items-center gap-2 rounded-2xl p-3 shadow ${reveal ? 'bg-leaf/15' : 'bg-white'}`}>
               {right[r] && <OptionContent o={right[r]} q={q} big={big} />}
-              {reveal?.parts?.[i] !== undefined && <span className="shrink-0 text-lg font-bold text-ink/60">{N(Math.round(reveal.parts[i]))}%</span>}
+              {reveal?.parts?.[i] !== undefined && <span className="shrink-0 text-lg font-bold text-ink/70">{N(Math.round(reveal.parts[i]))}%</span>}
             </div>
           </div>
         )
@@ -299,7 +299,7 @@ export function ClassifyView({ q, reveal, big }: { q: PublicQuestion; reveal?: R
             reveal.correct[i] === k ? (
               <div key={i} className="flex items-center gap-2 rounded-2xl bg-cream px-3 py-1">
                 <OptionContent o={o} q={q} big={big} />
-                {reveal.parts?.[i] !== undefined && <span className="shrink-0 font-bold text-ink/60">{N(Math.round(reveal.parts[i]))}%</span>}
+                {reveal.parts?.[i] !== undefined && <span className="shrink-0 font-bold text-ink/70">{N(Math.round(reveal.parts[i]))}%</span>}
               </div>
             ) : null,
           )}
@@ -377,14 +377,14 @@ export function PinBoard({
       {pins?.map((p, i) => (
         <span
           key={i}
-          className="pointer-events-none absolute size-3 rounded-full border-2 border-white bg-berry shadow"
+          className="pointer-events-none absolute size-3 rounded-full border-2 border-white bg-berry-deep shadow"
           style={{ left: `${p.x}%`, top: `${p.y}%`, transform: 'translate(-50%, -50%)' }}
           aria-hidden
         />
       ))}
       {mine && (
         <MapPin
-          className="pointer-events-none absolute text-tiger drop-shadow"
+          className="pointer-events-none absolute text-tiger-deep drop-shadow"
           size={44}
           fill="currentColor"
           stroke="white"
@@ -417,7 +417,7 @@ export function ListenButton({ q, big }: { q: PublicQuestion; big?: boolean }) {
   return (
     <button
       data-listen
-      className={`lift flex items-center gap-3 self-center rounded-full bg-grape font-bold text-white shadow ${big ? 'px-8 py-4 text-3xl' : 'px-6 py-3 text-2xl'}`}
+      className={`lift flex items-center gap-3 self-center rounded-full bg-grape-deep font-bold text-white shadow ${big ? 'px-8 py-4 text-3xl' : 'px-6 py-3 text-2xl'}`}
       onClick={() => void speak(q.say!.text, q.say!.lang, q.say!.clip ? { clipId: q.say!.clip } : {})}
     >
       <Volume2 size={big ? 40 : 32} /> {L('শোনো', 'Listen')}

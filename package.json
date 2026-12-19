@@ -25,7 +25,9 @@
     "test:e2e:rewards": "node tests/e2e/rewards.e2e.mjs",
     "test:e2e:family": "node tests/e2e/family.e2e.mjs",
     "test:e2e:presentation": "node tests/e2e/presentation.e2e.mjs",
-    "test:e2e:insights": "node tests/e2e/insights.e2e.mjs"
+    "test:e2e:insights": "node tests/e2e/insights.e2e.mjs",
+    "test:load": "node tests/load/live.load.mjs",
+    "test:a11y": "node tests/a11y/live.a11y.mjs"
   },
   "dependencies": {
     "@fontsource/baloo-da-2": "^5.3.1",
@@ -51,6 +53,7 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "axe-core": "^4.14.1",
     "firebase-admin": "^13.10.0",
     "oxlint": "^1.97.0",
     "puppeteer-core": "^26.1.0",

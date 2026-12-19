@@ -393,5 +393,84 @@ d('live quiz rules', () => {
     })
   })
 
+  describe('security review (Phase 10)', () => {
+    it('keeps players from changing their own record: no self-approval, no rename, no coming back after removal', async () => {
+      await seed({ phase: 'lobby' }, { game: { guests: true, approve: true, lateJoin: true } })
+      await env.withSecurityRulesDisabled((ctx) => updateDoc(doc(ctx.firestore(), 'games/g1/players/kid'), { approved: false }))
+      await assertFails(updateDoc(doc(anon('kid'), 'games/g1/players/kid'), { approved: true }))
+      await assertFails(updateDoc(doc(anon('kid'), 'games/g1/players/kid'), { nickname: 'New name' }))
+      await assertFails(deleteDoc(doc(anon('kid'), 'games/g1/players/kid')))
+      await env.withSecurityRulesDisabled((ctx) => updateDoc(doc(ctx.firestore(), 'games/g1/players/kid'), { approved: true, removed: true }))
+      await assertFails(updateDoc(doc(anon('kid'), 'games/g1/players/kid'), { removed: false }))
+      // Joining again under the same id is an update of the record, so it is refused too.
+      await assertFails(setDoc(doc(anon('kid'), 'games/g1/players/kid'), { uid: 'kid', nickname: 'Kid', studentId: '', custom: '', joinedAt: serverTimestamp(), approved: false, removed: false }))
+    })
+
+    it('keeps other players, their answers and the full answer list from a player; the board is for everyone in the game', async () => {
+      await seed({})
+      await env.withSecurityRulesDisabled(async (ctx) => {
+        await setDoc(doc(ctx.firestore(), 'games/g1/players/other'), { uid: 'other', nickname: 'Other', studentId: 'S12', custom: '', joinedAt: Timestamp.now(), approved: true, removed: false })
+        await setDoc(doc(ctx.firestore(), 'games/g1/answers/other_0'), { uid: 'other', q: 0, value: 1 })
+        await setDoc(doc(ctx.firestore(), 'games/g1/board/live'), { q: 0, players: 2, top: [], all: {} })
+      })
+      await assertFails(getDoc(doc(anon('kid'), 'games/g1/players/other')))
+      await assertFails(getDocs(collection(anon('kid'), 'games/g1/players')))
+      await assertFails(getDoc(doc(anon('kid'), 'games/g1/answers/other_0')))
+      await assertFails(getDocs(collection(anon('kid'), 'games/g1/answers')))
+      await assertSucceeds(getDoc(doc(anon('kid'), 'games/g1/board/live')))
+      await assertFails(setDoc(doc(anon('kid'), 'games/g1/board/live'), { q: 0, players: 1, top: [], all: {} }))
+      await assertFails(setDoc(doc(teacher('other-teacher'), 'games/g1/board/live'), { q: 0, players: 1, top: [], all: {} }))
+    })
+
+    it('keeps sent answers fixed: a player can neither change nor delete one', async () => {
+      await seed({})
+      await assertSucceeds(answer('kid', 0))
+      await assertFails(updateDoc(doc(anon('kid'), 'games/g1/answers/kid_0'), { value: 0 }))
+      await assertFails(deleteDoc(doc(anon('kid'), 'games/g1/answers/kid_0')))
+      await assertSucceeds(deleteDoc(doc(teacher(), 'games/g1/answers/kid_0')))
+    })
+
+    it('keeps the game summary to its host', async () => {
+      await seed({ phase: 'ended' })
+      await assertSucceeds(setDoc(doc(teacher(), 'games/g1/secret/summary'), { v: 1, players: 1 }))
+      await assertSucceeds(getDoc(doc(teacher(), 'games/g1/secret/summary')))
+      await assertFails(getDoc(doc(anon('kid'), 'games/g1/secret/summary')))
+      await assertFails(getDoc(doc(teacher('other-teacher'), 'games/g1/secret/summary')))
+      await assertFails(setDoc(doc(teacher('other-teacher'), 'games/g1/secret/summary'), { v: 1, players: 99 }))
+      await assertFails(updateDoc(doc(anon('kid'), 'games/g1/secret/summary'), { players: 99 }))
+    })
+
+    it('refuses joining an ended game, or a live game more than a day old', async () => {
+      const join = (uid: string) =>
+        setDoc(doc(anon(uid), `games/g1/players/${uid}`), { uid, nickname: 'Late Fox', studentId: '', custom: '', joinedAt: serverTimestamp(), approved: true, removed: false })
+      await seed({ phase: 'ended' })
+      await assertFails(join('late1'))
+      await seed({ phase: 'lobby' }, { createdAt: Timestamp.fromMillis(Date.now() - 2 * 86_400_000) })
+      await assertFails(join('late2'))
+      await seed({ phase: 'lobby' })
+      await assertSucceeds(join('late3'))
+    })
+
+    it('keeps guests from hosting, and teachers from seeing each other’s games', async () => {
+      await seed({})
+      await assertFails(setDoc(doc(anon('kid'), 'games/g9'), { hostUid: 'kid', locked: false, state: { phase: 'lobby', q: 0 } }))
+      await assertFails(setDoc(doc(anon('kid'), 'quizzes/q9'), { id: 'q9', ownerUid: 'kid', title: 'T' }))
+      await assertFails(getDocs(query(collection(teacher('other-teacher'), 'games'), where('hostUid', '==', 'teacher'))))
+      await assertSucceeds(getDocs(query(collection(teacher(), 'games'), where('hostUid', '==', 'teacher'))))
+      await assertFails(updateDoc(doc(teacher(), 'games/g1'), { hostUid: 'someone-else' }))
+      await assertFails(deleteDoc(doc(teacher('other-teacher'), 'games/g1')))
+    })
+
+    it('lets a PIN no longer in use go to a new game, and keeps an active one', async () => {
+      await env.withSecurityRulesDisabled(async (ctx) => {
+        await setDoc(doc(ctx.firestore(), 'pins/222222'), { gameId: 'old', hostUid: 'teacher', active: false, createdAt: 1 })
+        await setDoc(doc(ctx.firestore(), 'pins/333333'), { gameId: 'g1', hostUid: 'teacher', active: true, createdAt: 1 })
+      })
+      await assertSucceeds(setDoc(doc(teacher('t2'), 'pins/222222'), { gameId: 'new', hostUid: 't2', active: true, createdAt: 2 }))
+      await assertFails(updateDoc(doc(teacher('t2'), 'pins/333333'), { active: false }))
+      await assertFails(setDoc(doc(teacher('t2'), 'pins/012345'), { gameId: 'x', hostUid: 't2', active: true, createdAt: 2 }))
+    })
+  })
+
   it('checks the test itself', () => expect(host).toBeTruthy())
 })

@@ -19,7 +19,21 @@ The rules are in `firestore.rules` under "Live quiz" and are tested in `tests/ru
 | Reports are used to spam or to read who reported | `quiz_reports/{quizId_uid}`: one per grown-up and quiz, only for approved quizzes, a fixed list of reasons and a note of at most 300 letters; only the administrator reads or deletes them. |
 | A stranger reads or changes a team library | Only signed-in grown-ups who know the 8-character code can look a library up; joining adds only yourself. Only members read the shelf; each member changes only their own copies; only the owner renames, removes members or deletes. Guests (players) can do nothing there. |
 
-**Not guaranteed:** the host's browser does the scoring, so a host could change scores in their own report.
+**Reviewed in Phase 10 (2026-12-19)**, with tests in `describe('security review (Phase 10)')`: a player cannot
+approve, rename, delete or un-remove themselves; cannot read or list other players or answers; can read the board
+but not write it; cannot change or delete a sent answer (the host can delete one); cannot read the game summary;
+cannot join an ended game or an old one; guests cannot host or make quizzes; a teacher cannot list another
+teacher's games; the host cannot hand the game to someone else; an active PIN cannot be taken, an inactive one can
+be used again.
+
+**Not guaranteed:**
+
+- Scripts can open many anonymous accounts and join a lobby. Approval, lock and remove limit the harm; Firebase
+  App Check would refuse requests that do not come from the site.
+- Nicknames are checked against the block list in the browser only; the host can rename or remove a player.
+- Old games are not deleted automatically.
+
+**Also not guaranteed:** the host's browser does the scoring, so a host could change scores in their own report.
 Players cannot. Moving scoring to a Cloud Function (Blaze plan) would close this; see `KNOWN_LIMITATIONS.md`.
 
 ## Children's privacy

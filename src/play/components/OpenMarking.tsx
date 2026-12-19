@@ -57,16 +57,16 @@ export function OpenMarking({ gameId, q, keyEntry, players, answers, onMarked, o
   }
 
   const look: Record<number, { on: string; icon: typeof Check; label: string }> = {
-    1: { on: 'bg-leaf text-white', icon: Check, label: L('ঠিক', 'Right') },
+    1: { on: 'bg-leaf-deep text-white', icon: Check, label: L('ঠিক', 'Right') },
     0.5: { on: 'bg-sun text-ink', icon: Minus, label: L('আংশিক', 'Partly') },
-    0: { on: 'bg-berry text-white', icon: X, label: L('হয়নি', 'Not right') },
+    0: { on: 'bg-berry-deep text-white', icon: X, label: L('হয়নি', 'Not right') },
   }
 
   return (
     <section className="flex w-full flex-col gap-3" data-open-marking={q} data-to-mark={toMark}>
       <div className={`flex flex-wrap items-baseline gap-2 ${bare ? 'justify-end' : 'justify-between'}`}>
         {!bare && <h3 className="text-xl font-extrabold">{L('উত্তরে নম্বর দিন', 'Mark the answers')}</h3>}
-        <span className={`rounded-full px-3 py-1 text-sm font-bold ${toMark ? 'bg-sun/60' : 'bg-leaf/15 text-leaf'}`} aria-live="polite">
+        <span className={`rounded-full px-3 py-1 text-sm font-bold ${toMark ? 'bg-sun/60' : 'bg-leaf/15 text-leaf-deep'}`} aria-live="polite">
           {toMark ? L(`${N(toMark)}টি বাকি`, `${toMark} to mark`) : L('সব নম্বর দেওয়া হয়েছে', 'All marked')}
         </span>
       </div>
@@ -78,7 +78,7 @@ export function OpenMarking({ gameId, q, keyEntry, players, answers, onMarked, o
           {keyEntry.guide}
         </p>
       )}
-      {!rows.length && <p className="text-lg text-ink/60">{L('এখনো কেউ উত্তর পাঠায়নি।', 'No answers yet.')}</p>}
+      {!rows.length && <p className="text-lg text-ink/70">{L('এখনো কেউ উত্তর পাঠায়নি।', 'No answers yet.')}</p>}
       <ul className="flex flex-col gap-2">
         {shown.map(({ p, a }) => {
           const m = markOf(p.uid)
@@ -112,7 +112,7 @@ export function OpenMarking({ gameId, q, keyEntry, players, answers, onMarked, o
         })}
       </ul>
       {err && (
-        <p className="text-berry" role="alert">
+        <p className="text-berry-deep" role="alert">
           {err}
         </p>
       )}

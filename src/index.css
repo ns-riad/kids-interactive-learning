@@ -25,6 +25,13 @@
   --color-berry: #e0526b;
   --color-grape: #8e6cf0;
   --color-ink: #2b1a10;
+  /* Darker shades of the brand colours for text and for surfaces that carry white text: each passes WCAG AA
+     (4.5:1) against white, cream and a 20% tint of their own colour. Used by the live quiz (Phase 10 accessibility audit). */
+  --color-tiger-deep: #b24700;
+  --color-sky-deep: #0067c7;
+  --color-leaf-deep: #27754b;
+  --color-berry-deep: #c0223e;
+  --color-grape-deep: #6c40ec;
 }
 
 html,

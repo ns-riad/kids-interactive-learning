@@ -45,7 +45,7 @@ export function QuestionView({ q, reveal, big, step }: { q: PublicQuestion; reve
         </div>
       )}
       {reveal && q.type === 'number' && reveal.number && (
-        <p className="text-4xl font-extrabold text-leaf">
+        <p className="text-4xl font-extrabold text-leaf-deep">
           {L('সঠিক উত্তর', 'Answer')}: {N(reveal.number.answer)}
           {reveal.number.tolerance ? ` ± ${N(reveal.number.tolerance)}` : ''}
           {q.unit ? ` ${q.unit}` : ''}
@@ -86,7 +86,7 @@ export function QuestionView({ q, reveal, big, step }: { q: PublicQuestion; reve
         </p>
       )}
       {reveal && q.type === 'slider' && reveal.sliderAnswer !== undefined && (
-        <p className="text-4xl font-extrabold text-leaf">
+        <p className="text-4xl font-extrabold text-leaf-deep">
           {L('সঠিক উত্তর', 'Answer')}: {N(reveal.sliderAnswer)}
         </p>
       )}
@@ -94,7 +94,7 @@ export function QuestionView({ q, reveal, big, step }: { q: PublicQuestion; reve
         <div className={`flex w-full flex-col items-center gap-3 ${big ? 'max-w-5xl' : 'max-w-3xl'}`} data-numline-view>
           <NumberLineBoard line={q.line} answer={reveal?.number?.answer} margin={reveal?.number?.tolerance} placed={reveal?.placed} big={big} />
           {reveal?.number && (
-            <p className="flex flex-wrap items-center justify-center gap-2 text-4xl font-extrabold text-leaf" data-numline-answer-shown>
+            <p className="flex flex-wrap items-center justify-center gap-2 text-4xl font-extrabold text-leaf-deep" data-numline-answer-shown>
               {L('সঠিক উত্তর', 'Answer')}: <LineValue v={reveal.number.answer} line={q.line} />
               {reveal.number.tolerance > 0 && (
                 <span className="text-2xl">
@@ -126,12 +126,12 @@ export function QuestionView({ q, reveal, big, step }: { q: PublicQuestion; reve
         </div>
       )}
       {reveal && (q.type === 'expr' || (q.type === 'truth' && q.table?.mode === 'write')) && reveal.accepted.length > 0 && (
-        <p className="flex flex-wrap items-center justify-center gap-2 text-3xl font-extrabold text-leaf" data-expr-answer-shown>
+        <p className="flex flex-wrap items-center justify-center gap-2 text-3xl font-extrabold text-leaf-deep" data-expr-answer-shown>
           {L('সঠিক উত্তর', 'Answer')}: <MathText text={`$${exprTex(reveal.accepted[0], q.exprMode ?? 'boolean') ?? reveal.accepted[0]}$`} />
         </p>
       )}
       {reveal && q.type === 'type' && reveal.accepted.length > 0 && (
-        <p className="text-3xl font-extrabold text-leaf">
+        <p className="text-3xl font-extrabold text-leaf-deep">
           {L('সঠিক উত্তর', 'Answer')}: {reveal.accepted.join(' / ')}
         </p>
       )}

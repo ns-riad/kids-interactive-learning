@@ -202,7 +202,7 @@ await host.$$eval('[role=dialog] select', (ss) => {
 await clickText(host, /সবগুলোতে লাগান|Apply to all/)
 await host.click('[role=dialog] button[aria-label="বন্ধ"], [role=dialog] button[aria-label="Close"]')
 await sleep(300)
-const badges = await host.$$eval('aside ol li', (l) => l.filter((x) => x.querySelector('.bg-berry')).length)
+const badges = await host.$$eval('aside ol li', (l) => l.filter((x) => x.querySelector('.bg-berry-deep')).length)
 await check(badges === 0, 'every question is complete (no red marks)')
 await waitText(host, /সংরক্ষিত|Saved/, 20000)
 await check(true, 'autosaved as a draft')

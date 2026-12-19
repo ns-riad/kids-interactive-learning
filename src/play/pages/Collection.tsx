@@ -42,7 +42,7 @@ export function Collection() {
       <div className="mx-auto flex max-w-4xl flex-col gap-5 py-6" data-collection={c.totals.games}>
         <section className={`${card} flex flex-col gap-3`}>
           <h1 className="flex items-center gap-2 text-3xl font-extrabold">
-            <Library className="text-tiger" /> {L('আমার সংগ্রহ', 'My collection')}
+            <Library className="text-tiger-deep" /> {L('আমার সংগ্রহ', 'My collection')}
           </h1>
           {learner && (
             <div className="flex flex-wrap gap-2" role="tablist" data-collection-view={view}>
@@ -83,7 +83,7 @@ export function Collection() {
                   <div className="flex min-w-0 flex-1 flex-col gap-1">
                     <b>{missionName(L, m.id)}</b>
                     <div className="h-2.5 overflow-hidden rounded-full bg-white" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
-                      <div className="h-full rounded-full bg-leaf" style={{ width: `${pct}%` }} />
+                      <div className="h-full rounded-full bg-leaf-deep" style={{ width: `${pct}%` }} />
                     </div>
                     <span className="text-sm text-ink/70">
                       {m.next === null
@@ -123,7 +123,7 @@ export function Collection() {
             }}
             framesOpen={opened}
           />
-          <p className="text-sm text-ink/60">{L('ব্যাজ জমালে নতুন ফ্রেম খোলে: ১, ১০, ২৫, ৫০ আর ১০০টিতে।', 'Collecting badges opens new frames: at 1, 10, 25, 50 and 100.')}</p>
+          <p className="text-sm text-ink/70">{L('ব্যাজ জমালে নতুন ফ্রেম খোলে: ১, ১০, ২৫, ৫০ আর ১০০টিতে।', 'Collecting badges opens new frames: at 1, 10, 25, 50 and 100.')}</p>
         </section>
 
         {c.recent.length > 0 && (
@@ -148,7 +148,7 @@ export function Collection() {
 
         {c === device && c.totals.games > 0 && (
           <button
-            className={`${btnSoft} self-center text-berry`}
+            className={`${btnSoft} self-center text-berry-deep`}
             onClick={() => {
               if (!confirm(L('এই ডিভাইসের সংগ্রহ মুছে ফেলবেন?', 'Clear the collection on this device?'))) return
               saveCollection(emptyCollection())

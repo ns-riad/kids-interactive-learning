@@ -50,6 +50,18 @@ VITE_FIREBASE_EMULATOR=1 npx vite --port 5288 --strictPort
 # terminal 3
 npm run test:e2e      # the whole classroom workflow in Chrome
 npm run test:rules    # rules tests (starts its own emulator; stop terminal 1 first)
+PLAYERS=100 npm run test:load   # a host and 100 simulated phones
+npm run test:a11y     # accessibility audit of 30 screens
 ```
 
 `npm test` runs the unit tests and skips the rules tests.
+
+## Optional hardening (Phase 10)
+
+No rules change came with Phase 10. Two free options, not turned on:
+
+- **App Check** (Firebase console > App Check, with a reCAPTCHA Enterprise or v3 site key): refuses requests that do
+  not come from the site, so a script cannot fill a lobby with anonymous accounts. Turn it on for Firestore only
+  after the site sends tokens, or every phone is refused.
+- **Time-to-live clean-up**: a Firestore TTL policy on a date field of `games` deletes old games and, with them,
+  their players and answers once the subcollections are covered too.

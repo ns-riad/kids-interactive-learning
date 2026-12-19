@@ -41,7 +41,7 @@ export function AvatarPicker({ value, onChange, framesOpen }: { value: Avatar; o
     <div className="flex flex-col gap-3" data-avatar-picker>
       <div className="flex items-center gap-3">
         <AvatarArt a={value} size={64} />
-        <span className="text-sm text-ink/60">{L('একটি ছবি, রং আর ফ্রেম বেছে নাও', 'Pick a picture, a colour and a frame')}</span>
+        <span className="text-sm text-ink/70">{L('একটি ছবি, রং আর ফ্রেম বেছে নাও', 'Pick a picture, a colour and a frame')}</span>
       </div>
       <div className="grid max-w-md grid-cols-8 gap-1.5" role="radiogroup" aria-label={L('ছবি', 'Picture')}>
         {AVATAR_ICONS.map((icon) => {
@@ -122,7 +122,7 @@ export function BadgeShelf({ badges, title }: { badges: Badge[]; title?: string 
   return (
     <section className="flex flex-col items-center gap-2 rounded-3xl bg-white p-4 shadow" data-badge-shelf>
       <h2 className="flex items-center gap-2 text-2xl font-extrabold">
-        <CheckCheck className="text-leaf" /> {title ?? L('তোমার ব্যাজ', 'Your badges')}
+        <CheckCheck className="text-leaf-deep" /> {title ?? L('তোমার ব্যাজ', 'Your badges')}
       </h2>
       <div className="flex flex-wrap justify-center gap-3">
         {badges.map((b) => (
@@ -207,10 +207,10 @@ export function BadgeHighlights({ entries, big }: { entries: { uid: string; nick
                 <span key={e.uid} className={`flex items-center gap-1.5 rounded-full bg-cream py-0.5 pr-3 pl-0.5 font-bold ${big ? 'text-xl' : ''}`}>
                   <PlayerAvatar avatar={e.avatar} uid={e.uid} size={big ? 36 : 26} />
                   {e.nickname}
-                  {id !== 'perfect' && id !== 'finish' && <span className="font-normal text-ink/60">{N(b.n)}</span>}
+                  {id !== 'perfect' && id !== 'finish' && <span className="font-normal text-ink/70">{N(b.n)}</span>}
                 </span>
               ))}
-              {holders.length > 3 && <span className="text-ink/60">{L(`আরও ${N(holders.length - 3)} জন`, `and ${holders.length - 3} more`)}</span>}
+              {holders.length > 3 && <span className="text-ink/70">{L(`আরও ${N(holders.length - 3)} জন`, `and ${holders.length - 3} more`)}</span>}
             </span>
           </li>
         ))}

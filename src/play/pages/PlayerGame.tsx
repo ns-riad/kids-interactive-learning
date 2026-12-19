@@ -97,6 +97,24 @@ export function PlayerGame() {
   // Sound when the result arrives.
   const mine = board?.all?.[uid]
   const revealedQ = phase === 'reveal' ? q : -1
+
+  // What a screen reader hears: the new question, a sent answer, the result and the final place.
+  const scored = !!question && SCORED[question.type]
+  const announce = !game
+    ? ''
+    : phase === 'question' && question && question.type !== 'slide'
+      ? sent[q] !== undefined
+        ? L('উত্তর পাঠানো হয়েছে', 'Answer sent')
+        : `${L('প্রশ্ন', 'Question')} ${N(questionNo(game.questions, q))} / ${N(questionCount(game.questions))}: ${question.prompt}`
+      : phase === 'reveal' && scored && mine && board?.q === q
+        ? mine.pending
+          ? L('শিক্ষক উত্তর দেখছেন', 'Waiting for the teacher to mark it')
+          : mine.correct
+            ? `${L('ঠিক হয়েছে', 'Correct')}, +${N(mine.last)} ${L('পয়েন্ট', 'points')}`
+            : L('এবার হয়নি', 'Not this time')
+        : phase === 'ended' && mine
+          ? `${L('খেলা শেষ', 'Game over')}. ${L('তোমার স্থান', 'Your place')} ${N(mine.rank)}${board?.players ? ` / ${N(board.players)}` : ''}, ${N(mine.score)} ${L('পয়েন্ট', 'points')}`
+          : ''
   useEffect(() => {
     if (revealedQ < 0 || !mine || board?.q !== revealedQ || !question) return
     if (!SCORED[question.type]) return
@@ -230,14 +248,14 @@ export function PlayerGame() {
   if (me.removed)
     body = (
       <Center>
-        <XCircle size={64} className="text-berry" />
+        <XCircle size={64} className="text-berry-deep" />
         <p className="text-2xl">{L('শিক্ষক তোমাকে এই খেলা থেকে সরিয়ে দিয়েছেন।', 'The host removed you from this game.')}</p>
       </Center>
     )
   else if (!me.approved)
     body = (
       <Center>
-        <Hourglass size={64} className="text-sky" />
+        <Hourglass size={64} className="text-sky-deep" />
         <p className="text-3xl font-extrabold">{me.nickname}</p>
         <p className="text-2xl">{L('শিক্ষক তোমাকে ঢুকতে দেওয়ার অপেক্ষা...', 'Waiting for the host to let you in...')}</p>
       </Center>
@@ -246,7 +264,7 @@ export function PlayerGame() {
     body = (
       <Center>
         <motion.div animate={{ scale: [1, 1.06, 1] }} transition={{ repeat: Infinity, duration: 2 }}>
-          <CheckCircle2 size={72} className="text-leaf" />
+          <CheckCircle2 size={72} className="text-leaf-deep" />
         </motion.div>
         <p className="text-2xl">{L('তুমি খেলায় আছ!', 'You are in!')}</p>
         <p className="flex items-center gap-3 rounded-3xl bg-white px-6 py-3 text-4xl font-extrabold shadow">
@@ -273,7 +291,7 @@ export function PlayerGame() {
     body = (
       <div className="flex flex-col gap-4 py-4" data-player-slide>
         <QuestionView q={question} step={game.state.step} />
-        <p className="text-center text-lg text-ink/60">{L('শিক্ষক পরের অংশে নিয়ে যাবেন', 'Your teacher will move on when ready')}</p>
+        <p className="text-center text-lg text-ink/70">{L('শিক্ষক পরের অংশে নিয়ে যাবেন', 'Your teacher will move on when ready')}</p>
       </div>
     )
   else if ((phase === 'question' || phase === 'paused') && question) {
@@ -284,7 +302,7 @@ export function PlayerGame() {
           <span className="rounded-full bg-white px-4 py-1 text-lg font-bold shadow">
             {N(no)} / {N(count)}
           </span>
-          {phase === 'paused' ? <PauseCircle size={56} className="text-grape" aria-label={L('থামানো', 'Paused')} /> : <TimerRing left={left} total={total} size={72} />}
+          {phase === 'paused' ? <PauseCircle size={56} className="text-grape-deep" aria-label={L('থামানো', 'Paused')} /> : <TimerRing left={left} total={total} size={72} />}
         </div>
         <div className="flex items-start justify-center gap-2">
           <h1 className="text-center text-3xl font-extrabold">
@@ -312,13 +330,13 @@ export function PlayerGame() {
           </Center>
         ) : done ? (
           <Center>
-            <CheckCircle2 size={64} className="text-leaf" />
+            <CheckCircle2 size={64} className="text-leaf-deep" />
             <p className="text-2xl font-bold">{L('উত্তর পাঠানো হয়েছে!', 'Answer sent!')}</p>
             <p className="text-lg text-ink/70">{L('সবার উত্তরের অপেক্ষা...', 'Waiting for the others...')}</p>
           </Center>
         ) : late === q || left === 0 ? (
           <Center>
-            <Clock size={64} className="text-berry" />
+            <Clock size={64} className="text-berry-deep" />
             <p className="text-2xl">{L('সময় শেষ!', 'Time is up!')}</p>
           </Center>
         ) : (
@@ -329,7 +347,7 @@ export function PlayerGame() {
   } else if (phase === 'locked')
     body = (
       <Center>
-        <Clock size={64} className="text-sky" />
+        <Clock size={64} className="text-sky-deep" />
         <p className="text-2xl">{L('সময় শেষ! ফলাফল আসছে...', 'Time is up! Results coming...')}</p>
       </Center>
     )
@@ -342,13 +360,13 @@ export function PlayerGame() {
           <p className="text-3xl font-extrabold">{L('ধন্যবাদ!', 'Thank you!')}</p>
         ) : sent[q] === undefined ? (
           <>
-            <Clock size={72} className="text-ink/50" />
+            <Clock size={72} className="text-ink/70" />
             <p className="text-3xl font-extrabold">{L('এবার উত্তর দেওয়া হয়নি', 'No answer this time')}</p>
           </>
         ) : question.type === 'open' && (!fresh || fresh.pending) ? (
           <>
             <motion.div animate={{ y: [0, -6, 0] }} transition={{ repeat: Infinity, duration: 2.4, ease: 'easeInOut' }}>
-              <NotebookPen size={88} className="text-sky" />
+              <NotebookPen size={88} className="text-sky-deep" />
             </motion.div>
             <p className="text-3xl font-extrabold" data-open-pending>
               {L('পাঠানো হয়েছে! শিক্ষক পড়ে নম্বর দেবেন', 'Sent! Your teacher will read and mark it')}
@@ -363,14 +381,14 @@ export function PlayerGame() {
         ) : fresh?.correct ? (
           <>
             <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }}>
-              <CheckCircle2 size={96} className="text-leaf" />
+              <CheckCircle2 size={96} className="text-leaf-deep" />
             </motion.div>
-            <p className="text-4xl font-extrabold text-leaf">{L('সঠিক!', 'Correct!')}</p>
+            <p className="text-4xl font-extrabold text-leaf-deep">{L('সঠিক!', 'Correct!')}</p>
             <p className="text-3xl">+{N(fresh.last)}</p>
           </>
         ) : (
           <>
-            <XCircle size={96} className="text-berry" />
+            <XCircle size={96} className="text-berry-deep" />
             <p className="text-3xl font-extrabold">{L('এবার হয়নি, পরেরটায় হবে!', 'Not this time, next one!')}</p>
             {fresh && fresh.last > 0 && (
               <p className="text-2xl">
@@ -425,7 +443,7 @@ export function PlayerGame() {
         <button className="lift flex items-center gap-2 self-center rounded-full bg-white px-6 py-3 text-xl font-bold shadow" onClick={() => nav('/play/me')} data-my-collection>
           <Library /> {L('আমার সংগ্রহ', 'My collection')}
         </button>
-        <button className="lift self-center rounded-full bg-tiger px-6 py-3 text-xl font-bold text-white shadow" onClick={() => nav('/play')}>
+        <button className="lift self-center rounded-full bg-tiger-deep px-6 py-3 text-xl font-bold text-white shadow" onClick={() => nav('/play')}>
           {L('আরেকটি খেলায় যোগ দাও', 'Join another game')}
         </button>
       </div>
@@ -434,7 +452,7 @@ export function PlayerGame() {
   return (
     <Page title={game.title} backTo="/play">
       {!online && (
-        <p className="mt-2 flex items-center justify-center gap-2 rounded-2xl bg-berry/15 p-2 text-lg text-berry" role="status">
+        <p className="mt-2 flex items-center justify-center gap-2 rounded-2xl bg-berry/15 p-2 text-lg text-berry-deep" role="status">
           <WifiOff /> {L('ইন্টারনেট নেই। সংযোগ ফিরলে খেলা চলবে।', 'No internet. The game will carry on when you reconnect.')}
         </p>
       )}
@@ -446,6 +464,9 @@ export function PlayerGame() {
       <div data-phase={phase} data-q={q} data-sent={sent[q] !== undefined} data-approved={me.approved}>
         {body}
       </div>
+      <p className="sr-only" aria-live="polite" data-announce>
+        {announce}
+      </p>
       <NewBadgeNote badges={fresh} />
     </Page>
   )

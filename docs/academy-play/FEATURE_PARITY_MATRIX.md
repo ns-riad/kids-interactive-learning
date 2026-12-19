@@ -106,4 +106,4 @@ The user-facing app uses its own names and original visuals. It never refers to 
 | Teacher and classroom management (17) | Site (teacher's room, class codes, teaching log); team libraries and learners' live results (Phase 7); a roster per game is a Phase 7 leftover |
 | Custom branding (21) | Done (Phase 8): per game, a name, one of eight colours and a small logo on every screen |
 | Admin panel, moderation, monitoring (27) | Done (Phase 9): Quiz review tab (queue, checks, approve, send back, take down, reports); games per day, top hosts and question types from the daily job |
-| Load, accessibility, mobile and security testing (10, 23, 26) | Phase 10 (keyboard use and reduced motion are respected now) |
+| Load, accessibility, mobile and security testing (10, 23, 26) | Done (Phase 10): load test to 300 simulated players, axe audit of 30 screens with 0 problems, phone sizes at 320 px and sideways, a spoken announcement on the phone, 7 more rules tests. Real devices and screen readers are checked by the owner |

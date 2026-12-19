@@ -88,9 +88,9 @@ function SeriesList() {
             </button>
           </form>
         </section>
-        {error && <p className="text-lg text-berry">{error}</p>}
+        {error && <p className="text-lg text-berry-deep">{error}</p>}
         {list === null && !error && <p className="text-xl">{L('লোড হচ্ছে...', 'Loading...')}</p>}
-        {list?.length === 0 && <p className="text-lg text-ink/60">{L('এখনো কোনো সিরিজ নেই।', 'No series yet.')}</p>}
+        {list?.length === 0 && <p className="text-lg text-ink/70">{L('এখনো কোনো সিরিজ নেই।', 'No series yet.')}</p>}
         <ul className="grid gap-3 sm:grid-cols-2">
           {list?.map((s) => (
             <li key={s.id}>
@@ -98,7 +98,7 @@ function SeriesList() {
                 <Trophy className="shrink-0 text-sun" size={32} />
                 <span className="min-w-0 flex-1">
                   <b className="block truncate text-xl">{s.title || L('নাম নেই', 'Untitled')}</b>
-                  <span className="text-ink/60">{L(`${N(s.gameIds.length)}টি খেলা`, `${s.gameIds.length} ${s.gameIds.length === 1 ? 'game' : 'games'}`)}</span>
+                  <span className="text-ink/70">{L(`${N(s.gameIds.length)}টি খেলা`, `${s.gameIds.length} ${s.gameIds.length === 1 ? 'game' : 'games'}`)}</span>
                 </span>
               </Link>
             </li>
@@ -238,18 +238,18 @@ function SeriesView() {
         </section>
 
         {error && (
-          <p className="text-lg text-berry" role="alert">
+          <p className="text-lg text-berry-deep" role="alert">
             {error}
           </p>
         )}
-        {data.missing > 0 && <p className="text-ink/60">{L(`${N(data.missing)}টি খেলা আর পাওয়া যায়নি (মুছে ফেলা হয়েছে)।`, `${data.missing} games could not be found (deleted).`)}</p>}
+        {data.missing > 0 && <p className="text-ink/70">{L(`${N(data.missing)}টি খেলা আর পাওয়া যায়নি (মুছে ফেলা হয়েছে)।`, `${data.missing} games could not be found (deleted).`)}</p>}
 
         <Standings s={standings} out={out} />
 
         <section className={`${card} flex flex-col gap-2`}>
           <h2 className="text-2xl font-extrabold">{L(`খেলাগুলো (${N(standings.games.length)})`, `Games (${standings.games.length})`)}</h2>
           {!standings.games.length && (
-            <p className="text-lg text-ink/60">
+            <p className="text-lg text-ink/70">
               {L('এখনো কোনো খেলা নেই। "খেলা যোগ করুন" চাপুন, বা খেলা শুরুর সময় এই সিরিজ বেছে নিন।', 'No games yet. Press "Add games", or choose this series when you host.')}
             </p>
           )}
@@ -259,7 +259,7 @@ function SeriesView() {
                 <b className="w-10">G{N(i + 1)}</b>
                 <span className="min-w-48 flex-1">
                   <b className="block truncate">{g.title}</b>
-                  <span className="text-ink/60">
+                  <span className="text-ink/70">
                     {new Date(g.date).toLocaleDateString(lang === 'bn' ? 'bn-BD' : 'en-GB')} · {L(`${N(g.players)} জন`, `${g.players} ${g.players === 1 ? 'player' : 'players'}`)} ·{' '}
                     {L(`সর্বোচ্চ ${N(g.max)}`, `max ${g.max}`)}
                   </span>
@@ -268,7 +268,7 @@ function SeriesView() {
                   <ExternalLink size={16} /> {L('ফলাফল', 'Report')}
                 </Link>
                 <button
-                  className="rounded-full bg-white p-2 text-berry shadow-sm"
+                  className="rounded-full bg-white p-2 text-berry-deep shadow-sm"
                   aria-label={L('সিরিজ থেকে সরান', 'Remove from the series')}
                   onClick={() =>
                     confirm(L('এই খেলাটি সিরিজ থেকে সরাবেন? খেলা ও ফলাফল থেকে যাবে।', 'Remove this game from the series? The game and its report stay.')) &&
@@ -281,7 +281,7 @@ function SeriesView() {
             ))}
           </ol>
           <button
-            className={`${btnSoft} self-start text-berry`}
+            className={`${btnSoft} self-start text-berry-deep`}
             onClick={() =>
               confirm(L('পুরো সিরিজ মুছবেন? খেলা ও ফলাফল থেকে যাবে।', 'Delete the whole series? The games and their reports stay.')) &&
               void run('del', () => deleteSeries(series.id).then(() => nav('/play/series')))
@@ -320,7 +320,7 @@ function Standings({ s, out }: { s: SeriesStandings; out: number }) {
       <div className="overflow-x-auto">
         <table className="w-full text-lg" data-standings>
           <thead>
-            <tr className="border-b border-ink/10 text-ink/60">
+            <tr className="border-b border-ink/10 text-ink/70">
               <th className={th}>#</th>
               <th className={th}>{L('খেলোয়াড়', 'Player')}</th>
               {hasIds && <th className={th}>{L('আইডি', 'ID')}</th>}
@@ -357,7 +357,7 @@ function Standings({ s, out }: { s: SeriesStandings; out: number }) {
                   {N(r.played)}/{N(s.games.length)}
                 </td>
                 {out > 0 && (
-                  <td className="p-2 text-right font-bold text-leaf tabular-nums" data-bonus-cell>
+                  <td className="p-2 text-right font-bold text-leaf-deep tabular-nums" data-bonus-cell>
                     {N(bonusMarks(r.percent, out))}
                   </td>
                 )}
@@ -391,7 +391,7 @@ function AddGames({ series, onClose, onAdd }: { series: SeriesDoc; onClose: () =
           </button>
         </div>
         {games === null && <p>{L('লোড হচ্ছে...', 'Loading...')}</p>}
-        {games?.length === 0 && <p className="text-ink/60">{L('যোগ করার মতো আর কোনো খেলা নেই।', 'No other games to add.')}</p>}
+        {games?.length === 0 && <p className="text-ink/70">{L('যোগ করার মতো আর কোনো খেলা নেই।', 'No other games to add.')}</p>}
         <ul className="flex min-h-0 flex-col gap-2 overflow-y-auto">
           {games?.map((g) => (
             <li key={g.id}>
@@ -406,7 +406,7 @@ function AddGames({ series, onClose, onAdd }: { series: SeriesDoc; onClose: () =
                 />
                 <span className="min-w-0 flex-1">
                   <b className="block truncate">{g.title}</b>
-                  <span className="text-ink/60">
+                  <span className="text-ink/70">
                     {new Date(g.createdAt).toLocaleString(lang === 'bn' ? 'bn-BD' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' })}
                     {g.mode === 'homework' ? ` · ${L('বাড়ির কাজ', 'Homework')}` : ''}
                     {g.state.phase !== 'ended' ? ` · ${L('চলছে', 'not ended')}` : ''}

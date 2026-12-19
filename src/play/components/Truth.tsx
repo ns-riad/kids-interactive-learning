@@ -36,11 +36,11 @@ export function TruthGrid({ vars, out, onPick, right, parts, big }: { vars: stri
                 {v}
               </th>
             ))}
-            <th scope="col" className={`${cell} border-l-2 border-ink/20 text-tiger`}>
+            <th scope="col" className={`${cell} border-l-2 border-ink/20 text-tiger-deep`}>
               {outName(vars)}
             </th>
             {parts && (
-              <th scope="col" className={`${cell} font-sans text-sm text-ink/60`}>
+              <th scope="col" className={`${cell} font-sans text-sm text-ink/70`}>
                 {L('ঠিক', 'Right')}
               </th>
             )}
@@ -67,7 +67,7 @@ export function TruthGrid({ vars, out, onPick, right, parts, big }: { vars: stri
                           type="button"
                           role="radio"
                           aria-checked={shown === bit}
-                          className={`lift h-9 w-9 rounded-xl text-lg shadow-sm ${shown === bit ? 'bg-tiger text-white' : 'bg-cream text-ink/70 ring-1 ring-ink/10'}`}
+                          className={`lift h-9 w-9 rounded-xl text-lg shadow-sm ${shown === bit ? 'bg-tiger-deep text-white' : 'bg-cream text-ink/70 ring-1 ring-ink/10'}`}
                           onClick={() => onPick(r, bit)}
                           data-truth-pick={`${r}:${bit}`}
                         >
@@ -76,10 +76,10 @@ export function TruthGrid({ vars, out, onPick, right, parts, big }: { vars: stri
                       ))}
                     </span>
                   ) : (
-                    <span className={wrong ? 'text-berry line-through' : right !== undefined ? 'text-leaf' : 'text-tiger'}>{shown || (right?.[r] ?? '?')}</span>
+                    <span className={wrong ? 'text-berry-deep line-through' : right !== undefined ? 'text-leaf-deep' : 'text-tiger-deep'}>{shown || (right?.[r] ?? '?')}</span>
                   )}
                 </td>
-                {parts && <td className={`${cell} font-sans text-base ${(parts[r] ?? 0) >= 50 ? 'text-leaf' : 'text-berry'}`}>{N(parts[r] ?? 0)}%</td>}
+                {parts && <td className={`${cell} font-sans text-base ${(parts[r] ?? 0) >= 50 ? 'text-leaf-deep' : 'text-berry-deep'}`}>{N(parts[r] ?? 0)}%</td>}
               </tr>
             )
           })}
@@ -99,7 +99,7 @@ export function TruthFillPad({ q, onAnswer, busy }: { q: PublicQuestion; onAnswe
     <div className="flex flex-col items-center gap-3" data-truth-pad="fill">
       {q.table?.expr && <TruthExpr expr={q.table.expr} vars={vars} />}
       <TruthGrid vars={vars} out={out} onPick={(r, bit) => setOut(out.slice(0, r) + bit + out.slice(r + 1))} />
-      <p className="text-sm text-ink/60" aria-live="polite">
+      <p className="text-sm text-ink/70" aria-live="polite">
         {left ? L(`আরও ${N(left)}টি সারি বাকি`, `${left} ${left === 1 ? 'row' : 'rows'} left`) : L('সব সারি পূরণ হয়েছে', 'Every row is filled')}
       </p>
       <button data-submit className={`${btnMain} text-2xl`} disabled={busy || left > 0} onClick={() => onAnswer(out)}>

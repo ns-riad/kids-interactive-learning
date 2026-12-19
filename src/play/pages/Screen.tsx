@@ -115,7 +115,7 @@ function BigScreen() {
           </span>
         </div>
         <QuestionView q={question} big />
-        {phase === 'paused' && <p className="text-center text-4xl font-extrabold text-grape">{L('একটু বিরতি', 'Paused')}</p>}
+        {phase === 'paused' && <p className="text-center text-4xl font-extrabold text-grape-deep">{L('একটু বিরতি', 'Paused')}</p>}
       </div>
     )
   else if (phase === 'reveal' && question)
@@ -172,7 +172,7 @@ function BigScreen() {
           <BrandBar brand={g.game.brand} big />
         </div>
       ) : null}
-      <h1 className="mb-6 text-center text-3xl font-extrabold text-ink/60">{g.title}</h1>
+      <h1 className="mb-6 text-center text-3xl font-extrabold text-ink/70">{g.title}</h1>
       {body}
     </div>
   )

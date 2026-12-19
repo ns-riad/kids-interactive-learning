@@ -33,7 +33,7 @@ export function JourneyMap({ path, total, per, big, ended, world = 'meadow' }: {
     >
       <div className={`flex flex-wrap items-center justify-between gap-x-4 gap-y-1 ${big ? 'text-3xl' : 'text-xl'}`}>
         <span className="flex items-center gap-2 font-extrabold">
-          <w.badge className="shrink-0 text-tiger" size={big ? 36 : 24} />
+          <w.badge className="shrink-0 text-tiger-deep" size={big ? 36 : 24} />
           {L('ক্লাসের অভিযান', 'Class journey')}
         </span>
         <span className="flex items-center gap-1 font-extrabold" aria-label={L(`${N(sum.stars)}টি তারা, ${N(sum.maxStars)}টির মধ্যে`, `${sum.stars} of ${sum.maxStars} stars`)}>
@@ -93,7 +93,7 @@ export function JourneyMap({ path, total, per, big, ended, world = 'meadow' }: {
           </li>
         ))}
       </ol>
-      <p className={`text-ink/60 ${big ? 'text-xl' : 'text-base'}`}>
+      <p className={`text-ink/70 ${big ? 'text-xl' : 'text-base'}`}>
         {ended
           ? L(`অভিযান শেষ: ${N(sum.marked)}টি থামার ${N(sum.passed)}টিতে অন্তত একটি তারা`, `Journey complete: at least one star at ${sum.passed} of ${sum.marked} stops`)
           : L('যত বেশি জন ঠিক উত্তর দেবে, থামায় তত বেশি তারা।', 'The more of the class gets it right, the more stars at each stop.')}

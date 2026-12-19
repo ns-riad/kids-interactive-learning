@@ -106,7 +106,7 @@ function ExprEditor({ q, onChange }: { q: Question; onChange: (f: (q: Question) 
           spellCheck={false}
           data-expr-answer
         />
-        <span className="text-sm font-normal text-ink/60">
+        <span className="text-sm font-normal text-ink/70">
           {mode === 'boolean'
             ? L(
                 "যেকোনো সমতুল্য রাশি সঠিক ধরা হয় (একই সত্যক সারণি)। NOT: A' বা ~A, AND: AB বা A·B, OR: A + B, XOR: A ^ B।",
@@ -116,14 +116,16 @@ function ExprEditor({ q, onChange }: { q: Question; onChange: (f: (q: Question) 
         </span>
       </label>
       {parsed && (
-        <div className="rounded-2xl bg-cream/70 px-4 py-2 text-xl">{parsed.ok ? <MathText text={`$${exprTex(answer, mode)}$`} /> : <span className="text-base text-berry">{parsed.error}</span>}</div>
+        <div className="rounded-2xl bg-cream/70 px-4 py-2 text-xl">
+          {parsed.ok ? <MathText text={`$${exprTex(answer, mode)}$`} /> : <span className="text-base text-berry-deep">{parsed.error}</span>}
+        </div>
       )}
       <label className="flex flex-col gap-1 font-bold">
         {L('একটি উত্তর যাচাই করুন', 'Try an answer')}
         <input className={`${input} font-mono`} value={trial} maxLength={EXPR_LEN} onChange={(e) => setTrial(e.target.value)} spellCheck={false} data-expr-trial />
       </label>
       {trialOk && parsed?.ok && (
-        <p className={`font-bold ${trialOk.ok && equivalent(trial, answer, mode) ? 'text-leaf' : 'text-berry'}`} data-expr-verdict>
+        <p className={`font-bold ${trialOk.ok && equivalent(trial, answer, mode) ? 'text-leaf-deep' : 'text-berry-deep'}`} data-expr-verdict>
           {!trialOk.ok ? trialOk.error : equivalent(trial, answer, mode) ? L('সঠিক ধরা হবে', 'Would be marked right') : L('ভুল ধরা হবে', 'Would be marked wrong')}
         </p>
       )}
@@ -157,7 +159,7 @@ function TruthEditor({ q, onChange }: { q: Question; onChange: (f: (q: Question)
           spellCheck={false}
           data-truth-expr-input
         />
-        <span className="text-sm font-normal text-ink/60">
+        <span className="text-sm font-normal text-ink/70">
           {mode === 'fill'
             ? L(
                 `১ থেকে ${TRUTH_MAX_VARS}টি চলক (১৬ সারি পর্যন্ত)। প্রতিটি ঠিক সারির জন্য আংশিক নম্বর মিলতে পারে।`,
@@ -178,7 +180,7 @@ function TruthEditor({ q, onChange }: { q: Question; onChange: (f: (q: Question)
           {L('খেলোয়াড়দের রাশিটি দেখাবেন না (প্রশ্ন বা ছবিতে সার্কিট থাকলে)', 'Do not show players the expression (when the question or a picture gives the circuit)')}
         </label>
       )}
-      {spec && !spec.ok && <p className="text-berry">{spec.error}</p>}
+      {spec && !spec.ok && <p className="text-berry-deep">{spec.error}</p>}
       {spec?.ok && (
         <div className="flex flex-col items-start gap-2 text-xl" data-truth-editor-table>
           <MathText text={`$${outName(spec.vars)} = ${exprTex(expr, 'boolean') ?? expr}$`} />
@@ -277,7 +279,7 @@ function EditorLoader() {
   if (error)
     return (
       <Page title={L('কুইজ', 'Quiz')} backTo="/play/library">
-        <p className="py-6 text-xl text-berry">{error}</p>
+        <p className="py-6 text-xl text-berry-deep">{error}</p>
       </Page>
     )
   if (!quiz)
@@ -478,7 +480,7 @@ function EditorInner({ initial, isNew }: { initial: QuizDoc; isNew: boolean }) {
             </button>
           </div>
           <div className="grid grid-cols-2 items-center gap-2 border-t border-ink/10 pt-3 md:grid-cols-4">
-            <span className="col-span-2 text-center text-ink/60 md:col-span-1 md:pl-2 md:text-left" role="status">
+            <span className="col-span-2 text-center text-ink/70 md:col-span-1 md:pl-2 md:text-left" role="status">
               {saved === 'saved'
                 ? L('সংরক্ষিত', 'Saved')
                 : saved === 'saving'
@@ -504,7 +506,7 @@ function EditorInner({ initial, isNew }: { initial: QuizDoc; isNew: boolean }) {
           </div>
         </section>
         {saved === 'error' && (
-          <p className="-mt-2 mb-3 rounded-2xl bg-berry/10 p-3 text-lg text-berry" role="alert">
+          <p className="-mt-2 mb-3 rounded-2xl bg-berry/10 p-3 text-lg text-berry-deep" role="alert">
             {L('কুইজটি সংরক্ষণ করা গেল না: ', 'The quiz could not be saved: ')}
             {authMessage(saveErr, L)}
             {(saveErr as { code?: string } | null)?.code === 'permission-denied' &&
@@ -512,7 +514,7 @@ function EditorInner({ initial, isNew }: { initial: QuizDoc; isNew: boolean }) {
           </p>
         )}
         {tooBig && (
-          <p className="-mt-2 mb-3 rounded-2xl bg-berry/10 p-3 text-lg text-berry" role="alert">
+          <p className="-mt-2 mb-3 rounded-2xl bg-berry/10 p-3 text-lg text-berry-deep" role="alert">
             {L('এই কুইজে আপলোড করা ছবি খুব বেশি। কয়েকটি ছবি সরিয়ে দিন বা ইমোজি ব্যবহার করুন।', 'This quiz has too many uploaded pictures. Remove some, or use emoji pictures instead.')}
           </p>
         )}
@@ -536,17 +538,17 @@ function EditorInner({ initial, isNew }: { initial: QuizDoc; isNew: boolean }) {
                   <button
                     onClick={() => setSel(i)}
                     aria-current={i === sel}
-                    className={`flex w-full items-center gap-2 rounded-2xl p-3 text-left shadow ${i === sel ? 'bg-sky text-white' : 'bg-white'}`}
+                    className={`flex w-full items-center gap-2 rounded-2xl p-3 text-left shadow ${i === sel ? 'bg-sky-deep text-white' : 'bg-white'}`}
                   >
                     <span className="font-extrabold">{x.type === 'slide' ? <Presentation size={18} aria-label={L('স্লাইড', 'Slide')} /> : N(questionNo(quiz.questions, i))}</span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-bold">{x.prompt || x.cloze?.replace(/\[[^\]]*\]/g, '___') || L('(প্রশ্ন নেই)', '(no question yet)')}</span>
-                      <span className="block text-sm opacity-80">
+                      <span className="block text-sm opacity-95">
                         {L(...TYPE_LABELS[x.type])}
                         {x.type !== 'slide' && <> · {x.time === null ? '∞' : `${N(x.time)}s`}</>}
                       </span>
                     </span>
-                    {issues[i].length > 0 && <span className="size-3 rounded-full bg-berry" title={issues[i].join(' ')} aria-label={L('অসম্পূর্ণ', 'Unfinished')} />}
+                    {issues[i].length > 0 && <span className="size-3 rounded-full bg-berry-deep" title={issues[i].join(' ')} aria-label={L('অসম্পূর্ণ', 'Unfinished')} />}
                   </button>
                 </li>
               ))}
@@ -622,7 +624,7 @@ function QuestionTypePickerModal({ title, selected, onPick, onClose }: { title: 
               type="button"
               onClick={() => setGroup('all')}
               aria-pressed={group === 'all'}
-              className={`rounded-full px-3.5 py-1 text-sm font-bold transition-colors ${group === 'all' ? 'bg-sky text-white shadow' : 'bg-cream text-ink/80 hover:bg-cream/80'}`}
+              className={`rounded-full px-3.5 py-1 text-sm font-bold transition-colors ${group === 'all' ? 'bg-sky-deep text-white shadow' : 'bg-cream text-ink/80 hover:bg-cream/80'}`}
             >
               {L('সব', 'All')}
             </button>
@@ -632,7 +634,7 @@ function QuestionTypePickerModal({ title, selected, onPick, onClose }: { title: 
                 type="button"
                 onClick={() => setGroup(g.id)}
                 aria-pressed={group === g.id}
-                className={`rounded-full px-3.5 py-1 text-sm font-bold transition-colors ${group === g.id ? 'bg-sky text-white shadow' : 'bg-cream text-ink/80 hover:bg-cream/80'}`}
+                className={`rounded-full px-3.5 py-1 text-sm font-bold transition-colors ${group === g.id ? 'bg-sky-deep text-white shadow' : 'bg-cream text-ink/80 hover:bg-cream/80'}`}
               >
                 {L(...g.title)}
               </button>
@@ -641,12 +643,12 @@ function QuestionTypePickerModal({ title, selected, onPick, onClose }: { title: 
         </div>
 
         {visibleGroups.length === 0 ? (
-          <p className="py-6 text-center text-lg text-ink/60">{L('এই নামে কোনো ধরন পাওয়া যায়নি।', 'No matching question types found.')}</p>
+          <p className="py-6 text-center text-lg text-ink/70">{L('এই নামে কোনো ধরন পাওয়া যায়নি।', 'No matching question types found.')}</p>
         ) : (
           <div className="flex flex-col gap-4">
             {visibleGroups.map((g) => (
               <section key={g.id}>
-                <h3 className="mb-2 text-xs font-extrabold tracking-wider text-ink/50 uppercase">{L(...g.title)}</h3>
+                <h3 className="mb-2 text-xs font-extrabold tracking-wider text-ink/70 uppercase">{L(...g.title)}</h3>
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
                   {g.types.map((t) => {
                     const Icon = TYPE_META[t].icon
@@ -661,7 +663,7 @@ function QuestionTypePickerModal({ title, selected, onPick, onClose }: { title: 
                           active ? 'border-tiger bg-tiger/10 shadow-sm' : 'border-ink/10 bg-cream/40 hover:border-sky hover:bg-white hover:shadow-sm'
                         }`}
                       >
-                        <span className={`mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl ${active ? 'bg-tiger text-white' : 'bg-white text-tiger shadow-sm'}`}>
+                        <span className={`mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl ${active ? 'bg-tiger-deep text-white' : 'bg-white text-tiger-deep shadow-sm'}`}>
                           <Icon size={18} />
                         </span>
                         <span className="min-w-0 flex-1">
@@ -759,14 +761,14 @@ function QuestionForm({
         <button
           type="button"
           onClick={() => setPickingType(true)}
-          aria-label={L('প্রশ্নের ধরন', 'Question type')}
+          aria-label={`${L(...TYPE_LABELS[q.type])}: ${L('প্রশ্নের ধরন', 'Question type')}`}
           className="flex min-w-0 max-w-full flex-1 items-center justify-between gap-2 rounded-2xl border-2 border-ink/15 bg-cream/60 px-3 py-1.5 text-left text-base font-bold transition-colors hover:border-sky sm:flex-none"
         >
           <span className="flex min-w-0 items-center gap-2">
-            <CurrentTypeIcon size={18} className="shrink-0 text-tiger" />
+            <CurrentTypeIcon size={18} className="shrink-0 text-tiger-deep" />
             <span className="truncate">{L(...TYPE_LABELS[q.type])}</span>
           </span>
-          <ChevronDown size={18} className="shrink-0 text-ink/50" />
+          <ChevronDown size={18} className="shrink-0 text-ink/70" />
         </button>
         {pickingType && (
           <QuestionTypePickerModal
@@ -789,7 +791,7 @@ function QuestionForm({
           <button className="rounded-full bg-cream p-2" onClick={onDuplicate} aria-label={L('কপি', 'Duplicate')}>
             <Copy size={20} />
           </button>
-          <button className="rounded-full bg-cream p-2 text-berry" onClick={onRemove} aria-label={L('মুছুন', 'Delete')}>
+          <button className="rounded-full bg-cream p-2 text-berry-deep" onClick={onRemove} aria-label={L('মুছুন', 'Delete')}>
             <Trash2 size={20} />
           </button>
         </span>
@@ -798,7 +800,7 @@ function QuestionForm({
       <label className="flex flex-col gap-1 font-bold">
         {slide ? L('স্লাইডের শিরোনাম', 'Slide title') : q.type === 'likert' ? L('যে কথায় একমত বা দ্বিমত', 'Statement to agree or disagree with') : L('প্রশ্ন', 'Question')}
         <textarea className={`${input} min-h-20 text-xl`} value={q.prompt} maxLength={300} onChange={(e) => set('prompt', e.target.value)} data-prompt />
-        <span className="text-sm font-normal text-ink/60">
+        <span className="text-sm font-normal text-ink/70">
           {L(
             'গণিত: LaTeX লিখুন $ চিহ্নের মাঝে, যেমন $\\frac{1}{2}$ বা $\\overline{A}B$। উত্তরেও চলে।',
             'Maths: write LaTeX between $ signs, e.g. $\\frac{1}{2}$ or $\\overline{A}B$. Works in answers too.',
@@ -807,19 +809,19 @@ function QuestionForm({
       </label>
       {hasMath(q.prompt) && (
         <div className="rounded-2xl bg-cream/70 px-4 py-3 text-xl" data-math-preview>
-          <span className="mb-1 block text-sm font-bold text-ink/60">{L('যেমন দেখাবে', 'How it will look')}</span>
+          <span className="mb-1 block text-sm font-bold text-ink/70">{L('যেমন দেখাবে', 'How it will look')}</span>
           <MathText text={q.prompt} />
         </div>
       )}
       {q.source?.lessonId && (
-        <p className="text-sm text-ink/60">
+        <p className="text-sm text-ink/70">
           {L('উৎস', 'Source')}: {q.source.lessonId}
         </p>
       )}
       {q.show && (
         <p className="flex items-center gap-2 text-ink/70">
           {L('প্রশ্নের সাথে ছবি/শব্দ আছে', 'Has a picture or word with it')}
-          <button className="text-berry underline" onClick={() => set('show', undefined)}>
+          <button className="text-berry-deep underline" onClick={() => set('show', undefined)}>
             {L('সরান', 'Remove')}
           </button>
         </p>
@@ -882,7 +884,7 @@ function QuestionForm({
                 {o.pic && <span className="rounded-lg bg-white/30 px-2 text-sm">{'emoji' in o.pic ? o.pic.emoji : L('বইয়ের ছবি', 'book picture')}</span>}
                 {(choice || q.type === 'multi') && (
                   <button
-                    className={`flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1.5 font-bold sm:px-3 ${right ? 'bg-white text-leaf' : 'bg-white/25'}`}
+                    className={`flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1.5 font-bold sm:px-3 ${right ? 'bg-white text-leaf-deep' : 'bg-ink/35'}`}
                     aria-pressed={right}
                     aria-label={right ? L('সঠিক', 'Right') : L('ভুল', 'Wrong')}
                     onClick={() =>
@@ -921,14 +923,14 @@ function QuestionForm({
               <Plus size={18} /> {L('আরেকটি', 'Add another')}
             </button>
           )}
-          {choice && <p className="text-sm text-ink/60">{L('একাধিক টিক দিলে যেকোনোটি সঠিক ধরা হবে।', 'Tick more than one to accept any of them.')}</p>}
+          {choice && <p className="text-sm text-ink/70">{L('একাধিক টিক দিলে যেকোনোটি সঠিক ধরা হবে।', 'Tick more than one to accept any of them.')}</p>}
         </fieldset>
       )}
 
       {q.type === 'truefalse' && (
         <div className="flex gap-3" role="radiogroup" aria-label={L('সঠিক উত্তর', 'Right answer')}>
           {TRUE_FALSE.map((_, i) => (
-            <button key={i} role="radio" aria-checked={q.correct[0] === i} onClick={() => set('correct', [i])} className={`${btn} ${q.correct[0] === i ? 'bg-leaf text-white' : 'bg-cream'}`}>
+            <button key={i} role="radio" aria-checked={q.correct[0] === i} onClick={() => set('correct', [i])} className={`${btn} ${q.correct[0] === i ? 'bg-leaf-deep text-white' : 'bg-cream'}`}>
               {i === 0 ? L('সত্য', 'True') : L('মিথ্যা', 'False')}
             </button>
           ))}
@@ -939,7 +941,7 @@ function QuestionForm({
         <label className="flex flex-col gap-1 font-bold">
           {L('যে উত্তরগুলো সঠিক (প্রতি লাইনে একটি)', 'Accepted answers (one per line)')}
           <textarea className={`${input} min-h-20`} value={q.accepted.join('\n')} onChange={(e) => set('accepted', e.target.value.split('\n'))} />
-          <span className="text-sm font-normal text-ink/60">{L('বড়-ছোট হাতের অক্ষর আর বাড়তি ফাঁকা গোনা হয় না।', 'Capital letters and extra spaces do not matter.')}</span>
+          <span className="text-sm font-normal text-ink/70">{L('বড়-ছোট হাতের অক্ষর আর বাড়তি ফাঁকা গোনা হয় না।', 'Capital letters and extra spaces do not matter.')}</span>
         </label>
       )}
 
@@ -993,17 +995,19 @@ function QuestionForm({
 
       <label className="flex flex-col gap-1 font-bold">
         <span className="flex items-center gap-2">
-          <NotebookText size={18} className="text-grape" /> {L('উপস্থাপকের নোট (ঐচ্ছিক, খেলোয়াড়েরা দেখে না)', 'Speaker notes (optional, players never see them)')}
+          <NotebookText size={18} className="text-grape-deep" /> {L('উপস্থাপকের নোট (ঐচ্ছিক, খেলোয়াড়েরা দেখে না)', 'Speaker notes (optional, players never see them)')}
         </span>
         <textarea className={`${input} min-h-16`} value={q.notes ?? ''} maxLength={NOTES_LEN} onChange={(e) => set('notes', e.target.value || undefined)} data-notes />
       </label>
 
       {issues.length > 0 && (
-        <ul className="rounded-2xl bg-berry/10 p-3 text-berry" role="status">
-          {issues.map((m) => (
-            <li key={m}>• {m}</li>
-          ))}
-        </ul>
+        <div role="status">
+          <ul className="rounded-2xl bg-berry/10 p-3 text-berry-deep">
+            {issues.map((m) => (
+              <li key={m}>• {m}</li>
+            ))}
+          </ul>
+        </div>
       )}
     </section>
   )
@@ -1097,7 +1101,7 @@ function SettingsPanel({ quiz, onChange, onClose }: { quiz: QuizDoc; onChange: (
             {L('সবগুলোতে লাগান', 'Apply to all')}
           </button>
           {quiz.questions.some((q) => q.type === 'open') && (
-            <p className="w-full text-sm text-ink/60">{L(`বড় উত্তরের প্রশ্নে অন্তত ${N(OPEN_TIME)} সেকেন্ড থাকবে।`, `Long-answer questions keep at least ${OPEN_TIME} seconds.`)}</p>
+            <p className="w-full text-sm text-ink/70">{L(`বড় উত্তরের প্রশ্নে অন্তত ${N(OPEN_TIME)} সেকেন্ড থাকবে।`, `Long-answer questions keep at least ${OPEN_TIME} seconds.`)}</p>
           )}
         </div>
       </div>
@@ -1131,7 +1135,7 @@ function TemplatePanel({ time, lang, onAdd, onClose }: { time: number; lang: 'bn
               />
               <span className="min-w-0">
                 <b className="block">{L(...TYPE_LABELS[q.type])}</b>
-                <span className="block truncate text-sm text-ink/60">{q.prompt}</span>
+                <span className="block truncate text-sm text-ink/70">{q.prompt}</span>
               </span>
             </label>
           </li>
@@ -1216,7 +1220,7 @@ function AcademyImport({ time, lang, onAdd, onClose }: { time: number; lang: 'bn
               <span className="flex-1">
                 {N(l.no)}. {pick(l.title)}
               </span>
-              <span className="text-sm text-ink/60">{L(`${N(l.content?.quiz?.length ?? 0)}টি`, `${l.content?.quiz?.length ?? 0} q`)}</span>
+              <span className="text-sm text-ink/70">{L(`${N(l.content?.quiz?.length ?? 0)}টি`, `${l.content?.quiz?.length ?? 0} q`)}</span>
             </label>
           </li>
         ))}
@@ -1330,7 +1334,7 @@ function AiDraft({ time, lang, onAdd, onClose }: { time: number; lang: 'bn' | 'e
           <label className="flex flex-col gap-1 font-bold">
             {L('নিজের পড়ার বিষয় বা নোট (ঐচ্ছিক)', 'Your own material or notes (optional)')}
             <textarea className={`${input} min-h-20`} value={material} maxLength={DRAFT_MATERIAL_LEN} onChange={(e) => setMaterial(e.target.value)} data-ai-material />
-            <span className="text-sm font-normal text-ink/60">
+            <span className="text-sm font-normal text-ink/70">
               {L(
                 'শিক্ষার্থীর নাম বা ব্যক্তিগত তথ্য দেবেন না; এই লেখা আপনি নিজে অন্য সেবায় পাঠাবেন।',
                 'Leave out learner names and personal details: you will paste this text into another service yourself.',
@@ -1379,7 +1383,7 @@ function AiDraft({ time, lang, onAdd, onClose }: { time: number; lang: 'bn' | 'e
                     type="button"
                     aria-pressed={on}
                     onClick={() => setTypes((x) => (on ? (x.length > 1 ? x.filter((y) => y !== t) : x) : [...x, t]))}
-                    className={`rounded-full px-3 py-1 text-sm font-bold transition-colors ${on ? 'bg-sky text-white shadow' : 'bg-white text-ink/80 hover:bg-sun/40'}`}
+                    className={`rounded-full px-3 py-1 text-sm font-bold transition-colors ${on ? 'bg-sky-deep text-white shadow' : 'bg-white text-ink/80 hover:bg-sun/40'}`}
                     data-ai-type={t}
                   >
                     {L(...TYPE_LABELS[t])}
@@ -1396,14 +1400,14 @@ function AiDraft({ time, lang, onAdd, onClose }: { time: number; lang: 'bn' | 'e
           <button className={`${btnSoft} self-start`} disabled={!canAsk} onClick={() => void copy()} data-ai-copy>
             {copied ? <Check size={20} /> : <Copy size={20} />} {copied ? L('কপি হয়েছে', 'Copied') : L('অনুরোধ কপি করুন', 'Copy the request')}
           </button>
-          {!canAsk && <p className="text-sm text-ink/60">{L('আগে একটি বিষয় লিখুন বা একটি পাঠ বাছুন।', 'Write a topic or choose a lesson first.')}</p>}
+          {!canAsk && <p className="text-sm text-ink/70">{L('আগে একটি বিষয় লিখুন বা একটি পাঠ বাছুন।', 'Write a topic or choose a lesson first.')}</p>}
         </section>
 
         <section className="flex flex-col gap-2 rounded-2xl bg-cream/60 p-3">
           <h3 className="font-extrabold">{L('৩. উত্তরটি এখানে বসান', '3. Paste the answer here')}</h3>
           <textarea className={`${input} min-h-28 font-mono text-sm`} value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder="Type,Question,Option 1,..." data-ai-answer />
           {answer.trim() && !rows && (
-            <p className="text-berry">{L('উত্তরে প্রশ্নের সারণি পাওয়া গেল না। এআই-কে শুধু CSV দিতে বলুন।', 'No question table found in the answer. Ask the assistant for the CSV only.')}</p>
+            <p className="text-berry-deep">{L('উত্তরে প্রশ্নের সারণি পাওয়া গেল না। এআই-কে শুধু CSV দিতে বলুন।', 'No question table found in the answer. Ask the assistant for the CSV only.')}</p>
           )}
           {result && (
             <>
@@ -1411,7 +1415,7 @@ function AiDraft({ time, lang, onAdd, onClose }: { time: number; lang: 'bn' | 'e
                 {L(`${N(result.questions.length)}টি প্রশ্ন পাওয়া গেছে, ${N(good.length)}টি তৈরি।`, `Found ${result.questions.length} questions, ${good.length} ready.`)}
               </p>
               {result.problems.length > 0 && (
-                <ul className="max-h-32 overflow-y-auto rounded-2xl bg-berry/10 p-3 text-berry">
+                <ul className="max-h-32 overflow-y-auto rounded-2xl bg-berry/10 p-3 text-berry-deep">
                   {result.problems.map((p, i) => (
                     <li key={i}>
                       {L(`সারি ${N(p.row)}`, `Row ${p.row}`)}: {p.message}
@@ -1422,11 +1426,11 @@ function AiDraft({ time, lang, onAdd, onClose }: { time: number; lang: 'bn' | 'e
               <ol className="max-h-48 list-decimal overflow-y-auto rounded-2xl bg-white p-3 pl-8">
                 {result.questions.map((q) => (
                   <li key={q.id} className="truncate">
-                    <span className="text-ink/60">{L(...TYPE_LABELS[q.type])}:</span> {q.prompt}
+                    <span className="text-ink/70">{L(...TYPE_LABELS[q.type])}:</span> {q.prompt}
                   </li>
                 ))}
               </ol>
-              <p className="text-sm text-ink/60">
+              <p className="text-sm text-ink/70">
                 {L('যোগ করার পর প্রতিটি প্রশ্ন আর উত্তর মিলিয়ে দেখুন; এআই ভুল করতে পারে।', 'Check every question and answer after adding them: assistants make mistakes.')}
               </p>
               <div className="flex justify-end">
@@ -1466,12 +1470,12 @@ function FileImport({ time, onAdd, onClose }: { time: number; onAdd: (q: Questio
         {L('ফাইল বেছে নিন (.csv বা .xlsx)', 'Choose a file (.csv or .xlsx)')}
         <input type="file" accept=".csv,.xlsx,text/csv" className={input} onChange={(e) => e.target.files?.[0] && void read(e.target.files[0])} />
       </label>
-      {error && <p className="mt-2 text-berry">{error}</p>}
+      {error && <p className="mt-2 text-berry-deep">{error}</p>}
       {result && (
         <div className="mt-3">
           <p className="text-lg">{L(`${N(result.questions.length)}টি প্রশ্ন পাওয়া গেছে, ${N(good.length)}টি তৈরি।`, `Found ${result.questions.length} questions, ${good.length} ready.`)}</p>
           {result.problems.length > 0 && (
-            <ul className="mt-2 max-h-40 overflow-y-auto rounded-2xl bg-berry/10 p-3 text-berry">
+            <ul className="mt-2 max-h-40 overflow-y-auto rounded-2xl bg-berry/10 p-3 text-berry-deep">
               {result.problems.map((p, i) => (
                 <li key={i}>
                   {L(`সারি ${N(p.row)}`, `Row ${p.row}`)}: {p.message}
@@ -1479,7 +1483,7 @@ function FileImport({ time, onAdd, onClose }: { time: number; onAdd: (q: Questio
               ))}
             </ul>
           )}
-          <p className="mt-2 text-sm text-ink/60">{L('অসম্পূর্ণ প্রশ্নও যোগ হবে, পরে ঠিক করে নেবেন।', 'Unfinished questions are added too, so you can fix them.')}</p>
+          <p className="mt-2 text-sm text-ink/70">{L('অসম্পূর্ণ প্রশ্নও যোগ হবে, পরে ঠিক করে নেবেন।', 'Unfinished questions are added too, so you can fix them.')}</p>
           <div className="mt-3 flex justify-end">
             <button className={btnMain} disabled={!result.questions.length} onClick={() => onAdd(result.questions)}>
               <Plus /> {L('যোগ করুন', 'Add them')}
@@ -1499,7 +1503,7 @@ function Preview({ q, onClose }: { q: Question; onClose: () => void }) {
     <Modal title={L('দেখে নিন', 'Preview')} onClose={onClose} wide>
       <div className="mb-3 flex gap-2">
         {(['player', 'host'] as const).map((v) => (
-          <button key={v} onClick={() => setView(v)} aria-pressed={view === v} className={`rounded-full px-4 py-1.5 font-bold shadow ${view === v ? 'bg-sky text-white' : 'bg-cream'}`}>
+          <button key={v} onClick={() => setView(v)} aria-pressed={view === v} className={`rounded-full px-4 py-1.5 font-bold shadow ${view === v ? 'bg-sky-deep text-white' : 'bg-cream'}`}>
             {v === 'player' ? L('খেলোয়াড়ের ফোন', 'Player’s phone') : L('বড় পর্দা', 'Big screen')}
           </button>
         ))}

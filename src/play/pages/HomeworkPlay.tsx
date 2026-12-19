@@ -127,7 +127,7 @@ export function HomeworkPlay({ game, me, board, uid }: { game: GameDoc; me: Play
   else if (step.kind === 'done')
     body = (
       <Center>
-        <BookCheck size={72} className="text-leaf" />
+        <BookCheck size={72} className="text-leaf-deep" />
         <p className="text-3xl font-extrabold">{L('বাড়ির কাজ শেষ!', 'Homework done!')}</p>
         <p className="text-xl text-ink/70">
           {game.state.phase === 'ended'
@@ -143,7 +143,7 @@ export function HomeworkPlay({ game, me, board, uid }: { game: GameDoc; me: Play
   else if (closed)
     body = (
       <Center>
-        <CalendarClock size={72} className="text-ink/50" />
+        <CalendarClock size={72} className="text-ink/70" />
         <p className="text-3xl font-extrabold">{L('এই বাড়ির কাজ বন্ধ হয়ে গেছে।', 'This homework has closed.')}</p>
         {results}
       </Center>
@@ -151,7 +151,7 @@ export function HomeworkPlay({ game, me, board, uid }: { game: GameDoc; me: Play
   else if (step.kind === 'intro')
     body = (
       <section className={`${card} mx-auto mt-6 flex max-w-lg flex-col items-center gap-4 text-center`}>
-        <CalendarClock size={56} className="text-sky" />
+        <CalendarClock size={56} className="text-sky-deep" />
         <h1 className="text-3xl font-extrabold">{L('বাড়ির কাজ', 'Homework')}</h1>
         <p className="text-2xl font-bold">{me.nickname}</p>
         <p className="text-xl">{L(`${N(count)}টি প্রশ্ন, নিজের মতো করে খেলো।`, `${count} questions, at your own pace.`)}</p>
@@ -210,13 +210,13 @@ export function HomeworkPlay({ game, me, board, uid }: { game: GameDoc; me: Play
           )}
           {step.sent ? (
             <Center>
-              <CheckCircle2 size={64} className="text-leaf" />
+              <CheckCircle2 size={64} className="text-leaf-deep" />
               <p className="text-2xl font-bold">{L('উত্তর পাঠানো হয়েছে!', 'Answer sent!')}</p>
               {nextButton}
             </Center>
           ) : timeUp ? (
             <Center>
-              <Clock size={64} className="text-berry" />
+              <Clock size={64} className="text-berry-deep" />
               <p className="text-2xl">{L('সময় শেষ!', 'Time is up!')}</p>
               {nextButton}
             </Center>
@@ -230,7 +230,7 @@ export function HomeworkPlay({ game, me, board, uid }: { game: GameDoc; me: Play
   return (
     <div data-homework data-step={step.kind} data-q={q} data-sent={step.kind === 'question' && step.sent}>
       {error && (
-        <p className="mt-2 rounded-2xl bg-berry/15 p-2 text-center text-lg text-berry" role="alert">
+        <p className="mt-2 rounded-2xl bg-berry/15 p-2 text-center text-lg text-berry-deep" role="alert">
           {error}
         </p>
       )}

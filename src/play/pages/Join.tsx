@@ -77,7 +77,7 @@ export function Join() {
             aria-label={L('গেম পিন', 'Game PIN')}
           />
           {error && (
-            <p className="text-lg text-berry" role="alert">
+            <p className="text-lg text-berry-deep" role="alert">
               {error}
             </p>
           )}
@@ -184,7 +184,7 @@ function NameStep({ game, onJoined }: { game: GameDoc; onJoined: () => void }) {
           <input className={input} value={name} maxLength={20} onChange={(e) => setName(e.target.value)} autoFocus autoComplete="off" />
         )}
       </label>
-      {generated && <p className="text-sm text-ink/60">{L('নিরাপদ থাকতে আসল নামের বদলে মজার নাম।', 'A fun name instead of your real one, to stay safe.')}</p>}
+      {generated && <p className="text-sm text-ink/70">{L('নিরাপদ থাকতে আসল নামের বদলে মজার নাম।', 'A fun name instead of your real one, to stay safe.')}</p>}
       <div className="flex flex-col gap-2">
         <div className="flex items-center gap-3">
           <AvatarArt a={avatar} size={48} />
@@ -210,10 +210,10 @@ function NameStep({ game, onJoined }: { game: GameDoc; onJoined: () => void }) {
       {learner && (
         <label className="flex items-center gap-3 rounded-2xl bg-cream/70 px-3 py-2 text-lg" data-save-learner>
           <input type="checkbox" className="size-5 shrink-0 accent-leaf" checked={saveTo} onChange={(e) => setSaveTo(e.target.checked)} />
-          <BookUser size={20} className="shrink-0 text-leaf" />
+          <BookUser size={20} className="shrink-0 text-leaf-deep" />
           <span className="min-w-0 flex-1">
             {L(`ফলাফল ${learner.name || 'শিক্ষার্থী'}-এর অগ্রগতিতে রাখো`, `Save the result to ${learner.name || 'this learner'}'s progress`)}
-            <span className="block text-sm text-ink/60">{L('খেলায় শুধু ডাকনাম দেখা যায়।', 'The game only sees the nickname.')}</span>
+            <span className="block text-sm text-ink/70">{L('খেলায় শুধু ডাকনাম দেখা যায়।', 'The game only sees the nickname.')}</span>
           </span>
         </label>
       )}
@@ -224,7 +224,7 @@ function NameStep({ game, onJoined }: { game: GameDoc; onJoined: () => void }) {
         </div>
       )}
       {error && (
-        <p className="text-lg text-berry" role="alert">
+        <p className="text-lg text-berry-deep" role="alert">
           {error}
         </p>
       )}

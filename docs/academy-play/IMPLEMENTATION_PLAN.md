@@ -207,8 +207,37 @@ panel.
 - [ ] Moderation by more than one administrator with roles, and an e-mail to the author when a quiz is reviewed
   (needs a server).
 
-## Phase 10: production readiness
+## Phase 10: production readiness (done 2026-12-19)
 
 Load testing with many simulated players on the emulator, a full accessibility audit (screen reader, contrast,
 keyboard), mobile device testing, a security review of the rules, performance work, and moving scoring to a server
 if the plan allows.
+
+- [x] Load test (`npm run test:load`, `PLAYERS=N`): a real host in Chrome and N simulated phones as separate
+  Firebase clients join, answer two questions and read the board and the report. 100 players pass with the reveal
+  about 1.4 s after the last answer (the deliberate wait); 300 players pass with the reveal 2.7 to 3.3 s after
+  (2026-12-19).
+- [x] Performance: the host listens only to the open question's answers (and reads the earlier ones once), so the
+  wait before a reveal no longer grows with every question (300 players: 8.0 s down to 3.3 s on question 2). Host
+  and teacher pages load on demand, so a player's phone downloads less (the live quiz routes chunk went from
+  428 KB to 91 KB) (2026-12-19).
+- [x] Accessibility audit (`npm run test:a11y`, axe-core, WCAG 2.1 A and AA) over 30 screens at 390 px in Bangla
+  and 1280 px in English: 0 problems. Darker answer and button colours (`--color-*-deep`, at least 4.5:1 with white
+  text), stronger grey text, labels that match the visible text, a focusable scrolling table, and a spoken
+  announcement on the phone for a new question, a sent answer, the result and the final place. Tab moves through
+  join, the editor and the name page with a visible focus ring at every stop (2026-12-19).
+- [x] Phone sizes: every player screen fits at 320 px wide and on a phone turned sideways (740 by 360) with no
+  sideways scrolling (2026-12-19).
+- [x] Security review of the rules: 7 new rules tests (self-approval, renaming, reading other players or answers,
+  changing a sent answer, the summary, joining ended or old games, hosting as a guest, PIN reuse). No rules change
+  was needed (2026-12-19).
+- [ ] Scoring on a server: needs the Blaze plan (a paid plan), so it is the owner's decision. `engine/score.ts` is
+  pure and ready to move into a Cloud Function.
+- [ ] Testing on real phones and tablets (Android Chrome, iPhone Safari) and with a real screen reader
+  (TalkBack, VoiceOver): the owner. The automated checks use Chrome's phone sizes.
+- [ ] The site's main bundle is still large (about 1.7 MB before compression) because `src/App.tsx` loads every
+  site page at once; it is outside the live quiz.
+- [ ] The admin Content and Leaderboards tabs still use a light chip colour that fails contrast with white text.
+- [ ] A fuller on-screen maths keyboard (Phase 5 leftover).
+- [ ] Firebase App Check, to keep scripts from flooding a lobby with new anonymous accounts (free, needs setup in
+  the console and a site key), and a time-to-live clean-up of old games.

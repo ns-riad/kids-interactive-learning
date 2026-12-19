@@ -242,7 +242,7 @@ function MobileNav() {
               to={`/admin/${t.path}`}
               onClick={() => setOpen(false)}
               className={({ isActive }) =>
-                `flex items-center gap-2 rounded-lg border px-3 py-2.5 text-sm transition-colors ${isActive ? 'border-[var(--series-1)] bg-[var(--series-1)] font-semibold text-white' : 'border-[var(--border)] bg-white text-[var(--text-primary)] hover:bg-[var(--page-plane)]'}`
+                `flex items-center gap-2 rounded-lg border px-3 py-2.5 text-sm transition-colors ${isActive ? 'border-[var(--seq-600)] bg-[var(--seq-600)] font-semibold text-white' : 'border-[var(--border)] bg-white text-[var(--text-primary)] hover:bg-[var(--page-plane)]'}`
               }
             >
               <t.icon size={16} className="shrink-0" /> <span className="min-w-0 truncate">{L(t.bn, t.en)}</span>
@@ -325,7 +325,7 @@ function Dashboard() {
                     role="radio"
                     aria-checked={preset === p.v}
                     onClick={() => setPreset(p.v)}
-                    className={`rounded-md px-2.5 py-1 ${preset === p.v ? 'bg-[var(--series-1)] text-white' : 'hover:bg-[var(--page-plane)]'}`}
+                    className={`rounded-md px-2.5 py-1 ${preset === p.v ? 'bg-[var(--seq-600)] text-white' : 'hover:bg-[var(--page-plane)]'}`}
                   >
                     {L(p.bn, p.en)}
                   </button>

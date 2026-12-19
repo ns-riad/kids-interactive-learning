@@ -22,7 +22,7 @@ timer; the host gets live results and, afterwards, a full report with CSV, Excel
 | `src/play/export/` | Report tables, CSV, Excel (exceljs, loaded on demand), Google Sheets (REST). |
 | `src/play/components/` | Shared UI: answer tiles and inputs, question view, timer, charts, leaderboard, podium, QR code, host setup dialog, sign-in gate. `NewTypes.tsx` has the player, host and report views of the Phase 2b types and `TypeEditors.tsx` their editor fields. |
 | `src/play/pages/` | One file per screen (see below). |
-| `src/play/PlayRoutes.tsx` | Routes under `/play`, loaded lazily from `src/App.tsx`. |
+| `src/play/PlayRoutes.tsx` | Routes under `/play`, loaded lazily from `src/App.tsx`. The player pages are in the first chunk; host and teacher pages load on demand. |
 | `src/play/engine/audience.ts`, `src/play/engine/aiPrompt.ts` | Phase 8 logic: slide and scale checks, worked-example steps, idea counting, branding, numbering without slides; the drafting request and reading an assistant's answer. |
 | `src/play/components/Audience.tsx`, `Presenter.tsx`, `presenterKeys.ts`, `shrinkImage.ts` | Slide view, rating, agree-or-disagree and brainstorm pads and results, brand bar; the presenter panel and its keyboard control; picture shrinking shared by pin questions, slides and logos. |
 | `src/play/engine/insights.ts`, `moderation.ts`, `trend.ts` | Phase 9 logic: game summaries, choosing games, the class over time, each learner across games with flags, quiz runs, hardest questions, weak lessons; checks for the public library; a straight-line trend. |
@@ -30,6 +30,8 @@ timer; the host gets live results and, afterwards, a full report with CSV, Excel
 | `src/play/learner.ts` | The only bridge to the site's learner profiles (saving live results to a learner); a standalone site would replace it. |
 | `tests/rules/` | Firestore rules tests (emulator). |
 | `tests/e2e/` | The end-to-end classroom test (emulator and Chrome). |
+| `tests/load/` | The load test: a host in Chrome and many simulated phones (`npm run test:load`). |
+| `tests/a11y/` | The accessibility audit with axe-core, phone sizes and keyboard focus (`npm run test:a11y`). |
 
 ## Screens
 
@@ -90,5 +92,8 @@ so the live board, report page, CSV, Excel, PDF and Sheets always agree.
   answers up to twice the allowed difference, pins just outside the circle), negative marking, streak bonus (+100 for each
   answer right in a row, at most +500).
 - Score % is out of the best possible total, streak bonus included. Equal scores share a rank.
+
+The host listens only to the open question's answers (`watchAnswersOf`) and reads earlier ones once
+(`loadAnswers`), so the work per answer does not grow through the game. Homework listens to every answer.
 
 See `REALTIME_PROTOCOL.md` for the timing and `SECURITY_AND_PRIVACY.md` for the rules.

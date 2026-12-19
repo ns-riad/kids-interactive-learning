@@ -12,7 +12,12 @@ export const statusText = (s: PublicStatus, L: Lx) =>
     removed: L('সরিয়ে নেওয়া হয়েছে', 'Taken down'),
   })[s]
 
-export const statusTone: Record<PublicStatus, string> = { pending: 'bg-sun/40 text-ink', approved: 'bg-leaf/20 text-leaf', rejected: 'bg-berry/15 text-berry', removed: 'bg-ink/10 text-ink/70' }
+export const statusTone: Record<PublicStatus, string> = {
+  pending: 'bg-sun/40 text-ink',
+  approved: 'bg-leaf/20 text-leaf-deep',
+  rejected: 'bg-berry/15 text-berry-deep',
+  removed: 'bg-ink/10 text-ink/70',
+}
 
 export const flagText = (f: ModFlag, L: Lx) =>
   ({

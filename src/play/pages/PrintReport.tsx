@@ -63,7 +63,7 @@ function Printable() {
         <Link to={`/play/reports/${id}`} className="lift flex items-center justify-center gap-2 rounded-full bg-cream px-5 py-2 text-lg font-bold shadow">
           <ArrowLeft /> {L('ফলাফলে ফিরুন', 'Back to the report')}
         </Link>
-        <button className="lift flex items-center justify-center gap-2 rounded-full bg-tiger px-5 py-2 text-lg font-bold text-white shadow" onClick={() => print()}>
+        <button className="lift flex items-center justify-center gap-2 rounded-full bg-tiger-deep px-5 py-2 text-lg font-bold text-white shadow" onClick={() => print()}>
           <Printer /> {L('প্রিন্ট বা PDF হিসেবে সংরক্ষণ', 'Print or save as PDF')}
         </button>
       </div>
@@ -71,7 +71,7 @@ function Printable() {
       <header className="flex items-center gap-4 border-b-4 border-tiger pb-4">
         <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="size-14" />
         <div>
-          <p className="text-lg font-bold text-tiger">খেলাঘর · Khelaghor</p>
+          <p className="text-lg font-bold text-tiger-deep">খেলাঘর · Khelaghor</p>
           <h1 className="text-3xl font-extrabold">{game.title}</h1>
           <p className="text-ink/70">{L('লাইভ কুইজের ফলাফল', 'Live quiz report')}</p>
         </div>
@@ -183,7 +183,7 @@ function Printable() {
       <h2 className="mt-6 text-xl font-extrabold">{L('প্রশ্ন বিশ্লেষণ', 'Question analysis')}</h2>
       {report.questions.map((q) => (
         <section key={q.q} className="mt-4 rounded-2xl border border-ink/15 p-4">
-          <p className="text-ink/60">
+          <p className="text-ink/70">
             {L('প্রশ্ন', 'Question')} {q.q + 1} · {q.difficulty !== 'n/a' && `${pct(q.correctPct)} ${L('সঠিক', 'right')} · `}
             {L('গড় সময়', 'avg time')} {sec(q.avgMs)} · {L('উত্তর দেয়নি', 'unanswered')} {q.unanswered}
           </p>
@@ -231,7 +231,7 @@ function Printable() {
           </section>
         ))}
       </div>
-      <p className="mt-8 text-center text-sm text-ink/50">
+      <p className="mt-8 text-center text-sm text-ink/70">
         {L('তৈরি', 'Generated')} {new Date().toLocaleString()} · খেলাঘর
       </p>
     </div>

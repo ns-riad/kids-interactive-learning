@@ -79,11 +79,11 @@ export function HostSetup({
                 aria-checked={homework === hw}
                 data-mode={hw ? 'homework' : 'live'}
                 onClick={() => setHomework(hw)}
-                className={`flex flex-col items-center gap-1 rounded-2xl p-3 text-center shadow-sm ${homework === hw ? 'bg-sky text-white' : 'bg-cream/70'}`}
+                className={`flex flex-col items-center gap-1 rounded-2xl p-3 text-center shadow-sm ${homework === hw ? 'bg-sky-deep text-white' : 'bg-cream/70'}`}
               >
                 {hw ? <CalendarClock /> : <Radio />}
                 <b className="text-lg leading-snug">{hw ? L('বাড়ির কাজ', 'Homework') : L('লাইভ খেলা', 'Live game')}</b>
-                <span className="text-sm leading-snug opacity-80">
+                <span className="text-sm leading-snug opacity-95">
                   {hw ? L('নির্দিষ্ট সময় খোলা, যে যার মতো খেলবে', 'Open for a set time, each at their own pace') : L('সবাই একসাথে, আপনি চালাবেন', 'Everyone together, you lead')}
                 </span>
               </button>
@@ -231,7 +231,7 @@ export function HostSetup({
         </div>
         <BrandFields brand={gs.brand} onChange={(b) => set('brand', b)} />
         {error && (
-          <p className="mt-3 text-lg text-berry" role="alert">
+          <p className="mt-3 text-lg text-berry-deep" role="alert">
             {error}
           </p>
         )}
@@ -268,7 +268,7 @@ function BrandFields({ brand, onChange }: { brand: GameSettings['brand']; onChan
         <input type="checkbox" className="mt-1 size-6 shrink-0 accent-tiger" checked={on} onChange={(e) => onChange(e.target.checked ? { name: '', color: 0 } : undefined)} data-brand-on />
         <span>
           <b className="flex items-center gap-2 text-lg">
-            <Palette size={18} className="text-grape" /> {L('খেলার নিজস্ব নাম ও রং', 'Your own name and colour')}
+            <Palette size={18} className="text-grape-deep" /> {L('খেলার নিজস্ব নাম ও রং', 'Your own name and colour')}
           </b>
           <span className="block text-ink/70">{L('স্কুল, ক্লাব বা কোর্সের নাম আর লোগো সব পর্দায় দেখাবে।', 'Show a school, club or course name and logo on every screen.')}</span>
         </span>
@@ -320,12 +320,12 @@ function BrandFields({ brand, onChange }: { brand: GameSettings['brand']; onChan
               />
             </label>
             {b.logo && (
-              <button type="button" className={`${btnSoft} text-berry`} onClick={() => onChange({ name: b.name, color: b.color })}>
+              <button type="button" className={`${btnSoft} text-berry-deep`} onClick={() => onChange({ name: b.name, color: b.color })}>
                 <X size={18} /> {L('লোগো সরান', 'Remove logo')}
               </button>
             )}
           </div>
-          {err && <p className="text-berry">{err}</p>}
+          {err && <p className="text-berry-deep">{err}</p>}
           {(b.name.trim() || b.logo) && <BrandBar brand={b} />}
         </>
       )}

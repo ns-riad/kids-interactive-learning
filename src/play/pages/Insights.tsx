@@ -151,7 +151,7 @@ function InsightsView() {
           </label>
         </div>
 
-        {error && <p className="text-berry">{error}</p>}
+        {error && <p className="text-berry-deep">{error}</p>}
         {all === null && !error && (
           <div className={`${card} flex flex-col gap-2`} data-backfill>
             <p className="text-lg font-bold">
@@ -159,7 +159,7 @@ function InsightsView() {
             </p>
             {progress && (
               <div className="h-2 overflow-hidden rounded-full bg-ink/10">
-                <div className="h-full rounded-full bg-sky transition-all" style={{ width: `${(progress[0] / Math.max(1, progress[1])) * 100}%` }} />
+                <div className="h-full rounded-full bg-sky-deep transition-all" style={{ width: `${(progress[0] / Math.max(1, progress[1])) * 100}%` }} />
               </div>
             )}
           </div>
@@ -168,7 +168,7 @@ function InsightsView() {
         {all !== null && !games.length && (
           <p className={`${card} text-xl`}>
             {L('এই বাছাইয়ে কোনো শেষ হওয়া খেলা নেই। খেলা শেষ হলে এখানে দেখা যাবে।', 'No finished games match. Games show here once they end.')}{' '}
-            <Link to="/play/reports" className="font-bold text-sky underline">
+            <Link to="/play/reports" className="font-bold text-sky-deep underline">
               {L('আগের ফলাফল', 'Past games')}
             </Link>
           </p>
@@ -191,7 +191,7 @@ function InsightsView() {
 
             <section className={card}>
               <h2 className="mb-2 flex items-center gap-2 text-xl font-extrabold">
-                <LineChart size={22} className="text-sky" /> {L('প্রতি খেলায় গড় ফল', 'Average per game')}
+                <LineChart size={22} className="text-sky-deep" /> {L('প্রতি খেলায় গড় ফল', 'Average per game')}
               </h2>
               <PercentLine points={games.map((g) => g.avgPercent)} labels={games.map((g) => day(g.at))} num={N} />
             </section>
@@ -199,7 +199,7 @@ function InsightsView() {
             <section className={card} data-learners={people.length}>
               <div className="mb-3 flex flex-wrap items-center gap-2">
                 <h2 className="flex flex-1 items-center gap-2 text-xl font-extrabold">
-                  <Users size={22} className="text-grape" /> {L('শিক্ষার্থীরা', 'Learners')}
+                  <Users size={22} className="text-grape-deep" /> {L('শিক্ষার্থীরা', 'Learners')}
                 </h2>
                 <label className="flex items-center gap-2 font-bold">
                   <input type="checkbox" className="size-5 accent-tiger" checked={attention} onChange={(e) => setAttention(e.target.checked)} data-attention />
@@ -209,9 +209,15 @@ function InsightsView() {
                   <Download size={20} /> CSV
                 </button>
               </div>
-              <div className="-mx-2 overflow-x-auto px-2">
+              {/* Focusable, so the table can be scrolled sideways with the arrow keys on a phone-sized screen. */}
+              <div
+                className="-mx-2 overflow-x-auto rounded-xl px-2 focus-visible:ring-2 focus-visible:ring-sky-deep focus-visible:outline-none"
+                tabIndex={0}
+                role="region"
+                aria-label={L('শিক্ষার্থীদের সারণি', 'Learners table')}
+              >
                 <table className="w-full min-w-[40rem] text-left">
-                  <thead className="text-sm text-ink/60">
+                  <thead className="text-sm text-ink/70">
                     <tr>
                       <th className="py-2 pr-2">{L('নাম', 'Name')}</th>
                       <th className="px-2 text-right">{L('খেলেছে', 'Played')}</th>
@@ -227,7 +233,7 @@ function InsightsView() {
                     ))}
                   </tbody>
                 </table>
-                {!shownPeople.length && <p className="py-3 text-ink/60">{L('সবাই ভালো করছে।', 'Everyone is doing well.')}</p>}
+                {!shownPeople.length && <p className="py-3 text-ink/70">{L('সবাই ভালো করছে।', 'Everyone is doing well.')}</p>}
               </div>
             </section>
 
@@ -235,13 +241,13 @@ function InsightsView() {
               <section className={card} data-hard={hard.length}>
                 <h2 className="mb-3 text-xl font-extrabold">{L('সবচেয়ে কঠিন প্রশ্ন', 'Hardest questions')}</h2>
                 {!hard.length ? (
-                  <p className="text-ink/60">{L('যথেষ্ট উত্তর এখনো নেই।', 'Not enough answers yet.')}</p>
+                  <p className="text-ink/70">{L('যথেষ্ট উত্তর এখনো নেই।', 'Not enough answers yet.')}</p>
                 ) : (
                   <ol className="flex flex-col gap-2.5">
                     {hard.map((q) => (
                       <li key={q.key} className="flex items-start gap-3">
                         <span
-                          className={`mt-0.5 w-14 shrink-0 rounded-full px-2 py-0.5 text-center text-sm font-bold ${q.pct < 40 ? 'bg-berry/15 text-berry' : q.pct < 70 ? 'bg-sun/30 text-ink' : 'bg-leaf/20 text-leaf'}`}
+                          className={`mt-0.5 w-14 shrink-0 rounded-full px-2 py-0.5 text-center text-sm font-bold ${q.pct < 40 ? 'bg-berry/15 text-berry-deep' : q.pct < 70 ? 'bg-sun/30 text-ink' : 'bg-leaf/20 text-leaf-deep'}`}
                         >
                           {lang === 'bn' ? `${N(Math.round(q.pct))}%` : pct(q.pct)}
                         </span>
@@ -249,7 +255,7 @@ function InsightsView() {
                           <p className="font-bold break-words">
                             <MathText text={q.prompt} />
                           </p>
-                          <p className="text-sm text-ink/60">
+                          <p className="text-sm text-ink/70">
                             {q.quizTitle} · {L(`${N(q.asked)} জন, ${N(q.games)}টি খেলায়`, `${q.asked} answers in ${q.games} ${q.games === 1 ? 'game' : 'games'}`)}
                           </p>
                         </div>
@@ -262,14 +268,14 @@ function InsightsView() {
               <section className={card} data-runs={runs.length}>
                 <h2 className="mb-3 text-xl font-extrabold">{L('একাধিকবার খেলা কুইজ', 'Quizzes played more than once')}</h2>
                 {!runs.length ? (
-                  <p className="text-ink/60">{L('কোনো কুইজ এখনো দুবার খেলা হয়নি।', 'No quiz has been played twice yet.')}</p>
+                  <p className="text-ink/70">{L('কোনো কুইজ এখনো দুবার খেলা হয়নি।', 'No quiz has been played twice yet.')}</p>
                 ) : (
                   <ul className="flex flex-col gap-3">
                     {runs.map((r) => (
                       <li key={r.quizId} className="flex items-center gap-3">
                         <div className="min-w-0 flex-1">
                           <p className="truncate font-bold">{r.title}</p>
-                          <p className="text-sm text-ink/60">{r.runs.map((x) => (lang === 'bn' ? `${N(Math.round(x.avgPercent))}%` : pct(x.avgPercent))).join(' → ')}</p>
+                          <p className="text-sm text-ink/70">{r.runs.map((x) => (lang === 'bn' ? `${N(Math.round(x.avgPercent))}%` : pct(x.avgPercent))).join(' → ')}</p>
                         </div>
                         <Sparkline points={r.runs.map((x) => x.avgPercent)} label={r.title} />
                         {r.change !== null && <Change value={r.change} text={signed(r.change)} />}
@@ -290,7 +296,7 @@ function InsightsView() {
                       <li key={w.lesson} className="flex items-center gap-3">
                         <span className="min-w-0 flex-1 truncate font-bold">{lesson ? lesson.title[lang] : w.lesson}</span>
                         <div className="h-2.5 w-28 overflow-hidden rounded-full bg-ink/10 sm:w-48">
-                          <div className="h-full rounded-full bg-sky" style={{ width: `${w.pct}%` }} />
+                          <div className="h-full rounded-full bg-sky-deep" style={{ width: `${w.pct}%` }} />
                         </div>
                         <span className="w-12 text-right font-bold">{lang === 'bn' ? `${N(Math.round(w.pct))}%` : pct(w.pct)}</span>
                       </li>
@@ -300,7 +306,7 @@ function InsightsView() {
               </section>
             )}
 
-            <p className="text-sm text-ink/60">
+            <p className="text-sm text-ink/70">
               {L(
                 'শুধু শেষ হওয়া খেলা গোনা হয়। একই শিক্ষার্থী আইডি (না থাকলে একই ডাকনাম) এক জন ধরা হয়। মুছে ফেলা খেলা এখানে থাকে না।',
                 'Only finished games count. The same student ID (or, without one, the same nickname) is one learner. Deleted games leave this page.',
@@ -316,8 +322,8 @@ function InsightsView() {
 function Tile({ label, value, hint, tone, className = '' }: { label: string; value: string; hint?: string; tone?: 'up' | 'down'; className?: string }) {
   return (
     <div className={`lift flex flex-col gap-1 rounded-2xl bg-white p-4 shadow ${className}`} title={hint}>
-      <span className="text-sm font-bold text-ink/60">{label}</span>
-      <span className={`flex items-center gap-1.5 text-3xl font-extrabold ${tone === 'up' ? 'text-leaf' : tone === 'down' ? 'text-berry' : ''}`}>
+      <span className="text-sm font-bold text-ink/70">{label}</span>
+      <span className={`flex items-center gap-1.5 text-3xl font-extrabold ${tone === 'up' ? 'text-leaf-deep' : tone === 'down' ? 'text-berry-deep' : ''}`}>
         {tone === 'up' && <TrendingUp size={24} />}
         {tone === 'down' && <TrendingDown size={24} />}
         {value}
@@ -327,7 +333,7 @@ function Tile({ label, value, hint, tone, className = '' }: { label: string; val
 }
 
 function Change({ value, text }: { value: number; text: string }) {
-  return <span className={`w-12 shrink-0 text-right font-bold ${value >= 0 ? 'text-leaf' : 'text-berry'}`}>{text}</span>
+  return <span className={`w-12 shrink-0 text-right font-bold ${value >= 0 ? 'text-leaf-deep' : 'text-berry-deep'}`}>{text}</span>
 }
 
 function LearnerLine({ p, flagText }: { p: LearnerRow; flagText: Record<LearnerFlag, string> }) {
@@ -337,7 +343,7 @@ function LearnerLine({ p, flagText }: { p: LearnerRow; flagText: Record<LearnerF
     <tr className="border-t border-ink/10 align-middle" data-learner={p.nickname}>
       <td className="py-2 pr-2">
         <p className="font-bold break-words">{p.nickname}</p>
-        {p.studentId && <p className="text-sm text-ink/60">{p.studentId}</p>}
+        {p.studentId && <p className="text-sm text-ink/70">{p.studentId}</p>}
       </td>
       <td className="px-2 text-right whitespace-nowrap">{L(`${N(p.played)}/${N(p.of)}`, `${p.played}/${p.of}`)}</td>
       <td className="px-2 text-right font-bold">{num(p.avgPercent)}</td>
@@ -348,7 +354,7 @@ function LearnerLine({ p, flagText }: { p: LearnerRow; flagText: Record<LearnerF
       <td className="pl-2">
         <div className="flex flex-wrap gap-1">
           {p.flags.map((f) => (
-            <span key={f} className="inline-flex items-center gap-1 rounded-full bg-berry/10 px-2 py-0.5 text-sm font-bold whitespace-nowrap text-berry" data-flag={f}>
+            <span key={f} className="inline-flex items-center gap-1 rounded-full bg-berry/10 px-2 py-0.5 text-sm font-bold whitespace-nowrap text-berry-deep" data-flag={f}>
               <AlertTriangle size={14} /> {flagText[f]}
             </span>
           ))}

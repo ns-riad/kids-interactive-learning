@@ -34,10 +34,10 @@ export function ClassGoal({ board, questions, streak, target, ended, big }: { bo
     <div className={`w-full rounded-3xl bg-white text-left shadow-sm ${big ? 'p-6' : 'p-4'}`} data-class-goal={g.percent} data-goal-state={g.state}>
       <div className={`flex flex-wrap items-center justify-between gap-x-4 gap-y-1 ${big ? 'text-3xl' : 'text-xl'}`}>
         <span className="flex items-center gap-2 font-extrabold">
-          <Target className="shrink-0 text-grape" size={big ? 36 : 24} />
+          <Target className="shrink-0 text-grape-deep" size={big ? 36 : 24} />
           {L(`ক্লাসের লক্ষ্য: সবাই মিলে ${N(g.target)}%`, `Class goal: ${g.target}% together`)}
         </span>
-        <span className={`flex items-center gap-1 text-ink/60 ${big ? 'text-xl' : 'text-base'}`}>
+        <span className={`flex items-center gap-1 text-ink/70 ${big ? 'text-xl' : 'text-base'}`}>
           <Users size={big ? 22 : 16} /> {N(g.players)}
         </span>
       </div>

@@ -93,7 +93,7 @@ function ReportList() {
             <LineChart size={20} /> {L('অগ্রগতি বিশ্লেষণ', 'Insights')}
           </Link>
         </div>
-        {error && <p className="text-berry">{error}</p>}
+        {error && <p className="text-berry-deep">{error}</p>}
         {compare && <Comparison rows={compare} onClose={() => setCompare(null)} />}
         {games === null ? (
           <p className="text-xl">{L('লোড হচ্ছে...', 'Loading...')}</p>
@@ -115,12 +115,12 @@ function ReportList() {
                   <div className="min-w-0 flex-1">
                     <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xl font-bold">
                       <span className="min-w-0 break-words">{g.title}</span>
-                      {g.mode === 'homework' && <span className="rounded-full bg-sky/20 px-2 py-0.5 text-sm font-bold text-sky">{L('বাড়ির কাজ', 'Homework')}</span>}
-                      <span className={`rounded-full px-2 py-0.5 text-sm font-bold ${g.state.phase === 'ended' ? 'bg-ink/10 text-ink/60' : 'bg-leaf/20 text-leaf'}`}>
+                      {g.mode === 'homework' && <span className="rounded-full bg-sky/20 px-2 py-0.5 text-sm font-bold text-sky-deep">{L('বাড়ির কাজ', 'Homework')}</span>}
+                      <span className={`rounded-full px-2 py-0.5 text-sm font-bold ${g.state.phase === 'ended' ? 'bg-ink/10 text-ink/70' : 'bg-leaf/20 text-leaf-deep'}`}>
                         {g.state.phase === 'ended' ? L('শেষ', 'Ended') : L('চলছে', 'In progress')}
                       </span>
                     </p>
-                    <p className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-base text-ink/60">
+                    <p className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-base text-ink/70">
                       <span className="whitespace-nowrap">{new Date(g.createdAt).toLocaleString(lang === 'bn' ? 'bn-BD' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' })}</span>
                       <span className="whitespace-nowrap">
                         {L('পিন', 'PIN')} {g.pin}
@@ -129,7 +129,7 @@ function ReportList() {
                     </p>
                   </div>
                   <button
-                    className="lift flex size-10 shrink-0 items-center justify-center rounded-full bg-white text-berry shadow"
+                    className="lift flex size-10 shrink-0 items-center justify-center rounded-full bg-white text-berry-deep shadow"
                     onClick={() => confirm(L('এই খেলার সব ফলাফল মুছবেন?', 'Delete all results of this game?')) && void deleteGame(g).then(load)}
                     aria-label={L('মুছুন', 'Delete')}
                     title={L('মুছুন', 'Delete')}
@@ -252,7 +252,7 @@ function ReportView() {
             <div className="mt-3 flex flex-col gap-6">
               {openQs.map((q) => (
                 <div key={q} className="flex flex-col gap-2">
-                  <p className="text-ink/60">{L(`প্রশ্ন ${N(q + 1)}`, `Question ${q + 1}`)}</p>
+                  <p className="text-ink/70">{L(`প্রশ্ন ${N(q + 1)}`, `Question ${q + 1}`)}</p>
                   <h3 className="text-2xl font-extrabold">
                     <MathText text={game.questions[q].prompt} />
                   </h3>
@@ -260,7 +260,7 @@ function ReportView() {
                 </div>
               ))}
             </div>
-            {error && <p className="mt-2 text-berry">{error}</p>}
+            {error && <p className="mt-2 text-berry-deep">{error}</p>}
           </details>
         )}
         <div data-drop-pad="4" className="drop-nav grid grid-cols-2 gap-2 sm:grid-cols-4" role="tablist">
@@ -277,7 +277,7 @@ function ReportView() {
               role="tab"
               aria-selected={tab === k}
               onClick={() => setTab(k)}
-              className={`rounded-full px-4 py-2 text-lg font-bold shadow ${tab === k ? 'bg-sky text-white' : 'bg-white'}`}
+              className={`rounded-full px-4 py-2 text-lg font-bold shadow ${tab === k ? 'bg-sky-deep text-white' : 'bg-white'}`}
             >
               {label}
             </button>
@@ -343,14 +343,14 @@ function QuestionsTab({ game, report, table }: { game: GameDoc; report: Report; 
         .filter((q) => q.question.type !== 'slide')
         .map((q) => (
           <section key={q.q} className={card}>
-            <p className="text-ink/60">
+            <p className="text-ink/70">
               {L(`প্রশ্ন ${N(questionNo(game.questions, q.q))}`, `Question ${questionNo(game.questions, q.q)}`)} · {q.difficulty !== 'n/a' && `${pct(q.correctPct)} ${L('সঠিক', 'right')} · `}
               {L('গড় সময়', 'avg time')} {sec(q.avgMs)}
             </p>
             <h3 className="text-2xl font-extrabold">{promptText(q.question)}</h3>
             {q.pending > 0 && <p className="text-lg font-bold">{L(`${N(q.pending)}টি উত্তরে নম্বর বাকি`, `${q.pending} answers still to mark`)}</p>}
             {q.correctText && (
-              <p className="text-lg text-leaf">
+              <p className="text-lg text-leaf-deep">
                 {q.question.type === 'open' ? L('ভালো উত্তরে থাকে', 'A good answer says') : L('সঠিক উত্তর', 'Right answer')}: {q.correctText}
               </p>
             )}
@@ -423,7 +423,7 @@ function DataTable({ table, filterColumn }: { table: Table; filterColumn?: numbe
             <tr className="border-b-2 border-ink/10">
               {table.columns.map((c, i) => (
                 <th key={c.header} className="p-2 whitespace-nowrap" aria-sort={sort?.col === i ? (sort.dir === 1 ? 'ascending' : 'descending') : 'none'}>
-                  <button className="font-bold hover:text-sky" onClick={() => setSort((s) => (s?.col === i ? { col: i, dir: s.dir === 1 ? -1 : 1 } : { col: i, dir: 1 }))}>
+                  <button className="font-bold hover:text-sky-deep" onClick={() => setSort((s) => (s?.col === i ? { col: i, dir: s.dir === 1 ? -1 : 1 } : { col: i, dir: 1 }))}>
                     {c.header} {sort?.col === i ? (sort.dir === 1 ? '▲' : '▼') : ''}
                   </button>
                 </th>
@@ -544,10 +544,10 @@ function Exports({ game, tables }: { game: GameDoc; tables: Table[] }) {
             <Unplug size={20} /> {L('বিচ্ছিন্ন করুন', 'Disconnect')} ({email})
           </button>
         )}
-        <span className="w-full text-sm text-ink/60">{L('Excel ফাইলটিও Google Sheets-এ খোলা যায়।', 'The Excel file also opens in Google Sheets.')}</span>
+        <span className="w-full text-sm text-ink/70">{L('Excel ফাইলটিও Google Sheets-এ খোলা যায়।', 'The Excel file also opens in Google Sheets.')}</span>
       </div>
       {msg && (
-        <p className={`text-lg ${msg.bad ? 'text-berry' : 'text-leaf'}`} role="status">
+        <p className={`text-lg ${msg.bad ? 'text-berry-deep' : 'text-leaf-deep'}`} role="status">
           {msg.text}{' '}
           {msg.url && (
             <a className="font-bold underline" href={msg.url} target="_blank" rel="noreferrer">

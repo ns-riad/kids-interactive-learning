@@ -74,7 +74,7 @@ function LibrariesInner() {
       <div className="mx-auto flex max-w-4xl flex-col gap-5 py-6">
         <section className={`${card} flex flex-col gap-2`}>
           <h1 className="flex items-center gap-2 text-3xl font-extrabold">
-            <Users className="text-sky" /> {L('দলের লাইব্রেরি', 'Team libraries')}
+            <Users className="text-sky-deep" /> {L('দলের লাইব্রেরি', 'Team libraries')}
           </h1>
           <p className="text-ink/70">
             {L(
@@ -135,7 +135,7 @@ function LibrariesInner() {
         </div>
 
         {error && (
-          <p className="text-lg text-berry" role="alert">
+          <p className="text-lg text-berry-deep" role="alert">
             {error}
           </p>
         )}
@@ -151,12 +151,12 @@ function LibrariesInner() {
               {libs.map((l) => (
                 <li key={l.code}>
                   <Link to={`/play/shared/${l.code}`} className={`${card} lift flex items-center gap-3`} data-library={l.code}>
-                    <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-sky/15 text-sky">
+                    <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-sky/15 text-sky-deep">
                       <Users />
                     </span>
                     <span className="min-w-0 flex-1">
                       <b className="block truncate text-xl">{l.name}</b>
-                      <span className="text-sm text-ink/60">
+                      <span className="text-sm text-ink/70">
                         {L(`${N(l.memberUids.length)} জন`, `${l.memberUids.length} ${l.memberUids.length === 1 ? 'member' : 'members'}`)} ·{' '}
                         {l.ownerUid === uid ? L('আপনার বানানো', 'Yours') : L(`${l.ownerName || 'অন্য কারও'} বানিয়েছেন`, `By ${l.ownerName || 'a colleague'}`)}
                       </span>
@@ -260,7 +260,7 @@ function LibraryInner() {
               <LogIn size={20} /> {L('যোগ দিন', 'Join')}
             </button>
           )}
-          {error && <p className="text-berry">{error}</p>}
+          {error && <p className="text-berry-deep">{error}</p>}
         </div>
       </Page>
     )
@@ -275,7 +275,7 @@ function LibraryInner() {
         <section className={`${card} flex flex-col gap-3`}>
           {renaming === null ? (
             <h1 className="flex flex-wrap items-center gap-2 text-3xl font-extrabold">
-              <Users className="text-sky" /> <span className="min-w-0 break-words">{lib.name}</span>
+              <Users className="text-sky-deep" /> <span className="min-w-0 break-words">{lib.name}</span>
               {owner && (
                 <button className="lift rounded-full bg-cream p-2" onClick={() => setRenaming(lib.name)} aria-label={L('নাম বদলান', 'Rename')}>
                   <Pencil size={18} />
@@ -317,11 +317,11 @@ function LibraryInner() {
                 <li key={m.uid} className="flex items-center gap-2">
                   <span className="min-w-0 flex-1 truncate">
                     {m.name}
-                    {m.uid === lib.ownerUid && <span className="ml-2 text-sm text-ink/60">{L('(বানিয়েছেন)', '(owner)')}</span>}
+                    {m.uid === lib.ownerUid && <span className="ml-2 text-sm text-ink/70">{L('(বানিয়েছেন)', '(owner)')}</span>}
                   </span>
                   {owner && m.uid !== uid && (
                     <button
-                      className="lift rounded-full bg-white p-1.5 text-berry shadow"
+                      className="lift rounded-full bg-white p-1.5 text-berry-deep shadow"
                       onClick={() => {
                         if (confirm(L(`${m.name}-কে লাইব্রেরি থেকে সরাবেন?`, `Remove ${m.name} from the library?`))) void run(() => removeMember(code, m.uid))
                       }}
@@ -338,7 +338,7 @@ function LibraryInner() {
 
         <section className={`${card} flex flex-col gap-3`}>
           <h2 className="flex items-center gap-2 text-xl font-extrabold">
-            <Share2 className="text-leaf" /> {L('আমার একটি কুইজ রাখুন', 'Share one of my quizzes')}
+            <Share2 className="text-leaf-deep" /> {L('আমার একটি কুইজ রাখুন', 'Share one of my quizzes')}
           </h2>
           {ready.length ? (
             <div className="flex flex-wrap gap-2">
@@ -366,11 +366,11 @@ function LibraryInner() {
           ) : (
             <p className="text-ink/70">{L('রাখার মতো কোনো তৈরি কুইজ নেই।', 'You have no finished quiz to share yet.')}</p>
           )}
-          <p className="text-sm text-ink/60">{L('কপি রাখা হয়; পরে নিজের কুইজ বদলালে আবার রাখুন।', 'A copy is shared: after changing your quiz, share it again to update it.')}</p>
+          <p className="text-sm text-ink/70">{L('কপি রাখা হয়; পরে নিজের কুইজ বদলালে আবার রাখুন।', 'A copy is shared: after changing your quiz, share it again to update it.')}</p>
         </section>
 
         {(error || note) && (
-          <p className={`text-lg ${error ? 'text-berry' : 'text-leaf'}`} role={error ? 'alert' : 'status'}>
+          <p className={`text-lg ${error ? 'text-berry-deep' : 'text-leaf-deep'}`} role={error ? 'alert' : 'status'}>
             {error || note}
           </p>
         )}
@@ -404,7 +404,7 @@ function LibraryInner() {
                     )}
                     {(it.authorUid === uid || owner) && (
                       <button
-                        className={`${btnSoft} text-berry`}
+                        className={`${btnSoft} text-berry-deep`}
                         disabled={busy}
                         onClick={() => {
                           if (confirm(L('তাক থেকে সরাবেন? মূল কুইজ মুছবে না।', 'Take it off the shelf? The original quiz is not deleted.'))) void run(() => unshareQuiz(code, it.id))
@@ -424,7 +424,7 @@ function LibraryInner() {
         <div className="flex justify-center">
           {owner ? (
             <button
-              className={`${btnSoft} text-berry`}
+              className={`${btnSoft} text-berry-deep`}
               disabled={busy}
               onClick={() => {
                 if (confirm(L('লাইব্রেরি আর তাকের সব কপি মুছে যাবে (সবার মূল কুইজ থাকবে)। মুছবেন?', 'Delete the library and every copy on its shelf? Everyone keeps their original quizzes.')))

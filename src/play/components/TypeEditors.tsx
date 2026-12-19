@@ -69,7 +69,7 @@ function BlanksFields({ q, onChange }: Props) {
           placeholder={L('সূর্য [পূর্ব] দিকে ওঠে।', 'The sun rises in the [east].')}
         />
       </label>
-      <p className="text-sm text-ink/60">
+      <p className="text-sm text-ink/70">
         {L('একাধিক সঠিক শব্দ | দিয়ে আলাদা করুন, যেমন [ঢাকা|Dhaka]। বড়-ছোট হাতের অক্ষর গোনা হয় না।', 'Separate several accepted words with |, e.g. [colour|color]. Capital letters do not matter.')}
       </p>
       {!c.error && c.blanks.length > 0 && (
@@ -122,7 +122,7 @@ function NumberFields({ q, onChange }: Props) {
         {L('একক (ঐচ্ছিক)', 'Unit (optional)')}
         <input className={input} value={n.unit ?? ''} maxLength={20} onChange={(e) => set({ unit: e.target.value || undefined })} placeholder={L('যেমন: টাকা', 'e.g. cm')} />
       </label>
-      <p className="text-sm text-ink/60 sm:col-span-3">
+      <p className="text-sm text-ink/70 sm:col-span-3">
         {L(
           'খেলোয়াড় সংখ্যাটি লিখবে (বাংলা অঙ্কেও চলবে)। আংশিক নম্বর চালু থাকলে দ্বিগুণ পার্থক্য পর্যন্ত অর্ধেক পয়েন্ট।',
           'Players type the number (Bangla digits work too). With partial credit on, up to twice the allowed difference earns half the points.',
@@ -184,7 +184,7 @@ function MatchFields({ q, onChange }: Props) {
   )
 }
 
-const GROUP_STYLES = ['bg-sky', 'bg-leaf', 'bg-grape', 'bg-berry']
+const GROUP_STYLES = ['bg-sky-deep', 'bg-leaf-deep', 'bg-grape-deep', 'bg-berry-deep']
 
 function ClassifyFields({ q, onChange }: Props) {
   const { L, N } = useT()
@@ -252,7 +252,7 @@ function ClassifyFields({ q, onChange }: Props) {
               ))}
             </select>
             <button
-              className="rounded-full bg-white p-1.5 text-berry disabled:opacity-30"
+              className="rounded-full bg-white p-1.5 text-berry-deep disabled:opacity-30"
               disabled={q.options.length <= 2}
               onClick={() => onChange((x) => ({ ...x, options: x.options.filter((_, j) => j !== i), correct: x.correct.filter((_, j) => j !== i) }))}
               aria-label={L('মুছুন', 'Remove')}
@@ -285,7 +285,7 @@ function PinFields({ q, onChange }: Props) {
           {PIN_EMOJI.map((e) => (
             <button
               key={e}
-              className={`emoji rounded-2xl p-1 text-3xl shadow-sm ${emoji === e && !q.image ? 'bg-sky' : 'bg-cream'}`}
+              className={`emoji rounded-2xl p-1 text-3xl shadow-sm ${emoji === e && !q.image ? 'bg-sky-deep' : 'bg-cream'}`}
               onClick={() => setEmoji(e)}
               aria-pressed={emoji === e && !q.image}
               aria-label={e}
@@ -319,13 +319,13 @@ function PinFields({ q, onChange }: Props) {
             />
           </label>
           {q.image && (
-            <button className={`${btnSoft} text-berry`} onClick={() => onChange((x) => ({ ...x, image: undefined }))}>
+            <button className={`${btnSoft} text-berry-deep`} onClick={() => onChange((x) => ({ ...x, image: undefined }))}>
               <X size={18} /> {L('ছবি সরান', 'Remove picture')}
             </button>
           )}
         </div>
-        {err && <p className="text-berry">{err}</p>}
-        <p className="text-sm text-ink/60">
+        {err && <p className="text-berry-deep">{err}</p>}
+        <p className="text-sm text-ink/70">
           {L('আপলোড করা ছবি ছোট করে কুইজের ভেতরেই রাখা হয় (আলাদা স্টোরেজ লাগে না)।', 'Uploaded pictures are made small and kept inside the quiz (no extra storage needed).')}
         </p>
       </div>
@@ -369,7 +369,7 @@ function AudioFields({ q, onChange }: Props) {
       <button className={btnSoft} disabled={!say.text.trim()} onClick={() => void speak(say.text, say.lang)}>
         <Volume2 size={20} /> {L('শুনুন', 'Listen')}
       </button>
-      <p className="text-sm text-ink/60 sm:col-span-3">
+      <p className="text-sm text-ink/70 sm:col-span-3">
         {L(
           'প্রশ্ন খুললেই প্রত্যেকের ফোনে আর বড় পর্দায় এটি পড়ে শোনানো হয়; আবার শোনার বোতামও থাকে।',
           'It is read aloud on every phone and on the big screen when the question opens, with a button to hear it again.',
@@ -395,7 +395,7 @@ function OpenFields({ q, onChange }: Props) {
           placeholder={L('যেমন: নদীর নাম, কোথায় বয়ে গেছে, একটি কারণ', 'e.g. names the river, where it flows, gives one reason')}
         />
       </label>
-      <p className="text-sm text-ink/60">
+      <p className="text-sm text-ink/70">
         {L(
           `খেলোয়াড়েরা নিজের ভাষায় ${N(OPEN_LEN)} অক্ষর পর্যন্ত লেখে। আপনি প্রতিটি উত্তর দেখে ঠিক, আংশিক বা হয়নি দেবেন: খেলার মধ্যেই বা পরে ফলাফলের পাতায়। নম্বর না দেওয়া পর্যন্ত এটি স্কোরে যোগ হয় না, আর এখানে দ্রুততার নম্বর নেই। একা অনুশীলনে উত্তর দেওয়ার পরে শিক্ষার্থী এটি দেখে নিজেই নম্বর দেয়।`,
           `Players write up to ${OPEN_LEN} letters in their own words. You mark each answer right, partly right or not right, during the game or later on the report page. It adds to the score only once marked, and speed does not count here. In solo practice the learner sees this after answering and marks their own answer.`,
@@ -458,7 +458,7 @@ function NumberLineFields({ q, onChange }: Props) {
           </label>
         ))}
       </div>
-      <p className="text-sm text-ink/60">
+      <p className="text-sm text-ink/70">
         {L(
           'খেলোয়াড় রেখায় চাপ দিয়ে বা টেনে বিন্দু বসাবে; মানটি দেখানো হয় না। আংশিক নম্বর চালু থাকলে কাছাকাছি বসালে কিছু পয়েন্ট (রেখার এক-চতুর্থাংশ দূরে গেলে শূন্য)।',
           'Players tap or drag on the line to place a point; the value is not shown to them. With partial credit on, a near miss earns some points (none at a quarter of the line away).',
@@ -521,7 +521,7 @@ function CodeFields({ q, onChange }: Props) {
           dir="ltr"
           data-code-src
         />
-        <span className="text-sm font-normal text-ink/60">{L(`${N(codeLines(c.src).length)} লাইন`, `${codeLines(c.src).length} lines`)}</span>
+        <span className="text-sm font-normal text-ink/70">{L(`${N(codeLines(c.src).length)} লাইন`, `${codeLines(c.src).length} lines`)}</span>
       </label>
       {c.src.trim() && (
         <div className="flex flex-col gap-1">
@@ -540,7 +540,7 @@ function CodeFields({ q, onChange }: Props) {
             dir="ltr"
             data-code-also
           />
-          <span className="text-sm font-normal text-ink/60">{L('ফাঁকা জায়গার পার্থক্য গোনা হয় না: x=x+1 আর x = x + 1 একই।', 'Spacing does not matter: x=x+1 and x = x + 1 are the same.')}</span>
+          <span className="text-sm font-normal text-ink/70">{L('ফাঁকা জায়গার পার্থক্য গোনা হয় না: x=x+1 আর x = x + 1 একই।', 'Spacing does not matter: x=x+1 and x = x + 1 are the same.')}</span>
         </label>
       ) : (
         <label className="flex flex-col gap-1 font-bold">
@@ -554,7 +554,7 @@ function CodeFields({ q, onChange }: Props) {
             dir="ltr"
             data-code-output-answer
           />
-          <span className="text-sm font-normal text-ink/60">
+          <span className="text-sm font-normal text-ink/70">
             {L(
               `হুবহু মিলতে হবে (বড়-ছোট হাতের অক্ষরসহ); শুধু লাইনের শেষের ফাঁকা আর শুরু-শেষের খালি লাইন গোনা হয় না। সর্বোচ্চ ${N(CODE_ANSWER_LEN)} অক্ষর।`,
               `Must match exactly (capital letters too); only spaces at line ends and blank lines around it are ignored. At most ${CODE_ANSWER_LEN} characters.`,
@@ -571,7 +571,7 @@ function CodeFields({ q, onChange }: Props) {
         )}
       </label>
       {trial.trim() && (
-        <p className={`font-bold ${right ? 'text-leaf' : 'text-berry'}`} data-code-verdict={right ? 'right' : 'wrong'}>
+        <p className={`font-bold ${right ? 'text-leaf-deep' : 'text-berry-deep'}`} data-code-verdict={right ? 'right' : 'wrong'}>
           {right ? L('এটি সঠিক ধরা হবে।', 'This would be marked right.') : L('এটি ভুল ধরা হবে।', 'This would be marked wrong.')}
         </p>
       )}
@@ -602,7 +602,7 @@ function SlideFields({ q, onChange }: Props) {
                 className={`flex items-center gap-2 rounded-2xl border-2 px-3 py-2 text-left font-bold transition-colors ${s.kind === k ? 'border-tiger bg-tiger/10' : 'border-ink/10 bg-cream/40 hover:border-sky'}`}
                 data-slide-kind={k}
               >
-                <Icon size={18} className="shrink-0 text-tiger" /> <span className="leading-snug">{slideKindName(L, k)}</span>
+                <Icon size={18} className="shrink-0 text-tiger-deep" /> <span className="leading-snug">{slideKindName(L, k)}</span>
               </button>
             )
           })}
@@ -617,7 +617,7 @@ function SlideFields({ q, onChange }: Props) {
           onChange={(e) => onChange((x) => ({ ...x, slide: { ...s, ...x.slide, body: e.target.value } }))}
           data-slide-body
         />
-        <span className="text-sm font-normal text-ink/60">{L('গণিত চলে ($ চিহ্নের মাঝে)। নতুন লাইনে নতুন অনুচ্ছেদ।', 'Maths works (between $ signs). A new line starts a new paragraph.')}</span>
+        <span className="text-sm font-normal text-ink/70">{L('গণিত চলে ($ চিহ্নের মাঝে)। নতুন লাইনে নতুন অনুচ্ছেদ।', 'Maths works (between $ signs). A new line starts a new paragraph.')}</span>
       </label>
       {s.kind === 'example' && (
         <fieldset className="flex flex-col gap-2">
@@ -634,7 +634,7 @@ function SlideFields({ q, onChange }: Props) {
                 data-slide-step
               />
               {steps.length > 1 && (
-                <button className="shrink-0 rounded-full bg-cream p-1.5 text-berry" onClick={() => setSteps((x) => x.filter((_, j) => j !== i))} aria-label={L('ধাপটি মুছুন', 'Remove this step')}>
+                <button className="shrink-0 rounded-full bg-cream p-1.5 text-berry-deep" onClick={() => setSteps((x) => x.filter((_, j) => j !== i))} aria-label={L('ধাপটি মুছুন', 'Remove this step')}>
                   <X size={18} />
                 </button>
               )}
@@ -666,13 +666,13 @@ function SlideFields({ q, onChange }: Props) {
           />
         </label>
         {q.image && (
-          <button className={`${btnSoft} text-berry`} onClick={() => onChange((x) => ({ ...x, image: undefined }))}>
+          <button className={`${btnSoft} text-berry-deep`} onClick={() => onChange((x) => ({ ...x, image: undefined }))}>
             <X size={18} /> {L('ছবি সরান', 'Remove picture')}
           </button>
         )}
       </div>
-      {err && <p className="text-berry">{err}</p>}
-      <p className="text-sm text-ink/60">{L('স্লাইডে উত্তর বা নম্বর নেই; উপস্থাপক "পরের" চাপলে খেলা এগোয়।', 'A slide has no answers or points; the game moves on when the presenter presses Next.')}</p>
+      {err && <p className="text-berry-deep">{err}</p>}
+      <p className="text-sm text-ink/70">{L('স্লাইডে উত্তর বা নম্বর নেই; উপস্থাপক "পরের" চাপলে খেলা এগোয়।', 'A slide has no answers or points; the game moves on when the presenter presses Next.')}</p>
     </div>
   )
 }

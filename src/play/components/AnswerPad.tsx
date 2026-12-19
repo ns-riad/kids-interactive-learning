@@ -95,14 +95,14 @@ function LongAnswer({ q, onAnswer, busy, solo }: { q: PublicQuestion; onAnswer: 
         autoFocus
       />
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span id="open-count" className="text-sm text-ink/60" aria-live="polite">
+        <span id="open-count" className="text-sm text-ink/70" aria-live="polite">
           {L(`${N(text.length)} / ${N(OPEN_LEN)} অক্ষর`, `${text.length} / ${OPEN_LEN} letters`)}
         </span>
         <button data-submit className={`${btnMain} text-2xl`} disabled={busy || !ok}>
           <Send /> {L('পাঠাও', 'Submit')}
         </button>
       </div>
-      <p className="text-center text-base text-ink/60">
+      <p className="text-center text-base text-ink/70">
         {solo
           ? L('পাঠানোর পরে ভালো উত্তরের সাথে মিলিয়ে নিজেই নম্বর দেবে।', 'After sending, compare with a good answer and mark it yourself.')
           : L('শিক্ষক তোমার উত্তর পড়ে নম্বর দেবেন।', 'Your teacher will read your answer and mark it.')}
@@ -202,7 +202,7 @@ function Slider({ q, onAnswer, busy }: { q: PublicQuestion; onAnswer: (v: Answer
         className="h-4 w-full accent-tiger"
         aria-label={L('মান বেছে নাও', 'Choose a value')}
       />
-      <div className="flex w-full justify-between text-lg text-ink/60">
+      <div className="flex w-full justify-between text-lg text-ink/70">
         <span>{N(s.min)}</span>
         <span>{N(s.max)}</span>
       </div>
@@ -316,9 +316,9 @@ function ExprPad({ q, onAnswer, busy, only }: { q: PublicQuestion; onAnswer: (v:
         {tex ? (
           <MathText text={`$${tex}$`} />
         ) : parsed && !parsed.ok ? (
-          <span className="text-base text-berry">{parsed.error}</span>
+          <span className="text-base text-berry-deep">{parsed.error}</span>
         ) : (
-          <span className="text-base text-ink/50">{mode === 'boolean' ? "NOT: A'   AND: AB   OR: A + B   XOR: A ⊕ B" : L('যেমন 2(x + 1), x^2, sqrt(x), 1/2', 'e.g. 2(x + 1), x^2, sqrt(x), 1/2')}</span>
+          <span className="text-base text-ink/70">{mode === 'boolean' ? "NOT: A'   AND: AB   OR: A + B   XOR: A ⊕ B" : L('যেমন 2(x + 1), x^2, sqrt(x), 1/2', 'e.g. 2(x + 1), x^2, sqrt(x), 1/2')}</span>
         )}
       </div>
       <button data-submit className={`${btnMain} self-center text-2xl`} disabled={busy || !parsed?.ok}>

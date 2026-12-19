@@ -34,17 +34,17 @@ export function PresenterPanel({
   return (
     <aside className={`${card} flex flex-col gap-3`} data-presenter>
       <h3 className="flex items-center gap-2 text-lg font-extrabold">
-        <NotebookText size={20} className="text-grape" /> {L('বক্তার নোট', 'Speaker notes')}
+        <NotebookText size={20} className="text-grape-deep" /> {L('বক্তার নোট', 'Speaker notes')}
       </h3>
       {notes ? (
         <div className="max-h-64 overflow-auto rounded-2xl bg-cream/70 p-3 text-lg whitespace-pre-line" data-presenter-notes>
           <MathText text={notes} />
         </div>
       ) : (
-        <p className="text-ink/50">{L('এই অংশের কোনো নোট নেই।', 'No notes for this part.')}</p>
+        <p className="text-ink/70">{L('এই অংশের কোনো নোট নেই।', 'No notes for this part.')}</p>
       )}
       <div className="flex flex-col gap-1 rounded-2xl bg-cream/40 p-3">
-        <span className="flex items-center gap-2 text-sm font-bold text-ink/60">
+        <span className="flex items-center gap-2 text-sm font-bold text-ink/70">
           <SkipForward size={16} /> {L('এরপর', 'Next up')}
         </span>
         {next ? (

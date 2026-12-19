@@ -216,13 +216,13 @@ function Console() {
         <Monitor size={20} /> {L('বড় পর্দা খুলুন', 'Open big screen')}
       </button>
       {phase !== 'ended' && (
-        <button className={`${btnSoft} ${presenter ? 'bg-grape! text-white!' : ''}`} onClick={togglePresenter} aria-pressed={presenter} data-presenter-toggle>
+        <button className={`${btnSoft} ${presenter ? 'bg-grape-deep! text-white!' : ''}`} onClick={togglePresenter} aria-pressed={presenter} data-presenter-toggle>
           <NotebookText size={20} /> {L('উপস্থাপকের দৃশ্য', 'Presenter view')}
         </button>
       )}
       {phase !== 'ended' && phase !== 'lobby' && (
         <button
-          className={`${btnSoft} text-berry`}
+          className={`${btnSoft} text-berry-deep`}
           onClick={() => confirm(L('এখনই খেলা শেষ করবেন?', 'End the game now?')) && run('end', () => endGame(g, keys ?? [], latest.current.players, latest.current.answers))}
         >
           <Flag size={20} /> {L('খেলা শেষ', 'End game')}
@@ -269,7 +269,9 @@ function Console() {
         </section>
         <section className={`${card} flex flex-col gap-3`}>
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="flex-1 text-2xl font-extrabold">{L(`খেলোয়াড় (${N(active.length)})`, `Players (${active.length})`)}</h2>
+            <h2 className="flex-1 text-2xl font-extrabold" data-lobby-players={active.length}>
+              {L(`খেলোয়াড় (${N(active.length)})`, `Players (${active.length})`)}
+            </h2>
             <button className={btnSoft} onClick={() => run(`lobby-${g.locked}-${Date.now()}`, () => updateGame(g.id, { locked: !g.locked }))} aria-pressed={g.locked}>
               {g.locked ? <Lock size={20} /> : <LockOpen size={20} />} {g.locked ? L('বন্ধ', 'Locked') : L('খোলা', 'Open')}
             </button>
@@ -279,7 +281,7 @@ function Console() {
           </div>
           {waiting.length > 0 && <PlayerList title={L('অনুমতির অপেক্ষায়', 'Waiting to be let in')} players={waiting} gameId={g.id} approve />}
           {g.game.teams >= 2 ? <TeamLobby players={active} gameId={g.id} count={g.game.teams} /> : <PlayerList players={active} gameId={g.id} />}
-          {!players.length && <p className="text-lg text-ink/60">{L('খেলোয়াড়দের অপেক্ষা...', 'Waiting for players...')}</p>}
+          {!players.length && <p className="text-lg text-ink/70">{L('খেলোয়াড়দের অপেক্ষা...', 'Waiting for players...')}</p>}
           <Toggles g={g} />
         </section>
       </div>
@@ -441,11 +443,11 @@ function Console() {
       <div className="flex flex-col gap-4 py-4" data-phase={phase} data-q={q} data-answered={answeredNow} data-players={active.length}>
         {header}
         {(err || h.error) && (
-          <p className="text-lg text-berry" role="alert">
+          <p className="text-lg text-berry-deep" role="alert">
             {err || h.error}
           </p>
         )}
-        {!keys && phase !== 'lobby' && <p className="text-berry">{L('উত্তরপত্র লোড হচ্ছে...', 'Loading the answer key...')}</p>}
+        {!keys && phase !== 'lobby' && <p className="text-berry-deep">{L('উত্তরপত্র লোড হচ্ছে...', 'Loading the answer key...')}</p>}
         {presenter && phase !== 'lobby' && phase !== 'ended' ? (
           <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
             <div className="min-w-0">{body}</div>
@@ -471,16 +473,16 @@ function PlayerList({ players, gameId, approve, title }: { players: Player[]; ga
   const { L } = useT()
   return (
     <div>
-      {title && <h3 className="mb-1 text-lg font-bold text-grape">{title}</h3>}
+      {title && <h3 className="mb-1 text-lg font-bold text-grape-deep">{title}</h3>}
       <ul className="flex flex-wrap gap-2">
         {players.map((p) => (
           <li key={p.uid} className={`flex items-center gap-1.5 rounded-full py-1 pr-1 pl-1.5 text-lg font-bold shadow-sm ${approve ? 'bg-sun/50' : 'bg-cream'}`}>
             <PlayerAvatar avatar={p.avatar} uid={p.uid} size={30} />
             <span className="pr-2">{p.nickname}</span>
-            {p.studentId && <span className="text-sm font-normal text-ink/60">({p.studentId})</span>}
+            {p.studentId && <span className="text-sm font-normal text-ink/70">({p.studentId})</span>}
             {approve && (
               <button
-                className="rounded-full bg-leaf p-1.5 text-white"
+                className="rounded-full bg-leaf-deep p-1.5 text-white"
                 onClick={() => void setPlayer(gameId, p.uid, { approved: true })}
                 aria-label={L(`${p.nickname}-কে ঢুকতে দিন`, `Let ${p.nickname} in`)}
               >
@@ -488,7 +490,7 @@ function PlayerList({ players, gameId, approve, title }: { players: Player[]; ga
               </button>
             )}
             <button
-              className="rounded-full bg-white p-1.5 text-berry"
+              className="rounded-full bg-white p-1.5 text-berry-deep"
               onClick={() => confirm(L(`${p.nickname}-কে সরাবেন?`, `Remove ${p.nickname}?`)) && void setPlayer(gameId, p.uid, { removed: true })}
               aria-label={L(`${p.nickname}-কে সরান`, `Remove ${p.nickname}`)}
             >
@@ -559,7 +561,7 @@ function HomeworkConsole({ g, h }: { g: GameDoc; h: ReturnType<typeof useHostGam
           </span>
         </div>
         {(err || h.error) && (
-          <p className="text-lg text-berry" role="alert">
+          <p className="text-lg text-berry-deep" role="alert">
             {err || h.error}
           </p>
         )}
@@ -598,12 +600,12 @@ function HomeworkConsole({ g, h }: { g: GameDoc; h: ReturnType<typeof useHostGam
                 )}
               </p>
             )}
-            {!h.active.length && <p className="text-lg text-ink/60">{L('এখনো কেউ যোগ দেয়নি।', 'Nobody has joined yet.')}</p>}
+            {!h.active.length && <p className="text-lg text-ink/70">{L('এখনো কেউ যোগ দেয়নি।', 'Nobody has joined yet.')}</p>}
             {report && h.active.length > 0 && (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-lg">
                   <thead>
-                    <tr className="border-b border-ink/10 text-ink/60">
+                    <tr className="border-b border-ink/10 text-ink/70">
                       <th className="p-2">{L('খেলোয়াড়', 'Player')}</th>
                       <th className="p-2">{L('উত্তর', 'Answered')}</th>
                       <th className="p-2">{L('স্কোর', 'Score')}</th>

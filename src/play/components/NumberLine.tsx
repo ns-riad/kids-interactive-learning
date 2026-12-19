@@ -132,7 +132,7 @@ export function NumberLineBoard({
         {[...groups].map(([p, n]) => (
           <span
             key={p}
-            className="absolute top-6 flex min-w-6 -translate-x-1/2 -translate-y-[170%] items-center justify-center rounded-full bg-berry px-1 text-xs font-bold text-white shadow"
+            className="absolute top-6 flex min-w-6 -translate-x-1/2 -translate-y-[170%] items-center justify-center rounded-full bg-berry-deep px-1 text-xs font-bold text-white shadow"
             style={{ left: `${p}%`, height: '1.5rem' }}
             aria-hidden
             data-numline-placed={n}
@@ -142,7 +142,7 @@ export function NumberLineBoard({
         ))}
         {answer !== undefined && (
           <span
-            className="absolute top-6 size-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-white bg-leaf shadow"
+            className="absolute top-6 size-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-white bg-leaf-deep shadow"
             style={{ left: `${linePct(line, answer)}%` }}
             data-numline-answer
             aria-hidden
@@ -150,7 +150,7 @@ export function NumberLineBoard({
         )}
         {value !== null && value !== undefined && (
           <MapPin
-            className="pointer-events-none absolute top-6 text-tiger drop-shadow"
+            className="pointer-events-none absolute top-6 text-tiger-deep drop-shadow"
             size={big ? 52 : 40}
             fill="currentColor"
             stroke="white"

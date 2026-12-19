@@ -40,6 +40,8 @@ ui-debug.log
 
 # Live quiz end-to-end test output
 tests/e2e/out/
+tests/load/out/
+tests/a11y/out/
 
 # Firebase Admin keys for scripts/analytics (keep them outside the project if you can)
 *service-account*.json
