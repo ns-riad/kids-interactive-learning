@@ -10,7 +10,7 @@ export type Album = { id: string; title: Bi; cost: number; stickers: string[] }
 export const albums: Album[] = [
   { id: 'starter', title: { bn: 'প্রথম বন্ধুরা', en: 'First friends' }, cost: 5, stickers: ['🐯', '🦚', '🐘', '🦋', '🌈', '🚀', '🦄', '🐬', '🌻', '🍉', '🐢', '🦁', '🎈', '🏆', '🐙'] },
   { id: 'adventure', title: { bn: 'অভিযান', en: 'Adventure' }, cost: 5, stickers: ['🌟', '🦜', '🚂', '🐼', '🎨', '🐝', '🍭', '🦒', '⛵', '🐠', '🌙', '🦉', '🎠', '🐧', '👑'] },
-  { id: 'farm', title: { bn: 'খামারের পশুপাখি', en: 'On the farm' }, cost: 6, stickers: ['🐄', '🐖', '🐑', '🐐', '🐓', '🐤', '🐎', '🐇', '🦆', '🐕', '🐈', '🦃', '🐁', '🐂', '🦙'] },
+  { id: 'farm', title: { bn: 'খামারের পশুপাখি', en: 'On the farm' }, cost: 6, stickers: ['🐄', '🐹', '🐑', '🐐', '🐓', '🐤', '🐎', '🐇', '🦆', '🐕', '🐈', '🦃', '🐁', '🐂', '🦙'] },
   { id: 'wild', title: { bn: 'বনের প্রাণী', en: 'In the wild' }, cost: 7, stickers: ['🐅', '🦓', '🦏', '🦛', '🐊', '🦍', '🐒', '🦘', '🐆', '🦌', '🐻', '🦊', '🐺', '🦔', '🦥'] },
   { id: 'sea', title: { bn: 'সাগরের দেশে', en: 'Under the sea' }, cost: 8, stickers: ['🐳', '🐋', '🦈', '🐡', '🐟', '🦀', '🦞', '🦐', '🦑', '🐚', '🦭', '🌊', '🏝️', '⚓', '🐸'] },
   { id: 'wings', title: { bn: 'পাখি ও পোকা', en: 'Wings and legs' }, cost: 9, stickers: ['🦅', '🕊️', '🦢', '🦩', '🐦', '🐥', '🐣', '🐞', '🐜', '🐛', '🦗', '🐌', '🦇', '🐿️', '🦡'] },

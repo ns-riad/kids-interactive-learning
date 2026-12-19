@@ -1,5 +1,5 @@
 /** /play/library: the teacher's quizzes, in folders, ready to edit, copy or host. */
-import { BarChart3, Copy, Dumbbell, Folder, LayoutTemplate, Pencil, Play, Plus, Search, Trash2, Trophy } from 'lucide-react'
+import { BarChart3, ChevronDown, Copy, Dumbbell, Folder, LayoutTemplate, Pencil, Play, Plus, Search, Trash2, Trophy } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Page } from '../../components/Page'
@@ -37,6 +37,13 @@ function LibraryInner() {
   }, [load])
 
   const folders = useMemo(() => [...new Set((quizzes ?? []).map((q) => q.folder).filter(Boolean))].sort(), [quizzes])
+  const folderCounts = useMemo(() => {
+    const counts = new Map<string, number>()
+    for (const q of quizzes ?? []) {
+      if (q.folder) counts.set(q.folder, (counts.get(q.folder) ?? 0) + 1)
+    }
+    return counts
+  }, [quizzes])
   const shown = (quizzes ?? []).filter((q) => (folder === null || q.folder === folder) && (!search || q.title.toLowerCase().includes(search.toLowerCase())))
 
   const host = async (gs: GameSettings, homeworkHours: number | null, series: SeriesChoice) => {
@@ -52,41 +59,53 @@ function LibraryInner() {
     }
   }
 
+  const actionTile = 'lift flex w-full items-center justify-center gap-2 rounded-2xl px-3 py-3 text-center text-base font-bold shadow sm:text-lg'
+
   return (
     <Page title={L('আমার কুইজ', 'My quizzes')} backTo="/play">
       <div className="flex flex-col gap-4 py-4">
-        <div className="flex flex-wrap items-center gap-3">
-          <Link to="/play/create" className={btnMain}>
-            <Plus /> {L('নতুন কুইজ', 'New quiz')}
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+          <Link to="/play/create" className={`${actionTile} bg-tiger text-white`}>
+            <Plus size={20} className="shrink-0" /> <span className="truncate">{L('নতুন কুইজ', 'New quiz')}</span>
           </Link>
-          <Link to="/play/create?template=1" className={btnSoft} data-new-template>
-            <LayoutTemplate /> {L('টেমপ্লেট থেকে নতুন কুইজ', 'New quiz from the template')}
+          <Link to="/play/create?template=1" className={`${actionTile} bg-white text-ink`} data-new-template>
+            <LayoutTemplate size={20} className="shrink-0 text-sky" /> <span className="truncate">{L('টেমপ্লেট থেকে', 'From template')}</span>
           </Link>
-          <Link to="/play/reports" className={btnSoft}>
-            <BarChart3 /> {L('আগের খেলার ফলাফল', 'Past games and reports')}
+          <Link to="/play/reports" className={`${actionTile} bg-white text-ink`}>
+            <BarChart3 size={20} className="shrink-0 text-grape" /> <span className="truncate">{L('আগের ফলাফল', 'Past games')}</span>
           </Link>
-          <Link to="/play/series" className={btnSoft}>
-            <Trophy /> {L('সিরিজ ও বোনাস', 'Series and bonus marks')}
+          <Link to="/play/series" className={`${actionTile} bg-white text-ink`}>
+            <Trophy size={20} className="shrink-0 text-leaf" /> <span className="truncate">{L('সিরিজ ও বোনাস', 'Series & bonus')}</span>
           </Link>
-          <label className="relative ml-auto min-w-56 flex-1 sm:flex-none">
-            <Search className="absolute top-1/2 left-3 -translate-y-1/2 text-ink/40" size={20} />
-            <input className={`${input} pl-10`} value={search} onChange={(e) => setSearch(e.target.value)} placeholder={L('খুঁজুন', 'Search')} aria-label={L('খুঁজুন', 'Search')} />
-          </label>
         </div>
-        {folders.length > 0 && (
-          <div className="flex flex-wrap gap-2" role="group" aria-label={L('ফোল্ডার', 'Folders')}>
-            {[null, ...folders].map((f) => (
-              <button
-                key={f ?? '*'}
-                onClick={() => setFolder(f)}
-                aria-pressed={folder === f}
-                className={`flex items-center gap-1 rounded-full px-4 py-1.5 text-lg font-bold shadow ${folder === f ? 'bg-sky text-white' : 'bg-white'}`}
+
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+          <label className="relative flex-1">
+            <Search className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-ink/40" size={20} />
+            <input className={`${input} pl-10`} value={search} onChange={(e) => setSearch(e.target.value)} placeholder={L('কুইজ খুঁজুন...', 'Search quizzes...')} aria-label={L('খুঁজুন', 'Search')} />
+          </label>
+          {folders.length > 0 && (
+            <label className="relative sm:w-64">
+              <Folder className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-ink/50" size={18} />
+              <select
+                className={`${input} appearance-none pr-10 pl-10 font-bold`}
+                value={folder ?? ''}
+                onChange={(e) => setFolder(e.target.value || null)}
+                aria-label={L('ফোল্ডার', 'Folders')}
               >
-                <Folder size={18} /> {f ?? L('সব', 'All')}
-              </button>
-            ))}
-          </div>
-        )}
+                <option value="">
+                  {L(`সব ফোল্ডার (${N(quizzes?.length ?? 0)})`, `All folders (${quizzes?.length ?? 0})`)}
+                </option>
+                {folders.map((f) => (
+                  <option key={f} value={f}>
+                    {f} ({N(folderCounts.get(f) ?? 0)})
+                  </option>
+                ))}
+              </select>
+              <ChevronDown className="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-ink/50" size={18} />
+            </label>
+          )}
+        </div>
         {error && (
           <p className="text-lg text-berry" role="alert">
             {error}

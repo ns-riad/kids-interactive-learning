@@ -2,7 +2,7 @@
  * /play/create and /play/edit/:id: the quiz editor. Questions on the left, the chosen question on
  * the right, settings, previews, undo/redo, autosave and imports (book lessons, CSV or Excel).
  */
-import { ArrowDown, ArrowUp, BookOpen, Check, Copy, Eye, FileSpreadsheet, LayoutTemplate, Play, Plus, Redo2, Save, Settings2, Trash2, Undo2, X } from 'lucide-react'
+import { ArrowDown, ArrowUp, ArrowUpDown, BarChart2, Binary, BookOpen, Calculator, Check, CheckCircle2, CheckSquare, ChevronDown, Cloud, Code2, Copy, Eye, FileSpreadsheet, FileText, FolderKanban, Hash, Keyboard, LayoutTemplate, Link2, MapPin, Minus, Play, Plus, Redo2, Save, Search, Settings2, SlidersHorizontal, TextCursorInput, ToggleLeft, Trash2, Undo2, Volume2, X, type LucideIcon } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Page } from '../../components/Page'
@@ -162,6 +162,35 @@ const TYPE_LABELS: Record<QType, [string, string]> = {
   numline: ['সংখ্যারেখা', 'Number line'],
   code: ['কোড (আউটপুট বা হারানো লাইন)', 'Code (output or missing line)'],
 }
+
+const TYPE_META: Record<QType, { icon: LucideIcon; hint: [string, string] }> = {
+  quiz: { icon: CheckCircle2, hint: ['২–৬টি বিকল্প, একটি সঠিক', '2–6 choices, one right'] },
+  multi: { icon: CheckSquare, hint: ['একাধিক সঠিক উত্তর বাছা যায়', 'Pick all right answers'] },
+  truefalse: { icon: ToggleLeft, hint: ['সত্য বা মিথ্যা দ্রুত বাছাই', 'Quick true or false'] },
+  poll: { icon: BarChart2, hint: ['নম্বর নেই, সবার মতামত দেখায়', 'No points, shows votes'] },
+  type: { icon: Keyboard, hint: ['ছোট শব্দ বা বাক্য লিখে উত্তর', 'Type a short text answer'] },
+  blanks: { icon: TextCursorInput, hint: ['বাক্যের ফাঁকা ঘর পূরণ করো', 'Fill missing words in text'] },
+  wordcloud: { icon: Cloud, hint: ['সবাই শব্দ লিখবে, মেঘ তৈরি হবে', 'Everyone types words'] },
+  open: { icon: FileText, hint: ['বড় লেখা, শেষে আপনি নম্বর দেবেন', 'Paragraph, teacher marks'] },
+  order: { icon: ArrowUpDown, hint: ['তালিকা সঠিক ক্রমে সাজাতে হবে', 'Arrange items in order'] },
+  match: { icon: Link2, hint: ['বাম ও ডান পাশের জোড়া মেলাও', 'Pair items from two sides'] },
+  classify: { icon: FolderKanban, hint: ['জিনিসগুলো সঠিক দলে ফেলো', 'Sort items into buckets'] },
+  pin: { icon: MapPin, hint: ['ছবির সঠিক জায়গায় ট্যাপ করো', 'Tap a spot on a picture'] },
+  audio: { icon: Volume2, hint: ['কথা শুনে সঠিক উত্তর বাছাই', 'Listen, then pick a choice'] },
+  number: { icon: Hash, hint: ['সঠিক সংখ্যা ও সীমা যাচাই', 'Exact number or range'] },
+  slider: { icon: SlidersHorizontal, hint: ['স্কেল টেনে আনুমানিক সংখ্যা', 'Slide along a number range'] },
+  numline: { icon: Minus, hint: ['সংখ্যারেখায় বিন্দু বসাও', 'Place a mark on a line'] },
+  expr: { icon: Calculator, hint: ['বীজগণিত বা যুক্তির রাশি', 'Algebra or logic formula'] },
+  truth: { icon: Binary, hint: ['লজিক গেটের সত্যক সারণি', 'Digital logic truth table'] },
+  code: { icon: Code2, hint: ['প্রোগ্রামের আউটপুট বা লাইন', 'Code output or missing line'] },
+}
+
+const TYPE_GROUPS: { id: string; title: [string, string]; types: QType[] }[] = [
+  { id: 'choice', title: ['পছন্দ ও দ্রুত', 'Choice & quick'], types: ['quiz', 'multi', 'truefalse', 'poll'] },
+  { id: 'words', title: ['শব্দ ও লেখা', 'Words & text'], types: ['type', 'blanks', 'wordcloud', 'open'] },
+  { id: 'interactive', title: ['ইন্টারঅ্যাক্টিভ ও ছবি', 'Interactive & media'], types: ['order', 'match', 'classify', 'pin', 'audio'] },
+  { id: 'stem', title: ['গণিত, যুক্তি ও কোড', 'Maths, logic & code'], types: ['number', 'slider', 'numline', 'expr', 'truth', 'code'] },
+]
 
 export function Editor() {
   const { L } = useT()
@@ -517,29 +546,129 @@ function EditorInner({ initial, isNew }: { initial: QuizDoc; isNew: boolean }) {
   )
 }
 
+function QuestionTypePickerModal({
+  title,
+  selected,
+  onPick,
+  onClose,
+}: {
+  title: string
+  selected?: QType
+  onPick: (t: QType) => void
+  onClose: () => void
+}) {
+  const { L } = useT()
+  const [query, setQuery] = useState('')
+  const [group, setGroup] = useState<string>('all')
+  const q = query.trim().toLowerCase()
+
+  const visibleGroups = TYPE_GROUPS.filter((g) => group === 'all' || g.id === group)
+    .map((g) => ({
+      ...g,
+      types: g.types.filter((t) => {
+        if (!q) return true
+        const [bn, en] = TYPE_LABELS[t]
+        const [hbn, hen] = TYPE_META[t].hint
+        return bn.toLowerCase().includes(q) || en.toLowerCase().includes(q) || hbn.toLowerCase().includes(q) || hen.toLowerCase().includes(q) || t.includes(q)
+      }),
+    }))
+    .filter((g) => g.types.length > 0)
+
+  return (
+    <Modal title={title} onClose={onClose} wide>
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-2.5">
+          <label className="relative">
+            <Search className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-ink/40" size={18} />
+            <input
+              className={`${input} pl-10`}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={L('প্রশ্নের ধরন খুঁজুন...', 'Search question types...')}
+              aria-label={L('প্রশ্নের ধরন খুঁজুন', 'Search question types')}
+            />
+          </label>
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label={L('বিভাগ', 'Categories')}>
+            <button
+              type="button"
+              onClick={() => setGroup('all')}
+              aria-pressed={group === 'all'}
+              className={`rounded-full px-3.5 py-1 text-sm font-bold transition-colors ${group === 'all' ? 'bg-sky text-white shadow' : 'bg-cream text-ink/80 hover:bg-cream/80'}`}
+            >
+              {L('সব', 'All')}
+            </button>
+            {TYPE_GROUPS.map((g) => (
+              <button
+                key={g.id}
+                type="button"
+                onClick={() => setGroup(g.id)}
+                aria-pressed={group === g.id}
+                className={`rounded-full px-3.5 py-1 text-sm font-bold transition-colors ${group === g.id ? 'bg-sky text-white shadow' : 'bg-cream text-ink/80 hover:bg-cream/80'}`}
+              >
+                {L(...g.title)}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {visibleGroups.length === 0 ? (
+          <p className="py-6 text-center text-lg text-ink/60">{L('এই নামে কোনো ধরন পাওয়া যায়নি।', 'No matching question types found.')}</p>
+        ) : (
+          <div className="flex flex-col gap-4">
+            {visibleGroups.map((g) => (
+              <section key={g.id}>
+                <h3 className="mb-2 text-xs font-extrabold tracking-wider text-ink/50 uppercase">{L(...g.title)}</h3>
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                  {g.types.map((t) => {
+                    const Icon = TYPE_META[t].icon
+                    const active = selected === t
+                    return (
+                      <button
+                        key={t}
+                        type="button"
+                        onClick={() => onPick(t)}
+                        aria-pressed={active}
+                        className={`flex items-start gap-3 rounded-2xl border-2 p-3 text-left transition-all ${
+                          active ? 'border-tiger bg-tiger/10 shadow-sm' : 'border-ink/10 bg-cream/40 hover:border-sky hover:bg-white hover:shadow-sm'
+                        }`}
+                      >
+                        <span className={`mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl ${active ? 'bg-tiger text-white' : 'bg-white text-tiger shadow-sm'}`}>
+                          <Icon size={18} />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-base font-extrabold leading-snug">{L(...TYPE_LABELS[t])}</span>
+                          <span className="mt-0.5 block text-xs leading-snug text-ink/65">{L(...TYPE_META[t].hint)}</span>
+                        </span>
+                      </button>
+                    )
+                  })}
+                </div>
+              </section>
+            ))}
+          </div>
+        )}
+      </div>
+    </Modal>
+  )
+}
+
 function AddMenu({ onAdd }: { onAdd: (t: QType) => void }) {
   const { L } = useT()
   const [open, setOpen] = useState(false)
   return (
-    <div className="relative">
-      <button className={`${btnMain} w-full`} onClick={() => setOpen((o) => !o)} aria-expanded={open}>
+    <div>
+      <button type="button" className={`${btnMain} w-full`} onClick={() => setOpen(true)} aria-expanded={open}>
         <Plus /> {L('প্রশ্ন যোগ করুন', 'Add question')}
       </button>
       {open && (
-        <div className="absolute z-20 mt-2 grid w-full gap-1 rounded-2xl bg-white p-2 shadow-xl">
-          {(Object.keys(TYPE_LABELS) as QType[]).map((t) => (
-            <button
-              key={t}
-              className="rounded-xl px-3 py-2 text-left text-lg hover:bg-cream"
-              onClick={() => {
-                onAdd(t)
-                setOpen(false)
-              }}
-            >
-              {L(...TYPE_LABELS[t])}
-            </button>
-          ))}
-        </div>
+        <QuestionTypePickerModal
+          title={L('নতুন প্রশ্ন যোগ করুন', 'Add a question')}
+          onPick={(t) => {
+            onAdd(t)
+            setOpen(false)
+          }}
+          onClose={() => setOpen(false)}
+        />
       )}
     </div>
   )
@@ -567,9 +696,11 @@ function QuestionForm({
   canDown: boolean
 }) {
   const { L, N } = useT()
+  const [pickingType, setPickingType] = useState(false)
   const set = <K extends keyof Question>(k: K, v: Question[K]) => onChange((x) => ({ ...x, [k]: v }))
   const hasOptions = ['quiz', 'multi', 'order', 'poll', 'audio'].includes(q.type)
   const choice = q.type === 'quiz' || q.type === 'audio'
+  const CurrentTypeIcon = TYPE_META[q.type].icon
 
   const changeType = (type: QType) =>
     onChange((x) => {
@@ -594,13 +725,29 @@ function QuestionForm({
     <section className={`${card} flex min-w-0 flex-col gap-4`}>
       <div className="flex flex-wrap items-center gap-2">
         <h2 className="text-2xl font-extrabold">{L(`প্রশ্ন ${N(n)}`, `Question ${n}`)}</h2>
-        <select className={`${input} w-auto min-w-0 max-w-full flex-1 sm:flex-none`} value={q.type} onChange={(e) => changeType(e.target.value as QType)} aria-label={L('প্রশ্নের ধরন', 'Question type')}>
-          {(Object.keys(TYPE_LABELS) as QType[]).map((t) => (
-            <option key={t} value={t}>
-              {L(...TYPE_LABELS[t])}
-            </option>
-          ))}
-        </select>
+        <button
+          type="button"
+          onClick={() => setPickingType(true)}
+          aria-label={L('প্রশ্নের ধরন', 'Question type')}
+          className="flex min-w-0 max-w-full flex-1 items-center justify-between gap-2 rounded-2xl border-2 border-ink/15 bg-cream/60 px-3 py-1.5 text-left text-base font-bold transition-colors hover:border-sky sm:flex-none"
+        >
+          <span className="flex min-w-0 items-center gap-2">
+            <CurrentTypeIcon size={18} className="shrink-0 text-tiger" />
+            <span className="truncate">{L(...TYPE_LABELS[q.type])}</span>
+          </span>
+          <ChevronDown size={18} className="shrink-0 text-ink/50" />
+        </button>
+        {pickingType && (
+          <QuestionTypePickerModal
+            title={L('প্রশ্নের ধরন বদলান', 'Change question type')}
+            selected={q.type}
+            onPick={(t) => {
+              changeType(t)
+              setPickingType(false)
+            }}
+            onClose={() => setPickingType(false)}
+          />
+        )}
         <span className="ml-auto flex gap-1">
           <button className="rounded-full bg-cream p-2 disabled:opacity-30" disabled={!canUp} onClick={() => onMove(-1)} aria-label={L('উপরে', 'Move up')}>
             <ArrowUp size={20} />

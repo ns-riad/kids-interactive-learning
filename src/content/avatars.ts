@@ -28,7 +28,7 @@ export const avatarEmoji: Record<AvatarId, string> = {
   peacock: '🦚',
   chick: '🐥',
   hamster: '🐹',
-  pig: '🐷',
+  deer: '🦌',
   cow: '🐮',
   horse: '🐴',
   zebra: '🦓',

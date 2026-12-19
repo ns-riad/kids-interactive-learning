@@ -72,7 +72,7 @@ export function AvatarPicker({ value, onDone, onClose }: { value: PictureChoice;
               <img src={v.photo} alt="" className="size-28 rounded-full object-cover shadow" />
             ) : (
               <span className="flex size-28 items-center justify-center rounded-full shadow" style={{ background: avatarBackground(v.color) }}>
-                <Emoji char={avatarEmoji[v.avatar]} size={76} />
+                <Emoji char={avatarEmoji[v.avatar] ?? avatarEmoji.cat} size={76} />
               </span>
             )}
           </div>

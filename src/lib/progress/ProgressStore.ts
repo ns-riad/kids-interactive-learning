@@ -36,7 +36,7 @@ export const avatarIds = [
   'peacock',
   'chick',
   'hamster',
-  'pig',
+  'deer',
   'cow',
   'horse',
   'zebra',
