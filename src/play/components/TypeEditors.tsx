@@ -1,15 +1,18 @@
 /**
  * Editor fields for the newer question types: fill in the blanks, number answer, matching pairs,
- * sorting into groups, pin on a picture, listen-and-answer, long answers, number lines and code. The quiz editor
- * shows the right one.
+ * sorting into groups, pin on a picture, listen-and-answer, long answers, number lines, code, slides and rating
+ * scales. The quiz editor shows the right one.
  */
 import { ImagePlus, Plus, Trash2, Volume2, X } from 'lucide-react'
 import { useState } from 'react'
 import { speak } from '../../lib/speech'
 import { useT } from '../../i18n/useT'
-import { GUIDE_LEN, MAX_IMAGE, maxOptions, OPEN_LEN, parseCloze, readNumber } from '../engine/questions'
-import type { Question } from '../engine/types'
+import { GUIDE_LEN, maxOptions, OPEN_LEN, parseCloze, readNumber } from '../engine/questions'
+import { SLIDE_KINDS, type Question } from '../engine/types'
+import { SCALE_MAX, SCALE_MIN, SCALE_WORD_LEN, SLIDE_BODY_LEN, SLIDE_STEP_LEN, SLIDE_STEPS } from '../engine/audience'
+import { SLIDE_ART, slideKindName } from './audienceText'
 import { PinBoard } from './NewTypes'
+import { shrinkImage } from './shrinkImage'
 import { lineProblems, lineText, readLineValue, type NumLine } from '../engine/numline'
 import { CODE_ANSWER_LEN, CODE_LANG_NAMES, CODE_LANGS, CODE_LEN, codeLines, publicCode, sameLine, sameOutput, missingLine, type CodeLang, type CodeMode } from '../engine/code'
 import { NumberLineBoard } from './NumberLine'
@@ -41,6 +44,10 @@ export function TypeFields({ q, onChange }: Props) {
       return <NumberLineFields q={q} onChange={onChange} />
     case 'code':
       return <CodeFields q={q} onChange={onChange} />
+    case 'slide':
+      return <SlideFields q={q} onChange={onChange} />
+    case 'rating':
+      return <ScaleFields q={q} onChange={onChange} />
     default:
       return null
   }
@@ -262,42 +269,6 @@ function ClassifyFields({ q, onChange }: Props) {
       </fieldset>
     </div>
   )
-}
-
-/** Shrinks a picture to at most 800 x 600 and saves it as a JPEG small enough for a Firestore document. */
-async function shrinkImage(file: File): Promise<string | null> {
-  const url = URL.createObjectURL(file)
-  try {
-    const img = await new Promise<HTMLImageElement>((ok, fail) => {
-      const i = new Image()
-      i.onload = () => ok(i)
-      i.onerror = fail
-      i.src = url
-    })
-    for (const [size, quality] of [
-      [800, 0.8],
-      [800, 0.6],
-      [640, 0.6],
-      [480, 0.55],
-      [360, 0.5],
-    ] as const) {
-      const scale = Math.min(1, size / img.width, (size * 0.75) / img.height)
-      const c = document.createElement('canvas')
-      c.width = Math.max(1, Math.round(img.width * scale))
-      c.height = Math.max(1, Math.round(img.height * scale))
-      const g = c.getContext('2d')!
-      g.fillStyle = '#ffffff'
-      g.fillRect(0, 0, c.width, c.height)
-      g.drawImage(img, 0, 0, c.width, c.height)
-      const data = c.toDataURL('image/jpeg', quality)
-      if (data.length <= MAX_IMAGE) return data
-    }
-    return null
-  } catch {
-    return null
-  } finally {
-    URL.revokeObjectURL(url)
-  }
 }
 
 function PinFields({ q, onChange }: Props) {
@@ -604,6 +575,134 @@ function CodeFields({ q, onChange }: Props) {
           {right ? L('এটি সঠিক ধরা হবে।', 'This would be marked right.') : L('এটি ভুল ধরা হবে।', 'This would be marked wrong.')}
         </p>
       )}
+    </div>
+  )
+}
+
+/** A slide: what kind it is, its text, the steps of a worked example and an optional picture. */
+function SlideFields({ q, onChange }: Props) {
+  const { L, N } = useT()
+  const [err, setErr] = useState('')
+  const s = q.slide ?? { kind: 'info' as const }
+  const steps = s.steps?.length ? s.steps : ['']
+  const setSteps = (f: (x: string[]) => string[]) => onChange((x) => ({ ...x, slide: { ...s, ...x.slide, steps: f(x.slide?.steps?.length ? x.slide.steps : ['']) } }))
+  return (
+    <div className="flex flex-col gap-3" data-slide-editor>
+      <div className="flex flex-col gap-2">
+        <span className="font-bold">{L('স্লাইডের ধরন', 'Kind of slide')}</span>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="radiogroup" aria-label={L('স্লাইডের ধরন', 'Kind of slide')}>
+          {SLIDE_KINDS.map((k) => {
+            const Icon = SLIDE_ART[k]
+            return (
+              <button
+                key={k}
+                role="radio"
+                aria-checked={s.kind === k}
+                onClick={() => onChange((x) => ({ ...x, slide: { ...s, ...x.slide, kind: k } }))}
+                className={`flex items-center gap-2 rounded-2xl border-2 px-3 py-2 text-left font-bold transition-colors ${s.kind === k ? 'border-tiger bg-tiger/10' : 'border-ink/10 bg-cream/40 hover:border-sky'}`}
+                data-slide-kind={k}
+              >
+                <Icon size={18} className="shrink-0 text-tiger" /> <span className="leading-snug">{slideKindName(L, k)}</span>
+              </button>
+            )
+          })}
+        </div>
+      </div>
+      <label className="flex flex-col gap-1 font-bold">
+        {s.kind === 'discussion' ? L('আলোচনার প্রশ্ন বা নির্দেশনা', 'Discussion prompt or instructions') : L('স্লাইডের লেখা', 'Slide text')}
+        <textarea
+          className={`${input} min-h-28 text-lg`}
+          value={s.body ?? ''}
+          maxLength={SLIDE_BODY_LEN}
+          onChange={(e) => onChange((x) => ({ ...x, slide: { ...s, ...x.slide, body: e.target.value } }))}
+          data-slide-body
+        />
+        <span className="text-sm font-normal text-ink/60">{L('গণিত চলে ($ চিহ্নের মাঝে)। নতুন লাইনে নতুন অনুচ্ছেদ।', 'Maths works (between $ signs). A new line starts a new paragraph.')}</span>
+      </label>
+      {s.kind === 'example' && (
+        <fieldset className="flex flex-col gap-2">
+          <legend className="mb-1 font-bold">{L('ধাপগুলো (উপস্থাপক একটি একটি করে দেখাবেন)', 'Steps (the presenter shows them one at a time)')}</legend>
+          {steps.map((t, i) => (
+            <div key={i} className="flex items-center gap-2">
+              <span className="w-8 text-center text-xl font-extrabold">{N(i + 1)}</span>
+              <input
+                className={`${input} min-w-0 flex-1`}
+                value={t}
+                maxLength={SLIDE_STEP_LEN}
+                onChange={(e) => setSteps((x) => x.map((y, j) => (j === i ? e.target.value : y)))}
+                aria-label={L(`ধাপ ${N(i + 1)}`, `Step ${i + 1}`)}
+                data-slide-step
+              />
+              {steps.length > 1 && (
+                <button className="shrink-0 rounded-full bg-cream p-1.5 text-berry" onClick={() => setSteps((x) => x.filter((_, j) => j !== i))} aria-label={L('ধাপটি মুছুন', 'Remove this step')}>
+                  <X size={18} />
+                </button>
+              )}
+            </div>
+          ))}
+          {steps.length < SLIDE_STEPS && (
+            <button className={`${btnSoft} self-start`} onClick={() => setSteps((x) => [...x, ''])} data-slide-step-add>
+              <Plus size={18} /> {L('আরেকটি ধাপ', 'Add a step')}
+            </button>
+          )}
+        </fieldset>
+      )}
+      <div className="flex flex-wrap items-center gap-2">
+        <label className={`${btnSoft} cursor-pointer`}>
+          <ImagePlus size={20} /> {q.image ? L('ছবি বদলান', 'Change picture') : L('ছবি যোগ করুন (ঐচ্ছিক)', 'Add a picture (optional)')}
+          <input
+            type="file"
+            accept="image/*"
+            className="sr-only"
+            onChange={async (e) => {
+              const f = e.target.files?.[0]
+              e.target.value = ''
+              if (!f) return
+              setErr('')
+              const data = await shrinkImage(f)
+              if (!data) return setErr(L('ছবিটি ব্যবহার করা গেল না। আরেকটি ছোট ছবি চেষ্টা করুন।', 'That picture could not be used. Try another, smaller one.'))
+              onChange((x) => ({ ...x, image: data }))
+            }}
+          />
+        </label>
+        {q.image && (
+          <button className={`${btnSoft} text-berry`} onClick={() => onChange((x) => ({ ...x, image: undefined }))}>
+            <X size={18} /> {L('ছবি সরান', 'Remove picture')}
+          </button>
+        )}
+      </div>
+      {err && <p className="text-berry">{err}</p>}
+      <p className="text-sm text-ink/60">{L('স্লাইডে উত্তর বা নম্বর নেই; উপস্থাপক "পরের" চাপলে খেলা এগোয়।', 'A slide has no answers or points; the game moves on when the presenter presses Next.')}</p>
+    </div>
+  )
+}
+
+/** A rating question: how far the scale goes and the words at its two ends. */
+function ScaleFields({ q, onChange }: Props) {
+  const { L, N } = useT()
+  const s = q.scale ?? { max: 5 }
+  const set = (patch: Partial<typeof s>) => onChange((x) => ({ ...x, scale: { ...s, ...x.scale, ...patch } }))
+  const sizes = Array.from({ length: SCALE_MAX - SCALE_MIN + 1 }, (_, i) => SCALE_MIN + i)
+  return (
+    <div className="grid gap-3 sm:grid-cols-3" data-scale-editor>
+      <label className="flex flex-col gap-1 font-bold">
+        {L('স্কেল ১ থেকে', 'Scale from 1 to')}
+        <select className={input} value={s.max} onChange={(e) => set({ max: Number(e.target.value) })} data-scale-max>
+          {sizes.map((n) => (
+            <option key={n} value={n}>
+              {N(n)}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="flex flex-col gap-1 font-bold">
+        {L('নিচের প্রান্তের শব্দ', 'Word at the low end')}
+        <input className={input} value={s.low ?? ''} maxLength={SCALE_WORD_LEN} onChange={(e) => set({ low: e.target.value || undefined })} placeholder={L('যেমন: একদম না', 'e.g. Not at all')} />
+      </label>
+      <label className="flex flex-col gap-1 font-bold">
+        {L('উপরের প্রান্তের শব্দ', 'Word at the high end')}
+        <input className={input} value={s.high ?? ''} maxLength={SCALE_WORD_LEN} onChange={(e) => set({ high: e.target.value || undefined })} placeholder={L('যেমন: খুব বেশি', 'e.g. Very much')} />
+      </label>
     </div>
   )
 }

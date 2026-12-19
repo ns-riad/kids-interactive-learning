@@ -133,11 +133,39 @@ progress and gradebook. Shared quiz libraries for a class or school. Parent view
   own gradebook shows it).
 - [ ] A public library (a catalogue any teacher can browse), with moderation (Phase 9).
 
-## Phase 8: presentations and AI
+## Phase 8: presentations and AI (done 2026-12-19)
 
 Slides between questions (information, story, worked example, discussion), presenter mode, audience interactions
 (rating, Likert, brainstorming), custom branding per game. An AI helper that drafts questions from a lesson; it
 needs a server or a paid API and the owner's decision.
+
+- [x] Slides as a question type: information, story, worked example and discussion, with a title, text (maths
+  works), an optional picture and up to 8 steps for a worked example. A slide opens at once (no countdown, no
+  timer, no answers, no points) and is left out of "Question n of m", the class journey and the reports
+  (2026-12-19).
+- [x] Worked examples: the presenter uncovers the steps one at a time; phones and the big screen follow
+  (`state.step`). Homework and solo practice show every step with a Continue button (2026-12-19).
+- [x] Presenter view on the host console (remembered on the device): speaker notes for what is showing, what
+  comes next, the time since the start, and keyboard control (Right arrow, Space, Page Down or Enter: start, next
+  step, end the question, next). Speaker notes can be written for any question; they are kept with the answer
+  key, never sent to players (2026-12-19).
+- [x] Audience questions, all without points: a rating scale (1 to 3..10, stars up to 5, words at both ends,
+  average and counts on the reveal), agree or disagree (five answers, counts and average) and brainstorming (up
+  to three short ideas each; alike ideas counted together; an idea wall). The answers fit the existing answer
+  rules, so no rules change (2026-12-19).
+- [x] Branding per game: a name, one of eight accent colours and a small logo (at most 40 KB, made smaller in the
+  browser), on the host lobby, the big screen and every phone; remembered with the host settings (2026-12-19).
+- [x] Draft with AI, free and without a key: the editor writes a request from a topic, a book lesson and the
+  teacher's own material (count, level, language, types); the teacher pastes it into any chat assistant and
+  pastes the CSV answer back, which goes through the spreadsheet import with a preview (2026-12-19).
+- [x] CSV and the template: slide, rating, agree-or-disagree and brainstorm rows, and a Notes column; the template
+  starts with a worked example slide (23 items) (2026-12-19).
+- [ ] Owner decision: a built-in AI helper that calls a model directly needs a paid API key kept on a server
+  (Cloud Functions need the paid Firebase plan) or another server. Until then the copy-and-paste helper stays.
+- [ ] Voting on brainstormed ideas (a second round where everyone votes for the best ideas).
+- [ ] More scales: other Likert wordings (how often, how important) and a 0 to 10 scale.
+- [ ] Presenter view on a second device (a phone as a remote) and slide transitions.
+- [ ] Import slides from a presentation file.
 
 ## Phase 9: analytics and administration
 

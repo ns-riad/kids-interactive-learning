@@ -288,8 +288,18 @@ const qs = (await getDocAdmin(`games/${gameId}`)).questions
 log('   questions:', qs.map((q) => q.type).join(', '))
 
 async function answer(p, q, k, right) {
-  await p.waitForFunction(() => document.querySelector('[data-option], [data-submit], input[type=range]'), { timeout: 20000 })
+  await p.waitForFunction(() => document.querySelector('[data-option], [data-submit], input[type=range], [data-rate], [data-likert]'), { timeout: 20000 })
   switch (q.type) {
+    case 'rating':
+      await p.$eval(`[data-rate="${right ? q.scale.max : 1}"]`, (b) => b.click())
+      return
+    case 'likert':
+      await p.$eval(`[data-likert="${right ? 4 : 0}"]`, (b) => b.click())
+      return
+    case 'brainstorm':
+      await setValue(p, '[data-idea="0"]', right ? 'Turn off fans' : 'Use daylight')
+      await p.$eval('[data-submit]', (b) => b.click())
+      return
     case 'quiz':
     case 'audio':
     case 'truefalse': {
@@ -431,6 +441,16 @@ const plan = [] // what each player did per question
 for (let qi = 0; qi < qs.length; qi++) {
   const q = qs[qi]
   log(`   question ${qi + 1}/${qs.length} (${q.type})`)
+  // A slide: no answers; it opens at once and the host moves on.
+  if (q.type === 'slide') {
+    await waitAttr(host, '[data-phase]', 'data-q', (v) => v === String(qi), 30000, `slide ${qi}`)
+    for (const p of players) await waitAttr(p, '[data-phase]', 'data-q', (v) => v === String(qi), 15000, `q=${qi}`)
+    for (const p of players) await p.waitForSelector('[data-player-slide]', { timeout: 15000 }).catch(() => fail(`${p.name}: the slide is not shown`))
+    await screenPage.waitForSelector('[data-slide]', { timeout: 15000 }).catch(() => fail('the big screen does not show the slide'))
+    plan.push([0, 1, 2].map(() => ({ right: false, skip: true })))
+    await host.click('[data-next]')
+    continue
+  }
   await waitAttr(host, '[data-phase]', 'data-phase', (v) => v === 'question', 30000, 'question')
   // 9. synchronised: everyone sees the same open question.
   for (const p of players) await waitAttr(p, '[data-phase]', 'data-q', (v) => v === String(qi), 15000, `q=${qi}`)
@@ -585,7 +605,8 @@ await waitAttr(host, '[data-phase]', 'data-phase', (v) => v === 'ended', 20000, 
 for (const p of players) await waitAttr(p, '[data-phase]', 'data-phase', (v) => v === 'ended', 15000, 'ended')
 await waitText(players[0], /অবস্থান|Place/)
 await check(true, '14. the game ended; players see their final place and the podium')
-await check((await attr(host, '[data-journey]', 'data-journey-stops')) === String(qs.length), `the journey ends with all ${qs.length} stops on the map`)
+const stops = qs.filter((q) => q.type !== 'slide').length
+await check((await attr(host, '[data-journey]', 'data-journey-stops')) === String(stops), `the journey ends with a stop for each of the ${stops} questions (slides have none)`)
 await host.screenshot({ path: OUT + '/host-end-journey.png', fullPage: true })
 const endGoal = await attr(host, '[data-class-goal]', 'data-goal-state')
 await check(['reached', 'behind'].includes(endGoal) && (await attr(players[0], '[data-class-goal]', 'data-goal-state')) === endGoal, `the class goal ends as "${endGoal}" on the host and the phones`)
@@ -647,7 +668,7 @@ const header = ws.getRow(1).values.slice(1)
 const col = (h) => header.indexOf(h) + 1
 const rowsX = []
 ws.eachRow((r, n) => n > 1 && rowsX.push(r))
-const scored = qs.map((q) => !['poll', 'wordcloud'].includes(q.type))
+const scored = qs.map((q) => !['poll', 'wordcloud', 'slide', 'rating', 'likert', 'brainstorm'].includes(q.type))
 for (const [i, nm] of names.entries()) {
   const sp = storedPlayers.find((p) => p.nickname === nm)
   const mine = storedAnswers.filter((a) => a.uid === sp.uid)

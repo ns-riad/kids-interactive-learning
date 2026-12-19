@@ -451,9 +451,54 @@ show as two even tiles from one shared `ScoreCard` in `src/play/components/ui.ts
 | Other suites | `test:e2e`, `test:e2e:teams`, `test:e2e:series`, `test:e2e:homework`, `test:e2e:template`, `test:e2e:rewards`: all passed |
 | Browser | Grown-ups page, join form, gradebook, collection and both library pages at 390 px and 1280 px in Bangla and English: no sideways scrolling, no page errors |
 
+## Presentations and AI (2026-12-19)
+
+- [x] 2026-12-19 Slides (Phase 8). A new question type `slide` with four kinds: information, story, worked
+  example and discussion. The editor has a "Slides & audience" group: kind, title, text, an optional picture,
+  and the steps of a worked example. A slide has no time, points or answers; in a live game it opens at once and
+  the host presses Next. Slides are not counted in "Question n of m", the class journey, the editor's numbering,
+  solo practice results or the report's question list.
+- [x] 2026-12-19 Worked examples step by step: the host's "Show the next step" (or the Right arrow) writes
+  `state.step`; phones and the big screen show the steps uncovered so far. The game reader keeps `state.step`
+  (an end-to-end test found it was being dropped). Homework and practice show all steps with Continue.
+- [x] 2026-12-19 Presenter view: a toggle on the host console (kept in `khelaghor.play.presenter`). Beside the
+  game it shows the speaker notes, what comes next, the time since the start and what the keyboard does now.
+  Right arrow, Space, Page Down and Enter (the keys presentation clickers send) start the game, uncover the next
+  step, end a question and move on; they are ignored while typing in a field. Speaker notes (up to 1000 letters)
+  can be written on any question and live in the answer key (`secret/key`), so players never receive them.
+- [x] 2026-12-19 Audience questions without points: `rating` (1 to 3..10, stars up to 5, numbers above, words at
+  both ends), `likert` (strongly disagree to strongly agree) and `brainstorm` (up to three ideas of 40 letters).
+  The reveal shows counts and the average for the scales, and an idea wall for brainstorming (alike ideas
+  counted once per player, most frequent first, at most 60 shown). Reports show the same; exports list the
+  answers. All three fit the existing answer rules.
+- [x] 2026-12-19 Branding: in the host setup, "Your own name and colour": a name (40 letters), one of eight colours
+  dark enough for white text and an optional logo, shrunk in the browser to at most 40 KB (PNG, JPEG or WebP data
+  only). It is checked again when the game is made and shows on the host lobby, the big screen and the phones.
+- [x] 2026-12-19 Draft with AI (no key, no server): the editor's "Draft with AI" panel takes a topic, a book
+  lesson (its text, the book's own questions and the teacher tips), the teacher's own material, how many, the
+  level (early years to university), the language and the types (quiz, multi-select, true or false, typed,
+  number, order, matching, slides). It writes a request with a short CSV header, rules and example rows; the
+  teacher copies it into any chat assistant and pastes the answer back. The answer is read with chatter and code
+  fences dropped, imported like a spreadsheet, previewed with any problems by row, and added for checking.
+  Code: `src/play/engine/aiPrompt.ts`.
+- [x] 2026-12-19 CSV: slide rows (kind in Unit, text in Text, steps in the options), rating rows (Max, end words in
+  Option 1 and 2), likert and brainstorm rows, and a Notes column for any row. The template has 23 items.
+
+### Verification: presentations and AI (2026-12-19)
+
+| Check | Result |
+|---|---|
+| Unit tests | `audience.test.ts` 16 passed (slide checks and steps, no points and no notes for players, numbering without slides, scale checks, valid answers and their text, counts and averages, ideas cleaned and counted, branding cleaned, the drafting request, reading an answer with chatter and fences, example rows import cleanly); 418 passed in all |
+| Rules tests | 67 passed (no rules change) |
+| End-to-end (`npm run test:e2e:presentation`) | Passed: a pasted assistant answer becomes 4 complete items; a quiz with a worked example, a question with notes, a rating, an agree-or-disagree and a brainstorm is hosted with a name and colour; the brand shows on the lobby, the phone (in the chosen colour) and the big screen; the slide opens without a countdown and shows one step; the presenter view shows the notes and what comes next; the Right arrow and the button uncover the steps on the phone and the big screen; the question's notes never reach the phone; the rating reveal shows "3 of 4"; the idea wall shows both ideas; the last Right arrow ends the game; the report leaves the slide out and shows the scale and the ideas |
+| Other suites | `test:e2e` (now plays the template's slides, rating, agree-or-disagree and brainstorm too), `test:e2e:teams`, `test:e2e:series`, `test:e2e:homework`, `test:e2e:template` (23 items), `test:e2e:rewards`, `test:e2e:family`: all passed |
+| Browser | Editor (slide and rating fields, Draft with AI), host setup with branding, host console with the presenter view, phone (slide, rating, agree or disagree, brainstorm) and big screen at 390 px and 1280 px in Bangla and English: no clipped Bangla, no page errors; the stars now fit one row on a phone |
+
 ## Next
 
-Phase 8 (presentations and AI). Phase 7 leftovers: live-quiz questions in the spaced-repetition review, solo
-practice from a team library, a class roster per game. Phase 6 leftover: badges from homework and solo practice.
-Phase 5 leftovers: a code block on other question types, and the other learning
-labs (reading, language, science, chess, social and emotional learning). See `IMPLEMENTATION_PLAN.md`.
+Phase 9 (analytics and administration). Phase 8 leftovers: the owner's decision on a built-in AI helper (paid API
+on a server), voting on brainstormed ideas, more scales, a phone as a presenter remote. Phase 7 leftovers:
+live-quiz questions in the spaced-repetition review, solo practice from a team library, a class roster per game.
+Phase 6 leftover: badges from homework and solo practice. Phase 5 leftovers: a code block on other question
+types, and the other learning labs (reading, language, science, chess, social and emotional learning). See
+`IMPLEMENTATION_PLAN.md`.

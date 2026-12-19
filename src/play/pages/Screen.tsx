@@ -17,6 +17,8 @@ import { JourneyMap } from '../components/Journey'
 import { playerRows, RaceTrack, teamRows } from '../components/Race'
 import { maxScore } from '../engine/score'
 import { TeamDot, TeamStandings, TeamWinner } from '../components/Teams'
+import { BrandBar } from '../components/Audience'
+import { questionCount, questionNo } from '../engine/audience'
 
 export function Screen() {
   const { L } = useT()
@@ -52,7 +54,7 @@ function BigScreen() {
   const journey = (ended: boolean, big = true) =>
     g.game.journey && board?.path && (ended || board.q === q) ? (
       <div className="mx-auto w-full max-w-4xl">
-        <JourneyMap path={board.path} total={g.questions.length} per={10} ended={ended} big={big} world={g.game.world} />
+        <JourneyMap path={board.path} total={questionCount(g.questions)} per={10} ended={ended} big={big} world={g.game.world} />
       </div>
     ) : null
   const goal = (ended: boolean, big = true) =>
@@ -62,6 +64,8 @@ function BigScreen() {
       </div>
     ) : null
   const question = g.questions[q]
+  const slide = question?.type === 'slide'
+  const no = questionNo(g.questions, q)
   const link = joinUrl(g.pin)
   let body
   if (phase === 'lobby')
@@ -93,16 +97,17 @@ function BigScreen() {
   else if (phase === 'countdown')
     body = (
       <Center>
-        <p className="text-7xl font-extrabold">{L(`প্রশ্ন ${N(q + 1)}`, `Question ${q + 1}`)}</p>
+        <p className="text-7xl font-extrabold">{L(`প্রশ্ন ${N(no)}`, `Question ${no}`)}</p>
         <p className="text-4xl">{L('তৈরি হও!', 'Get ready!')}</p>
       </Center>
     )
+  else if (slide && (phase === 'question' || phase === 'paused' || phase === 'locked' || phase === 'reveal')) body = <QuestionView q={question} step={g.state.step} big />
   else if ((phase === 'question' || phase === 'paused' || phase === 'locked') && question)
     body = (
       <div className="flex flex-col gap-6">
         <div className="flex items-center justify-between">
           <span className="text-3xl font-bold">
-            {N(q + 1)} / {N(g.questions.length)}
+            {N(no)} / {N(questionCount(g.questions))}
           </span>
           <TimerRing left={timeLeft(g.state, serverNow())} total={question.time ? question.time * 1000 : null} size={120} />
           <span className="text-3xl font-bold">
@@ -162,6 +167,11 @@ function BigScreen() {
       >
         <Maximize />
       </button>
+      {g.game.brand ? (
+        <div className="mx-auto mb-6 max-w-4xl">
+          <BrandBar brand={g.game.brand} big />
+        </div>
+      ) : null}
       <h1 className="mb-6 text-center text-3xl font-extrabold text-ink/60">{g.title}</h1>
       {body}
     </div>

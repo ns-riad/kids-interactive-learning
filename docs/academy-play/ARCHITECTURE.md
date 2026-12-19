@@ -23,6 +23,8 @@ timer; the host gets live results and, afterwards, a full report with CSV, Excel
 | `src/play/components/` | Shared UI: answer tiles and inputs, question view, timer, charts, leaderboard, podium, QR code, host setup dialog, sign-in gate. `NewTypes.tsx` has the player, host and report views of the Phase 2b types and `TypeEditors.tsx` their editor fields. |
 | `src/play/pages/` | One file per screen (see below). |
 | `src/play/PlayRoutes.tsx` | Routes under `/play`, loaded lazily from `src/App.tsx`. |
+| `src/play/engine/audience.ts`, `src/play/engine/aiPrompt.ts` | Phase 8 logic: slide and scale checks, worked-example steps, idea counting, branding, numbering without slides; the drafting request and reading an assistant's answer. |
+| `src/play/components/Audience.tsx`, `Presenter.tsx`, `presenterKeys.ts`, `shrinkImage.ts` | Slide view, rating, agree-or-disagree and brainstorm pads and results, brand bar; the presenter panel and its keyboard control; picture shrinking shared by pin questions, slides and logos. |
 | `src/play/learner.ts` | The only bridge to the site's learner profiles (saving live results to a learner); a standalone site would replace it. |
 | `tests/rules/` | Firestore rules tests (emulator). |
 | `tests/e2e/` | The end-to-end classroom test (emulator and Chrome). |

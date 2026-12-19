@@ -35,6 +35,10 @@ const typeName: Record<QType, string> = {
   truth: 'Truth table',
   numline: 'Number line',
   code: 'Code',
+  slide: 'Slide',
+  rating: 'Rating',
+  likert: 'Agree or disagree',
+  brainstorm: 'Brainstorm',
 }
 
 /** Per-part results of a many-part question, e.g. "Blank 1: 80%; Blank 2: 40%". */
@@ -190,25 +194,27 @@ export function reportTables(g: GameDoc, r: Report): Table[] {
       col('Right per part', 'text', 30),
       col('Source lesson', 'text', 16),
     ],
-    rows: r.questions.map((q) => [
-      q.q + 1,
-      promptText(q.question),
-      typeName[q.question.type],
-      q.correctText,
-      q.answered,
-      SCORED[q.question.type] ? round1(q.correctPct) : null,
-      SCORED[q.question.type] ? round1(q.wrongPct) : null,
-      round1(q.unansweredPct),
-      sec(q.avgMs),
-      sec(q.minMs),
-      sec(q.maxMs),
-      q.difficulty,
-      q.commonWrong.map((w) => `${w.text} (${w.n})`).join('; '),
-      q.pointsAwarded,
-      `${q.partial.full} / ${q.partial.part} / ${q.partial.none}`,
-      partsText(q),
-      q.question.source?.lessonId ?? '',
-    ]),
+    rows: r.questions
+      .filter((q) => q.question.type !== 'slide')
+      .map((q) => [
+        q.q + 1,
+        promptText(q.question),
+        typeName[q.question.type],
+        q.correctText,
+        q.answered,
+        SCORED[q.question.type] ? round1(q.correctPct) : null,
+        SCORED[q.question.type] ? round1(q.wrongPct) : null,
+        round1(q.unansweredPct),
+        sec(q.avgMs),
+        sec(q.minMs),
+        sec(q.maxMs),
+        q.difficulty,
+        q.commonWrong.map((w) => `${w.text} (${w.n})`).join('; '),
+        q.pointsAwarded,
+        `${q.partial.full} / ${q.partial.part} / ${q.partial.none}`,
+        partsText(q),
+        q.question.source?.lessonId ?? '',
+      ]),
   }
 
   const nick = new Map(r.players.map((p) => [p.uid, p.nickname]))

@@ -4,7 +4,28 @@
  * The host's browser runs the game's steps; the server's clock and the security rules keep it fair.
  */
 import { BadgeHighlights, PlayerAvatar } from '../components/Rewards'
-import { BarChart3, Check, Copy, FastForward, Flag, Lock, LockOpen, Monitor, Pause, Play, Plus, RotateCcw, SkipForward, Square, Trophy, UserCheck, UserX, Users } from 'lucide-react'
+import {
+  BarChart3,
+  Check,
+  Copy,
+  FastForward,
+  Flag,
+  ListPlus,
+  Lock,
+  LockOpen,
+  Monitor,
+  NotebookText,
+  Pause,
+  Play,
+  Plus,
+  RotateCcw,
+  SkipForward,
+  Square,
+  Trophy,
+  UserCheck,
+  UserX,
+  Users,
+} from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Page } from '../../components/Page'
@@ -22,6 +43,10 @@ import { btnMain, btnSoft, card, Center, Leaderboard, Podium, QrCode, TimerRing,
 import { useHostGame } from '../components/useHostGame'
 import { joinUrl } from '../engine/names'
 import type { Player } from '../engine/types'
+import { BrandBar } from '../components/Audience'
+import { PresenterPanel } from '../components/Presenter'
+import { usePresenterKeys } from '../components/presenterKeys'
+import { questionCount, questionNo, stepsLeft } from '../engine/audience'
 import {
   addTime,
   closeHomework,
@@ -36,6 +61,7 @@ import {
   resumeQuestion,
   revealQuestion,
   setPlayer,
+  showStep,
   timeLeft,
   updateGame,
   type GameDoc,
@@ -81,6 +107,15 @@ function Console() {
   const phase = g?.state.phase
   const q = g?.state.q ?? 0
   const left = g ? timeLeft(g.state, serverNow()) : null
+  const slide = g?.questions[q]?.type === 'slide'
+  // Presenter mode: speaker notes, what comes next and keyboard control on this screen (remembered here).
+  const [presenter, setPresenter] = useState(() => localStorage.getItem('khelaghor.play.presenter') === '1')
+  const togglePresenter = () => {
+    localStorage.setItem('khelaghor.play.presenter', presenter ? '0' : '1')
+    setPresenter(!presenter)
+  }
+  const primaryRef = useRef<(() => void) | null>(null)
+  usePresenterKeys(presenter ? () => primaryRef.current?.() : null)
 
   // Countdown: open the question after 3 seconds.
   useEffect(() => {
@@ -95,7 +130,7 @@ function Console() {
   const timeUp = left !== null && left <= 0
   useEffect(() => {
     if (!g) return
-    if (phase === 'question' && (timeUp || allIn)) run(`lock-${q}`, () => lockQuestion(g, serverNow()))
+    if (phase === 'question' && !slide && (timeUp || allIn)) run(`lock-${q}`, () => lockQuestion(g, serverNow()))
     if (phase === 'locked' && keys) {
       // A short wait lets the last answers the server accepted arrive here.
       run(`reveal-${q}`, () => new Promise((r) => setTimeout(r, 1200)).then(() => revealQuestion(g, keys, latest.current.players, latest.current.answers)))
@@ -132,11 +167,39 @@ function Console() {
   if (g.mode === 'homework') return <HomeworkConsole g={g} h={h} />
 
   const last = q >= g.questions.length - 1
+  // A slide opens at once; a question gets the "get ready" countdown first.
+  function go(i: number, extra: Record<string, unknown> = {}) {
+    if (!g) return
+    if (g.questions[i]?.type === 'slide')
+      run(`open-${i}`, async () => {
+        if (Object.keys(extra).length) await updateGame(g.id, extra)
+        await openQuestion(g, i)
+      })
+    else run(`count-${i}`, () => updateGame(g.id, { 'state.phase': 'countdown', 'state.q': i, reveal: null, ...extra }))
+  }
   function next() {
     if (!g) return
     if (last) run('end', () => endGame(g, keys ?? [], latest.current.players, latest.current.answers))
-    else run(`count-${q + 1}`, () => updateGame(g.id, { 'state.phase': 'countdown', 'state.q': q + 1, reveal: null }))
+    else go(q + 1)
   }
+  const step = g.state.step ?? 0
+  const more = slide ? stepsLeft(g.questions[q]?.slide, step) : 0
+  const nextStep = () => run(`step-${q}-${step + 1}`, () => showStep(g, step + 1))
+  const start = () => go(0, { locked: !g.game.lateJoin })
+  // What the presenter's Right arrow or Space does now.
+  const primary: { label: string; act: () => void } | null =
+    phase === 'lobby' && active.length
+      ? { label: L('শুরু', 'start'), act: start }
+      : phase === 'question' && slide
+        ? more
+          ? { label: L('পরের ধাপ', 'next step'), act: nextStep }
+          : { label: last ? L('ফলাফল', 'final results') : L('এগোও', 'next'), act: next }
+        : (phase === 'question' || phase === 'paused') && !slide
+          ? { label: L('প্রশ্ন শেষ', 'end question'), act: () => run(`lock-${q}`, () => lockQuestion(g, serverNow())) }
+          : phase === 'reveal' || phase === 'leaderboard'
+            ? { label: last ? L('ফলাফল', 'final results') : L('এগোও', 'next'), act: next }
+            : null
+  primaryRef.current = primary?.act ?? null
   const link = joinUrl(g.pin)
   const question = g.questions[q]
   const waiting = players.filter((p) => !p.approved && !p.removed)
@@ -152,6 +215,11 @@ function Console() {
       <button className={btnSoft} onClick={() => window.open(`${import.meta.env.BASE_URL}#/play/screen/${g.id}`, 'khelaghor-screen', 'popup')}>
         <Monitor size={20} /> {L('বড় পর্দা খুলুন', 'Open big screen')}
       </button>
+      {phase !== 'ended' && (
+        <button className={`${btnSoft} ${presenter ? 'bg-grape! text-white!' : ''}`} onClick={togglePresenter} aria-pressed={presenter} data-presenter-toggle>
+          <NotebookText size={20} /> {L('উপস্থাপকের দৃশ্য', 'Presenter view')}
+        </button>
+      )}
       {phase !== 'ended' && phase !== 'lobby' && (
         <button
           className={`${btnSoft} text-berry`}
@@ -174,7 +242,7 @@ function Console() {
   const journey = (ended: boolean) =>
     g.game.journey && board?.path && (ended || board.q === q) ? (
       <div className="mx-auto w-full max-w-3xl">
-        <JourneyMap path={board.path} total={g.questions.length} per={8} ended={ended} world={g.game.world} />
+        <JourneyMap path={board.path} total={questionCount(g.questions)} per={8} ended={ended} world={g.game.world} />
       </div>
     ) : null
 
@@ -183,6 +251,7 @@ function Console() {
     body = (
       <div className="grid gap-4 md:grid-cols-[auto_1fr]">
         <section className={`${card} flex flex-col items-center gap-3 text-center`}>
+          <BrandBar brand={g.game.brand} />
           <p className="text-lg">{L('যোগ দিতে স্ক্যান করুন বা', 'Scan to join, or go to')}</p>
           <QrCode text={link} size={240} />
           <p className="max-w-60 text-sm break-all text-ink/70">{link.replace(/\/#\/play\/join\/\d+$/, '/#/play')}</p>
@@ -204,11 +273,7 @@ function Console() {
             <button className={btnSoft} onClick={() => run(`lobby-${g.locked}-${Date.now()}`, () => updateGame(g.id, { locked: !g.locked }))} aria-pressed={g.locked}>
               {g.locked ? <Lock size={20} /> : <LockOpen size={20} />} {g.locked ? L('বন্ধ', 'Locked') : L('খোলা', 'Open')}
             </button>
-            <button
-              className={`${btnMain} text-xl`}
-              disabled={!active.length}
-              onClick={() => run('start', () => updateGame(g.id, { 'state.phase': 'countdown', 'state.q': 0, locked: !g.game.lateJoin }))}
-            >
+            <button className={`${btnMain} text-xl`} disabled={!active.length} onClick={start} data-start>
               <Play /> {L('শুরু করুন', 'Start')}
             </button>
           </div>
@@ -222,15 +287,33 @@ function Console() {
   } else if (phase === 'countdown') {
     body = (
       <Center>
-        <p className="text-5xl font-extrabold">{L(`প্রশ্ন ${N(q + 1)}`, `Question ${q + 1}`)}</p>
+        <p className="text-5xl font-extrabold">{L(`প্রশ্ন ${N(questionNo(g.questions, q))}`, `Question ${questionNo(g.questions, q)}`)}</p>
         <p className="text-2xl">{L('তৈরি হোন...', 'Get ready...')}</p>
       </Center>
+    )
+  } else if (phase === 'question' && question && slide) {
+    body = (
+      <div className="flex flex-col gap-4">
+        <QuestionView q={question} step={step} />
+        <div className="flex flex-wrap justify-center gap-2">
+          {more > 0 && (
+            <button className={btnSoft} onClick={nextStep} data-next-step>
+              <ListPlus size={20} /> {L('পরের ধাপ দেখান', 'Show the next step')}
+            </button>
+          )}
+          <button className={btnMain} onClick={next} data-next>
+            {last ? <Flag size={20} /> : <FastForward size={20} />} {last ? L('ফলাফল', 'Final results') : L('এগিয়ে যান', 'Next')}
+          </button>
+        </div>
+      </div>
     )
   } else if ((phase === 'question' || phase === 'paused' || phase === 'locked') && question) {
     body = (
       <div className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center gap-3">
-          <span className="text-xl font-bold">{L(`প্রশ্ন ${N(q + 1)} / ${N(g.questions.length)}`, `Question ${q + 1} of ${g.questions.length}`)}</span>
+          <span className="text-xl font-bold">
+            {L(`প্রশ্ন ${N(questionNo(g.questions, q))} / ${N(questionCount(g.questions))}`, `Question ${questionNo(g.questions, q)} of ${questionCount(g.questions)}`)}
+          </span>
           <span className="rounded-2xl bg-white px-4 py-2 text-xl font-bold shadow" aria-live="polite">
             {L(`${N(answeredNow)} / ${N(active.length)} উত্তর`, `${answeredNow} of ${active.length} answered`)}
           </span>
@@ -363,7 +446,22 @@ function Console() {
           </p>
         )}
         {!keys && phase !== 'lobby' && <p className="text-berry">{L('উত্তরপত্র লোড হচ্ছে...', 'Loading the answer key...')}</p>}
-        {body}
+        {presenter && phase !== 'lobby' && phase !== 'ended' ? (
+          <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
+            <div className="min-w-0">{body}</div>
+            <PresenterPanel
+              notes={keys?.[q]?.notes}
+              next={g.questions[q + 1]}
+              all={g.questions}
+              index={q}
+              startedAt={g.logs.length ? Math.min(...g.logs.map((l) => l.startedAt)) : (g.qStartedAt ?? null)}
+              now={serverNow()}
+              action={primary?.label ?? null}
+            />
+          </div>
+        ) : (
+          body
+        )}
       </div>
     </Page>
   )

@@ -21,6 +21,8 @@ import { buildReport, pointsFor, responseMs } from '../engine/score'
 import type { Answer, AnswerValue, QuizDoc } from '../engine/types'
 import { getQuiz } from '../firebase/api'
 import { MathText } from '../components/MathText'
+import { SlideView } from '../components/Audience'
+import { questionCount, questionNo } from '../engine/audience'
 
 export function Practice() {
   const { L } = useT()
@@ -138,45 +140,56 @@ function PracticeRun({ quiz }: { quiz: QuizDoc }) {
           {me.pending > 0 && <p className="text-lg text-ink/70">{L(`${N(me.pending)}টি বড় উত্তরে নম্বর দেওয়া হয়নি`, `${me.pending} long ${me.pending === 1 ? 'answer' : 'answers'} not marked`)}</p>}
         </section>
         <ol className="flex flex-col gap-2">
-          {report.questions.map((r) => {
-            const a = report.answers.find((x) => x.q === r.q)
-            return (
-              <li key={r.q} className="flex items-start gap-3 rounded-2xl bg-white p-3 shadow-sm">
-                {a?.pending ? (
-                  <NotebookPen className="shrink-0 text-sky" />
-                ) : a?.correct ? (
-                  <CheckCircle2 className="shrink-0 text-leaf" />
-                ) : a?.answered && a.points > 0 ? (
-                  <CheckCircle2 className="shrink-0 text-sun" />
-                ) : (
-                  <XCircle className="shrink-0 text-berry" />
-                )}
-                <span className="min-w-0 flex-1">
-                  <b className="block break-words">
-                    {N(r.q + 1)}. {r.question.prompt || r.question.segments?.join('___')}
-                  </b>
-                  {a?.answered && (
-                    <span className="block break-words text-ink/70">
-                      {L('তোমার উত্তর', 'Your answer')}: {a.text}
-                    </span>
+          {report.questions
+            .filter((r) => r.question.type !== 'slide')
+            .map((r) => {
+              const a = report.answers.find((x) => x.q === r.q)
+              return (
+                <li key={r.q} className="flex items-start gap-3 rounded-2xl bg-white p-3 shadow-sm">
+                  {a?.pending ? (
+                    <NotebookPen className="shrink-0 text-sky" />
+                  ) : a?.correct ? (
+                    <CheckCircle2 className="shrink-0 text-leaf" />
+                  ) : a?.answered && a.points > 0 ? (
+                    <CheckCircle2 className="shrink-0 text-sun" />
+                  ) : (
+                    <XCircle className="shrink-0 text-berry" />
                   )}
-                  {r.correctText && (
-                    <span className="block break-words text-leaf">
-                      {r.question.type === 'open' ? L('ভালো উত্তরে থাকে', 'A good answer says') : L('সঠিক উত্তর', 'Right answer')}: {r.correctText}
-                    </span>
-                  )}
-                </span>
-                <span className="shrink-0 font-bold">{N(a?.points ?? 0)}</span>
-              </li>
-            )
-          })}
+                  <span className="min-w-0 flex-1">
+                    <b className="block break-words">
+                      {N(questionNo(round.questions, r.q))}. {r.question.prompt || r.question.segments?.join('___')}
+                    </b>
+                    {a?.answered && (
+                      <span className="block break-words text-ink/70">
+                        {L('তোমার উত্তর', 'Your answer')}: {a.text}
+                      </span>
+                    )}
+                    {r.correctText && (
+                      <span className="block break-words text-leaf">
+                        {r.question.type === 'open' ? L('ভালো উত্তরে থাকে', 'A good answer says') : L('সঠিক উত্তর', 'Right answer')}: {r.correctText}
+                      </span>
+                    )}
+                  </span>
+                  <span className="shrink-0 font-bold">{N(a?.points ?? 0)}</span>
+                </li>
+              )
+            })}
         </ol>
         <button className={`${btnMain} self-center`} onClick={again}>
           <RotateCcw /> {L('আবার অনুশীলন', 'Practise again')}
         </button>
       </div>
     )
-  } else if (shown) {
+  } else if (q.type === 'slide')
+    body = (
+      <div className="flex flex-col items-center gap-4 py-4" data-practice-slide>
+        <SlideView q={q} all />
+        <button data-next className={`${btnMain} text-2xl`} onClick={next}>
+          <FastForward /> {i + 1 >= total ? L('ফলাফল', 'Results') : L('এগিয়ে চলো', 'Continue')}
+        </button>
+      </div>
+    )
+  else if (shown) {
     const open = q.type === 'open'
     const self = selfMarks[i]
     const waiting = open && shown.value !== undefined && self === undefined
@@ -276,7 +289,7 @@ function PracticeRun({ quiz }: { quiz: QuizDoc }) {
       <div className="flex flex-col gap-4 py-4">
         <div className="flex items-center justify-between gap-3">
           <span className="rounded-full bg-white px-4 py-1 text-lg font-bold shadow">
-            {N(i + 1)} / {N(total)}
+            {N(questionNo(round.questions, i))} / {N(questionCount(round.questions))}
           </span>
           <TimerRing left={left} total={limit} size={72} />
         </div>

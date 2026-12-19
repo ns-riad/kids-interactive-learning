@@ -114,7 +114,7 @@ await host.click('[data-new-template]')
 await host.waitForSelector('[data-template-open]', { timeout: 20000 })
 await sleep(500)
 const items = await host.$$eval('aside ol li', (l) => l.map((x) => ({ text: x.textContent, bad: !!x.querySelector('.bg-berry') })))
-await check(items.length === 19 && items.every((x) => !x.bad), `the template has 19 questions, one of every type, all complete (${items.length})`)
+await check(items.length === 23 && items.every((x) => !x.bad), `the template has 23 items (a slide and 22 questions), one of every type, all complete (${items.length})`)
 await host.screenshot({ path: OUT + '/template-editor.png', fullPage: true })
 
 log('2. maths in the question text')

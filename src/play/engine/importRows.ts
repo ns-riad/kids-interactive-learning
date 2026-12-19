@@ -20,12 +20,17 @@
  * code: Text is the program, Unit its language (python, c, java, javascript, verilog or text). With a line number
  * (from 1) in Answer, players write that left-out line and Accepted may list other lines that count, split by |;
  * otherwise Accepted is what the program prints.
+ * slide (or info, story, example, discussion): the title in Question, the text in Text, the kind in Unit (info,
+ * story, example or discussion); a worked example lists its steps in Option 1..8. No answers, no time.
+ * rating: Max is the top of the scale (3 to 10, 5 if empty); Option 1 and Option 2 are the words at the two ends.
+ * likert (agree or disagree): the statement in Question. brainstorm: the question; players send up to 3 ideas.
+ * Notes (any type): speaker notes for the presenter, never shown to players.
  */
 import { importOrReload } from '../../lib/newVersion'
 import { blankQuestion, TRUE_FALSE, validate } from './questions'
 import { CODE_LANGS, type CodeLang } from './code'
 import { readLineValue } from './numline'
-import type { PointsMode, QType, Question } from './types'
+import { SLIDE_KINDS, type PointsMode, type QType, type Question, type SlideKind } from './types'
 
 export const TEMPLATE_HEADERS = [
   'Type',
@@ -59,6 +64,7 @@ export const TEMPLATE_HEADERS = [
   'Pin Y',
   'Pin size',
   'Guide',
+  'Notes',
 ]
 
 export const TEMPLATE_ROWS: string[][] = [
@@ -81,6 +87,44 @@ export const TEMPLATE_ROWS: string[][] = [
   ['truth', 'Write an expression for this table', '', '', '', '', '', '', '', '60', 'standard', 'A xor B', '', '', '', '', '', '', '', '', '', '', 'write'],
   ['numline', 'Place 1/2 on the number line', '', '', '', '', '', '', '', '30', 'standard', '', '', '', '0', '2', '1/4', '1/2', '0', '', '', '', 'fractions'],
   ['code', 'What does this program print?', '', '', '', '', '', '', '', '60', 'standard', '6', '', '', '', '', '', '', '', '', '', 'x = 2\nprint(x * 3)', 'python'],
+  [
+    'slide',
+    'Why do we round numbers?',
+    '',
+    '',
+    '',
+    '',
+    '',
+    '',
+    '',
+    '',
+    'none',
+    '',
+    '',
+    '',
+    '',
+    '',
+    '',
+    '',
+    '',
+    '',
+    '',
+    'Rounding makes numbers easier to say, compare and work with in your head.',
+    'info',
+    '',
+    '',
+    '',
+    '',
+    '',
+    '',
+    '',
+    '',
+    'Ask for an everyday example first.',
+  ],
+  ['slide', 'Worked example: 25% of 80', 'Write 25% as a fraction: 1/4', 'Divide 80 by 4', 'The answer is 20', '', '', '', '', '', 'none', '', '', '', '', '', '', '', '', '', '', '', 'example'],
+  ['rating', 'How confident do you feel about fractions?', 'Not at all', 'Very', '', '', '', '', '', '20', 'none', '', '', '', '', '5'],
+  ['likert', 'Homework helps me understand the lesson.', '', '', '', '', '', '', '', '20', 'none'],
+  ['brainstorm', 'Ways to save water at school', '', '', '', '', '', '', '', '90', 'none'],
   [
     'code',
     'Write the missing line',
@@ -204,7 +248,24 @@ const TYPES: Record<string, QType> = {
   'long answer': 'open',
   essay: 'open',
   reflection: 'open',
+  slide: 'slide',
+  info: 'slide',
+  information: 'slide',
+  story: 'slide',
+  example: 'slide',
+  'worked example': 'slide',
+  discussion: 'slide',
+  rating: 'rating',
+  stars: 'rating',
+  scale: 'rating',
+  likert: 'likert',
+  agree: 'likert',
+  'agree or disagree': 'likert',
+  brainstorm: 'brainstorm',
+  brainstorming: 'brainstorm',
+  ideas: 'brainstorm',
 }
+const SLIDE_WORDS: Record<string, SlideKind> = { info: 'info', information: 'info', story: 'story', example: 'example', 'worked example': 'example', discussion: 'discussion', discuss: 'discussion' }
 const POINTS: Record<string, PointsMode> = { standard: 'standard', double: 'double', none: 'none', '0': 'none', '2x': 'double' }
 
 const digits = (s: string) => s.replace(/[০-৯]/g, (d) => String(d.charCodeAt(0) - 0x09e6))
@@ -333,6 +394,14 @@ export function rowsToQuestions(rows: string[][], defaultTime: number): ImportRe
         q.accepted = [col('accepted') >= 0 ? (r[col('accepted')] ?? '') : ''].filter((s) => s.trim())
       }
     }
+    if (type === 'slide') {
+      const word = get(r, 'unit').toLowerCase() || get(r, 'type').toLowerCase()
+      const kind: SlideKind = SLIDE_WORDS[word] ?? (SLIDE_KINDS.includes(word as SlideKind) ? (word as SlideKind) : 'info')
+      q.slide = { kind, body: col('text') >= 0 ? (r[col('text')] ?? '').trim() : '', ...(options.length ? { steps: options } : {}) }
+      q.time = null
+    }
+    if (type === 'rating') q.scale = { max: num(r, 'max') ?? 5, ...(options[0] ? { low: options[0] } : {}), ...(options[1] ? { high: options[1] } : {}) }
+    if (get(r, 'notes')) q.notes = get(r, 'notes')
     if (type === 'type')
       q.accepted = get(r, 'accepted')
         .split(/[;|]/)

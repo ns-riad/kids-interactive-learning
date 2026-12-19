@@ -21,6 +21,25 @@ export const SHAPES_SVG =
   )
 
 const EXAMPLES: Record<QType, Example> = {
+  slide: (t) => ({
+    type: 'slide',
+    prompt: t('উদাহরণ: দুটি ভগ্নাংশ যোগ', 'Worked example: adding two fractions'),
+    options: [],
+    correct: [],
+    accepted: [],
+    time: null,
+    points: 'none',
+    slide: {
+      kind: 'example',
+      body: t('$\\frac{1}{2} + \\frac{1}{3}$ কত?', 'What is $\\frac{1}{2} + \\frac{1}{3}$?'),
+      steps: [
+        t('হরগুলোর ল.সা.গু. নাও: ২ আর ৩-এর ল.সা.গু. ৬।', 'Find a common denominator: the least common multiple of 2 and 3 is 6.'),
+        t('দুটিকেই ৬ হরে লেখো: $\\frac{3}{6} + \\frac{2}{6}$।', 'Write both over 6: $\\frac{3}{6} + \\frac{2}{6}$.'),
+        t('লব যোগ করো: $\\frac{5}{6}$।', 'Add the numerators: $\\frac{5}{6}$.'),
+      ],
+    },
+    notes: t('প্রতিটি ধাপের আগে জিজ্ঞেস করুন: এরপর কী করব?', 'Before each step, ask the class what comes next.'),
+  }),
   quiz: (t) => ({
     type: 'quiz',
     prompt: t('কোনটি বাংলাদেশের রাজধানী?', 'Which is the capital of Bangladesh?'),
@@ -171,6 +190,32 @@ const EXAMPLES: Record<QType, Example> = {
     time: 60,
     explanation: t('লুপে i হয় 1, 2 আর 3; তাই total = 1 + 2 + 3 = 6।', 'The loop runs with i = 1, 2 and 3, so total = 1 + 2 + 3 = 6.'),
   }),
+  rating: (t) => ({
+    type: 'rating',
+    prompt: t('আজকের পাঠ কতটা সহজ লাগল?', 'How easy was today’s lesson?'),
+    options: [],
+    correct: [],
+    accepted: [],
+    points: 'none',
+    scale: { max: 5, low: t('খুব কঠিন', 'Very hard'), high: t('খুব সহজ', 'Very easy') },
+  }),
+  likert: (t) => ({
+    type: 'likert',
+    prompt: t('দলে কাজ করলে আমি বেশি শিখি।', 'I learn more when I work in a group.'),
+    options: [],
+    correct: [],
+    accepted: [],
+    points: 'none',
+  }),
+  brainstorm: (t) => ({
+    type: 'brainstorm',
+    prompt: t('বিদ্যুৎ বাঁচানোর উপায় কী কী? তিনটি পর্যন্ত লেখো।', 'Ways to save electricity: write up to three.'),
+    options: [],
+    correct: [],
+    accepted: [],
+    points: 'none',
+    time: 90,
+  }),
   open: (t) => ({
     type: 'open',
     prompt: t('গাছ কেন আমাদের জন্য দরকারি? দুই-তিন বাক্যে লেখো।', 'Why are trees important to us? Answer in two or three sentences.'),
@@ -189,7 +234,7 @@ export function templateQuestion(type: QType, lang: Lang, time: number | null): 
   const t = (bn: string, en: string) => (lang === 'bn' ? bn : en)
   const e = EXAMPLES[type](t, lang)
   const own = type === 'open' && time !== null ? Math.max(time, OPEN_TIME) : time
-  return { points: 'standard', ...e, id: newId(), time: e.time ?? own }
+  return { points: 'standard', ...e, id: newId(), time: e.time !== undefined ? e.time : own }
 }
 
 /** The whole template: one example of every type (or of the chosen ones). */

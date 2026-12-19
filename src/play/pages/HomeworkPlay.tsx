@@ -18,6 +18,8 @@ import { myAnswer, myStart, startHomeworkQuestion, submitHomeworkAnswer, type Bo
 import { TeamStandings } from '../components/Teams'
 import { MathText } from '../components/MathText'
 import { useSaveToLearner } from '../learner'
+import { SlideView } from '../components/Audience'
+import { questionCount, questionNo } from '../engine/audience'
 
 type Step = { kind: 'loading' } | { kind: 'intro' } | { kind: 'question'; start: Start; sent: boolean; late: boolean } | { kind: 'done' }
 
@@ -31,6 +33,7 @@ export function HomeworkPlay({ game, me, board, uid }: { game: GameDoc; me: Play
   const offset = useRef(0)
   useTick(250)
   const total = game.questions.length
+  const count = questionCount(game.questions)
   const now = () => Date.now() + offset.current
   const closed = game.state.phase === 'ended' || (game.closesAt !== null && now() >= game.closesAt)
 
@@ -151,7 +154,7 @@ export function HomeworkPlay({ game, me, board, uid }: { game: GameDoc; me: Play
         <CalendarClock size={56} className="text-sky" />
         <h1 className="text-3xl font-extrabold">{L('বাড়ির কাজ', 'Homework')}</h1>
         <p className="text-2xl font-bold">{me.nickname}</p>
-        <p className="text-xl">{L(`${N(total)}টি প্রশ্ন, নিজের মতো করে খেলো।`, `${total} questions, at your own pace.`)}</p>
+        <p className="text-xl">{L(`${N(count)}টি প্রশ্ন, নিজের মতো করে খেলো।`, `${count} questions, at your own pace.`)}</p>
         <p className="text-lg text-ink/70">{L(`খোলা থাকবে ${until} পর্যন্ত।`, `Open until ${until}.`)}</p>
         <p className="text-lg text-ink/70">{L('প্রতিটি প্রশ্নের নিজের সময় আছে। একবার খুললে ঘড়ি চলতে থাকে।', 'Each question has its own timer. Once opened, the clock keeps running.')}</p>
         <button data-start className={`${btnMain} text-2xl`} disabled={busy} onClick={() => void go(0)}>
@@ -169,51 +172,59 @@ export function HomeworkPlay({ game, me, board, uid }: { game: GameDoc; me: Play
         <FastForward /> {q + 1 >= total ? L('শেষ করো', 'Finish') : L('পরের প্রশ্ন', 'Next question')}
       </button>
     )
-    body = (
-      <div className="flex flex-col gap-4 py-4">
-        <div className="flex items-center justify-between gap-3">
-          <span className="rounded-full bg-white px-4 py-1 text-lg font-bold shadow">
-            {N(q + 1)} / {N(total)}
-          </span>
-          <TimerRing left={step.sent ? null : left} total={limit} size={72} />
+    body =
+      question.type === 'slide' ? (
+        <div className="flex flex-col items-center gap-4 py-4" data-homework-slide>
+          <SlideView q={question} all />
+          <button data-next className={`${btnMain} text-2xl`} disabled={busy} onClick={() => void go(q + 1)}>
+            <FastForward /> {q + 1 >= total ? L('শেষ করো', 'Finish') : L('এগিয়ে চলো', 'Continue')}
+          </button>
         </div>
-        <div className="flex items-start justify-center gap-2">
-          <h1 className="text-center text-3xl font-extrabold">
-            {question.prompt ? <MathText text={question.prompt} /> : question.type === 'blanks' ? L('শূন্যস্থান পূরণ করো', 'Fill in the blanks') : ''}
-          </h1>
-          {question.say && question.type !== 'audio' && (
-            <button
-              className="lift shrink-0 rounded-full bg-white p-2 shadow"
-              onClick={() => void speak(question.say!.text, question.say!.lang, question.say!.clip ? { clipId: question.say!.clip } : {})}
-              aria-label={L('শোনো', 'Listen')}
-            >
-              <Volume2 />
-            </button>
+      ) : (
+        <div className="flex flex-col gap-4 py-4">
+          <div className="flex items-center justify-between gap-3">
+            <span className="rounded-full bg-white px-4 py-1 text-lg font-bold shadow">
+              {N(questionNo(game.questions, q))} / {N(count)}
+            </span>
+            <TimerRing left={step.sent ? null : left} total={limit} size={72} />
+          </div>
+          <div className="flex items-start justify-center gap-2">
+            <h1 className="text-center text-3xl font-extrabold">
+              {question.prompt ? <MathText text={question.prompt} /> : question.type === 'blanks' ? L('শূন্যস্থান পূরণ করো', 'Fill in the blanks') : ''}
+            </h1>
+            {question.say && question.type !== 'audio' && (
+              <button
+                className="lift shrink-0 rounded-full bg-white p-2 shadow"
+                onClick={() => void speak(question.say!.text, question.say!.lang, question.say!.clip ? { clipId: question.say!.clip } : {})}
+                aria-label={L('শোনো', 'Listen')}
+              >
+                <Volume2 />
+              </button>
+            )}
+          </div>
+          <ShowBox q={question} />
+          {question.hint && !step.sent && (
+            <p className="text-center text-lg text-ink/70">
+              {L('ইঙ্গিত', 'Hint')}: {question.hint}
+            </p>
+          )}
+          {step.sent ? (
+            <Center>
+              <CheckCircle2 size={64} className="text-leaf" />
+              <p className="text-2xl font-bold">{L('উত্তর পাঠানো হয়েছে!', 'Answer sent!')}</p>
+              {nextButton}
+            </Center>
+          ) : timeUp ? (
+            <Center>
+              <Clock size={64} className="text-berry" />
+              <p className="text-2xl">{L('সময় শেষ!', 'Time is up!')}</p>
+              {nextButton}
+            </Center>
+          ) : (
+            <AnswerPad key={q} q={question} onAnswer={(v) => void answer(v)} busy={busy} />
           )}
         </div>
-        <ShowBox q={question} />
-        {question.hint && !step.sent && (
-          <p className="text-center text-lg text-ink/70">
-            {L('ইঙ্গিত', 'Hint')}: {question.hint}
-          </p>
-        )}
-        {step.sent ? (
-          <Center>
-            <CheckCircle2 size={64} className="text-leaf" />
-            <p className="text-2xl font-bold">{L('উত্তর পাঠানো হয়েছে!', 'Answer sent!')}</p>
-            {nextButton}
-          </Center>
-        ) : timeUp ? (
-          <Center>
-            <Clock size={64} className="text-berry" />
-            <p className="text-2xl">{L('সময় শেষ!', 'Time is up!')}</p>
-            {nextButton}
-          </Center>
-        ) : (
-          <AnswerPad key={q} q={question} onAnswer={(v) => void answer(v)} busy={busy} />
-        )}
-      </div>
-    )
+      )
   }
 
   return (

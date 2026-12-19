@@ -14,7 +14,32 @@ import type { CodeLang, CodeMode } from './code'
 import type { NumLine, PublicLine } from './numline'
 
 export type QType =
-  'quiz' | 'multi' | 'truefalse' | 'type' | 'slider' | 'order' | 'poll' | 'wordcloud' | 'blanks' | 'number' | 'match' | 'classify' | 'pin' | 'audio' | 'open' | 'expr' | 'truth' | 'numline' | 'code'
+  | 'quiz'
+  | 'multi'
+  | 'truefalse'
+  | 'type'
+  | 'slider'
+  | 'order'
+  | 'poll'
+  | 'wordcloud'
+  | 'blanks'
+  | 'number'
+  | 'match'
+  | 'classify'
+  | 'pin'
+  | 'audio'
+  | 'open'
+  | 'expr'
+  | 'truth'
+  | 'numline'
+  | 'code'
+  | 'slide'
+  | 'rating'
+  | 'likert'
+  | 'brainstorm'
+
+/** Slides are shown, not answered: the host moves on from them without a reveal. */
+export const isSlide = (q: { type: QType }) => q.type === 'slide'
 
 /** Question types that give points. Polls and word clouds only collect opinions. */
 export const SCORED: Record<QType, boolean> = {
@@ -37,7 +62,22 @@ export const SCORED: Record<QType, boolean> = {
   truth: true,
   numline: true,
   code: true,
+  slide: false,
+  rating: false,
+  likert: false,
+  brainstorm: false,
 }
+
+/** What a slide is for (Phase 8). example: a worked example whose steps the presenter shows one by one. */
+export type SlideKind = 'info' | 'story' | 'example' | 'discussion'
+export const SLIDE_KINDS: SlideKind[] = ['info', 'story', 'example', 'discussion']
+export type Slide = { kind: SlideKind; body?: string; steps?: string[] }
+
+/** rating: a scale from 1 to max (3 to 10), with optional words for the two ends. */
+export type Scale = { max: number; low?: string; high?: string }
+
+/** A game's own look (Phase 8): a name, an accent colour (BRAND_COLORS index) and an optional small logo. */
+export type Brand = { name: string; color: number; logo?: string }
 
 /** A point on a picture, in percent of its width (x) and height (y), with a radius in percent of the width. */
 export type Spot = { x: number; y: number; r: number }
@@ -104,6 +144,12 @@ export type Question = {
    * or line (players write the left-out line `line`, counted from 0; accepted holds other lines that also count).
    */
   code?: { lang: CodeLang; src: string; mode: CodeMode; line?: number }
+  /** slide: its kind, text and (for a worked example) the steps. The title is the prompt. */
+  slide?: Slide
+  /** rating: the scale. */
+  scale?: Scale
+  /** Speaker notes for the presenter; kept with the answers, never shown to players. */
+  notes?: string
   /** Where the question came from in the academy's books, for traceability. */
   source?: { itemId?: string; lessonId?: string }
 }
@@ -162,7 +208,7 @@ export type QuizDoc = {
 // ---------- running games ----------
 
 /** What players see of a question: no right answers. Order questions show options shuffled. */
-export type PublicQuestion = Omit<Question, 'correct' | 'accepted' | 'slider' | 'explanation' | 'cloze' | 'number' | 'pairs' | 'target' | 'guide' | 'line' | 'code'> & {
+export type PublicQuestion = Omit<Question, 'correct' | 'accepted' | 'slider' | 'explanation' | 'cloze' | 'number' | 'pairs' | 'target' | 'guide' | 'line' | 'code' | 'notes'> & {
   slider?: { min: number; max: number; step: number }
   /** blanks: the text around the blanks (one more piece than blanks). */
   segments?: string[]
@@ -191,6 +237,8 @@ export type KeyEntry = {
   explanation?: string
   /** open: the marking guide. */
   guide?: string
+  /** The presenter's speaker notes. */
+  notes?: string
   /** expr: boolean (same truth table) or algebra (same values). */
   exprMode?: ExprMode
   /** truth: the right output column ("0110..."), one digit per row. */
@@ -242,6 +290,8 @@ export type GameSettings = {
   journey: boolean
   /** The look of the class journey map (missing = meadow). */
   world?: JourneyWorld
+  /** The game's own name, colour and logo on every screen (missing = the site's look). */
+  brand?: Brand
 }
 
 /** Themes for the class journey map. */
@@ -277,6 +327,8 @@ export type GameState = {
   anchor: number | null
   leftMs: number | null
   usedMs: number
+  /** A worked-example slide: how many of its steps are shown (missing = only the first). */
+  step?: number
 }
 
 /** Time line of one played question, written by the host when it locks. */
@@ -304,6 +356,10 @@ export type Reveal = {
   table?: string
   /** match, classify, blanks, truth (fill): share right (0 to 100) per pair, item, blank or row. */
   parts?: number[]
+  /** rating, likert: the average answer (rating 1 to max, likert 1 to 5). counts holds the answers per point. */
+  average?: number
+  /** brainstorm: the ideas sent, alike ones counted together (at most 60). */
+  ideas?: { text: string; n: number }[]
 }
 
 export type Player = {

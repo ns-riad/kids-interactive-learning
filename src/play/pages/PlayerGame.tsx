@@ -28,6 +28,10 @@ import { TeamDot, TeamPicker, TeamStandings, TeamWinner } from '../components/Te
 import { teamName } from '../engine/teams'
 import { MathText } from '../components/MathText'
 import { linkedKid, useSaveToLearner } from '../learner'
+import { BrandBar } from '../components/Audience'
+import { QuestionView } from '../components/QuestionView'
+import { questionCount, questionNo } from '../engine/audience'
+import { SCORED } from '../engine/types'
 
 export function PlayerGame() {
   const { id = '' } = useParams()
@@ -95,7 +99,7 @@ export function PlayerGame() {
   const revealedQ = phase === 'reveal' ? q : -1
   useEffect(() => {
     if (revealedQ < 0 || !mine || board?.q !== revealedQ || !question) return
-    if (question.type === 'poll' || question.type === 'wordcloud') return
+    if (!SCORED[question.type]) return
     // A long answer waiting for the teacher: a soft sound now, the result sound once it is marked.
     if (mine.pending) return playPop()
     if (mine.correct) playCorrect()
@@ -216,10 +220,12 @@ export function PlayerGame() {
   const journey = (ended: boolean) =>
     game.game.journey && board?.path && (ended || board.q === q) ? (
       <div className="w-full max-w-lg">
-        <JourneyMap path={board.path} total={game.questions.length} per={5} ended={ended} world={game.game.world} />
+        <JourneyMap path={board.path} total={questionCount(game.questions)} per={5} ended={ended} world={game.game.world} />
       </div>
     ) : null
 
+  const no = questionNo(game.questions, q)
+  const count = questionCount(game.questions)
   let body: ReactNode
   if (me.removed)
     body = (
@@ -260,8 +266,15 @@ export function PlayerGame() {
     body = (
       <Center>
         <p className="text-3xl font-extrabold">{L('তৈরি হও!', 'Get ready!')}</p>
-        <p className="text-xl">{L(`প্রশ্ন ${N(q + 1)} / ${N(game.questions.length)}`, `Question ${q + 1} of ${game.questions.length}`)}</p>
+        <p className="text-xl">{L(`প্রশ্ন ${N(no)} / ${N(count)}`, `Question ${no} of ${count}`)}</p>
       </Center>
+    )
+  else if (question?.type === 'slide' && (phase === 'question' || phase === 'paused' || phase === 'locked' || phase === 'reveal'))
+    body = (
+      <div className="flex flex-col gap-4 py-4" data-player-slide>
+        <QuestionView q={question} step={game.state.step} />
+        <p className="text-center text-lg text-ink/60">{L('শিক্ষক পরের অংশে নিয়ে যাবেন', 'Your teacher will move on when ready')}</p>
+      </div>
     )
   else if ((phase === 'question' || phase === 'paused') && question) {
     const done = sent[q] !== undefined
@@ -269,7 +282,7 @@ export function PlayerGame() {
       <div className="flex flex-col gap-4 py-4">
         <div className="flex items-center justify-between gap-3">
           <span className="rounded-full bg-white px-4 py-1 text-lg font-bold shadow">
-            {N(q + 1)} / {N(game.questions.length)}
+            {N(no)} / {N(count)}
           </span>
           {phase === 'paused' ? <PauseCircle size={56} className="text-grape" aria-label={L('থামানো', 'Paused')} /> : <TimerRing left={left} total={total} size={72} />}
         </div>
@@ -321,7 +334,7 @@ export function PlayerGame() {
       </Center>
     )
   else if (phase === 'reveal' && question) {
-    const opinion = question.type === 'poll' || question.type === 'wordcloud'
+    const opinion = !SCORED[question.type]
     const fresh = board && board.q === q ? mine : undefined
     body = (
       <Center>
@@ -424,6 +437,11 @@ export function PlayerGame() {
         <p className="mt-2 flex items-center justify-center gap-2 rounded-2xl bg-berry/15 p-2 text-lg text-berry" role="status">
           <WifiOff /> {L('ইন্টারনেট নেই। সংযোগ ফিরলে খেলা চলবে।', 'No internet. The game will carry on when you reconnect.')}
         </p>
+      )}
+      {game.game.brand && (
+        <div className="mt-2">
+          <BrandBar brand={game.game.brand} />
+        </div>
       )}
       <div data-phase={phase} data-q={q} data-sent={sent[q] !== undefined} data-approved={me.approved}>
         {body}

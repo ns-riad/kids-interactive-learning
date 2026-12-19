@@ -281,6 +281,11 @@ describe('spreadsheet import', async () => {
       'truth',
       'numline',
       'code',
+      'slide',
+      'slide',
+      'rating',
+      'likert',
+      'brainstorm',
       'code',
     ])
     expect(questions[1].correct).toEqual([0, 2])

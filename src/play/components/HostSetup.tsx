@@ -1,11 +1,14 @@
 /** Choices made before hosting: who may join and how the game runs. */
 import { GOAL_CHOICES } from '../engine/goal'
-import { CalendarClock, Play, Radio, X } from 'lucide-react'
+import { CalendarClock, ImagePlus, Palette, Play, Radio, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useT } from '../../i18n/useT'
 import { defaultGameSettings, HOMEWORK_HOURS, JOURNEY_WORLDS, type GameSettings, type IdentityMode, type JourneyWorld } from '../engine/types'
 import { WORLDS } from './worlds'
 import { btnMain, btnSoft, input } from './ui'
+import { BRAND_COLORS, BRAND_LOGO_LEN, BRAND_NAME_LEN } from '../engine/audience'
+import { BrandBar } from './Audience'
+import { shrinkImage } from './shrinkImage'
 import { mySeries, type SeriesDoc } from '../firebase/api'
 
 const STORE = 'khelaghor-play-game-settings'
@@ -226,6 +229,7 @@ export function HostSetup({
             </>
           )}
         </div>
+        <BrandFields brand={gs.brand} onChange={(b) => set('brand', b)} />
         {error && (
           <p className="mt-3 text-lg text-berry" role="alert">
             {error}
@@ -249,5 +253,82 @@ export function HostSetup({
         </div>
       </div>
     </div>
+  )
+}
+
+/** The game's own look: a name, an accent colour and a small logo on every screen of this game. */
+function BrandFields({ brand, onChange }: { brand: GameSettings['brand']; onChange: (b: GameSettings['brand']) => void }) {
+  const { L, N } = useT()
+  const [err, setErr] = useState('')
+  const on = brand !== undefined
+  const b = brand ?? { name: '', color: 0 }
+  return (
+    <section className="mt-3 flex flex-col gap-3 rounded-2xl bg-cream/60 p-3" data-brand-setup>
+      <label className="flex items-start gap-3">
+        <input type="checkbox" className="mt-1 size-6 shrink-0 accent-tiger" checked={on} onChange={(e) => onChange(e.target.checked ? { name: '', color: 0 } : undefined)} data-brand-on />
+        <span>
+          <b className="flex items-center gap-2 text-lg">
+            <Palette size={18} className="text-grape" /> {L('খেলার নিজস্ব নাম ও রং', 'Your own name and colour')}
+          </b>
+          <span className="block text-ink/70">{L('স্কুল, ক্লাব বা কোর্সের নাম আর লোগো সব পর্দায় দেখাবে।', 'Show a school, club or course name and logo on every screen.')}</span>
+        </span>
+      </label>
+      {on && (
+        <>
+          <label className="flex flex-col gap-1 font-bold">
+            {L('নাম', 'Name')}
+            <input
+              className={input}
+              value={b.name}
+              maxLength={BRAND_NAME_LEN}
+              onChange={(e) => onChange({ ...b, name: e.target.value })}
+              placeholder={L('যেমন: সপ্তম শ্রেণি, বিজ্ঞান ক্লাব', 'e.g. Digital Logic Lab, Section B')}
+              data-brand-name
+            />
+          </label>
+          <div className="flex flex-wrap items-center gap-2" role="radiogroup" aria-label={L('রং', 'Colour')}>
+            {BRAND_COLORS.map((c, i) => (
+              <button
+                key={c}
+                type="button"
+                role="radio"
+                aria-checked={b.color === i}
+                aria-label={L(`রং ${N(i + 1)}`, `Colour ${i + 1}`)}
+                className={`lift size-9 rounded-full shadow ${b.color === i ? 'ring-4 ring-ink/40 ring-offset-2' : ''}`}
+                style={{ background: c }}
+                onClick={() => onChange({ ...b, color: i })}
+                data-brand-color={i}
+              />
+            ))}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <label className={`${btnSoft} cursor-pointer`}>
+              <ImagePlus size={20} /> {b.logo ? L('লোগো বদলান', 'Change logo') : L('লোগো যোগ করুন (ঐচ্ছিক)', 'Add a logo (optional)')}
+              <input
+                type="file"
+                accept="image/*"
+                className="sr-only"
+                onChange={async (e) => {
+                  const f = e.target.files?.[0]
+                  e.target.value = ''
+                  if (!f) return
+                  setErr('')
+                  const data = await shrinkImage(f, BRAND_LOGO_LEN, 240)
+                  if (!data) return setErr(L('লোগোটি ব্যবহার করা গেল না। আরেকটি ছবি চেষ্টা করুন।', 'That logo could not be used. Try another picture.'))
+                  onChange({ ...b, logo: data })
+                }}
+              />
+            </label>
+            {b.logo && (
+              <button type="button" className={`${btnSoft} text-berry`} onClick={() => onChange({ name: b.name, color: b.color })}>
+                <X size={18} /> {L('লোগো সরান', 'Remove logo')}
+              </button>
+            )}
+          </div>
+          {err && <p className="text-berry">{err}</p>}
+          {(b.name.trim() || b.logo) && <BrandBar brand={b} />}
+        </>
+      )}
+    </section>
   )
 }

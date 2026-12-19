@@ -22,6 +22,8 @@ import { deleteGame, loadGameData, myGames, publishBoard, reportOf, type GameDoc
 import { OpenMarking } from '../components/OpenMarking'
 import { TeamStandings } from '../components/Teams'
 import { MathText } from '../components/MathText'
+import { IdeaWall, ScaleResult } from '../components/Audience'
+import { collectIdeas, questionNo, scaleAverage } from '../engine/audience'
 
 const sec = (ms: number | null) => (ms === null ? '' : `${(ms / 1000).toFixed(1)}s`)
 const pct = (x: number) => `${Math.round(x)}%`
@@ -334,32 +336,45 @@ function QuestionsTab({ game, report, table }: { game: GameDoc; report: Report; 
   const { L, N } = useT()
   return (
     <div className="flex flex-col gap-4">
-      {report.questions.map((q) => (
-        <section key={q.q} className={card}>
-          <p className="text-ink/60">
-            {L(`প্রশ্ন ${N(q.q + 1)}`, `Question ${q.q + 1}`)} · {q.difficulty !== 'n/a' && `${pct(q.correctPct)} ${L('সঠিক', 'right')} · `}
-            {L('গড় সময়', 'avg time')} {sec(q.avgMs)}
-          </p>
-          <h3 className="text-2xl font-extrabold">{promptText(q.question)}</h3>
-          {q.pending > 0 && <p className="text-lg font-bold">{L(`${N(q.pending)}টি উত্তরে নম্বর বাকি`, `${q.pending} answers still to mark`)}</p>}
-          {q.correctText && (
-            <p className="text-lg text-leaf">
-              {q.question.type === 'open' ? L('ভালো উত্তরে থাকে', 'A good answer says') : L('সঠিক উত্তর', 'Right answer')}: {q.correctText}
+      {report.questions
+        .filter((q) => q.question.type !== 'slide')
+        .map((q) => (
+          <section key={q.q} className={card}>
+            <p className="text-ink/60">
+              {L(`প্রশ্ন ${N(questionNo(game.questions, q.q))}`, `Question ${questionNo(game.questions, q.q)}`)} · {q.difficulty !== 'n/a' && `${pct(q.correctPct)} ${L('সঠিক', 'right')} · `}
+              {L('গড় সময়', 'avg time')} {sec(q.avgMs)}
             </p>
-          )}
-          {q.counts.length > 0 && (
-            <div className="mt-4">
-              <DistributionChart q={game.questions[q.q]} counts={q.counts} correct={q.correctIdx} />
-            </div>
-          )}
-          <QuestionExtra row={q} answers={report.answers} />
-          {q.commonWrong.length > 0 && (
-            <p className="mt-2 text-ink/70">
-              {L('সাধারণ ভুল', 'Common wrong answers')}: {q.commonWrong.map((w) => `${w.text} (${N(w.n)})`).join(', ')}
-            </p>
-          )}
-        </section>
-      ))}
+            <h3 className="text-2xl font-extrabold">{promptText(q.question)}</h3>
+            {q.pending > 0 && <p className="text-lg font-bold">{L(`${N(q.pending)}টি উত্তরে নম্বর বাকি`, `${q.pending} answers still to mark`)}</p>}
+            {q.correctText && (
+              <p className="text-lg text-leaf">
+                {q.question.type === 'open' ? L('ভালো উত্তরে থাকে', 'A good answer says') : L('সঠিক উত্তর', 'Right answer')}: {q.correctText}
+              </p>
+            )}
+            {q.counts.length > 0 && (q.question.type === 'rating' || q.question.type === 'likert') ? (
+              <div className="mt-4">
+                <ScaleResult q={game.questions[q.q]} counts={q.counts} average={scaleAverage(q.counts)} />
+              </div>
+            ) : (
+              q.counts.length > 0 && (
+                <div className="mt-4">
+                  <DistributionChart q={game.questions[q.q]} counts={q.counts} correct={q.correctIdx} />
+                </div>
+              )
+            )}
+            {q.question.type === 'brainstorm' && (
+              <div className="mt-4 flex justify-center">
+                <IdeaWall ideas={collectIdeas(report.answers.filter((a) => a.q === q.q).map((a) => a.value))} />
+              </div>
+            )}
+            <QuestionExtra row={q} answers={report.answers} />
+            {q.commonWrong.length > 0 && (
+              <p className="mt-2 text-ink/70">
+                {L('সাধারণ ভুল', 'Common wrong answers')}: {q.commonWrong.map((w) => `${w.text} (${N(w.n)})`).join(', ')}
+              </p>
+            )}
+          </section>
+        ))}
       <DataTable table={table} />
     </div>
   )

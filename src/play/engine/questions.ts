@@ -5,6 +5,7 @@ import { equivalent, parseExpr } from './expr'
 import { isTableAnswer, tableOf, truthSpec } from './truth'
 import { CODE_ANSWER_LEN, CODE_LEN, CODE_LINES, codeLines, missingLine, publicCode, sameLine, sameOutput } from './code'
 import { lineFraction, lineProblems, lineText } from './numline'
+import { cleanIdeas, IDEA_LEN, IDEAS, LIKERT, NOTES_LEN, scaleProblems, slideProblems } from './audience'
 
 export const TRUE_FALSE: Option[] = [{ text: 'সত্য / True' }, { text: 'মিথ্যা / False' }]
 
@@ -52,8 +53,20 @@ export function blankQuestion(type: QType, time: number | null = 20): Question {
     case 'open':
       // Writing a few sentences takes longer than tapping an answer.
       return { ...base, time: time === null ? null : Math.max(time, OPEN_TIME), guide: '' }
+    case 'slide':
+      return { ...base, time: null, points: 'none', slide: { kind: 'info', body: '' } }
+    case 'rating':
+      return { ...base, points: 'none', scale: { max: 5 } }
+    case 'likert':
+      return { ...base, points: 'none' }
+    case 'brainstorm':
+      // Thinking of ideas takes a while.
+      return { ...base, points: 'none', time: time === null ? null : Math.max(time, BRAINSTORM_TIME) }
   }
 }
+
+/** Seconds a new brainstorming question gets at least. */
+export const BRAINSTORM_TIME = 60
 
 /** Longest long answer a player may write, in letters. */
 export const OPEN_LEN = 500
@@ -129,6 +142,7 @@ export function validate(q: Question): string[] {
   if (!q.prompt.trim() && !q.show && q.type !== 'blanks' && q.type !== 'pin') p.push('Write the question.')
   if (q.time !== null && (q.time < 5 || q.time > 600)) p.push('Time must be 5 to 600 seconds.')
   if (q.points === 'custom' && !(q.customPoints! >= 0 && q.customPoints! <= 10000)) p.push('Custom points must be 0 to 10000.')
+  if ((q.notes ?? '').length > NOTES_LEN) p.push(`Speaker notes may be at most ${NOTES_LEN} letters.`)
   const opts = q.options.filter(filled).length
   switch (q.type) {
     case 'quiz':
@@ -219,6 +233,16 @@ export function validate(q: Question): string[] {
     }
     case 'numline':
       p.push(...lineProblems(q.line))
+      break
+    case 'slide':
+      p.push(...slideProblems(q.slide))
+      if (q.image && q.image.length > MAX_IMAGE) p.push('The picture is too large.')
+      break
+    case 'rating':
+      p.push(...scaleProblems(q.scale))
+      break
+    case 'likert':
+    case 'brainstorm':
       break
     case 'code': {
       const c = q.code
@@ -324,7 +348,19 @@ export function publish(q: Question, shuffleAnswers: boolean, seed: number): { p
     ...(q.type === 'number' && q.number?.unit ? { unit: q.number.unit } : {}),
     ...(q.type === 'match' ? { right: rightOrder.map((i) => q.pairs![i]) } : {}),
     ...(q.type === 'classify' ? { groups: (q.groups ?? []).map((g) => g.trim()) } : {}),
-    ...(q.type === 'pin' && q.image ? { image: q.image } : {}),
+    ...((q.type === 'pin' || q.type === 'slide') && q.image ? { image: q.image } : {}),
+    ...(q.type === 'slide' && q.slide
+      ? {
+          slide: {
+            kind: q.slide.kind,
+            ...(q.slide.body?.trim() ? { body: q.slide.body.trim() } : {}),
+            ...(q.slide.steps?.some((x) => x.trim()) ? { steps: q.slide.steps.map((x) => x.trim()).filter(Boolean) } : {}),
+          },
+        }
+      : {}),
+    ...(q.type === 'rating' && q.scale
+      ? { scale: { max: q.scale.max, ...(q.scale.low?.trim() ? { low: q.scale.low.trim() } : {}), ...(q.scale.high?.trim() ? { high: q.scale.high.trim() } : {}) } }
+      : {}),
     ...(q.type === 'expr' ? { exprMode: q.exprMode ?? 'boolean' } : {}),
     ...(truth?.ok
       ? {
@@ -358,6 +394,7 @@ export function publish(q: Question, shuffleAnswers: boolean, seed: number): { p
     ...(q.type === 'pin' && q.target ? { target: q.target } : {}),
     ...(q.explanation ? { explanation: q.explanation } : {}),
     ...(q.type === 'open' && q.guide?.trim() ? { guide: q.guide.trim() } : {}),
+    ...(q.notes?.trim() ? { notes: q.notes.trim() } : {}),
     ...(q.type === 'expr' ? { exprMode: q.exprMode ?? 'boolean' } : {}),
     ...(truth?.ok ? { table: truth.table } : {}),
   }
@@ -467,6 +504,10 @@ export function evaluate(q: PublicQuestion, key: KeyEntry, value: AnswerValue | 
     }
     case 'poll':
     case 'wordcloud':
+    case 'slide':
+    case 'rating':
+    case 'likert':
+    case 'brainstorm':
       return wrong
   }
 }
@@ -538,6 +579,16 @@ export function isValidAnswer(q: PublicQuestion, v: AnswerValue): boolean {
       return typeof v === 'number' && Number.isFinite(v) && !!q.line && v >= q.line.min && v <= q.line.max
     case 'code':
       return typeof v === 'string' && v.trim().length > 0 && v.length <= CODE_ANSWER_LEN
+    case 'slide':
+      return false
+    case 'rating':
+      return Number.isInteger(v) && (v as number) >= 1 && (v as number) <= (q.scale?.max ?? 5)
+    case 'likert':
+      return Number.isInteger(v) && (v as number) >= 0 && (v as number) < LIKERT.length
+    case 'brainstorm':
+      return (
+        Array.isArray(v) && v.length >= 1 && v.length <= IDEAS && v.every((x) => typeof x === 'string' && x.trim().length > 0 && x.length <= IDEA_LEN) && cleanIdeas(v as string[]).length === v.length
+      )
   }
 }
 
@@ -577,6 +628,12 @@ export function answerText(q: PublicQuestion, v: AnswerValue | undefined): strin
       return isIntList(v) ? v.map(opt).join(' | ') : ''
     case 'order':
       return isIntList(v) ? v.map(opt).join(' > ') : ''
+    case 'rating':
+      return typeof v === 'number' ? `${v} / ${q.scale?.max ?? 5}` : ''
+    case 'likert':
+      return typeof v === 'number' ? (LIKERT[v]?.[1] ?? '') : ''
+    case 'brainstorm':
+      return Array.isArray(v) ? v.filter((x) => typeof x === 'string').join(' | ') : ''
     default:
       return String(v)
   }
@@ -611,6 +668,10 @@ export function correctText(q: PublicQuestion, key: KeyEntry): string {
       return key.target ? `(${Math.round(key.target.x)}, ${Math.round(key.target.y)}) ± ${Math.round(key.target.r)}` : ''
     case 'poll':
     case 'wordcloud':
+    case 'slide':
+    case 'rating':
+    case 'likert':
+    case 'brainstorm':
       return ''
     case 'open':
       return key.guide ?? ''

@@ -10,9 +10,12 @@ import { exprTex } from '../engine/expr'
 import { TruthExpr, TruthGrid } from './Truth'
 import { LineValue, NumberLineBoard } from './NumberLine'
 import { CodeBlock, CodeOutput } from './Code'
+import { IdeaWall, ScaleResult, SlideView } from './Audience'
+import { LIKERT } from '../engine/audience'
 
-export function QuestionView({ q, reveal, big }: { q: PublicQuestion; reveal?: Reveal | null; big?: boolean }) {
+export function QuestionView({ q, reveal, big, step }: { q: PublicQuestion; reveal?: Reveal | null; big?: boolean; step?: number }) {
   const { L, N } = useT()
+  if (q.type === 'slide') return <SlideView q={q} step={step} big={big} />
   const opts = q.type === 'truefalse' ? [{ text: L('সত্য', 'True') }, { text: L('মিথ্যা', 'False') }] : q.options
   const showOptions = ['quiz', 'multi', 'truefalse', 'poll', 'order', 'audio'].includes(q.type)
   return (
@@ -61,6 +64,20 @@ export function QuestionView({ q, reveal, big }: { q: PublicQuestion; reveal?: R
         <DistributionChart q={q} counts={reveal.counts} correct={q.type === 'poll' ? undefined : reveal.correct} big={big} />
       )}
       {reveal && reveal.words && <WordCloud words={reveal.words} />}
+      {q.type === 'rating' && !reveal && (
+        <p className="flex items-center gap-2 text-2xl text-ink/70" data-scale-hint>
+          {L(`১ থেকে ${N(q.scale?.max ?? 5)}`, `From 1 to ${q.scale?.max ?? 5}`)}
+          {q.scale?.low && q.scale.high ? ` (${q.scale.low} … ${q.scale.high})` : ''}
+        </p>
+      )}
+      {q.type === 'likert' && !reveal && (
+        <p className="text-center text-xl text-ink/70" data-scale-hint>
+          {LIKERT.map(([bn, en]) => L(bn, en)).join(' · ')}
+        </p>
+      )}
+      {q.type === 'brainstorm' && !reveal && <p className="text-2xl text-ink/70">{L('প্রত্যেকে তিনটি পর্যন্ত ভাবনা পাঠাও', 'Everyone sends up to three ideas')}</p>}
+      {reveal && (q.type === 'rating' || q.type === 'likert') && <ScaleResult q={q} counts={reveal.counts} average={reveal.average} big={big} />}
+      {reveal && q.type === 'brainstorm' && <IdeaWall ideas={reveal.ideas ?? []} big={big} />}
       {q.type === 'open' && (
         <p className="text-2xl font-bold" data-open-note>
           {reveal

@@ -27,3 +27,9 @@
 | A team library's code works like a password: anyone signed in who has it can join, also after being removed. | No invitations or e-mail on the free plan. | Make a new library and move the quizzes if a code leaks. |
 | A team library holds copies: a quiz changed by its author is not updated on the shelf until shared again. | Members cannot read each other's own quizzes. | Share again after changing the quiz. |
 | A team library has at most 100 members. | Members are listed in the library document. | Enough for a school or department. |
+| Draft with AI does not call a model itself: the teacher copies the request into a chat assistant and pastes the answer back. | Calling a model needs a paid API key, which must stay on a server; Cloud Functions need the Blaze plan. | The owner decides on a paid API and a server; the request and the CSV import are ready to reuse. |
+| Drafted questions can be wrong: the site checks the format, not the facts. | The answer comes from a third-party assistant. | The panel says to check every question; problems are listed by row. |
+| A game logo is small (at most 40 KB, shrunk in the browser) and is kept in the game document. | No Cloud Storage on the current setup; the game document has a 1 MiB limit. | Cloud Storage would allow larger logos. |
+| Brainstormed ideas are counted together only when they are written the same way (case and spacing aside); "save water" and "saving water" are two ideas. | Matching by meaning needs a language model. | Voting on ideas (a Phase 8 leftover) lets the class merge them by choice. |
+| The idea wall shows at most 60 ideas; the report lists every answer. | Keeps the game document small. | Enough for a class. |
+| Presenter keys are read on the host console only; the big screen does not react to a clicker. | The host console drives the game. | Keep the console focused, or use a phone as a remote (a Phase 8 leftover). |

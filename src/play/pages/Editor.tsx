@@ -2,12 +2,57 @@
  * /play/create and /play/edit/:id: the quiz editor. Questions on the left, the chosen question on
  * the right, settings, previews, undo/redo, autosave and imports (book lessons, CSV or Excel).
  */
-import { ArrowDown, ArrowUp, ArrowUpDown, BarChart2, Binary, BookOpen, Calculator, Check, CheckCircle2, CheckSquare, ChevronDown, Cloud, Code2, Copy, Eye, FileSpreadsheet, FileText, FolderKanban, Hash, Keyboard, LayoutTemplate, Link2, MapPin, Minus, Play, Plus, Redo2, Save, Search, Settings2, SlidersHorizontal, TextCursorInput, ToggleLeft, Trash2, Undo2, Volume2, X, type LucideIcon } from 'lucide-react'
+import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
+  BarChart2,
+  Binary,
+  BookOpen,
+  Calculator,
+  Check,
+  CheckCircle2,
+  CheckSquare,
+  ChevronDown,
+  Cloud,
+  Code2,
+  Copy,
+  Eye,
+  FileSpreadsheet,
+  FileText,
+  FolderKanban,
+  Hash,
+  Keyboard,
+  LayoutTemplate,
+  Lightbulb,
+  Link2,
+  MapPin,
+  Minus,
+  NotebookText,
+  Play,
+  Plus,
+  Presentation,
+  Redo2,
+  Save,
+  Scale,
+  Search,
+  Settings2,
+  SlidersHorizontal,
+  Sparkles,
+  Star,
+  TextCursorInput,
+  ToggleLeft,
+  Trash2,
+  Undo2,
+  Volume2,
+  X,
+  type LucideIcon,
+} from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Page } from '../../components/Page'
 import { authMessage } from '../../components/cloud/authMessage'
-import { books } from '../../content/curriculum'
+import { books, lessonsOf } from '../../content/curriculum'
 import { useT } from '../../i18n/useT'
 import { useCloud } from '../../lib/cloud/CloudContext'
 import { AnswerPad } from '../components/AnswerPad'
@@ -17,7 +62,9 @@ import { QuestionView } from '../components/QuestionView'
 import { TypeFields } from '../components/TypeEditors'
 import { btn, btnMain, btnSoft, card, input, OPTION_STYLES, OptionBadge, TimerRing } from '../components/ui'
 import { download } from '../export/csv'
-import { fromLesson, lessonsWithQuiz } from '../engine/fromAcademy'
+import { fromLesson, lessonMaterial, lessonsWithQuiz } from '../engine/fromAcademy'
+import { DRAFT_LEVELS, DRAFT_MATERIAL_LEN, DRAFT_MAX, DRAFT_MIN, DRAFT_TOPIC_LEN, DRAFT_TYPES, draftPrompt, readDraft, type DraftLevel } from '../engine/aiPrompt'
+import { NOTES_LEN, questionNo } from '../engine/audience'
 import { templateQuestions, TEMPLATE_TYPES } from '../engine/template'
 import { classTitle } from '../../content/curriculum/subjects'
 import { parseCsv, rowsToQuestions, templateCsv, xlsxRows } from '../engine/importRows'
@@ -161,6 +208,10 @@ const TYPE_LABELS: Record<QType, [string, string]> = {
   truth: ['সত্যক সারণি (ডিজিটাল লজিক)', 'Truth table (digital logic)'],
   numline: ['সংখ্যারেখা', 'Number line'],
   code: ['কোড (আউটপুট বা হারানো লাইন)', 'Code (output or missing line)'],
+  slide: ['স্লাইড (পড়ানোর জন্য)', 'Slide (to teach)'],
+  rating: ['রেটিং স্কেল', 'Rating scale'],
+  likert: ['একমত না দ্বিমত', 'Agree or disagree'],
+  brainstorm: ['ভাবনার ঝড় (আইডিয়া)', 'Brainstorm ideas'],
 }
 
 const TYPE_META: Record<QType, { icon: LucideIcon; hint: [string, string] }> = {
@@ -183,6 +234,10 @@ const TYPE_META: Record<QType, { icon: LucideIcon; hint: [string, string] }> = {
   expr: { icon: Calculator, hint: ['বীজগণিত বা যুক্তির রাশি', 'Algebra or logic formula'] },
   truth: { icon: Binary, hint: ['লজিক গেটের সত্যক সারণি', 'Digital logic truth table'] },
   code: { icon: Code2, hint: ['প্রোগ্রামের আউটপুট বা লাইন', 'Code output or missing line'] },
+  slide: { icon: Presentation, hint: ['তথ্য, গল্প, উদাহরণ বা আলোচনা', 'Information, story, example or discussion'] },
+  rating: { icon: Star, hint: ['১ থেকে ৫ (বা ১০) পর্যন্ত মান দাও', 'Rate from 1 to 5 (or 10)'] },
+  likert: { icon: Scale, hint: ['একটি কথার সাথে কতটা একমত', 'How much do you agree'] },
+  brainstorm: { icon: Lightbulb, hint: ['সবাই আইডিয়া পাঠাবে, নম্বর নেই', 'Everyone sends ideas, no points'] },
 }
 
 const TYPE_GROUPS: { id: string; title: [string, string]; types: QType[] }[] = [
@@ -190,7 +245,11 @@ const TYPE_GROUPS: { id: string; title: [string, string]; types: QType[] }[] = [
   { id: 'words', title: ['শব্দ ও লেখা', 'Words & text'], types: ['type', 'blanks', 'wordcloud', 'open'] },
   { id: 'interactive', title: ['ইন্টারঅ্যাক্টিভ ও ছবি', 'Interactive & media'], types: ['order', 'match', 'classify', 'pin', 'audio'] },
   { id: 'stem', title: ['গণিত, যুক্তি ও কোড', 'Maths, logic & code'], types: ['number', 'slider', 'numline', 'expr', 'truth', 'code'] },
+  { id: 'present', title: ['স্লাইড ও মতামত', 'Slides & audience'], types: ['slide', 'rating', 'likert', 'brainstorm'] },
 ]
+
+/** Types with no right answer, so no explanation or hint. */
+const NO_ANSWER: QType[] = ['slide', 'poll', 'wordcloud', 'rating', 'likert', 'brainstorm']
 
 export function Editor() {
   const { L } = useT()
@@ -273,7 +332,7 @@ function EditorInner({ initial, isNew }: { initial: QuizDoc; isNew: boolean }) {
   const [sel, setSel] = useState(0)
   const [saved, setSaved] = useState<'saved' | 'saving' | 'dirty' | 'error'>(isNew ? 'dirty' : 'saved')
   const [saveErr, setSaveErr] = useState<unknown>(null)
-  const [panel, setPanel] = useState<null | 'settings' | 'academy' | 'file' | 'preview' | 'template'>(null)
+  const [panel, setPanel] = useState<null | 'settings' | 'academy' | 'file' | 'preview' | 'template' | 'ai'>(null)
   const [hosting, setHosting] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -418,7 +477,7 @@ function EditorInner({ initial, isNew }: { initial: QuizDoc; isNew: boolean }) {
 
         {/* toolbar: tools on the first row; preview, save and host on the second */}
         <section className="flex flex-col gap-3 rounded-[2rem] bg-white/70 p-3 shadow">
-          <div className="grid grid-cols-2 gap-2 md:grid-cols-5">
+          <div className="grid grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-6">
             <div className="grid grid-cols-2 gap-2">
               <button className={`${btnSoft} px-3`} onClick={h.undo} disabled={!h.canUndo} aria-label={L('ফিরিয়ে নিন', 'Undo')} title="Ctrl+Z">
                 <Undo2 size={20} />
@@ -436,8 +495,11 @@ function EditorInner({ initial, isNew }: { initial: QuizDoc; isNew: boolean }) {
             <button className={`${btnSoft} px-3 text-base leading-snug lg:text-lg`} onClick={() => setPanel('file')}>
               <FileSpreadsheet size={20} className="shrink-0" /> {L('CSV / Excel থেকে', 'From CSV or Excel')}
             </button>
-            <button className={`${btnSoft} col-span-2 px-3 text-base leading-snug md:col-span-1 lg:text-lg`} onClick={() => setPanel('template')} data-template-open>
+            <button className={`${btnSoft} px-3 text-base leading-snug lg:text-lg`} onClick={() => setPanel('template')} data-template-open>
               <LayoutTemplate size={20} className="shrink-0" /> {L('টেমপ্লেট থেকে', 'From the template')}
+            </button>
+            <button className={`${btnSoft} px-3 text-base leading-snug lg:text-lg`} onClick={() => setPanel('ai')} data-ai-open>
+              <Sparkles size={20} className="shrink-0" /> {L('এআই দিয়ে খসড়া', 'Draft with AI')}
             </button>
           </div>
           <div className="grid grid-cols-2 items-center gap-2 border-t border-ink/10 pt-3 md:grid-cols-4">
@@ -501,11 +563,12 @@ function EditorInner({ initial, isNew }: { initial: QuizDoc; isNew: boolean }) {
                     aria-current={i === sel}
                     className={`flex w-full items-center gap-2 rounded-2xl p-3 text-left shadow ${i === sel ? 'bg-sky text-white' : 'bg-white'}`}
                   >
-                    <span className="font-extrabold">{N(i + 1)}</span>
+                    <span className="font-extrabold">{x.type === 'slide' ? <Presentation size={18} aria-label={L('স্লাইড', 'Slide')} /> : N(questionNo(quiz.questions, i))}</span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-bold">{x.prompt || x.cloze?.replace(/\[[^\]]*\]/g, '___') || L('(প্রশ্ন নেই)', '(no question yet)')}</span>
                       <span className="block text-sm opacity-80">
-                        {L(...TYPE_LABELS[x.type])} · {x.time === null ? '∞' : `${N(x.time)}s`}
+                        {L(...TYPE_LABELS[x.type])}
+                        {x.type !== 'slide' && <> · {x.time === null ? '∞' : `${N(x.time)}s`}</>}
                       </span>
                     </span>
                     {issues[i].length > 0 && <span className="size-3 rounded-full bg-berry" title={issues[i].join(' ')} aria-label={L('অসম্পূর্ণ', 'Unfinished')} />}
@@ -521,7 +584,7 @@ function EditorInner({ initial, isNew }: { initial: QuizDoc; isNew: boolean }) {
             <QuestionForm
               key={q.id}
               q={q}
-              n={sel + 1}
+              n={questionNo(quiz.questions, sel)}
               issues={issues[sel]}
               onChange={(f) => setQ(sel, f)}
               onMove={(d) => move(sel, d)}
@@ -539,6 +602,7 @@ function EditorInner({ initial, isNew }: { initial: QuizDoc; isNew: boolean }) {
       {panel === 'settings' && <SettingsPanel quiz={quiz} onChange={update} onClose={() => setPanel(null)} />}
       {panel === 'academy' && <AcademyImport time={quiz.settings.defaultTime} lang={quiz.lang} onAdd={addMany} onClose={() => setPanel(null)} />}
       {panel === 'template' && <TemplatePanel time={quiz.settings.defaultTime} lang={quiz.lang} onAdd={addMany} onClose={() => setPanel(null)} />}
+      {panel === 'ai' && <AiDraft time={quiz.settings.defaultTime} lang={quiz.lang} onAdd={addMany} onClose={() => setPanel(null)} />}
       {panel === 'file' && <FileImport time={quiz.settings.defaultTime} onAdd={addMany} onClose={() => setPanel(null)} />}
       {panel === 'preview' && q && <Preview q={q} onClose={() => setPanel(null)} />}
       {hosting && <HostSetup title={quiz.title} busy={busy} error={error} onClose={() => setHosting(false)} onStart={(gs, hours, series) => void host(gs, hours, series)} />}
@@ -546,17 +610,7 @@ function EditorInner({ initial, isNew }: { initial: QuizDoc; isNew: boolean }) {
   )
 }
 
-function QuestionTypePickerModal({
-  title,
-  selected,
-  onPick,
-  onClose,
-}: {
-  title: string
-  selected?: QType
-  onPick: (t: QType) => void
-  onClose: () => void
-}) {
+function QuestionTypePickerModal({ title, selected, onPick, onClose }: { title: string; selected?: QType; onPick: (t: QType) => void; onClose: () => void }) {
   const { L } = useT()
   const [query, setQuery] = useState('')
   const [group, setGroup] = useState<string>('all')
@@ -701,6 +755,7 @@ function QuestionForm({
   const hasOptions = ['quiz', 'multi', 'order', 'poll', 'audio'].includes(q.type)
   const choice = q.type === 'quiz' || q.type === 'audio'
   const CurrentTypeIcon = TYPE_META[q.type].icon
+  const slide = q.type === 'slide'
 
   const changeType = (type: QType) =>
     onChange((x) => {
@@ -717,6 +772,7 @@ function QuestionForm({
         source: x.source,
         explanation: x.explanation,
         hint: x.hint,
+        notes: x.notes,
         ...(keep ? { options: x.options, correct: marked ? (x.correct.length ? x.correct.slice(0, type === 'multi' ? undefined : 1) : [0]) : [] } : {}),
       }
     })
@@ -724,7 +780,7 @@ function QuestionForm({
   return (
     <section className={`${card} flex min-w-0 flex-col gap-4`}>
       <div className="flex flex-wrap items-center gap-2">
-        <h2 className="text-2xl font-extrabold">{L(`প্রশ্ন ${N(n)}`, `Question ${n}`)}</h2>
+        <h2 className="text-2xl font-extrabold">{slide ? L('স্লাইড', 'Slide') : L(`প্রশ্ন ${N(n)}`, `Question ${n}`)}</h2>
         <button
           type="button"
           onClick={() => setPickingType(true)}
@@ -765,7 +821,7 @@ function QuestionForm({
       </div>
 
       <label className="flex flex-col gap-1 font-bold">
-        {L('প্রশ্ন', 'Question')}
+        {slide ? L('স্লাইডের শিরোনাম', 'Slide title') : q.type === 'likert' ? L('যে কথায় একমত বা দ্বিমত', 'Statement to agree or disagree with') : L('প্রশ্ন', 'Question')}
         <textarea className={`${input} min-h-20 text-xl`} value={q.prompt} maxLength={300} onChange={(e) => set('prompt', e.target.value)} data-prompt />
         <span className="text-sm font-normal text-ink/60">
           {L(
@@ -794,34 +850,36 @@ function QuestionForm({
         </p>
       )}
 
-      <div className="grid gap-3 sm:grid-cols-3">
-        <label className="flex flex-col gap-1 font-bold">
-          {L('সময় (সেকেন্ড)', 'Time (seconds)')}
-          <select className={input} value={q.time ?? 0} onChange={(e) => set('time', Number(e.target.value) || null)}>
-            {[5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240].map((t) => (
-              <option key={t} value={t}>
-                {N(t)}
-              </option>
-            ))}
-            <option value={0}>{L('সময়সীমা নেই', 'No time limit')}</option>
-          </select>
-        </label>
-        <label className="flex flex-col gap-1 font-bold">
-          {L('পয়েন্ট', 'Points')}
-          <select className={input} value={q.points} onChange={(e) => set('points', e.target.value as PointsMode)} disabled={q.type === 'poll' || q.type === 'wordcloud'}>
-            <option value="standard">{L('সাধারণ (১০০০)', 'Standard (1000)')}</option>
-            <option value="double">{L('দ্বিগুণ (২০০০)', 'Double (2000)')}</option>
-            <option value="custom">{L('নিজে ঠিক করুন', 'Custom')}</option>
-            <option value="none">{L('পয়েন্ট নেই', 'No points')}</option>
-          </select>
-        </label>
-        {q.points === 'custom' && (
+      {!slide && (
+        <div className="grid gap-3 sm:grid-cols-3">
           <label className="flex flex-col gap-1 font-bold">
-            {L('কত পয়েন্ট', 'How many points')}
-            <input className={input} type="number" min={0} max={10000} value={q.customPoints ?? 500} onChange={(e) => set('customPoints', Number(e.target.value))} />
+            {L('সময় (সেকেন্ড)', 'Time (seconds)')}
+            <select className={input} value={q.time ?? 0} onChange={(e) => set('time', Number(e.target.value) || null)}>
+              {[5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240].map((t) => (
+                <option key={t} value={t}>
+                  {N(t)}
+                </option>
+              ))}
+              <option value={0}>{L('সময়সীমা নেই', 'No time limit')}</option>
+            </select>
           </label>
-        )}
-      </div>
+          <label className="flex flex-col gap-1 font-bold">
+            {L('পয়েন্ট', 'Points')}
+            <select className={input} value={q.points} onChange={(e) => set('points', e.target.value as PointsMode)} disabled={NO_ANSWER.includes(q.type)}>
+              <option value="standard">{L('সাধারণ (১০০০)', 'Standard (1000)')}</option>
+              <option value="double">{L('দ্বিগুণ (২০০০)', 'Double (2000)')}</option>
+              <option value="custom">{L('নিজে ঠিক করুন', 'Custom')}</option>
+              <option value="none">{L('পয়েন্ট নেই', 'No points')}</option>
+            </select>
+          </label>
+          {q.points === 'custom' && (
+            <label className="flex flex-col gap-1 font-bold">
+              {L('কত পয়েন্ট', 'How many points')}
+              <input className={input} type="number" min={0} max={10000} value={q.customPoints ?? 500} onChange={(e) => set('customPoints', Number(e.target.value))} />
+            </label>
+          )}
+        </div>
+      )}
 
       {hasOptions && (
         <fieldset className="flex min-w-0 flex-col gap-2">
@@ -934,16 +992,36 @@ function QuestionForm({
 
       <TypeFields q={q} onChange={onChange} />
 
-      <div className="grid gap-3 sm:grid-cols-2">
-        <label className="flex flex-col gap-1 font-bold">
-          {L('উত্তরের ব্যাখ্যা (ঐচ্ছিক)', 'Explanation (optional)')}
-          <input className={input} value={q.explanation ?? ''} maxLength={300} onChange={(e) => set('explanation', e.target.value || undefined)} />
-        </label>
-        <label className="flex flex-col gap-1 font-bold">
-          {L('ইঙ্গিত (ঐচ্ছিক)', 'Hint (optional)')}
-          <input className={input} value={q.hint ?? ''} maxLength={200} onChange={(e) => set('hint', e.target.value || undefined)} />
-        </label>
-      </div>
+      {q.type === 'likert' && (
+        <p className="text-ink/70">
+          {L('খেলোয়াড়েরা পাঁচটি উত্তরের একটি বাছবে: একদম একমত নই থেকে পুরোপুরি একমত। নম্বর নেই।', 'Players pick one of five answers, from strongly disagree to strongly agree. No points.')}
+        </p>
+      )}
+      {q.type === 'brainstorm' && (
+        <p className="text-ink/70">
+          {L('প্রত্যেকে তিনটি পর্যন্ত ছোট আইডিয়া পাঠাবে; একই আইডিয়া একসাথে গোনা হবে। নম্বর নেই।', 'Everyone sends up to three short ideas; alike ideas are counted together. No points.')}
+        </p>
+      )}
+
+      {!NO_ANSWER.includes(q.type) && (
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className="flex flex-col gap-1 font-bold">
+            {L('উত্তরের ব্যাখ্যা (ঐচ্ছিক)', 'Explanation (optional)')}
+            <input className={input} value={q.explanation ?? ''} maxLength={300} onChange={(e) => set('explanation', e.target.value || undefined)} />
+          </label>
+          <label className="flex flex-col gap-1 font-bold">
+            {L('ইঙ্গিত (ঐচ্ছিক)', 'Hint (optional)')}
+            <input className={input} value={q.hint ?? ''} maxLength={200} onChange={(e) => set('hint', e.target.value || undefined)} />
+          </label>
+        </div>
+      )}
+
+      <label className="flex flex-col gap-1 font-bold">
+        <span className="flex items-center gap-2">
+          <NotebookText size={18} className="text-grape" /> {L('উপস্থাপকের নোট (ঐচ্ছিক, খেলোয়াড়েরা দেখে না)', 'Speaker notes (optional, players never see them)')}
+        </span>
+        <textarea className={`${input} min-h-16`} value={q.notes ?? ''} maxLength={NOTES_LEN} onChange={(e) => set('notes', e.target.value || undefined)} data-notes />
+      </label>
 
       {issues.length > 0 && (
         <ul className="rounded-2xl bg-berry/10 p-3 text-berry" role="status">
@@ -1173,6 +1251,217 @@ function AcademyImport({ time, lang, onAdd, onClose }: { time: number; lang: 'bn
         <button className={btnMain} disabled={!count} onClick={() => onAdd(chosen.flatMap((l) => fromLesson(l, lang, time)))}>
           <Plus /> {L(`${N(count)}টি প্রশ্ন যোগ করুন`, `Add ${count} questions`)}
         </button>
+      </div>
+    </Modal>
+  )
+}
+
+/**
+ * Draft with AI, without a key: the editor writes a request, the teacher pastes it into any chat assistant and pastes
+ * the CSV answer back, which goes through the spreadsheet import. Nothing is sent anywhere by the site.
+ */
+function AiDraft({ time, lang, onAdd, onClose }: { time: number; lang: 'bn' | 'en'; onAdd: (q: Question[]) => void; onClose: () => void }) {
+  const { L, N, pick } = useT()
+  const [topic, setTopic] = useState('')
+  const [material, setMaterial] = useState('')
+  const [bookId, setBookId] = useState('')
+  const [lessonId, setLessonId] = useState('')
+  const [count, setCount] = useState(10)
+  const [level, setLevel] = useState<DraftLevel>('primary')
+  const [qLang, setQLang] = useState<'bn' | 'en'>(lang)
+  const [types, setTypes] = useState<QType[]>(['quiz', 'truefalse'])
+  const [copied, setCopied] = useState(false)
+  const [answer, setAnswer] = useState('')
+  const book = books.find((b) => b.id === bookId)
+  const lessons = book ? lessonsOf(book) : []
+  const lesson = lessons.find((l) => l.id === lessonId)
+  const source = [lesson ? lessonMaterial(lesson, qLang) : '', material.trim()].filter(Boolean).join('\n\n')
+  const prompt = draftPrompt({ topic: topic || (lesson ? pick(lesson.title) : ''), material: source, count, level, lang: qLang, types })
+  const canAsk = Boolean(topic.trim() || source)
+  const rows = answer.trim() ? readDraft(answer) : null
+  const result = rows ? rowsToQuestions(rows, time) : null
+  const good = result?.questions.filter((q) => validate(q).length === 0) ?? []
+  const levelName: Record<DraftLevel, string> = {
+    early: L('শিশু (৪ থেকে ৭ বছর)', 'Early years (4 to 7)'),
+    primary: L('প্রাথমিক', 'Primary school'),
+    secondary: L('মাধ্যমিক', 'Secondary school'),
+    university: L('বিশ্ববিদ্যালয়', 'University'),
+  }
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(prompt)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2500)
+    } catch {
+      setCopied(false)
+    }
+  }
+  return (
+    <Modal title={L('এআই দিয়ে প্রশ্নের খসড়া', 'Draft questions with AI')} onClose={onClose} wide>
+      <div className="flex flex-col gap-4" data-ai-panel>
+        <p className="text-ink/70">
+          {L(
+            'তিন ধাপ: বিষয় লিখুন, অনুরোধটি কপি করে আপনার পছন্দের যেকোনো এআই চ্যাটে দিন, তারপর তার উত্তর এখানে বসান। এই সাইট নিজে কিছু পাঠায় না, কোনো চাবি লাগে না।',
+            'Three steps: describe the topic, copy the request into any AI chat assistant you use, then paste its answer here. This site sends nothing itself and needs no key.',
+          )}
+        </p>
+        <section className="flex flex-col gap-3 rounded-2xl bg-cream/60 p-3">
+          <h3 className="font-extrabold">{L('১. কী নিয়ে প্রশ্ন', '1. What the questions are about')}</h3>
+          <label className="flex flex-col gap-1 font-bold">
+            {L('বিষয়', 'Topic')}
+            <input
+              className={input}
+              value={topic}
+              maxLength={DRAFT_TOPIC_LEN}
+              onChange={(e) => setTopic(e.target.value)}
+              placeholder={L('যেমন: ভগ্নাংশের যোগ', 'e.g. Karnaugh maps with four variables')}
+              data-ai-topic
+            />
+          </label>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="flex min-w-0 flex-col gap-1 font-bold">
+              {L('বইয়ের পাঠ (ঐচ্ছিক)', 'Book lesson (optional)')}
+              <select
+                className={input}
+                value={bookId}
+                onChange={(e) => {
+                  setBookId(e.target.value)
+                  setLessonId('')
+                }}
+                data-ai-book
+              >
+                <option value="">{L('কোনো বই নয়', 'No book')}</option>
+                {books.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {pick(classTitle(b.classNo))}: {pick(b.title)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {book && (
+              <label className="flex min-w-0 flex-col gap-1 font-bold">
+                {L('পাঠ', 'Lesson')}
+                <select className={input} value={lessonId} onChange={(e) => setLessonId(e.target.value)} data-ai-lesson>
+                  <option value="">{L('পাঠ বাছুন', 'Choose a lesson')}</option>
+                  {lessons.map((l) => (
+                    <option key={l.id} value={l.id}>
+                      {N(l.no)}. {pick(l.title)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+          </div>
+          <label className="flex flex-col gap-1 font-bold">
+            {L('নিজের পড়ার বিষয় বা নোট (ঐচ্ছিক)', 'Your own material or notes (optional)')}
+            <textarea className={`${input} min-h-20`} value={material} maxLength={DRAFT_MATERIAL_LEN} onChange={(e) => setMaterial(e.target.value)} data-ai-material />
+            <span className="text-sm font-normal text-ink/60">
+              {L(
+                'শিক্ষার্থীর নাম বা ব্যক্তিগত তথ্য দেবেন না; এই লেখা আপনি নিজে অন্য সেবায় পাঠাবেন।',
+                'Leave out learner names and personal details: you will paste this text into another service yourself.',
+              )}
+            </span>
+          </label>
+          <div className="grid gap-3 sm:grid-cols-3">
+            <label className="flex flex-col gap-1 font-bold">
+              {L('কয়টি প্রশ্ন', 'How many')}
+              <input
+                className={input}
+                type="number"
+                min={DRAFT_MIN}
+                max={DRAFT_MAX}
+                value={count}
+                onChange={(e) => setCount(Math.min(DRAFT_MAX, Math.max(DRAFT_MIN, Number(e.target.value) || DRAFT_MIN)))}
+                data-ai-count
+              />
+            </label>
+            <label className="flex flex-col gap-1 font-bold">
+              {L('স্তর', 'Level')}
+              <select className={input} value={level} onChange={(e) => setLevel(e.target.value as DraftLevel)} data-ai-level>
+                {DRAFT_LEVELS.map((lv) => (
+                  <option key={lv} value={lv}>
+                    {levelName[lv]}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="flex flex-col gap-1 font-bold">
+              {L('প্রশ্নের ভাষা', 'Question language')}
+              <select className={input} value={qLang} onChange={(e) => setQLang(e.target.value as 'bn' | 'en')}>
+                <option value="bn">বাংলা</option>
+                <option value="en">English</option>
+              </select>
+            </label>
+          </div>
+          <fieldset className="flex flex-col gap-2">
+            <legend className="mb-1 font-bold">{L('প্রশ্নের ধরন', 'Question types')}</legend>
+            <div className="flex flex-wrap gap-2">
+              {DRAFT_TYPES.map((t) => {
+                const on = types.includes(t)
+                return (
+                  <button
+                    key={t}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => setTypes((x) => (on ? (x.length > 1 ? x.filter((y) => y !== t) : x) : [...x, t]))}
+                    className={`rounded-full px-3 py-1 text-sm font-bold transition-colors ${on ? 'bg-sky text-white shadow' : 'bg-white text-ink/80 hover:bg-sun/40'}`}
+                    data-ai-type={t}
+                  >
+                    {L(...TYPE_LABELS[t])}
+                  </button>
+                )
+              })}
+            </div>
+          </fieldset>
+        </section>
+
+        <section className="flex flex-col gap-2 rounded-2xl bg-cream/60 p-3">
+          <h3 className="font-extrabold">{L('২. অনুরোধটি কপি করুন', '2. Copy the request')}</h3>
+          <textarea className={`${input} min-h-28 font-mono text-sm`} value={canAsk ? prompt : ''} readOnly aria-label={L('অনুরোধ', 'Request')} data-ai-prompt />
+          <button className={`${btnSoft} self-start`} disabled={!canAsk} onClick={() => void copy()} data-ai-copy>
+            {copied ? <Check size={20} /> : <Copy size={20} />} {copied ? L('কপি হয়েছে', 'Copied') : L('অনুরোধ কপি করুন', 'Copy the request')}
+          </button>
+          {!canAsk && <p className="text-sm text-ink/60">{L('আগে একটি বিষয় লিখুন বা একটি পাঠ বাছুন।', 'Write a topic or choose a lesson first.')}</p>}
+        </section>
+
+        <section className="flex flex-col gap-2 rounded-2xl bg-cream/60 p-3">
+          <h3 className="font-extrabold">{L('৩. উত্তরটি এখানে বসান', '3. Paste the answer here')}</h3>
+          <textarea className={`${input} min-h-28 font-mono text-sm`} value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder="Type,Question,Option 1,..." data-ai-answer />
+          {answer.trim() && !rows && (
+            <p className="text-berry">{L('উত্তরে প্রশ্নের সারণি পাওয়া গেল না। এআই-কে শুধু CSV দিতে বলুন।', 'No question table found in the answer. Ask the assistant for the CSV only.')}</p>
+          )}
+          {result && (
+            <>
+              <p className="text-lg" data-ai-found>
+                {L(`${N(result.questions.length)}টি প্রশ্ন পাওয়া গেছে, ${N(good.length)}টি তৈরি।`, `Found ${result.questions.length} questions, ${good.length} ready.`)}
+              </p>
+              {result.problems.length > 0 && (
+                <ul className="max-h-32 overflow-y-auto rounded-2xl bg-berry/10 p-3 text-berry">
+                  {result.problems.map((p, i) => (
+                    <li key={i}>
+                      {L(`সারি ${N(p.row)}`, `Row ${p.row}`)}: {p.message}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <ol className="max-h-48 list-decimal overflow-y-auto rounded-2xl bg-white p-3 pl-8">
+                {result.questions.map((q) => (
+                  <li key={q.id} className="truncate">
+                    <span className="text-ink/60">{L(...TYPE_LABELS[q.type])}:</span> {q.prompt}
+                  </li>
+                ))}
+              </ol>
+              <p className="text-sm text-ink/60">
+                {L('যোগ করার পর প্রতিটি প্রশ্ন আর উত্তর মিলিয়ে দেখুন; এআই ভুল করতে পারে।', 'Check every question and answer after adding them: assistants make mistakes.')}
+              </p>
+              <div className="flex justify-end">
+                <button className={btnMain} disabled={!result.questions.length} onClick={() => onAdd(result.questions)} data-ai-add>
+                  <Plus /> {L(`${N(result.questions.length)}টি যোগ করুন`, `Add ${result.questions.length}`)}
+                </button>
+              </div>
+            </>
+          )}
+        </section>
       </div>
     </Modal>
   )

@@ -310,7 +310,11 @@ export function buildReport(input: ReportInput): Report {
           ? q.options.map((_, o) => ans.filter((r) => r.value === o).length)
           : q.type === 'multi'
             ? q.options.map((_, o) => ans.filter((r) => Array.isArray(r.value) && (r.value as unknown[]).includes(o)).length)
-            : []
+            : q.type === 'rating'
+              ? Array.from({ length: q.scale?.max ?? 5 }, (_, o) => ans.filter((r) => r.value === o + 1).length)
+              : q.type === 'likert'
+                ? [0, 1, 2, 3, 4].map((o) => ans.filter((r) => r.value === o).length)
+                : []
     const wrongTexts = new Map<string, number>()
     // Long answers are each different, so they are not grouped as common wrong answers.
     if (q.type !== 'open') for (const r of ans) if (!r.correct && r.text) wrongTexts.set(r.text, (wrongTexts.get(r.text) ?? 0) + 1)

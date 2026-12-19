@@ -4,6 +4,7 @@
  */
 import { evaluate, partMarks, publish, seededOrder, validate } from './questions'
 import type { AnswerValue, KeyEntry, PublicQuestion, QuizDoc, Reveal } from './types'
+import { collectIdeas, scaleCounts } from './audience'
 
 export type Round = { questions: PublicQuestion[]; keys: KeyEntry[] }
 
@@ -26,6 +27,7 @@ export function practiceReveal(q: PublicQuestion, key: KeyEntry, i: number, valu
         ? Array.from({ length: options }, (_, o) => (Array.isArray(value) && (value as number[]).includes(o) ? 1 : 0))
         : [value !== undefined && evaluate(q, key, value, true).correct ? 1 : 0]
   const parts = partMarks(q, key, value)
+  const scale = q.type === 'rating' ? scaleCounts([value], q.scale?.max ?? 5, 1) : q.type === 'likert' ? scaleCounts([value], 5, 0) : null
   return {
     q: i,
     correct: key.correct,
@@ -42,5 +44,7 @@ export function practiceReveal(q: PublicQuestion, key: KeyEntry, i: number, valu
     ...(q.type === 'pin' && Array.isArray(value) && value.length === 2 ? { pins: [{ x: Number(value[0]), y: Number(value[1]) }] } : {}),
     ...(q.type === 'numline' && typeof value === 'number' ? { placed: [value] } : {}),
     ...(parts ? { parts: parts.map((p) => (p ? 100 : 0)) } : {}),
+    ...(scale ? { counts: scale.counts, ...(scale.average !== null ? { average: scale.average } : {}) } : {}),
+    ...(q.type === 'brainstorm' ? { ideas: collectIdeas([value]) } : {}),
   }
 }

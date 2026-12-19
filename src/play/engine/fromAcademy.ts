@@ -41,3 +41,22 @@ export function picBook(q: { source?: { itemId?: string; lessonId?: string } }):
   const b = id.split(':')[0]
   return (books.some((x) => x.id === b) ? b : 'c1-bangla') as BookId
 }
+
+/**
+ * A lesson as plain text for the question drafting helper: book, unit, title, the lines to read, the lesson's own
+ * questions and the teacher's tips. Only book text, never anything about a learner.
+ */
+export function lessonMaterial(lesson: Lesson, lang: 'bn' | 'en'): string {
+  const pick = (b?: { bn: string; en: string }) => (b ? b[lang] || b.bn : '')
+  const out = [`${pick(lesson.book.title)}, lesson ${lesson.no}: ${pick(lesson.title)}`]
+  if (lesson.unit) out.push(`Unit: ${pick(lesson.unit.title)}`)
+  for (const s of lesson.content?.steps ?? []) {
+    if (s.title) out.push(pick(s.title))
+    if (s.kind === 'read') out.push(...s.lines)
+    if (s.kind === 'letters') out.push(s.letters.map((l) => `${l.letter} ${l.word}`).join(', '))
+  }
+  const quiz = lesson.content?.quiz ?? []
+  if (quiz.length) out.push('Questions in the book:', ...quiz.map((q) => `- ${q.prompt[lang] || q.prompt.bn}`))
+  if (lesson.content?.teacherNotes) out.push(`Teacher notes: ${pick(lesson.content.teacherNotes)}`)
+  return out.filter(Boolean).join('\n')
+}

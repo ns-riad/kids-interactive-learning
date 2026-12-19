@@ -57,8 +57,8 @@ The user-facing app uses its own names and original visuals. It never refers to 
 | Number line | Done: place a value by tapping, dragging or arrow keys; snaps to the marks or anywhere (estimating); number or fraction labels; margin and partial credit; reveal shows everyone's points |
 | Code (programming) | Done: highlighted program in Python, C / C++, Java, JavaScript, Verilog or plain text; "what does this print" or "write the missing line" (spacing ignored, other lines may be accepted). Code is not run: the teacher gives the output |
 | Long-form written answers, reflection, open-ended | Done (Long answer: up to 500 letters, marked right, partly or not right by the teacher during the game or on the report page; self-marked in solo practice) |
-| Rating, Likert, confidence, brainstorming | Phase 8 |
-| Slides (information, story, worked examples, discussion) | Phase 8 |
+| Rating, Likert, confidence, brainstorming | Done (Phase 8): rating scale 1 to 3..10 (stars up to 5, end words; works for confidence), agree or disagree with five answers, brainstorming with up to three ideas each and an idea wall; no points. Voting on ideas is a leftover |
+| Slides (information, story, worked examples, discussion) | Done (Phase 8): text with maths, an optional picture; worked examples uncover their steps one at a time on every screen |
 
 ## Authoring (sections 7, 8, 19)
 
@@ -74,8 +74,8 @@ The user-facing app uses its own names and original visuals. It never refers to 
 | Library: folders, search, drafts, duplicate, delete | Done | |
 | Question pool, shuffled questions and answers | Done | |
 | Shared or public content library | Done (team libraries, Phase 7) | A public catalogue with moderation is left for Phase 9 |
-| Rich visual authoring (themes, media upload) | Phase 8 | |
-| AI question generation | Phase 8 | |
+| Rich visual authoring (themes, media upload) | Partial | Pictures on slides and pin questions, branding per game (name, colour, logo); no full themes yet |
+| AI question generation | Partial (Phase 8) | Free copy-and-paste helper: the editor writes the request (topic, book lesson, level, types) for any chat assistant and imports the CSV answer. A built-in helper needs a paid API on a server: the owner's decision |
 
 ## Reports (section 20 and the addendum)
 
@@ -99,11 +99,11 @@ The user-facing app uses its own names and original visuals. It never refers to 
 | Homework: a self-paced link open for a set time, same report (addendum, 12) | Done |
 | Adaptive learning engine (12) | Partial on the site (spaced repetition); Phase 3 |
 | Competitive, adventure, arcade, cooperative modes (11) | Done (Phase 4): team mode, race view, cooperative class goal, class journey (adventure map) |
-| Presenter, discussion, device-free, shared-screen family modes (11, 18) | Phase 8 |
+| Presenter, discussion, device-free, shared-screen family modes (11, 18) | Partial (Phase 8): presenter view with speaker notes, what comes next and keyboard or clicker control; discussion slides. Device-free and shared-screen family play are not built |
 | Math, reading, language, chess, coding, science, SEL labs (13) | Phase 5 |
 | Learning worlds, avatars, collectibles (14, 15) | Done (Phase 6): badges, player pictures with frames, missions and a collection page; four journey worlds. Kept on the device, or with the learner's profile (Phase 7) |
 | Family ecosystem, parent dashboards (16) | Site (grown-ups page, reports); live quiz results in the gradebook (Phase 7) |
 | Teacher and classroom management (17) | Site (teacher's room, class codes, teaching log); team libraries and learners' live results (Phase 7); a roster per game is a Phase 7 leftover |
-| Custom branding (21) | Phase 8 |
+| Custom branding (21) | Done (Phase 8): per game, a name, one of eight colours and a small logo on every screen |
 | Admin panel, moderation, monitoring (27) | Phase 9 |
 | Load, accessibility, mobile and security testing (10, 23, 26) | Phase 10 (keyboard use and reduced motion are respected now) |

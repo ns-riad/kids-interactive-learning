@@ -4,7 +4,7 @@ The single place to see what this project is, what is done and what comes next.
 **Read this file first before any work**, then the module plan you will work on.
 **Update it in the same change** whenever you finish, start or re-plan something (see section 8, "How to work on this project").
 
-Last updated: 2026-12-18 (Class 5 complete across all six subjects: Bangla, English, Math, Science, Global Studies and Religion audited and enriched to 87 chapters and 870 questions, bringing the catalogue to 24 books, 493 lessons and 4,589 questions; textbook pipeline `npm run book:build` + admin Content section; standalone `npm run book:import` CLI; book page-jump input and Contents link; live quiz number line and code questions; live quiz rewards and worlds; live quiz family and classroom)
+Last updated: 2026-12-19 (Class 5 complete across all six subjects: Bangla, English, Math, Science, Global Studies and Religion audited and enriched to 87 chapters and 870 questions, bringing the catalogue to 24 books, 493 lessons and 4,589 questions; textbook pipeline `npm run book:build` + admin Content section; standalone `npm run book:import` CLI; book page-jump input and Contents link; live quiz number line and code questions; live quiz rewards and worlds; live quiz family and classroom; live quiz presentations and AI)
 
 ---
 
@@ -67,7 +67,8 @@ Khelaghor Kids
     ├── Phase 5: learning labs (maths, logic, code) ....... [~]
     ├── Phase 6: rewards and worlds ....................... [x]
     ├── Phase 7: family and classroom ..................... [x]
-    └── Phases 8 to 10 .................................... [ ]
+    ├── Phase 8: presentations and AI ..................... [x]
+    └── Phases 9 and 10 ................................... [ ]
 ```
 
 Plan files:
@@ -129,10 +130,15 @@ The owner may reorder this list. Take the top item that is not blocked.
    step-by-step drawing, magic squares. Owned by the Explore work. [explore.md](docs/plans/explore.md)
 5. **Pre-School quiz voice clips** (231 clips, about 7,100 characters): blocked on the ElevenLabs monthly
    quota. Run `npm run voices -- --book=preschool --quiz` when it resets. [voice.md](docs/plans/voice.md)
-6. **Live quiz next**: Phase 8 (presentations and AI), then Phases 9 and 10. Phase 7 leftovers: live-quiz
+6. **Live quiz next**: Phase 9 (analytics and administration), then Phase 10. Phase 8 leftovers: the owner's
+   decision on a built-in AI helper (a paid API on a server), voting on brainstormed ideas, more scales, a phone
+   as a presenter remote. Phase 7 leftovers: live-quiz
    questions in the spaced-repetition review, solo practice from a team library, a class roster per game. Phase 6
    leftover: badges from homework and solo practice. Phase 5 leftovers: a code block on other question types; the
    reading, language, science, chess and social learning labs.
+   Done (2026-12-19): Phase 8 (slides with worked-example steps, a presenter view with speaker notes and
+   keyboard control, rating, agree-or-disagree and brainstorm questions, a name, colour and logo per game, and
+   "Draft with AI" by copy and paste, no key); no rules change.
    Done (2026-12-18): Phase 7 (a grown-up allows saving a learner's live games, chosen when joining; results in
    the gradebook for parents and class teachers; the learner's collection follows the account; team libraries
    with a join code at `#/play/shared`); needs the rules deploy in item 3.

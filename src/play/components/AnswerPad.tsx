@@ -10,6 +10,7 @@ import { MathText } from './MathText'
 import { TruthFillPad, TruthGrid } from './Truth'
 import { NumberLinePad } from './NumberLine'
 import { CodePad } from './Code'
+import { AudiencePad } from './Audience'
 import { btnMain, input, OPTION_STYLES, OptionBadge, OptionContent } from './ui'
 
 export function AnswerPad({ q, onAnswer, busy, solo }: { q: PublicQuestion; onAnswer: (v: AnswerValue) => void; busy: boolean; solo?: boolean }) {
@@ -61,6 +62,12 @@ export function AnswerPad({ q, onAnswer, busy, solo }: { q: PublicQuestion; onAn
       )
     case 'open':
       return <LongAnswer q={q} onAnswer={onAnswer} busy={busy} solo={solo} />
+    case 'rating':
+    case 'likert':
+    case 'brainstorm':
+      return <AudiencePad q={q} onAnswer={onAnswer} busy={busy} />
+    case 'slide':
+      return null
   }
 }
 

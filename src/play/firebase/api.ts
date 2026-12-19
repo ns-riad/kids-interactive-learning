@@ -40,6 +40,7 @@ import { cleanPin, isPin, newPin } from '../engine/names'
 import { publish, seededOrder, validate } from '../engine/questions'
 import { buildReport, type Report } from '../engine/score'
 import { REST } from '../engine/journey'
+import { cleanBrand, collectIdeas, scaleAverage } from '../engine/audience'
 import {
   defaultGameSettings,
   SCORED,
@@ -105,7 +106,14 @@ function toGame(id: string, d: DocumentData): GameDoc {
     questions: d.questions ?? [],
     settings: d.settings,
     game: { ...defaultGameSettings, ...d.game },
-    state: { phase: d.state.phase, q: d.state.q, anchor: ms(d.state.anchor), leftMs: d.state.leftMs ?? null, usedMs: d.state.usedMs ?? 0 },
+    state: {
+      phase: d.state.phase,
+      q: d.state.q,
+      anchor: ms(d.state.anchor),
+      leftMs: d.state.leftMs ?? null,
+      usedMs: d.state.usedMs ?? 0,
+      ...(typeof d.state.step === 'number' ? { step: d.state.step } : {}),
+    },
     locked: Boolean(d.locked),
     played: d.played ?? 0,
     reveal: d.reveal ?? null,
@@ -299,7 +307,12 @@ export async function createGame(quiz: QuizDoc, gsIn: GameSettings, homeworkHour
         pin,
         questions: parts.map((p) => p.pub),
         settings: quiz.settings,
-        game: gs,
+        game: (() => {
+          const brand = cleanBrand(gs.brand)
+          const { brand: _drop, ...rest } = gs
+          void _drop
+          return brand ? { ...rest, brand } : rest
+        })(),
         state: { phase: 'lobby', q: 0, anchor: null, leftMs: null, usedMs: 0 },
         locked: false,
         played: homeworkHours ? parts.length : 0,
@@ -473,7 +486,8 @@ export function boardOf(report: Report, q: number, opts: BadgeOptions = { final:
     players: ranked.length,
     top: ranked.slice(0, 10).map((p) => all[p.uid]),
     all,
-    path: report.questions.filter((r) => r.q <= q).map((r) => (SCORED[r.question.type] && !r.skipped ? Math.round(r.correctPct) : REST)),
+    // Slides are not stops on the class journey.
+    path: report.questions.filter((r) => r.q <= q && r.question.type !== 'slide').map((r) => (SCORED[r.question.type] && !r.skipped ? Math.round(r.correctPct) : REST)),
     ...(report.teams.length ? { teams: report.teams.map(({ team, members, score, rank }) => ({ team, members, score, rank })) } : {}),
     ...(opts.final ? { final: true } : {}),
   }
@@ -492,6 +506,9 @@ export const placedOf = (values: unknown[]) =>
     .filter((v): v is number => typeof v === 'number' && Number.isFinite(v))
     .slice(0, 200)
     .map((v) => Math.round(v * 1e4) / 1e4)
+
+/** A worked-example slide: show its steps up to `step` (from 0). */
+export const showStep = (g: GameDoc, step: number) => updateGame(g.id, { 'state.step': step })
 
 /** Shows the right answer and how everyone answered, and publishes the scores. */
 export async function revealQuestion(g: GameDoc, keys: KeyEntry[], players: Player[], answers: Answer[]) {
@@ -527,6 +544,8 @@ export async function revealQuestion(g: GameDoc, keys: KeyEntry[], players: Play
     ...(qq.type === 'numline' ? { placed: placedOf(report.answers.filter((a) => a.q === q && a.answered).map((a) => a.value)) } : {}),
     ...(qq.type === 'pin' ? { pins: pinsOf(report.answers.filter((a) => a.q === q && a.answered).map((a) => a.value)) } : {}),
     ...(row?.parts.length ? { parts: row.parts.map((p) => Math.round(p)) } : {}),
+    ...((qq.type === 'rating' || qq.type === 'likert') && row?.counts.length && scaleAverage(row.counts) !== undefined ? { average: scaleAverage(row.counts) } : {}),
+    ...(qq.type === 'brainstorm' ? { ideas: collectIdeas(report.answers.filter((a) => a.q === q && a.answered).map((a) => a.value)) } : {}),
   }
   await setDoc(doc(hostDb(), 'games', g.id, 'board', 'live'), boardOf(report, q, { final: false, goal: g.game.goal }))
   await updateGame(g.id, { reveal, state: { ...g.state, phase: 'reveal' } })

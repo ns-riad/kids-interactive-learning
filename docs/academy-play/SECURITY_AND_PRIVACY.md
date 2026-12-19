@@ -37,6 +37,14 @@ Players cannot. Moving scoring to a Cloud Function (Blaze plan) would close this
 - Badges are worked out by the host and shown with the nickname only. The badge collection and missions stay in
   the player's own browser storage and are never uploaded; "Clear collection" removes them.
 
+- Speaker notes are kept in the host-only answer key (`secret/key`), not in the questions players receive.
+- Draft with AI sends nothing: the site writes a request that the grown-up copies into an assistant of their
+  choice, so whatever is pasted there leaves the site under that service's terms. The request holds only the
+  topic, book text and the grown-up's own material; the panel asks them to leave out learner names and personal
+  details. The pasted answer is read as plain CSV text through the normal import.
+- A game logo must be a small PNG, JPEG or WebP data picture; anything else (a web address, SVG) is dropped when
+  the game is made, so a logo cannot load content from elsewhere or carry script.
+
 ## Google Sheets export
 
 - Asks for the `drive.file` scope only: the app can see and change only spreadsheets it created, nothing else in
