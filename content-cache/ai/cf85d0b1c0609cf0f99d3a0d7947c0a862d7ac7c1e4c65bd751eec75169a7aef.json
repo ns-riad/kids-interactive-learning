@@ -1,0 +1,156 @@
+{
+ "title": {
+  "bn": "ইন্দোনেশিয়া থেকে একটি ইমেইল",
+  "en": "An Email from Indonesia"
+ },
+ "keyIdeas": [
+  "Intan writes an email to her friend Shahin about her country, Indonesia.",
+  "Indonesia is a big country made up of more than 17,000 islands, such as Bali, Java, Sumatra and Kalimantan.",
+  "Jakarta is the capital city, and the national language is Indonesian.",
+  "Indonesia is famous for traditional dances, music and foods like nasi goreng.",
+  "An email has parts: email address, subject, greeting, first paragraph, body, last paragraph, closing and your name.",
+  "Do not forget to press 'Send' to deliver your email."
+ ],
+ "discuss": [
+  "What do you see in the pictures of Nasi Goreng, Jakarta City and Bali?",
+  "What does Intan hope Shahin will do someday?",
+  "Name two main islands of Indonesia from the email.",
+  "Tell your partner about a festival of Bangladesh that you could write about in an email."
+ ],
+ "questions": [
+  {
+   "prompt": {
+    "bn": "ইমেইলটি কে লিখেছে?",
+    "en": "Who wrote the email?"
+   },
+   "show": "",
+   "right": "Intan",
+   "wrong": [
+    "Shahin",
+    "Bali",
+    "Java"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "ইন্দোনেশিয়ায় কতগুলোর বেশি দ্বীপ আছে?",
+    "en": "Indonesia has more than how many islands?"
+   },
+   "show": "",
+   "right": "17,000",
+   "wrong": [
+    "1,700",
+    "170",
+    "7,000"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "ইন্দোনেশিয়ার রাজধানী কোনটি?",
+    "en": "What is the capital city of Indonesia?"
+   },
+   "show": "",
+   "right": "Jakarta",
+   "wrong": [
+    "Bali",
+    "Java",
+    "Sumatra"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+    "en": "Which word fills the blank?"
+   },
+   "show": "_____ is one of the most popular sea beaches of the world.",
+   "right": "Bali",
+   "wrong": [
+    "Jakarta",
+    "Shahin",
+    "Intan"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "ইন্দোনেশিয়ার মানুষ কেন সমুদ্রসৈকতে যেতে ভালোবাসে?",
+    "en": "Why do people in Indonesia love going to the beach?"
+   },
+   "show": "",
+   "right": "The weather is warm and sunny",
+   "wrong": [
+    "The weather is cold",
+    "It rains every day",
+    "It snows a lot"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "ইন্দোনেশিয়ার জাতীয় ভাষা কী?",
+    "en": "What is the national language of Indonesia?"
+   },
+   "show": "",
+   "right": "Indonesian",
+   "wrong": [
+    "Bangla",
+    "English",
+    "Arabic"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "নাসি গোরেং কিসের মতো?",
+    "en": "What is nasi goreng like?"
+   },
+   "show": "",
+   "right": "Fried rice",
+   "wrong": [
+    "Fish curry",
+    "Sweet cake",
+    "Bread"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "ইমেইলের কোন বাক্সে একটি ছোট বাক্য লেখা হয়?",
+    "en": "In which box of an email do you write a short sentence about your email?"
+   },
+   "show": "",
+   "right": "Subject",
+   "wrong": [
+    "To",
+    "Send",
+    "Name"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "নিচের অংশটি ইমেইলের কোন অংশ?",
+    "en": "Which part of the email is this?"
+   },
+   "show": "Dear Shahin,",
+   "right": "Greeting",
+   "wrong": [
+    "Subject",
+    "Body",
+    "Email address"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "ইমেইল পাঠাতে শেষে কী চাপতে হয়?",
+    "en": "What do you press at the end to deliver your email?"
+   },
+   "show": "",
+   "right": "Send",
+   "wrong": [
+    "Delete",
+    "Subject",
+    "To"
+   ]
+  }
+ ],
+ "teacherNotes": {
+  "bn": "শিশুকে ইমেইলের অংশগুলো (To, Subject, Greeting, Body, Closing) আঙুল দিয়ে দেখাতে বলুন। ইন্দোনেশিয়া ও বাংলাদেশের খাবার ও উৎসবের মিল নিয়ে কথা বলুন। খাতায় বন্ধুকে বাংলাদেশের একটি উৎসব নিয়ে একটি ছোট ইমেইল লিখতে দিন।",
+  "en": "Ask the child to point to each part of the email: To, Subject, Greeting, Body and Closing. Talk about how foods and festivals in Indonesia and Bangladesh are alike. Away from the screen, let the child write a short email in the exercise book to a friend about a festival of Bangladesh."
+ }
+}

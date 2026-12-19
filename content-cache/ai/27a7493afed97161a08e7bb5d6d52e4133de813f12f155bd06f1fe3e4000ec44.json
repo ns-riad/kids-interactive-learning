@@ -1,0 +1,155 @@
+{
+ "title": {
+  "bn": "কবিতা: গোপন গান",
+  "en": "Poem: The Secret Song"
+ },
+ "keyIdeas": [
+  "The Secret Song is a poem by Margaret Wise Brown.",
+  "In the poem, animals see quiet, beautiful things in nature that people often miss.",
+  "The spider saw the petals drop from the rose, and the fish saw the sunset flash on a bird.",
+  "The sea pigeon saw the fog, the night owl saw the first green light of the sun, and the gray fox saw the moss creep over the stone.",
+  "The poem uses rhyming words like rose and knows, sea and me, sun and one."
+ ],
+ "discuss": [
+  "What beautiful things do you see around you? Which flower do you like most, and why?",
+  "Make a list of things you can see, hear and smell in nature. Compare your list with a friend.",
+  "Which animal in the poem do you like most? What did it see?",
+  "In a group, make a poster called 'The Beautiful Things around Our School' and show it to the class."
+ ],
+ "questions": [
+  {
+   "prompt": {
+    "bn": "গোলাপ থেকে পাপড়ি ঝরে পড়তে কে দেখেছিল?",
+    "en": "Who saw the petals drop from the rose?"
+   },
+   "show": "",
+   "right": "The spider",
+   "wrong": [
+    "The fish",
+    "The night owl",
+    "The gray fox"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "মাছটি কী দেখেছিল?",
+    "en": "What did the fish see?"
+   },
+   "show": "",
+   "right": "The sunset flash on a bird",
+   "wrong": [
+    "The fog come over the sea",
+    "The moss creep over the stone",
+    "The petals drop from the rose"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "সাগরের উপর কুয়াশা আসতে একমাত্র কে দেখেছিল?",
+    "en": "Who was the only one to see the fog come over the sea?"
+   },
+   "show": "",
+   "right": "The sea pigeon",
+   "wrong": [
+    "The spider",
+    "The fish",
+    "The gray fox"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "রাতের পেঁচা কী দেখেছিল?",
+    "en": "What did the night owl see?"
+   },
+   "show": "",
+   "right": "The first green light of the sun",
+   "wrong": [
+    "The sunset flash on a bird",
+    "The petals drop from the rose",
+    "The fog come over the sea"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "পাথরের উপর শ্যাওলা ছড়িয়ে পড়তে কে দেখেছিল?",
+    "en": "Who saw the moss creep over the stone?"
+   },
+   "show": "",
+   "right": "The gray fox",
+   "wrong": [
+    "The night owl",
+    "The sea pigeon",
+    "The spider"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "কবিতাটি কে লিখেছেন?",
+    "en": "Who wrote the poem?"
+   },
+   "show": "",
+   "right": "Margaret Wise Brown",
+   "wrong": [
+    "The night owl",
+    "The gray fox",
+    "The sea pigeon"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "কোন শব্দটি 'rose' এর সাথে ছন্দ মেলে?",
+    "en": "Which word rhymes with 'rose'?"
+   },
+   "show": "rose",
+   "right": "knows",
+   "wrong": [
+    "sea",
+    "sun",
+    "bird"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "কোন শব্দটি 'sea' এর সাথে ছন্দ মেলে?",
+    "en": "Which word rhymes with 'sea'?"
+   },
+   "show": "sea",
+   "right": "me",
+   "wrong": [
+    "bird",
+    "stone",
+    "sun"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+    "en": "Which word fills the gap?"
+   },
+   "show": "Who saw the moss creep over the stone? I, said the gray fox, All _____.",
+   "right": "alone",
+   "wrong": [
+    "me",
+    "one",
+    "heard"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+    "en": "Which word fills the gap?"
+   },
+   "show": "Who saw the sunset flash on a bird? I, said the fish, But nobody _____.",
+   "right": "heard",
+   "wrong": [
+    "knows",
+    "alone",
+    "sea"
+   ]
+  }
+ ],
+ "teacherNotes": {
+  "bn": "কবিতাটি শিশুর সাথে জোরে পড়ুন এবং প্রতিটি প্রাণী কী দেখেছিল তা আঙুল দিয়ে দেখিয়ে দিন। ছন্দ মেলানো শব্দগুলো (rose-knows, sea-me, sun-one) একসাথে বলুন। বাইরে হাঁটতে গিয়ে শিশুকে যা দেখে, শোনে ও গন্ধ পায় তার একটি তালিকা বানাতে বলুন।",
+  "en": "Read the poem aloud with your child and point to what each animal saw. Say the rhyming pairs together (rose-knows, sea-me, sun-one). On a walk outside, ask your child to list things they can see, hear and smell in nature."
+ }
+}

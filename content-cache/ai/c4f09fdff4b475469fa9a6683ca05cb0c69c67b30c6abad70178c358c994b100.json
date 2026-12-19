@@ -1,0 +1,156 @@
+{
+ "title": {
+  "bn": "শোনার জন্য প্রস্তুত হও",
+  "en": "Get Ready to Listen"
+ },
+ "keyIdeas": [
+  "We hear announcements at many places, like schools, railway stations and metro stations.",
+  "At Sumon's school sports day, an announcement told students where and when to go for each event.",
+  "Each event had a flag colour and a side of the field, like the green flag on the west side.",
+  "At the railway station, Nishat heard that the Rangpur Express to Dhaka was ready on Platform Number 2.",
+  "On the metro train, Rahat heard to stand clear of the doors, mind the gap and take his belongings.",
+  "We must listen carefully to announcements so we know exactly what to do."
+ ],
+ "discuss": [
+  "Have you ever listened to an announcement at a school, station or other place? What was it about?",
+  "Where should the boys go for the 100-meter race, and when does it start?",
+  "Why is it important to take your belongings with you before getting off a train?",
+  "Work in a group and write a notice inviting students to send stories, rhymes, poems or jokes for a wall magazine. Then read it aloud."
+ ],
+ "questions": [
+  {
+   "prompt": {
+    "bn": "সুমনের স্কুলে আজ কী হচ্ছে?",
+    "en": "What is happening at Sumon's school today?"
+   },
+   "show": "",
+   "right": "Annual sports day",
+   "wrong": [
+    "Prize giving day",
+    "Science fair",
+    "Picnic"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "মেয়েদের ১০০ মিটার দৌড় কখন শুরু হবে?",
+    "en": "When will the girls' 100-meter race start?"
+   },
+   "show": "",
+   "right": "9:30 a.m.",
+   "wrong": [
+    "9:45 a.m.",
+    "10:15 a.m.",
+    "10:30 a.m."
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "মেয়েদের ১০০ মিটার দৌড়ের জন্য কোন রঙের পতাকা?",
+    "en": "Which flag colour is for the girls' 100-meter race?"
+   },
+   "show": "",
+   "right": "Green",
+   "wrong": [
+    "Red",
+    "Blue",
+    "Yellow"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "ছেলেদের ১০০ মিটার দৌড়ের জন্য মাঠের কোন দিকে যেতে হবে?",
+    "en": "Which side of the field should the boys go to for the 100-meter race?"
+   },
+   "show": "",
+   "right": "East side",
+   "wrong": [
+    "West side",
+    "North side",
+    "South side"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "ছেলেদের টেনিস বল নিক্ষেপের জন্য কোন রঙের পতাকা?",
+    "en": "Which flag colour is for the boys' tennis ball throw?"
+   },
+   "show": "",
+   "right": "Blue",
+   "wrong": [
+    "Green",
+    "Red",
+    "Yellow"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "মাঠে শিক্ষার্থীদের কারা সাহায্য করবে?",
+    "en": "Who will help the students at the field?"
+   },
+   "show": "",
+   "right": "Cub-scout volunteers",
+   "wrong": [
+    "Train drivers",
+    "Shopkeepers",
+    "Doctors"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "নিশাত কোন ট্রেনে যাচ্ছে?",
+    "en": "Which train is Nishat taking?"
+   },
+   "show": "",
+   "right": "Rangpur Express",
+   "wrong": [
+    "Dhaka Mail",
+    "Uttara Express",
+    "Metro train"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "নিশাতকে কোন প্ল্যাটফর্মে যেতে হবে?",
+    "en": "Which platform should Nishat go to?"
+   },
+   "show": "",
+   "right": "Platform Number 2",
+   "wrong": [
+    "Platform Number 1",
+    "Platform Number 3",
+    "Platform Number 5"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "মেট্রো ট্রেনের পরের স্টেশন কোনটি?",
+    "en": "What is the next station of the metro train?"
+   },
+   "show": "",
+   "right": "Bangladesh Secretariat",
+   "wrong": [
+    "Uttara North",
+    "Motijheel",
+    "Rangpur"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "মেট্রো ট্রেনের দরজা কোন দিকে খুলবে?",
+    "en": "Which side will the metro train doors open?"
+   },
+   "show": "",
+   "right": "Left",
+   "wrong": [
+    "Right",
+    "Both sides",
+    "Front"
+   ]
+  }
+ ],
+ "teacherNotes": {
+  "bn": "শিশুকে বলুন যে ঘোষণা মন দিয়ে শুনলে কোথায় ও কখন যেতে হবে তা জানা যায়। মাঠের চার দিক ও পতাকার রং আঙুল দিয়ে দেখিয়ে আলোচনা করুন। ঘরে একটি ছোট ঘোষণা পড়ে শোনান এবং শিশুকে প্রশ্নের উত্তর দিতে বলুন।",
+  "en": "Tell the child that listening carefully to announcements helps us know where and when to go. Point at the four sides of the field and the flag colours as you talk. Away from the screen, read out a short announcement at home and ask the child to answer questions about it."
+ }
+}

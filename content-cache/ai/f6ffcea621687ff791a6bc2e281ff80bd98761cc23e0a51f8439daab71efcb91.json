@@ -1,0 +1,156 @@
+{
+ "title": {
+  "bn": "ছাত্র পরিষদ",
+  "en": "Student Council"
+ },
+ "keyIdeas": [
+  "Today is the student council election at Upala's school.",
+  "Any student from class three to class five can be a candidate.",
+  "Seventeen candidates are competing for seven positions.",
+  "Sadia will assist the teachers, keep the school clean and help the students if she wins.",
+  "We use the Simple Future Tense (will + verb) to say what will happen later.",
+  "An application has a date, recipient's address, subject, salutation, body and closing."
+ ],
+ "discuss": [
+  "What will you do in your school if you are elected in the student council election?",
+  "Talk with your partner: how do the students in the pictures get ready to vote?",
+  "Say five sentences about your plans for tomorrow using 'will'.",
+  "Name the parts of Rashed Alam's application for leave."
+ ],
+ "questions": [
+  {
+   "prompt": {
+    "bn": "আজ স্কুলে কোন বিশেষ ঘটনা ঘটছে?",
+    "en": "What special event is happening at the school today?"
+   },
+   "show": "",
+   "right": "Student council election",
+   "wrong": [
+    "Sports day",
+    "Prize giving",
+    "Science fair"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "কারা প্রার্থী হতে পারে?",
+    "en": "Who can be a candidate?"
+   },
+   "show": "",
+   "right": "Students of class three to five",
+   "wrong": [
+    "Only teachers",
+    "Students of class one only",
+    "Only parents"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "কতজন প্রার্থী প্রতিদ্বন্দ্বিতা করছে?",
+    "en": "How many candidates are competing?"
+   },
+   "show": "",
+   "right": "Seventeen",
+   "wrong": [
+    "Seven",
+    "Seventy",
+    "Eleven"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "কতটি পদের জন্য নির্বাচন হচ্ছে?",
+    "en": "How many positions are there?"
+   },
+   "show": "",
+   "right": "Seven",
+   "wrong": [
+    "Seventeen",
+    "Five",
+    "Three"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "উপলাকে কে প্রশ্ন করছিল?",
+    "en": "Who was asking Upala questions?"
+   },
+   "show": "",
+   "right": "A television reporter",
+   "wrong": [
+    "The headteacher",
+    "Sadia",
+    "A doctor"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "সাদিয়া জিতলে কাকে সাহায্য করবে?",
+    "en": "Whom will Sadia assist if she wins?"
+   },
+   "show": "",
+   "right": "The teachers",
+   "wrong": [
+    "The reporter",
+    "The shopkeepers",
+    "The police"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "খালি জায়গায় সঠিক শব্দটি বেছে নাও।",
+    "en": "Choose the correct word for the blank."
+   },
+   "show": "He _____ finish his homework by tomorrow.",
+   "right": "will",
+   "wrong": [
+    "did",
+    "was",
+    "has"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "I'll এর পূর্ণরূপ কী?",
+    "en": "What is the full form of I'll?"
+   },
+   "show": "I'll also try to keep the school clean.",
+   "right": "I will",
+   "wrong": [
+    "I all",
+    "I am",
+    "I was"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "কোন বাক্যটি Simple Future Tense-এ?",
+    "en": "Which sentence is in the Simple Future Tense?"
+   },
+   "show": "",
+   "right": "We will go to the museum.",
+   "wrong": [
+    "We went to the museum.",
+    "We go to the museum.",
+    "We are at the museum."
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "রাশেদ আলম কেন ছুটি চেয়েছিল?",
+    "en": "Why did Rashed Alam ask for leave?"
+   },
+   "show": "",
+   "right": "His mother is very sick.",
+   "wrong": [
+    "He wanted to play.",
+    "He was going on a trip.",
+    "His school was closed."
+   ]
+  }
+ ],
+ "teacherNotes": {
+  "bn": "শিশুকে জিজ্ঞেস করুন সে ছাত্র পরিষদে নির্বাচিত হলে স্কুলের জন্য কী করবে, এবং 'I will' দিয়ে উত্তর দিতে বলুন। আবেদনপত্রের তারিখ, বিষয়, সম্বোধন ও সমাপ্তি অংশগুলো আঙুল দিয়ে দেখান। কাগজে ব্যালট বানিয়ে পরিবারের সঙ্গে একটি ছোট নির্বাচন খেলা করুন।",
+  "en": "Ask your child what they will do for the school if elected to the student council, and have them answer with 'I will'. Point to the date, subject, salutation and closing in the application. Make paper ballots and hold a small family election game."
+ }
+}

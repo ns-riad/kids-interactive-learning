@@ -1,0 +1,156 @@
+{
+ "title": {
+  "bn": "মনে রাখার মতো একটি শিক্ষাসফর",
+  "en": "A Field Trip to Remember"
+ },
+ "keyIdeas": [
+  "Farhana's school took the class five students on a field trip to the Liberation War Museum at Agargaon, Dhaka.",
+  "They went by bus at 9 a.m., reached the museum at 10 a.m. and the guide, Mr. Kamal, welcomed them.",
+  "They watched a documentary about the bravery of the freedom fighters and saw photographs, letters, weapons and personal belongings of the war heroes.",
+  "They left the museum at 12:30 p.m., returned to school at 1:30 p.m. and it was a memorable trip.",
+  "Times from 12 midnight to 11:59 midday are a.m. times, and times from 12 midday to 11:59 midnight are p.m. times.",
+  "We can tell time with words like half past, quarter past and quarter to: 10:30 is half past ten and 10:45 is quarter to eleven."
+ ],
+ "discuss": [
+  "How do you feel when you are on a trip? Tell your partner.",
+  "Why do you think the trip to the museum was memorable for Farhana and her classmates?",
+  "Make a time table of Farhana's trip: when did they start, reach the museum, visit the galleries, leave and return?",
+  "Talk about a field trip you enjoyed. When did you start, how did you go and what did you see? Use a.m. and p.m."
+ ],
+ "questions": [
+  {
+   "prompt": {
+    "bn": "শিক্ষার্থীরা কোন জাদুঘরে গিয়েছিল?",
+    "en": "Which museum did the students visit?"
+   },
+   "show": "",
+   "right": "Liberation War Museum",
+   "wrong": [
+    "National Museum",
+    "Science Museum",
+    "Military Museum"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "শিক্ষার্থীরা কীভাবে জাদুঘরে গিয়েছিল?",
+    "en": "How did the students go to the museum?"
+   },
+   "show": "",
+   "right": "By bus",
+   "wrong": [
+    "By train",
+    "By boat",
+    "On foot"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "জাদুঘরে কে শিক্ষার্থীদের স্বাগত জানিয়েছিলেন?",
+    "en": "Who welcomed the students at the museum?"
+   },
+   "show": "",
+   "right": "Mr. Kamal, the guide",
+   "wrong": [
+    "Mr. Khan, the teacher",
+    "Rabeya",
+    "Farhana's father"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "বাসে ফারহানা কার পাশে বসেছিল?",
+    "en": "Who did Farhana sit next to on the bus?"
+   },
+   "show": "",
+   "right": "Rabeya",
+   "wrong": [
+    "Mr. Kamal",
+    "Mr. Khan",
+    "Her mother"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "তারা কখন স্কুল থেকে যাত্রা শুরু করেছিল?",
+    "en": "When did they start from school?"
+   },
+   "show": "",
+   "right": "9 a.m.",
+   "wrong": [
+    "10 a.m.",
+    "9 p.m.",
+    "12:30 p.m."
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "তারা কখন স্কুলে ফিরে এসেছিল?",
+    "en": "When did they return to school?"
+   },
+   "show": "",
+   "right": "1:30 p.m.",
+   "wrong": [
+    "12:30 p.m.",
+    "1:30 a.m.",
+    "10:30 a.m."
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "এই সময়টি কথায় কীভাবে বলা হয়?",
+    "en": "How do we say this time in words?"
+   },
+   "show": "10:45",
+   "right": "Quarter to eleven",
+   "wrong": [
+    "Quarter past ten",
+    "Half past ten",
+    "Quarter past eleven"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "এই সময়টি কথায় কীভাবে বলা হয়?",
+    "en": "How do we say this time in words?"
+   },
+   "show": "10:30",
+   "right": "Half past ten",
+   "wrong": [
+    "Quarter to ten",
+    "Half past eleven",
+    "Quarter past ten"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "কত মিনিটে এক ঘণ্টা হয়?",
+    "en": "How many minutes make an hour?"
+   },
+   "show": "",
+   "right": "60",
+   "wrong": [
+    "30",
+    "15",
+    "100"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "রাত ৮:৪৫ মিনিট কীভাবে লেখা হয়?",
+    "en": "How do we write 8:45 at night?"
+   },
+   "show": "",
+   "right": "8:45 p.m.",
+   "wrong": [
+    "8:45 a.m.",
+    "9:45 p.m.",
+    "8:15 p.m."
+   ]
+  }
+ ],
+ "teacherNotes": {
+  "bn": "শিশুকে জিজ্ঞেস করুন ফারহানারা মুক্তিযুদ্ধ জাদুঘরে কী কী দেখেছিল এবং কেন সফরটি মনে রাখার মতো ছিল। বইয়ের ঘড়ির ছবিতে ঘণ্টার কাঁটা ও মিনিটের কাঁটা দেখিয়ে a.m. ও p.m. এর পার্থক্য বুঝিয়ে দিন। বাড়ির একটি ঘড়ি দেখে দিনের কয়েকটি সময় half past, quarter past ও quarter to দিয়ে বলার খেলা খেলুন।",
+  "en": "Ask your child what Farhana and her classmates saw at the Liberation War Museum and why the trip was memorable. Point to the hour hand and minute hand in the clock pictures and explain the difference between a.m. and p.m. Use a real clock at home and take turns saying times of the day with half past, quarter past and quarter to."
+ }
+}

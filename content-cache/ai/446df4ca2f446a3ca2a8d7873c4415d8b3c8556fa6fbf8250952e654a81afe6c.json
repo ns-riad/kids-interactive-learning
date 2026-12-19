@@ -1,0 +1,156 @@
+{
+ "title": {
+  "bn": "লাইব্রেরিতে",
+  "en": "At the Library"
+ },
+ "keyIdeas": [
+  "Rina and Omar meet a new girl, Rupa, in the public library.",
+  "Rupa's family has just moved to the neighbourhood, and she loves reading storybooks.",
+  "Omar enjoys biographies of famous people, and Rina and Rupa like science fiction.",
+  "In many words one syllable is stressed, like en-JOY and to-MORR-ow.",
+  "In a sentence we say some words a little louder to show what is important.",
+  "Our voices go up for greetings and yes/no questions, and go down for statements and Wh- questions."
+ ],
+ "discuss": [
+  "Have you ever gone to a library? What do you do there?",
+  "What kind of books do you like to read? Tell your friend why.",
+  "With a friend, act out the dialogue between Rina, Rupa and Omar. Use stress and let your voice go up or down.",
+  "Say these words and clap on the stressed syllable: banana, computer, birthday, remember."
+ ],
+ "questions": [
+  {
+   "prompt": {
+    "bn": "রিনা আর ওমর কোথায় আছে?",
+    "en": "Where are Rina and Omar?"
+   },
+   "show": "",
+   "right": "In the public library",
+   "wrong": [
+    "At school",
+    "In a park",
+    "At the market"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "লাইব্রেরিতে নতুন মেয়েটি কে?",
+    "en": "Who is the new girl in the library?"
+   },
+   "show": "",
+   "right": "Rupa",
+   "wrong": [
+    "Rina",
+    "Mina",
+    "Lima"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "ওমর কী পড়তে পছন্দ করে?",
+    "en": "What does Omar enjoy reading?"
+   },
+   "show": "",
+   "right": "Biographies of famous people",
+   "wrong": [
+    "Storybooks",
+    "Science fiction",
+    "Newspapers"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "রিনার কাছে কোন বই খুব আকর্ষণীয় মনে হয়?",
+    "en": "Which books does Rina find very interesting?"
+   },
+   "show": "",
+   "right": "Science fiction",
+   "wrong": [
+    "Biographies",
+    "Storybooks",
+    "Poems"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "রুপা আজ বই ধার নিতে পারেনি কেন?",
+    "en": "Why couldn't Rupa borrow any books today?"
+   },
+   "show": "",
+   "right": "She is waiting for the library card.",
+   "wrong": [
+    "The library was closed.",
+    "She had no money.",
+    "She did not like the books."
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "শব্দটির সঠিক স্ট্রেস কোনটি?",
+    "en": "Which shows the correct stress for this word?"
+   },
+   "show": "banana",
+   "right": "ba-NA-na",
+   "wrong": [
+    "BA-na-na",
+    "ba-na-NA",
+    "BA-NA-na"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "শব্দটির সঠিক স্ট্রেস কোনটি?",
+    "en": "Which shows the correct stress for this word?"
+   },
+   "show": "wonderful",
+   "right": "WON-der-ful",
+   "wrong": [
+    "won-DER-ful",
+    "won-der-FUL",
+    "won-DER-FUL"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "কোন বাক্যের শেষে আমাদের স্বর উপরে ওঠে?",
+    "en": "In which sentence does our voice go up at the end?"
+   },
+   "show": "",
+   "right": "Are you new here?",
+   "wrong": [
+    "What about you, Omar?",
+    "My name is Rina.",
+    "How are you?"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "কোন বাক্যের শেষে আমাদের স্বর নিচে নামে?",
+    "en": "In which sentence does our voice go down at the end?"
+   },
+   "show": "",
+   "right": "Why are you late today?",
+   "wrong": [
+    "Do you like fruits?",
+    "Can you speak English?",
+    "Will you come tomorrow?"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "বাক্যে স্ট্রেসড শব্দ আমরা কীভাবে বলি?",
+    "en": "How do we say stressed words in a sentence?"
+   },
+   "show": "",
+   "right": "A little louder",
+   "wrong": [
+    "Very softly",
+    "Without any sound",
+    "Very fast"
+   ]
+  }
+ ],
+ "teacherNotes": {
+  "bn": "শিশুকে সংলাপটি জোরে পড়তে দিন এবং রিনা, রুপা ও ওমরের চরিত্রে অভিনয় করান। banana, computer, birthday এর মতো শব্দ বলার সময় স্ট্রেসড অংশে হাততালি দিতে বলুন। পরে বাড়িতে একে অপরকে হ্যাঁ/না প্রশ্ন ও Wh- প্রশ্ন করে দেখুন স্বর উপরে ওঠে নাকি নিচে নামে।",
+  "en": "Let your child read the dialogue aloud and act it out as Rina, Rupa and Omar. Ask them to clap on the stressed part of words like banana, computer and birthday. Later at home, ask each other yes/no questions and Wh- questions and notice whether your voice goes up or down."
+ }
+}

@@ -1,0 +1,156 @@
+{
+ "title": {
+  "bn": "গল্প লেখা",
+  "en": "Writing a Story"
+ },
+ "keyIdeas": [
+  "A story can be written by following pictures in order, one by one.",
+  "In the story, a thirsty crow found a jar with water at the bottom.",
+  "The crow dropped pebbles into the jar, the water rose, and it drank happily.",
+  "A good story has characters, a setting, a problem, a solution and an ending.",
+  "Plan your story in four parts: the title, the beginning, the middle and the end.",
+  "The main character, setting, an important event or the central theme can help you find a title."
+ ],
+ "discuss": [
+  "Look at the pictures of the crow. What happens in each picture? Tell your partner.",
+  "What was the crow's problem, and how did it solve it?",
+  "Think of another title for the story of the crow. Why did you choose it?",
+  "Plan your own story: who is in it, what problem happens, and how does it end?"
+ ],
+ "questions": [
+  {
+   "prompt": {
+    "bn": "গল্পের মূল চরিত্র কে?",
+    "en": "Who is the main character of the story?"
+   },
+   "show": "",
+   "right": "A crow",
+   "wrong": [
+    "A fox",
+    "A dog",
+    "A boy"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "কাকটি কী খুঁজছিল?",
+    "en": "What was the crow looking for?"
+   },
+   "show": "",
+   "right": "Water",
+   "wrong": [
+    "Food",
+    "Its nest",
+    "A friend"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "কাকটি কী দেখতে পেল?",
+    "en": "What did the crow suddenly see?"
+   },
+   "show": "",
+   "right": "A jar",
+   "wrong": [
+    "A river",
+    "A tree",
+    "A pond"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "কলসের পানি কোথায় ছিল?",
+    "en": "Where was the water in the jar?"
+   },
+   "show": "",
+   "right": "At the bottom",
+   "wrong": [
+    "At the top",
+    "Outside the jar",
+    "On the edge"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "কাকটি কলসে কী ফেলল?",
+    "en": "What did the crow drop into the jar?"
+   },
+   "show": "",
+   "right": "Pebbles",
+   "wrong": [
+    "Leaves",
+    "Sticks",
+    "Seeds"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "কাকটি কী দিয়ে নুড়ি তুলল?",
+    "en": "What did the crow use to pick up the pebbles?"
+   },
+   "show": "",
+   "right": "Its beak",
+   "wrong": [
+    "Its wings",
+    "Its feet",
+    "Its tail"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+    "en": "Which word fills the blank?"
+   },
+   "show": "The water rose to the _____ of the jar.",
+   "right": "brim",
+   "wrong": [
+    "bottom",
+    "floor",
+    "ground"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "গল্পের শেষে কাকটি কেমন ছিল?",
+    "en": "How did the crow feel at the end?"
+   },
+   "show": "",
+   "right": "Happy",
+   "wrong": [
+    "Sad",
+    "Angry",
+    "Tired"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "গল্পের শিরোনাম কী?",
+    "en": "What is the title of the story?"
+   },
+   "show": "",
+   "right": "The Crow and the Jar",
+   "wrong": [
+    "The Thirsty Fox",
+    "The Lost Bird",
+    "The Big River"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "গল্পের কোন অংশে চরিত্র ও স্থান পরিচয় করানো হয়?",
+    "en": "Which part of a story introduces the characters and setting?"
+   },
+   "show": "",
+   "right": "The beginning",
+   "wrong": [
+    "The middle",
+    "The end",
+    "The title"
+   ]
+  }
+ ],
+ "teacherNotes": {
+  "bn": "শিশুকে কাকের ছবিগুলো ক্রমানুসারে দেখিয়ে প্রতিটি ছবিতে কী ঘটছে তা বলতে বলুন। একটি গ্লাসে অল্প পানি নিয়ে ছোট পাথর ফেলে দেখান কীভাবে পানি উপরে ওঠে। এরপর শিশুকে শুরু, মাঝ ও শেষ রেখে নিজের একটি ছোট গল্প বলতে বলুন।",
+  "en": "Point at the crow pictures in order and ask your child to say what happens in each one. Put a little water in a glass and drop in small stones to show how the water rises. Then ask your child to tell a short story of their own with a beginning, a middle and an end."
+ }
+}

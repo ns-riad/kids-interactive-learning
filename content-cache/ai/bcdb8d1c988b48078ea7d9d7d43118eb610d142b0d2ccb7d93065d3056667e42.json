@@ -1,0 +1,156 @@
+{
+ "title": {
+  "bn": "কবিতা: দোলনা",
+  "en": "Poem: The Swing"
+ },
+ "keyIdeas": [
+  "\"The Swing\" is a poem by Robert Louis Stevenson.",
+  "The speaker loves to go up in a swing, up in the blue air.",
+  "The speaker thinks swinging is the pleasantest thing a child can do.",
+  "From high up, the speaker sees rivers, trees, cattle and the countryside.",
+  "The speaker looks down on the green garden and the brown roof.",
+  "The poem has rhyming words like swing and thing, wall and all."
+ ],
+ "discuss": [
+  "What does the speaker see when the swing goes up?",
+  "How does the speaker feel while swinging? How do you feel on a swing?",
+  "Do you have a swing at school or home? What do you see from it?",
+  "Draw a picture of your swinging experience and share it with your class."
+ ],
+ "questions": [
+  {
+   "prompt": {
+    "bn": "\"The Swing\" কবিতাটি কে লিখেছেন?",
+    "en": "Who wrote the poem \"The Swing\"?"
+   },
+   "show": "",
+   "right": "Robert Louis Stevenson",
+   "wrong": [
+    "William Wordsworth",
+    "Kazi Nazrul Islam",
+    "Jasimuddin"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+    "en": "Which word fills the gap?"
+   },
+   "show": "Up in the air so _____.",
+   "right": "blue",
+   "wrong": [
+    "green",
+    "brown",
+    "grey"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "কবির মতে দোলনায় চড়া কেমন কাজ?",
+    "en": "What does the speaker think swinging is?"
+   },
+   "show": "I do think it the _____ thing ever a child can do!",
+   "right": "pleasantest",
+   "wrong": [
+    "saddest",
+    "hardest",
+    "dullest"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "দেয়ালের উপর দিয়ে কবি কী দেখতে পান?",
+    "en": "What does the speaker see over the wall?"
+   },
+   "show": "",
+   "right": "Rivers, trees and cattle",
+   "wrong": [
+    "Ships and the sea",
+    "Tall buildings",
+    "Snowy mountains"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "কবিতায় বাগানটি কোন রঙের?",
+    "en": "What colour is the garden in the poem?"
+   },
+   "show": "",
+   "right": "green",
+   "wrong": [
+    "brown",
+    "blue",
+    "yellow"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "কবিতায় ছাদটি কোন রঙের?",
+    "en": "What colour is the roof in the poem?"
+   },
+   "show": "",
+   "right": "brown",
+   "wrong": [
+    "red",
+    "white",
+    "green"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "কোন শব্দটি \"swing\" এর সাথে ছন্দ মেলায়?",
+    "en": "Which word rhymes with \"swing\"?"
+   },
+   "show": "",
+   "right": "thing",
+   "wrong": [
+    "wall",
+    "blue",
+    "green"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "কোন শব্দটি \"wall\" এর সাথে ছন্দ মেলায়?",
+    "en": "Which word rhymes with \"wall\"?"
+   },
+   "show": "",
+   "right": "all",
+   "wrong": [
+    "wide",
+    "down",
+    "do"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "কোন শব্দটি \"wide\" এর সাথে ছন্দ মেলায়?",
+    "en": "Which word rhymes with \"wide\"?"
+   },
+   "show": "",
+   "right": "countryside",
+   "wrong": [
+    "again",
+    "brown",
+    "thing"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+    "en": "Which word fills the gap?"
+   },
+   "show": "Up in the air I go _____ again.",
+   "right": "flying",
+   "wrong": [
+    "sleeping",
+    "walking",
+    "crying"
+   ]
+  }
+ ],
+ "teacherNotes": {
+  "bn": "কবিতাটি শিশুর সাথে জোরে জোরে পড়ুন এবং swing/thing, wall/all, green/again এর মতো ছন্দ মেলানো শব্দগুলো দেখিয়ে দিন। শিশুকে জিজ্ঞেস করুন দোলনায় উঁচুতে উঠলে সে কী কী দেখে। স্ক্রিনের বাইরে শিশুকে তার দোলনায় চড়ার অভিজ্ঞতার একটি ছবি আঁকতে বলুন এবং ছবিটি নিয়ে কথা বলুন।",
+  "en": "Read the poem aloud together and point out the rhyming pairs such as swing/thing, wall/all and green/again. Ask your child what they can see when they go up high on a swing. Away from the screen, let your child draw a picture of their own swinging experience and talk about it."
+ }
+}

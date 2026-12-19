@@ -1,0 +1,156 @@
+{
+ "title": {
+  "bn": "আমাদের স্কুলের বাগান",
+  "en": "Our School Garden"
+ },
+ "keyIdeas": [
+  "Our school has a lovely garden in front of the big playground, and a fence encloses it.",
+  "Roses, sunflowers, jasmines and marigolds grow there, and a swarm of butterflies dances on the flowers.",
+  "A group of frogs lives in a ditch, and a flock of birds sings on the nearby trees.",
+  "Students clean the garden with a set of tools, water the plants, remove weeds and add compost to make the soil fertile.",
+  "A common noun is a general name of an object, place, group or item, like school, garden, flower and plant.",
+  "A collective noun names a group of people, animals or things, like a swarm, a flock, a group, a set and a pair."
+ ],
+ "discuss": [
+  "Talk about a garden you have seen. What flowers, birds or insects did you see there?",
+  "How can you and your classmates take care of plants at school or at home?",
+  "Say four collective nouns from the chapter and the groups they go with, for example a flock of birds.",
+  "Imagine you are at a farm or a zoo. Say 4 sentences using common nouns and collective nouns."
+ ],
+ "questions": [
+  {
+   "prompt": {
+    "bn": "স্কুলের বাগানটি কোথায়?",
+    "en": "Where is the school garden?"
+   },
+   "show": "",
+   "right": "In front of the big playground",
+   "wrong": [
+    "Behind the school",
+    "Beside the river",
+    "Near the market"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "বাগানটিকে কী ঘিরে রেখেছে?",
+    "en": "What encloses the garden?"
+   },
+   "show": "",
+   "right": "A fence",
+   "wrong": [
+    "A river",
+    "A tall wall",
+    "A road"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "খাদে কারা থাকে?",
+    "en": "Who lives in the ditch?"
+   },
+   "show": "",
+   "right": "A group of frogs",
+   "wrong": [
+    "A flock of birds",
+    "A swarm of bees",
+    "A herd of deer"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+    "en": "Which word fills the blank?"
+   },
+   "show": "A swarm of _____ dances on the flowers.",
+   "right": "butterflies",
+   "wrong": [
+    "frogs",
+    "tools",
+    "students"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+    "en": "Which word fills the blank?"
+   },
+   "show": "We use a set of gardening tools like spades, rakes, and _____.",
+   "right": "sickles",
+   "wrong": [
+    "pens",
+    "plates",
+    "books"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "মাটিতে কম্পোস্ট দেওয়া হয় কেন?",
+    "en": "Why do the students add compost to the soil?"
+   },
+   "show": "",
+   "right": "To make it fertile",
+   "wrong": [
+    "To make it dry",
+    "To kill the birds",
+    "To colour the flowers"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "খালি জায়গায় কোন সমষ্টিবাচক বিশেষ্য বসবে?",
+    "en": "Which collective noun fills the blank?"
+   },
+   "show": "There is a _____ of birds on the trees.",
+   "right": "flock",
+   "wrong": [
+    "pair",
+    "set",
+    "swarm"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "কোনটি সাধারণ বিশেষ্য (common noun)?",
+    "en": "Which word is a common noun?"
+   },
+   "show": "",
+   "right": "garden",
+   "wrong": [
+    "flock",
+    "swarm",
+    "herd"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "খালি জায়গায় কোন সমষ্টিবাচক বিশেষ্য বসবে?",
+    "en": "Which collective noun fills the blank?"
+   },
+   "show": "She bought a _____ of shoes.",
+   "right": "pair",
+   "wrong": [
+    "flock",
+    "band",
+    "swarm"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "এই নামগুলো কোন শ্রেণির?",
+    "en": "What is the category of these names?"
+   },
+   "show": "magpie, pigeon, crow, parrot",
+   "right": "birds",
+   "wrong": [
+    "flowers",
+    "fruits",
+    "tools"
+   ]
+  }
+ ],
+ "teacherNotes": {
+  "bn": "শিশুকে বলুন যে সাধারণ বিশেষ্য কোনো জিনিস বা জায়গার সাধারণ নাম, আর সমষ্টিবাচক বিশেষ্য একটি দলের নাম। ছবিতে প্রজাপতি, পাখি ও বাগানের যন্ত্রপাতি দেখিয়ে 'a swarm of', 'a flock of', 'a set of' বলতে বলুন। পর্দা থেকে দূরে বাড়ির বা স্কুলের গাছে একসাথে পানি দিন এবং যা দেখছেন তা নিয়ে সমষ্টিবাচক বিশেষ্য দিয়ে বাক্য বলুন।",
+  "en": "Explain that a common noun is a general name for a thing or place, and a collective noun names a group. Point at the butterflies, birds and gardening tools in the pictures and ask the child to say 'a swarm of', 'a flock of' and 'a set of'. Away from the screen, water some plants together at home or school and make sentences about what you see using collective nouns."
+ }
+}

@@ -1,0 +1,156 @@
+{
+ "title": {
+  "bn": "আমার নিজ জেলা",
+  "en": "My Home District"
+ },
+ "keyIdeas": [
+  "Fatiha is a class five student in Kishoreganj, and her grandfather told her how the district got its name.",
+  "The name Kishoreganj comes from 'Kishore' (from the landlord Brojakishore or Nandakishore Pramanik) and 'ganj', which means business centre.",
+  "Kishoreganj is in the northeastern part of Bangladesh and is one of the largest districts, with 8 municipalities and 13 upazilas.",
+  "Rivers like the Old Brahmaputra, the Meghna and the Narasunda flow through Kishoreganj.",
+  "Famous people like Chandrabati, Sukumar Roy and Zainul Abedin come from Kishoreganj, and Solakia is the largest Eidgah of the country.",
+  "We use capital letters for names, places, days and months, and we use a, an and the before nouns."
+ ],
+ "discuss": [
+  "What is the name of your home district, and what are some of its neighbouring districts?",
+  "What do you like most about your district? Tell a friend.",
+  "Find some places on the map of Bangladesh whose names end with 'ganj'.",
+  "Name some famous people or tourist attractions from your own district."
+ ],
+ "questions": [
+  {
+   "prompt": {
+    "bn": "ফাতিহা কোন জেলার মেয়ে?",
+    "en": "Which district is Fatiha from?"
+   },
+   "show": "",
+   "right": "Kishoreganj",
+   "wrong": [
+    "Rangpur",
+    "Kushtia",
+    "Rangamati"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "'গঞ্জ' শব্দের অর্থ কী?",
+    "en": "What does the word 'ganj' mean?"
+   },
+   "show": "",
+   "right": "Business centre",
+   "wrong": [
+    "River bank",
+    "Big house",
+    "Green field"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "জমিদার কোন নদীর তীরে গঞ্জ স্থাপন করেছিলেন?",
+    "en": "On the bank of which river did the landlord set up a 'ganj'?"
+   },
+   "show": "",
+   "right": "Brahmaputra",
+   "wrong": [
+    "Padma",
+    "Karnaphuli",
+    "Jamuna"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "কিশোরগঞ্জ বাংলাদেশের কোন অংশে অবস্থিত?",
+    "en": "In which part of Bangladesh is Kishoreganj?"
+   },
+   "show": "",
+   "right": "Northeastern",
+   "wrong": [
+    "Southern",
+    "Western",
+    "Southwestern"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "কিশোরগঞ্জে কয়টি উপজেলা আছে?",
+    "en": "How many upazilas does Kishoreganj have?"
+   },
+   "show": "",
+   "right": "13",
+   "wrong": [
+    "8",
+    "10",
+    "6"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "কিশোরগঞ্জ শহরের মধ্য দিয়ে কোন নদী বয়ে গেছে?",
+    "en": "Which river flows through Kishoreganj town?"
+   },
+   "show": "",
+   "right": "Narasunda",
+   "wrong": [
+    "Suti",
+    "Kaalni",
+    "Meghna"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "বাংলা সাহিত্যের প্রথম নারী কবি কে?",
+    "en": "Who is the first female poet of Bangla literature?"
+   },
+   "show": "",
+   "right": "Chandrabati",
+   "wrong": [
+    "Fatiha",
+    "Maimansingha",
+    "Gitika"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "সোলাকিয়া কীসের জন্য বিখ্যাত?",
+    "en": "What is Solakia famous for?"
+   },
+   "show": "",
+   "right": "Largest Eidgah of the country",
+   "wrong": [
+    "Oldest fort",
+    "Biggest river",
+    "Largest school"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "ঈশা খাঁর দুর্গ কোথায় অবস্থিত?",
+    "en": "Where is the fort of Isha Khan?"
+   },
+   "show": "",
+   "right": "Jangalbari",
+   "wrong": [
+    "Egarosindur",
+    "Solakia",
+    "Rangpur"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "খালি জায়গায় সঠিক শব্দটি বেছে নাও।",
+    "en": "Choose the correct word for the blank."
+   },
+   "show": "He gave me _____ orange.",
+   "right": "an",
+   "wrong": [
+    "a",
+    "the",
+    "no"
+   ]
+  }
+ ],
+ "teacherNotes": {
+  "bn": "শিশুর সাথে বাংলাদেশের মানচিত্রে কিশোরগঞ্জ ও তার নিজ জেলা খুঁজে আঙুল দিয়ে দেখাও। জিজ্ঞেস করো তার জেলার নাম কীভাবে হলো তা সে জানে কি না, এবং পরিবারের বড়দের কাছ থেকে জেনে নিতে বলো। পরে খাতায় নিজ জেলা নিয়ে কয়েকটি বাক্য লিখতে দাও এবং নামের শুরুতে বড় হাতের অক্ষর ব্যবহার হয়েছে কি না দেখো।",
+  "en": "Find Kishoreganj and your child's own district on a map of Bangladesh and point to them together. Ask if they know how their district got its name, and let them ask an elder family member. Then have them write a few sentences about their district in a notebook and check that names start with capital letters."
+ }
+}

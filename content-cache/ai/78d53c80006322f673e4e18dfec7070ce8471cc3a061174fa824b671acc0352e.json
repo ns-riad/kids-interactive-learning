@@ -1,0 +1,156 @@
+{
+ "title": {
+  "bn": "নকশি কাঁথা",
+  "en": "Nakshi Kantha"
+ },
+ "keyIdeas": [
+  "Adiba moved to New York with her parents when she was in class five, and her grandmother lives in a village in Bangladesh.",
+  "For Adiba's birthday, her grandmother sewed a special Nakshi Kantha, a traditional handmade quilt.",
+  "She stitched colourful pieces of old sarees together and made a pattern of flowers and birds on it.",
+  "The stitch, colour and pattern of the Kantha had a story to tell.",
+  "The Kantha was a symbol of her grandmother's love and the rich tradition of her homeland.",
+  "We add -d or -ed to regular verbs to show the past, like live becomes lived and wrap becomes wrapped."
+ ],
+ "discuss": [
+  "How long did it take to complete the Kantha? Why do you think it took so long?",
+  "How did Adiba feel when she wrapped herself in the quilt? Have you ever got a special gift from a grandparent?",
+  "What story do you think the flowers and birds on the Kantha could tell?",
+  "Say the past form of these verbs: live, visit, decide, stitch, fill."
+ ],
+ "questions": [
+  {
+   "prompt": {
+    "bn": "আদিবা তার মা-বাবার সাথে কোথায় চলে গিয়েছিল?",
+    "en": "Where did Adiba move with her parents?"
+   },
+   "show": "",
+   "right": "New York",
+   "wrong": [
+    "Dhaka",
+    "London",
+    "Tokyo"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "আদিবার দাদি/নানি কোথায় থাকেন?",
+    "en": "Where does Adiba's grandmother live?"
+   },
+   "show": "",
+   "right": "In a village in Bangladesh",
+   "wrong": [
+    "In New York",
+    "In a big city",
+    "In England"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "আদিবা কত দিন পর পর তার দাদি/নানির কাছে যেত?",
+    "en": "How often did Adiba visit her grandmother?"
+   },
+   "show": "",
+   "right": "Once every year",
+   "wrong": [
+    "Every week",
+    "Twice a month",
+    "Never"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "কাঁথা বানাতে দাদি/নানি কী জোগাড় করেছিলেন?",
+    "en": "What did the grandmother gather to make the Kantha?"
+   },
+   "show": "",
+   "right": "Colourful pieces of old sarees",
+   "wrong": [
+    "New cotton cloth",
+    "Old shirts",
+    "Wool and thread only"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "কাঁথার উপর কীসের নকশা ছিল?",
+    "en": "What pattern did she make on the Kantha?"
+   },
+   "show": "",
+   "right": "Flowers and birds",
+   "wrong": [
+    "Stars and moon",
+    "Fish and boats",
+    "Trees and houses"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "নকশি কাঁথা কী?",
+    "en": "What is a Nakshi Kantha?"
+   },
+   "show": "",
+   "right": "A traditional handmade quilt",
+   "wrong": [
+    "A new saree",
+    "A painting",
+    "A toy"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "দাদি/নানি কখন কাঁথাটি পাঠিয়েছিলেন?",
+    "en": "When did the grandmother send the Kantha?"
+   },
+   "show": "",
+   "right": "Before Adiba's birthday",
+   "wrong": [
+    "After Adiba's birthday",
+    "On the first day of school",
+    "Ten years later"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "কাঁথাটি কীসের প্রতীক ছিল?",
+    "en": "What was the Kantha a symbol of?"
+   },
+   "show": "",
+   "right": "Her grandmother's love",
+   "wrong": [
+    "A rich city",
+    "A school prize",
+    "A new house"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "\"stitch\" শব্দের অতীত রূপ কোনটি?",
+    "en": "What is the past form of \"stitch\"?"
+   },
+   "show": "With great care, she _____ them together.",
+   "right": "stitched",
+   "wrong": [
+    "stitch",
+    "stitchd",
+    "stitching"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "\"wrap\" শব্দের অতীত রূপ কোনটি?",
+    "en": "What is the past form of \"wrap\"?"
+   },
+   "show": "She felt happy when she _____ herself with the quilt.",
+   "right": "wrapped",
+   "wrong": [
+    "wraped",
+    "wrap",
+    "wrapping"
+   ]
+  }
+ ],
+ "teacherNotes": {
+  "bn": "শিশুকে বলুন, নকশি কাঁথা পুরনো শাড়ির টুকরো জোড়া দিয়ে হাতে সেলাই করা একটি ঐতিহ্যবাহী কাঁথা, আর এটি ভালোবাসার প্রতীক। গল্পের অতীত কালের ক্রিয়াগুলো (lived, visited, stitched) দেখিয়ে দিন এবং -ed যোগ হওয়ার নিয়মটি বুঝিয়ে বলুন। বাড়িতে কোনো কাঁথা বা সেলাই করা কাপড় থাকলে একসাথে দেখে তার নকশা নিয়ে কথা বলুন, বা কাগজে ফুল ও পাখির নকশা আঁকতে দিন।",
+  "en": "Tell your child that a Nakshi Kantha is a traditional quilt sewn by hand from pieces of old sarees, and that it is a symbol of love. Point to the past tense verbs in the story (lived, visited, stitched) and explain how -ed is added. If you have a kantha or any stitched cloth at home, look at its pattern together, or let your child draw a pattern of flowers and birds on paper."
+ }
+}

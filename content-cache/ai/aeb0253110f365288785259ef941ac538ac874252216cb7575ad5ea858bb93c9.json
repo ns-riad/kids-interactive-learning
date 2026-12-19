@@ -1,0 +1,156 @@
+{
+ "title": {
+  "bn": "অনুরোধ করা",
+  "en": "Making Requests"
+ },
+ "keyIdeas": [
+  "We say 'Excuse me' to get someone's attention.",
+  "We make polite requests with Can I, Could I, May I, Can you or Could you.",
+  "We answer a request with Sure or Of course, or with Sorry, I can't.",
+  "If we say no to a request, it is polite to give a reason.",
+  "We give directions with words like go straight, turn left and turn right.",
+  "Prepositions like next to, opposite to, behind, in front of and near show where a place is."
+ ],
+ "discuss": [
+  "How do you ask a friend to lend you a pencil? Say it politely.",
+  "Your friend asks for your book, but you don't have it. How do you say no politely?",
+  "Tell a partner how to get from your classroom to the school gate using go straight, turn left and turn right.",
+  "Look around your room. What is next to the door? What is in front of you?"
+ ],
+ "questions": [
+  {
+   "prompt": {
+    "bn": "সালমা প্রথমে মামুনের কাছে কী চেয়েছিল?",
+    "en": "What did Salma ask Mamun for first?"
+   },
+   "show": "",
+   "right": "An extra pencil",
+   "wrong": [
+    "A sharpener",
+    "A drawing book",
+    "An umbrella"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "মামুন কেন সালমাকে শার্পনার দিতে পারেনি?",
+    "en": "Why couldn't Mamun give Salma a sharpener?"
+   },
+   "show": "",
+   "right": "He didn't have one",
+   "wrong": [
+    "It was broken",
+    "He was busy",
+    "Salma didn't ask"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "কারো মনোযোগ আকর্ষণ করতে আমরা কোন কথাটি বলি?",
+    "en": "Which phrase do we use to get someone's attention?"
+   },
+   "show": "",
+   "right": "Excuse me.",
+   "wrong": [
+    "You are welcome.",
+    "That's okay.",
+    "Here you are."
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "সালমার নতুন ড্রয়িং বই কেন দরকার?",
+    "en": "Why does Salma need a new drawing book?"
+   },
+   "show": "",
+   "right": "Only two pages were left",
+   "wrong": [
+    "She lost it",
+    "It got wet",
+    "It was torn"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "সিটি লাইব্রেরি কোথায়?",
+    "en": "Where is the City Library?"
+   },
+   "show": "",
+   "right": "On the College Road",
+   "wrong": [
+    "Behind the bank",
+    "Near the train station",
+    "Opposite the school"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "কোনটি ভদ্রভাবে অনুরোধ করা?",
+    "en": "Which one is a polite request?"
+   },
+   "show": "",
+   "right": "Could you tell me the way?",
+   "wrong": [
+    "Tell me the way.",
+    "Give me your pen.",
+    "Open the door now."
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "অনুরোধে 'না' বললে ভদ্রতা হলো:",
+    "en": "If we say no to a request, it is polite to:"
+   },
+   "show": "",
+   "right": "Give a reason",
+   "wrong": [
+    "Walk away",
+    "Say nothing",
+    "Laugh"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "কোনটি পথ দেখানোর কথা?",
+    "en": "Which one is used to give directions?"
+   },
+   "show": "",
+   "right": "Turn left",
+   "wrong": [
+    "Excuse me",
+    "Of course",
+    "Thank you"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+    "en": "Which word fills the blank?"
+   },
+   "show": "The library will be on your _____.",
+   "right": "right",
+   "wrong": [
+    "back",
+    "top",
+    "bag"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "কোনটি স্থান বোঝানোর preposition?",
+    "en": "Which one is a preposition of place?"
+   },
+   "show": "",
+   "right": "next to",
+   "wrong": [
+    "please",
+    "sorry",
+    "sharpener"
+   ]
+  }
+ ],
+ "teacherNotes": {
+  "bn": "শিশুর সাথে সালমা ও মামুনের কথোপকথনটি অভিনয় করুন এবং Can I, Could you, May I শব্দগুলো দেখিয়ে দিন। ঘরে কোনো জিনিস চাওয়ার সময় শিশুকে ভদ্রভাবে অনুরোধ করতে বলুন। পরে ঘরের এক কোণ থেকে আরেক কোণে যাওয়ার পথ Go straight, Turn left দিয়ে বলতে দিন।",
+  "en": "Act out the conversation between Salma and Mamun with your child and point to the words Can I, Could you and May I. Ask your child to make polite requests at home when they want something. Then let them give directions from one corner of the room to another using go straight, turn left and turn right."
+ }
+}

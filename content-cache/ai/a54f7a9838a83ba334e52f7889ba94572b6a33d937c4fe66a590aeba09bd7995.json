@@ -1,0 +1,156 @@
+{
+ "title": {
+  "bn": "বাতাস ও সূর্য",
+  "en": "The Wind and the Sun"
+ },
+ "keyIdeas": [
+  "The wind and the sun argued about who was stronger.",
+  "They had a contest: whoever made a man remove his jacket first would win.",
+  "The wind blew hard and made a storm, but the man zipped his jacket higher.",
+  "The sun shone gently and made the day hot, so the man took off his jacket.",
+  "The sun won the contest.",
+  "Adjectives describe people, animals, places and things, and they can compare them: tall, taller, tallest."
+ ],
+ "discuss": [
+  "Why did the wind fail, but the sun succeed in taking off the man's jacket?",
+  "If you were the man in the story, how would you feel about the sudden change in weather?",
+  "Make three sentences about your friends using strong, stronger and strongest.",
+  "What can the wind do? What can the sun do? Talk about it with a friend."
+ ],
+ "questions": [
+  {
+   "prompt": {
+    "bn": "বাতাস ও সূর্য কী নিয়ে তর্ক করছিল?",
+    "en": "What were the wind and the sun arguing about?"
+   },
+   "show": "",
+   "right": "Who was stronger",
+   "wrong": [
+    "Who was taller",
+    "Who was older",
+    "Who was faster"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "প্রতিযোগিতায় জিততে কী করতে হবে?",
+    "en": "What did they have to do to win the contest?"
+   },
+   "show": "",
+   "right": "Remove the man's jacket",
+   "wrong": [
+    "Push a ship",
+    "Blow down a tree",
+    "Stop the rain"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "প্রথমে কে শুরু করেছিল?",
+    "en": "Who started first?"
+   },
+   "show": "",
+   "right": "The wind",
+   "wrong": [
+    "The sun",
+    "The man",
+    "The rain"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "বাতাস জোরে বইলে লোকটি কী করল?",
+    "en": "What did the man do when the wind blew strongly?"
+   },
+   "show": "",
+   "right": "He zipped up his jacket",
+   "wrong": [
+    "He took off his jacket",
+    "He ran home",
+    "He climbed a tree"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "লোকটি শেষে কেন জ্যাকেট খুলল?",
+    "en": "Why did the man finally take off his jacket?"
+   },
+   "show": "",
+   "right": "He felt very hot",
+   "wrong": [
+    "He felt cold",
+    "It was raining",
+    "The wind took it"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "জ্যাকেট খুলে লোকটি কোথায় বিশ্রাম নিল?",
+    "en": "Where did the man rest after removing his jacket?"
+   },
+   "show": "",
+   "right": "Under the tallest tree",
+   "wrong": [
+    "Inside a ship",
+    "On a mountain",
+    "In his house"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "প্রতিযোগিতায় কে জিতল?",
+    "en": "Who won the contest?"
+   },
+   "show": "",
+   "right": "The sun",
+   "wrong": [
+    "The wind",
+    "The man",
+    "The rain"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+    "en": "Which word fills the blank?"
+   },
+   "show": "I can blow trees to the _____!",
+   "right": "ground",
+   "wrong": [
+    "ocean",
+    "jacket",
+    "shade"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "'tall' শব্দের comparative রূপ কোনটি?",
+    "en": "What is the comparative form of 'tall'?"
+   },
+   "show": "a tall tree, a _____ tree",
+   "right": "taller",
+   "wrong": [
+    "tallest",
+    "more tall",
+    "most tall"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "খালি জায়গায় সঠিক রূপ কোনটি?",
+    "en": "Which form fills the blank?"
+   },
+   "show": "This is the _____ picture in the gallery.",
+   "right": "most beautiful",
+   "wrong": [
+    "more beautiful",
+    "beautifuler",
+    "beautifulest"
+   ]
+  }
+ ],
+ "teacherNotes": {
+  "bn": "গল্পটি পড়ার পর শিশুকে জিজ্ঞেস করুন, জোর করে নয় বরং নরমভাবে কাজ করলে কেন ভালো ফল পাওয়া যায়। ছবিতে বাতাস, সূর্য আর লোকটির জ্যাকেট দেখিয়ে দিন। ঘরের তিনটি জিনিস (যেমন তিনটি পেন্সিল) নিয়ে long, longer, longest বলে তুলনা করার খেলা খেলুন।",
+  "en": "After reading, ask your child why being gentle worked better than using force in the story. Point to the wind, the sun and the man's jacket in the pictures. Away from the screen, take three objects at home (like three pencils) and compare them using long, longer and longest."
+ }
+}

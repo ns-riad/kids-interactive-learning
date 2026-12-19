@@ -1,0 +1,156 @@
+{
+ "title": {
+  "bn": "সুন্দরবন",
+  "en": "The Sundarbans"
+ },
+ "keyIdeas": [
+  "The Sundarbans is a large forest of mangrove trees in the southwestern part of Bangladesh.",
+  "It is in Khulna, Satkhira and Bagerhat districts, and UNESCO declared it a World Heritage Site in 1997.",
+  "The strong roots of the mangrove trees save the land from big waves and coastal erosion.",
+  "The Royal Bengal Tiger, spotted deer, saltwater crocodiles, Irrawaddy dolphins and many birds live there.",
+  "The Sundarbans guards our land from tsunamis, cyclones and tidal waves.",
+  "Local people collect palm leaves, wood and honey there, so we should protect the Sundarbans."
+ ],
+ "discuss": [
+  "Have you ever visited a forest? What did you see there?",
+  "Work in groups: make a list of the ways the Sundarbans helps us and present it to the class.",
+  "Why is it important to protect the Sundarbans?",
+  "Put the story of the stormy night in the right order and tell it to a friend."
+ ],
+ "questions": [
+  {
+   "prompt": {
+    "bn": "সুন্দরবন কোন ধরনের গাছের বন?",
+    "en": "What kind of trees make up the Sundarbans?"
+   },
+   "show": "",
+   "right": "Mangrove trees",
+   "wrong": [
+    "Mango trees",
+    "Banana trees",
+    "Apple trees"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "সুন্দরবন বাংলাদেশের কোন অংশে অবস্থিত?",
+    "en": "In which part of Bangladesh is the Sundarbans?"
+   },
+   "show": "",
+   "right": "Southwestern",
+   "wrong": [
+    "Northeastern",
+    "Northwestern",
+    "Southeastern"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "সুন্দরবন কোন জেলায় অবস্থিত?",
+    "en": "In which district is the Sundarbans located?"
+   },
+   "show": "",
+   "right": "Khulna",
+   "wrong": [
+    "Sylhet",
+    "Rangpur",
+    "Dhaka"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "কোন সালে সুন্দরবনকে বিশ্ব ঐতিহ্য ঘোষণা করা হয়?",
+    "en": "In which year was the Sundarbans declared a World Heritage Site?"
+   },
+   "show": "",
+   "right": "1997",
+   "wrong": [
+    "1971",
+    "1987",
+    "2007"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "কোন সংস্থা সুন্দরবনকে বিশ্ব ঐতিহ্য ঘোষণা করে?",
+    "en": "Which organization declared the Sundarbans a World Heritage Site?"
+   },
+   "show": "",
+   "right": "UNESCO",
+   "wrong": [
+    "UNICEF",
+    "FIFA",
+    "WHO"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "কী বড় ঢেউ থেকে ভূমিকে রক্ষা করে?",
+    "en": "What saves the land from the big waves?"
+   },
+   "show": "",
+   "right": "Strong mangrove roots",
+   "wrong": [
+    "Tall buildings",
+    "Big ships",
+    "Sand hills"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "কোন প্রাণী সুন্দরবনের প্রধান আকর্ষণ?",
+    "en": "Which animal is a main attraction of the Sundarbans?"
+   },
+   "show": "",
+   "right": "Royal Bengal Tiger",
+   "wrong": [
+    "Lion",
+    "Camel",
+    "Giraffe"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "স্থানীয় মানুষ সুন্দরবন থেকে কী সংগ্রহ করে?",
+    "en": "What do local people collect from the Sundarbans?"
+   },
+   "show": "",
+   "right": "Honey",
+   "wrong": [
+    "Gold",
+    "Cotton",
+    "Coal"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "সুন্দরবন আমাদের কিসের হাত থেকে রক্ষা করে?",
+    "en": "The Sundarbans guards our land from what?"
+   },
+   "show": "",
+   "right": "Cyclones",
+   "wrong": [
+    "Droughts",
+    "Earthquakes",
+    "Fires"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "গল্পে ঘূর্ণিঝড়ের নাম কী ছিল?",
+    "en": "What was the name of the cyclone in the story?"
+   },
+   "show": "He was very scared on the night of the Cyclone _____.",
+   "right": "Remal",
+   "wrong": [
+    "Sidr",
+    "Aila",
+    "Amphan"
+   ]
+  }
+ ],
+ "teacherNotes": {
+  "bn": "সুন্দরবনের ছবি দেখিয়ে শিশুকে ম্যানগ্রোভ গাছের শিকড় ও বাঘ, হরিণ, কুমির, ডলফিন চিনিয়ে দিন। বাংলাদেশের মানচিত্রে খুলনা, সাতক্ষীরা ও বাগেরহাট খুঁজে বের করতে বলুন। পর্দা ছাড়া একটি কাগজে সুন্দরবন আমাদের কীভাবে সাহায্য করে তার একটি তালিকা লিখতে দিন।",
+  "en": "Show a picture of the Sundarbans and point out the mangrove roots and the tiger, deer, crocodile and dolphin. Ask your child to find Khulna, Satkhira and Bagerhat on a map of Bangladesh. Away from the screen, let them write a list on paper of the ways the Sundarbans helps us."
+ }
+}

@@ -1,0 +1,156 @@
+{
+ "title": {
+  "bn": "দয়া করে চুপ করো",
+  "en": "Be Quiet, Please"
+ },
+ "keyIdeas": [
+  "Erhan comes to play at Rayan's home while Rayan's little sister is sleeping.",
+  "Rayan asks Erhan to be quiet and speak in a low voice.",
+  "Many words have opposite words, like dark and light, near and far, cold and warm.",
+  "An imperative sentence gives a command, instruction or request.",
+  "An imperative sentence usually starts with a verb, like 'Open your book.'",
+  "We can use 'Don't' or 'Let's' in imperative sentences, like 'Don't be noisy' and 'Let's play carrom.'"
+ ],
+ "discuss": [
+  "Act out the conversation between Erhan and Rayan with a friend. Remember to use a low voice!",
+  "Why did Rayan ask Erhan to be quiet? What do you do when someone is sleeping at home?",
+  "Find the opposite words: dark, near, clean, quiet, cold, strong.",
+  "Say an imperative sentence for these: you want your brother not to go out in the rain; you want to play cricket with your friend."
+ ],
+ "questions": [
+  {
+   "prompt": {
+    "bn": "এরহান কার বাড়িতে খেলতে এসেছে?",
+    "en": "Whose home has Erhan come to play at?"
+   },
+   "show": "",
+   "right": "Rayan's",
+   "wrong": [
+    "His teacher's",
+    "His uncle's",
+    "His sister's"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "রায়ানকে কেন এরহানকে চুপ থাকতে বলল?",
+    "en": "Why did Rayan ask Erhan to be quiet?"
+   },
+   "show": "",
+   "right": "His little sister was sleeping",
+   "wrong": [
+    "His mother was cooking",
+    "He was reading a book",
+    "His father was working"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "এরহান আর রায়ান কোন খেলা খেলতে চাইল?",
+    "en": "What game did Erhan and Rayan want to play?"
+   },
+   "show": "",
+   "right": "Carrom",
+   "wrong": [
+    "Cricket",
+    "Football",
+    "Chess"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "এরহান কেমন পানি পছন্দ করে?",
+    "en": "What kind of water does Erhan prefer?"
+   },
+   "show": "",
+   "right": "Warm water",
+   "wrong": [
+    "Cold water",
+    "Ice water",
+    "Salt water"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "ক্যারম বোর্ড কোথায় ছিল?",
+    "en": "Where was the carrom board?"
+   },
+   "show": "",
+   "right": "Near the bookshelf",
+   "wrong": [
+    "Under the bed",
+    "On the roof",
+    "In the kitchen"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "'dark' শব্দের বিপরীত শব্দ কোনটি?",
+    "en": "What is the opposite of 'dark'?"
+   },
+   "show": "dark",
+   "right": "light",
+   "wrong": [
+    "weak",
+    "cold",
+    "near"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "'quiet' শব্দের বিপরীত শব্দ কোনটি?",
+    "en": "What is the opposite of 'quiet'?"
+   },
+   "show": "quiet",
+   "right": "loud",
+   "wrong": [
+    "clean",
+    "warm",
+    "strong"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "বিপরীত শব্দ দিয়ে বাক্যটি লেখো।",
+    "en": "Choose the word with the opposite meaning to complete the sentence."
+   },
+   "show": "This water is cold. This water is _____.",
+   "right": "warm",
+   "wrong": [
+    "cold",
+    "dark",
+    "weak"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "কোনটি আদেশ বা অনুরোধসূচক বাক্য (imperative sentence)?",
+    "en": "Which one is an imperative sentence?"
+   },
+   "show": "",
+   "right": "Wash your hands.",
+   "wrong": [
+    "I am thirsty.",
+    "The board looks dirty.",
+    "It's dark here."
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "আদেশ বা অনুরোধসূচক বাক্য সাধারণত কী দিয়ে শুরু হয়?",
+    "en": "An imperative sentence usually starts with a:"
+   },
+   "show": "",
+   "right": "verb",
+   "wrong": [
+    "noun",
+    "number",
+    "question word"
+   ]
+  }
+ ],
+ "teacherNotes": {
+  "bn": "শিশুর সাথে এরহান ও রায়ানের কথোপকথনটি অভিনয় করুন এবং আস্তে কথা বলার গুরুত্ব নিয়ে আলোচনা করুন। ঘরের জিনিস দেখিয়ে বিপরীত শব্দ খুঁজতে বলুন, যেমন আলো জ্বালিয়ে-নিভিয়ে light ও dark। একটি খেলা খেলুন: একজন 'Open the door' বা 'Clap your hands' এর মতো আদেশ বলবে, অন্যজন তা করবে।",
+  "en": "Act out the conversation between Erhan and Rayan with your child and talk about why we speak softly when someone is sleeping. Point to things at home to find opposite words, like turning the light on and off for light and dark. Play a game: one person gives an imperative sentence like 'Open the door' or 'Clap your hands' and the other does it."
+ }
+}

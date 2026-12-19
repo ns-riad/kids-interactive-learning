@@ -1,0 +1,156 @@
+{
+ "title": {
+  "bn": "স্বাস্থ্যকর খাবার খাওয়া",
+  "en": "Eating Healthy"
+ },
+ "keyIdeas": [
+  "Fruits and vegetables are healthy foods, and they give us energy.",
+  "Eating junk food and sugary foods too often can make us fat and sick.",
+  "We must wash foods properly before cooking, and we should eat slowly.",
+  "Adjectives like tasty, delicious and sugary describe persons, places and things.",
+  "Adverbs like always, often, regularly and slowly tell how often or how we do something.",
+  "We use should or shouldn't to give advice, and must when something is compulsory."
+ ],
+ "discuss": [
+  "What did you eat for tiffin today? Is it a healthy food or an unhealthy food? Why?",
+  "Make two lists with a friend: healthy foods and unhealthy foods from the conversation.",
+  "Use words like sweet, sour, bitter or spicy to describe your favourite food.",
+  "Give one piece of advice to a friend about eating, using should, shouldn't or must."
+ ],
+ "questions": [
+  {
+   "prompt": {
+    "bn": "মং-এর মতে, নিয়মিত বার্গার খেলে কী হবে?",
+    "en": "According to Mong, what happens if you eat burgers regularly?"
+   },
+   "show": "",
+   "right": "You'll get fat and sick",
+   "wrong": [
+    "You'll get strong",
+    "You'll grow tall",
+    "You'll get more energy"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "শিহাবের টিফিনে কী ছিল?",
+    "en": "What did Shihab have for tiffin?"
+   },
+   "show": "",
+   "right": "Sweet cake and juice",
+   "wrong": [
+    "Bread and banana",
+    "Noodles and eggs",
+    "Rice and fish"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "মং-এর টিফিনে কী ছিল?",
+    "en": "What did Mong have for tiffin?"
+   },
+   "show": "",
+   "right": "Bread and banana",
+   "wrong": [
+    "Sweet cake and juice",
+    "A chicken burger",
+    "French fries"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "তাড়াহুড়া করে খেলে কী সমস্যা হতে পারে?",
+    "en": "What problem can eating hastily cause?"
+   },
+   "show": "",
+   "right": "Digestion problems",
+   "wrong": [
+    "Eye problems",
+    "Hair problems",
+    "Tooth problems"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "বাক্যটিতে কোন শব্দটি বিশেষণ (adjective)?",
+    "en": "Which word in the sentence is an adjective?"
+   },
+   "show": "Mangoes taste delicious.",
+   "right": "delicious",
+   "wrong": [
+    "Mangoes",
+    "taste",
+    "the"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "বাক্যটিতে কোন শব্দটি ক্রিয়াবিশেষণ (adverb)?",
+    "en": "Which word in the sentence is an adverb?"
+   },
+   "show": "He attends the debate class regularly.",
+   "right": "regularly",
+   "wrong": [
+    "attends",
+    "debate",
+    "class"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "উপদেশ দিতে আমরা কোন শব্দ ব্যবহার করি?",
+    "en": "Which word do we use to give advice?"
+   },
+   "show": "",
+   "right": "should",
+   "wrong": [
+    "always",
+    "delicious",
+    "slowly"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+    "en": "Which word fits in the blank?"
+   },
+   "show": "We _____ wash foods properly before cooking.",
+   "right": "must",
+   "wrong": [
+    "never",
+    "sugary",
+    "late"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "কথোপকথনে কোনটি অস্বাস্থ্যকর খাবার?",
+    "en": "Which is an unhealthy food in the conversation?"
+   },
+   "show": "",
+   "right": "Sweet cake",
+   "wrong": [
+    "Banana",
+    "Green vegetables",
+    "Fruits"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "করলার স্বাদ বোঝাতে কোন শব্দটি সঠিক?",
+    "en": "Which word best describes the taste of bitter gourd?"
+   },
+   "show": "",
+   "right": "bitter",
+   "wrong": [
+    "sweet",
+    "sour",
+    "spicy"
+   ]
+  }
+ ],
+ "teacherNotes": {
+  "bn": "শিশুর সাথে কথোপকথনটি পড়ুন এবং দেখান কোন খাবারগুলো স্বাস্থ্যকর আর কোনগুলো অস্বাস্থ্যকর। always, often, slowly-এর মতো adverb এবং tasty, fresh-এর মতো adjective আঙুল দিয়ে দেখিয়ে দিন। রান্নাঘরে গিয়ে কয়েকটি খাবার দেখে শিশুকে একটি করে বিশেষণ দিয়ে বর্ণনা করতে বলুন এবং should বা must দিয়ে একটি উপদেশ বলতে বলুন।",
+  "en": "Read the conversation with your child and point out which foods are healthy and which are unhealthy. Point at adverbs like always, often and slowly, and adjectives like tasty and fresh. In the kitchen, ask your child to describe a few foods with one adjective each and to say one piece of advice using should or must."
+ }
+}

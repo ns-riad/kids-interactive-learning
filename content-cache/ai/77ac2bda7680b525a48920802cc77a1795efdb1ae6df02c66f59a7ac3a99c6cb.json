@@ -1,0 +1,156 @@
+{
+ "title": {
+  "bn": "দানশীল গাছ",
+  "en": "The Giving Tree"
+ },
+ "keyIdeas": [
+  "A tree loved a little boy, and the boy played with her every day.",
+  "As the boy grew older, he stopped playing and the tree was often alone.",
+  "The tree gave the boy her apples, her branches and her trunk.",
+  "At the end the tree was just an old stump, and the old, tired boy sat on it to rest.",
+  "Wh-questions start with words like Who, What, When, Where, Why, Which, Whom, Whose and How.",
+  "We use Wh-questions to ask for specific information."
+ ],
+ "discuss": [
+  "What is your favourite tree? Why do you like it? How do trees help us?",
+  "What things did the boy take from the tree? Did the boy give anything to the tree?",
+  "What can we learn from the story?",
+  "Ask your friend three Wh-questions about school, hobby or family."
+ ],
+ "questions": [
+  {
+   "prompt": {
+    "bn": "ছেলেটি পাতা দিয়ে কী বানাত?",
+    "en": "What did the boy make with the leaves?"
+   },
+   "show": "",
+   "right": "Crowns",
+   "wrong": [
+    "Boats",
+    "Houses",
+    "Baskets"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "ক্লান্ত হলে ছেলেটি কোথায় ঘুমাত?",
+    "en": "Where did the boy sleep when he was tired?"
+   },
+   "show": "",
+   "right": "In the tree's shade",
+   "wrong": [
+    "In a boat",
+    "In the city",
+    "In his school"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "ছেলেটি যখন টাকা চাইল, গাছ তাকে কী দিল?",
+    "en": "When the boy wanted money, what did the tree give him?"
+   },
+   "show": "",
+   "right": "Her apples",
+   "wrong": [
+    "Some money",
+    "Her trunk",
+    "A boat"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "ছেলেটি গাছের ডাল দিয়ে কী বানাল?",
+    "en": "What did the boy build with the branches?"
+   },
+   "show": "",
+   "right": "A house",
+   "wrong": [
+    "A boat",
+    "A chair",
+    "A crown"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "ছেলেটি গাছের কাণ্ড দিয়ে কী বানাল?",
+    "en": "What did the boy make from the trunk?"
+   },
+   "show": "",
+   "right": "A boat",
+   "wrong": [
+    "Furniture",
+    "A house",
+    "A table"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "শেষে গাছটি কী হয়ে গেল?",
+    "en": "What was the tree at the end?"
+   },
+   "show": "",
+   "right": "An old stump",
+   "wrong": [
+    "A big tree",
+    "A boat",
+    "A house"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "বুড়ো হয়ে ছেলেটি কী চাইল?",
+    "en": "What did the old boy want at the end?"
+   },
+   "show": "",
+   "right": "A quiet place to rest",
+   "wrong": [
+    "Some money",
+    "A new boat",
+    "Apples to sell"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "মানুষ সম্পর্কে জানতে কোন শব্দ ব্যবহার করি?",
+    "en": "Which word do we use to ask about people?"
+   },
+   "show": "",
+   "right": "Who",
+   "wrong": [
+    "When",
+    "Where",
+    "Why"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+    "en": "Which word fills the blank?"
+   },
+   "show": "_____ do you live?",
+   "right": "Where",
+   "wrong": [
+    "Whose",
+    "Who",
+    "Which"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "মালিকানা জানতে কোন শব্দ ব্যবহার করি?",
+    "en": "Which word asks about ownership?"
+   },
+   "show": "_____ book is this?",
+   "right": "Whose",
+   "wrong": [
+    "When",
+    "How",
+    "Why"
+   ]
+  }
+ ],
+ "teacherNotes": {
+  "bn": "গল্পটি শিশুর সাথে পড়ুন এবং জিজ্ঞেস করুন গাছটি ছেলেটিকে কী কী দিয়েছিল আর ছেলেটি গাছকে কিছু দিয়েছিল কি না। ছবিতে আপেল, ডাল ও কাণ্ড দেখিয়ে দিন। স্ক্রিনের বাইরে একটি বল ছুড়ে খেলুন: যে বল পাবে সে পরিবার বা স্কুল নিয়ে একটি Wh-প্রশ্ন করবে।",
+  "en": "Read the story together and ask what the tree gave the boy and whether the boy gave anything back. Point to the apples, branches and trunk in the pictures. Away from the screen, pass a ball around: whoever catches it asks one Wh-question about family or school."
+ }
+}

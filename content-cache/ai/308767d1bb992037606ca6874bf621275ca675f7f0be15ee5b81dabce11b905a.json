@@ -1,0 +1,156 @@
+{
+ "title": {
+  "bn": "একসাথে মানসম্মত সময়",
+  "en": "Quality Time Together"
+ },
+ "keyIdeas": [
+  "Naima and Masuk were twins in Class Five who loved playing with friends and their parents.",
+  "Mr. Rakib, a relative from Italy, sent them a black tablet.",
+  "Using the tablet too much made the twins grumpy, angry and unable to sleep properly.",
+  "Their parents talked to them softly, and the twins felt ashamed and promised not to use the tablet without permission.",
+  "The family sat together on weekends, and the twins played outside again, so their home became full of joy.",
+  "We can make new words by adding prefixes (like un, dis) or suffixes (like ness, ly) to root words."
+ ],
+ "discuss": [
+  "How did the twins' behaviour change after they started using the tablet?",
+  "What would you like to do in your free time instead of watching a screen? Say two sentences.",
+  "How does your family spend quality time together?",
+  "Find words with prefixes and suffixes in your English for Today book. Make a list and discuss their meanings."
+ ],
+ "questions": [
+  {
+   "prompt": {
+    "bn": "বাক্সটি কে পাঠিয়েছিলেন?",
+    "en": "Who sent the special box?"
+   },
+   "show": "",
+   "right": "Mr. Rakib",
+   "wrong": [
+    "Rana",
+    "Naeem Hasan",
+    "Mina Begum"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "মি. রাকিব কোথায় থাকতেন?",
+    "en": "Where did Mr. Rakib live?"
+   },
+   "show": "",
+   "right": "Italy",
+   "wrong": [
+    "Japan",
+    "India",
+    "Canada"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "বাক্সের ভিতরে কী ছিল?",
+    "en": "What was inside the box?"
+   },
+   "show": "",
+   "right": "A black tablet",
+   "wrong": [
+    "A football",
+    "A badminton racket",
+    "A storybook"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "নাইমা কী খেলতে ভালোবাসত?",
+    "en": "What did Naima love to play?"
+   },
+   "show": "",
+   "right": "Badminton",
+   "wrong": [
+    "Football",
+    "Cricket",
+    "Chess"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "গেট থেকে কে ডেকেছিল?",
+    "en": "Who called the twins from the gate?"
+   },
+   "show": "",
+   "right": "Rana",
+   "wrong": [
+    "Mr. Rakib",
+    "Their dad",
+    "Their teacher"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "'grumpy' শব্দের অর্থ কী?",
+    "en": "What does 'grumpy' mean?"
+   },
+   "show": "",
+   "right": "Easily annoyed or unhappy",
+   "wrong": [
+    "Very happy",
+    "Very sleepy",
+    "Full of energy"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "বাবা কথা বলার পর যমজরা কেমন অনুভব করল?",
+    "en": "How did the twins feel when their dad talked to them?"
+   },
+   "show": "",
+   "right": "Ashamed",
+   "wrong": [
+    "Excited",
+    "Proud",
+    "Angry"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "যমজরা কী প্রতিজ্ঞা করল?",
+    "en": "What did the twins promise?"
+   },
+   "show": "",
+   "right": "Not to use the tablet without permission",
+   "wrong": [
+    "To play games all night",
+    "To give the tablet to Rana",
+    "To stop going to school"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "'unhappy' শব্দে কোন prefix আছে?",
+    "en": "Which prefix is in the word 'unhappy'?"
+   },
+   "show": "unhappy",
+   "right": "un",
+   "wrong": [
+    "dis",
+    "re",
+    "ness"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "নতুন শব্দটি কী হবে?",
+    "en": "What is the new word?"
+   },
+   "show": "dis + agree + ment = ?",
+   "right": "disagreement",
+   "wrong": [
+    "agreement",
+    "disagreed",
+    "reagreement"
+   ]
+  }
+ ],
+ "teacherNotes": {
+  "bn": "শিশুকে জিজ্ঞেস করুন, ট্যাবলেট বেশি ব্যবহারে নাইমা ও মাসুকের কী কী সমস্যা হয়েছিল। grumpy, ashamed, promise শব্দগুলো দেখিয়ে অর্থ বলুন। স্ক্রিন ছাড়া একসাথে একটি খেলা খেলুন বা গল্প বলুন, আর un, ness যোগ করে কাগজে নতুন শব্দ বানান।",
+  "en": "Ask your child what problems Naima and Masuk faced from using the tablet too much. Point to the words grumpy, ashamed and promise and talk about their meanings. Away from the screen, play a game or share a funny story together, and make new words on paper by adding un or ness."
+ }
+}

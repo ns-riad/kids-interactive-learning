@@ -1,0 +1,156 @@
+{
+ "title": {
+  "bn": "চ্যাম্পিয়ন মেয়ে",
+  "en": "The Champion Girl"
+ },
+ "keyIdeas": [
+  "Lipi lives with her grandparents in a small village and studies in a nearby primary school.",
+  "Lipi cannot walk like her friends, so she uses a wheelchair to move.",
+  "Her classmates and her teacher Ms. Anita help her feel comfortable at school.",
+  "Lipi loves playing chess, and she won the school chess competition.",
+  "Lipi wants to be a teacher and dreams of setting up a school for local children.",
+  "We use 'want to be' to talk about the job we want in the future."
+ ],
+ "discuss": [
+  "Talk with your classmates. Ask them what they want to be in the future. Use 'want to be' or 'wants to be'.",
+  "You may have friends who have trouble seeing, hearing or walking. How would you help them in school?",
+  "Why does Lipi believe that people with special needs can achieve amazing things?",
+  "What do you want to be in the future? Why?"
+ ],
+ "questions": [
+  {
+   "prompt": {
+    "bn": "লিপি কোথায় থাকে?",
+    "en": "Where does Lipi live?"
+   },
+   "show": "",
+   "right": "In a small village",
+   "wrong": [
+    "In a big city",
+    "In a big flat",
+    "In a small town"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "লিপি কার সাথে থাকে?",
+    "en": "Who does Lipi live with?"
+   },
+   "show": "",
+   "right": "Her grandparents",
+   "wrong": [
+    "Her teacher",
+    "Her uncle",
+    "Her friends"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "লিপি চলাফেরা করতে কী ব্যবহার করে?",
+    "en": "What does Lipi use to move?"
+   },
+   "show": "",
+   "right": "A wheelchair",
+   "wrong": [
+    "A bicycle",
+    "A boat",
+    "A rickshaw"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "লিপির প্রিয় জায়গা কোনটি?",
+    "en": "Which is Lipi's favourite place?"
+   },
+   "show": "",
+   "right": "Her school",
+   "wrong": [
+    "The playground",
+    "Her house",
+    "The park"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "লিপির শ্রেণি শিক্ষকের নাম কী?",
+    "en": "What is the name of Lipi's class teacher?"
+   },
+   "show": "",
+   "right": "Ms. Anita",
+   "wrong": [
+    "Ms. Lipi",
+    "Ms. Rina",
+    "Ms. Mita"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "শিক্ষক কীভাবে লিপিকে ক্লাসে সাহায্য করেন?",
+    "en": "How does Lipi's teacher help her in the class?"
+   },
+   "show": "",
+   "right": "By making sure she can see the board",
+   "wrong": [
+    "By giving her extra homework",
+    "By letting her leave class early",
+    "By carrying her books"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "সহপাঠীরা খেলার সময় লিপি কী করতে ভালোবাসে?",
+    "en": "What does Lipi enjoy when her classmates play?"
+   },
+   "show": "",
+   "right": "Playing chess",
+   "wrong": [
+    "Reading books",
+    "Singing songs",
+    "Drawing pictures"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "লিপি স্কুলে কোন প্রতিযোগিতায় জিতেছিল?",
+    "en": "Which competition did Lipi win at school?"
+   },
+   "show": "",
+   "right": "A chess competition",
+   "wrong": [
+    "A drawing competition",
+    "A running race",
+    "A singing competition"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "লিপি কেন একটি স্কুল প্রতিষ্ঠা করতে চায়?",
+    "en": "Why does Lipi want to set up a school?"
+   },
+   "show": "",
+   "right": "To help other children to learn",
+   "wrong": [
+    "To be the principal",
+    "To win more chess competitions",
+    "To be famous in her village"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+    "en": "Which word fills the gap?"
+   },
+   "show": "Lipi wants to be a _____.",
+   "right": "teacher",
+   "wrong": [
+    "doctor",
+    "painter",
+    "farmer"
+   ]
+  }
+ ],
+ "teacherNotes": {
+  "bn": "গল্পটি পড়ে শিশুকে জিজ্ঞেস করুন, লিপির বন্ধুরা ও শিক্ষক কীভাবে তাকে সাহায্য করে। 'want to be' দিয়ে শিশুকে বলতে দিন সে ভবিষ্যতে কী হতে চায়। স্ক্রিনের বাইরে পরিবারের সদস্যদের জিজ্ঞেস করে তারা ছোটবেলায় কী হতে চেয়েছিলেন তা লিখতে দিন।",
+  "en": "After reading, ask your child how Lipi's friends and teacher help her. Let your child say what they want to be in the future using 'want to be'. Away from the screen, have your child ask family members what they wanted to be as children and write the answers."
+ }
+}

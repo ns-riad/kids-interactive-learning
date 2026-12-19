@@ -1,0 +1,156 @@
+{
+ "title": {
+  "bn": "আমাদের সবার বাতাস",
+  "en": "The Air We Share"
+ },
+ "keyIdeas": [
+  "Air is all around us, and we cannot live without it.",
+  "When air gets dirty, we call it air pollution.",
+  "Smoke, dust and chemicals cause air pollution, and burning fossil fuels like coal, oil and natural gas is a main cause.",
+  "Polluted air can cause diseases like asthma and bronchitis, lead to global warming and harm the ozone layer.",
+  "Planting trees helps clean the air because trees absorb harmful gases and release oxygen.",
+  "A paragraph has a topic sentence, supporting sentences, details and a closing sentence."
+ ],
+ "discuss": [
+  "What things around your home or school make the air dirty?",
+  "How can you and your family help reduce air pollution?",
+  "Imagine you are a tree in a busy city. What do you see, smell and feel?",
+  "Choose your favourite sport and say a topic sentence and a closing sentence about it."
+ ],
+ "questions": [
+  {
+   "prompt": {
+    "bn": "বায়ু দূষণ কী?",
+    "en": "What is air pollution?"
+   },
+   "show": "",
+   "right": "When the air gets dirty",
+   "wrong": [
+    "Breathing in and out",
+    "Saving energy",
+    "Planting trees"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "কোনগুলো জীবাশ্ম জ্বালানি?",
+    "en": "Which are fossil fuels?"
+   },
+   "show": "",
+   "right": "Coal, oil and natural gas",
+   "wrong": [
+    "Trees and plants",
+    "Smoke and dust",
+    "Water and air"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+    "en": "Which word fills the gap?"
+   },
+   "show": "Smoke, dust and chemicals _____ air pollution.",
+   "right": "cause",
+   "wrong": [
+    "clean",
+    "absorb",
+    "stop"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "দূষিত বাতাস কোন রোগের কারণ হতে পারে?",
+    "en": "Which disease can polluted air cause?"
+   },
+   "show": "",
+   "right": "Asthma",
+   "wrong": [
+    "Broken bones",
+    "Toothache",
+    "Sunburn"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "গ্লোবাল ওয়ার্মিং মানে কী?",
+    "en": "What does global warming mean?"
+   },
+   "show": "",
+   "right": "Slow rise in Earth's temperature",
+   "wrong": [
+    "Sudden cold weather",
+    "More rain every day",
+    "Trees growing faster"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "ওজোন স্তর আমাদের কী থেকে রক্ষা করে?",
+    "en": "What does the ozone layer protect us from?"
+   },
+   "show": "",
+   "right": "Harmful rays of the sun",
+   "wrong": [
+    "Heavy rain",
+    "Strong wind",
+    "Loud noise"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "গাছ কী ছেড়ে দেয়?",
+    "en": "What do trees release?"
+   },
+   "show": "Trees absorb harmful gases and release _____.",
+   "right": "oxygen",
+   "wrong": [
+    "smoke",
+    "dust",
+    "chemicals"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "বায়ু দূষণ কমানোর একটি ভালো উপায় কী?",
+    "en": "What is a great way to reduce air pollution?"
+   },
+   "show": "",
+   "right": "Planting trees",
+   "wrong": [
+    "Burning more fuels",
+    "Driving cars more",
+    "Burning trash"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "অল্প দূরত্বে যেতে কী করা ভালো?",
+    "en": "What is good to do for a short distance?"
+   },
+   "show": "",
+   "right": "Walk or ride a bicycle",
+   "wrong": [
+    "Drive a car",
+    "Take a big truck",
+    "Use a generator"
+   ]
+  },
+  {
+   "prompt": {
+    "bn": "অনুচ্ছেদের প্রথম বাক্যকে কী বলে?",
+    "en": "What is the first sentence of a paragraph called?"
+   },
+   "show": "",
+   "right": "Topic sentence",
+   "wrong": [
+    "Closing sentence",
+    "Detail",
+    "Supporting sentence"
+   ]
+  }
+ ],
+ "teacherNotes": {
+  "bn": "শিশুকে জিজ্ঞেস করুন বাতাস কেন জরুরি এবং কী কী বাতাসকে নোংরা করে। ছবিতে ধোঁয়া, কারখানা আর গাছ দেখিয়ে কারণ ও সমাধান আলাদা করতে বলুন। পর্দা ছাড়া একটি কাজ: বাড়ির আশেপাশে একটি গাছ খুঁজে বের করে সেটি কীভাবে বাতাস পরিষ্কার রাখে তা নিয়ে তিনটি বাক্য লিখতে বলুন।",
+  "en": "Ask your child why air is important and what makes it dirty. Point at smoke, factories and trees in the pictures and ask which are causes and which is a solution. Away from the screen, find a tree near your home together and ask your child to write three sentences about how it helps clean the air."
+ }
+}
