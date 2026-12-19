@@ -1,6 +1,6 @@
 # Homepage layout, developer identity and updates
 
-Part of the [master plan](../../MASTERPLAN.md). Last updated: 2026-12-16.
+Part of the [master plan](../../MASTERPLAN.md). Last updated: 2026-12-19.
 
 Status: implemented 2026-12-16. The optional moving ticker remains deferred.
 
@@ -64,7 +64,7 @@ Status: implemented 2026-12-16. The optional moving ticker remains deferred.
 
 ## Last updated and releases
 
-- [x] Localized month/year footer label, backed by the bundled release date `2026-12-16`.
+- [x] Localized month/year footer label, backed by the bundled release date `2026-12-19`.
 - [x] `/whats-new` shows dated, bilingual notes with links to implemented features. The footer has one
   What's new link. Removed the duplicate announcement pill and sparkle icons.
 - Source of truth: `src/content/site/releases.ts`. Update the date and family-facing notes together when

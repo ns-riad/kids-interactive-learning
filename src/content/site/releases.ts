@@ -2,7 +2,7 @@ import type { Bi } from '../../lib/types'
 
 // Update this date and the family-facing notes together when shipping a release.
 // Bundled metadata keeps the date accurate for the version available offline.
-export const releaseDate = '2026-12-17'
+export const releaseDate = '2026-12-19'
 export const developer = {
   name: { en: 'Md Nazmus Shakib Riad', bn: 'মোঃ নাজমুস সাকিব রিয়াদ' } as Bi,
   website: 'https://ns-riad.github.io/',
@@ -10,7 +10,43 @@ export const developer = {
 }
 export const releaseNotes: { date: string; title: Bi; body: Bi; to: string }[] = [
   {
-    date: releaseDate,
+    date: '2026-12-19',
+    title: { en: 'Smarter quiz voice and cleaner Parental Control', bn: 'শ্রেণি অনুযায়ী কুইজের কণ্ঠ ও সহজ অভিভাবক পাতা' },
+    body: {
+      en: 'Quiz questions read aloud automatically through Class 1 while Class 2 to 5 students use the Listen button whenever they want. Parental Control and Teaching pages now have a cleaner layout with learner dropdowns, toggle switches, and a break-reminder slider.',
+      bn: 'প্রথম শ্রেণি পর্যন্ত কুইজের প্রশ্ন নিজে থেকে পড়ে শোনায়, আর দ্বিতীয় থেকে পঞ্চম শ্রেণিতে শুনতে চাইলে সাউন্ড বোতামে চাপ দেওয়া যায়। অভিভাবকের নিয়ন্ত্রণ ও শিক্ষকের ঘর পাতা আরও সাজানো ও সহজ হয়েছে।',
+    },
+    to: '/parents',
+  },
+  {
+    date: '2026-12-19',
+    title: { en: 'Live quiz: Maths, logic, code, presentations and rewards', bn: 'লাইভ কুইজ: গণিত, লজিক, কোড, প্রেজেন্টেশন ও পুরস্কার' },
+    body: {
+      en: 'Create quizzes with 23 question and slide types (including Maths expressions, Truth tables, Number lines, Code output, Rating, Likert and Brainstorm), presenter mode, badges, player pictures, journey worlds, and a categorized question-type picker.',
+      bn: 'গাণিতিক রাশি, সত্যক সারণি, সংখ্যারেখা, কোড, রেটিং, স্লাইড ও ভাবনা ঝড়সহ ২৩ ধরনের প্রশ্ন, প্রেজেন্টার মোড, ব্যাজ, জার্নি ওয়ার্ল্ড এবং বিভাগভিত্তিক প্রশ্ন বাছাই পর্দা যোগ হয়েছে।',
+    },
+    to: '/play',
+  },
+  {
+    date: '2026-12-18',
+    title: { en: 'Creative zone: 120 levels through Class 5', bn: 'সৃজনশীল জগৎ: পঞ্চম শ্রেণি পর্যন্ত ১২০ ধাপ' },
+    body: {
+      en: 'All five thinking ladders (Sudoku, Chess, Tangram, Symmetry and Mental maths) now run up to 120 levels, adding 60 challenges for Classes 3 to 5 including 9×9 Sudoku, checkmate puzzles, and 7-piece Tangram shadows.',
+      bn: 'সুডোকু, দাবা, ট্যানগ্রাম, প্রতিসাম্য ও মানসিক গণিতের প্রতিটি খেলায় এখন ১২০টি ধাপ। তৃতীয় থেকে পঞ্চম শ্রেণির জন্য ৯×৯ সুডোকু, কিস্তিমাত ধাঁধা ও ৭ টুকরোর ছায়া ট্যানগ্রাম যোগ হয়েছে।',
+    },
+    to: '/explore',
+  },
+  {
+    date: '2026-12-18',
+    title: { en: 'All 24 textbooks for Classes 1 to 5', bn: 'প্রথম থেকে পঞ্চম শ্রেণির ২৪টি বই সম্পূর্ণ' },
+    body: {
+      en: 'Class 3, Class 4 and Class 5 now have all six subjects (Bangla, English, Math, Science, Global Studies and Religion), with chapter quizzes, interactive steps, parent notes, and a page-number jump box inside every book.',
+      bn: 'তৃতীয়, চতুর্থ ও পঞ্চম শ্রেণিতে বাংলা, ইংরেজি, গণিত, বিজ্ঞান, বাংলাদেশ ও বিশ্বপরিচয় এবং ইসলাম শিক্ষা সব বই যোগ হয়েছে। প্রতিটি পাঠে কুইজ, ছবি আঁকা, অভিভাবকের নোট ও সরাসরি পৃষ্ঠা নম্বরে যাওয়ার সুবিধা আছে।',
+    },
+    to: '/books',
+  },
+  {
+    date: '2026-12-17',
     title: { en: 'Race, class goal and class journey', bn: 'দৌড়, ক্লাসের লক্ষ্য আর ক্লাসের অভিযান' },
     body: {
       en: 'Live quizzes can show the leaderboard as a race, set a goal the whole class reaches together, or take the class on a journey map that earns stars at every question.',
