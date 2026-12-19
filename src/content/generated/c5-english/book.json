@@ -1,0 +1,178 @@
+{
+ "id": "c5-english",
+ "classNo": 5,
+ "subject": "english",
+ "lang": "en",
+ "title": {
+  "bn": "English for Today",
+  "en": "English for Today"
+ },
+ "pdfPageOffset": 6,
+ "pdfPages": 118,
+ "lastPage": 111,
+ "toc": [
+  {
+   "no": 1,
+   "start": 1,
+   "title": {
+    "bn": "L At the Library",
+    "en": "L At the Library"
+   }
+  },
+  {
+   "no": 2,
+   "start": 7,
+   "title": {
+    "bn": "Our School Garden",
+    "en": "Our School Garden"
+   }
+  },
+  {
+   "no": 3,
+   "start": 12,
+   "title": {
+    "bn": "Be Quiet, Please",
+    "en": "Be Quiet, Please"
+   }
+  },
+  {
+   "no": 4,
+   "start": 16,
+   "title": {
+    "bn": "My Home District",
+    "en": "My Home District"
+   }
+  },
+  {
+   "no": 5,
+   "start": 24,
+   "title": {
+    "bn": "Student Council",
+    "en": "Student Council"
+   }
+  },
+  {
+   "no": 6,
+   "start": 30,
+   "title": {
+    "bn": "An Email from Indonesia",
+    "en": "An Email from Indonesia"
+   }
+  },
+  {
+   "no": 7,
+   "start": 35,
+   "title": {
+    "bn": "Unit",
+    "en": "Unit"
+   }
+  },
+  {
+   "no": 8,
+   "start": 39,
+   "title": {
+    "bn": "W W A Field Trip to Remember",
+    "en": "W W A Field Trip to Remember"
+   }
+  },
+  {
+   "no": 9,
+   "start": 47,
+   "title": {
+    "bn": "Get Ready to Listen",
+    "en": "Get Ready to Listen"
+   }
+  },
+  {
+   "no": 10,
+   "start": 52,
+   "title": {
+    "bn": "Poem: The Swing",
+    "en": "Poem: The Swing"
+   }
+  },
+  {
+   "no": 11,
+   "start": 54,
+   "title": {
+    "bn": "Making Requests",
+    "en": "Making Requests"
+   }
+  },
+  {
+   "no": 12,
+   "start": 61,
+   "title": {
+    "bn": "Unit Eating Healthy",
+    "en": "Unit Eating Healthy"
+   }
+  },
+  {
+   "no": 13,
+   "start": 69,
+   "title": {
+    "bn": "Time Together",
+    "en": "Time Together"
+   }
+  },
+  {
+   "no": 14,
+   "start": 74,
+   "title": {
+    "bn": "L nit The Champion Girl",
+    "en": "L nit The Champion Girl"
+   }
+  },
+  {
+   "no": 15,
+   "start": 79,
+   "title": {
+    "bn": "Unit Poem: The Secret Song",
+    "en": "Unit Poem: The Secret Song"
+   }
+  },
+  {
+   "no": 16,
+   "start": 82,
+   "title": {
+    "bn": "The Giving Tree",
+    "en": "The Giving Tree"
+   }
+  },
+  {
+   "no": 17,
+   "start": 91,
+   "title": {
+    "bn": "The Air We Share",
+    "en": "The Air We Share"
+   }
+  },
+  {
+   "no": 18,
+   "start": 97,
+   "title": {
+    "bn": "Unit 18 Nakshi Kantha",
+    "en": "Unit 18 Nakshi Kantha"
+   }
+  },
+  {
+   "no": 19,
+   "start": 100,
+   "title": {
+    "bn": "The Wind and the Sun",
+    "en": "The Wind and the Sun"
+   }
+  },
+  {
+   "no": 20,
+   "start": 106,
+   "title": {
+    "bn": "Writing a Story",
+    "en": "Writing a Story"
+   }
+  }
+ ],
+ "edition": 2026,
+ "source": "generated",
+ "cover": "covers/c5-english.webp"
+}

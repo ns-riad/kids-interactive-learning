@@ -1,0 +1,6935 @@
+{
+ "1": {
+  "steps": [
+   {
+    "kind": "read",
+    "title": {
+     "bn": "পাঠের মূল কথা",
+     "en": "Key ideas"
+    },
+    "lines": [
+     "One is done for you.",
+     "Rina and Omar are in the public library.",
+     "They have come to the library to read books.",
+     "Today, they have seen a new girl in the library.",
+     "She is looking for some books on the bookshelves.",
+     "My family has just moved to this neighbourhood."
+    ],
+    "lang": "en"
+   },
+   {
+    "kind": "read",
+    "title": {
+     "bn": "ভেবে দেখি ও আলোচনা করি",
+     "en": "Think and discuss"
+    },
+    "lines": [
+     "What do you do in the library?",
+     "What kind of books do you like?",
+     "Are you new here?",
+     "Rina: What kind of books do you like to read?"
+    ],
+    "lang": "en"
+   },
+   {
+    "kind": "draw",
+    "title": {
+     "bn": "আঁকি ও রং করি",
+     "en": "Draw and colour"
+    },
+    "pages": [
+     6
+    ]
+   }
+  ],
+  "quiz": [
+   {
+    "id": "c5-english:1:def-ff14490a",
+    "prompt": {
+     "bn": "নিচের বর্ণনাটি কোন শব্দের?",
+     "en": "Which word matches this description?"
+    },
+    "say": {
+     "text": "done for you",
+     "lang": "en"
+    },
+    "show": {
+     "text": "done for you"
+    },
+    "choices": [
+     {
+      "text": "One"
+     },
+     {
+      "text": "library"
+     },
+     {
+      "text": "voices"
+     },
+     {
+      "text": "famous"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:1:fill-ce3e3e4f",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "They have come to the _____ to read books.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "They have come to the _____ to read books."
+    },
+    "choices": [
+     {
+      "text": "library"
+     },
+     {
+      "text": "reading"
+     },
+     {
+      "text": "choice"
+     },
+     {
+      "text": "tomorrow"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:1:fill-676d3e9e",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "My family has just _____ to this neighbourhood.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "My family has just _____ to this neighbourhood."
+    },
+    "choices": [
+     {
+      "text": "moved"
+     },
+     {
+      "text": "fiction"
+     },
+     {
+      "text": "One"
+     },
+     {
+      "text": "couldn"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:1:fill-4d73300c",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "It seems you like _____ books.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "It seems you like _____ books."
+    },
+    "choices": [
+     {
+      "text": "reading"
+     },
+     {
+      "text": "famous"
+     },
+     {
+      "text": "stressed"
+     },
+     {
+      "text": "couldn"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:1:fill-91d1d397",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "Rupa: Yes, I love _____ books.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "Rupa: Yes, I love _____ books."
+    },
+    "choices": [
+     {
+      "text": "reading"
+     },
+     {
+      "text": "Library"
+     },
+     {
+      "text": "famous"
+     },
+     {
+      "text": "borrowed"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:1:fill-adcbad19",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "Omar: I enjoy _____ biographies of famous people.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "Omar: I enjoy _____ biographies of famous people."
+    },
+    "choices": [
+     {
+      "text": "reading"
+     },
+     {
+      "text": "choice"
+     },
+     {
+      "text": "stressed"
+     },
+     {
+      "text": "fiction"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:1:fill-776548c1",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "Rupa: Yes, I'm also fond of _____ science fiction.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "Rupa: Yes, I'm also fond of _____ science fiction."
+    },
+    "choices": [
+     {
+      "text": "reading"
+     },
+     {
+      "text": "tomorrow"
+     },
+     {
+      "text": "couldn"
+     },
+     {
+      "text": "stressed"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:1:fill-2101ebe1",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "Rupa: No, I _____'t.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "Rupa: No, I _____'t."
+    },
+    "choices": [
+     {
+      "text": "couldn"
+     },
+     {
+      "text": "voices"
+     },
+     {
+      "text": "fiction"
+     },
+     {
+      "text": "library"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:1:fill-5fbb5aae",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "am waiting for the _____ card.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "am waiting for the _____ card."
+    },
+    "choices": [
+     {
+      "text": "library"
+     },
+     {
+      "text": "choice"
+     },
+     {
+      "text": "stressed"
+     },
+     {
+      "text": "tomorrow"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:1:fill-00f66232",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "Omar: Yes, _____ after school we will be here.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "Omar: Yes, _____ after school we will be here."
+    },
+    "choices": [
+     {
+      "text": "hopefully"
+     },
+     {
+      "text": "Library"
+     },
+     {
+      "text": "syllables"
+     },
+     {
+      "text": "fiction"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:1:tf-4bf4eca3",
+    "prompt": {
+     "bn": "কথাটি সত্য না মিথ্যা?",
+     "en": "Is this true or false?"
+    },
+    "say": {
+     "text": "One is done for you.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "One is done for you."
+    },
+    "choices": [
+     {
+      "text": "True"
+     },
+     {
+      "text": "False"
+     }
+    ],
+    "answer": 0
+   }
+  ],
+  "teacherNotes": {
+   "bn": "\"L At the Library\" পাঠটি বইয়ের ১ থেকে ৬ পৃষ্ঠায়। শিশুর সঙ্গে পৃষ্ঠাগুলো একসঙ্গে পড়ুন, মূল শব্দগুলো (One, books, stressed, voices, reading) নিয়ে কথা বলুন, তারপর ছবিগুলো দেখিয়ে নিজের ভাষায় বলতে দিন।",
+   "en": "\"L At the Library\" is on pages 1 to 6 of the book. Read the pages together, talk about the key words (One, books, stressed, voices, reading), then point at the pictures and let the child explain in their own words."
+  }
+ },
+ "2": {
+  "steps": [
+   {
+    "kind": "read",
+    "title": {
+     "bn": "পাঠের মূল কথা",
+     "en": "Key ideas"
+    },
+    "lines": [
+     "One is done for you as an example.",
+     "Our school has a lovely garden in front of the big playground.",
+     "fence encloses the garden.",
+     "In the garden, there are many beautiful flowers like roses, sunflowers, jasmines and marigolds.",
+     "swarm of butterflies dances on the flowers.",
+     "It makes the garden look very beautiful."
+    ],
+    "lang": "en"
+   },
+   {
+    "kind": "draw",
+    "title": {
+     "bn": "আঁকি ও রং করি",
+     "en": "Draw and colour"
+    },
+    "pages": [
+     11
+    ]
+   }
+  ],
+  "quiz": [
+   {
+    "id": "c5-english:2:def-56e7e900",
+    "prompt": {
+     "bn": "নিচের বর্ণনাটি কোন শব্দের?",
+     "en": "Which word matches this description?"
+    },
+    "say": {
+     "text": "done for you as an example",
+     "lang": "en"
+    },
+    "show": {
+     "text": "done for you as an example"
+    },
+    "choices": [
+     {
+      "text": "One"
+     },
+     {
+      "text": "words"
+     },
+     {
+      "text": "birds"
+     },
+     {
+      "text": "nouns"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:2:fill-79f2e3e5",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "Our school has a lovely _____ in front of the big playground.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "Our school has a lovely _____ in front of the big playground."
+    },
+    "choices": [
+     {
+      "text": "garden"
+     },
+     {
+      "text": "people"
+     },
+     {
+      "text": "common"
+     },
+     {
+      "text": "animals"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:2:fill-c25aaf67",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "In the _____, there are many beautiful flowers like roses, sunflowers, jasmines and marigolds.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "In the _____, there are many beautiful flowers like roses, sunflowers, jasmines and marigolds."
+    },
+    "choices": [
+     {
+      "text": "garden"
+     },
+     {
+      "text": "animals"
+     },
+     {
+      "text": "common"
+     },
+     {
+      "text": "plants"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:2:fill-865c4b50",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "It makes the _____ look very beautiful.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "It makes the _____ look very beautiful."
+    },
+    "choices": [
+     {
+      "text": "garden"
+     },
+     {
+      "text": "group"
+     },
+     {
+      "text": "flowers"
+     },
+     {
+      "text": "birds"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:2:fill-2457e528",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "_____ of frogs live there.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "_____ of frogs live there."
+    },
+    "choices": [
+     {
+      "text": "group"
+     },
+     {
+      "text": "words"
+     },
+     {
+      "text": "plants"
+     },
+     {
+      "text": "birds"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:2:fill-d97c7023",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "Sometimes, we see a flock of _____ sitting on the nearby trees, singing sweet songs.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "Sometimes, we see a flock of _____ sitting on the nearby trees, singing sweet songs."
+    },
+    "choices": [
+     {
+      "text": "birds"
+     },
+     {
+      "text": "plants"
+     },
+     {
+      "text": "common"
+     },
+     {
+      "text": "garden"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:2:fill-26c58ad9",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "We take care of the _____ regularly.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "We take care of the _____ regularly."
+    },
+    "choices": [
+     {
+      "text": "garden"
+     },
+     {
+      "text": "plants"
+     },
+     {
+      "text": "class"
+     },
+     {
+      "text": "birds"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:2:fill-3f07ec2c",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "On a selected day, students from each _____ work together to clean the garden.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "On a selected day, students from each _____ work together to clean the garden."
+    },
+    "choices": [
+     {
+      "text": "class"
+     },
+     {
+      "text": "school"
+     },
+     {
+      "text": "group"
+     },
+     {
+      "text": "common"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:2:fill-b6b2b52a",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "We water the _____ and remove the weeds regularly.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "We water the _____ and remove the weeds regularly."
+    },
+    "choices": [
+     {
+      "text": "plants"
+     },
+     {
+      "text": "people"
+     },
+     {
+      "text": "group"
+     },
+     {
+      "text": "garden"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:2:fill-ace92d58",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "The _____ is full of plants and flowers.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "The _____ is full of plants and flowers."
+    },
+    "choices": [
+     {
+      "text": "garden"
+     },
+     {
+      "text": "people"
+     },
+     {
+      "text": "nouns"
+     },
+     {
+      "text": "birds"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:2:tf-c52844dc",
+    "prompt": {
+     "bn": "কথাটি সত্য না মিথ্যা?",
+     "en": "Is this true or false?"
+    },
+    "say": {
+     "text": "One is done for you as an example.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "One is done for you as an example."
+    },
+    "choices": [
+     {
+      "text": "True"
+     },
+     {
+      "text": "False"
+     }
+    ],
+    "answer": 0
+   }
+  ],
+  "teacherNotes": {
+   "bn": "\"Our School Garden\" পাঠটি বইয়ের ৭ থেকে ১১ পৃষ্ঠায়। শিশুর সঙ্গে পৃষ্ঠাগুলো একসঙ্গে পড়ুন, মূল শব্দগুলো (One, garden, nouns, collective, common) নিয়ে কথা বলুন, তারপর ছবিগুলো দেখিয়ে নিজের ভাষায় বলতে দিন।",
+   "en": "\"Our School Garden\" is on pages 7 to 11 of the book. Read the pages together, talk about the key words (One, garden, nouns, collective, common), then point at the pictures and let the child explain in their own words."
+  }
+ },
+ "3": {
+  "steps": [
+   {
+    "kind": "read",
+    "title": {
+     "bn": "পাঠের মূল কথা",
+     "en": "Key ideas"
+    },
+    "lines": [
+     "One is done for you.",
+     "Erhan has come to play at Rayan's home.",
+     "Rayan's little sister is sleeping in the next room.",
+     "Rayan: Erhan, be quiet, please!",
+     "Let's play carrom.",
+     "Rayan: Okay, but speak in a low voice."
+    ],
+    "lang": "en"
+   },
+   {
+    "kind": "read",
+    "title": {
+     "bn": "ভেবে দেখি ও আলোচনা করি",
+     "en": "Think and discuss"
+    },
+    "lines": [
+     "Erhan: Loudly Hello, Rayan, are you there?",
+     "But remember, don't talk loudly.",
+     "These sentences tell someone to do something."
+    ],
+    "lang": "en"
+   }
+  ],
+  "quiz": [
+   {
+    "id": "c5-english:3:def-ff14490a",
+    "prompt": {
+     "bn": "নিচের বর্ণনাটি কোন শব্দের?",
+     "en": "Which word matches this description?"
+    },
+    "say": {
+     "text": "done for you",
+     "lang": "en"
+    },
+    "show": {
+     "text": "done for you"
+    },
+    "choices": [
+     {
+      "text": "One"
+     },
+     {
+      "text": "carrom"
+     },
+     {
+      "text": "water"
+     },
+     {
+      "text": "Rayan"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:3:fill-4ea2b913",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "Erhan has come to play at _____'s home.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "Erhan has come to play at _____'s home."
+    },
+    "choices": [
+     {
+      "text": "Rayan"
+     },
+     {
+      "text": "quiet"
+     },
+     {
+      "text": "water"
+     },
+     {
+      "text": "column"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:3:fill-dc2ed23e",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "_____'s little sister is sleeping in the next room.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "_____'s little sister is sleeping in the next room."
+    },
+    "choices": [
+     {
+      "text": "Rayan"
+     },
+     {
+      "text": "words"
+     },
+     {
+      "text": "Erhan"
+     },
+     {
+      "text": "please"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:3:fill-cbad4a7f",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "_____: Erhan, be quiet, please!",
+     "lang": "en"
+    },
+    "show": {
+     "text": "_____: Erhan, be quiet, please!"
+    },
+    "choices": [
+     {
+      "text": "Rayan"
+     },
+     {
+      "text": "ofthe"
+     },
+     {
+      "text": "carrom"
+     },
+     {
+      "text": "column"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:3:fill-23d50b2c",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "My little _____ is sleeping.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "My little _____ is sleeping."
+    },
+    "choices": [
+     {
+      "text": "sister"
+     },
+     {
+      "text": "board"
+     },
+     {
+      "text": "ofthe"
+     },
+     {
+      "text": "quiet"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:3:fill-beb9d4ad",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "_____: Okay, but speak in a low voice.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "_____: Okay, but speak in a low voice."
+    },
+    "choices": [
+     {
+      "text": "Rayan"
+     },
+     {
+      "text": "ofthe"
+     },
+     {
+      "text": "words"
+     },
+     {
+      "text": "little"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:3:fill-36d442d5",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "Give me a glass of _____, please.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "Give me a glass of _____, please."
+    },
+    "choices": [
+     {
+      "text": "water"
+     },
+     {
+      "text": "ofthe"
+     },
+     {
+      "text": "board"
+     },
+     {
+      "text": "Erhan"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:3:fill-258dc5c9",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "The _____ is a bit cold.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "The _____ is a bit cold."
+    },
+    "choices": [
+     {
+      "text": "water"
+     },
+     {
+      "text": "ofthe"
+     },
+     {
+      "text": "column"
+     },
+     {
+      "text": "words"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:3:fill-696f4fbf",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "Now, get the _____ board.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "Now, get the _____ board."
+    },
+    "choices": [
+     {
+      "text": "carrom"
+     },
+     {
+      "text": "column"
+     },
+     {
+      "text": "Erhan"
+     },
+     {
+      "text": "please"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:3:fill-4a7cd088",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "Oh no, the _____ looks dirty.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "Oh no, the _____ looks dirty."
+    },
+    "choices": [
+     {
+      "text": "board"
+     },
+     {
+      "text": "carrom"
+     },
+     {
+      "text": "words"
+     },
+     {
+      "text": "column"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:3:tf-4bf4eca3",
+    "prompt": {
+     "bn": "কথাটি সত্য না মিথ্যা?",
+     "en": "Is this true or false?"
+    },
+    "say": {
+     "text": "One is done for you.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "One is done for you."
+    },
+    "choices": [
+     {
+      "text": "True"
+     },
+     {
+      "text": "False"
+     }
+    ],
+    "answer": 0
+   }
+  ],
+  "teacherNotes": {
+   "bn": "\"Be Quiet, Please\" পাঠটি বইয়ের ১২ থেকে ১৫ পৃষ্ঠায়। শিশুর সঙ্গে পৃষ্ঠাগুলো একসঙ্গে পড়ুন, মূল শব্দগুলো (One, Rayan, Erhan, quiet, water) নিয়ে কথা বলুন, তারপর ছবিগুলো দেখিয়ে নিজের ভাষায় বলতে দিন।",
+   "en": "\"Be Quiet, Please\" is on pages 12 to 15 of the book. Read the pages together, talk about the key words (One, Rayan, Erhan, quiet, water), then point at the pictures and let the child explain in their own words."
+  }
+ },
+ "4": {
+  "steps": [
+   {
+    "kind": "read",
+    "title": {
+     "bn": "পাঠের মূল কথা",
+     "en": "Key ideas"
+    },
+    "lines": [
+     "Fatiha is a student of class five at Tomaltola Government Primary School in Kishoreganj.",
+     "Solakia is the only tourist attraction of Kishoregan;.",
+     "Connect the dots of your home district.",
+     "One day she asked her grandfather about the naming of her home district.",
+     "Grandfather: Yes, you can talk to me now.",
+     "Grandfather: Well, that's an interesting story."
+    ],
+    "lang": "en"
+   },
+   {
+    "kind": "read",
+    "title": {
+     "bn": "ভেবে দেখি ও আলোচনা করি",
+     "en": "Think and discuss"
+    },
+    "lines": [
+     "What are some of your neighbouring districts?",
+     "What do you like about your district?",
+     "Are you free to talk now?",
+     "Fatiha: Could you tell me how our district was named Kishoreganj?"
+    ],
+    "lang": "en"
+   }
+  ],
+  "quiz": [
+   {
+    "id": "c5-english:4:def-4590a040",
+    "prompt": {
+     "bn": "নিচের বর্ণনাটি কোন শব্দের?",
+     "en": "Which word matches this description?"
+    },
+    "say": {
+     "text": "a student of class five at Tomaltola Government Primary School in Kishoreganj",
+     "lang": "en"
+    },
+    "show": {
+     "text": "a student of class five at Tomaltola Government Primary School in Kishoreganj"
+    },
+    "choices": [
+     {
+      "text": "Fatiha"
+     },
+     {
+      "text": "Mosque"
+     },
+     {
+      "text": "articles"
+     },
+     {
+      "text": "Eidgah"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:4:def-eebc040b",
+    "prompt": {
+     "bn": "নিচের বর্ণনাটি কোন শব্দের?",
+     "en": "Which word matches this description?"
+    },
+    "say": {
+     "text": "the only tourist attraction of Kishoregan;",
+     "lang": "en"
+    },
+    "show": {
+     "text": "the only tourist attraction of Kishoregan;"
+    },
+    "choices": [
+     {
+      "text": "Solakia"
+     },
+     {
+      "text": "articles"
+     },
+     {
+      "text": "Eidgah"
+     },
+     {
+      "text": "district"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:4:fill-40d8bde4",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "_____: Yes, you can talk to me now.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "_____: Yes, you can talk to me now."
+    },
+    "choices": [
+     {
+      "text": "Grandfather"
+     },
+     {
+      "text": "attractions"
+     },
+     {
+      "text": "literature"
+     },
+     {
+      "text": "Brahmaputra"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:4:fill-670b8faf",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "_____: Well, that's an interesting story.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "_____: Well, that's an interesting story."
+    },
+    "choices": [
+     {
+      "text": "Grandfather"
+     },
+     {
+      "text": "attractions"
+     },
+     {
+      "text": "Kishoregan"
+     },
+     {
+      "text": "Brahmaputra"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:4:fill-e01f370b",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "_____: Please tell me, grandpa.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "_____: Please tell me, grandpa."
+    },
+    "choices": [
+     {
+      "text": "Fatiha"
+     },
+     {
+      "text": "tourist"
+     },
+     {
+      "text": "Eidgah"
+     },
+     {
+      "text": "located"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:4:fill-eb44efa4",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "_____: In the 6th century, there was a landlord known as Brojakishore Pramanik or Nandakishore Pramanik.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "_____: In the 6th century, there was a landlord known as Brojakishore Pramanik or Nandakishore Pramanik."
+    },
+    "choices": [
+     {
+      "text": "Grandfather"
+     },
+     {
+      "text": "literature"
+     },
+     {
+      "text": "articles"
+     },
+     {
+      "text": "Bangladesh"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:4:fill-f9cff10a",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "He established a ‘ganj’ (business centre) on the bank of the _____ river.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "He established a ‘ganj’ (business centre) on the bank of the _____ river."
+    },
+    "choices": [
+     {
+      "text": "Brahmaputra"
+     },
+     {
+      "text": "Chandrabati"
+     },
+     {
+      "text": "attractions"
+     },
+     {
+      "text": "Kishoregan"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:4:fill-92af02c8",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "Most people believe that the name ‘_____’ came from the two words ‘Kishore’ and ‘ganj’.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "Most people believe that the name ‘_____’ came from the two words ‘Kishore’ and ‘ganj’."
+    },
+    "choices": [
+     {
+      "text": "Kishoreganj"
+     },
+     {
+      "text": "Grandfather"
+     },
+     {
+      "text": "attractions"
+     },
+     {
+      "text": "beginning"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:4:fill-c8ee4cf8",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "_____: That's really interesting!",
+     "lang": "en"
+    },
+    "show": {
+     "text": "_____: That's really interesting!"
+    },
+    "choices": [
+     {
+      "text": "Fatiha"
+     },
+     {
+      "text": "tourist"
+     },
+     {
+      "text": "Eidgah"
+     },
+     {
+      "text": "located"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:4:fill-a1a9298a",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "_____: You are welcome.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "_____: You are welcome."
+    },
+    "choices": [
+     {
+      "text": "Grandfather"
+     },
+     {
+      "text": "Kishoreganj"
+     },
+     {
+      "text": "literature"
+     },
+     {
+      "text": "beginning"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:4:tf-2e86809c",
+    "prompt": {
+     "bn": "কথাটি সত্য না মিথ্যা?",
+     "en": "Is this true or false?"
+    },
+    "say": {
+     "text": "Fatiha is a student of class five at Tomaltola Government Primary School in Kishoreganj.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "Fatiha is a student of class five at Tomaltola Government Primary School in Kishoreganj."
+    },
+    "choices": [
+     {
+      "text": "True"
+     },
+     {
+      "text": "False"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:4:tf-65c1515f",
+    "prompt": {
+     "bn": "কথাটি সত্য না মিথ্যা?",
+     "en": "Is this true or false?"
+    },
+    "say": {
+     "text": "Eidgah is the only tourist attraction of Kishoregan;.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "Eidgah is the only tourist attraction of Kishoregan;."
+    },
+    "choices": [
+     {
+      "text": "False"
+     },
+     {
+      "text": "True"
+     }
+    ],
+    "answer": 0
+   }
+  ],
+  "teacherNotes": {
+   "bn": "\"My Home District\" পাঠটি বইয়ের ১৬ থেকে ২৩ পৃষ্ঠায়। শিশুর সঙ্গে পৃষ্ঠাগুলো একসঙ্গে পড়ুন, মূল শব্দগুলো (Fatiha, Solakia, district, Kishoreganj, District) নিয়ে কথা বলুন, তারপর ছবিগুলো দেখিয়ে নিজের ভাষায় বলতে দিন।",
+   "en": "\"My Home District\" is on pages 16 to 23 of the book. Read the pages together, talk about the key words (Fatiha, Solakia, district, Kishoreganj, District), then point at the pictures and let the child explain in their own words."
+  }
+ },
+ "5": {
+  "steps": [
+   {
+    "kind": "read",
+    "title": {
+     "bn": "পাঠের মূল কথা",
+     "en": "Key ideas"
+    },
+    "lines": [
+     "Seventeen candidates are competing for seven positions.",
+     "First one is done for you.",
+     "One is done for you.",
+     "Seventeen students are competing for seven positions.",
+     "Reporter: Hello, I'm a television reporter.",
+     "Upala: Today is the student council election."
+    ],
+    "lang": "en"
+   },
+   {
+    "kind": "read",
+    "title": {
+     "bn": "ভেবে দেখি ও আলোচনা করি",
+     "en": "Think and discuss"
+    },
+    "lines": [
+     "May I ask you some questions?",
+     "Reporter: What's happening at your school today?",
+     "Reporter: Who are the candidates?",
+     "Reporter: How do you feel about the election?"
+    ],
+    "lang": "en"
+   }
+  ],
+  "quiz": [
+   {
+    "id": "c5-english:5:def-c83bda70",
+    "prompt": {
+     "bn": "নিচের বর্ণনাটি কোন শব্দের?",
+     "en": "Which word matches this description?"
+    },
+    "say": {
+     "text": "competing for seven positions",
+     "lang": "en"
+    },
+    "show": {
+     "text": "competing for seven positions"
+    },
+    "choices": [
+     {
+      "text": "Seventeen candidates"
+     },
+     {
+      "text": "Seventeen students"
+     },
+     {
+      "text": "elected"
+     },
+     {
+      "text": "Reporter"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:5:def-50f491d2",
+    "prompt": {
+     "bn": "নিচের বর্ণনাটি কোন শব্দের?",
+     "en": "Which word matches this description?"
+    },
+    "say": {
+     "text": "done for you",
+     "lang": "en"
+    },
+    "show": {
+     "text": "done for you"
+    },
+    "choices": [
+     {
+      "text": "First one"
+     },
+     {
+      "text": "candidates"
+     },
+     {
+      "text": "candidate"
+     },
+     {
+      "text": "council"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:5:def-ff14490a",
+    "prompt": {
+     "bn": "নিচের বর্ণনাটি কোন শব্দের?",
+     "en": "Which word matches this description?"
+    },
+    "say": {
+     "text": "done for you",
+     "lang": "en"
+    },
+    "show": {
+     "text": "done for you"
+    },
+    "choices": [
+     {
+      "text": "One"
+     },
+     {
+      "text": "better"
+     },
+     {
+      "text": "Upala"
+     },
+     {
+      "text": "Tense"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:5:def-cb23443a",
+    "prompt": {
+     "bn": "নিচের বর্ণনাটি কোন শব্দের?",
+     "en": "Which word matches this description?"
+    },
+    "say": {
+     "text": "competing for seven positions",
+     "lang": "en"
+    },
+    "show": {
+     "text": "competing for seven positions"
+    },
+    "choices": [
+     {
+      "text": "Seventeen students"
+     },
+     {
+      "text": "candidates"
+     },
+     {
+      "text": "election"
+     },
+     {
+      "text": "teachers"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:5:fill-cdd93698",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "_____: Hello, I'm a television reporter.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "_____: Hello, I'm a television reporter."
+    },
+    "choices": [
+     {
+      "text": "Reporter"
+     },
+     {
+      "text": "First one"
+     },
+     {
+      "text": "elected"
+     },
+     {
+      "text": "election"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:5:fill-5520d54a",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "_____ Yes, of course.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "_____ Yes, of course."
+    },
+    "choices": [
+     {
+      "text": "Upala"
+     },
+     {
+      "text": "assist"
+     },
+     {
+      "text": "better"
+     },
+     {
+      "text": "clean"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:5:fill-f5b93dda",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "Upala: Today is the _____ council election.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "Upala: Today is the _____ council election."
+    },
+    "choices": [
+     {
+      "text": "student"
+     },
+     {
+      "text": "Future"
+     },
+     {
+      "text": "advance"
+     },
+     {
+      "text": "Subject"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:5:fill-773bc51b",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "Upala: Any _____ from class three to class five can be a candidate.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "Upala: Any _____ from class three to class five can be a candidate."
+    },
+    "choices": [
+     {
+      "text": "student"
+     },
+     {
+      "text": "assist"
+     },
+     {
+      "text": "Subject"
+     },
+     {
+      "text": "Future"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:5:fill-34875de2",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "_____: We feel very excited today.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "_____: We feel very excited today."
+    },
+    "choices": [
+     {
+      "text": "Upala"
+     },
+     {
+      "text": "assist"
+     },
+     {
+      "text": "April"
+     },
+     {
+      "text": "Tense"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:5:fill-d5f11370",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "_____ of our candidates, Sadia, is coming this way.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "_____ of our candidates, Sadia, is coming this way."
+    },
+    "choices": [
+     {
+      "text": "One"
+     },
+     {
+      "text": "clean"
+     },
+     {
+      "text": "kindly"
+     },
+     {
+      "text": "Upala"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:5:tf-597cef80",
+    "prompt": {
+     "bn": "কথাটি সত্য না মিথ্যা?",
+     "en": "Is this true or false?"
+    },
+    "say": {
+     "text": "Seventeen candidates are competing for seven positions.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "Seventeen candidates are competing for seven positions."
+    },
+    "choices": [
+     {
+      "text": "True"
+     },
+     {
+      "text": "False"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:5:tf-b1e3c3f1",
+    "prompt": {
+     "bn": "কথাটি সত্য না মিথ্যা?",
+     "en": "Is this true or false?"
+    },
+    "say": {
+     "text": "Reporter is done for you.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "Reporter is done for you."
+    },
+    "choices": [
+     {
+      "text": "False"
+     },
+     {
+      "text": "True"
+     }
+    ],
+    "answer": 0
+   }
+  ],
+  "teacherNotes": {
+   "bn": "\"Student Council\" পাঠটি বইয়ের ২৪ থেকে ২৯ পৃষ্ঠায়। শিশুর সঙ্গে পৃষ্ঠাগুলো একসঙ্গে পড়ুন, মূল শব্দগুলো (Seventeen candidates, First one, One, Seventeen students, election) নিয়ে কথা বলুন, তারপর ছবিগুলো দেখিয়ে নিজের ভাষায় বলতে দিন।",
+   "en": "\"Student Council\" is on pages 24 to 29 of the book. Read the pages together, talk about the key words (Seventeen candidates, First one, One, Seventeen students, election), then point at the pictures and let the child explain in their own words."
+  }
+ },
+ "6": {
+  "steps": [
+   {
+    "kind": "read",
+    "title": {
+     "bn": "পাঠের মূল কথা",
+     "en": "Key ideas"
+    },
+    "lines": [
+     "Indonesia is a big country made up of many islands.",
+     "Bali is one of the most popular sea beaches of the world.",
+     "Indonesia is famous for its traditional dances and music.",
+     "am very happy to write you about my country Indonesia.",
+     "There are more than 17,000 islands.",
+     "Some of the main islands are Bali, Java, Sumatra, and Kalimantan."
+    ],
+    "lang": "en"
+   },
+   {
+    "kind": "read",
+    "title": {
+     "bn": "ভেবে দেখি ও আলোচনা করি",
+     "en": "Think and discuss"
+    },
+    "lines": [
+     "What do you see in the pictures?",
+     "What does Intan hope Shahin will do someday?",
+     "What is the main purpose of Intan's email to Shahin?",
+     "Greetings ‘Dear Shahin’ Tell the reader why you are writing the email."
+    ],
+    "lang": "en"
+   }
+  ],
+  "quiz": [
+   {
+    "id": "c5-english:6:def-b2d352dc",
+    "prompt": {
+     "bn": "নিচের বর্ণনাটি কোন শব্দের?",
+     "en": "Which word matches this description?"
+    },
+    "say": {
+     "text": "a big country made up of many islands",
+     "lang": "en"
+    },
+    "show": {
+     "text": "a big country made up of many islands"
+    },
+    "choices": [
+     {
+      "text": "Indonesia"
+     },
+     {
+      "text": "Shahin"
+     },
+     {
+      "text": "writing"
+     },
+     {
+      "text": "foods"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:6:def-c14943e1",
+    "prompt": {
+     "bn": "নিচের বর্ণনাটি কোন শব্দের?",
+     "en": "Which word matches this description?"
+    },
+    "say": {
+     "text": "one of the most popular sea beaches of the world",
+     "lang": "en"
+    },
+    "show": {
+     "text": "one of the most popular sea beaches of the world"
+    },
+    "choices": [
+     {
+      "text": "Bali"
+     },
+     {
+      "text": "email"
+     },
+     {
+      "text": "someday"
+     },
+     {
+      "text": "Intan"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:6:def-b5247e90",
+    "prompt": {
+     "bn": "নিচের বর্ণনাটি কোন শব্দের?",
+     "en": "Which word matches this description?"
+    },
+    "say": {
+     "text": "famous for its traditional dances and music",
+     "lang": "en"
+    },
+    "show": {
+     "text": "famous for its traditional dances and music"
+    },
+    "choices": [
+     {
+      "text": "Indonesia"
+     },
+     {
+      "text": "Independence"
+     },
+     {
+      "text": "email"
+     },
+     {
+      "text": "writing"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:6:fill-591f29b4",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "am very happy to write you about my _____ Indonesia.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "am very happy to write you about my _____ Indonesia."
+    },
+    "choices": [
+     {
+      "text": "country"
+     },
+     {
+      "text": "writing"
+     },
+     {
+      "text": "islands"
+     },
+     {
+      "text": "Shahin"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:6:fill-0222c6ff",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "Some of the main islands are _____, Java, Sumatra, and Kalimantan.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "Some of the main islands are _____, Java, Sumatra, and Kalimantan."
+    },
+    "choices": [
+     {
+      "text": "Bali"
+     },
+     {
+      "text": "someday"
+     },
+     {
+      "text": "Example"
+     },
+     {
+      "text": "Intan"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:6:fill-bce721da",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "We love eating _____ foods.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "We love eating _____ foods."
+    },
+    "choices": [
+     {
+      "text": "traditional"
+     },
+     {
+      "text": "writing"
+     },
+     {
+      "text": "someday"
+     },
+     {
+      "text": "Shahin"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:6:fill-8f8f90c7",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "One of our favourite _____ is nasi goreng, which is like fried rice.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "One of our favourite _____ is nasi goreng, which is like fried rice."
+    },
+    "choices": [
+     {
+      "text": "foods"
+     },
+     {
+      "text": "Bali"
+     },
+     {
+      "text": "Shahin"
+     },
+     {
+      "text": "friend"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:6:fill-3dffeed4",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "We also celebrate big festivals like Eid-ul-Fitr and _____ Day.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "We also celebrate big festivals like Eid-ul-Fitr and _____ Day."
+    },
+    "choices": [
+     {
+      "text": "Independence"
+     },
+     {
+      "text": "someday"
+     },
+     {
+      "text": "writing"
+     },
+     {
+      "text": "country"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:6:fill-6cbaed93",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "Thope someday you will visit _____ and enjoy the beauty of my country.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "Thope someday you will visit _____ and enjoy the beauty of my country."
+    },
+    "choices": [
+     {
+      "text": "Indonesia"
+     },
+     {
+      "text": "traditional"
+     },
+     {
+      "text": "Shahin"
+     },
+     {
+      "text": "friend"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:6:fill-d6f9cfad",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "Eid-ul-Fitr and _____ Day are big in Indonesia.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "Eid-ul-Fitr and _____ Day are big in Indonesia."
+    },
+    "choices": [
+     {
+      "text": "Independence"
+     },
+     {
+      "text": "someday"
+     },
+     {
+      "text": "writing"
+     },
+     {
+      "text": "Example"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:6:tf-bfb1ef25",
+    "prompt": {
+     "bn": "কথাটি সত্য না মিথ্যা?",
+     "en": "Is this true or false?"
+    },
+    "say": {
+     "text": "Indonesia is a big country made up of many islands.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "Indonesia is a big country made up of many islands."
+    },
+    "choices": [
+     {
+      "text": "True"
+     },
+     {
+      "text": "False"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:6:tf-5c42a79f",
+    "prompt": {
+     "bn": "কথাটি সত্য না মিথ্যা?",
+     "en": "Is this true or false?"
+    },
+    "say": {
+     "text": "Intan is one of the most popular sea beaches of the world.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "Intan is one of the most popular sea beaches of the world."
+    },
+    "choices": [
+     {
+      "text": "False"
+     },
+     {
+      "text": "True"
+     }
+    ],
+    "answer": 0
+   }
+  ],
+  "teacherNotes": {
+   "bn": "\"An Email from Indonesia\" পাঠটি বইয়ের ৩০ থেকে ৩৪ পৃষ্ঠায়। শিশুর সঙ্গে পৃষ্ঠাগুলো একসঙ্গে পড়ুন, মূল শব্দগুলো (Indonesia, Bali, email, islands, country) নিয়ে কথা বলুন, তারপর ছবিগুলো দেখিয়ে নিজের ভাষায় বলতে দিন।",
+   "en": "\"An Email from Indonesia\" is on pages 30 to 34 of the book. Read the pages together, talk about the key words (Indonesia, Bali, email, islands, country), then point at the pictures and let the child explain in their own words."
+  }
+ },
+ "7": {
+  "steps": [
+   {
+    "kind": "read",
+    "title": {
+     "bn": "পাঠের মূল কথা",
+     "en": "Key ideas"
+    },
+    "lines": [
+     "The Sundarbans is a large forest of mangrove trees in Bangladesh.",
+     "The strong roots of the mangrove trees save the land from the big waves.",
+     "The roots keep our lands safe from coastal erosion.",
+     "The Sundarbans is in the southwestern part of Bangladesh.",
+     "English for Today 7 The Sundarbans in Khulna, Satkhira and Bagerhat districts.",
+     "The Sundarbans provides a large number of wildlife."
+    ],
+    "lang": "en"
+   },
+   {
+    "kind": "read",
+    "title": {
+     "bn": "ভেবে দেখি ও আলোচনা করি",
+     "en": "Think and discuss"
+    },
+    "lines": [
+     "Have you ever visited a forest?",
+     "What animals are found in the Sundarbans?"
+    ],
+    "lang": "en"
+   }
+  ],
+  "quiz": [
+   {
+    "id": "c5-english:7:fill-368f50a8",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "The _____ is a large forest of mangrove trees in Bangladesh.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "The _____ is a large forest of mangrove trees in Bangladesh."
+    },
+    "choices": [
+     {
+      "text": "Sundarbans"
+     },
+     {
+      "text": "country"
+     },
+     {
+      "text": "wildlife"
+     },
+     {
+      "text": "natural"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:7:fill-c1aa9db8",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "It protects our _____ in many ways.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "It protects our _____ in many ways."
+    },
+    "choices": [
+     {
+      "text": "country"
+     },
+     {
+      "text": "animals"
+     },
+     {
+      "text": "trees"
+     },
+     {
+      "text": "large"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:7:fill-1f9350cc",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "The strong roots of the _____ trees save the land from the big waves.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "The strong roots of the _____ trees save the land from the big waves."
+    },
+    "choices": [
+     {
+      "text": "mangrove"
+     },
+     {
+      "text": "Sundarbans"
+     },
+     {
+      "text": "forest"
+     },
+     {
+      "text": "Bangladesh"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:7:fill-799e2d68",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "The _____ keep our lands safe from coastal erosion.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "The _____ keep our lands safe from coastal erosion."
+    },
+    "choices": [
+     {
+      "text": "roots"
+     },
+     {
+      "text": "large"
+     },
+     {
+      "text": "wildlife"
+     },
+     {
+      "text": "natural"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:7:fill-b6eef634",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "The _____ is in the southwestern part of Bangladesh.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "The _____ is in the southwestern part of Bangladesh."
+    },
+    "choices": [
+     {
+      "text": "Sundarbans"
+     },
+     {
+      "text": "animals"
+     },
+     {
+      "text": "forest"
+     },
+     {
+      "text": "mangrove"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:7:fill-3f35a584",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "English for Today 7 The _____ in Khulna, Satkhira and Bagerhat districts.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "English for Today 7 The _____ in Khulna, Satkhira and Bagerhat districts."
+    },
+    "choices": [
+     {
+      "text": "Sundarbans"
+     },
+     {
+      "text": "country"
+     },
+     {
+      "text": "large"
+     },
+     {
+      "text": "forest"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:7:fill-e34e8818",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "The _____ provides a large number of wildlife.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "The _____ provides a large number of wildlife."
+    },
+    "choices": [
+     {
+      "text": "Sundarbans"
+     },
+     {
+      "text": "mangrove"
+     },
+     {
+      "text": "roots"
+     },
+     {
+      "text": "waves"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:7:fill-35b0e8fc",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "People visit here from home and abroad to enjoy the _____ beauties and the wildlife.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "People visit here from home and abroad to enjoy the _____ beauties and the wildlife."
+    },
+    "choices": [
+     {
+      "text": "natural"
+     },
+     {
+      "text": "trees"
+     },
+     {
+      "text": "animals"
+     },
+     {
+      "text": "waves"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:7:fill-63fd0974",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "The _____ helps us in many ways.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "The _____ helps us in many ways."
+    },
+    "choices": [
+     {
+      "text": "Sundarbans"
+     },
+     {
+      "text": "natural"
+     },
+     {
+      "text": "roots"
+     },
+     {
+      "text": "animals"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:7:fill-13a8bf5e",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "The _____ is a habitat for many endangered animals.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "The _____ is a habitat for many endangered animals."
+    },
+    "choices": [
+     {
+      "text": "Sundarbans"
+     },
+     {
+      "text": "mangrove"
+     },
+     {
+      "text": "large"
+     },
+     {
+      "text": "natural"
+     }
+    ],
+    "answer": 0
+   }
+  ],
+  "teacherNotes": {
+   "bn": "\"Unit\" পাঠটি বইয়ের ৩৫ থেকে ৩৮ পৃষ্ঠায়। শিশুর সঙ্গে পৃষ্ঠাগুলো একসঙ্গে পড়ুন, মূল শব্দগুলো (Sundarbans, large, mangrove, roots, waves) নিয়ে কথা বলুন, তারপর ছবিগুলো দেখিয়ে নিজের ভাষায় বলতে দিন।",
+   "en": "\"Unit\" is on pages 35 to 38 of the book. Read the pages together, talk about the key words (Sundarbans, large, mangrove, roots, waves), then point at the pictures and let the child explain in their own words."
+  }
+ },
+ "8": {
+  "steps": [
+   {
+    "kind": "read",
+    "title": {
+     "bn": "পাঠের মূল কথা",
+     "en": "Key ideas"
+    },
+    "lines": [
+     "One is done for you.",
+     "On a sunny morning, they started for the Liberation War Museum at Agargaon, Dhaka.",
+     "Kamal guided them to see the di they watched a short documentary.",
+     "fighters during the Liberation War.",
+     "When they reached the museum at 10 a.m., the guide, Mr.",
+     "fferent corners of the museum."
+    ],
+    "lang": "en"
+   },
+   {
+    "kind": "read",
+    "title": {
+     "bn": "ভেবে দেখি ও আলোচনা করি",
+     "en": "Think and discuss"
+    },
+    "lines": [
+     "How do you feel when you are on a trip?",
+     "How did the students feel after watching the documentary?",
+     "Why do you think the trip will be memorable?",
+     "How did you go there?"
+    ],
+    "lang": "en"
+   }
+  ],
+  "quiz": [
+   {
+    "id": "c5-english:8:def-ff14490a",
+    "prompt": {
+     "bn": "নিচের বর্ণনাটি কোন শব্দের?",
+     "en": "Which word matches this description?"
+    },
+    "say": {
+     "text": "done for you",
+     "lang": "en"
+    },
+    "show": {
+     "text": "done for you"
+    },
+    "choices": [
+     {
+      "text": "One"
+     },
+     {
+      "text": "quarter"
+     },
+     {
+      "text": "museum"
+     },
+     {
+      "text": "midday"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:8:fill-d6da6778",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "_____'s school planned a field trip for the students of class five.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "_____'s school planned a field trip for the students of class five."
+    },
+    "choices": [
+     {
+      "text": "Farhana"
+     },
+     {
+      "text": "Field"
+     },
+     {
+      "text": "clock"
+     },
+     {
+      "text": "museum"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:8:fill-84925b30",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "On a sunny morning, they started for the _____ War Museum at Agargaon, Dhaka.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "On a sunny morning, they started for the _____ War Museum at Agargaon, Dhaka."
+    },
+    "choices": [
+     {
+      "text": "Liberation"
+     },
+     {
+      "text": "eleven"
+     },
+     {
+      "text": "documentary"
+     },
+     {
+      "text": "Remember"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:8:fill-4d030140",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "fighters during the _____ War.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "fighters during the _____ War."
+    },
+    "choices": [
+     {
+      "text": "Liberation"
+     },
+     {
+      "text": "midday"
+     },
+     {
+      "text": "Farhana"
+     },
+     {
+      "text": "museum"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:8:fill-0e700cbf",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "_____ sat next o his friend, Rabeya.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "_____ sat next o his friend, Rabeya."
+    },
+    "choices": [
+     {
+      "text": "Farhana"
+     },
+     {
+      "text": "midday"
+     },
+     {
+      "text": "museum"
+     },
+     {
+      "text": "fighters"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:8:fill-77bf2464",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "When they reached the _____ at 10 a.m., the guide, Mr.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "When they reached the _____ at 10 a.m., the guide, Mr."
+    },
+    "choices": [
+     {
+      "text": "museum"
+     },
+     {
+      "text": "Farhana"
+     },
+     {
+      "text": "midnight"
+     },
+     {
+      "text": "Field"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:8:fill-5687e6d1",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "letters of the freedom _____, and their weapons were displayed.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "letters of the freedom _____, and their weapons were displayed."
+    },
+    "choices": [
+     {
+      "text": "fighters"
+     },
+     {
+      "text": "quarter"
+     },
+     {
+      "text": "Remember"
+     },
+     {
+      "text": "Farhana"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:8:fill-f5f3013c",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "English for Today A _____ Trip to Remember They saw the personal belongings of the war heroes.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "English for Today A _____ Trip to Remember They saw the personal belongings of the war heroes."
+    },
+    "choices": [
+     {
+      "text": "Field"
+     },
+     {
+      "text": "Farhana"
+     },
+     {
+      "text": "eleven"
+     },
+     {
+      "text": "fighters"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:8:fill-1e663434",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "The display of the galleries made them curious to learn more about the _____ War.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "The display of the galleries made them curious to learn more about the _____ War."
+    },
+    "choices": [
+     {
+      "text": "Liberation"
+     },
+     {
+      "text": "Remember"
+     },
+     {
+      "text": "Farhana"
+     },
+     {
+      "text": "documentary"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:8:fill-1ae9838e",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "Finally, they thanked their _____ for his support.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "Finally, they thanked their _____ for his support."
+    },
+    "choices": [
+     {
+      "text": "guide"
+     },
+     {
+      "text": "eleven"
+     },
+     {
+      "text": "One"
+     },
+     {
+      "text": "quarter"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:8:tf-4bf4eca3",
+    "prompt": {
+     "bn": "কথাটি সত্য না মিথ্যা?",
+     "en": "Is this true or false?"
+    },
+    "say": {
+     "text": "One is done for you.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "One is done for you."
+    },
+    "choices": [
+     {
+      "text": "True"
+     },
+     {
+      "text": "False"
+     }
+    ],
+    "answer": 0
+   }
+  ],
+  "teacherNotes": {
+   "bn": "\"W W A Field Trip to Remember\" পাঠটি বইয়ের ৩৯ থেকে ৪৬ পৃষ্ঠায়। শিশুর সঙ্গে পৃষ্ঠাগুলো একসঙ্গে পড়ুন, মূল শব্দগুলো (One, clock, quarter, Field, Liberation) নিয়ে কথা বলুন, তারপর ছবিগুলো দেখিয়ে নিজের ভাষায় বলতে দিন।",
+   "en": "\"W W A Field Trip to Remember\" is on pages 39 to 46 of the book. Read the pages together, talk about the key words (One, clock, quarter, Field, Liberation), then point at the pictures and let the child explain in their own words."
+  }
+ },
+ "9": {
+  "steps": [
+   {
+    "kind": "read",
+    "title": {
+     "bn": "পাঠের মূল কথা",
+     "en": "Key ideas"
+    },
+    "lines": [
+     "Today is the annual sports day at Sumon's school.",
+     "Nishat is travelling from Rangpur to Dhaka by train.",
+     "Rahat is going to visit his relatives in Uttara with his parents.",
+     "Please, share with your class.",
+     "have an important announcement for you.",
+     "Please listen carefully and ollow the instructions."
+    ],
+    "lang": "en"
+   },
+   {
+    "kind": "read",
+    "title": {
+     "bn": "ভেবে দেখি ও আলোচনা করি",
+     "en": "Think and discuss"
+    },
+    "lines": [
+     "Where should the boys go for the 100-meter race?",
+     "Where should the girls go for the tennis ball throw?",
+     "Which platform should Nishat go for her train?",
+     "Which side will the doors open?"
+    ],
+    "lang": "en"
+   },
+   {
+    "kind": "draw",
+    "title": {
+     "bn": "আঁকি ও রং করি",
+     "en": "Draw and colour"
+    },
+    "pages": [
+     47,
+     49
+    ]
+   }
+  ],
+  "quiz": [
+   {
+    "id": "c5-english:9:def-8f9cfd65",
+    "prompt": {
+     "bn": "নিচের বর্ণনাটি কোন শব্দের?",
+     "en": "Which word matches this description?"
+    },
+    "say": {
+     "text": "the annual sports day at Sumon's school",
+     "lang": "en"
+    },
+    "show": {
+     "text": "the annual sports day at Sumon's school"
+    },
+    "choices": [
+     {
+      "text": "Today"
+     },
+     {
+      "text": "doors"
+     },
+     {
+      "text": "going"
+     },
+     {
+      "text": "field"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:9:def-ba6d8d69",
+    "prompt": {
+     "bn": "নিচের বর্ণনাটি কোন শব্দের?",
+     "en": "Which word matches this description?"
+    },
+    "say": {
+     "text": "travelling from Rangpur to Dhaka by train",
+     "lang": "en"
+    },
+    "show": {
+     "text": "travelling from Rangpur to Dhaka by train"
+    },
+    "choices": [
+     {
+      "text": "Nishat"
+     },
+     {
+      "text": "notice"
+     },
+     {
+      "text": "doors"
+     },
+     {
+      "text": "going"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:9:def-1ebbf055",
+    "prompt": {
+     "bn": "নিচের বর্ণনাটি কোন শব্দের?",
+     "en": "Which word matches this description?"
+    },
+    "say": {
+     "text": "going to visit his relatives in Uttara with his parents",
+     "lang": "en"
+    },
+    "show": {
+     "text": "going to visit his relatives in Uttara with his parents"
+    },
+    "choices": [
+     {
+      "text": "Rahat"
+     },
+     {
+      "text": "meter"
+     },
+     {
+      "text": "doors"
+     },
+     {
+      "text": "Sumon"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:9:fill-c1512c27",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "_____, share with your class.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "_____, share with your class."
+    },
+    "choices": [
+     {
+      "text": "Please"
+     },
+     {
+      "text": "Uttara"
+     },
+     {
+      "text": "tennis"
+     },
+     {
+      "text": "notice"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:9:fill-d0d3d843",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "The school _____ is decorated with colourful flags.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "The school _____ is decorated with colourful flags."
+    },
+    "choices": [
+     {
+      "text": "field"
+     },
+     {
+      "text": "Rahat"
+     },
+     {
+      "text": "meter"
+     },
+     {
+      "text": "doors"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:9:fill-da78b028",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "_____ and his friends are waiting at the corner of the field.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "_____ and his friends are waiting at the corner of the field."
+    },
+    "choices": [
+     {
+      "text": "Sumon"
+     },
+     {
+      "text": "doors"
+     },
+     {
+      "text": "Ready"
+     },
+     {
+      "text": "throw"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:9:fill-12d093dd",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "have an important _____ for you.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "have an important _____ for you."
+    },
+    "choices": [
+     {
+      "text": "announcement"
+     },
+     {
+      "text": "notice"
+     },
+     {
+      "text": "Please"
+     },
+     {
+      "text": "Express"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:9:fill-816fa912",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "_____ listen carefully and ollow the instructions.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "_____ listen carefully and ollow the instructions."
+    },
+    "choices": [
+     {
+      "text": "Please"
+     },
+     {
+      "text": "Uttara"
+     },
+     {
+      "text": "bound"
+     },
+     {
+      "text": "tennis"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:9:fill-e77b7c94",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "First, there will be a 100-_____ race.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "First, there will be a 100-_____ race."
+    },
+    "choices": [
+     {
+      "text": "meter"
+     },
+     {
+      "text": "Sumon"
+     },
+     {
+      "text": "throw"
+     },
+     {
+      "text": "Ready"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:9:fill-d27044cb",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "Girls participating in 100-_____ race, please go to the green flag area.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "Girls participating in 100-_____ race, please go to the green flag area."
+    },
+    "choices": [
+     {
+      "text": "meter"
+     },
+     {
+      "text": "throw"
+     },
+     {
+      "text": "Rahat"
+     },
+     {
+      "text": "going"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:9:tf-22e1e3e1",
+    "prompt": {
+     "bn": "কথাটি সত্য না মিথ্যা?",
+     "en": "Is this true or false?"
+    },
+    "say": {
+     "text": "Today is the annual sports day at Sumon's school.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "Today is the annual sports day at Sumon's school."
+    },
+    "choices": [
+     {
+      "text": "True"
+     },
+     {
+      "text": "False"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:9:tf-7c467d7b",
+    "prompt": {
+     "bn": "কথাটি সত্য না মিথ্যা?",
+     "en": "Is this true or false?"
+    },
+    "say": {
+     "text": "Uttara is travelling from Rangpur to Dhaka by train.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "Uttara is travelling from Rangpur to Dhaka by train."
+    },
+    "choices": [
+     {
+      "text": "False"
+     },
+     {
+      "text": "True"
+     }
+    ],
+    "answer": 0
+   }
+  ],
+  "teacherNotes": {
+   "bn": "\"Get Ready to Listen\" পাঠটি বইয়ের ৪৭ থেকে ৫১ পৃষ্ঠায়। শিশুর সঙ্গে পৃষ্ঠাগুলো একসঙ্গে পড়ুন, মূল শব্দগুলো (Today, Nishat, Rahat, announcement, meter) নিয়ে কথা বলুন, তারপর ছবিগুলো দেখিয়ে নিজের ভাষায় বলতে দিন।",
+   "en": "\"Get Ready to Listen\" is on pages 47 to 51 of the book. Read the pages together, talk about the key words (Today, Nishat, Rahat, announcement, meter), then point at the pictures and let the child explain in their own words."
+  }
+ },
+ "10": {
+  "steps": [
+   {
+    "kind": "read",
+    "title": {
+     "bn": "পাঠের মূল কথা",
+     "en": "Key ideas"
+    },
+    "lines": [
+     "How do you like to go up in a swing, Up in the air so blue?.",
+     "Now, discuss in pairs and answer the following questions.",
+     "In pairs, share your experience when you swing.",
+     "Show the picture and share your experience in your class."
+    ],
+    "lang": "en"
+   },
+   {
+    "kind": "read",
+    "title": {
+     "bn": "ভেবে দেখি ও আলোচনা করি",
+     "en": "Think and discuss"
+    },
+    "lines": [
+     "How does the speaker feel while swinging?",
+     "What do you see from it?",
+     "How do you like to go up in a swing, Up in the air so blue?.",
+     "Now, discuss in pairs and answer the following questions."
+    ],
+    "lang": "en"
+   },
+   {
+    "kind": "draw",
+    "title": {
+     "bn": "আঁকি ও রং করি",
+     "en": "Draw and colour"
+    },
+    "pages": [
+     53
+    ]
+   }
+  ],
+  "quiz": [
+   {
+    "id": "c5-english:10:fill-6da233b5",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "How do you like to go up in a _____, Up in the air so blue?.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "How do you like to go up in a _____, Up in the air so blue?."
+    },
+    "choices": [
+     {
+      "text": "swing"
+     },
+     {
+      "text": "pairs"
+     },
+     {
+      "text": "experience"
+     },
+     {
+      "text": "share"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:10:fill-5c6cdba5",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "Now, discuss in _____ and answer the following questions.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "Now, discuss in _____ and answer the following questions."
+    },
+    "choices": [
+     {
+      "text": "pairs"
+     },
+     {
+      "text": "swing"
+     },
+     {
+      "text": "share"
+     },
+     {
+      "text": "experience"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:10:fill-eed4cc75",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "In pairs, share your _____ when you swing.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "In pairs, share your _____ when you swing."
+    },
+    "choices": [
+     {
+      "text": "experience"
+     },
+     {
+      "text": "Bangladesh"
+     },
+     {
+      "text": "imperative"
+     },
+     {
+      "text": "adjectives"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:10:fill-834165ca",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "Show the picture and share your _____ in your class.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "Show the picture and share your _____ in your class."
+    },
+    "choices": [
+     {
+      "text": "experience"
+     },
+     {
+      "text": "swing"
+     },
+     {
+      "text": "pairs"
+     },
+     {
+      "text": "Adjectives"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:10:which-2b95ebc4",
+    "prompt": {
+     "bn": "কোন কথাটি এই পাঠে আছে?",
+     "en": "Which sentence is from this lesson?"
+    },
+    "say": {
+     "text": "Which sentence is from this lesson?",
+     "lang": "en"
+    },
+    "choices": [
+     {
+      "text": "Then read it aloud."
+     },
+     {
+      "text": "Don't make a noise."
+     },
+     {
+      "text": "Here, I'11, I will."
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:10:which-78d06414",
+    "prompt": {
+     "bn": "কোন কথাটি এই পাঠে আছে?",
+     "en": "Which sentence is from this lesson?"
+    },
+    "say": {
+     "text": "Which sentence is from this lesson?",
+     "lang": "en"
+    },
+    "choices": [
+     {
+      "text": "How do you like to go up in a swing, Up in the air so blue?."
+     },
+     {
+      "text": "‘Can you give me a house?” ‘I have no house,” said the tree."
+     },
+     {
+      "text": "solutions to the problems jar and dropped them into the jar."
+     }
+    ],
+    "answer": 0
+   }
+  ],
+  "teacherNotes": {
+   "bn": "\"Poem: The Swing\" পাঠটি বইয়ের ৫২ থেকে ৫৩ পৃষ্ঠায়। শিশুর সঙ্গে পৃষ্ঠাগুলো একসঙ্গে পড়ুন, মূল শব্দগুলো (experience, swing, share, pairs) নিয়ে কথা বলুন, তারপর ছবিগুলো দেখিয়ে নিজের ভাষায় বলতে দিন।",
+   "en": "\"Poem: The Swing\" is on pages 52 to 53 of the book. Read the pages together, talk about the key words (experience, swing, share, pairs), then point at the pictures and let the child explain in their own words."
+  }
+ },
+ "11": {
+  "steps": [
+   {
+    "kind": "read",
+    "title": {
+     "bn": "পাঠের মূল কথা",
+     "en": "Key ideas"
+    },
+    "lines": [
+     "One is done for you.",
+     "Jenny is now at the spot shown with ‘Start journey’.",
+     "Making Requests Mamun: I'm sorry.",
+     "don't have a sharpener.",
+     "Salma: That's okay.",
+     "Mamun: Nice drawings, Salma."
+    ],
+    "lang": "en"
+   },
+   {
+    "kind": "read",
+    "title": {
+     "bn": "ভেবে দেখি ও আলোচনা করি",
+     "en": "Think and discuss"
+    },
+    "lines": [
+     "How do you request someone to get something?",
+     "Do you have an extra pencil?",
+     "Can I also use your sharpener, please?",
+     "Mamun: May I see the pictures you have coloured?"
+    ],
+    "lang": "en"
+   },
+   {
+    "kind": "draw",
+    "title": {
+     "bn": "আঁকি ও রং করি",
+     "en": "Draw and colour"
+    },
+    "pages": [
+     55,
+     57
+    ]
+   }
+  ],
+  "quiz": [
+   {
+    "id": "c5-english:11:def-ff14490a",
+    "prompt": {
+     "bn": "নিচের বর্ণনাটি কোন শব্দের?",
+     "en": "Which word matches this description?"
+    },
+    "say": {
+     "text": "done for you",
+     "lang": "en"
+    },
+    "show": {
+     "text": "done for you"
+    },
+    "choices": [
+     {
+      "text": "One"
+     },
+     {
+      "text": "College"
+     },
+     {
+      "text": "Making"
+     },
+     {
+      "text": "Excuse"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:11:def-855ec1c8",
+    "prompt": {
+     "bn": "নিচের বর্ণনাটি কোন শব্দের?",
+     "en": "Which word matches this description?"
+    },
+    "say": {
+     "text": "now at the spot shown with ‘Start journey’",
+     "lang": "en"
+    },
+    "show": {
+     "text": "now at the spot shown with ‘Start journey’"
+    },
+    "choices": [
+     {
+      "text": "Jenny"
+     },
+     {
+      "text": "someone"
+     },
+     {
+      "text": "phrase"
+     },
+     {
+      "text": "One"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:11:fill-874eb7c0",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "Making Requests _____: I'm sorry.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "Making Requests _____: I'm sorry."
+    },
+    "choices": [
+     {
+      "text": "Mamun"
+     },
+     {
+      "text": "Salma"
+     },
+     {
+      "text": "someone"
+     },
+     {
+      "text": "Could"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:11:fill-24049070",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "_____: That's okay.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "_____: That's okay."
+    },
+    "choices": [
+     {
+      "text": "Salma"
+     },
+     {
+      "text": "someone"
+     },
+     {
+      "text": "Excuse"
+     },
+     {
+      "text": "phrase"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:11:fill-ee1e2d04",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "_____: Nice drawings, Salma.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "_____: Nice drawings, Salma."
+    },
+    "choices": [
+     {
+      "text": "Mamun"
+     },
+     {
+      "text": "College"
+     },
+     {
+      "text": "coloured"
+     },
+     {
+      "text": "Excuse"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:11:fill-4afe26b3",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "_____: Yes, it is on the College Road, next to the government college.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "_____: Yes, it is on the College Road, next to the government college."
+    },
+    "choices": [
+     {
+      "text": "Mamun"
+     },
+     {
+      "text": "Excuse"
+     },
+     {
+      "text": "Making"
+     },
+     {
+      "text": "Jenny"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:11:fill-2e5dc7c0",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "Go straight and then tum left on the _____ Road.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "Go straight and then tum left on the _____ Road."
+    },
+    "choices": [
+     {
+      "text": "College"
+     },
+     {
+      "text": "coloured"
+     },
+     {
+      "text": "politely"
+     },
+     {
+      "text": "Requests"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:11:fill-fe428eec",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "_____: Thanks for your help, Mamun.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "_____: Thanks for your help, Mamun."
+    },
+    "choices": [
+     {
+      "text": "Salma"
+     },
+     {
+      "text": "Jenny"
+     },
+     {
+      "text": "Could"
+     },
+     {
+      "text": "Excuse"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:11:fill-ef7dcc4d",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "_____: You are welcome.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "_____: You are welcome."
+    },
+    "choices": [
+     {
+      "text": "Mamun"
+     },
+     {
+      "text": "Making"
+     },
+     {
+      "text": "phrase"
+     },
+     {
+      "text": "College"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:11:fill-cbc93563",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "Salma politely asked _____ for something.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "Salma politely asked _____ for something."
+    },
+    "choices": [
+     {
+      "text": "Mamun"
+     },
+     {
+      "text": "someone"
+     },
+     {
+      "text": "Excuse"
+     },
+     {
+      "text": "coloured"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:11:tf-4bf4eca3",
+    "prompt": {
+     "bn": "কথাটি সত্য না মিথ্যা?",
+     "en": "Is this true or false?"
+    },
+    "say": {
+     "text": "One is done for you.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "One is done for you."
+    },
+    "choices": [
+     {
+      "text": "True"
+     },
+     {
+      "text": "False"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:11:tf-19d721ed",
+    "prompt": {
+     "bn": "কথাটি সত্য না মিথ্যা?",
+     "en": "Is this true or false?"
+    },
+    "say": {
+     "text": "Mamun is now at the spot shown with ‘Start journey’.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "Mamun is now at the spot shown with ‘Start journey’."
+    },
+    "choices": [
+     {
+      "text": "False"
+     },
+     {
+      "text": "True"
+     }
+    ],
+    "answer": 0
+   }
+  ],
+  "teacherNotes": {
+   "bn": "\"Making Requests\" পাঠটি বইয়ের ৫৪ থেকে ৬০ পৃষ্ঠায়। শিশুর সঙ্গে পৃষ্ঠাগুলো একসঙ্গে পড়ুন, মূল শব্দগুলো (One, Jenny, Mamun, Making, Salma) নিয়ে কথা বলুন, তারপর ছবিগুলো দেখিয়ে নিজের ভাষায় বলতে দিন।",
+   "en": "\"Making Requests\" is on pages 54 to 60 of the book. Read the pages together, talk about the key words (One, Jenny, Mamun, Making, Salma), then point at the pictures and let the child explain in their own words."
+  }
+ },
+ "12": {
+  "steps": [
+   {
+    "kind": "read",
+    "title": {
+     "bn": "পাঠের মূল কথা",
+     "en": "Key ideas"
+    },
+    "lines": [
+     "One is done for you.",
+     "Adverbs are easy to identify because they usually end in-ly, but not always.",
+     "Let's sit over there to enjoy our tiffin.",
+     "wish to have a chicken burger for tiffin every day.",
+     "You shouldn't eat them too often, Sarah.",
+     "Sarah: ০01 This banana looks fresh."
+    ],
+    "lang": "en"
+   },
+   {
+    "kind": "read",
+    "title": {
+     "bn": "ভেবে দেখি ও আলোচনা করি",
+     "en": "Think and discuss"
+    },
+    "lines": [
+     "Who else like to join us?",
+     "Sarah: Don' tyou think those sugary foods are harmful for our health?",
+     "Eating Healthy 2.2 Discuss in pairs.",
+     "In the conversations, we find the words yummy, delicious, tasty, and sugary."
+    ],
+    "lang": "en"
+   }
+  ],
+  "quiz": [
+   {
+    "id": "c5-english:12:def-ff14490a",
+    "prompt": {
+     "bn": "নিচের বর্ণনাটি কোন শব্দের?",
+     "en": "Which word matches this description?"
+    },
+    "say": {
+     "text": "done for you",
+     "lang": "en"
+    },
+    "show": {
+     "text": "done for you"
+    },
+    "choices": [
+     {
+      "text": "One"
+     },
+     {
+      "text": "Adverbs"
+     },
+     {
+      "text": "tiffin"
+     },
+     {
+      "text": "Eating"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:12:def-fb693f15",
+    "prompt": {
+     "bn": "নিচের বর্ণনাটি কোন শব্দের?",
+     "en": "Which word matches this description?"
+    },
+    "say": {
+     "text": "easy to identify because they usually end in-ly, but not always",
+     "lang": "en"
+    },
+    "show": {
+     "text": "easy to identify because they usually end in-ly, but not always"
+    },
+    "choices": [
+     {
+      "text": "Adverbs"
+     },
+     {
+      "text": "delicious"
+     },
+     {
+      "text": "Eating"
+     },
+     {
+      "text": "shouldn"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:12:fill-3004c0e5",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "wish to have a chicken burger for _____ every day.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "wish to have a chicken burger for _____ every day."
+    },
+    "choices": [
+     {
+      "text": "tiffin"
+     },
+     {
+      "text": "because"
+     },
+     {
+      "text": "often"
+     },
+     {
+      "text": "adverbs"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:12:fill-822fb658",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "fyou eat them _____, you'll get fat and sick.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "fyou eat them _____, you'll get fat and sick."
+    },
+    "choices": [
+     {
+      "text": "regularly"
+     },
+     {
+      "text": "describe"
+     },
+     {
+      "text": "adverbs"
+     },
+     {
+      "text": "Adverbs"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:12:fill-8b9894a4",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "You _____'t eat them too often, Sarah.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "You _____'t eat them too often, Sarah."
+    },
+    "choices": [
+     {
+      "text": "shouldn"
+     },
+     {
+      "text": "adverbs"
+     },
+     {
+      "text": "because"
+     },
+     {
+      "text": "Healthy"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:12:fill-2f0d905f",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "My mother _____ prepares new items for me.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "My mother _____ prepares new items for me."
+    },
+    "choices": [
+     {
+      "text": "sometimes"
+     },
+     {
+      "text": "Adverbs"
+     },
+     {
+      "text": "regularly"
+     },
+     {
+      "text": "vegetables"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:12:fill-aaf00deb",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "_____: ০01 This banana looks fresh.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "_____: ০01 This banana looks fresh."
+    },
+    "choices": [
+     {
+      "text": "Sarah"
+     },
+     {
+      "text": "tiffin"
+     },
+     {
+      "text": "Eating"
+     },
+     {
+      "text": "always"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:12:fill-6ac69593",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "By the way, your noodles with sliced eggs and green _____ look delicious.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "By the way, your noodles with sliced eggs and green _____ look delicious."
+    },
+    "choices": [
+     {
+      "text": "vegetables"
+     },
+     {
+      "text": "adverbs"
+     },
+     {
+      "text": "properly"
+     },
+     {
+      "text": "regularly"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:12:fill-9e927179",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "But healthy _____ are not always tasty.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "But healthy _____ are not always tasty."
+    },
+    "choices": [
+     {
+      "text": "foods"
+     },
+     {
+      "text": "because"
+     },
+     {
+      "text": "adverbs"
+     },
+     {
+      "text": "Adverbs"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:12:fill-085d0ece",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "_____: Yes, besides, we must wash foods properly before cooking.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "_____: Yes, besides, we must wash foods properly before cooking."
+    },
+    "choices": [
+     {
+      "text": "Sarah"
+     },
+     {
+      "text": "often"
+     },
+     {
+      "text": "healthy"
+     },
+     {
+      "text": "adverbs"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:12:tf-4bf4eca3",
+    "prompt": {
+     "bn": "কথাটি সত্য না মিথ্যা?",
+     "en": "Is this true or false?"
+    },
+    "say": {
+     "text": "One is done for you.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "One is done for you."
+    },
+    "choices": [
+     {
+      "text": "True"
+     },
+     {
+      "text": "False"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:12:tf-639dd7ab",
+    "prompt": {
+     "bn": "কথাটি সত্য না মিথ্যা?",
+     "en": "Is this true or false?"
+    },
+    "say": {
+     "text": "describe are easy to identify because they usually end in-ly, but not always.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "describe are easy to identify because they usually end in-ly, but not always."
+    },
+    "choices": [
+     {
+      "text": "False"
+     },
+     {
+      "text": "True"
+     }
+    ],
+    "answer": 0
+   }
+  ],
+  "teacherNotes": {
+   "bn": "\"Unit Eating Healthy\" পাঠটি বইয়ের ৬১ থেকে ৬৮ পৃষ্ঠায়। শিশুর সঙ্গে পৃষ্ঠাগুলো একসঙ্গে পড়ুন, মূল শব্দগুলো (One, Adverbs, tiffin, Sarah, foods) নিয়ে কথা বলুন, তারপর ছবিগুলো দেখিয়ে নিজের ভাষায় বলতে দিন।",
+   "en": "\"Unit Eating Healthy\" is on pages 61 to 68 of the book. Read the pages together, talk about the key words (One, Adverbs, tiffin, Sarah, foods), then point at the pictures and let the child explain in their own words."
+  }
+ },
+ "13": {
+  "steps": [
+   {
+    "kind": "read",
+    "title": {
+     "bn": "পাঠের মূল কথা",
+     "en": "Key ideas"
+    },
+    "lines": [
+     "Naima and Masuk were twins.",
+     "Naima loved to play badminton and Masuk loved to play football.",
+     "Naima and Masuk often played with their parents when they had free time.",
+     "There was a black tablet inside the box.",
+     "At first, the tablet was so much fun.",
+     "They played video games after finishing their study."
+    ],
+    "lang": "en"
+   },
+   {
+    "kind": "read",
+    "title": {
+     "bn": "ভেবে দেখি ও আলোচনা করি",
+     "en": "Think and discuss"
+    },
+    "lines": [
+     "How did the twin's behaviour change after they started using the tablet?",
+     "So, they decided to talk to Naima and Masuk.",
+     "Now, make a list and discuss their meanings."
+    ],
+    "lang": "en"
+   },
+   {
+    "kind": "draw",
+    "title": {
+     "bn": "আঁকি ও রং করি",
+     "en": "Draw and colour"
+    },
+    "pages": [
+     69
+    ]
+   }
+  ],
+  "quiz": [
+   {
+    "id": "c5-english:13:fill-98e33fd4",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "Naima and _____ were twins.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "Naima and _____ were twins."
+    },
+    "choices": [
+     {
+      "text": "Masuk"
+     },
+     {
+      "text": "loved"
+     },
+     {
+      "text": "became"
+     },
+     {
+      "text": "funny"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:13:fill-ab151ea7",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "Naima loved to play badminton and _____ loved to play football.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "Naima loved to play badminton and _____ loved to play football."
+    },
+    "choices": [
+     {
+      "text": "Masuk"
+     },
+     {
+      "text": "grumpy"
+     },
+     {
+      "text": "Begum"
+     },
+     {
+      "text": "became"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:13:fill-9f183419",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "Their parents, Naeem Hasan and Mina Begum, _____ them very much.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "Their parents, Naeem Hasan and Mina Begum, _____ them very much."
+    },
+    "choices": [
+     {
+      "text": "loved"
+     },
+     {
+      "text": "twins"
+     },
+     {
+      "text": "became"
+     },
+     {
+      "text": "video"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:13:fill-5855512f",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "Naima and _____ often played with their parents when they had free time.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "Naima and _____ often played with their parents when they had free time."
+    },
+    "choices": [
+     {
+      "text": "Masuk"
+     },
+     {
+      "text": "Hasan"
+     },
+     {
+      "text": "Column"
+     },
+     {
+      "text": "became"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:13:fill-10d23bf8",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "There was a black _____ inside the box.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "There was a black _____ inside the box."
+    },
+    "choices": [
+     {
+      "text": "tablet"
+     },
+     {
+      "text": "grumpy"
+     },
+     {
+      "text": "played"
+     },
+     {
+      "text": "Begum"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:13:fill-67a9b924",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "At first, the _____ was so much fun.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "At first, the _____ was so much fun."
+    },
+    "choices": [
+     {
+      "text": "tablet"
+     },
+     {
+      "text": "grumpy"
+     },
+     {
+      "text": "Begum"
+     },
+     {
+      "text": "loved"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:13:fill-64da4bf7",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "They played _____ games after finishing their study.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "They played _____ games after finishing their study."
+    },
+    "choices": [
+     {
+      "text": "video"
+     },
+     {
+      "text": "funny"
+     },
+     {
+      "text": "loved"
+     },
+     {
+      "text": "Naima"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:13:fill-7027b110",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "And soon, the _____ became more exciting than playing outside.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "And soon, the _____ became more exciting than playing outside."
+    },
+    "choices": [
+     {
+      "text": "tablet"
+     },
+     {
+      "text": "funny"
+     },
+     {
+      "text": "Begum"
+     },
+     {
+      "text": "Naeem"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:13:fill-6e512daf",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "_____!” their friend Rana called from the gate.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "_____!” their friend Rana called from the gate."
+    },
+    "choices": [
+     {
+      "text": "Masuk"
+     },
+     {
+      "text": "twins"
+     },
+     {
+      "text": "Hasan"
+     },
+     {
+      "text": "Naeem"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:13:fill-60e111fd",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "‘Not now!” _____ replied.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "‘Not now!” _____ replied."
+    },
+    "choices": [
+     {
+      "text": "Naima"
+     },
+     {
+      "text": "loved"
+     },
+     {
+      "text": "became"
+     },
+     {
+      "text": "funny"
+     }
+    ],
+    "answer": 0
+   }
+  ],
+  "teacherNotes": {
+   "bn": "\"Time Together\" পাঠটি বইয়ের ৬৯ থেকে ৭৩ পৃষ্ঠায়। শিশুর সঙ্গে পৃষ্ঠাগুলো একসঙ্গে পড়ুন, মূল শব্দগুলো (Masuk, Naima, tablet, became, Quality) নিয়ে কথা বলুন, তারপর ছবিগুলো দেখিয়ে নিজের ভাষায় বলতে দিন।",
+   "en": "\"Time Together\" is on pages 69 to 73 of the book. Read the pages together, talk about the key words (Masuk, Naima, tablet, became, Quality), then point at the pictures and let the child explain in their own words."
+  }
+ },
+ "14": {
+  "steps": [
+   {
+    "kind": "read",
+    "title": {
+     "bn": "পাঠের মূল কথা",
+     "en": "Key ideas"
+    },
+    "lines": [
+     "School is her favourite place.",
+     "She studies in a nearby primary school.",
+     "put books in the school bag.",
+     "They also help her to move around the school.",
+     "also loves playing chess.",
+     "While her classmates play Lipi becomes busy with her chessboard."
+    ],
+    "lang": "en"
+   },
+   {
+    "kind": "read",
+    "title": {
+     "bn": "ভেবে দেখি ও আলোচনা করি",
+     "en": "Think and discuss"
+    },
+    "lines": [
+     "uses any of them?",
+     "Where does Lipi live?",
+     "Which is Lipi's favourite place?",
+     "How does Lipi's teacher help her in the class?"
+    ],
+    "lang": "en"
+   },
+   {
+    "kind": "draw",
+    "title": {
+     "bn": "আঁকি ও রং করি",
+     "en": "Draw and colour"
+    },
+    "pages": [
+     75,
+     76
+    ]
+   }
+  ],
+  "quiz": [
+   {
+    "id": "c5-english:14:def-78c3f559",
+    "prompt": {
+     "bn": "নিচের বর্ণনাটি কোন শব্দের?",
+     "en": "Which word matches this description?"
+    },
+    "say": {
+     "text": "her favourite place",
+     "lang": "en"
+    },
+    "show": {
+     "text": "her favourite place"
+    },
+    "choices": [
+     {
+      "text": "School"
+     },
+     {
+      "text": "loves"
+     },
+     {
+      "text": "future"
+     },
+     {
+      "text": "school"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:14:fill-76364c6d",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "Lipi _____ with her grandparents in a small village.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "Lipi _____ with her grandparents in a small village."
+    },
+    "choices": [
+     {
+      "text": "lives"
+     },
+     {
+      "text": "dreams"
+     },
+     {
+      "text": "place"
+     },
+     {
+      "text": "wants"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:14:fill-e86d5760",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "She has a bright smile and a _____ full of dreams.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "She has a bright smile and a _____ full of dreams."
+    },
+    "choices": [
+     {
+      "text": "heart"
+     },
+     {
+      "text": "place"
+     },
+     {
+      "text": "wants"
+     },
+     {
+      "text": "loves"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:14:fill-f43df0d6",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "But, Lipi _____ walk like her friends.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "But, Lipi _____ walk like her friends."
+    },
+    "choices": [
+     {
+      "text": "cannot"
+     },
+     {
+      "text": "Anita"
+     },
+     {
+      "text": "heart"
+     },
+     {
+      "text": "lives"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:14:fill-9d8c7f6e",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "put books in the _____ bag.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "put books in the _____ bag."
+    },
+    "choices": [
+     {
+      "text": "school"
+     },
+     {
+      "text": "loves"
+     },
+     {
+      "text": "lives"
+     },
+     {
+      "text": "dreams"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:14:fill-a850d11a",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "also _____ playing chess.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "also _____ playing chess."
+    },
+    "choices": [
+     {
+      "text": "loves"
+     },
+     {
+      "text": "cannot"
+     },
+     {
+      "text": "future"
+     },
+     {
+      "text": "lives"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:14:fill-51216af7",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "While her _____ play Lipi becomes busy with her chessboard.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "While her _____ play Lipi becomes busy with her chessboard."
+    },
+    "choices": [
+     {
+      "text": "classmates"
+     },
+     {
+      "text": "dreams"
+     },
+     {
+      "text": "teacher"
+     },
+     {
+      "text": "competition"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:14:fill-17db0a2e",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "The _____ Girl Lipi to join them.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "The _____ Girl Lipi to join them."
+    },
+    "choices": [
+     {
+      "text": "Champion"
+     },
+     {
+      "text": "teacher"
+     },
+     {
+      "text": "dreams"
+     },
+     {
+      "text": "school"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:14:fill-ee0731fa",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "Their class _____ Ms.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "Their class _____ Ms."
+    },
+    "choices": [
+     {
+      "text": "teacher"
+     },
+     {
+      "text": "school"
+     },
+     {
+      "text": "cannot"
+     },
+     {
+      "text": "future"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:14:fill-2a98ee50",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "_____ makes sure that Lipi feels comfortable in the class.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "_____ makes sure that Lipi feels comfortable in the class."
+    },
+    "choices": [
+     {
+      "text": "Anita"
+     },
+     {
+      "text": "dreams"
+     },
+     {
+      "text": "cannot"
+     },
+     {
+      "text": "heart"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:14:tf-d7e775c2",
+    "prompt": {
+     "bn": "কথাটি সত্য না মিথ্যা?",
+     "en": "Is this true or false?"
+    },
+    "say": {
+     "text": "School is her favourite place.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "School is her favourite place."
+    },
+    "choices": [
+     {
+      "text": "True"
+     },
+     {
+      "text": "False"
+     }
+    ],
+    "answer": 0
+   }
+  ],
+  "teacherNotes": {
+   "bn": "\"L nit The Champion Girl\" পাঠটি বইয়ের ৭৪ থেকে ৭৮ পৃষ্ঠায়। শিশুর সঙ্গে পৃষ্ঠাগুলো একসঙ্গে পড়ুন, মূল শব্দগুলো (School, teacher, school, wants, classmates) নিয়ে কথা বলুন, তারপর ছবিগুলো দেখিয়ে নিজের ভাষায় বলতে দিন।",
+   "en": "\"L nit The Champion Girl\" is on pages 74 to 78 of the book. Read the pages together, talk about the key words (School, teacher, school, wants, classmates), then point at the pictures and let the child explain in their own words."
+  }
+ },
+ "15": {
+  "steps": [
+   {
+    "kind": "read",
+    "title": {
+     "bn": "পাঠের মূল কথা",
+     "en": "Key ideas"
+    },
+    "lines": [
+     "One is done for you.",
+     "Margaret Wise Brown Who saw the petals drop from the rose?, said the spider, But nobody knows.",
+     "Who saw the sunset flash on a bird?, said the fish, But nobody heard.",
+     "Who saw the first.",
+     "The first one is done for you."
+    ],
+    "lang": "en"
+   },
+   {
+    "kind": "read",
+    "title": {
+     "bn": "ভেবে দেখি ও আলোচনা করি",
+     "en": "Think and discuss"
+    },
+    "lines": [
+     "Which flower do you like most?",
+     "green light of the sun?",
+     "Who saw the moss creep over the stone?",
+     "Who was the only one to see the fog come over the sea?"
+    ],
+    "lang": "en"
+   }
+  ],
+  "quiz": [
+   {
+    "id": "c5-english:15:def-ff14490a",
+    "prompt": {
+     "bn": "নিচের বর্ণনাটি কোন শব্দের?",
+     "en": "Which word matches this description?"
+    },
+    "say": {
+     "text": "done for you",
+     "lang": "en"
+    },
+    "show": {
+     "text": "done for you"
+    },
+    "choices": [
+     {
+      "text": "One"
+     },
+     {
+      "text": "nobody"
+     },
+     {
+      "text": "first"
+     },
+     {
+      "text": "Poem"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:15:fill-1c9102dd",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "Margaret Wise Brown Who saw the petals drop from the rose?, said the spider, But _____ knows.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "Margaret Wise Brown Who saw the petals drop from the rose?, said the spider, But _____ knows."
+    },
+    "choices": [
+     {
+      "text": "nobody"
+     },
+     {
+      "text": "first"
+     },
+     {
+      "text": "One"
+     },
+     {
+      "text": "absorb"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:15:fill-2510dc87",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "Who saw the sunset flash on a bird?, said the fish, But _____ heard.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "Who saw the sunset flash on a bird?, said the fish, But _____ heard."
+    },
+    "choices": [
+     {
+      "text": "nobody"
+     },
+     {
+      "text": "first"
+     },
+     {
+      "text": "One"
+     },
+     {
+      "text": "assist"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:15:fill-755975a5",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "The _____ one is done for you.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "The _____ one is done for you."
+    },
+    "choices": [
+     {
+      "text": "first"
+     },
+     {
+      "text": "One"
+     },
+     {
+      "text": "nobody"
+     },
+     {
+      "text": "birds"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:15:tf-4bf4eca3",
+    "prompt": {
+     "bn": "কথাটি সত্য না মিথ্যা?",
+     "en": "Is this true or false?"
+    },
+    "say": {
+     "text": "One is done for you.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "One is done for you."
+    },
+    "choices": [
+     {
+      "text": "True"
+     },
+     {
+      "text": "False"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:15:which-696efc52",
+    "prompt": {
+     "bn": "কোন কথাটি এই পাঠে আছে?",
+     "en": "Which sentence is from this lesson?"
+    },
+    "say": {
+     "text": "Which sentence is from this lesson?",
+     "lang": "en"
+    },
+    "choices": [
+     {
+      "text": "Then read jt aloud."
+     },
+     {
+      "text": "Can I use your pen?"
+     },
+     {
+      "text": "Don't make a noise."
+     }
+    ],
+    "answer": 0
+   }
+  ],
+  "teacherNotes": {
+   "bn": "\"Unit Poem: The Secret Song\" পাঠটি বইয়ের ৭৯ থেকে ৮১ পৃষ্ঠায়। শিশুর সঙ্গে পৃষ্ঠাগুলো একসঙ্গে পড়ুন, মূল শব্দগুলো (One, nobody, first) নিয়ে কথা বলুন, তারপর ছবিগুলো দেখিয়ে নিজের ভাষায় বলতে দিন।",
+   "en": "\"Unit Poem: The Secret Song\" is on pages 79 to 81 of the book. Read the pages together, talk about the key words (One, nobody, first), then point at the pictures and let the child explain in their own words."
+  }
+ },
+ "16": {
+  "steps": [
+   {
+    "kind": "read",
+    "title": {
+     "bn": "পাঠের মূল কথা",
+     "en": "Key ideas"
+    },
+    "lines": [
+     "Wh-questions are questions that start with the words ‘Who’, ‘What’, ‘When’, ‘Where’, ‘Why’, ‘Which’, “Whom’,\"Whose’ and ‘How’.",
+     "Every day the boy would gather leaves and make them into crowns.",
+     "He would play king of the forest wearing the crown.",
+     "He would climb up her trunk and swing from her branches.",
+     "When he was tired, he would sleep in her shade.",
+     "And the tree was happy."
+    ],
+    "lang": "en"
+   },
+   {
+    "kind": "read",
+    "title": {
+     "bn": "ভেবে দেখি ও আলোচনা করি",
+     "en": "Think and discuss"
+    },
+    "lines": [
+     "Why do you like it?",
+     "Did the boy give anything to the tree?",
+     "What can we learn from the story?",
+     "Examples Who is your best friend?"
+    ],
+    "lang": "en"
+   },
+   {
+    "kind": "draw",
+    "title": {
+     "bn": "আঁকি ও রং করি",
+     "en": "Draw and colour"
+    },
+    "pages": [
+     87
+    ]
+   }
+  ],
+  "quiz": [
+   {
+    "id": "c5-english:16:def-45fbd267",
+    "prompt": {
+     "bn": "নিচের বর্ণনাটি কোন শব্দের?",
+     "en": "Which word matches this description?"
+    },
+    "say": {
+     "text": "questions that start with the words ‘Who’, ‘What’, ‘When’, ‘Where’, ‘Why’, ‘Which’, “Whom’,\"Whose’ and ‘How’",
+     "lang": "en"
+    },
+    "show": {
+     "text": "questions that start with the words ‘Who’, ‘What’, ‘When’, ‘Where’, ‘Why’, ‘Which’, “Whom’,\"Whose’ and ‘How’"
+    },
+    "choices": [
+     {
+      "text": "Wh-questions"
+     },
+     {
+      "text": "build"
+     },
+     {
+      "text": "shade"
+     },
+     {
+      "text": "money"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:16:fill-d0bed247",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "The Giving Tree Once there was a tree and she _____ a little boy.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "The Giving Tree Once there was a tree and she _____ a little boy."
+    },
+    "choices": [
+     {
+      "text": "loved"
+     },
+     {
+      "text": "happy"
+     },
+     {
+      "text": "build"
+     },
+     {
+      "text": "shade"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:16:fill-ee884254",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "Every day the boy _____ gather leaves and make them into crowns.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "Every day the boy _____ gather leaves and make them into crowns."
+    },
+    "choices": [
+     {
+      "text": "would"
+     },
+     {
+      "text": "house"
+     },
+     {
+      "text": "tired"
+     },
+     {
+      "text": "money"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:16:fill-525e430b",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "He _____ play king of the forest wearing the crown.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "He _____ play king of the forest wearing the crown."
+    },
+    "choices": [
+     {
+      "text": "would"
+     },
+     {
+      "text": "shade"
+     },
+     {
+      "text": "climb"
+     },
+     {
+      "text": "sleep"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:16:fill-634aea85",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "He would climb up her _____ and swing from her branches.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "He would climb up her _____ and swing from her branches."
+    },
+    "choices": [
+     {
+      "text": "trunk"
+     },
+     {
+      "text": "build"
+     },
+     {
+      "text": "house"
+     },
+     {
+      "text": "money"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:16:fill-3983b5c6",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "When he was tired, he _____ sleep in her shade.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "When he was tired, he _____ sleep in her shade."
+    },
+    "choices": [
+     {
+      "text": "would"
+     },
+     {
+      "text": "house"
+     },
+     {
+      "text": "happy"
+     },
+     {
+      "text": "build"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:16:fill-b4c30f39",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "The boy _____ the tree very much.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "The boy _____ the tree very much."
+    },
+    "choices": [
+     {
+      "text": "loved"
+     },
+     {
+      "text": "build"
+     },
+     {
+      "text": "trunk"
+     },
+     {
+      "text": "sleep"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:16:fill-984b6c8c",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "The tree said, ‘Come, Boy, come and _____ up my trunk.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "The tree said, ‘Come, Boy, come and _____ up my trunk."
+    },
+    "choices": [
+     {
+      "text": "climb"
+     },
+     {
+      "text": "tired"
+     },
+     {
+      "text": "happy"
+     },
+     {
+      "text": "would"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:16:fill-126658fc",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "Swing from my _____ and eat apples.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "Swing from my _____ and eat apples."
+    },
+    "choices": [
+     {
+      "text": "branches"
+     },
+     {
+      "text": "shade"
+     },
+     {
+      "text": "happy"
+     },
+     {
+      "text": "tired"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:16:fill-cbf6b1f0",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "Play in my shade and be happy.” ‘I am too big to _____ and play,” said the boy.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "Play in my shade and be happy.” ‘I am too big to _____ and play,” said the boy."
+    },
+    "choices": [
+     {
+      "text": "climb"
+     },
+     {
+      "text": "sleep"
+     },
+     {
+      "text": "build"
+     },
+     {
+      "text": "would"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:16:tf-2bb1c4a2",
+    "prompt": {
+     "bn": "কথাটি সত্য না মিথ্যা?",
+     "en": "Is this true or false?"
+    },
+    "say": {
+     "text": "Wh-questions are questions that start with the words ‘Who’, ‘What’, ‘When’, ‘Where’, ‘Why’, ‘Which’, “Whom’,\"Whose’ and ‘How’.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "Wh-questions are questions that start with the words ‘Who’, ‘What’, ‘When’, ‘Where’, ‘Why’, ‘Which’, “Whom’,\"Whose’ and ‘How’."
+    },
+    "choices": [
+     {
+      "text": "True"
+     },
+     {
+      "text": "False"
+     }
+    ],
+    "answer": 0
+   }
+  ],
+  "teacherNotes": {
+   "bn": "\"The Giving Tree\" পাঠটি বইয়ের ৮২ থেকে ৯০ পৃষ্ঠায়। শিশুর সঙ্গে পৃষ্ঠাগুলো একসঙ্গে পড়ুন, মূল শব্দগুলো (Wh-questions, trunk, apples, branches, climb) নিয়ে কথা বলুন, তারপর ছবিগুলো দেখিয়ে নিজের ভাষায় বলতে দিন।",
+   "en": "\"The Giving Tree\" is on pages 82 to 90 of the book. Read the pages together, talk about the key words (Wh-questions, trunk, apples, branches, climb), then point at the pictures and let the child explain in their own words."
+  }
+ },
+ "17": {
+  "steps": [
+   {
+    "kind": "read",
+    "title": {
+     "bn": "পাঠের মূল কথা",
+     "en": "Key ideas"
+    },
+    "lines": [
+     "Arr is all around us.",
+     "Fossil fuels are things like coal, oil and natural gas.",
+     "This is what we call air pollution.",
+     "Smoke, dust and chemicals cause air pollution.",
+     "Burning fossil fuels 13 one of the main causes for air pollution.",
+     "fuels, smoke and harmful gases."
+    ],
+    "lang": "en"
+   },
+   {
+    "kind": "read",
+    "title": {
+     "bn": "ভেবে দেখি ও আলোচনা করি",
+     "en": "Think and discuss"
+    },
+    "lines": [
+     "But do you know that sometimes the air can get dirty?",
+     "What is air pollution?",
+     "What are fossil fuels?",
+     "What can air pollution cause?"
+    ],
+    "lang": "en"
+   }
+  ],
+  "quiz": [
+   {
+    "id": "c5-english:17:def-d76993cb",
+    "prompt": {
+     "bn": "নিচের বর্ণনাটি কোন শব্দের?",
+     "en": "Which word matches this description?"
+    },
+    "say": {
+     "text": "all around us",
+     "lang": "en"
+    },
+    "show": {
+     "text": "all around us"
+    },
+    "choices": [
+     {
+      "text": "Arr"
+     },
+     {
+      "text": "topic"
+     },
+     {
+      "text": "gases"
+     },
+     {
+      "text": "asthma"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:17:def-6a2f8e28",
+    "prompt": {
+     "bn": "নিচের বর্ণনাটি কোন শব্দের?",
+     "en": "Which word matches this description?"
+    },
+    "say": {
+     "text": "things like coal, oil and natural gas",
+     "lang": "en"
+    },
+    "show": {
+     "text": "things like coal, oil and natural gas"
+    },
+    "choices": [
+     {
+      "text": "Fossil fuels"
+     },
+     {
+      "text": "supporting"
+     },
+     {
+      "text": "newspaper"
+     },
+     {
+      "text": "football"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:17:fill-b01a9333",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "Smoke, dust and chemicals _____ air pollution.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "Smoke, dust and chemicals _____ air pollution."
+    },
+    "choices": [
+     {
+      "text": "cause"
+     },
+     {
+      "text": "absorb"
+     },
+     {
+      "text": "clean"
+     },
+     {
+      "text": "gases"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:17:fill-362cb70b",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "Burning fossil _____ 13 one of the main causes for air pollution.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "Burning fossil _____ 13 one of the main causes for air pollution."
+    },
+    "choices": [
+     {
+      "text": "fuels"
+     },
+     {
+      "text": "absorb"
+     },
+     {
+      "text": "clean"
+     },
+     {
+      "text": "gases"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:17:fill-d1d1a4bb",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "_____, smoke and harmful gases.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "_____, smoke and harmful gases."
+    },
+    "choices": [
+     {
+      "text": "fuels"
+     },
+     {
+      "text": "clean"
+     },
+     {
+      "text": "cause"
+     },
+     {
+      "text": "topic"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:17:fill-40fb875e",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "It can _____ diseases like asthma, bronchitis etc.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "It can _____ diseases like asthma, bronchitis etc."
+    },
+    "choices": [
+     {
+      "text": "cause"
+     },
+     {
+      "text": "fossil"
+     },
+     {
+      "text": "clean"
+     },
+     {
+      "text": "topic"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:17:fill-217ccd6e",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "_____ pollution leads to global warming.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "_____ pollution leads to global warming."
+    },
+    "choices": [
+     {
+      "text": "Arr"
+     },
+     {
+      "text": "gases"
+     },
+     {
+      "text": "fuels"
+     },
+     {
+      "text": "trees"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:17:fill-ccdacedb",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "Air _____ can also harm the ozone layer.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "Air _____ can also harm the ozone layer."
+    },
+    "choices": [
+     {
+      "text": "pollution"
+     },
+     {
+      "text": "newspaper"
+     },
+     {
+      "text": "football"
+     },
+     {
+      "text": "closing"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:17:fill-bbdf9190",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "Saturday, September 27, 2026 _____ is a great way of doing this.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "Saturday, September 27, 2026 _____ is a great way of doing this."
+    },
+    "choices": [
+     {
+      "text": "trees"
+     },
+     {
+      "text": "gases"
+     },
+     {
+      "text": "absorb"
+     },
+     {
+      "text": "Trees"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:17:fill-30ac6207",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "Trees absorb harmful _____ and release oxygen.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "Trees absorb harmful _____ and release oxygen."
+    },
+    "choices": [
+     {
+      "text": "gases"
+     },
+     {
+      "text": "fuels"
+     },
+     {
+      "text": "topic"
+     },
+     {
+      "text": "fossil"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:17:tf-61e269bc",
+    "prompt": {
+     "bn": "কথাটি সত্য না মিথ্যা?",
+     "en": "Is this true or false?"
+    },
+    "say": {
+     "text": "Arr is all around us.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "Arr is all around us."
+    },
+    "choices": [
+     {
+      "text": "True"
+     },
+     {
+      "text": "False"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:17:tf-1cb85d69",
+    "prompt": {
+     "bn": "কথাটি সত্য না মিথ্যা?",
+     "en": "Is this true or false?"
+    },
+    "say": {
+     "text": "newspaper are things like coal, oil and natural gas.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "newspaper are things like coal, oil and natural gas."
+    },
+    "choices": [
+     {
+      "text": "False"
+     },
+     {
+      "text": "True"
+     }
+    ],
+    "answer": 0
+   }
+  ],
+  "teacherNotes": {
+   "bn": "\"The Air We Share\" পাঠটি বইয়ের ৯১ থেকে ৯৬ পৃষ্ঠায়। শিশুর সঙ্গে পৃষ্ঠাগুলো একসঙ্গে পড়ুন, মূল শব্দগুলো (Arr, Fossil fuels, pollution, fuels, paragraph) নিয়ে কথা বলুন, তারপর ছবিগুলো দেখিয়ে নিজের ভাষায় বলতে দিন।",
+   "en": "\"The Air We Share\" is on pages 91 to 96 of the book. Read the pages together, talk about the key words (Arr, Fossil fuels, pollution, fuels, paragraph), then point at the pictures and let the child explain in their own words."
+  }
+ },
+ "18": {
+  "steps": [
+   {
+    "kind": "read",
+    "title": {
+     "bn": "পাঠের মূল কথা",
+     "en": "Key ideas"
+    },
+    "lines": [
+     "When Adiba was in class five, she moved to New York with her parents.",
+     "Her grandmother lives in a village in Bangladesh.",
+     "She is very fond of her grandmother.",
+     "Adiba used to visit her grandmother once every year.",
+     "Last year, her grandmother wanted to give her something on her birthday.",
+     "English for Today 1 8 Nakshi Kantha decided to sew a special Nakshi Kantha for her."
+    ],
+    "lang": "en"
+   },
+   {
+    "kind": "read",
+    "title": {
+     "bn": "ভেবে দেখি ও আলোচনা করি",
+     "en": "Think and discuss"
+    },
+    "lines": [
+     "How long did it take to complete the Kantha?",
+     "How did Adiba feel when she wrapped herself in the quilt?",
+     "Adiba heard from her father that the stitch, colour and pattern of the Kantha had a story to tell.",
+     "use take live give tell make visit Adiba in New York."
+    ],
+    "lang": "en"
+   },
+   {
+    "kind": "draw",
+    "title": {
+     "bn": "আঁকি ও রং করি",
+     "en": "Draw and colour"
+    },
+    "pages": [
+     97,
+     98
+    ]
+   }
+  ],
+  "quiz": [
+   {
+    "id": "c5-english:18:fill-f4e47712",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "When _____ was in class five, she moved to New York with her parents.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "When _____ was in class five, she moved to New York with her parents."
+    },
+    "choices": [
+     {
+      "text": "Adiba"
+     },
+     {
+      "text": "sarees"
+     },
+     {
+      "text": "birds"
+     },
+     {
+      "text": "Nakshi"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:18:fill-09591472",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "Her _____ lives in a village in Bangladesh.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "Her _____ lives in a village in Bangladesh."
+    },
+    "choices": [
+     {
+      "text": "grandmother"
+     },
+     {
+      "text": "beautiful"
+     },
+     {
+      "text": "colourful"
+     },
+     {
+      "text": "birthday"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:18:fill-6fe5a2b6",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "Adiba used to visit her _____ once every year.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "Adiba used to visit her _____ once every year."
+    },
+    "choices": [
+     {
+      "text": "grandmother"
+     },
+     {
+      "text": "beautiful"
+     },
+     {
+      "text": "herself"
+     },
+     {
+      "text": "birthday"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:18:fill-d8ef0432",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "Last year, her _____ wanted to give her something on her birthday.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "Last year, her _____ wanted to give her something on her birthday."
+    },
+    "choices": [
+     {
+      "text": "grandmother"
+     },
+     {
+      "text": "herself"
+     },
+     {
+      "text": "wrapped"
+     },
+     {
+      "text": "colourful"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:18:fill-0c49afc2",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "She began by gathering colourful _____ of old sarees.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "She began by gathering colourful _____ of old sarees."
+    },
+    "choices": [
+     {
+      "text": "pieces"
+     },
+     {
+      "text": "Nakshi"
+     },
+     {
+      "text": "Adiba"
+     },
+     {
+      "text": "birds"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:18:fill-405368a4",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "She made a beautiful _____ of flowers and birds on it.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "She made a beautiful _____ of flowers and birds on it."
+    },
+    "choices": [
+     {
+      "text": "pattern"
+     },
+     {
+      "text": "wrapped"
+     },
+     {
+      "text": "birthday"
+     },
+     {
+      "text": "pieces"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:18:fill-40fd9e2c",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "It took many days and nights o _____ the Kantha.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "It took many days and nights o _____ the Kantha."
+    },
+    "choices": [
+     {
+      "text": "complete"
+     },
+     {
+      "text": "Nakshi"
+     },
+     {
+      "text": "wrapped"
+     },
+     {
+      "text": "flowers"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:18:fill-90f007fb",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "Before Adiba's birthday, her _____ sent her the Nakshi Kantha.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "Before Adiba's birthday, her _____ sent her the Nakshi Kantha."
+    },
+    "choices": [
+     {
+      "text": "grandmother"
+     },
+     {
+      "text": "herself"
+     },
+     {
+      "text": "sarees"
+     },
+     {
+      "text": "flowers"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:18:fill-a3bcf569",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "_____ was filled with joy after receiving it.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "_____ was filled with joy after receiving it."
+    },
+    "choices": [
+     {
+      "text": "Adiba"
+     },
+     {
+      "text": "verbs"
+     },
+     {
+      "text": "sarees"
+     },
+     {
+      "text": "quilt"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:18:fill-1eedb73a",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "_____ heard from her father that the stitch, colour and pattern of the Kantha had a story to tell.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "_____ heard from her father that the stitch, colour and pattern of the Kantha had a story to tell."
+    },
+    "choices": [
+     {
+      "text": "Adiba"
+     },
+     {
+      "text": "verbs"
+     },
+     {
+      "text": "flowers"
+     },
+     {
+      "text": "pieces"
+     }
+    ],
+    "answer": 0
+   }
+  ],
+  "teacherNotes": {
+   "bn": "\"Unit 18 Nakshi Kantha\" পাঠটি বইয়ের ৯৭ থেকে ৯৯ পৃষ্ঠায়। শিশুর সঙ্গে পৃষ্ঠাগুলো একসঙ্গে পড়ুন, মূল শব্দগুলো (grandmother, Adiba, Kantha, quilt, Nakshi) নিয়ে কথা বলুন, তারপর ছবিগুলো দেখিয়ে নিজের ভাষায় বলতে দিন।",
+   "en": "\"Unit 18 Nakshi Kantha\" is on pages 97 to 99 of the book. Read the pages together, talk about the key words (grandmother, Adiba, Kantha, quilt, Nakshi), then point at the pictures and let the child explain in their own words."
+  }
+ },
+ "19": {
+  "steps": [
+   {
+    "kind": "read",
+    "title": {
+     "bn": "পাঠের মূল কথা",
+     "en": "Key ideas"
+    },
+    "lines": [
+     "One is done for you.",
+     "Kabir is stronger than Sumon.",
+     "Farhan is the strongest boy in the class.",
+     "The wind and the sun were having an argument about who was stronger than the other.",
+     "‘I am the most powerful!” said the wind.",
+     "‘No, I am the most powerful!” said the sun."
+    ],
+    "lang": "en"
+   },
+   {
+    "kind": "read",
+    "title": {
+     "bn": "ভেবে দেখি ও আলোচনা করি",
+     "en": "Think and discuss"
+    },
+    "lines": [
+     "What did the sun do first before shining brightly?",
+     "If you were the man in the story, how would you feel about the sudden change in weather?",
+     "‘Is that right?” replied the sun.",
+     "stronger, powerful, harder, cold, beautiful, hot, tallest The above words are used to talk about the qualities or characteristics of a person or thing."
+    ],
+    "lang": "en"
+   },
+   {
+    "kind": "draw",
+    "title": {
+     "bn": "আঁকি ও রং করি",
+     "en": "Draw and colour"
+    },
+    "pages": [
+     104
+    ]
+   }
+  ],
+  "quiz": [
+   {
+    "id": "c5-english:19:def-ff14490a",
+    "prompt": {
+     "bn": "নিচের বর্ণনাটি কোন শব্দের?",
+     "en": "Which word matches this description?"
+    },
+    "say": {
+     "text": "done for you",
+     "lang": "en"
+    },
+    "show": {
+     "text": "done for you"
+    },
+    "choices": [
+     {
+      "text": "One"
+     },
+     {
+      "text": "jacket"
+     },
+     {
+      "text": "ground"
+     },
+     {
+      "text": "gently"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:19:def-186c208b",
+    "prompt": {
+     "bn": "নিচের বর্ণনাটি কোন শব্দের?",
+     "en": "Which word matches this description?"
+    },
+    "say": {
+     "text": "stronger than Sumon",
+     "lang": "en"
+    },
+    "show": {
+     "text": "stronger than Sumon"
+    },
+    "choices": [
+     {
+      "text": "Kabir"
+     },
+     {
+      "text": "could"
+     },
+     {
+      "text": "remove"
+     },
+     {
+      "text": "jacket"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:19:def-baf1583d",
+    "prompt": {
+     "bn": "নিচের বর্ণনাটি কোন শব্দের?",
+     "en": "Which word matches this description?"
+    },
+    "say": {
+     "text": "the strongest boy in the class",
+     "lang": "en"
+    },
+    "show": {
+     "text": "the strongest boy in the class"
+    },
+    "choices": [
+     {
+      "text": "Farhan"
+     },
+     {
+      "text": "harder"
+     },
+     {
+      "text": "gently"
+     },
+     {
+      "text": "Kabir"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:19:fill-331366e3",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "The wind and the sun were having an argument about who was _____ than the other.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "The wind and the sun were having an argument about who was _____ than the other."
+    },
+    "choices": [
+     {
+      "text": "stronger"
+     },
+     {
+      "text": "weather"
+     },
+     {
+      "text": "Farhan"
+     },
+     {
+      "text": "shining"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:19:fill-7902bb26",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "‘I am the most _____!” said the wind.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "‘I am the most _____!” said the wind."
+    },
+    "choices": [
+     {
+      "text": "powerful"
+     },
+     {
+      "text": "weather"
+     },
+     {
+      "text": "shining"
+     },
+     {
+      "text": "strange"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:19:fill-c83c5003",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "‘No, I am the most _____!” said the sun.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "‘No, I am the most _____!” said the sun."
+    },
+    "choices": [
+     {
+      "text": "powerful"
+     },
+     {
+      "text": "weather"
+     },
+     {
+      "text": "strongest"
+     },
+     {
+      "text": "stronger"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:19:fill-4e0447d1",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "‘I can blow trees to the _____!” said the wind.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "‘I can blow trees to the _____!” said the wind."
+    },
+    "choices": [
+     {
+      "text": "ground"
+     },
+     {
+      "text": "remove"
+     },
+     {
+      "text": "gently"
+     },
+     {
+      "text": "contest"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:19:fill-1b1af874",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "‘Let's have a contest to see who is more _____,” said the wind.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "‘Let's have a contest to see who is more _____,” said the wind."
+    },
+    "choices": [
+     {
+      "text": "powerful"
+     },
+     {
+      "text": "Adjectives"
+     },
+     {
+      "text": "weather"
+     },
+     {
+      "text": "strange"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:19:fill-90581d92",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "‘He who can remove the man's _____ first will be the winner.” The sun agreed.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "‘He who can remove the man's _____ first will be the winner.” The sun agreed."
+    },
+    "choices": [
+     {
+      "text": "jacket"
+     },
+     {
+      "text": "could"
+     },
+     {
+      "text": "Kabir"
+     },
+     {
+      "text": "harder"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:19:fill-f646b393",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "The wind blew even _____ and turned the rain into a storm.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "The wind blew even _____ and turned the rain into a storm."
+    },
+    "choices": [
+     {
+      "text": "harder"
+     },
+     {
+      "text": "gently"
+     },
+     {
+      "text": "jacket"
+     },
+     {
+      "text": "remove"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:19:tf-4bf4eca3",
+    "prompt": {
+     "bn": "কথাটি সত্য না মিথ্যা?",
+     "en": "Is this true or false?"
+    },
+    "say": {
+     "text": "One is done for you.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "One is done for you."
+    },
+    "choices": [
+     {
+      "text": "True"
+     },
+     {
+      "text": "False"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:19:tf-8b505662",
+    "prompt": {
+     "bn": "কথাটি সত্য না মিথ্যা?",
+     "en": "Is this true or false?"
+    },
+    "say": {
+     "text": "could is stronger than Sumon.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "could is stronger than Sumon."
+    },
+    "choices": [
+     {
+      "text": "False"
+     },
+     {
+      "text": "True"
+     }
+    ],
+    "answer": 0
+   }
+  ],
+  "teacherNotes": {
+   "bn": "\"The Wind and the Sun\" পাঠটি বইয়ের ১০০ থেকে ১০৫ পৃষ্ঠায়। শিশুর সঙ্গে পৃষ্ঠাগুলো একসঙ্গে পড়ুন, মূল শব্দগুলো (One, Kabir, Farhan, jacket, powerful) নিয়ে কথা বলুন, তারপর ছবিগুলো দেখিয়ে নিজের ভাষায় বলতে দিন।",
+   "en": "\"The Wind and the Sun\" is on pages 100 to 105 of the book. Read the pages together, talk about the key words (One, Kabir, Farhan, jacket, powerful), then point at the pictures and let the child explain in their own words."
+  }
+ },
+ "20": {
+  "steps": [
+   {
+    "kind": "read",
+    "title": {
+     "bn": "পাঠের মূল কথা",
+     "en": "Key ideas"
+    },
+    "lines": [
+     "The story is written based on the above pictures in order.",
+     "Think about how the story follows each picture, one by one.",
+     "It was looking for water.",
+     "It sat on the edge of the jar and looked inside it.",
+     "The water was at the bottom of the jar.",
+     "The crow looked around."
+    ],
+    "lang": "en"
+   },
+   {
+    "kind": "read",
+    "title": {
+     "bn": "ভেবে দেখি ও আলোচনা করি",
+     "en": "Think and discuss"
+    },
+    "lines": [
+     "What are they about?",
+     "What happens in each picture?",
+     "Who are in the story?",
+     "happens: when, where, oes it happen?"
+    ],
+    "lang": "en"
+   }
+  ],
+  "quiz": [
+   {
+    "id": "c5-english:20:fill-f050b8f5",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "The _____ is written based on the above pictures in order.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "The _____ is written based on the above pictures in order."
+    },
+    "choices": [
+     {
+      "text": "story"
+     },
+     {
+      "text": "happens"
+     },
+     {
+      "text": "dropped"
+     },
+     {
+      "text": "bottom"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:20:fill-b8e334ee",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "Think about how the _____ follows each picture, one by one.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "Think about how the _____ follows each picture, one by one."
+    },
+    "choices": [
+     {
+      "text": "story"
+     },
+     {
+      "text": "title"
+     },
+     {
+      "text": "happily"
+     },
+     {
+      "text": "Story"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:20:fill-57f084d3",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "It sat on the edge of the jar and _____ inside it.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "It sat on the edge of the jar and _____ inside it."
+    },
+    "choices": [
+     {
+      "text": "looked"
+     },
+     {
+      "text": "picture"
+     },
+     {
+      "text": "Story"
+     },
+     {
+      "text": "setting"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:20:fill-ad19ee97",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "The _____ was at the bottom of the jar.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "The _____ was at the bottom of the jar."
+    },
+    "choices": [
+     {
+      "text": "water"
+     },
+     {
+      "text": "story"
+     },
+     {
+      "text": "pebbles"
+     },
+     {
+      "text": "looked"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:20:fill-b46deb28",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "The crow _____ around.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "The crow _____ around."
+    },
+    "choices": [
+     {
+      "text": "looked"
+     },
+     {
+      "text": "happily"
+     },
+     {
+      "text": "story"
+     },
+     {
+      "text": "pebbles"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:20:fill-c375696f",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "It saw some _____ near the jar.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "It saw some _____ near the jar."
+    },
+    "choices": [
+     {
+      "text": "pebbles"
+     },
+     {
+      "text": "happens"
+     },
+     {
+      "text": "Writing"
+     },
+     {
+      "text": "setting"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:20:fill-63fc7d8d",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "The crow picked up the _____ one by one with its beak.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "The crow picked up the _____ one by one with its beak."
+    },
+    "choices": [
+     {
+      "text": "pebbles"
+     },
+     {
+      "text": "picture"
+     },
+     {
+      "text": "setting"
+     },
+     {
+      "text": "happens"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:20:fill-ba05f263",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "Then, it _____ them into the jar.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "Then, it _____ them into the jar."
+    },
+    "choices": [
+     {
+      "text": "dropped"
+     },
+     {
+      "text": "bottom"
+     },
+     {
+      "text": "pebbles"
+     },
+     {
+      "text": "setting"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:20:fill-85ddc752",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "The _____ rose to the brim of the jar.",
+     "lang": "en"
+    },
+    "show": {
+     "text": "The _____ rose to the brim of the jar."
+    },
+    "choices": [
+     {
+      "text": "water"
+     },
+     {
+      "text": "Story"
+     },
+     {
+      "text": "pebbles"
+     },
+     {
+      "text": "dropped"
+     }
+    ],
+    "answer": 0
+   },
+   {
+    "id": "c5-english:20:fill-62e7d02f",
+    "prompt": {
+     "bn": "খালি জায়গায় কোন শব্দ বসবে?",
+     "en": "Which word fits the gap?"
+    },
+    "say": {
+     "text": "Writing a _____ is fun!",
+     "lang": "en"
+    },
+    "show": {
+     "text": "Writing a _____ is fun!"
+    },
+    "choices": [
+     {
+      "text": "story"
+     },
+     {
+      "text": "title"
+     },
+     {
+      "text": "dropped"
+     },
+     {
+      "text": "Story"
+     }
+    ],
+    "answer": 0
+   }
+  ],
+  "teacherNotes": {
+   "bn": "\"Writing a Story\" পাঠটি বইয়ের ১০৬ থেকে ১১১ পৃষ্ঠায়। শিশুর সঙ্গে পৃষ্ঠাগুলো একসঙ্গে পড়ুন, মূল শব্দগুলো (story, water, character, looked, pebbles) নিয়ে কথা বলুন, তারপর ছবিগুলো দেখিয়ে নিজের ভাষায় বলতে দিন।",
+   "en": "\"Writing a Story\" is on pages 106 to 111 of the book. Read the pages together, talk about the key words (story, water, character, looked, pebbles), then point at the pictures and let the child explain in their own words."
+  }
+ }
+}

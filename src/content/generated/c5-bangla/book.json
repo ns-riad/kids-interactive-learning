@@ -1,0 +1,202 @@
+{
+ "id": "c5-bangla",
+ "classNo": 5,
+ "subject": "bangla",
+ "lang": "bn",
+ "title": {
+  "bn": "আমার বাংলা বই",
+  "en": "My Bangla Book"
+ },
+ "pdfPageOffset": 9,
+ "pdfPages": 142,
+ "lastPage": 132,
+ "toc": [
+  {
+   "no": 1,
+   "start": 1,
+   "title": {
+    "bn": "বৈচিত্র্যময় বাংলাদেশ",
+    "en": "Diverse Bangladesh"
+   }
+  },
+  {
+   "no": 2,
+   "start": 6,
+   "title": {
+    "bn": "তিতুমীর",
+    "en": "Titumir"
+   }
+  },
+  {
+   "no": 3,
+   "start": 19,
+   "title": {
+    "bn": "দূরের পাল্লা",
+    "en": "The Long Journey"
+   }
+  },
+  {
+   "no": 4,
+   "start": 24,
+   "title": {
+    "bn": "পত্র লিখি",
+    "en": "Let's Write Letters"
+   }
+  },
+  {
+   "no": 5,
+   "start": 28,
+   "title": {
+    "bn": "ঠিক আছে",
+    "en": "It's All Right"
+   }
+  },
+  {
+   "no": 6,
+   "start": 32,
+   "title": {
+    "bn": "সুখু আর দুখু",
+    "en": "Sukhu and Dukhu"
+   }
+  },
+  {
+   "no": 7,
+   "start": 38,
+   "title": {
+    "bn": "সাইক্লোন",
+    "en": "Cyclone"
+   }
+  },
+  {
+   "no": 8,
+   "start": 42,
+   "title": {
+    "bn": "রয়েল বেঙ্গল টাইগার",
+    "en": "The Royal Bengal Tiger"
+   }
+  },
+  {
+   "no": 9,
+   "start": 47,
+   "title": {
+    "bn": "টুকটুক ও চিকু",
+    "en": "Tuktuk and Chiku"
+   }
+  },
+  {
+   "no": 10,
+   "start": 53,
+   "title": {
+    "bn": "রাখাল ছেলে",
+    "en": "The Shepherd Boy"
+   }
+  },
+  {
+   "no": 11,
+   "start": 57,
+   "title": {
+    "bn": "কুটির শিল্প",
+    "en": "Cottage Industry"
+   }
+  },
+  {
+   "no": 12,
+   "start": 63,
+   "title": {
+    "bn": "শিষ্যের সাধনা",
+    "en": "The Devotion of a Disciple"
+   }
+  },
+  {
+   "no": 13,
+   "start": 69,
+   "title": {
+    "bn": "পাখির মতো",
+    "en": "Like a Bird"
+   }
+  },
+  {
+   "no": 14,
+   "start": 74,
+   "title": {
+    "bn": "কুপোকাত",
+    "en": "Knocked Down (Kupokat)"
+   }
+  },
+  {
+   "no": 15,
+   "start": 84,
+   "title": {
+    "bn": "সংকল্প",
+    "en": "The Resolve"
+   }
+  },
+  {
+   "no": 16,
+   "start": 90,
+   "title": {
+    "bn": "স্মরণীয় যাঁরা বরণীয় যাঁরা",
+    "en": "Those Who Are Memorable, Those Who Are Honoured"
+   }
+  },
+  {
+   "no": 17,
+   "start": 98,
+   "title": {
+    "bn": "মাটির নিচে পুরানো নগর",
+    "en": "The Old City Under the Ground"
+   }
+  },
+  {
+   "no": 18,
+   "start": 102,
+   "title": {
+    "bn": "ইচ্ছামতী",
+    "en": "Ichhamati"
+   }
+  },
+  {
+   "no": 19,
+   "start": 107,
+   "title": {
+    "bn": "ভাষার খেলা",
+    "en": "Language Games"
+   }
+  },
+  {
+   "no": 20,
+   "start": 112,
+   "title": {
+    "bn": "শিক্ষাগুরুর মর্যাদা",
+    "en": "The Honour of the Teacher"
+   }
+  },
+  {
+   "no": 21,
+   "start": 119,
+   "title": {
+    "bn": "বিদায় হজের ভাষণ",
+    "en": "The Farewell Hajj Sermon"
+   }
+  },
+  {
+   "no": 22,
+   "start": 124,
+   "title": {
+    "bn": "আমরা তোমাদের ভুলব না",
+    "en": "We Will Not Forget You"
+   }
+  },
+  {
+   "no": 23,
+   "start": 130,
+   "title": {
+    "bn": "পোস্টার লিখি, প্ল্যাকার্ড লিখি",
+    "en": "Let's Write Posters, Let's Write Placards"
+   }
+  }
+ ],
+ "edition": 2026,
+ "source": "generated",
+ "cover": "covers/c5-bangla.webp"
+}

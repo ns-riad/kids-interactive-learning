@@ -1,0 +1,56 @@
+{
+ "builtAt": "2026-12-19T00:27:07.463Z",
+ "source": {
+  "file": "8. NCTB_Class_05_Bangla 09.10.25 copy_compressed.pdf",
+  "sha256": "ed1e82c50bbc755b69573d47ca6518c44f88acf7983dc63b198e9e4df262d737",
+  "pages": 142
+ },
+ "detection": {
+  "method": "contents",
+  "confidence": 1,
+  "offset": 9,
+  "lastPage": 132,
+  "contentsPages": [
+   8
+  ],
+  "glossaryPages": []
+ },
+ "overrides": {
+  "offset": null,
+  "lastPage": null,
+  "toc": null
+ },
+ "counts": {
+  "chapters": 23,
+  "questions": 230,
+  "steps": 48,
+  "thinChapters": []
+ },
+ "ai": {
+  "model": "claude-opus-5-5",
+  "called": 23,
+  "cached": 0,
+  "failed": []
+ },
+ "replacedHandWritten": false,
+ "changes": {
+  "firstEdition": false,
+  "pages": {
+   "before": 132,
+   "after": 132
+  },
+  "chaptersAdded": [
+   "42:রয়েল বেঙ্গল টাইগার"
+  ],
+  "chaptersRemoved": [
+   "42:রয়েল বেঙাল টাইগার"
+  ],
+  "questionsKept": 0,
+  "questionsAdded": 230,
+  "questionsRemoved": 200
+ },
+ "errors": [],
+ "warnings": [
+  "1 contents page number was out of page order; the start page was looked up from the page headings."
+ ]
+}

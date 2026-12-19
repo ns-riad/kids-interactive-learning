@@ -1,0 +1,36 @@
+{
+ "builtAt": "2026-12-19T00:34:14.504Z",
+ "source": {
+  "file": "3.English_Class_5     30.09.25.pdf",
+  "sha256": "c3b4e33127fcdbbd0b3e5045cf13f3d23d8e747d16dc77cf31f8571e69c57d9f",
+  "pages": 118
+ },
+ "detection": {
+  "method": "contents",
+  "confidence": 1,
+  "offset": 6,
+  "lastPage": 111,
+  "contentsPages": [
+   6
+  ],
+  "glossaryPages": []
+ },
+ "overrides": {
+  "offset": null,
+  "lastPage": null,
+  "toc": null
+ },
+ "counts": {
+  "chapters": 20,
+  "questions": 214,
+  "steps": 49,
+  "thinChapters": []
+ },
+ "ai": null,
+ "replacedHandWritten": false,
+ "changes": {
+  "firstEdition": true
+ },
+ "errors": [],
+ "warnings": []
+}
