@@ -1,5 +1,5 @@
 /** /play/library: the teacher's quizzes, in folders, ready to edit, copy or host. */
-import { BarChart3, ChevronDown, Copy, Dumbbell, Folder, LayoutTemplate, Pencil, Play, Plus, Search, Trash2, Trophy } from 'lucide-react'
+import { BarChart3, ChevronDown, Copy, Dumbbell, Folder, LayoutTemplate, Pencil, Play, Plus, Search, Trash2, Trophy, Users } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Page } from '../../components/Page'
@@ -64,7 +64,7 @@ function LibraryInner() {
   return (
     <Page title={L('আমার কুইজ', 'My quizzes')} backTo="/play">
       <div className="flex flex-col gap-4 py-4">
-        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
           <Link to="/play/create" className={`${actionTile} bg-tiger text-white`}>
             <Plus size={20} className="shrink-0" /> <span className="truncate">{L('নতুন কুইজ', 'New quiz')}</span>
           </Link>
@@ -77,6 +77,9 @@ function LibraryInner() {
           <Link to="/play/series" className={`${actionTile} bg-white text-ink`}>
             <Trophy size={20} className="shrink-0 text-leaf" /> <span className="truncate">{L('সিরিজ ও বোনাস', 'Series & bonus')}</span>
           </Link>
+          <Link to="/play/shared" className={`${actionTile} col-span-2 bg-white text-ink sm:col-span-1`} data-team-libraries>
+            <Users size={20} className="shrink-0 text-sky" /> <span className="truncate">{L('দলের লাইব্রেরি', 'Team libraries')}</span>
+          </Link>
         </div>
 
         <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
@@ -87,15 +90,8 @@ function LibraryInner() {
           {folders.length > 0 && (
             <label className="relative sm:w-64">
               <Folder className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-ink/50" size={18} />
-              <select
-                className={`${input} appearance-none pr-10 pl-10 font-bold`}
-                value={folder ?? ''}
-                onChange={(e) => setFolder(e.target.value || null)}
-                aria-label={L('ফোল্ডার', 'Folders')}
-              >
-                <option value="">
-                  {L(`সব ফোল্ডার (${N(quizzes?.length ?? 0)})`, `All folders (${quizzes?.length ?? 0})`)}
-                </option>
+              <select className={`${input} appearance-none pr-10 pl-10 font-bold`} value={folder ?? ''} onChange={(e) => setFolder(e.target.value || null)} aria-label={L('ফোল্ডার', 'Folders')}>
+                <option value="">{L(`সব ফোল্ডার (${N(quizzes?.length ?? 0)})`, `All folders (${quizzes?.length ?? 0})`)}</option>
                 {folders.map((f) => (
                   <option key={f} value={f}>
                     {f} ({N(folderCounts.get(f) ?? 0)})

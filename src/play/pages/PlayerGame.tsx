@@ -27,6 +27,7 @@ import { raceTop } from '../engine/race'
 import { TeamDot, TeamPicker, TeamStandings, TeamWinner } from '../components/Teams'
 import { teamName } from '../engine/teams'
 import { MathText } from '../components/MathText'
+import { linkedKid, useSaveToLearner } from '../learner'
 
 export function PlayerGame() {
   const { id = '' } = useParams()
@@ -145,9 +146,11 @@ export function PlayerGame() {
     })
     if (after === before) return
     saveCollection(after)
-    setNews(newMissionTiers(before, after))
+    // A game counted for a learner shows that learner's missions instead (below).
+    if (!linkedKid(game.id)) setNews(newMissionTiers(before, after))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase, board?.final, !!mine])
+  useSaveToLearner(game?.mode === 'homework' ? null : game, mine, board, (before, after) => setNews(newMissionTiers(before, after)))
 
   if (game === undefined || me === undefined)
     return (

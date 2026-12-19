@@ -122,8 +122,8 @@ Works on the free Spark plan: no Cloud Functions. The server's clock and the sec
   on a long-answer question. Solo practice shows the guide after answering and the learner marks their own
   answer. The question gets at least 2 minutes (also when "Apply to all" sets a shorter time). Spreadsheet
   import: type `open` (or long, essay, reflection) with a `Guide` column; the template has an example row.
-- [ ] Live-quiz questions in the site's spaced-repetition review (not started; needs the child's profile link
-  from Phase 7)
+- [ ] Live-quiz questions in the site's spaced-repetition review (not started; the profile link came in Phase 7,
+  but saved results do not hold the questions yet)
 
 ### Verification (2026-12-16)
 
@@ -416,9 +416,44 @@ show as two even tiles from one shared `ScoreCard` in `src/play/components/ui.ts
 | Other suites | `test:e2e`, `test:e2e:teams`, `test:e2e:series`, `test:e2e:homework`, `test:e2e:template`: all passed |
 | Browser | Join picker, end screens, host highlights and collection page at 390 px and 1280 px in Bangla and English: no sideways scrolling, no page errors |
 
+## Family and classroom (2026-12-18)
+
+- [x] 2026-12-18 Live games in a learner's progress (Phase 7). On the grown-ups page each learner has "Allow saving
+  results" (off by default). On a device where such a learner is chosen, the join form shows "Save the result to
+  <name>'s progress", ticked; the player may untick it. Which learner a game counts for is kept on the device
+  only (`khelaghor.play.learner`, the last 30 games); the game, the host and the report see only the nickname.
+  When the game ends (or homework is released) the phone saves one record to the learner: game id, title, live or
+  homework, score, place, players, questions with marks, right and answered, and badges. It is saved once, even
+  after a reload, and kept with the learner's progress (at most 200 games), so it syncs with the grown-up's
+  account, merges game by game between devices, is dropped by a progress reset and travels in backups.
+  Code: `src/play/learner.ts` (the only bridge between the live quiz and the site's profiles),
+  `LiveResult` in `src/lib/progress/ProgressStore.ts`.
+- [x] 2026-12-18 Gradebook: a "Live quizzes" section with games, percent right (with a grade on the site's scale),
+  top-three finishes and badges, and one row per game (newest first, 8 shown, then "Show all"). Parents open it
+  from the grown-ups page; teachers who follow a learner by class code see the same through the synced progress.
+  Code: `src/components/LiveResults.tsx`, `src/lib/liveGrades.ts`.
+- [x] 2026-12-18 The learner's collection: the collection page opens on the learner's own badges and missions,
+  rebuilt from their saved games (so it follows the account), with "This device" as a second view; frames open by
+  whichever has more badges; the end screen's mission news comes from the learner's collection.
+- [x] 2026-12-18 Team libraries (`#/play/shared`, linked from My quizzes). A grown-up makes a library (a name,
+  an 8-character code without look-alike letters) and passes on the code; colleagues join with it. Members share
+  a copy of a quiz (sharing again replaces the copy), host any quiz straight from the shelf, or copy it to their
+  own quizzes as a draft. The owner renames the library, removes members, takes any copy down and deletes the
+  library with its shelf; members leave. Firestore: `libraries/{code}` and `libraries/{code}/quizzes/{quizId}`.
+
+### Verification: family and classroom (2026-12-18)
+
+| Check | Result |
+|---|---|
+| Unit tests | `liveGrades.test.ts` 4 passed (saved once and for the named learner, merged between devices within the limit, dropped by a reset, gradebook totals); `learner.test.ts` 4 passed (marked questions, no nickname in the record, the device link and its limit, the learner's collection); 402 passed in all |
+| Rules tests | 67 passed (new: making a library with a proper code; joining by code adds only yourself, leaving takes only yourself out, the owner renames and removes but cannot add; members share and read, each changes only their own copy, the owner may take any down, strangers and guests read nothing) |
+| End-to-end (`npm run test:e2e:family`) | Passed: the grown-up allows saving for "Mitu"; the join form offers it, ticked, and a device without such a learner does not; the host never sees "Mitu". After the game one record is saved (2 of 2 right, first of 2, title, first-place badge, no nickname), not twice after a reload; the gradebook shows the game with 2 of 2 right; the collection opens on Mitu's view. A teacher makes a library and shares the quiz; a second teacher joins with the code typed in lower case, sees who shared it, copies it into their quizzes and hosts it from the shelf; the owner sees two members |
+| Other suites | `test:e2e`, `test:e2e:teams`, `test:e2e:series`, `test:e2e:homework`, `test:e2e:template`, `test:e2e:rewards`: all passed |
+| Browser | Grown-ups page, join form, gradebook, collection and both library pages at 390 px and 1280 px in Bangla and English: no sideways scrolling, no page errors |
+
 ## Next
 
-Phase 7 (family and classroom). Phase 6 leftovers: badges from homework and solo practice, and keeping the
-collection with a child profile. Phase 5 leftovers: a code block on other question types, and the other learning
-labs (reading, language, science, chess, social and emotional learning). Phase 3 leftover (spaced repetition)
-waits for Phase 7. See `IMPLEMENTATION_PLAN.md`.
+Phase 8 (presentations and AI). Phase 7 leftovers: live-quiz questions in the spaced-repetition review, solo
+practice from a team library, a class roster per game. Phase 6 leftover: badges from homework and solo practice.
+Phase 5 leftovers: a code block on other question types, and the other learning
+labs (reading, language, science, chess, social and emotional learning). See `IMPLEMENTATION_PLAN.md`.

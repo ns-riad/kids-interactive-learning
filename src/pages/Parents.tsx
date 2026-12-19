@@ -1,5 +1,6 @@
 import {
   BarChart3,
+  Radio,
   BookOpen,
   Download,
   FileText,
@@ -145,6 +146,7 @@ function ParentDashboard() {
                 </div>
                 <ChildClasses childId={p.id} name={p.name} />
                 <HideRequest profile={p} onChange={(requested) => store.updateProfile(p.id, { hideFromBoards: requested })} />
+                <SaveLive profile={p} onChange={(on) => store.updateProfile(p.id, { saveLive: on || undefined })} />
                 {editing === p.id && (
                   <ProfileForm
                     id={p.id}
@@ -349,6 +351,28 @@ function HideRequest({ profile: p, onChange }: { profile: Profile; onChange: (re
             {L('লুকানোর অনুরোধ', 'Ask to hide')}
           </button>
         ))}
+    </div>
+  )
+}
+
+/** The grown-up's consent: live quiz games played on this device may be saved to this learner's progress. */
+function SaveLive({ profile: p, onChange }: { profile: Profile; onChange: (on: boolean) => void }) {
+  const { L } = useT()
+  const name = p.name || L('শিক্ষার্থী', 'this learner')
+  return (
+    <div className="mt-2 flex flex-wrap items-center gap-2 px-1 text-base" data-save-live={p.saveLive ? 'on' : 'off'}>
+      <Radio size={18} className="shrink-0 text-berry" />
+      <span className="min-w-0 flex-1">
+        {p.saveLive
+          ? L(
+              `এই ডিভাইসে খেলা লাইভ কুইজের ফল ${name}-এর অগ্রগতি আর গ্রেডবুকে যায় (যোগ দেওয়ার সময় বেছে নেওয়া যায়)।`,
+              `Live quiz games played on this device go to ${name}'s progress and gradebook (chosen when joining).`,
+            )
+          : L('লাইভ কুইজের ফল অগ্রগতিতে রাখা হয় না।', 'Live quiz results are not saved to the progress.')}
+      </span>
+      <button onClick={() => onChange(!p.saveLive)} className="lift ml-auto shrink-0 rounded-full bg-white px-3 py-1 text-sm font-bold text-berry shadow" data-save-live-toggle>
+        {p.saveLive ? L('আর রাখবেন না', 'Stop saving') : L('ফল রাখার অনুমতি দিন', 'Allow saving results')}
+      </button>
     </div>
   )
 }

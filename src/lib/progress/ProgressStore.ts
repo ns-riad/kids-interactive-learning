@@ -84,6 +84,11 @@ export type Profile = {
   photo?: string
   /** Set by a grown-up in Parental control: leave this learner out of the leaderboards. */
   hideFromBoards?: boolean
+  /**
+   * Set by a grown-up: live quiz games played on this device may be saved to this learner's progress (the player
+   * chooses each time when joining). The live game itself only ever sees the nickname.
+   */
+  saveLive?: boolean
 }
 
 export type LessonResult = {
@@ -101,6 +106,26 @@ export type LessonResult = {
 /** A Pre-School game (activity id): rounds played, how many right on the first try, points. */
 export type PlayResult = { rounds: number; firstTry: number; xp: number; lastAt: number }
 
+/**
+ * One live quiz or homework game the learner played, saved from their own device after the game (newest last).
+ * `marked`: questions with marks; `right` and `answered`: of those, right and answered. `badges` are the live
+ * quiz badges (`src/play/engine/badges.ts`).
+ */
+export type LiveResult = {
+  id: string
+  at: number
+  title: string
+  mode: 'live' | 'homework'
+  score: number
+  rank: number
+  players: number
+  marked: number
+  right: number
+  answered: number
+  badges: { id: string; tier: number; n: number }[]
+}
+export const LIVE_LIMIT = 200
+
 /** One finished quiz or review, for reports. */
 export type QuizLog = { at: number; lessonId: string | null; asked: number; firstTry: number; xp: number }
 
@@ -117,6 +142,8 @@ export type KidProgress = {
   log: QuizLog[]
   /** Pre-School games, per activity id. Missing in progress saved before it existed. */
   play?: Record<string, PlayResult>
+  /** Live quiz games saved to this learner (missing until the first one). At most LIVE_LIMIT, newest last. */
+  live?: LiveResult[]
   lastLessonId?: string
   /**
    * When a grown-up last erased this child's progress. Sync drops anything older, so the
@@ -167,6 +194,8 @@ export interface ProgressStore {
   openedLesson(lessonId: string): void
   /** A round of a Pre-School game was solved (firstTry: no wrong pick before). */
   playRound(activityId: string, firstTry: boolean): void
+  /** A live quiz game for the given learner (not only the active one). Returns false if it was already saved. */
+  addLiveResult(kidId: string, r: LiveResult): boolean
 
   /**
    * Cloud sync: put in learners and progress from the account (already merged with this

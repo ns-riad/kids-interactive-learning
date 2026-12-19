@@ -77,7 +77,7 @@ emotional learning, each as its own module using the shared question engine wher
 - [ ] A code block on other question types (e.g. a multiple-choice question about a program). Today a code
   question is either "what does it print" or "write the missing line".
 - [ ] The other learning labs (reading and literacy, language, science, chess, social and emotional learning) as
-  their own modules. Not started; Phase 7 comes first unless the owner reorders.
+  their own modules. Not started; Phase 8 comes first unless the owner reorders.
 - [x] Truth tables for digital logic: fill in the output column, or write an expression for a given table
   (2026-12-17).
 
@@ -101,14 +101,37 @@ and avatars.
 - [x] Worlds for the class journey: meadow, ocean, space and city, each with its own landmarks, rest stops,
   goal and colours, picked in the host setup (2026-12-18).
 - [ ] Badges from homework games and solo practice (today only live games count).
-- [ ] Keep the collection with a child profile, so it moves between devices (with Phase 7).
+- [x] Keep the collection with a child profile, so it moves between devices (2026-12-18, with Phase 7).
 - [ ] Frames are opened on the device only; they are cosmetic, so the rules do not check them.
 - [ ] Link the collection to the site's stickers and stars (for example a sticker for a mission tier).
 
-## Phase 7: family and classroom
+## Phase 7: family and classroom (done 2026-12-18)
 
 Link a live-game player to a child profile (optional, with the parent's consent) so results appear in the child's
 progress and gradebook. Shared quiz libraries for a class or school. Parent view of live-game results.
+
+- [x] Consent: a grown-up allows, per learner on the grown-ups page, live quiz games played on that device to be
+  saved to the learner's progress (off by default) (2026-12-18).
+- [x] Link on joining: with an allowed learner chosen on the device, the join form offers "Save the result to
+  <name>'s progress" (ticked; the player may untick it). The link stays on the device; the game sees only the
+  nickname (2026-12-18).
+- [x] After a live game or a released homework, the result (title, score, place, questions right out of marked,
+  badges) is saved once to the learner's progress, which syncs with the account and is merged game by game
+  across devices (2026-12-18).
+- [x] Parent and teacher view: a "Live quizzes" section in the gradebook (games, percent right with a grade,
+  top-three finishes, badges, one row per game). Teachers who follow the learner through a class code see it
+  too, through the learner's synced progress (2026-12-18).
+- [x] The learner's collection and missions come from their saved games and follow the account; the device's
+  own collection stays as a second view (2026-12-18).
+- [x] Team libraries: make a library and pass on its 8-character code, join with a code, share copies of your
+  quizzes, host any quiz on the shelf or copy it to your own quizzes; the owner renames, removes members, takes
+  copies down and deletes the library. Rules and rules tests (2026-12-18).
+- [ ] Live-quiz questions in the spaced-repetition review (the Phase 3 leftover): the saved result has no
+  questions yet; it needs the questions a learner missed (with their answers) saved with the game.
+- [ ] Solo practice of a quiz on a team library shelf, and solo practice results saved to a learner.
+- [ ] A class roster: a teacher sees, per game, which of their class's learners played (today each learner's
+  own gradebook shows it).
+- [ ] A public library (a catalogue any teacher can browse), with moderation (Phase 9).
 
 ## Phase 8: presentations and AI
 

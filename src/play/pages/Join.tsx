@@ -1,5 +1,5 @@
 /** /play/join/:pin: find the game, choose a name, join. Guests need no account. */
-import { Dices, LogIn, Pencil } from 'lucide-react'
+import { BookUser, Dices, LogIn, Pencil } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Page } from '../../components/Page'
@@ -12,6 +12,8 @@ import { reloadIfNewVersion } from '../../lib/newVersion'
 import { AvatarArt, AvatarPicker } from '../components/Rewards'
 import { AVATAR_COLORS, AVATAR_ICONS, formatAvatar, parseAvatar, saveAvatar, savedAvatar, type Avatar } from '../engine/avatar'
 import { framesOpen, loadCollection } from '../engine/collection'
+import { learnerCollection, linkGame, useLinkableLearner } from '../learner'
+import { useProgress } from '../../lib/progress/ProgressContext'
 
 export const offsetKey = (gameId: string) => `khelaghor-play-offset-${gameId}`
 
@@ -97,8 +99,12 @@ function NameStep({ game, onJoined }: { game: GameDoc; onJoined: () => void }) {
   const [studentId, setStudentId] = useState('')
   const [custom, setCustom] = useState('')
   const [team, setTeam] = useState<number | undefined>(undefined)
+  // A learner on this device whose live games a grown-up allows to be saved: the player may count this game for them.
+  const learner = useLinkableLearner()
+  const progress = useProgress()
+  const [saveTo, setSaveTo] = useState(true)
   // The picture last used on this device, else a random one; frames only as far as the collection has opened them.
-  const [opened] = useState(() => framesOpen(loadCollection()))
+  const [opened] = useState(() => Math.max(framesOpen(loadCollection()), learner ? framesOpen(learnerCollection(progress.kids[learner.id]?.live)) : 0))
   const [avatar, setAvatar] = useState<Avatar>(() => {
     const s = savedAvatar()
     const a = s ? parseAvatar(s, '') : { icon: AVATAR_ICONS[Math.floor(Math.random() * AVATAR_ICONS.length)], color: Math.floor(Math.random() * AVATAR_COLORS.length), frame: 0 }
@@ -142,6 +148,7 @@ function NameStep({ game, onJoined }: { game: GameDoc; onJoined: () => void }) {
       saveAvatar(formatAvatar(avatar))
       const offset = await joinGame(game, { nickname: nick, studentId: studentId.trim().slice(0, 40), custom: custom.trim().slice(0, 40), team, avatar: formatAvatar(avatar) })
       sessionStorage.setItem(offsetKey(game.id), String(offset))
+      linkGame(game.id, learner && saveTo ? learner.id : null)
       onJoined()
     } catch (e) {
       const code = (e as { code?: string }).code
@@ -198,6 +205,16 @@ function NameStep({ game, onJoined }: { game: GameDoc; onJoined: () => void }) {
         <label className="flex flex-col gap-1 text-lg font-bold">
           {game.game.customField}
           <input className={input} value={custom} maxLength={40} onChange={(e) => setCustom(e.target.value)} autoComplete="off" />
+        </label>
+      )}
+      {learner && (
+        <label className="flex items-center gap-3 rounded-2xl bg-cream/70 px-3 py-2 text-lg" data-save-learner>
+          <input type="checkbox" className="size-5 shrink-0 accent-leaf" checked={saveTo} onChange={(e) => setSaveTo(e.target.checked)} />
+          <BookUser size={20} className="shrink-0 text-leaf" />
+          <span className="min-w-0 flex-1">
+            {L(`ফলাফল ${learner.name || 'শিক্ষার্থী'}-এর অগ্রগতিতে রাখো`, `Save the result to ${learner.name || 'this learner'}'s progress`)}
+            <span className="block text-sm text-ink/60">{L('খেলায় শুধু ডাকনাম দেখা যায়।', 'The game only sees the nickname.')}</span>
+          </span>
         </label>
       )}
       {teams > 0 && (

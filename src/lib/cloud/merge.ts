@@ -3,7 +3,7 @@
  * Nothing learned is lost: the better or newer value of each piece wins.
  */
 import type { Card, Streak } from '../srs'
-import { emptyKid, type KidProgress, type LessonResult, type QuizLog } from '../progress/ProgressStore'
+import { emptyKid, LIVE_LIMIT, type KidProgress, type LessonResult, type LiveResult, type QuizLog } from '../progress/ProgressStore'
 
 export const LOG_LIMIT = 300
 
@@ -48,6 +48,13 @@ function mergeLog(a: QuizLog[], b: QuizLog[]): QuizLog[] {
   return [...seen.values()].sort((x, y) => x.at - y.at).slice(-LOG_LIMIT)
 }
 
+/** Live quiz games from both sides, each once (by game id), newest last. */
+function mergeLive(a: LiveResult[], b: LiveResult[]): LiveResult[] {
+  const seen = new Map<string, LiveResult>()
+  for (const g of [...b, ...a]) seen.set(g.id, g)
+  return [...seen.values()].sort((x, y) => x.at - y.at).slice(-LIVE_LIMIT)
+}
+
 /**
  * Progress from a side that has not seen the latest reset: only what happened after the
  * reset is kept (quizzes and lessons finished later, e.g. on a device that was offline).
@@ -60,6 +67,7 @@ function afterReset(k: KidProgress, resetAt: number): KidProgress {
     xp: log.reduce((s, l) => s + l.xp, 0),
     lessons: Object.fromEntries(Object.entries(k.lessons).filter(([, r]) => r.doneAt > resetAt)),
     log,
+    ...(k.live?.some((g) => g.at > resetAt) ? { live: k.live.filter((g) => g.at > resetAt) } : {}),
     resetAt,
   }
 }
@@ -72,6 +80,7 @@ export function mergeKid(a: KidProgress, b: KidProgress): KidProgress {
     b = afterReset(b, resetAt)
   }
   const play = mergeMap(a.play ?? {}, b.play ?? {}, (x, y) => (x.rounds >= y.rounds ? x : y))
+  const live = mergeLive(a.live ?? [], b.live ?? [])
   return {
     ...(resetAt > 0 ? { resetAt } : {}),
     ...(Object.keys(play).length ? { play } : {}),
@@ -82,6 +91,7 @@ export function mergeKid(a: KidProgress, b: KidProgress): KidProgress {
     lessons: mergeMap(a.lessons, b.lessons, mergeLesson),
     cards: mergeMap(a.cards, b.cards, mergeCard),
     log: mergeLog(a.log, b.log),
+    ...(live.length ? { live } : {}),
     ...((a.lastLessonId ?? b.lastLessonId) ? { lastLessonId: a.lastLessonId ?? b.lastLessonId } : {}),
   }
 }

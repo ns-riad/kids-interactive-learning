@@ -15,6 +15,7 @@ The rules are in `firestore.rules` under "Live quiz" and are tested in `tests/ru
 | A removed or not-yet-approved player keeps playing | Answers need `approved == true` and `removed == false`. |
 | Joining a locked, ended or old game | Joining checks phase, `locked`, `lateJoin`, guest access and a 1-day age limit. |
 | Someone plants an answer key in a game | The key can be created only by the game's host, in the same write as the game. |
+| A stranger reads or changes a team library | Only signed-in grown-ups who know the 8-character code can look a library up; joining adds only yourself. Only members read the shelf; each member changes only their own copies; only the owner renames, removes members or deletes. Guests (players) can do nothing there. |
 
 **Not guaranteed:** the host's browser does the scoring, so a host could change scores in their own report.
 Players cannot. Moving scoring to a Cloud Function (Blaze plan) would close this; see `KNOWN_LIMITATIONS.md`.
@@ -30,6 +31,9 @@ Players cannot. Moving scoring to a Cloud Function (Blaze plan) would close this
 - Reports are visible only to the host who ran the game.
 - A player picture is a choice from a fixed list (`icon.colour.frame`); the rules refuse anything else, so it
   cannot carry a photo, a name or a link.
+- Saving live results to a learner needs a grown-up's permission for that learner and the player's choice when
+  joining. The link is kept on the device; the game, the host and the report never see the learner's name. The
+  saved record holds no nickname and no answers, only the game title, score, place and counts.
 - Badges are worked out by the host and shown with the nickname only. The badge collection and missions stay in
   the player's own browser storage and are never uploaded; "Clear collection" removes them.
 

@@ -5,6 +5,7 @@
  */
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { Collection } from './pages/Collection'
+import { SharedLibraries, SharedLibrary } from './pages/SharedLibraries'
 import { Editor } from './pages/Editor'
 import { HostConsole } from './pages/HostConsole'
 import { Join } from './pages/Join'
@@ -30,6 +31,8 @@ export default function PlayRoutes() {
       <Route path="join/:pin" element={<Join />} />
       <Route path="game/:id" element={<PlayerGame />} />
       <Route path="me" element={<Collection />} />
+      <Route path="shared" element={<SharedLibraries />} />
+      <Route path="shared/:code" element={<SharedLibrary />} />
       <Route path="create" element={<Editor />} />
       <Route path="edit/:id" element={<Editor />} />
       <Route path="library" element={<Library />} />

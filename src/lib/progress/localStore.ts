@@ -1,7 +1,7 @@
 import { now } from '../clock'
 import { takeDevicePhotos } from './photo'
 import { bumpStreak, review, starsFor, XP_AFTER_RETRY, XP_FIRST_TRY } from '../srs'
-import { defaultSettings, emptyKid, emptyProgress, type KidProgress, type ProgressData, type ProgressStore } from './ProgressStore'
+import { defaultSettings, emptyKid, emptyProgress, LIVE_LIMIT, type KidProgress, type ProgressData, type ProgressStore } from './ProgressStore'
 
 const KEY = 'khelaghor.progress.v2'
 const V1_KEY = 'khelaghor.progress.v1'
@@ -170,6 +170,13 @@ export function createLocalStore(): ProgressStore {
           play: { ...k.play, [activityId]: { rounds: prev.rounds + 1, firstTry: prev.firstTry + (firstTry ? 1 : 0), xp: prev.xp + xp, lastAt: t } },
         }
       })
+    },
+    addLiveResult(kidId, r) {
+      const k = data.kids[kidId]
+      if (!k || k.live?.some((x) => x.id === r.id)) return false
+      const live = [...(k.live ?? []), r].sort((a, b) => a.at - b.at).slice(-LIVE_LIMIT)
+      commit({ ...data, kids: { ...data.kids, [kidId]: { ...k, live } } })
+      return true
     },
     openedLesson(lessonId) {
       kid((k) => (k.lastLessonId === lessonId ? k : { ...k, lastLessonId: lessonId }))

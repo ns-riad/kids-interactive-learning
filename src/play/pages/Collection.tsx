@@ -1,6 +1,7 @@
 /**
  * /play/me: my collection. Badges from live games, long-term missions with bronze to diamond tiers, the latest
- * games and the picture for the next game. Everything is kept on this device only (no account needed).
+ * games and the picture for the next game. Kept on this device (no account needed); a learner whose live games are
+ * saved to their progress (Phase 7) has their own collection, rebuilt from those games, which follows their account.
  */
 import { Library, Trash2 } from 'lucide-react'
 import { useState } from 'react'
@@ -13,11 +14,18 @@ import { btnSoft, card } from '../components/ui'
 import { formatAvatar, parseAvatar, saveAvatar, savedAvatar, type Avatar } from '../engine/avatar'
 import { BADGE_IDS } from '../engine/badges'
 import { badgeCount, emptyCollection, framesOpen, loadCollection, missions, saveCollection } from '../engine/collection'
+import { learnerCollection, useLinkableLearner } from '../learner'
+import { useProgress } from '../../lib/progress/ProgressContext'
 
 export function Collection() {
   const { L, N } = useT()
-  const [c, setC] = useState(loadCollection)
-  const opened = framesOpen(c)
+  const [device, setDevice] = useState(loadCollection)
+  const learner = useLinkableLearner()
+  const live = useProgress().kids[learner?.id ?? '']?.live
+  const [view, setView] = useState<'learner' | 'device'>(learner ? 'learner' : 'device')
+  const mine = learner ? learnerCollection(live) : null
+  const c = view === 'learner' && mine ? mine : device
+  const opened = Math.max(framesOpen(device), mine ? framesOpen(mine) : 0)
   const [avatar, setAvatar] = useState<Avatar>(() => {
     const a = parseAvatar(savedAvatar(), 'me')
     return { ...a, frame: Math.min(a.frame, opened - 1) }
@@ -36,7 +44,23 @@ export function Collection() {
           <h1 className="flex items-center gap-2 text-3xl font-extrabold">
             <Library className="text-tiger" /> {L('আমার সংগ্রহ', 'My collection')}
           </h1>
-          <p className="text-ink/70">{L('লাইভ কুইজে পাওয়া ব্যাজ আর মিশন। শুধু এই ডিভাইসে রাখা থাকে।', 'Badges and missions from live quizzes. Kept on this device only.')}</p>
+          {learner && (
+            <div className="flex flex-wrap gap-2" role="tablist" data-collection-view={view}>
+              {(['learner', 'device'] as const).map((v) => (
+                <button key={v} role="tab" aria-selected={view === v} onClick={() => setView(v)} className={`lift rounded-full px-4 py-1 font-bold ${view === v ? 'bg-ink text-white' : 'bg-cream'}`}>
+                  {v === 'learner' ? learner.name || L('শিক্ষার্থী', 'Learner') : L('এই ডিভাইস', 'This device')}
+                </button>
+              ))}
+            </div>
+          )}
+          <p className="text-ink/70">
+            {view === 'learner' && learner
+              ? L(
+                  `${learner.name || 'শিক্ষার্থী'}-এর অগ্রগতিতে রাখা খেলার ব্যাজ আর মিশন। অ্যাকাউন্টের সাথে সব ডিভাইসে যায়।`,
+                  `Badges and missions from games saved to ${learner.name || 'this learner'}'s progress. They follow the account to every device.`,
+                )
+              : L('লাইভ কুইজে পাওয়া ব্যাজ আর মিশন। শুধু এই ডিভাইসে রাখা থাকে।', 'Badges and missions from live quizzes. Kept on this device only.')}
+          </p>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {tiles.map(([label, n]) => (
               <div key={label} className="rounded-2xl bg-cream p-3 text-center">
@@ -122,13 +146,13 @@ export function Collection() {
           </section>
         )}
 
-        {c.totals.games > 0 && (
+        {c === device && c.totals.games > 0 && (
           <button
             className={`${btnSoft} self-center text-berry`}
             onClick={() => {
               if (!confirm(L('এই ডিভাইসের সংগ্রহ মুছে ফেলবেন?', 'Clear the collection on this device?'))) return
               saveCollection(emptyCollection())
-              setC(emptyCollection())
+              setDevice(emptyCollection())
             }}
           >
             <Trash2 size={18} /> {L('সংগ্রহ মুছে ফেলো', 'Clear collection')}

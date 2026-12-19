@@ -23,6 +23,7 @@ timer; the host gets live results and, afterwards, a full report with CSV, Excel
 | `src/play/components/` | Shared UI: answer tiles and inputs, question view, timer, charts, leaderboard, podium, QR code, host setup dialog, sign-in gate. `NewTypes.tsx` has the player, host and report views of the Phase 2b types and `TypeEditors.tsx` their editor fields. |
 | `src/play/pages/` | One file per screen (see below). |
 | `src/play/PlayRoutes.tsx` | Routes under `/play`, loaded lazily from `src/App.tsx`. |
+| `src/play/learner.ts` | The only bridge to the site's learner profiles (saving live results to a learner); a standalone site would replace it. |
 | `tests/rules/` | Firestore rules tests (emulator). |
 | `tests/e2e/` | The end-to-end classroom test (emulator and Chrome). |
 
@@ -58,6 +59,8 @@ Entry points: a **Live quiz** card in the teacher's room (`/teach`) and a **Live
 | `pins/{pin}` | host | anyone signed in | `gameId`, `active` |
 | `games/{id}` | host | anyone signed in | Questions **without answers**, game settings, `state`, logs, revealed result |
 | `games/{id}/secret/key` | host | host | The answer key |
+| `libraries/{code}` | owner (create, rename, remove members, delete); a grown-up adds or removes only themselves | grown-ups with the code | A team library: name, owner, member ids and names (at most 100) |
+| `libraries/{code}/quizzes/{quizId}` | the member who shared it; the owner may delete | members | A copy of a shared quiz, its title, question count, who shared it and when |
 | `series/{id}` | owner | owner | A series (tournament): title, game ids (at most 60), bonus marks out of N; standings are worked out from the games' reports |
 | `games/{id}/secret/marks` | host | host | The teacher's marks for long answers (`m[q][uid]` = 1, 0.5 or 0); merged into the key when it loads |
 | `games/{id}/players/{uid}` | that player (join; own team while in the lobby), host (approve, remove, move team) | that player, host | Nickname, optional ID, approved, removed, team (team mode) |

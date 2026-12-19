@@ -1,6 +1,6 @@
 # Accounts, sync, teaching area and reports
 
-Part of the [master plan](../../MASTERPLAN.md). Last updated: 2026-12-15.
+Part of the [master plan](../../MASTERPLAN.md). Last updated: 2026-12-18.
 
 Grown-ups sign in (Google or email); children never do. A child's progress and drawings follow the grown-up's
 account across devices, and teachers linked by a class code can see their students.
@@ -25,7 +25,7 @@ classes/{code}                             teacherUid, teacherName, name, create
 sessions/{id}                              teacherUid, at, minutes, childIds[], childNames[], lessonIds[], note
 customCards/{id}                           ownerUid, lessonId, word, meaning?, emoji?, lang, createdAt
 cardLinks/{ownerUid}_{readerUid}           ownerUid, readerUid, childId (a child linked to both grown-ups)
-games/... (live quiz)                      see docs/academy-play/ARCHITECTURE.md
+games/..., libraries/... (live quiz)      see docs/academy-play/ARCHITECTURE.md
 ```
 
 ## Done
@@ -82,4 +82,5 @@ kept on the device (`src/lib/customCards.ts`), so they work offline.
 
 ### Other
 
-- [ ] Parent view of live-quiz results for their child (live quiz Phase 7).
+- [x] Parent view of live-quiz results for their child (2026-12-18, live quiz Phase 7): with the grown-up's
+  permission per learner (`Profile.saveLive`), results are kept in `progress.live` and shown in the gradebook.

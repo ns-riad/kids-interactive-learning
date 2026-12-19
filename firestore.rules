@@ -113,6 +113,69 @@ service cloud.firestore {
         && request.resource.data.id == quizId;
     }
 
+    // Team libraries: a shared shelf of quizzes. The code is the key: any grown-up who knows it may look the library
+    // up and join (adding only themselves); members read and share; each member changes only their own copies; the
+    // owner renames, removes members, takes copies down and deletes the library.
+    match /libraries/{code} {
+      function validLib(d) {
+        return code.matches('^[A-HJ-NP-Z2-9]{8}$')
+          && d.keys().hasOnly(['ownerUid', 'ownerName', 'name', 'memberUids', 'memberNames', 'createdAt'])
+          && d.name is string && d.name.size() >= 1 && d.name.size() <= 60
+          && d.ownerName is string && d.ownerName.size() <= 80
+          && d.memberUids is list && d.memberUids.size() <= 100
+          && d.memberNames is map && d.memberNames.size() <= 100
+          && d.createdAt is number;
+      }
+      function onlyMyName(after, before) {
+        return after.memberNames.diff(before.memberNames).affectedKeys().hasOnly([me()]);
+      }
+      allow get: if grownUp();
+      allow list: if grownUp() && me() in resource.data.memberUids;
+      allow create: if grownUp() && validLib(request.resource.data)
+        && request.resource.data.ownerUid == me()
+        && request.resource.data.memberUids == [me()]
+        && request.resource.data.memberNames.keys().hasOnly([me()]);
+      allow update: if grownUp() && validLib(request.resource.data)
+        && request.resource.data.ownerUid == resource.data.ownerUid
+        && request.resource.data.createdAt == resource.data.createdAt
+        && (
+          // The owner: rename, take members out (never add anyone, never leave).
+          (resource.data.ownerUid == me()
+            && me() in request.resource.data.memberUids
+            && request.resource.data.memberUids.toSet().difference(resource.data.memberUids.toSet()).size() == 0)
+          // Joining: add only yourself, with your own name.
+          || (!(me() in resource.data.memberUids)
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberUids', 'memberNames'])
+            && request.resource.data.memberUids == resource.data.memberUids.concat([me()])
+            && onlyMyName(request.resource.data, resource.data)
+            && request.resource.data.memberNames[me()] is string
+            && request.resource.data.memberNames[me()].size() <= 80)
+          // Leaving: take only yourself out.
+          || (me() in resource.data.memberUids && resource.data.ownerUid != me()
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberUids', 'memberNames'])
+            && request.resource.data.memberUids.toSet() == resource.data.memberUids.toSet().difference([me()].toSet())
+            && onlyMyName(request.resource.data, resource.data)
+            && !(me() in request.resource.data.memberNames))
+        );
+      allow delete: if grownUp() && resource.data.ownerUid == me();
+
+      match /quizzes/{quizId} {
+        function libDoc() { return get(/databases/$(database)/documents/libraries/$(code)).data; }
+        function member() { return me() in libDoc().memberUids; }
+        function validItem(d) {
+          return d.keys().hasOnly(['authorUid', 'authorName', 'title', 'count', 'sharedAt', 'quiz'])
+            && d.authorUid == me() && d.authorName is string && d.authorName.size() <= 80
+            && d.title is string && d.title.size() <= 200
+            && d.count is int && d.count >= 0 && d.count <= 500
+            && d.sharedAt is number && d.quiz is map;
+        }
+        allow read: if grownUp() && member();
+        allow create: if grownUp() && member() && validItem(request.resource.data);
+        allow update: if grownUp() && member() && resource.data.authorUid == me() && validItem(request.resource.data);
+        allow delete: if grownUp() && (resource.data.authorUid == me() || libDoc().ownerUid == me());
+      }
+    }
+
     // A series (tournament) of the owner's games with a running total. Only the owner reads or changes it.
     match /series/{seriesId} {
       function validSeries(d) {

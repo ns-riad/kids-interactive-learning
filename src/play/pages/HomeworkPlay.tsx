@@ -17,6 +17,7 @@ import type { AnswerValue, Player } from '../engine/types'
 import { myAnswer, myStart, startHomeworkQuestion, submitHomeworkAnswer, type Board, type GameDoc, type Start } from '../firebase/api'
 import { TeamStandings } from '../components/Teams'
 import { MathText } from '../components/MathText'
+import { useSaveToLearner } from '../learner'
 
 type Step = { kind: 'loading' } | { kind: 'intro' } | { kind: 'question'; start: Start; sent: boolean; late: boolean } | { kind: 'done' }
 
@@ -98,6 +99,8 @@ export function HomeworkPlay({ game, me, board, uid }: { game: GameDoc; me: Play
   const until = game.closesAt ? new Date(game.closesAt).toLocaleString(lang === 'bn' ? 'bn-BD' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : ''
   const mine = board?.all?.[uid]
   const released = game.state.phase === 'ended' && !!mine
+  // Counted for the learner chosen when joining, if any, once the scores are shared.
+  useSaveToLearner(game, mine, board)
   // The released result, for the site statistics (recorded once per game).
   useEffect(() => {
     if (released && mine && board) activity.liveResult({ gameId: game.id, mode: 'homework', score: mine.score, rank: mine.rank, players: board.players })

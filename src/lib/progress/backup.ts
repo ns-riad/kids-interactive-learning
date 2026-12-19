@@ -46,6 +46,7 @@ export function parseBackup(text: string): Backup {
     ...(typeof p.country === 'string' && /^[A-Z]{2}$|^OTHER$/.test(p.country) ? { country: p.country } : {}),
     ...(typeof p.district === 'string' && p.district.length <= 40 ? { district: p.district } : {}),
     ...(p.hideFromBoards === true ? { hideFromBoards: true } : {}),
+    ...(p.saveLive === true ? { saveLive: true } : {}),
     ...(isPhoto(p.photo) ? { photo: p.photo } : {}),
   }
   const base = emptyKid()
@@ -58,6 +59,7 @@ export function parseBackup(text: string): Backup {
     cards: isObj(g.cards) ? (g.cards as KidProgress['cards']) : base.cards,
     log: Array.isArray(g.log) ? (g.log as KidProgress['log']) : base.log,
     ...(isObj(g.play) ? { play: g.play as KidProgress['play'] } : {}),
+    ...(Array.isArray(g.live) ? { live: (g.live as KidProgress['live'])!.filter((x) => isObj(x) && typeof x.id === 'string' && typeof x.at === 'number') } : {}),
     ...(typeof g.lastLessonId === 'string' ? { lastLessonId: g.lastLessonId } : {}),
     ...(typeof g.resetAt === 'number' ? { resetAt: g.resetAt } : {}),
   }

@@ -73,7 +73,7 @@ The user-facing app uses its own names and original visuals. It never refers to 
 | Template quiz with every question type | Done | "New quiz from the template" in My quizzes, and "From the template" in the editor to add chosen types; one complete example per type in Bangla or English |
 | Library: folders, search, drafts, duplicate, delete | Done | |
 | Question pool, shuffled questions and answers | Done | |
-| Shared or public content library | Phase 7 | |
+| Shared or public content library | Done (team libraries, Phase 7) | A public catalogue with moderation is left for Phase 9 |
 | Rich visual authoring (themes, media upload) | Phase 8 | |
 | AI question generation | Phase 8 | |
 
@@ -88,7 +88,7 @@ The user-facing app uses its own names and original visuals. It never refers to 
 | Excel with 7 sheets, frozen headers, filters, formatting | Done | No native charts (KNOWN_LIMITATIONS) |
 | PDF via a print page | Done | |
 | Google Sheets: new spreadsheet or append | Partial | Built; needs the API enabled to test (DEPLOYMENT) |
-| Results feed into the child's own progress and gradebook | Phase 7 | Players are anonymous; needs linking a player to a profile |
+| Results feed into the child's own progress and gradebook | Done (Phase 7) | With the grown-up's permission, chosen when joining; the game sees only the nickname |
 | Classroom and long-term analytics | Phase 9 | |
 
 ## The rest of the master prompt
@@ -101,9 +101,9 @@ The user-facing app uses its own names and original visuals. It never refers to 
 | Competitive, adventure, arcade, cooperative modes (11) | Done (Phase 4): team mode, race view, cooperative class goal, class journey (adventure map) |
 | Presenter, discussion, device-free, shared-screen family modes (11, 18) | Phase 8 |
 | Math, reading, language, chess, coding, science, SEL labs (13) | Phase 5 |
-| Learning worlds, avatars, collectibles (14, 15) | Done (Phase 6): badges, player pictures with frames, missions and a collection page; four journey worlds. Kept on the device; with child profiles in Phase 7 |
-| Family ecosystem, parent dashboards (16) | Site (grown-ups page, reports); Phase 7 |
-| Teacher and classroom management (17) | Site (teacher's room, class codes, teaching log); Phase 7 |
+| Learning worlds, avatars, collectibles (14, 15) | Done (Phase 6): badges, player pictures with frames, missions and a collection page; four journey worlds. Kept on the device, or with the learner's profile (Phase 7) |
+| Family ecosystem, parent dashboards (16) | Site (grown-ups page, reports); live quiz results in the gradebook (Phase 7) |
+| Teacher and classroom management (17) | Site (teacher's room, class codes, teaching log); team libraries and learners' live results (Phase 7); a roster per game is a Phase 7 leftover |
 | Custom branding (21) | Phase 8 |
 | Admin panel, moderation, monitoring (27) | Phase 9 |
 | Load, accessibility, mobile and security testing (10, 23, 26) | Phase 10 (keyboard use and reduced motion are respected now) |

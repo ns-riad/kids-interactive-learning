@@ -3,6 +3,7 @@ import { Fragment, useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Avatar } from '../components/Avatar'
 import { GradeBadge } from '../components/GradeBadge'
+import { LiveResults } from '../components/LiveResults'
 import { Page } from '../components/Page'
 import { QuizHistory } from '../components/QuizHistory'
 import { modules } from '../content/activities'
@@ -67,7 +68,7 @@ export function Gradebook() {
           {N(points)}
         </Tile>
       </section>
-      {profile && quizzes.length === 0 && pre.rounds === 0 && (
+      {profile && quizzes.length === 0 && pre.rounds === 0 && !kid.live?.length && (
         <p className="mt-4 rounded-3xl bg-white p-4 text-lg shadow">
           {L(
             `${profile.name || 'শিক্ষার্থী'} এখনো কোনো কুইজ খেলেনি। কুইজ খেললে এখানে প্রতিটি পাঠের গ্রেড দেখা যাবে।`,
@@ -75,6 +76,8 @@ export function Gradebook() {
           )}
         </p>
       )}
+
+      {kid.live && kid.live.length > 0 && <LiveResults live={kid.live} />}
 
       {showPre && (
         <section className="mt-6 overflow-hidden rounded-[2rem] bg-white shadow">

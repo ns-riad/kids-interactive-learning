@@ -4,7 +4,7 @@
  * Skipped by plain `npm test` (no emulator there).
  */
 import { assertFails, assertSucceeds, initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/rules-unit-testing'
-import { doc, getDoc, serverTimestamp, setDoc, Timestamp, updateDoc, writeBatch } from 'firebase/firestore'
+import { arrayRemove, arrayUnion, collection, deleteDoc, deleteField, doc, getDoc, getDocs, query, serverTimestamp, setDoc, Timestamp, updateDoc, where, writeBatch } from 'firebase/firestore'
 import { readFileSync } from 'node:fs'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
@@ -333,6 +333,63 @@ d('live quiz rules', () => {
       await assertSucceeds(setDoc(doc(teacher(), 'games/h1'), { ...base, closesAt: Timestamp.fromMillis(Date.now() + 7 * 86_400_000) }))
       await assertFails(setDoc(doc(teacher(), 'games/h2'), { ...base, closesAt: Timestamp.fromMillis(Date.now() + 30 * 86_400_000) }))
       await assertFails(setDoc(doc(teacher(), 'games/h3'), { ...base }))
+    })
+  })
+
+  describe('team libraries', () => {
+    const CODE = 'ABCD2345'
+    const lib = (db: ReturnType<typeof teacher>) => doc(db, 'libraries', CODE)
+    const item = (db: ReturnType<typeof teacher>, id = 'q1') => doc(db, 'libraries', CODE, 'quizzes', id)
+    const makeLib = (db = teacher('owner')) => setDoc(lib(db), { ownerUid: 'owner', ownerName: 'Dr Owner', name: 'Logic lab', memberUids: ['owner'], memberNames: { owner: 'Dr Owner' }, createdAt: 1 })
+    const share = (uid: string, id = 'q1', over: Record<string, unknown> = {}) =>
+      setDoc(item(teacher(uid), id), { authorUid: uid, authorName: uid, title: 'Gates', count: 3, sharedAt: 2, quiz: { id, title: 'Gates', questions: [] }, ...over })
+    const join = (uid: string) => updateDoc(lib(teacher(uid)), { memberUids: arrayUnion(uid), [`memberNames.${uid}`]: uid })
+
+    it('lets a grown-up make a library with a proper code, only as its owner and only member', async () => {
+      await assertSucceeds(makeLib())
+      await assertFails(setDoc(doc(teacher('owner'), 'libraries', 'abc'), { ownerUid: 'owner', ownerName: '', name: 'x', memberUids: ['owner'], memberNames: {}, createdAt: 1 }))
+      await assertFails(setDoc(doc(teacher('x'), 'libraries', 'WXYZ2345'), { ownerUid: 'x', ownerName: '', name: 'x', memberUids: ['x', 'y'], memberNames: {}, createdAt: 1 }))
+      await assertFails(setDoc(doc(teacher('x'), 'libraries', 'WXYZ2346'), { ownerUid: 'someone', ownerName: '', name: 'x', memberUids: ['x'], memberNames: {}, createdAt: 1 }))
+      await assertFails(setDoc(doc(anon('kid'), 'libraries', 'WXYZ2347'), { ownerUid: 'kid', ownerName: '', name: 'x', memberUids: ['kid'], memberNames: {}, createdAt: 1 }))
+    })
+
+    it('lets a colleague who knows the code join, adding only themselves', async () => {
+      await makeLib()
+      await assertSucceeds(getDoc(lib(teacher('colleague'))))
+      await assertFails(getDoc(lib(anon('kid'))))
+      await assertFails(updateDoc(lib(teacher('colleague')), { memberUids: arrayUnion('colleague', 'friend') }))
+      await assertFails(updateDoc(lib(teacher('colleague')), { name: 'Mine now' }))
+      await assertFails(updateDoc(lib(teacher('colleague')), { memberUids: arrayUnion('colleague'), [`memberNames.colleague`]: 'C', [`memberNames.owner`]: 'Hacked' }))
+      await assertSucceeds(join('colleague'))
+      await assertSucceeds(getDocs(query(collection(teacher('colleague'), 'libraries'), where('memberUids', 'array-contains', 'colleague'))))
+      await assertFails(getDocs(query(collection(teacher('stranger'), 'libraries'), where('memberUids', 'array-contains', 'colleague'))))
+      // Leaving takes only yourself out; the owner cannot leave, but renames and removes members.
+      await assertFails(updateDoc(lib(teacher('colleague')), { memberUids: arrayRemove('owner') }))
+      await assertSucceeds(updateDoc(lib(teacher('colleague')), { memberUids: arrayRemove('colleague'), [`memberNames.colleague`]: deleteField() }))
+      await assertSucceeds(join('colleague'))
+      await assertSucceeds(updateDoc(lib(teacher('owner')), { name: 'Digital logic lab' }))
+      await assertFails(updateDoc(lib(teacher('owner')), { memberUids: arrayUnion('friend') }))
+      await assertFails(updateDoc(lib(teacher('owner')), { memberUids: arrayRemove('owner') }))
+      await assertSucceeds(updateDoc(lib(teacher('owner')), { memberUids: arrayRemove('colleague'), [`memberNames.colleague`]: deleteField() }))
+      await assertFails(deleteDoc(lib(teacher('colleague'))))
+      await assertSucceeds(deleteDoc(lib(teacher('owner'))))
+    })
+
+    it('lets members share and read quizzes; each changes only their own, the owner may take any down', async () => {
+      await makeLib()
+      await join('colleague')
+      await assertSucceeds(share('colleague'))
+      await assertFails(share('stranger', 'q2'))
+      await assertSucceeds(getDoc(item(teacher('owner'))))
+      await assertFails(getDoc(item(teacher('stranger'))))
+      await assertFails(getDoc(item(anon('kid'))))
+      await assertFails(share('owner', 'q1'))
+      await assertFails(share('colleague', 'q3', { authorUid: 'owner' }))
+      await assertFails(share('colleague', 'q4', { extra: true }))
+      await assertSucceeds(share('colleague', 'q1', { title: 'Gates v2' }))
+      await assertSucceeds(share('owner', 'q5'))
+      await assertFails(deleteDoc(item(teacher('colleague'), 'q5')))
+      await assertSucceeds(deleteDoc(item(teacher('owner'), 'q1')))
     })
   })
 
