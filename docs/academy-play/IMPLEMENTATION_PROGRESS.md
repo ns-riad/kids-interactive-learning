@@ -585,11 +585,17 @@ show as two even tiles from one shared `ScoreCard` in `src/play/components/ui.ts
 
 ## Next
 
-Phase 10 leftovers: scoring on a server (Blaze plan, owner), real phones and screen readers (owner), App Check and
-clean-up of old games, the site's main bundle. Phase 9 leftovers: a school or department view across teachers, ratings and copy
-counts in the public library, several administrators and e-mail on review. Phase 8 leftovers: the owner's decision on a built-in AI helper (paid API
-on a server), voting on brainstormed ideas, more scales, a phone as a presenter remote. Phase 7 leftovers:
-live-quiz questions in the spaced-repetition review, solo practice from a team library, a class roster per game.
-Phase 6 leftover: badges from homework and solo practice. Phase 5 leftovers: a code block on other question
-types, and the other learning labs (reading, language, science, chess, social and emotional learning). See
-`IMPLEMENTATION_PLAN.md`.
+All ten phases are built (2026-12-19). What is left, by what it waits on:
+
+- **The owner, now:** deploy the Firestore rules (Phases 6, 7 and 9 need them in production); test on real phones
+  and tablets with TalkBack and VoiceOver.
+- **The owner's decision on the Blaze plan:** scoring on a server, a built-in AI helper, e-mail when a quiz is
+  reviewed, copy counts in the public library.
+- **Free, ready to build:** App Check and a clean-up of old games; the site's own pages loaded on demand; the
+  admin Content and Leaderboards chips' contrast; live-quiz questions in the spaced-repetition review; badges from
+  homework and solo practice; solo practice from a team library; a class roster per game; voting on brainstormed
+  ideas; more scales; a phone as a presenter remote; a code block on other question types; a fuller maths
+  keyboard; ratings in the public library; a school or department view across teachers.
+- **Larger, later:** the reading, language, science, chess and social learning labs; `/play` as a standalone site.
+
+See `IMPLEMENTATION_PLAN.md`.

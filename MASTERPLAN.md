@@ -4,7 +4,7 @@ The single place to see what this project is, what is done and what comes next.
 **Read this file first before any work**, then the module plan you will work on.
 **Update it in the same change** whenever you finish, start or re-plan something (see section 8, "How to work on this project").
 
-Last updated: 2026-12-19 (Class 5 complete across all six subjects: Bangla, English, Math, Science, Global Studies and Religion audited and enriched to 87 chapters and 870 questions, bringing the catalogue to 24 books, 493 lessons and 4,589 questions; textbook pipeline `npm run book:build` + admin Content section; standalone `npm run book:import` CLI; book page-jump input and Contents link; live quiz number line and code questions; live quiz rewards and worlds; live quiz family and classroom; live quiz presentations and AI; live quiz analytics and administration; live quiz production readiness)
+Last updated: 2026-12-19 (live quiz leftovers grouped by what they wait on; Class 5 complete across all six subjects: Bangla, English, Math, Science, Global Studies and Religion audited and enriched to 87 chapters and 870 questions, bringing the catalogue to 24 books, 493 lessons and 4,589 questions; textbook pipeline `npm run book:build` + admin Content section; standalone `npm run book:import` CLI; book page-jump input and Contents link; live quiz number line and code questions; live quiz rewards and worlds; live quiz family and classroom; live quiz presentations and AI; live quiz analytics and administration; live quiz production readiness)
 
 ---
 
@@ -131,15 +131,19 @@ The owner may reorder this list. Take the top item that is not blocked.
    step-by-step drawing, magic squares. Owned by the Explore work. [explore.md](docs/plans/explore.md)
 5. **Pre-School quiz voice clips** (231 clips, about 7,100 characters): blocked on the ElevenLabs monthly
    quota. Run `npm run voices -- --book=preschool --quiz` when it resets. [voice.md](docs/plans/voice.md)
-6. **Live quiz next**: Phase 10 leftovers: scoring on a server needs the Blaze plan (owner decision); test on real
-   phones with TalkBack and VoiceOver (owner); App Check and a clean-up of old games; load the site's own pages on
-   demand (the main bundle is about 1.7 MB). Phase 9 leftovers: a school or department view across
-   teachers, ratings and copy counts in the public library, several administrators and e-mail on review. Phase 8 leftovers: the owner's
-   decision on a built-in AI helper (a paid API on a server), voting on brainstormed ideas, more scales, a phone
-   as a presenter remote. Phase 7 leftovers: live-quiz
-   questions in the spaced-repetition review, solo practice from a team library, a class roster per game. Phase 6
-   leftover: badges from homework and solo practice. Phase 5 leftovers: a code block on other question types; the
-   reading, language, science, chess and social learning labs.
+6. **Live quiz next**: all ten phases are built. What is left, grouped by what it waits on:
+   **Owner, now:** deploy the rules (item 3), or badges, pictures, team libraries, the public library and long
+   answers are refused in production; test on real phones with TalkBack and VoiceOver.
+   **Owner decision on the Blaze plan** (paid, with a free allowance): scoring on a server, a built-in AI helper,
+   e-mail on review, copy counts in the public library. One decision unlocks all four.
+   **Free, can be built next:** App Check against fake players and a clean-up of old games; load the site's own
+   pages on demand (main bundle about 1.7 MB); the admin Content and Leaderboards chips' contrast; live-quiz
+   questions in the spaced-repetition review; badges from homework and solo practice; solo practice from a
+   team library; a class roster per game; voting on brainstormed ideas; more scales; a phone as a presenter
+   remote; a code block on other question types; a fuller maths keyboard; ratings in the public library; a
+   school or department view across teachers.
+   **Larger, later:** the reading, language, science, chess and social learning labs; running `/play` as a
+   standalone site (the only link to the site's learners is `src/play/learner.ts`).
    Done (2026-12-19): Phase 10 (a load test with up to 300 simulated players, `npm run test:load`; the host
    listens only to the open question, so reveals stay quick; host pages load on demand; an accessibility audit
    of 30 screens with 0 problems, `npm run test:a11y`, with deeper colours and a spoken announcement on the

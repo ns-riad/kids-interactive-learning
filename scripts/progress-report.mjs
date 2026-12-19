@@ -75,7 +75,12 @@ const nextUp = [...(master.match(/## \d+\. Next up[^\n]*\n([\s\S]*?)\n## /) ?? [
   title: m[1].replace(/:$/, ''),
   body: m[2].replace(/\s+/g, ' ').trim(),
 }))
-const milestones = [...read('docs/HISTORY.md').matchAll(/^\| (\d{4}-\d\d-\d\d) \| ([^|`]+?) \|$/gm)].map((m) => ({ date: m[1], text: m[2].trim() }))
+// Only the Milestones table (the commit list below it has three columns). Backticks are kept as code.
+const milestones = [
+  ...read('docs/HISTORY.md')
+    .split('## All commits')[0]
+    .matchAll(/^\| (\d{4}-\d\d-\d\d) \| ([^|]+?) \|$/gm),
+].map((m) => ({ date: m[1], text: m[2].trim() }))
 
 // ---------- content counted from the code ----------
 const { books, lessonsOf } = await import(join(ROOT, 'src/content/curriculum/index.ts'))
