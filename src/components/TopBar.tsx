@@ -1,22 +1,22 @@
-import { ArrowLeft, Star } from 'lucide-react'
-import { useEffect, useRef } from 'react'
+import { ArrowLeft, Palette } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { useKid, useProfile, useStore } from '../lib/progress/ProgressContext'
-import { totalStars } from '../lib/progress/ProgressStore'
+import { useProfile, useProgress, useStore } from '../lib/progress/ProgressContext'
 import { useT } from '../i18n/useT'
-import { toBnDigits } from '../content/numbers'
+import { getThemeMeta } from '../lib/themes'
 import { stopSpeaking } from '../lib/speech'
 import { Avatar } from './Avatar'
+import { ThemePicker } from './ThemePicker'
 
 const logo = `${import.meta.env.BASE_URL}favicon.svg`
 
 export function TopBar({ title, backTo }: { title?: string; backTo?: string }) {
-  const kid = useKid()
   const profile = useProfile()
   const store = useStore()
-  const { t, lang } = useT()
+  const { t, lang, L } = useT()
   const navigate = useNavigate()
-  const stars = totalStars(kid)
+  const activeTheme = getThemeMeta(useProgress().settings.theme)
+  const [themesOpen, setThemesOpen] = useState(false)
   const nested = backTo !== undefined
   const ref = useRef<HTMLElement>(null)
 
@@ -32,6 +32,7 @@ export function TopBar({ title, backTo }: { title?: string; backTo?: string }) {
   }, [])
 
   return (
+    <>
     <header ref={ref} data-drop-pad="5" className="drop-nav sticky top-0 z-20 flex items-center gap-1.5 bg-cream/85 px-3 py-2 backdrop-blur sm:gap-2 sm:px-6">
       {nested && (
         <button
@@ -60,15 +61,17 @@ export function TopBar({ title, backTo }: { title?: string; backTo?: string }) {
           <Avatar profile={profile} size={48} className="transition-transform hover:scale-110" />
         </Link>
       )}
-      <Link
-        to="/achievements"
-        className="lift flex h-12 shrink-0 items-center gap-1.5 rounded-full bg-sun px-3 text-xl font-bold shadow sm:px-4"
-        aria-label={`${lang === 'bn' ? toBnDigits(stars) : stars} ${t('stars')}`}
-        title={t('stickers')}
+      <button
+        type="button"
+        onClick={() => setThemesOpen(true)}
+        className="lift flex h-12 shrink-0 items-center gap-2 rounded-full bg-white px-3 text-base font-bold shadow sm:px-4"
+        aria-label={L('থিম বদলাও', 'Change theme')}
+        title={L('থিম গ্যালারি', 'Theme gallery')}
       >
-        <Star size={22} fill="#fff" stroke="#e8a400" strokeWidth={2} />
-        {lang === 'bn' ? toBnDigits(stars) : stars}
-      </Link>
+        <Palette size={20} className="text-tiger" />
+        <span className="h-3.5 w-3.5 rounded-full border border-ink/20" style={{ backgroundColor: activeTheme.themeColor }} aria-hidden />
+        <span className="hidden sm:inline">{L('থিম', 'Theme')}</span>
+      </button>
       <button
         onClick={() => store.updateSettings({ uiLang: lang === 'bn' ? 'en' : 'bn' })}
         className="lift h-12 shrink-0 rounded-full bg-white px-4 text-lg font-bold shadow"
@@ -78,5 +81,7 @@ export function TopBar({ title, backTo }: { title?: string; backTo?: string }) {
         {lang === 'bn' ? 'EN' : 'বাং'}
       </button>
     </header>
+    {themesOpen && <ThemePicker onClose={() => setThemesOpen(false)} />}
+    </>
   )
 }

@@ -101,7 +101,7 @@
     margin: 0;
     padding: 1rem 1rem 0.5rem;
     border-radius: 1.5rem 1.5rem 0 0;
-    background: white;
+    background: var(--surface-card, white);
   }
   .lesson-reader .lesson-progress p {
     margin: 0.5rem 0 0;
@@ -118,7 +118,7 @@
     gap: 0.5rem;
     padding: 0.5rem 1rem 1rem;
     border-radius: 0 0 1.5rem 1.5rem;
-    background: white;
+    background: var(--surface-card, white);
     box-shadow: 0 6px 12px -6px rgb(43 26 16 / 0.18);
   }
   .book-controls > div:first-child {
@@ -165,7 +165,7 @@
     margin-top: 0.75rem;
     padding: 1rem;
     border-radius: 1.5rem;
-    background: white;
+    background: var(--surface-card, white);
     box-shadow: 0 4px 12px rgb(43 26 16 / 0.1);
   }
   .reader-jumps :is(button, a) {
@@ -205,7 +205,7 @@
     margin-top: 0.75rem;
     padding: 1rem;
     border-radius: 1.5rem;
-    background: white;
+    background: var(--surface-card, white);
     box-shadow: 0 4px 12px rgb(43 26 16 / 0.1);
   }
   .drawing-row {
@@ -404,7 +404,7 @@
     gap: 0.5rem 0.25rem;
     padding: 0.75rem;
     border-radius: 1.25rem;
-    background: white;
+    background: var(--surface-card, white);
     box-shadow: 0 6px 18px rgb(43 26 16 / 0.18);
   }
   .drawing-palette[data-open='true'] {

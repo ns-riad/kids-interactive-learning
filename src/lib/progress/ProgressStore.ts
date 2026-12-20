@@ -2,6 +2,7 @@ import type { ClassNo } from '../../content/curriculum/types'
 import type { Card, Streak } from '../srs'
 import type { AgeBand, Lang } from '../types'
 import type { RatingState } from '../rating/learner'
+import type { ThemeId } from '../themes'
 
 /**
  * Everything the app remembers. Several children can learn on one device; each has a
@@ -157,6 +158,7 @@ export type KidProgress = {
 
 export type Settings = {
   uiLang: Lang
+  theme?: ThemeId
   ageBand: AgeBand | null
   /** Minutes before a gentle "time for a break" screen; 0 = off. */
   breakMinutes: number
@@ -224,7 +226,7 @@ export const emptyKid = (): KidProgress => ({
   log: [],
 })
 
-export const defaultSettings = (): Settings => ({ uiLang: 'bn', ageBand: null, breakMinutes: 20, openAllLessons: false, openAllGameLevels: false })
+export const defaultSettings = (): Settings => ({ uiLang: 'bn', theme: 'classic', ageBand: null, breakMinutes: 20, openAllLessons: false, openAllGameLevels: false })
 
 export const emptyProgress = (): ProgressData => ({
   version: 2,

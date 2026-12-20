@@ -34,6 +34,84 @@
   --color-grape-deep: #6c40ec;
 }
 
+:root {
+  --surface-card: #ffffff;
+  --bg-glow-1: #fff1c9;
+  --bg-glow-2: #ffe3d3;
+}
+
+html[data-theme='burgundy'] {
+  --color-cream: #faf3f5;
+  --color-sun: #e6c27a;
+  --color-tiger: #7d203a;
+  --color-leaf: #4e7a65;
+  --color-sky: #5a708c;
+  --color-berry: #a8445c;
+  --color-grape: #6e4e7a;
+  --color-ink: #2d141c;
+  --color-tiger-deep: #5c1328;
+  --color-sky-deep: #3f526b;
+  --color-leaf-deep: #375949;
+  --color-berry-deep: #802c40;
+  --color-grape-deep: #503559;
+  --bg-glow-1: #f2dfe5;
+  --bg-glow-2: #f5e8dc;
+}
+
+html[data-theme='sage'] {
+  --color-cream: #f3f7f4;
+  --color-sun: #e0c37b;
+  --color-tiger: #4a7c59;
+  --color-leaf: #3b6e52;
+  --color-sky: #4f7d82;
+  --color-berry: #a6635b;
+  --color-grape: #68668a;
+  --color-ink: #1a2920;
+  --color-tiger-deep: #34593f;
+  --color-sky-deep: #36595e;
+  --color-leaf-deep: #284f3a;
+  --color-berry-deep: #7d453e;
+  --color-grape-deep: #494766;
+  --bg-glow-1: #e1ece4;
+  --bg-glow-2: #eef0e1;
+}
+
+html[data-theme='teal'] {
+  --color-cream: #f1f7f8;
+  --color-sun: #e0be79;
+  --color-tiger: #1e6b75;
+  --color-leaf: #377a6b;
+  --color-sky: #3d6c8f;
+  --color-berry: #b05f56;
+  --color-grape: #575b8c;
+  --color-ink: #13272b;
+  --color-tiger-deep: #134c54;
+  --color-sky-deep: #294d69;
+  --color-leaf-deep: #24574b;
+  --color-berry-deep: #85413a;
+  --color-grape-deep: #3d4069;
+  --bg-glow-1: #dcecf0;
+  --bg-glow-2: #e3ecf2;
+}
+
+html[data-theme='plum'] {
+  --color-cream: #f5f2f9;
+  --color-sun: #e2c178;
+  --color-tiger: #5e428a;
+  --color-leaf: #467a6d;
+  --color-sky: #4f6b99;
+  --color-berry: #9e496b;
+  --color-grape: #7352a3;
+  --color-ink: #221633;
+  --color-tiger-deep: #422c66;
+  --color-sky-deep: #354b70;
+  --color-leaf-deep: #2f574d;
+  --color-berry-deep: #75304c;
+  --color-grape-deep: #52377a;
+  --bg-glow-1: #e7dff2;
+  --bg-glow-2: #efe3ec;
+}
+
 html,
 body,
 #root {
@@ -50,7 +128,7 @@ body {
   margin: 0;
   font-family: var(--font-kid);
   color: var(--color-ink);
-  background: radial-gradient(circle at 10% 0%, #fff1c9 0, transparent 40%), radial-gradient(circle at 100% 100%, #ffe3d3 0, transparent 45%), var(--color-cream);
+  background: radial-gradient(circle at 10% 0%, var(--bg-glow-1) 0, transparent 40%), radial-gradient(circle at 100% 100%, var(--bg-glow-2) 0, transparent 45%), var(--color-cream);
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior: none;
 }
