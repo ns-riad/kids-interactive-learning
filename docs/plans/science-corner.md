@@ -1,6 +1,6 @@
 # Science corner: animated experiments, home experiments and a virtual lab
 
-Part of the [master plan](../../MASTERPLAN.md). Status: **planned, not started** (owner's idea, 2026-12-19; "the
+Part of the [master plan](../../MASTERPLAN.md). Status: **phase 0 done** (2026-12-19: [science-inventory.md](science-inventory.md)); phase 1 is next (owner's idea, 2026-12-19; "the
 huge next step"). This file is written so that any developer or coding assistant can build it phase by phase
 without the original discussion. Tick the checkboxes in section 10 as work is done, and update MASTERPLAN.md and
 docs/HISTORY.md in the same change. Read [learning-rating.md](learning-rating.md) first: science becomes a branch
@@ -68,6 +68,10 @@ in the text: seed germination with three seeds in different conditions (Class 4)
 cards in a line (Class 5). Expect about 15 to 25 per class.
 
 Then pick, per class, 6 book experiments for phase 1 and 3 extra experiments for phase 4.
+
+Done 2026-12-19: [science-inventory.md](science-inventory.md) lists 48 experiments and observations (17, 16
+and 15) and every other activity box as Explain only, with the phase 1 and phase 4 picks. It also adds three lab
+models to section 6 for phase 6: `soil`, `friction` and `lever`.
 
 ## 5. Content model
 
@@ -174,7 +178,7 @@ experiment, and the source page linked from the experiment.
 
 | Phase | Work | Done when |
 |---|---|---|
-| [ ] 0 | Inventory of every experiment in the Class 3 to 5 Science books (section 4) | `science-inventory.md` lists them with page numbers and the chosen form |
+| [x] 0 | Inventory of every experiment in the Class 3 to 5 Science books (section 4) | `science-inventory.md` lists them with page numbers and the chosen form |
 | [ ] 1 | Content model, `#/science`, the 5E page with Watch (step animations) and Explain questions for 6 book experiments per class | 18 experiments watchable on a phone in both languages |
 | [ ] 2 | Try at home: steps, safety, the later "what happened?" record, notebook | A home experiment recorded and shown in the notebook |
 | [ ] 3 | Virtual lab engine with the float and circuit models, then light, magnet and growth | Children set up and run 5 lab types with fair-test questions; axe-core clean |

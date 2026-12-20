@@ -4,7 +4,7 @@ The single place to see what this project is, what is done and what comes next.
 **Read this file first before any work**, then the module plan you will work on.
 **Update it in the same change** whenever you finish, start or re-plan something (see section 8, "How to work on this project").
 
-Last updated: 2026-12-19 (learning rating phases 3 and 4: nightly fair-play check with an admin list, rating chip on results, rank-up toast, weekly rating challenge medal; live leaderboard with the Khelaghor Learning Rating: Glicko-2 skill, OECD composite progress, textbook and Creative zone branches weighted by class, updated as learners play; plans for story books and the Science corner; finished plans moved to docs/archive; version 2.0 released: the plan is complete and the live quiz is finished; What's new grouped by version, then date; Class 5 complete across all six subjects: Bangla, English, Math, Science, Global Studies and Religion audited and enriched to 87 chapters and 870 questions, bringing the catalogue to 24 books, 493 lessons and 4,589 questions; textbook pipeline `npm run book:build` + admin Content section; standalone `npm run book:import` CLI; book page-jump input and Contents link; live quiz number line and code questions; live quiz rewards and worlds; live quiz family and classroom; live quiz presentations and AI; live quiz analytics and administration; live quiz production readiness)
+Last updated: 2026-12-19 (Science corner phase 0: inventory of every activity in the Class 3 to 5 Science books with the phase 1 and phase 4 picks; update notice without the sparkle icon; learning rating phases 3 and 4: nightly fair-play check with an admin list, rating chip on results, rank-up toast, weekly rating challenge medal; live leaderboard with the Khelaghor Learning Rating: Glicko-2 skill, OECD composite progress, textbook and Creative zone branches weighted by class, updated as learners play; plans for story books and the Science corner; finished plans moved to docs/archive; version 2.0 released: the plan is complete and the live quiz is finished; What's new grouped by version, then date; Class 5 complete across all six subjects: Bangla, English, Math, Science, Global Studies and Religion audited and enriched to 87 chapters and 870 questions, bringing the catalogue to 24 books, 493 lessons and 4,589 questions; textbook pipeline `npm run book:build` + admin Content section; standalone `npm run book:import` CLI; book page-jump input and Contents link; live quiz number line and code questions; live quiz rewards and worlds; live quiz family and classroom; live quiz presentations and AI; live quiz analytics and administration; live quiz production readiness)
 
 **Version 2.0** (released 2026-12-19): everything this plan set out to build is built, and the content is in
 place (24 textbooks with a quiz in every lesson, Pre-School, the Creative zone, accounts, drawing, rewards and the
@@ -77,7 +77,9 @@ Khelaghor Kids
 │   ├── Phase 4: rating chip, rank-up toast, weekly medal .. [x]
 │   └── Phase 5: reading and science branches ............. [ ]
 ├── Story books (reading corner, future) .................. [ ]  docs/plans/storybooks.md
-├── Science corner (experiments and virtual lab, future) .. [ ]  docs/plans/science-corner.md
+├── Science corner (experiments and virtual lab) .......... [ ]  docs/plans/science-corner.md
+│   ├── Phase 0: inventory of the Class 3 to 5 books ...... [x]  docs/plans/science-inventory.md
+│   └── Phase 1: Watch and Explain, 6 per class ........... [ ]
 └── Live quiz (Kahoot-style, /play) ....................... [x]  docs/archive/academy-play/IMPLEMENTATION_PLAN.md
     ├── Phase 1: live game, reports, exports .............. [x]  docs/archive/academy-play/IMPLEMENTATION_PROGRESS.md
     ├── Phase 2b: six more question types ................. [x]
@@ -162,8 +164,10 @@ Version 2.1 work: improvements and content, no new modules. The owner may reorde
    the rating card on Achievements. They need item 3's deploy (the new `rating_checks` rule). Phase 5 (reading and
    science branches) waits for the story books and the Science corner.
    [learning-rating.md](docs/plans/learning-rating.md#12-phases-and-checks)
-5. **Science corner, phase 0**: the inventory of every experiment in the Class 3 to 5 Science books, then phase 1
-   (step-by-step animations with predict, observe, explain). The virtual lab is phase 3.
+5. **Science corner**: phase 0 is done (2026-12-19): [science-inventory.md](docs/plans/science-inventory.md)
+   lists every activity in the three books with page numbers and forms, and picks 6 book experiments per class
+   for phase 1 and 3 extra ones for phase 4. Next is phase 1 (step-by-step animations with predict, observe,
+   explain) for those 18. The virtual lab is phase 3.
    [science-corner.md](docs/plans/science-corner.md)
 6. **Story books, phase 1**: content model, import script and the first 20 openly licensed books.
    [storybooks.md](docs/plans/storybooks.md)
