@@ -11,6 +11,15 @@ export type Release = { version: string; date: string; title: Bi; summary: Bi; n
 const v2Notes: ReleaseNote[] = [
   {
     date: '2026-12-19',
+    title: { en: 'Always the newest version', bn: 'সবসময় নতুন সংস্করণ' },
+    body: {
+      en: 'A tab left open now finds out when Khelaghor is updated and shows a notice with an Update button, so no one keeps using an old copy. It never interrupts a quiz: going back home updates it too.',
+      bn: 'খোলা রাখা ট্যাব এখন খেলাঘর হালনাগাদ হলে জানতে পারে, আর হালনাগাদ বোতামসহ একটি বার্তা দেখায়, তাই কেউ পুরনো সংস্করণে আটকে থাকে না। কুইজের মাঝে কখনো থামায় না: হোমে ফিরলেও হালনাগাদ হয়ে যায়।',
+    },
+    to: '/whats-new',
+  },
+  {
+    date: '2026-12-19',
     title: { en: 'Tangram accepts every right answer, with Undo', bn: 'ট্যানগ্রামে যেকোনো সঠিক সমাধান, সাথে ফেরাও' },
     body: {
       en: 'Many shadows can be filled in more than one way, and now every way that fills the shadow counts. Turn and flip each piece the right way yourself, then tap where it goes and it snaps into place. Tap a placed piece or press Undo to take it back. Small, medium and large triangles now show at their true size in the tray.',

@@ -72,11 +72,28 @@ export function importOrReload<T>(load: () => Promise<T>): Promise<T> {
 }
 
 let newVersionActive = false
+const listeners = new Set<() => void>()
+
+/** Has a newer version taken over since this page loaded? (For the update notice, with `subscribeNewVersion`.) */
+export const isNewVersionReady = () => newVersionActive
+export function subscribeNewVersion(cb: () => void) {
+  listeners.add(cb)
+  return () => void listeners.delete(cb)
+}
+
+/** The child or grown-up pressed Update now: open the new version. */
+export function updateNow() {
+  if (!reloading) void reload()
+}
+
+/** How often an open, visible page asks whether a new version was published. */
+const CHECK_MS = 10 * 60_000
 
 /**
  * The service worker takes over as soon as a new version is published (autoUpdate), but a page already open keeps
- * running the old code. This notes when that happens and, on pages where nothing can be lost (`safeNow`), reloads
- * into the new version at once. A page opened before the update can also check later with `reloadIfNewVersion`.
+ * running the old code. When that happens the page shows the update notice (UpdateBanner), and on pages where
+ * nothing can be lost (`safeNow`) it reloads into the new version at once, or as soon as the child moves to one.
+ * Open pages look for a new version every 10 minutes, when they come back to the screen and when back online.
  */
 export function watchNewVersion(safeNow: () => boolean) {
   const sw = typeof navigator !== 'undefined' ? navigator.serviceWorker : undefined
@@ -84,14 +101,23 @@ export function watchNewVersion(safeNow: () => boolean) {
   // The very first install also takes control; only a change from an earlier version counts.
   const hadController = !!sw.controller
   sw.addEventListener('controllerchange', () => {
-    if (!hadController) return
+    if (!hadController || newVersionActive) return
     newVersionActive = true
+    listeners.forEach((cb) => cb())
     if (safeNow()) reloadForNewVersion()
   })
-  // Look for a new version whenever the app comes back to the screen (a phone app resumed from the background).
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') void sw.getRegistration().then((r) => r?.update().catch(() => {}))
+  // Moving to a page where nothing can be lost (such as home) opens the new version by itself.
+  window.addEventListener('hashchange', () => {
+    if (newVersionActive && safeNow()) reloadForNewVersion()
   })
+  const check = () => void sw.getRegistration().then((r) => r?.update().catch(() => {}))
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') check()
+  })
+  window.addEventListener('online', check)
+  window.setInterval(() => {
+    if (document.visibilityState === 'visible' && navigator.onLine) check()
+  }, CHECK_MS)
 }
 
 /** On a page where a reload loses nothing: move to a new version that took over after this page loaded. */

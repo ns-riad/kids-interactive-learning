@@ -205,6 +205,12 @@ Version 2.1 work: improvements and content, no new modules. The owner may reorde
   small script in `index.html` does the same if the main code file is missing (a stale cached page). Any other
   page error shows a friendly Reload / Home card (`src/components/PageGuard.tsx`), and the live quiz shows
   "Opening…" while it downloads. Checked by publishing a second build while an old page was open.
+- [x] Every release reaches open tabs (2026-12-19). Open pages look for a new version every 10 minutes, when they
+  come back to the screen and when back online. Once a new version has taken over, every page shows a notice
+  ("A new version of Khelaghor is ready", Update; `src/components/UpdateBanner.tsx`) that stays until the page is
+  updated. It never reloads in the middle of a quiz or drawing by itself; home and the live quiz start and join
+  pages update at once, and moving to one of them updates too. Checked with a production build: a changed
+  service worker under an open page showed the notice, and both Update and going home opened the new version.
 - [x] Responsive layouts checked on phone (390 px), tablet and desktop (1280 px) in both languages.
 - [x] UI consistency round (2026-12-17): learners can be in any class up to Class 5 (all six Class 3 and all six Class 4 books are now available; Class 5 books come
   later); even grids for class, picture and colour choices; Gradebook learner dropdown and two-line subject

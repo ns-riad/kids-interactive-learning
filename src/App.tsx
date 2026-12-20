@@ -37,6 +37,7 @@ import { StudentHome } from './pages/StudentHome'
 import type { Lang } from './lib/types'
 import ThinkingRoutes from './thinking/ThinkingRoutes'
 import { PageGuard, PageLoading } from './components/PageGuard'
+import { UpdateBanner } from './components/UpdateBanner'
 import { Leaderboards } from './pages/Leaderboards'
 import { RatingMethod } from './pages/RatingMethod'
 import { importOrReload } from './lib/newVersion'
@@ -89,6 +90,7 @@ export default function App() {
         <BreakReminder />
         <ScrollToTop />
         <TeachingBar />
+        <UpdateBanner />
         <PageGuard>
           <Routes>
             <Route path="/" element={<StudentHome />} />
