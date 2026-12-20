@@ -142,39 +142,91 @@ export function MoonPhases({ s, L }: SceneProps) {
   const pos = n(s, 'pos')
   const lit = on(s, 'lit')
   const angle = pos * 90
-  const ex = 180
+  const ex = 176
   const ey = 104
-  // The lit half of the Moon, as seen from Earth, for each position.
-  const views = ['', 'M296 26 A18 18 0 0 1 296 62 Z', 'M296 26 A18 18 0 0 1 296 62 A18 18 0 0 1 296 26 Z', 'M296 26 A18 18 0 0 0 296 62 Z']
+  const er = 22
+  // The lit half of the Moon, as seen from Earth, aligned to the preview circle (cx=290, cy=32, r=16).
+  const views = [
+    '',
+    'M290 16 A16 16 0 0 1 290 48 Z',
+    'M290 16 A16 16 0 0 1 290 48 A16 16 0 0 1 290 16 Z',
+    'M290 16 A16 16 0 0 0 290 48 Z',
+  ]
   return (
     <g>
-      <rect x={0} y={0} width={320} height={200} fill="#1f2547" />
-      <circle cx={-10} cy={104} r={44} fill={C.sun} />
+      <defs>
+        <radialGradient id="sci-sun-glow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#fff4b8" />
+          <stop offset="65%" stopColor="#ffcf4a" />
+          <stop offset="100%" stopColor="#f59e0b" />
+        </radialGradient>
+        <radialGradient id="sci-earth-ocean" cx="30%" cy="35%" r="72%">
+          <stop offset="0%" stopColor="#66c7ff" />
+          <stop offset="52%" stopColor="#1e74c4" />
+          <stop offset="100%" stopColor="#0a2952" />
+        </radialGradient>
+        <linearGradient id="sci-earth-night" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stopColor="#061229" stopOpacity={0} />
+          <stop offset="48%" stopColor="#061229" stopOpacity={0.08} />
+          <stop offset="68%" stopColor="#061229" stopOpacity={0.55} />
+          <stop offset="100%" stopColor="#040b1a" stopOpacity={0.85} />
+        </linearGradient>
+        <clipPath id="sci-earth-clip">
+          <circle cx={ex} cy={ey} r={er} />
+        </clipPath>
+      </defs>
+      <rect x={0} y={0} width={320} height={200} fill="#181f3d" />
+      {[
+        [68, 22],
+        [102, 40],
+        [136, 18],
+        [232, 24],
+        [258, 174],
+        [92, 168],
+        [224, 158],
+        [142, 182],
+      ].map(([sx, sy], i) => (
+        <circle key={i} cx={sx} cy={sy} r={i % 2 === 0 ? 1.2 : 0.9} fill="#dce6ff" opacity={0.65} />
+      ))}
+      <circle cx={-8} cy={104} r={44} fill="url(#sci-sun-glow)" />
       {[70, 104, 138].map((y) => (
         <line key={y} x1={40} y1={y} x2={70} y2={y} stroke={C.sun} strokeWidth={2} strokeDasharray="4 4" />
       ))}
-      <Label x={20} y={176}>
+      <Label x={22} y={176} color="#ffe599" halo={false}>
         {L('সূর্য', 'Sun')}
       </Label>
-      <circle cx={ex} cy={ey} r={70} fill="none" stroke="#8790c0" strokeDasharray="3 5" />
-      <circle cx={ex} cy={ey} r={16} fill={C.sky} />
-      <path d={`M${ex - 8} ${ey - 9} q8 2 6 10 q-6 4 -10 -2 Z M${ex + 4} ${ey + 4} q6 -2 8 4 q-4 6 -8 2 Z`} fill={C.leaf} />
-      <Label x={ex} y={ey + 32}>
+      <circle cx={ex} cy={ey} r={70} fill="none" stroke="#8790c0" strokeOpacity={0.7} strokeDasharray="3 5" />
+      {/* 3D shaded Earth with continents, clouds, atmosphere rim, and day/night terminator */}
+      <circle cx={ex} cy={ey} r={er + 2.5} fill="#70c4ff" fillOpacity={0.18} />
+      <circle cx={ex} cy={ey} r={er} fill="url(#sci-earth-ocean)" />
+      <g clipPath="url(#sci-earth-clip)">
+        <path
+          d={`M${ex - 16} ${ey - 15} q10 -2 12 7 q3 8 -4 12 q-8 3 -11 -4 q-3 -8 3 -15 Z M${ex + 2} ${ey - 12} q11 1 14 9 q2 6 -6 9 q-7 2 -10 -5 q-2 -8 2 -13 Z M${ex + 4} ${ey + 6} q9 -2 11 7 q-3 9 -10 8 q-5 -4 -1 -15 Z`}
+          fill="#49ad68"
+        />
+        <path d={`M${ex - 12} ${ey - 7} q12 -3 20 1 M${ex - 6} ${ey + 9} q14 -2 22 2`} stroke="#ffffff" strokeWidth={2.5} strokeOpacity={0.45} strokeLinecap="round" fill="none" />
+        <circle cx={ex} cy={ey} r={er} fill="url(#sci-earth-night)" />
+      </g>
+      <circle cx={ex} cy={ey} r={er} fill="none" stroke="#8cd4ff" strokeOpacity={0.45} strokeWidth={1} />
+      <Label x={ex} y={ey + 36} color="#dbeafe" halo={false}>
         {L('পৃথিবী', 'Earth')}
       </Label>
       <Shift rot={angle} ox={ex} oy={ey}>
         <Shift rot={-angle} ox={ex - 70} oy={ey}>
-          <circle cx={ex - 70} cy={ey} r={10} fill="#5b6078" />
+          <circle cx={ex - 70} cy={ey} r={10} fill="#5b6078" stroke="#9aa3c7" strokeWidth={0.8} />
           <path d={`M${ex - 70} ${ey - 10} A10 10 0 0 0 ${ex - 70} ${ey + 10} Z`} fill="#f4f1de" style={{ ...tr, opacity: lit ? 1 : 0 }} />
+          <circle cx={ex - 73} cy={ey - 3} r={1.6} fill="#b8b5a4" opacity={lit ? 0.55 : 0} />
+          <circle cx={ex - 67} cy={ey + 4} r={1.3} fill="#464b61" opacity={0.45} />
         </Shift>
       </Shift>
       <Fade show={on(s, 'view')}>
-        <circle cx={292} cy={34} r={16} fill="#5b6078" stroke="#8790c0" />
+        <rect x={256} y={8} width={60} height={80} rx={10} fill="#252d57" stroke="#8790c0" strokeOpacity={0.5} />
+        <circle cx={290} cy={32} r={16} fill="#4a5068" stroke="#8790c0" />
         {views.map((d, i) => (d ? <path key={i} d={d} fill="#f4f1de" style={{ ...tr, opacity: pos === i ? 1 : 0 }} /> : null))}
-        <Label x={312} y={66} anchor="end">
+        <Label x={286} y={64} color="#e2e8f0" halo={false}>
           {L('পৃথিবী থেকে', 'From Earth')}
         </Label>
-        <Label x={312} y={82} anchor="end" color={C.grape}>
+        <Label x={286} y={80} color="#c4b5fd" halo={false}>
           {[L('অমাবস্যা', 'New moon'), L('প্রথম চতুর্থাংশ', 'First quarter'), L('পূর্ণিমা', 'Full moon'), L('শেষ চতুর্থাংশ', 'Last quarter')][pos]}
         </Label>
       </Fade>
@@ -185,6 +237,7 @@ export function MoonPhases({ s, L }: SceneProps) {
 /** Class 4, p120: water, smoke and a squeeze make a cloud in a bottle. */
 export function CloudBottle({ s, L }: SceneProps) {
   const squeeze = on(s, 'squeeze')
+  const cloud = on(s, 'cloud')
   const items = [
     { k: 'wet', t: L('১. পানি', '1. Water') },
     { k: 'smoke', t: L('২. ধোঁয়ার কণা', '2. Smoke particles') },
@@ -194,7 +247,13 @@ export function CloudBottle({ s, L }: SceneProps) {
     <g>
       <Bench />
       <g style={{ ...tr, transform: `scaleX(${squeeze ? 0.84 : 1})`, transformBox: 'view-box', transformOrigin: '110px 120px' }}>
-        <path d="M80 172 L80 78 Q80 62 98 56 L98 40 L122 40 L122 56 Q140 62 140 78 L140 172 Z" fill="#eaf6ff" fillOpacity={0.5} stroke={C.glass} strokeWidth={2.5} />
+        <path
+          d="M80 172 L80 78 Q80 62 98 56 L98 40 L122 40 L122 56 Q140 62 140 78 L140 172 Z"
+          fill={cloud ? '#b8d7eb' : '#d8eefc'}
+          fillOpacity={cloud ? 0.72 : 0.55}
+          stroke="#6b96b8"
+          strokeWidth={2.5}
+        />
         <Fade show={on(s, 'wet')}>
           {[
             [88, 100],
@@ -207,15 +266,27 @@ export function CloudBottle({ s, L }: SceneProps) {
             <circle key={`${x}-${y}`} cx={x} cy={y} r={2.2} fill={C.sky} />
           ))}
         </Fade>
-        <Fade show={on(s, 'smoke') && !on(s, 'cloud')}>
+        <Fade show={on(s, 'smoke') && !cloud}>
           <Wisps x={110} y={150} color="#9aa4ad" n={3} spread={12} />
           <path d="M100 168 L120 162" stroke="#7a5a3a" strokeWidth={2} />
           <circle cx={121} cy={162} r={2.5} fill="#333" />
         </Fade>
-        <Fade show={on(s, 'cloud')}>
-          <ellipse cx={110} cy={110} rx={26} ry={40} fill="#fff" fillOpacity={0.85} />
-          <ellipse cx={104} cy={140} rx={22} ry={22} fill="#fff" fillOpacity={0.7} />
-          <Label x={110} y={118}>
+        <Fade show={cloud}>
+          {/* Dense fluffy cloud puffs + subtle shading inside the bottle */}
+          <path
+            d="M86 154 Q82 142 90 135 Q85 120 96 112 Q94 96 110 92 Q126 96 124 112 Q135 120 130 135 Q138 142 134 154 Q122 162 110 160 Q98 162 86 154 Z"
+            fill="#d9e6f0"
+            stroke="#789cb5"
+            strokeWidth={1.4}
+          />
+          <circle cx={102} cy={112} r={14} fill="#ffffff" />
+          <circle cx={118} cy={116} r={13} fill="#ffffff" />
+          <circle cx={96} cy={132} r={14} fill="#ffffff" />
+          <circle cx={112} cy={136} r={16} fill="#ffffff" />
+          <circle cx={124} cy={132} r={12} fill="#f4f8fb" />
+          <circle cx={110} cy={98} r={11} fill="#ffffff" />
+          <path d="M98 84 Q110 78 122 84" stroke="#ffffff" strokeWidth={3} strokeLinecap="round" fill="none" opacity={0.85} />
+          <Label x={110} y={128}>
             {L('মেঘ', 'Cloud')}
           </Label>
         </Fade>

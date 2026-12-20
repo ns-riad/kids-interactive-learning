@@ -1,8 +1,9 @@
 import { motion, useReducedMotion } from 'framer-motion'
-import { BookOpen, CircleCheck, Eye, FlaskConical, GraduationCap } from 'lucide-react'
+import { BookOpen, CircleCheck, Eye, FlaskConical, GraduationCap, MonitorPlay, SlidersHorizontal } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Page } from '../../components/Page'
 import { SCIENCE_CLASSES, catalogue, doneKey, lessonOf, type ScienceClass } from '../../content/science'
+import { simKey, simsForClass } from '../../content/science/sims'
 import { useT } from '../../i18n/useT'
 import { useKid, useProfile } from '../../lib/progress/ProgressContext'
 
@@ -83,6 +84,42 @@ export function ScienceCorner() {
                     <span className={`flex items-center gap-1 rounded-full px-2.5 py-1 ${explained ? 'bg-leaf/15 text-leaf-deep' : 'bg-cream text-ink/50'}`}>
                       <CircleCheck size={16} /> {L('ব্যাখ্যা', 'Explained')}
                     </span>
+                  </span>
+                </span>
+              </Link>
+            </motion.div>
+          )
+        })}
+      </div>
+
+      {/* Simulations: our own simulators first, then PhET's, for this class. */}
+      <h2 className="mt-2 flex items-center gap-2 text-2xl font-extrabold">
+        <SlidersHorizontal size={24} className="shrink-0 text-grape" /> {L('সিমুলেশন', 'Simulations')}
+      </h2>
+      <p className="mt-1 text-base text-ink/60">{L('নিজে জিনিস বদলে দেখো কী হয়। একবারে একটি জিনিস বদলাও।', 'Change things yourself and see what happens. Change one thing at a time.')}</p>
+      <div className="mt-3 grid gap-4 pb-8 sm:grid-cols-2 lg:grid-cols-3">
+        {simsForClass(classNo).map((sim, i) => {
+          const used = done(simKey(sim.id))
+          return (
+            <motion.div key={sim.id} initial={reduce ? false : { y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: i * 0.04 }} whileHover={reduce ? undefined : { y: -4 }}>
+              <Link to={`/science/sims/${sim.id}`} className="flex h-full items-start gap-3 rounded-[2rem] bg-white p-4 shadow-[0_6px_0_rgba(0,0,0,0.08)]">
+                <span
+                  className={`flex size-14 shrink-0 items-center justify-center rounded-2xl text-white ${sim.kind === 'own' ? 'bg-gradient-to-br from-tiger to-berry' : 'bg-gradient-to-br from-grape to-sky'}`}
+                >
+                  {sim.kind === 'own' ? <SlidersHorizontal size={28} /> : <MonitorPlay size={28} />}
+                </span>
+                <span className="flex min-w-0 flex-1 flex-col gap-1">
+                  <span className="text-xl leading-snug font-extrabold">{pick(sim.title)}</span>
+                  <span className="text-sm leading-snug text-ink/65">{pick(sim.blurb)}</span>
+                  <span className="mt-1 flex flex-wrap gap-2 text-xs font-bold">
+                    <span className={`rounded-full px-2.5 py-1 ${sim.kind === 'own' ? 'bg-tiger/15 text-tiger-deep' : 'bg-grape/15 text-grape-deep'}`}>
+                      {sim.kind === 'own' ? L('খেলাঘরের', 'Khelaghor') : 'PhET'}
+                    </span>
+                    {used && (
+                      <span className="flex items-center gap-1 rounded-full bg-leaf/15 px-2.5 py-1 text-leaf-deep">
+                        <CircleCheck size={14} /> {L('করা হয়েছে', 'Tried')}
+                      </span>
+                    )}
                   </span>
                 </span>
               </Link>

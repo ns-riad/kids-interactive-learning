@@ -191,7 +191,8 @@ experiment, and the source page linked from the experiment.
 | [x] 0 | Inventory of every experiment in the Class 3 to 5 Science books (section 4) | `science-inventory.md` lists them with page numbers and the chosen form |
 | [x] 1 | Content model, `#/science`, the 5E page with Watch (step animations) and Explain questions for 6 book experiments per class | 18 experiments watchable on a phone in both languages |
 | [ ] 2 | Try at home: steps, safety, the later "what happened?" record, notebook | A home experiment recorded and shown in the notebook |
-| [ ] 3 | Virtual lab engine with the float and circuit models, then light, magnet and growth | Children set up and run 5 lab types with fair-test questions; axe-core clean |
+| [x] 3a | Simulations shelf (section 13): 12 PhET simulations in a frame with their credit, Bangla where translated; the first own simulator, Float or sink | Every class has simulations; the PhET credit sits under each frame |
+| [ ] 3b | More own simulators in the PhET style (section 13): circuit, shadows and light, magnets, states of water, plant growth | Children run 5 own simulators with fair-test questions; axe-core clean |
 | [ ] 4 | Extra fun experiments (3 per class), links from the textbook lessons | Extra experiments reachable from the book and the corner |
 | [ ] 5 | Science branch in the rating (section 8), achievements, gradebook, admin card, method page | Rating moves with science answers; tests and rules tests pass |
 | [ ] 6 | Remaining lab models and the rest of the inventory | Every inventoried experiment has at least Watch and Explain |
@@ -251,3 +252,49 @@ Found while building, for later phases:
 
 **To open it**: deploy the rules once, then in `#/admin/features` press "Open for everyone".
 
+
+## 13. Simulations (2026-12-19)
+
+The owner's direction: a lab like PhET (https://phet.colorado.edu), with our own simulators for the book topics, and
+PhET's own simulations embedded with proper credit. This replaces the drag-a-bench design of section 6 as the
+first step; the bench can still come later inside our own simulators.
+
+**What PhET allows** (checked 2026-12-19 in the simulation files themselves and on phet.colorado.edu):
+
+- Current PhET simulation files say: "licensed under Creative Commons Attribution-NonCommercial 4.0 International
+  (CC BY-NC 4.0)", "Attribution is required near point of use", recommended wording "Simulation by PhET Interactive
+  Simulations, University of Colorado Boulder, licensed under CC BY-NC 4.0 (https://phet.colorado.edu).", and
+  "COMMERCIAL USE REQUIRES A COMMERCIAL LICENSE AGREEMENT FROM THE UNIVERSITY OF COLORADO BOULDER." (Sims released
+  before 29 March 2026 were CC BY 4.0; PhET's historical licensing page.) Their licensing page also says the PhET
+  logo must stay visible and unaltered, and the PhET name may not be used for promotion without an agreement.
+- So: Khelaghor may show PhET simulations while it stays **non-commercial** (free, no ads, no paid features). If
+  that ever changes, the PhET shelf must come off or a licence must be agreed. The credit stays under every frame,
+  in English unchanged (a Bangla translation is shown above it), and the PhET logo inside the simulation is never
+  covered.
+- The simulations' source code is not public now (their sim repositories say the monorepo is "not publicly
+  available at this time"); the shared libraries such as scenery are MIT. **We do not copy PhET code**: our own
+  simulators are written here from the science, following PhET's published design principles (Wieman, Adams and
+  Perkins 2008; Podolefsky, Perkins and Adams 2010): direct manipulation, an instant response, little text,
+  numbers only when asked, open "Try this" challenges, and several representations of the same thing.
+- The frames load from `https://phet.colorado.edu/sims/html/<sim>/latest/<sim>_<bn|en>.html` (they send no
+  frame-blocking header), only after the child presses Start: it is a large download from another site.
+
+**Built**:
+
+- `src/content/science/sims.ts`: the shelf (id, classes, title, topic, blurb, Try this prompts; for PhET the slug
+  and whether a Bangla translation exists), `phetUrl`, `PHET_CREDIT`, `simKey`. Twelve PhET simulations checked to
+  load, eleven of them in Bangla: states of matter basics, magnet and compass (English only), buoyancy basics,
+  density, circuit construction kit DC, balancing act, forces and motion basics, friction, energy forms and
+  changes, gravity and orbits, geometric optics basics, colour vision.
+- Own simulator **Float or sink** (`src/science/sims/FloatSink.tsx`, model `floatModel.ts` with tests): eight
+  things, a salt control (one variable), guess first (on by default, PhET-free POE), "Show density", a "What we
+  found" record, and the challenge of floating the egg by changing only the salt.
+- Pages: a Simulations section per class on `#/science`, and `#/science/sims/<id>` (Try this, then the simulator
+  or the PhET frame with Start, Full screen, Open on PhET and the credit). The How we teach page names the method,
+  the two PhET references and the credits.
+- Progress: `sci:sim:<id>` in `KidProgress.completed` (own: the challenge met; PhET: started).
+
+**Next own simulators (3b)**, one per book topic that PhET does not cover in Bangla or at this age: a simple
+circuit with a switch and conductors (Class 5), light and shadows with a torch and a card (Class 3), magnets and
+materials (Class 3), heating and cooling water with a time slider (Class 4), seed germination conditions as a
+time-lapse (Class 4).

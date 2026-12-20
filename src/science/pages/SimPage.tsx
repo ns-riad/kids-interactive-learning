@@ -1,0 +1,105 @@
+import { ExternalLink, Info, Lightbulb, Maximize, Play } from 'lucide-react'
+import { useRef, useState, type JSX } from 'react'
+import { Navigate } from 'react-router-dom'
+import { Page } from '../../components/Page'
+import { PHET_CREDIT_BN, phetUrl, simById, simKey, type PhetSim } from '../../content/science/sims'
+import { useT } from '../../i18n/useT'
+import { useStore } from '../../lib/progress/ProgressContext'
+import { FloatSink } from '../sims/FloatSink'
+
+const OWN: Record<string, () => JSX.Element> = { 'float-sink': FloatSink }
+
+/** One simulation: "try this" prompts, then our own simulator, or a PhET simulation in a frame with its credit. */
+export function SimPage({ id }: { id: string }) {
+  const { L, N, pick } = useT()
+  const sim = simById(id)
+  if (!sim) return <Navigate to="/science" replace />
+  const Own = sim.kind === 'own' ? OWN[sim.id] : undefined
+  return (
+    <Page title={pick(sim.title)} backTo={`/science?class=${sim.classes[0]}`}>
+      <p className="mt-2 text-center text-base text-ink/70 sm:text-lg">
+        {pick(sim.topic)} · {L('শ্রেণি', 'Class')} {sim.classes.map((c) => N(c)).join(', ')}
+      </p>
+      <section className="mt-3 rounded-[2rem] bg-white p-4 shadow">
+        <h2 className="flex items-center gap-2 text-lg font-extrabold">
+          <Lightbulb size={20} className="shrink-0 text-tiger" /> {L('এগুলো করে দেখো', 'Try this')}
+        </h2>
+        <ol className="mt-1 list-decimal space-y-1 pl-6 text-base leading-relaxed">
+          {sim.tryThis.map((t) => (
+            <li key={t.en}>{pick(t)}</li>
+          ))}
+        </ol>
+      </section>
+      <div className="mt-4 pb-8">{Own ? <Own /> : sim.kind === 'phet' && <PhetFrame sim={sim} />}</div>
+    </Page>
+  )
+}
+
+/**
+ * A PhET simulation: loaded only when the child presses Start (it comes from phet.colorado.edu, and it is a large
+ * download), in Bangla when PhET has a translation, with PhET's credit right under it as their licence asks.
+ */
+function PhetFrame({ sim }: { sim: PhetSim }) {
+  const { L, lang } = useT()
+  const store = useStore()
+  const [on, setOn] = useState(false)
+  const box = useRef<HTMLDivElement>(null)
+  const url = phetUrl(sim, lang)
+  const start = () => {
+    setOn(true)
+    store.markCompleted(simKey(sim.id))
+  }
+  return (
+    <div>
+      <div ref={box} className="relative aspect-[4/3] w-full overflow-hidden rounded-[2rem] bg-ink shadow sm:aspect-[16/10]">
+        {on ? (
+          <iframe src={url} title={L(`${sim.title.bn} (PhET সিমুলেশন)`, `${sim.title.en} (PhET simulation)`)} className="absolute inset-0 h-full w-full border-0" allow="fullscreen" allowFullScreen />
+        ) : (
+          <button onClick={start} className="group absolute inset-0 flex flex-col items-center justify-center gap-3 bg-gradient-to-br from-grape to-sky text-white">
+            <span className="flex size-20 items-center justify-center rounded-full bg-white/25 transition-transform group-hover:scale-110">
+              <Play size={40} fill="currentColor" />
+            </span>
+            <span className="text-2xl font-extrabold">{L('সিমুলেশন শুরু করি', 'Start the simulation')}</span>
+            <span className="max-w-md px-4 text-center text-sm text-white/90">
+              {L('PhET (ইউনিভার্সিটি অফ কলোরাডো বোল্ডার) থেকে খুলবে। প্রথমবার কিছুটা সময় লাগতে পারে।', 'It opens from PhET (University of Colorado Boulder). The first time may take a moment.')}
+            </span>
+          </button>
+        )}
+      </div>
+      <div className="mt-2 flex flex-wrap items-center gap-2">
+        {on && (
+          <button onClick={() => void box.current?.requestFullscreen?.()} className="lift flex min-h-10 items-center gap-1.5 rounded-full bg-white px-3 text-sm font-bold shadow">
+            <Maximize size={16} /> {L('পুরো পর্দায়', 'Full screen')}
+          </button>
+        )}
+        <a href={url} target="_blank" rel="noreferrer" className="lift flex min-h-10 items-center gap-1.5 rounded-full bg-white px-3 text-sm font-bold shadow">
+          <ExternalLink size={16} /> {L('PhET-এ খুলি', 'Open on PhET')}
+        </a>
+        {lang === 'bn' && !sim.bn && <span className="text-sm text-ink/60">এই সিমুলেশনটি এখনো শুধু ইংরেজিতে আছে।</span>}
+      </div>
+      {/* PhET's attribution, unchanged, as close as possible to the simulation. */}
+      <p className="mt-3 flex items-start gap-2 rounded-2xl bg-white/80 px-3 py-2 text-sm leading-relaxed text-ink/70">
+        <Info size={16} className="mt-0.5 shrink-0" />
+        <span>
+          {lang === 'bn' && (
+            <>
+              {PHET_CREDIT_BN}
+              <br />
+            </>
+          )}
+          <span lang="en">
+            Simulation by{' '}
+            <a href="https://phet.colorado.edu" target="_blank" rel="noreferrer" className="underline">
+              PhET Interactive Simulations
+            </a>
+            , University of Colorado Boulder, licensed under{' '}
+            <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noreferrer" className="underline">
+              CC BY-NC 4.0
+            </a>{' '}
+            (https://phet.colorado.edu).
+          </span>
+        </span>
+      </p>
+    </div>
+  )
+}

@@ -22,8 +22,8 @@ const v2Notes: ReleaseNote[] = [
     date: '2026-12-19',
     title: { en: 'Science Lab: book experiments, step by step', bn: 'বিজ্ঞান ল্যাব: বইয়ের পরীক্ষা, ধাপে ধাপে' },
     body: {
-      en: 'Eighteen experiments from the Class 3, 4 and 5 Science books, six per class. First guess what will happen, then watch the experiment one step at a time (press Listen to hear a step), read why it happened, and answer a few questions. Each shows what you need and the book’s safety notes. It opens soon: look for the Science Lab tile on the home page.',
-      bn: 'তৃতীয়, চতুর্থ ও পঞ্চম শ্রেণির বিজ্ঞান বইয়ের ১৮টি পরীক্ষা, প্রতি শ্রেণিতে ৬টি। আগে অনুমান করো কী ঘটবে, তারপর এক ধাপ করে পরীক্ষাটি দেখো (শুনতে চাইলে শুনি বোতাম চাপো), কেন এমন হলো পড়ো, আর কয়েকটি প্রশ্নের উত্তর দাও। প্রতিটিতে কী লাগবে আর বইয়ের নিরাপত্তার কথা দেখানো আছে। শীঘ্রই খুলবে: হোম পেজে বিজ্ঞান ল্যাব টাইলটি দেখো।',
+      en: 'Eighteen experiments from the Class 3, 4 and 5 Science books, six per class. First guess what will happen, then watch the experiment one step at a time (press Listen to hear a step), read why it happened, and answer a few questions. Each shows what you need and the book’s safety notes. There are simulations too, where you change things yourself, including PhET simulations from the University of Colorado Boulder. It opens soon: look for the Science Lab tile on the home page.',
+      bn: 'তৃতীয়, চতুর্থ ও পঞ্চম শ্রেণির বিজ্ঞান বইয়ের ১৮টি পরীক্ষা, প্রতি শ্রেণিতে ৬টি। আগে অনুমান করো কী ঘটবে, তারপর এক ধাপ করে পরীক্ষাটি দেখো (শুনতে চাইলে শুনি বোতাম চাপো), কেন এমন হলো পড়ো, আর কয়েকটি প্রশ্নের উত্তর দাও। প্রতিটিতে কী লাগবে আর বইয়ের নিরাপত্তার কথা দেখানো আছে। আছে সিমুলেশনও, যেখানে নিজে জিনিস বদলে দেখা যায়, ইউনিভার্সিটি অফ কলোরাডো বোল্ডারের PhET সিমুলেশনসহ। শীঘ্রই খুলবে: হোম পেজে বিজ্ঞান ল্যাব টাইলটি দেখো।',
     },
     to: '/science',
   },

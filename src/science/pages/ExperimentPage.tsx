@@ -89,14 +89,20 @@ function Body({ exp, next }: { exp: Experiment; next?: Experiment }) {
           <Lightbulb size={30} className="mt-0.5 shrink-0" />
           {pick(exp.question)}
         </p>
-        {exp.source && (
-          <Link to={`/book/${exp.source.bookId}/page/${exp.source.page}`} className="lift mt-3 inline-flex min-h-11 items-center gap-2 rounded-full bg-white/20 px-4 text-base font-bold">
-            <BookOpen size={18} />
-            {lesson
-              ? L(`বই: অধ্যায় ${N(lesson.no)}, পৃষ্ঠা ${N(exp.source.page)}`, `Book: chapter ${lesson.no}, page ${exp.source.page}`)
-              : L(`বইয়ের পৃষ্ঠা ${N(exp.source.page)}`, `Book page ${exp.source.page}`)}
+        <div className="mt-3 flex flex-wrap gap-2">
+          <Link to={`/science?class=${exp.classNo}`} className="lift inline-flex min-h-11 items-center gap-2 rounded-full bg-white/20 px-4 text-base font-bold">
+            <FlaskConical size={18} />
+            {L('বিজ্ঞান ল্যাব', 'Science Lab')}
           </Link>
-        )}
+          {exp.source && (
+            <Link to={`/book/${exp.source.bookId}/page/${exp.source.page}`} className="lift inline-flex min-h-11 items-center gap-2 rounded-full bg-white/20 px-4 text-base font-bold">
+              <BookOpen size={18} />
+              {lesson
+                ? L(`বই: অধ্যায় ${N(lesson.no)}, পৃষ্ঠা ${N(exp.source.page)}`, `Book: chapter ${lesson.no}, page ${exp.source.page}`)
+                : L(`বইয়ের পৃষ্ঠা ${N(exp.source.page)}`, `Book page ${exp.source.page}`)}
+            </Link>
+          )}
+        </div>
       </section>
 
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -272,13 +278,12 @@ function Explain({ exp, next }: { exp: Experiment; next?: Experiment }) {
           >
             <RotateCcw size={20} /> {L('আবার করি', 'Try again')}
           </button>
-          {next ? (
+          <Link to={`/science?class=${exp.classNo}`} className="lift flex min-h-12 items-center gap-2 rounded-full bg-cream px-5 text-base font-bold">
+            <CircleCheck size={20} /> {L('বিজ্ঞান ল্যাবে ফিরি', 'Back to Science Lab')}
+          </Link>
+          {next && (
             <Link to={`/science/${next.id}`} className="lift flex min-h-12 items-center gap-2 rounded-full bg-leaf px-5 text-base font-extrabold text-white">
               {L('পরের পরীক্ষা', 'Next experiment')} <ArrowRight size={20} />
-            </Link>
-          ) : (
-            <Link to={`/science?class=${exp.classNo}`} className="lift flex min-h-12 items-center gap-2 rounded-full bg-leaf px-5 text-base font-extrabold text-white">
-              <CircleCheck size={20} /> {L('বিজ্ঞান ল্যাবে ফিরি', 'Back to the Science Lab')}
             </Link>
           )}
         </div>

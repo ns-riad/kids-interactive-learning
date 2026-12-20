@@ -8,6 +8,7 @@ import { useFeature } from '../lib/site/features'
 import { ExperimentPage } from './pages/ExperimentPage'
 import { HowWeTeach } from './pages/HowWeTeach'
 import { ScienceCorner } from './pages/ScienceCorner'
+import { SimPage } from './pages/SimPage'
 import './science.css'
 
 export default function ScienceRoutes() {
@@ -19,6 +20,7 @@ export default function ScienceRoutes() {
       <Routes>
         <Route index element={<ScienceCorner />} />
         <Route path="how" element={<HowWeTeach />} />
+        <Route path="sims/:id" element={<FreshSim />} />
         <Route path=":id" element={<FreshExperiment />} />
       </Routes>
     </>
@@ -29,6 +31,12 @@ export default function ScienceRoutes() {
 function FreshExperiment() {
   const { id = '' } = useParams()
   return <ExperimentPage key={id} id={id} />
+}
+
+/** A fresh simulator for every simulation. */
+function FreshSim() {
+  const { id = '' } = useParams()
+  return <SimPage key={id} id={id} />
 }
 
 /** What children see while the corner is closed. */

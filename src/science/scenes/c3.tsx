@@ -6,11 +6,24 @@ export function StemWater({ s, L }: SceneProps) {
   const red = on(s, 'red')
   const rise = n(s, 'rise')
   const leaves = n(s, 'leaves')
-  const leaf = (x: number, y: number, flip: number) => (
-    <g key={`${x}-${y}`} transform={`translate(${x} ${y}) scale(${flip} 1)`}>
-      <ellipse cx={22} cy={0} rx={22} ry={10} fill={C.leaf} />
-      <path d="M2 0 L40 0 M14 0 L22 -6 M14 0 L22 6 M26 0 L33 -5 M26 0 L33 5" stroke="#2f7a2c" strokeWidth={1.6} fill="none" />
-      <path d="M2 0 L40 0 M14 0 L22 -6 M14 0 L22 6 M26 0 L33 -5 M26 0 L33 5" stroke="#d6455d" strokeWidth={2.2} fill="none" style={{ transition: 'opacity 1.2s ease', opacity: leaves }} />
+  const leaf = (x: number, y: number, flip: number, tilt = -12) => (
+    <g key={`${x}-${y}`} transform={`translate(${x} ${y}) scale(${flip} 1) rotate(${tilt})`}>
+      {/* Petiole attaching to the stem */}
+      <path d="M-2 1 Q4 0 9 0" stroke={C.stem} strokeWidth={2.4} strokeLinecap="round" fill="none" />
+      {/* Pointed botanical leaf blade */}
+      <path d="M7 0 C15 -14 34 -13 48 0 C34 13 15 14 7 0 Z" fill={C.leaf} stroke="#317b2d" strokeWidth={1.2} />
+      {/* Upper half subtle highlight */}
+      <path d="M9 -1 C17 -11 33 -10 45 -1 C32 -3 18 -3 9 -1 Z" fill="#6fd665" fillOpacity={0.35} />
+      {/* Midrib and curved lateral veins */}
+      <path d="M7 0 Q26 -1 45 0 M17 0 Q22 -5 27 -7 M17 0 Q22 5 27 7 M28 0 Q33 -4 37 -5 M28 0 Q33 4 37 5" stroke="#2a6e27" strokeWidth={1.3} strokeLinecap="round" fill="none" />
+      <path
+        d="M7 0 Q26 -1 45 0 M17 0 Q22 -5 27 -7 M17 0 Q22 5 27 7 M28 0 Q33 -4 37 -5 M28 0 Q33 4 37 5"
+        stroke="#d6455d"
+        strokeWidth={2}
+        strokeLinecap="round"
+        fill="none"
+        style={{ transition: 'opacity 1.2s ease', opacity: leaves }}
+      />
     </g>
   )
   return (
@@ -87,9 +100,10 @@ export function Magnet({ s, L }: SceneProps) {
   const xs = [40, 100, 160, 220, 286]
   const at = n(s, 'at', -1)
   const mx = at < 0 ? 160 : xs[at]
-  const my = at < 0 ? 10 : at === 4 ? 30 : 92
+  const my = at < 0 ? 34 : at === 4 ? 32 : 92
   const pin = on(s, 'pin')
   const nut = on(s, 'nut')
+  const grill = on(s, 'grill')
   return (
     <g>
       <Bench />
@@ -136,6 +150,15 @@ export function Magnet({ s, L }: SceneProps) {
           <circle cx={16} cy={40} r={3.5} fill="#f3dcc0" />
         </Fade>
       </Shift>
+      <Fade show={grill}>
+        <g stroke={C.berry} strokeWidth={2} strokeLinecap="round">
+          <line x1={264} y1={56} x2={256} y2={50} />
+          <line x1={308} y1={56} x2={316} y2={50} />
+        </g>
+        <Label x={286} y={132} color={C.berry}>
+          {L('গ্রিলে আটকে গেছে!', 'Sticks to grill!')}
+        </Label>
+      </Fade>
     </g>
   )
 }
