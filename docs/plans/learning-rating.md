@@ -228,8 +228,9 @@ pause the listener when the page is hidden; past that, see the archived plan's "
 - **Board**: top 50 with medals for the top three, the learner's own row highlighted, the class on every row.
   Desktop shows every column with the sorted one highlighted; phones show the sorted value, the league colour and
   today's change. Rows animate to their new place when the order changes.
-- `#/leaderboards/how`: the method page, naming each method, with the formulas, the weights (read from
-  `engine.mjs`, so the page never disagrees with the code), the leagues, fair play and the references.
+- `#/leaderboards/how`: the method page, naming each method, with the formulas typeset in LaTeX by KaTeX (no
+  scroll boxes; long formulas wrap on phones), the weights (read from `engine.mjs`, so the page never disagrees
+  with the code), the leagues, fair play and the references.
 
 ## 10. References
 

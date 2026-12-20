@@ -1,5 +1,5 @@
 import { BookOpen, BookMarked, Brain, CalendarCheck, Gauge, Puzzle, Scale, ShieldCheck, Sigma, TrendingDown, TrendingUp } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Page } from '../components/Page'
 import { TIERS } from '../content/achievements'
 import { classTitle } from '../content/curriculum/subjects'
@@ -63,7 +63,7 @@ export function RatingMethod() {
             'Every first-try answer is a "game" between the learner and the question. Every Creative zone level is a game too (3 stars is a full win, fewer stars a partial win). Glicko-2 is the method the online chess site Lichess uses.',
           )}
         </p>
-        <Formula>E = 1 / (1 + e^(-g(φⱼ)(μ - μⱼ)))</Formula>
+        <Formula tex={[String.raw`E = \frac{1}{1 + e^{-g(\phi_j)\,(\mu - \mu_j)}}`]} />
         <ul className="mt-2 flex flex-col gap-1.5">
           <Li icon={<TrendingUp size={18} className="text-emerald-700" />}>
             {L('ঠিক উত্তরে রেটিং বাড়ে; কঠিন প্রশ্নে ঠিক হলে বেশি বাড়ে।', 'A right answer raises the rating; more so on a hard question.')}
@@ -94,7 +94,14 @@ export function RatingMethod() {
             `Each number is put on a log scale against a year’s goal, from 0 to 1, then weighted and added (OECD/JRC 2008). Full progress = ${PROGRESS_POINTS} points. Consistency is a weighted average of the last ${WINDOW} days (weight halves every ${HALF_LIFE} days), because spread-out practice is remembered better than cramming (Cepeda et al. 2006).`,
           )}
         </p>
-        <Formula>{L('অংশ = লগ(১ + x) / লগ(১ + লক্ষ্য), সর্বোচ্চ ১', 'part = log(1 + x) / log(1 + goal), at most 1')}</Formula>
+        <Formula
+          tex={[
+            L(
+              String.raw`\text{অংশ} = \min\!\left(\text{১},\ \frac{\log(\text{১} + x)}{\log(\text{১} + \text{লক্ষ্য})}\right)`,
+              String.raw`\text{part} = \min\!\left(1,\ \frac{\log(1 + x)}{\log(1 + \text{goal})}\right)`,
+            ),
+          ]}
+        />
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <Weights icon={<BookOpen size={18} />} title={L('পাঠ্যবই', 'Textbook')} weights={TEXTBOOK} pct={pct} pick={pick} />
           <Weights icon={<Puzzle size={18} />} title={L('সৃজনশীল জগৎ', 'Creative zone')} weights={CREATIVE} pct={pct} pick={pick} />
@@ -102,7 +109,12 @@ export function RatingMethod() {
       </Card>
 
       <Card icon={<Gauge className="text-sun" />} title={L('৪. সব মিলিয়ে রেটিং', '4. The overall rating')}>
-        <Formula>{L('শাখা = দক্ষতা + অগ্রগতি;  রেটিং = w × পাঠ্যবই + (১ − w) × সৃজনশীল জগৎ', 'branch = skill + progress;  rating = w × textbook + (1 − w) × Creative zone')}</Formula>
+        <Formula
+          tex={[
+            L(String.raw`\text{শাখা} = \text{দক্ষতা} + \text{অগ্রগতি}`, String.raw`\text{branch} = \text{skill} + \text{progress}`),
+            L(String.raw`\text{রেটিং} = w \times \text{পাঠ্যবই} + (\text{১} - w) \times \text{সৃজনশীল জগৎ}`, String.raw`\text{rating} = w \times \text{textbook} + (1 - w) \times \text{Creative zone}`),
+          ]}
+        />
         <div className="mt-3 overflow-x-auto">
           <table className="w-full text-left text-base">
             <thead>
@@ -168,8 +180,37 @@ function Card({ icon, title, children }: { icon: ReactNode; title: string; child
   )
 }
 
-function Formula({ children }: { children: ReactNode }) {
-  return <p className="mt-3 overflow-x-auto rounded-2xl bg-cream px-4 py-2.5 font-mono text-base break-words text-ink">{children}</p>
+type Render = (tex: string, opts: { displayMode: boolean; throwOnError: boolean; trust: boolean; strict: 'ignore'; output: 'html' }) => string
+let katex: Promise<Render> | null = null
+const loadKatex = () => (katex ??= Promise.all([import('katex'), import('katex/dist/katex.min.css')]).then(([m]) => m.default.renderToString))
+
+/**
+ * A formula box, typeset by KaTeX (loaded with this page). Each part is one formula; parts sit side by side and
+ * wrap onto the next line on phones, so nothing scrolls. Until KaTeX loads, the LaTeX shows as plain text.
+ */
+function Formula({ tex }: { tex: string[] }) {
+  const [render, setRender] = useState<Render | null>(null)
+  useEffect(() => {
+    void loadKatex().then((r) => setRender(() => r))
+  }, [])
+  return (
+    <div className="mt-3 flex flex-wrap items-center justify-center gap-x-8 gap-y-1 rounded-2xl bg-cream px-3 py-3 text-[0.95rem] text-ink sm:text-base" dir="ltr">
+      {tex.map((t) =>
+        render ? (
+          // KaTeX escapes the input and builds the markup itself; `trust: false` keeps links and HTML commands out.
+          <span
+            key={t}
+            className="max-w-full"
+            dangerouslySetInnerHTML={{ __html: render(String.raw`\displaystyle ` + t, { displayMode: false, throwOnError: false, trust: false, strict: 'ignore', output: 'html' }) }}
+          />
+        ) : (
+          <span key={t} className="font-mono text-sm break-all">
+            {t}
+          </span>
+        ),
+      )}
+    </div>
+  )
 }
 
 function Li({ icon, children }: { icon: ReactNode; children: ReactNode }) {
