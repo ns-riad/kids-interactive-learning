@@ -3,7 +3,6 @@ import { motion, useReducedMotion } from 'framer-motion'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { Avatar } from '../components/Avatar'
-import { Badge } from '../components/Badge'
 import { FloatingBackdrop } from '../components/FloatingBackdrop'
 import { Page } from '../components/Page'
 import { HomeFooter } from '../components/HomeFooter'
@@ -240,8 +239,8 @@ export function StudentHome() {
                     whileTap={{ scale: 0.97 }}
                     className="flex items-center gap-3 rounded-[2rem] bg-white p-3 shadow-[0_6px_0_rgba(0,0,0,0.08)] sm:flex-col sm:items-stretch"
                   >
-                    <span className={`${m.color} flex h-24 w-24 shrink-0 items-center justify-center rounded-2xl text-white sm:h-32 sm:w-full`}>
-                      <Badge icon={m.icon} size={56} className={typeof m.icon !== 'string' ? '' : m.icon.length > 2 ? 'text-4xl' : 'text-6xl'} />
+                    <span className={`${m.color} flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl shadow-sm sm:h-36 sm:w-full`}>
+                      <img src={`${import.meta.env.BASE_URL}${m.cover}`} alt="" className="h-full w-full object-cover" />
                     </span>
                     <span className="flex min-w-0 flex-1 flex-col gap-1">
                       <span className="text-2xl font-extrabold">{pick(m.title)}</span>

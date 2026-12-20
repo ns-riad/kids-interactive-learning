@@ -25,11 +25,11 @@ export type Activity = {
   quiz?: true
 }
 
-export const modules: { id: ModuleId; icon: BadgeIcon; title: Bi; color: string }[] = [
-  { id: 'bangla', icon: 'অ', title: { bn: 'বাংলা', en: 'Bangla' }, color: 'bg-tiger' },
-  { id: 'english', icon: 'A', title: { bn: 'ইংরেজি', en: 'English' }, color: 'bg-sky' },
-  { id: 'math', icon: '১২৩', title: { bn: 'গণিত', en: 'Math' }, color: 'bg-leaf' },
-  { id: 'rhymes', icon: Music, title: { bn: 'ছড়া', en: 'Rhymes' }, color: 'bg-grape' },
+export const modules: { id: ModuleId; icon: BadgeIcon; title: Bi; color: string; cover: string }[] = [
+  { id: 'bangla', icon: 'অ', title: { bn: 'বাংলা', en: 'Bangla' }, color: 'bg-tiger', cover: 'covers/pre-bangla.webp' },
+  { id: 'english', icon: 'A', title: { bn: 'ইংরেজি', en: 'English' }, color: 'bg-sky', cover: 'covers/pre-english.webp' },
+  { id: 'math', icon: '১২৩', title: { bn: 'গণিত', en: 'Math' }, color: 'bg-leaf', cover: 'covers/pre-math.webp' },
+  { id: 'rhymes', icon: Music, title: { bn: 'ছড়া', en: 'Rhymes' }, color: 'bg-grape', cover: 'covers/pre-rhymes.webp' },
 ]
 
 export const activities: Activity[] = [
