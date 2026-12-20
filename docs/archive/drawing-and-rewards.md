@@ -1,6 +1,6 @@
 # Drawing on book pages, My drawings, and rewards
 
-Part of the [master plan](../../MASTERPLAN.md). Last updated: 2026-12-15.
+Part of the [master plan](../../MASTERPLAN.md). Last updated: 2026-12-19.
 
 ## Where things are
 
@@ -24,6 +24,7 @@ Part of the [master plan](../../MASTERPLAN.md). Last updated: 2026-12-15.
 - [x] Desktop: all controls in one panel on the right; phone: compact toolbar.
 - [x] Desktop panel order (2026-12-17): the drawing tools open right under "Draw and colour" and push the
   notes, Quiz and Next part card down, in every class's books.
+- [x] Tool order (2026-12-19): Brush/Pen comes first, followed by Fill, Eraser and Trace on both desktop and mobile.
 - [x] Saved per child and page on the device.
 - [x] My drawings gallery (2026-12-15): grouped by book, thumbnails over the page, keep drawing, save as a
   picture (PNG of page plus colours), delete with a confirm step; link on the home page.

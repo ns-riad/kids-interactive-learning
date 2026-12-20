@@ -348,8 +348,8 @@ export function PageDrawing({ book, page, overlay }: { book: Book; page: number;
       <div className="drawing-panel contents">
         <div className="drawing-tools sticky top-[var(--topbar-h,4rem)] z-10 rounded-3xl bg-cream/90 p-1.5 shadow-sm backdrop-blur">
           <div className="drawing-row flex items-center justify-center gap-1 overflow-x-auto sm:gap-2">
-            {toolBtn('fill', <PaintBucket size={20} />, L('রং ঢালি', 'Fill'))}
             {toolBtn('brush', <Brush size={20} />, L('তুলি', 'Brush'))}
+            {toolBtn('fill', <PaintBucket size={20} />, L('রং ঢালি', 'Fill'))}
             {toolBtn('eraser', <Eraser size={20} />, L('রাবার', 'Eraser'))}
             {toolBtn('trace', <Spline size={20} />, L('দাগ বুলাই', 'Trace'))}
             <span className="mx-0.5 h-6 w-px shrink-0 bg-ink/15" />
