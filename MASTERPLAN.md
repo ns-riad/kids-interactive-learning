@@ -125,7 +125,7 @@ stops midway, the plan file shows exactly what is finished. When a stream is don
 
 | Stream | Scope | Progress kept in |
 |---|---|---|
-| (other) | Explore: five playable ladders, 120 levels each (Pre-school through Class 5); plain chess board, aligned puzzle panels, interchangeable same-size tangram triangles, tangram side controls and parental level unlock | [explore.md](docs/plans/explore.md) |
+| (other) | Explore: five playable ladders, 120 levels each (Pre-school through Class 5); plain chess board, aligned puzzle panels, tangram that accepts every arrangement filling the shadow (snap placement, lift and Undo), tangram side controls and parental level unlock | [explore.md](docs/plans/explore.md) |
 
 Done in this round (2026-12-16):
 

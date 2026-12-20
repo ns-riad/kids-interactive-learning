@@ -11,6 +11,15 @@ export type Release = { version: string; date: string; title: Bi; summary: Bi; n
 const v2Notes: ReleaseNote[] = [
   {
     date: '2026-12-19',
+    title: { en: 'Tangram accepts every right answer, with Undo', bn: 'ট্যানগ্রামে যেকোনো সঠিক সমাধান, সাথে ফেরাও' },
+    body: {
+      en: 'Many shadows can be filled in more than one way, and now every way that fills the shadow counts. Turn and flip each piece the right way yourself, then tap where it goes and it snaps into place. Tap a placed piece or press Undo to take it back. Small, medium and large triangles now show at their true size in the tray.',
+      bn: 'অনেক ছায়া একাধিকভাবে পূরণ করা যায়, এখন ছায়া পূরণ হলে যেকোনো সাজানোই সঠিক। প্রতিটি টুকরো নিজে ঘুরিয়ে বা উল্টে ঠিক দিকে আনো, তারপর যেখানে বসবে সেখানে চাপো, সেটি ঠিক জায়গায় বসে যাবে। বসানো টুকরোয় চাপো বা ফেরাও চাপো, টুকরো ফিরে আসবে। ছোট, মাঝারি ও বড় ত্রিভুজ এখন আসল মাপে দেখা যায়।',
+    },
+    to: '/explore/tangram',
+  },
+  {
+    date: '2026-12-19',
     title: { en: 'Live leaderboard with the Khelaghor Learning Rating', bn: 'খেলাঘর লার্নিং রেটিংসহ লাইভ লিডারবোর্ড' },
     body: {
       en: 'The leaderboard now changes the moment anyone plays. One rating combines textbook learning and the Creative zone, weighted by class, and goes up or down with every answer. Skill is measured with the Glicko-2 rating system and progress with the OECD composite indicator method. Filter by class or place, and sort by rating, stars, XP, streak, medals or quizzes.',

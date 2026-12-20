@@ -14,6 +14,7 @@ export type Pt = [number, number]
 const R2 = Math.SQRT2
 
 /** Piece outlines before turning, counter-clockwise. */
+// prettier-ignore
 export const SHAPES: Record<Kind, Pt[]> = {
   L: [[0, 0], [2, 0], [0, 2]],
   M: [[0, 0], [R2, 0], [0, R2]],
@@ -80,6 +81,7 @@ export type Tangram = {
 }
 
 /** The classic square: all seven pieces. */
+// prettier-ignore
 export const CLASSIC_SQUARE: Slot[] = [
   { kind: 'L', pts: [[2, 0], [0, 2], [2, 2]] },
   { kind: 'L', pts: [[0, 2], [2, 4], [2, 2]] },
@@ -225,11 +227,134 @@ export const slotCentre = (s: Slot) => centroid(s.pts)
 /** 3 stars with no help, 2 with one hint, else 1. */
 export const tangramStars = (hints: number) => (hints === 0 ? 3 : hints === 1 ? 2 : 1)
 
-/** Identical triangle pieces can exchange targets and snap to the target rotation.
- * The three triangle sizes remain distinct, as in a physical tangram set. */
-export function fitsSlot(kind: Kind, rot: number, flip: boolean, slot: Slot) {
-  if (kind !== slot.kind) return false
-  if (kind === 'S' || kind === 'M' || kind === 'L') return true
-  const [cx, cy] = slotCentre(slot)
-  return sameShape(shapeOf(kind, rot, flip), slot.pts.map(([x, y]) => [x - cx, y - cy]))
+// ---------- Free placement: any arrangement that fills the shadow is right ----------
+
+export type Placed = { piece: number; kind: Kind; rot: number; flip: boolean; pts: Pt[] }
+
+const EPS = 1e-4
+
+export function area(pts: Pt[]) {
+  let s = 0
+  for (let i = 0; i < pts.length; i++) {
+    const [x1, y1] = pts[i]
+    const [x2, y2] = pts[(i + 1) % pts.length]
+    s += x1 * y2 - x2 * y1
+  }
+  return Math.abs(s) / 2
+}
+
+/** The part of convex polygon a inside convex polygon b (Sutherland and Hodgman clipping). */
+function clip(a: Pt[], b: Pt[]): Pt[] {
+  // Clip edges must run counter-clockwise; flip b's order if it runs the other way.
+  let s = 0
+  for (let i = 0; i < b.length; i++) s += b[i][0] * b[(i + 1) % b.length][1] - b[(i + 1) % b.length][0] * b[i][1]
+  const edge = s >= 0 ? b : [...b].reverse()
+  let out = a
+  for (let i = 0; i < edge.length && out.length; i++) {
+    const [ex1, ey1] = edge[i]
+    const [ex2, ey2] = edge[(i + 1) % edge.length]
+    const side = ([x, y]: Pt) => (ex2 - ex1) * (y - ey1) - (ey2 - ey1) * (x - ex1)
+    const input = out
+    out = []
+    for (let j = 0; j < input.length; j++) {
+      const p = input[j]
+      const q = input[(j + 1) % input.length]
+      const sp = side(p)
+      const sq = side(q)
+      if (sp >= -1e-9) out.push(p)
+      if (sp >= -1e-9 !== sq >= -1e-9) {
+        const t = sp / (sp - sq)
+        out.push([p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])])
+      }
+    }
+  }
+  return out
+}
+
+/** Area two convex shapes share (0 when they only touch). */
+export const shared = (a: Pt[], b: Pt[]) => (a.length && b.length ? area(clip(a, b)) : 0)
+
+/** Inside the shadow (the union of the solution's pieces) and clear of the pieces already placed. */
+export function canPlace(pts: Pt[], slots: Slot[], placed: Placed[]) {
+  const inside = slots.reduce((s, sl) => s + shared(pts, sl.pts), 0)
+  if (inside < area(pts) - EPS) return false
+  return placed.every((p) => shared(pts, p.pts) < EPS)
+}
+
+export function contains(pts: Pt[], [x, y]: Pt) {
+  let sign = 0
+  for (let i = 0; i < pts.length; i++) {
+    const [x1, y1] = pts[i]
+    const [x2, y2] = pts[(i + 1) % pts.length]
+    const c = (x2 - x1) * (y - y1) - (y2 - y1) * (x - x1)
+    if (Math.abs(c) < 1e-9) continue
+    if (sign === 0) sign = Math.sign(c)
+    else if (Math.sign(c) !== sign) return false
+  }
+  return true
+}
+
+/** Lengths of the pieces' sides: a piece corner can land this far along any side of the shadow or a placed piece. */
+const SIDES = [1, R2, 2, 2 * R2]
+
+/** Points a piece corner may snap to: every corner of the shadow and of the placed pieces, and points along their sides. */
+export function snapPoints(slots: Slot[], placed: Placed[]): Pt[] {
+  const seen = new Map<string, Pt>()
+  const add = (p: Pt) => seen.set(`${p[0].toFixed(3)},${p[1].toFixed(3)}`, p)
+  for (const poly of [...slots.map((s) => s.pts), ...placed.map((p) => p.pts)]) {
+    poly.forEach((a, i) => {
+      const b = poly[(i + 1) % poly.length]
+      add(a)
+      const len = Math.hypot(b[0] - a[0], b[1] - a[1])
+      const d: Pt = [(b[0] - a[0]) / len, (b[1] - a[1]) / len]
+      for (const s of SIDES)
+        if (s < len - EPS) {
+          add([a[0] + d[0] * s, a[1] + d[1] * s])
+          add([b[0] - d[0] * s, b[1] - d[1] * s])
+        }
+    })
+  }
+  return [...seen.values()]
+}
+
+/**
+ * Turns tried for a piece. A tap keeps exactly the child's turn and flip: finding the orientation is the point of
+ * the puzzle, so no piece turns by itself. Only a hint (which costs a star) may try every turn and flip.
+ */
+const turnsFor = (rot: number, flip: boolean, anyTurn: boolean) =>
+  anyTurn ? [false, true].flatMap((f) => Array.from({ length: 8 }, (_, r) => ({ rot: (rot + r) % 8, flip: f !== flip }))) : [{ rot, flip }]
+
+/** Every place the piece fits now, corners snapped: in the child's turn, or in any turn for a hint. */
+export function placements(kind: Kind, rot: number, flip: boolean, slots: Slot[], placed: Placed[], anyTurn = false) {
+  const points = snapPoints(slots, placed)
+  const out: { rot: number; flip: boolean; pts: Pt[] }[] = []
+  const seen = new Set<string>()
+  for (const t of turnsFor(rot, flip, anyTurn)) {
+    const local = shapeOf(kind, t.rot, t.flip)
+    for (const v of local)
+      for (const s of points) {
+        const pts = local.map(([x, y]) => [x - v[0] + s[0], y - v[1] + s[1]] as Pt)
+        const key = pts
+          .map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`)
+          .sort()
+          .join(';')
+        if (seen.has(key)) continue
+        seen.add(key)
+        if (canPlace(pts, slots, placed)) out.push({ ...t, pts })
+      }
+  }
+  return out
+}
+
+/** Where a tap puts the piece: the fitting place that covers the tap, or failing that has its centre nearest it. */
+export function placeAt(kind: Kind, rot: number, flip: boolean, tap: Pt, slots: Slot[], placed: Placed[]) {
+  const dist = (pts: Pt[]) => {
+    const [cx, cy] = centroid(pts)
+    return Math.hypot(cx - tap[0], cy - tap[1])
+  }
+  const options = placements(kind, rot, flip, slots, placed).filter((o) => contains(o.pts, tap) || dist(o.pts) < 0.5)
+  if (!options.length) return null
+  // Prefer covering the tap, then the nearest centre.
+  const score = (o: { pts: Pt[] }) => (contains(o.pts, tap) ? 0 : 10) + dist(o.pts)
+  return options.reduce((best, o) => (score(o) < score(best) ? o : best))
 }

@@ -74,15 +74,47 @@ it('each selectable chess piece has a solvable puzzle in its band', () => {
   })
 }, 30000)
 
-it('allows same-size triangles to exchange targets regardless of rotation', async () => {
-  const { fitsSlot, placeShape } = await import('./games/tangram')
-  for (const kind of ['S', 'M', 'L'] as const) {
-    const slot = { kind, pts: placeShape(kind, 3, false, 4, 5) }
-    for (let rot = 0; rot < 8; rot++) expect(fitsSlot(kind, rot, false, slot)).toBe(true)
-    expect(fitsSlot('Q', 0, false, slot)).toBe(false)
-  }
-  expect(fitsSlot('S', 0, false, { kind: 'L', pts: placeShape('L', 0, false, 0, 0) })).toBe(false)
-  const square = { kind: 'Q' as const, pts: placeShape('Q', 0, false, 0, 0) }
-  expect(fitsSlot('Q', 0, false, square)).toBe(true)
-  expect(fitsSlot('Q', 1, false, square)).toBe(false)
+it('accepts any arrangement that fills the shadow, not only the generated one', async () => {
+  const { CLASSIC_SQUARE, placeAt, fitOf, canPlace, slotCentre } = await import('./games/tangram')
+  type P = import('./games/tangram').Placed
+  // The classic square mirrored left to right: the two large triangles fill the other half.
+  const mirror = CLASSIC_SQUARE.map((s) => ({ kind: s.kind, pts: s.pts.map(([x, y]) => [4 - x, y] as [number, number]) }))
+  const placed: P[] = []
+  mirror.forEach((s, i) => {
+    const fit = fitOf(s.kind, s.pts)
+    // Turned the wrong way, a piece does not go in: the child must find the orientation.
+    if (s.kind !== 'Q') expect(placeAt(s.kind, fit.rot + 1, fit.flip, slotCentre(s), CLASSIC_SQUARE, placed), `piece ${i} turned`).toBeNull()
+    const got = placeAt(s.kind, fit.rot, fit.flip, slotCentre(s), CLASSIC_SQUARE, placed)
+    expect(got, `piece ${i}`).not.toBeNull()
+    placed.push({ piece: i, kind: s.kind, ...got! })
+  })
+  expect(placed).toHaveLength(7)
+  // Nothing fits outside the shadow or over a placed piece.
+  expect(
+    canPlace(
+      [
+        [4, 2],
+        [6, 2],
+        [4, 4],
+      ],
+      CLASSIC_SQUARE,
+      [],
+    ),
+  ).toBe(false)
+  expect(canPlace(mirror[0].pts, CLASSIC_SQUARE, [placed[0]])).toBe(false)
 })
+
+it('places every generated tangram again from its own solution', async () => {
+  const { placeAt, fitOf, slotCentre } = await import('./games/tangram')
+  TANGRAM_LEVELS.forEach((spec, n) => {
+    if (n % 7) return
+    const p = makeTangram(spec, makeRng(n))
+    const placed: import('./games/tangram').Placed[] = []
+    p.slots.forEach((s, i) => {
+      const fit = fitOf(s.kind, s.pts)
+      const got = placeAt(s.kind, fit.rot, fit.flip, slotCentre(s), p.slots, placed)
+      expect(got, `level ${n} piece ${i}`).not.toBeNull()
+      placed.push({ piece: i, kind: s.kind, ...got! })
+    })
+  })
+}, 30000)

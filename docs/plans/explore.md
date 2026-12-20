@@ -74,9 +74,24 @@ not a full opponent game. Both award and save stars through the existing level f
 - Chess uses plain blue squares. The desktop picker and board share the same grid row.
 - Sudoku has a centered full-width keypad, status row and hint below its board.
 - Tangram previews share a common scale. Equal-size triangles exchange slots and
-  rotate to fit automatically; different triangle sizes remain distinct.
+  rotate to fit automatically (replaced on 2026-12-19: pieces no longer turn by themselves); different triangle sizes remain distinct.
 - Tangram uses a compact two-column desktop picker and a three-column tray below
   the board on phones. Hints highlight the matching target as well as orienting the piece.
+
+## Tangram: every right answer counts (2026-12-19)
+
+- Placement is free: the child picks a piece and taps the shadow, and the piece snaps into the nearest place it
+  fits (`placeAt` in `src/thinking/games/tangram.ts`). A place fits when the piece lies inside the shadow and
+  over no placed piece (convex clipping areas), so any arrangement that fills the shadow wins, not only the one
+  the puzzle was built from (for example the big square with both large triangles on the other half).
+- Corners snap to the corners of the shadow and of placed pieces and to points along their sides at the piece
+  side lengths (1, the square root of 2, 2 and twice that), so every tiling can be built in some order.
+  Every piece keeps exactly the child's turn and flip, triangles included: finding the orientation is the point
+  of the puzzle, so a piece turned the wrong way does not go in. Only a hint may turn the piece (and costs a star).
+- Tapping a placed piece lifts it back to the tray; Undo lifts the last one. Hints show a free place from the
+  puzzle's own solution, else any place the piece fits now, else say to lift a piece.
+- Tray tiles share one true scale, so small, medium and large triangles are clearly different sizes, and each
+  tile's label names its size.
 
 ## Phone fit and game cards (2026-12-16)
 
