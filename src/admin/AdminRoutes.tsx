@@ -20,6 +20,7 @@ import {
   RefreshCw,
   Server,
   ShieldAlert,
+  Settings2,
   ShieldCheck,
   ToggleRight,
   Trophy,
@@ -28,7 +29,7 @@ import {
   Radio,
 } from 'lucide-react'
 import { Suspense, lazy, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { AccountCard } from '../components/cloud/AccountCard'
 import { useT } from '../i18n/useT'
 import { useCloud } from '../lib/cloud/CloudContext'
@@ -134,6 +135,43 @@ const TABS = [
   { path: 'content', icon: LibraryBig, bn: 'বই ও কনটেন্ট', en: 'Books and content', el: <Content />, nested: true, noRange: true },
 ]
 
+/**
+ * The top bar shows groups, so it fits on one line: a group with more than one page shows its pages as a row of
+ * small tabs above the page. Every page keeps its own address (old links still work).
+ */
+type Tab = (typeof TABS)[number]
+const tab = (path: string) => TABS.find((t) => t.path === path)!
+const GROUPS: { icon: Tab['icon']; bn: string; en: string; tabs: Tab[] }[] = [
+  ...['overview', 'audience', 'students', 'activity', 'learning'].map((p) => ({ ...tab(p), tabs: [tab(p)] })),
+  { icon: CircleHelp, bn: 'প্রশ্ন ও খেলা', en: 'Questions and games', tabs: [tab('questions'), tab('creative')] },
+  ...['live', 'leaderboards', 'system'].map((p) => ({ ...tab(p), tabs: [tab(p)] })),
+  { icon: Settings2, bn: 'সাইট পরিচালনা', en: 'Manage site', tabs: [tab('content'), tab('library'), tab('features')] },
+]
+const at = (pathname: string, t: Tab) => pathname === `/admin/${t.path}` || pathname.startsWith(`/admin/${t.path}/`)
+const groupOf = (pathname: string) => GROUPS.find((g) => g.tabs.some((t) => at(pathname, t))) ?? GROUPS[0]
+
+/** The pages of the open group, as small tabs above the page (only for a group with more than one). */
+function SubTabs() {
+  const { L } = useT()
+  const { pathname } = useLocation()
+  const g = groupOf(pathname)
+  if (g.tabs.length < 2) return null
+  return (
+    <nav className="mb-4 flex flex-wrap gap-1.5" aria-label={L(g.bn, g.en)}>
+      {g.tabs.map((t) => (
+        <Link
+          key={t.path}
+          to={`/admin/${t.path}`}
+          aria-current={at(pathname, t) ? 'page' : undefined}
+          className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm transition-colors ${at(pathname, t) ? 'border-[var(--seq-600)] bg-[var(--seq-600)] font-semibold text-white' : 'border-[var(--border)] bg-white hover:bg-[var(--page-plane)]'}`}
+        >
+          <t.icon size={15} /> {L(t.bn, t.en)}
+        </Link>
+      ))}
+    </nav>
+  )
+}
+
 export default function AdminRoutes() {
   const cloud = useCloud()
   const { L } = useT()
@@ -223,9 +261,9 @@ function MobileNav() {
   const [openOn, setOpenOn] = useState<string | null>(null)
   const open = openOn === pathname
   const setOpen = (o: boolean | ((o: boolean) => boolean)) => setOpenOn((typeof o === 'function' ? o(open) : o) ? pathname : null)
-  const cur = TABS.find((t) => pathname.startsWith(`/admin/${t.path}`)) ?? TABS[0]
+  const cur = groupOf(pathname)
   return (
-    <nav className="mx-auto max-w-7xl px-4 pb-3 lg:hidden" aria-label={L('বিভাগ', 'Sections')}>
+    <nav className="mx-auto max-w-7xl px-4 pb-3 xl:hidden" aria-label={L('বিভাগ', 'Sections')}>
       <button
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
@@ -239,17 +277,15 @@ function MobileNav() {
       </button>
       {open && (
         <div id="admin-sections" className="mt-2 grid grid-cols-2 gap-1.5 sm:grid-cols-3">
-          {TABS.map((t) => (
-            <NavLink
-              key={t.path}
-              to={`/admin/${t.path}`}
+          {GROUPS.map((g) => (
+            <Link
+              key={g.en}
+              to={`/admin/${g.tabs[0].path}`}
               onClick={() => setOpen(false)}
-              className={({ isActive }) =>
-                `flex items-center gap-2 rounded-lg border px-3 py-2.5 text-sm transition-colors ${isActive ? 'border-[var(--seq-600)] bg-[var(--seq-600)] font-semibold text-white' : 'border-[var(--border)] bg-white text-[var(--text-primary)] hover:bg-[var(--page-plane)]'}`
-              }
+              className={`flex items-center gap-2 rounded-lg border px-3 py-2.5 text-sm transition-colors ${g === cur ? 'border-[var(--seq-600)] bg-[var(--seq-600)] font-semibold text-white' : 'border-[var(--border)] bg-white text-[var(--text-primary)] hover:bg-[var(--page-plane)]'}`}
             >
-              <t.icon size={16} className="shrink-0" /> <span className="min-w-0 truncate">{L(t.bn, t.en)}</span>
-            </NavLink>
+              <g.icon size={16} className="shrink-0" /> <span className="min-w-0 truncate">{L(g.bn, g.en)}</span>
+            </Link>
           ))}
         </div>
       )}
@@ -302,17 +338,16 @@ function Dashboard() {
             <AccountActions />
           </div>
           <MobileNav />
-          <nav className="drop-nav mx-auto hidden max-w-7xl gap-1 px-4 lg:flex" aria-label={L('বিভাগ', 'Sections')}>
-            {TABS.map((t) => (
-              <NavLink
-                key={t.path}
-                to={`/admin/${t.path}`}
-                className={({ isActive }) =>
-                  `flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-2 text-sm whitespace-nowrap transition-colors ${isActive ? 'border-[var(--series-1)] font-semibold text-[var(--text-primary)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`
-                }
+          <nav className="drop-nav mx-auto hidden max-w-7xl gap-1 px-4 xl:flex" aria-label={L('বিভাগ', 'Sections')}>
+            {GROUPS.map((g) => (
+              <Link
+                key={g.en}
+                to={`/admin/${g.tabs[0].path}`}
+                aria-current={g === groupOf(pathname) ? 'page' : undefined}
+                className={`flex shrink-0 items-center gap-1.5 border-b-2 px-2.5 py-2 text-sm whitespace-nowrap transition-colors ${g === groupOf(pathname) ? 'border-[var(--series-1)] font-semibold text-[var(--text-primary)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
               >
-                <t.icon size={16} /> {L(t.bn, t.en)}
-              </NavLink>
+                <g.icon size={16} /> {L(g.bn, g.en)}
+              </Link>
             ))}
           </nav>
         </header>
@@ -374,6 +409,7 @@ function Dashboard() {
               {range.error}
             </p>
           )}
+          <SubTabs />
           <Suspense fallback={<LoaderCircle className="mx-auto mt-10 animate-spin text-[var(--text-secondary)]" />}>
             <div className={range.loading ? 'is-loading' : ''}>
               <Routes>

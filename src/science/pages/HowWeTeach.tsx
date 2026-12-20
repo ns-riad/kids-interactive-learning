@@ -42,7 +42,7 @@ const refs = [
   'Chen, Z., & Klahr, D. (1999). All other things being equal: Acquisition and transfer of the control of variables strategy. Child Development, 70(5), 1098-1120.',
 ]
 
-/** How the Science corner teaches: Predict, Observe, Explain inside the 5E model, with the sources. */
+/** How the Science Lab teaches: Predict, Observe, Explain inside the 5E model, with the sources. */
 export function HowWeTeach() {
   const { L, pick } = useT()
   return (
@@ -50,8 +50,8 @@ export function HowWeTeach() {
       <p className="mt-3 flex items-start gap-2 text-lg leading-relaxed">
         <FlaskConical className="mt-1 shrink-0 text-leaf" />
         {L(
-          'বিজ্ঞান কোণের প্রতিটি পরীক্ষা "অনুমান, দেখা, ব্যাখ্যা" (Predict, Observe, Explain) পদ্ধতিতে সাজানো, আর পুরো পাতাটি 5E মডেল (Engage, Explore, Explain, Elaborate, Evaluate) মেনে চলে।',
-          'Every experiment in the Science corner follows Predict, Observe, Explain, and the whole page follows the 5E model (Engage, Explore, Explain, Elaborate, Evaluate).',
+          'বিজ্ঞান ল্যাবের প্রতিটি পরীক্ষা "অনুমান, দেখা, ব্যাখ্যা" (Predict, Observe, Explain) পদ্ধতিতে সাজানো, আর পুরো পাতাটি 5E মডেল (Engage, Explore, Explain, Elaborate, Evaluate) মেনে চলে।',
+          'Every experiment in the Science Lab follows Predict, Observe, Explain, and the whole page follows the 5E model (Engage, Explore, Explain, Elaborate, Evaluate).',
         )}
       </p>
       <ol className="mt-4 grid gap-3 sm:grid-cols-2">

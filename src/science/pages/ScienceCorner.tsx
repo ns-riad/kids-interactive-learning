@@ -12,7 +12,7 @@ const CLASS_NAMES = {
   5: { bn: 'পঞ্চম শ্রেণি', en: 'Class 5' },
 }
 
-/** The Science corner: the experiments of one class, each with what the child has done. */
+/** The Science Lab: the experiments of one class, each with what the child has done. */
 export function ScienceCorner() {
   const { L, N, pick } = useT()
   const kid = useKid()
@@ -31,7 +31,7 @@ export function ScienceCorner() {
   const watched = list.filter((e) => done(doneKey.watched(e.id))).length
 
   return (
-    <Page title={L('বিজ্ঞান কোণ', 'Science corner')} backTo="/">
+    <Page title={L('বিজ্ঞান ল্যাব', 'Science Lab')} backTo="/">
       <p className="mt-2 flex items-center justify-center gap-2 text-center text-base text-ink/70 sm:text-lg">
         <FlaskConical className="shrink-0 text-leaf" /> {L('বইয়ের পরীক্ষা: আগে অনুমান, তারপর দেখা, শেষে ব্যাখ্যা।', 'Book experiments: guess first, then watch, then explain.')}
       </p>

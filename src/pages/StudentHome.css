@@ -12,19 +12,21 @@
 .home-page .home-tiles { margin-bottom: 1rem; }
 .home-page .home-footer { margin-top: auto; }
 
-/* Tiles: on a phone three columns, the creative zone a big square (two by two) and the eight squares around it;
-   from a tablet up five columns, the creative zone two rows high in the first. */
+/* Tiles. Phone: three columns, the creative zone a big square (two by two) and the eight squares around it.
+   Tablet and up: the creative zone a square two rows high, and the eight tiles in four wider columns beside it. */
 .home-tiles {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.625rem;
 }
 .home-tiles > .home-tile { aspect-ratio: 1; }
-.home-tiles > .home-creative { grid-row: span 2; grid-column: span 2; }
+.home-tiles > .home-creative { grid-row: span 2; grid-column: span 2; aspect-ratio: 1; }
 .home-tile-icon { width: 46%; aspect-ratio: 1; }
 @media (min-width: 640px) {
-  .home-tiles { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.75rem; }
+  .home-tiles { grid-template-columns: minmax(0, 1.6fr) repeat(4, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 0.75rem; }
   .home-tiles > .home-creative { grid-column: auto; }
+  .home-tiles > .home-tile { aspect-ratio: auto; }
+  .home-tile-icon { width: auto; height: 46%; }
 }
 
 @media (min-width: 960px) {
@@ -47,18 +49,15 @@
   .home-shelf :is(a, .shelf-soon) > span:first-child { height: var(--cover); }
 
   /* The creative zone takes the width the four columns of squares leave: a wide card on a desktop. */
+  /* Desktop: the square takes two tile rows (and the gap between them); the eight tiles share the rest of the width. */
   .home-tiles {
     margin-top: 1rem;
-    grid-template-columns: minmax(0, 1fr) repeat(4, var(--tile));
+    grid-template-columns: calc(2 * var(--tile) + 0.75rem) repeat(4, minmax(0, 1fr));
     grid-auto-rows: var(--tile);
   }
-  .home-tiles > .home-tile { aspect-ratio: auto; }
-  .home-creative { padding: 1.25rem 1.5rem; }
-  .home-creative .home-creative-icon { width: 4rem; height: 4rem; }
-  .home-creative .home-creative-sub { font-size: 1rem; }
-  .home-creative .home-creative-go { display: inline-flex; }
+  .home-tiles > .home-creative { aspect-ratio: auto; }
   .home-tile { padding: clamp(0.3rem, calc(var(--tile) / 16), 0.6rem); gap: clamp(0.2rem, calc(var(--tile) / 24), 0.4rem); }
-  .home-tile-icon { width: calc(var(--tile) * 0.4); }
+  .home-tile-icon { width: auto; height: calc(var(--tile) * 0.42); }
   .home-tile-label { font-size: clamp(0.78rem, calc(var(--tile) / 8.5), 1.1rem); }
 
   .home-footer { margin-top: 0.75rem; padding-top: 0.5rem; }
@@ -104,6 +103,9 @@
   .home-preschool a > span:first-child { width: 3rem; height: 3.5rem; }
   .home-preschool a > span:last-child > span:first-child { font-size: 1.125rem; }
   .home-shelf, .home-tiles { margin-top: 0.75rem; }
+  /* A smaller creative zone square: the picture speaks, only the name stays. */
+  .home-creative .home-creative-sub { display: none; }
+  .home-creative > span > span:first-child { font-size: 1.15rem; }
   .home-page .home-tiles { margin-bottom: 0.5rem; }
   .home-footer { margin-top: 0.5rem; }
 }

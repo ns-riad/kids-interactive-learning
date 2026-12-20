@@ -233,6 +233,9 @@ Found while building, for later phases:
 
 ## 12. Home tile and the open switch (2026-12-19)
 
+- **Name**: on the site the module is called **Science Lab** (বিজ্ঞান ল্যাব), the owner's choice, since it is about
+  doing practical experiments; its home tile shows test tubes. The code and this plan keep the name Science corner.
+
 - **Home tile**: the home page's corners are tiles (the Creative zone two rows high, then eight squares), and the
   Science corner is the first square. While the corner is closed the tile is muted with a small lock in its corner,
   and opening it shows an "Opening soon" page (`ScienceRoutes.tsx`).

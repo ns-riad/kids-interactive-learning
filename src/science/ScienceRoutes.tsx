@@ -1,4 +1,4 @@
-/** The Science corner under /science: loaded only when someone opens it, and closed until the owner opens it (admin portal). */
+/** The Science Lab under /science: loaded only when someone opens it, and closed until the owner opens it (admin portal). */
 import { Eye, FlaskConical, House, Lock } from 'lucide-react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { Link, Route, Routes, useParams } from 'react-router-dom'
@@ -36,7 +36,7 @@ function ScienceLocked() {
   const { L } = useT()
   const reduce = useReducedMotion()
   return (
-    <Page title={L('বিজ্ঞান কোণ', 'Science corner')} backTo="/">
+    <Page title={L('বিজ্ঞান ল্যাব', 'Science Lab')} backTo="/">
       <div className="mx-auto mt-10 flex max-w-md flex-col items-center gap-4 rounded-[2rem] bg-white p-8 text-center shadow">
         <motion.span
           className="relative flex size-24 items-center justify-center rounded-full bg-leaf/15 text-leaf"
@@ -50,7 +50,7 @@ function ScienceLocked() {
         </motion.span>
         <h2 className="text-2xl font-extrabold">{L('শীঘ্রই খুলবে', 'Opening soon')}</h2>
         <p className="text-lg leading-relaxed text-ink/70">
-          {L('বিজ্ঞান কোণ তৈরি হচ্ছে। খুললেই হোম পেজে তালা সরে যাবে।', 'The Science corner is being made ready. When it opens, the lock on the home page goes away.')}
+          {L('বিজ্ঞান ল্যাব তৈরি হচ্ছে। খুললেই হোম পেজে তালা সরে যাবে।', 'The Science Lab is being made ready. When it opens, the lock on the home page goes away.')}
         </p>
         <Link to="/" className="lift flex items-center gap-2 rounded-full bg-tiger px-5 py-2.5 text-lg font-bold text-white shadow">
           <House size={20} /> {L('হোমে ফিরি', 'Back home')}

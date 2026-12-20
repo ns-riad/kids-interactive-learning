@@ -278,7 +278,7 @@ function Explain({ exp, next }: { exp: Experiment; next?: Experiment }) {
             </Link>
           ) : (
             <Link to={`/science?class=${exp.classNo}`} className="lift flex min-h-12 items-center gap-2 rounded-full bg-leaf px-5 text-base font-extrabold text-white">
-              <CircleCheck size={20} /> {L('বিজ্ঞান কোণে ফিরি', 'Back to the Science corner')}
+              <CircleCheck size={20} /> {L('বিজ্ঞান ল্যাবে ফিরি', 'Back to the Science Lab')}
             </Link>
           )}
         </div>

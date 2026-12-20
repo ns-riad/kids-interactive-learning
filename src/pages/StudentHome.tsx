@@ -1,24 +1,4 @@
-import {
-  Award,
-  Blocks,
-  BookOpen,
-  ChevronDown,
-  ChevronRight,
-  CircleHelp,
-  ClipboardList,
-  Flame,
-  FlaskConical,
-  GraduationCap,
-  Lock,
-  Palette,
-  Puzzle,
-  Radio,
-  RotateCcw,
-  Star,
-  Trophy,
-  Users,
-  Zap,
-} from 'lucide-react'
+import { Award, Blocks, BookOpen, ChevronDown, CircleHelp, ClipboardList, Flame, GraduationCap, Lock, Palette, Radio, RotateCcw, Star, TestTubes, Trophy, Users, Zap } from 'lucide-react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, Navigate } from 'react-router-dom'
@@ -158,7 +138,7 @@ function ClassPicker({ value, onChange }: { value: ClassNo; onChange: (c: ClassN
 
 /** The corners of the site, most used first; the live quiz (mostly for teachers) and the grown-ups' area come last. */
 const TILES = [
-  { to: '/science', feature: 'science', icon: FlaskConical, bn: 'বিজ্ঞান কোণ', en: 'Science corner', tint: 'bg-leaf/15 text-leaf' },
+  { to: '/science', feature: 'science', icon: TestTubes, bn: 'বিজ্ঞান ল্যাব', en: 'Science Lab', tint: 'bg-leaf/15 text-leaf' },
   { to: '/achievements', icon: Award, bn: 'অর্জন', en: 'Achievements', tint: 'bg-tiger/15 text-tiger' },
   { to: '/quizzes', icon: CircleHelp, bn: 'সব কুইজ', en: 'All quizzes', tint: 'bg-grape/15 text-grape' },
   { to: '/leaderboards', icon: Trophy, bn: 'লিডারবোর্ড', en: 'Leaderboards', tint: 'bg-sun/30 text-tiger-deep' },
@@ -178,24 +158,15 @@ function HomeTiles() {
       {/* The creative zone (chess, tangram, sudoku, symmetry, mental maths) is a main attraction: first and largest. */}
       <MotionLink
         to="/explore"
-        whileHover={reduce ? undefined : { y: -4, scale: 1.015 }}
+        whileHover={reduce ? undefined : { y: -4, scale: 1.02 }}
         whileTap={{ scale: 0.97 }}
-        className="home-creative relative flex flex-col justify-between gap-2 overflow-hidden rounded-[2rem] bg-gradient-to-br from-grape to-sky p-4 text-white shadow-[0_8px_20px_rgba(142,108,240,0.4)]"
+        className="home-creative relative flex flex-col justify-end overflow-hidden rounded-[2rem] bg-grape p-3 text-white shadow-[0_8px_20px_rgba(142,108,240,0.45)] sm:p-4"
       >
-        <span aria-hidden className="absolute -right-6 -bottom-8 size-32 rounded-full bg-white/10" />
-        <span aria-hidden className="absolute top-6 -right-3 size-14 rounded-full bg-white/10" />
-        <motion.span
-          className="home-creative-icon flex size-14 items-center justify-center rounded-2xl bg-white/20"
-          animate={reduce ? undefined : { rotate: [0, -8, 8, 0], y: [0, -3, 0] }}
-          transition={{ duration: 3, repeat: Infinity, repeatDelay: 1.5 }}
-        >
-          <Puzzle size={32} />
-        </motion.span>
+        <img src={`${import.meta.env.BASE_URL}art/creative-zone.svg`} alt="" width={800} height={800} className="absolute inset-0 h-full w-full object-cover" />
         <span className="relative">
-          <span className="block text-2xl leading-tight font-extrabold">{L('সৃজনশীল জগৎ', 'Creative zone')}</span>
-          <span className="home-creative-sub mt-1 block text-sm leading-snug text-white/90">{L('দাবা, ট্যানগ্রাম, সুডোকু, প্রতিসাম্য, মনে মনে অঙ্ক', 'Chess, tangram, sudoku, symmetry, mental maths')}</span>
-          <span className="home-creative-go mt-2 hidden items-center gap-1 rounded-full bg-white/20 px-3 py-1 text-sm font-bold">
-            {L('খেলি', 'Play')} <ChevronRight size={16} />
+          <span className="block text-xl leading-tight font-extrabold drop-shadow-[0_2px_4px_rgba(30,15,80,0.6)] sm:text-2xl">{L('সৃজনশীল জগৎ', 'Creative zone')}</span>
+          <span className="home-creative-sub mt-0.5 hidden text-sm leading-snug text-white/95 drop-shadow-[0_1px_3px_rgba(30,15,80,0.7)] sm:block">
+            {L('দাবা, সুডোকু, ট্যানগ্রাম আর আরও অনেক খেলা', 'Chess, sudoku, tangram and more')}
           </span>
         </span>
       </MotionLink>

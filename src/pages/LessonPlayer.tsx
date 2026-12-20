@@ -301,7 +301,7 @@ function Player({ lesson }: { lesson: Lesson }) {
             )}
             {experiments.length > 0 && (
               <div className="flex flex-wrap justify-center gap-2">
-                <span className="w-full text-lg font-bold text-ink/60">{L('বিজ্ঞান কোণে পরীক্ষাটি দেখি:', 'See it in the Science corner:')}</span>
+                <span className="w-full text-lg font-bold text-ink/60">{L('বিজ্ঞান ল্যাবে পরীক্ষাটি দেখি:', 'See it in the Science Lab:')}</span>
                 {experiments.map((e) => (
                   <Link key={e.id} to={`/science/${e.id}`} className="lift flex items-center gap-2 rounded-full bg-white px-4 py-2 text-lg font-bold shadow">
                     <FlaskConical size={20} className="text-leaf" /> {pick(e.title)}
