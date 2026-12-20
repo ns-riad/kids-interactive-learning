@@ -1,6 +1,5 @@
 import { motion, useReducedMotion } from 'framer-motion'
 import { Link } from 'react-router-dom'
-import { Badge } from '../components/Badge'
 import { FloatingBackdrop } from '../components/FloatingBackdrop'
 import { Mascot } from '../components/Mascot'
 import { Page } from '../components/Page'
@@ -68,25 +67,15 @@ export function PreSchool() {
             >
               <MotionLink
                 to={m.id === 'rhymes' ? '/preschool/rhymes' : `/preschool/${m.id}`}
-                whileHover={{ scale: 1.06, rotate: i % 2 ? 2 : -2 }}
-                whileTap={{ scale: 0.94 }}
+                whileHover={{ scale: 1.05, rotate: i % 2 ? 1.5 : -1.5 }}
+                whileTap={{ scale: 0.95 }}
                 transition={{ type: 'spring', stiffness: 300, damping: 15 }}
-                className={`${m.color} group flex aspect-[4/3] flex-col items-center justify-center gap-1 rounded-[1.75rem] p-2 sm:aspect-square sm:gap-2 sm:rounded-[2rem] sm:p-3 [@media(max-height:700px)]:aspect-[16/10] text-white shadow-[0_8px_0_rgba(0,0,0,0.15)] transition-shadow hover:shadow-[0_14px_24px_-6px_rgba(0,0,0,0.3)]`}
+                className="group flex aspect-[4/3] flex-col items-stretch gap-2 rounded-[1.75rem] bg-white p-2.5 sm:aspect-square sm:rounded-[2rem] sm:p-3 [@media(max-height:700px)]:aspect-[16/10] shadow-[0_8px_0_rgba(0,0,0,0.08)] transition-shadow hover:shadow-[0_14px_24px_-6px_rgba(0,0,0,0.2)]"
               >
-                <span className="transition-transform duration-300 group-hover:-translate-y-1 group-hover:scale-110">
-                  <Badge
-                    icon={m.icon}
-                    size={56}
-                    className={
-                      typeof m.icon !== 'string'
-                        ? 'size-12 sm:size-[72px]'
-                        : m.icon.length > 2
-                          ? 'text-4xl sm:text-5xl'
-                          : 'text-5xl sm:text-7xl'
-                    }
-                  />
+                <span className={`${m.color} min-h-0 flex-1 overflow-hidden rounded-2xl`}>
+                  <img src={`${import.meta.env.BASE_URL}${m.cover}`} alt="" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
                 </span>
-                <span className="text-2xl font-extrabold sm:text-3xl">{pick(m.title)}</span>
+                <span className="text-center text-xl font-extrabold text-ink sm:text-2xl">{pick(m.title)}</span>
               </MotionLink>
             </motion.div>
           ))}
