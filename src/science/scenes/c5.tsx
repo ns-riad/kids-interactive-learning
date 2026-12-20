@@ -108,7 +108,6 @@ export function Bulb({ s, L }: SceneProps) {
 export function Conduction({ s, L }: SceneProps) {
   const heat = n(s, 'heat')
   const melt = on(s, 'melt')
-  const spoonHandle = 'M116 146 L254 58'
   return (
     <g>
       <Bench />
@@ -129,36 +128,36 @@ export function Conduction({ s, L }: SceneProps) {
         </Label>
       </Fade>
       <Shift x={on(s, 'spoonIn') ? 0 : 48} y={on(s, 'spoonIn') ? 0 : -28}>
-        {/* Metal spoon bowl + tapered neck + widened handle */}
+        {/* Metal spoon bowl, handle, heat glow, and wax all share the same spoon frame */}
         <g transform="translate(100 156) rotate(-32)">
           <ellipse cx={-6} cy={0} rx={16} ry={9.5} fill="url(#sci-spoon-metal)" stroke="#6d7b88" strokeWidth={1.5} />
           <ellipse cx={-7} cy={-1} rx={11} ry={5.5} fill="#95a4b3" fillOpacity={0.55} />
           <path d="M9 -2.8 L142 -5.5 Q150 -5.5 150 0 Q150 5.5 142 5.5 L9 2.8 Z" fill="url(#sci-spoon-metal)" stroke="#6d7b88" strokeWidth={1.3} />
           <line x1={16} y1={-1.5} x2={140} y2={-2.5} stroke="#ffffff" strokeOpacity={0.65} strokeWidth={1.4} strokeLinecap="round" />
+          {/* Heat travelling along the spoon handle */}
+          <path d="M12 0 L142 0" pathLength={1} stroke="#ff6b2b" strokeWidth={6} strokeOpacity={0.75} strokeLinecap="round" style={{ ...tr, strokeDasharray: `${heat} 1` }} />
+          {/* Wax lump sitting directly on top of the spoon handle */}
+          <Shift x={melt ? -8 : 0} y={melt ? 2 : 0}>
+            <path
+              d={melt ? 'M126 -4.5 Q136 -9 146 -4.5 Q138 -1 126 -4.5 Z' : 'M128 -5 L130 -17 Q136 -19 142 -17 L144 -5 Z'}
+              fill="#fff5cc"
+              stroke="#d8be6b"
+              strokeWidth={1.4}
+              style={tr}
+            />
+            {!melt && <ellipse cx={136} cy={-17} rx={6} ry={2} fill="#fffbea" stroke="#d8be6b" strokeWidth={1} />}
+          </Shift>
+          <Fade show={melt}>
+            <circle className="sci-drip" cx={126} cy={12} r={3} fill="#fff5cc" stroke="#d8be6b" />
+          </Fade>
         </g>
-        {/* Heat travelling along the spoon handle */}
-        <path d={spoonHandle} pathLength={1} stroke="#ff6b2b" strokeWidth={6} strokeOpacity={0.75} strokeLinecap="round" style={{ ...tr, strokeDasharray: `${heat} 1` }} />
-        {/* Wax / candle-wax piece on top of the spoon handle */}
-        <Shift x={melt ? -8 : 0} y={melt ? 8 : 0}>
-          <path
-            d={melt ? 'M246 56 Q254 50 264 56 Q258 61 246 58 Z' : 'M247 55 L249 43 Q255 41 261 43 L263 55 Q255 58 247 55 Z'}
-            fill="#fff5cc"
-            stroke="#d8be6b"
-            strokeWidth={1.4}
-            style={tr}
-          />
-          {!melt && <ellipse cx={255} cy={43} rx={6} ry={2.2} fill="#fffbea" stroke="#d8be6b" strokeWidth={1} />}
-        </Shift>
-        <Fade show={melt}>
-          <circle className="sci-drip" cx={244} cy={70} r={3} fill="#fff5cc" stroke="#d8be6b" />
-        </Fade>
       </Shift>
-      <Label x={274} y={42}>
+      <Label x={236} y={56}>
         {L('মোম', 'Wax')}
       </Label>
       <Fade show={heat > 0.3}>
-        <Arrow x1={160} y1={92} x2={214} y2={56} color="#ff7a3d" />
-        <Label x={176} y={64}>
+        <Arrow x1={148} y1={96} x2={198} y2={64} color="#ff7a3d" />
+        <Label x={162} y={68}>
           {L('তাপ', 'Heat')}
         </Label>
       </Fade>
@@ -194,22 +193,13 @@ export function LightLine({ s, L }: SceneProps) {
         {card(230)}
       </Fade>
       <Fade show={on(s, 'eye')}>
-        {/* Side-view profile of a person looking left through the holes */}
+        {/* Side-view eye looking left through the holes */}
         <g>
-          {/* Face profile facing left */}
-          <path
-            d="M320 74 L302 74 Q292 78 291 92 L291 99 L280 112 Q278 115 283 116 L289 116 L287 123 Q289 126 286 129 L289 132 Q288 142 299 144 L308 144 L308 160 L320 160 Z"
-            fill={C.skin}
-            stroke="#c9936b"
-            strokeWidth={1.4}
-          />
-          {/* Hair on top and back of head */}
-          <path d="M320 70 Q302 68 293 78 Q296 86 306 86 Q310 96 312 114 L320 114 Z" fill="#3a251c" />
-          {/* Side-view eye looking left at y=108 */}
-          <path d="M291 102 L299 108 L291 114" fill="#ffffff" stroke={C.ink} strokeWidth={1.4} strokeLinejoin="round" />
-          <line x1={291} y1={102} x2={291} y2={114} stroke={C.ink} strokeWidth={1.4} />
-          <ellipse cx={292.5} cy={108} rx={2.2} ry={3.8} fill={C.ink} />
-          <circle cx={291.8} cy={106.8} r={0.8} fill="#ffffff" />
+          <path d="M289 96 Q299 93 309 98" fill="none" stroke={C.ink} strokeWidth={2} strokeLinecap="round" />
+          <path d="M291 101 L306 108 L291 115 Q288 108 291 101 Z" fill="#ffffff" stroke={C.ink} strokeWidth={1.6} strokeLinejoin="round" />
+          <ellipse cx={292} cy={108} rx={2.5} ry={4.6} fill={C.ink} />
+          <circle cx={291.2} cy={106.5} r={1} fill="#ffffff" />
+          <path d="M287 100 L291 101 M287 116 L291 115" stroke={C.ink} strokeWidth={1.4} strokeLinecap="round" />
         </g>
       </Fade>
       <Fade show={on(s, 'ray') && shift === 0}>
