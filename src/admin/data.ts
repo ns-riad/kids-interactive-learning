@@ -8,9 +8,10 @@
  * documents; the learner list reads every registered learner once per session; the activity log 50
  * sessions a page.
  */
-import { collection, deleteDoc, doc, getDoc, getDocs, limit, orderBy, query, startAfter, updateDoc, where, writeBatch, type QueryDocumentSnapshot } from 'firebase/firestore'
+import { collection, deleteDoc, doc, getDoc, getDocs, limit, orderBy, query, serverTimestamp, setDoc, startAfter, updateDoc, where, writeBatch, type QueryDocumentSnapshot } from 'firebase/firestore'
 import type { Award, BoardDoc, Rating } from '../lib/analytics/boardMath'
 import { fbDb as db } from '../lib/cloud/firebase'
+import type { Feature, Features } from '../lib/site/features'
 
 // ---------- types (what the daily job writes) ----------
 
@@ -269,6 +270,19 @@ export async function loadFairPlay(): Promise<FairState | null> {
 /** The owner looked and the entry is fine: the next nightly run starts counting from a new baseline. */
 export async function markFine(id: string) {
   await updateDoc(doc(db, 'rating_checks', 'state'), { [`learners.${id}.reset`]: true })
+}
+
+// ---------- site sections the owner opens and closes (src/lib/site/features.ts) ----------
+
+/** The switches as saved (one read, not cached). A missing document means every section is closed. */
+export async function loadFeatures(): Promise<Partial<Features> & { updatedAt?: { toMillis(): number } }> {
+  const s = await getDoc(doc(db, 'site_settings', 'features'))
+  return s.exists() ? (s.data() as Partial<Features>) : {}
+}
+
+/** Opens or closes a section for everyone; devices see it the next time they open the home page. */
+export async function saveFeature(key: Feature, on: boolean) {
+  await setDoc(doc(db, 'site_settings', 'features'), { [key]: on, updatedAt: serverTimestamp() }, { merge: true })
 }
 
 // ---------- dates and sums ----------

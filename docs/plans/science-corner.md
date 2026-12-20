@@ -1,7 +1,7 @@
 # Science corner: animated experiments, home experiments and a virtual lab
 
-Part of the [master plan](../../MASTERPLAN.md). Status: **phase 0 done** (2026-12-19: [science-inventory.md](science-inventory.md)); phase 1 is next (owner's idea, 2026-12-19; "the
-huge next step"). This file is written so that any developer or coding assistant can build it phase by phase
+Part of the [master plan](../../MASTERPLAN.md). Status: **phases 0 and 1 done** (2026-12-19: [science-inventory.md](science-inventory.md) and 18 experiments
+at `#/science`, see section 11; closed for children until the owner opens it in the admin portal, see section 12); phase 2 is next (owner's idea, 2026-12-19; "the huge next step"). This file is written so that any developer or coding assistant can build it phase by phase
 without the original discussion. Tick the checkboxes in section 10 as work is done, and update MASTERPLAN.md and
 docs/HISTORY.md in the same change. Read [learning-rating.md](learning-rating.md) first: science becomes a branch
 of the rating.
@@ -99,6 +99,16 @@ type Experiment = {
 Question ids `sci-<experimentId>:<n>` use the normal quiz item shape, so spaced repetition, the gradebook and
 the nightly difficulty work unchanged.
 
+As built in phase 1 (`src/content/science/types.ts`), a few things are simpler than the sketch, on purpose:
+
+- `source` is `{ bookId, page }`; the lesson is found from the page (`lessonOf`), so it cannot disagree with the book.
+- `materials` is `Bi[]` and each experiment names its drawing with `scene` (a component in `src/science/scenes/`).
+- `predict` and `explain` are `SciQuestion` (`prompt`, `choices: Bi[]` with the right one first, optional `why`),
+  so both languages show at once. Phase 5 turns them into `QuizItem`s with ids `sci-<experimentId>:<n>` when they
+  start to count for the rating; until then they give no XP or stars, so the textbook branch is not changed.
+- A `result` (the "why") is shown after the last step, with the child's guess checked against it.
+
+
 ## 6. The virtual lab
 
 A small engine in `src/science/lab/`, loaded only on lab pages (like the live quiz, with `importOrReload`).
@@ -179,7 +189,7 @@ experiment, and the source page linked from the experiment.
 | Phase | Work | Done when |
 |---|---|---|
 | [x] 0 | Inventory of every experiment in the Class 3 to 5 Science books (section 4) | `science-inventory.md` lists them with page numbers and the chosen form |
-| [ ] 1 | Content model, `#/science`, the 5E page with Watch (step animations) and Explain questions for 6 book experiments per class | 18 experiments watchable on a phone in both languages |
+| [x] 1 | Content model, `#/science`, the 5E page with Watch (step animations) and Explain questions for 6 book experiments per class | 18 experiments watchable on a phone in both languages |
 | [ ] 2 | Try at home: steps, safety, the later "what happened?" record, notebook | A home experiment recorded and shown in the notebook |
 | [ ] 3 | Virtual lab engine with the float and circuit models, then light, magnet and growth | Children set up and run 5 lab types with fair-test questions; axe-core clean |
 | [ ] 4 | Extra fun experiments (3 per class), links from the textbook lessons | Extra experiments reachable from the book and the corner |
@@ -189,3 +199,52 @@ experiment, and the source page linked from the experiment.
 Checks: `npx tsc -b`, `npx vitest run` (each lab model is a pure, tested function), `npm run lint`,
 `npm run build`, `npm run test:rules` when rules change, an axe-core pass on the lab pages, and a look at 390 px
 and 1280 px in Bangla and English.
+
+## 11. Phase 1 as built (2026-12-19)
+
+- **Content**: `src/content/science/c3`, `c4`, `c5`, one file per experiment (the 18 picks in
+  [science-inventory.md](science-inventory.md#phase-1-six-book-experiments-per-class)), loaded per class with
+  `loadClass`. `src/content/science/index.ts` holds the light `catalogue` (id, class, title, book page) that any
+  page can import, `lessonOf`, `experimentsForLesson` and the progress keys.
+- **Drawings**: `src/science/scenes/` (`kit.tsx` parts, `draw.ts` sizes and colours, `c3.tsx`, `c4.tsx`,
+  `c5.tsx`). Each scene is an SVG in a 320 by 200 box that draws one step's `SceneState`; CSS transitions move it
+  from step to step, and steam, drips, flames and current loop with CSS animations (`science.css`, off with
+  reduced motion).
+- **Pages** (`src/science/`, loaded only when `/science` opens): `#/science` (class tabs, defaulting to the
+  learner's class, with watched and explained marks), `#/science/<id>` (Engage with the book page link, You need,
+  Safety, 1 Guess first, 2 Watch with Back, Listen and Next (the voice plays only when Listen is pressed: a Class 3 child reads the step), the "why" with the guess checked, 3 Explain one
+  question at a time with try-again, stars for first tries, then the next experiment) and `#/science/how` (the
+  method and the references of section 2). Watching opens only after a guess, unless it was watched before.
+- **Links**: a Science corner tile on the home page (section 12), and "See it in the Science corner" on the
+  finish screen of the book lesson that contains the experiment (the rest of phase 4's links come later). The
+  first version had a card on the Creative zone page; it moved to the home tile.
+- **Progress**: `KidProgress.completed` keys `sci:<id>:predict`, `sci:<id>:watch` and `sci:<id>:explain`, which
+  already merge across devices. Phase 5 adds `KidProgress.science` (section 8) and reads these keys once.
+- **Checks**: `src/content/science/science.test.ts` (catalogue and content agree, each experiment complete in
+  both languages, no long dash, every step of every scene draws without errors). Looked at in the browser at 390
+  and 1280 px in Bangla and English, every step of all 18.
+
+Found while building, for later phases:
+
+- [ ] Phase 2: home steps for the experiments marked "on your own" first (shapes, magnet, shadow, germination,
+  air weight, rust, greenhouse, lever).
+- [ ] The step animation could use the book's own picture of the set-up as an optional first frame.
+- [x] A Science corner shortcut on the home page (2026-12-19, with the new home layout; section 12).
+
+## 12. Home tile and the open switch (2026-12-19)
+
+- **Home tile**: the home page's corners are tiles (the Creative zone two rows high, then eight squares), and the
+  Science corner is the first square. While the corner is closed the tile is muted with a small lock in its corner,
+  and opening it shows an "Opening soon" page (`ScienceRoutes.tsx`).
+- **Open switch**: `site_settings/features` holds `{ science: boolean }`. Anyone may read it (one small REST
+  request from `src/lib/site/features.ts`, no Firebase code on a child's device), and only an administrator may
+  write it, with only the known switches (`firestore.rules`, `tests/rules/siteSettings.rules.test.ts`). The last
+  answer is kept on the device; until the first answer, and while the document is missing, the corner is closed.
+- **Admin portal**: `#/admin/features` ("Site sections") opens or closes the corner for everyone. An administrator
+  signed in on a device can still open the closed corner, with an "Admin preview" note at the bottom.
+- **What the switch closes**: the `/science` pages, the home tile (lock) and the "See it in the Science corner"
+  links at the end of a book lesson (hidden).
+- **Voice**: the steps no longer speak on Back and Next; the Listen button reads the step on demand.
+
+**To open it**: deploy the rules once, then in `#/admin/features` press "Open for everyone".
+

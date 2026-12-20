@@ -21,6 +21,7 @@ import {
   Server,
   ShieldAlert,
   ShieldCheck,
+  ToggleRight,
   Trophy,
   Users,
   UserSearch,
@@ -48,6 +49,7 @@ import Live from './tabs/Live'
 import LibraryReview from './tabs/LibraryReview'
 import Leaderboards from './tabs/Leaderboards'
 import System from './tabs/System'
+import Features from './tabs/Features'
 
 // Books and content: loaded only when opened (it talks to GitHub, not to the statistics).
 const Content = lazy(() => import('./content/Content'))
@@ -127,6 +129,7 @@ const TABS = [
   { path: 'live', icon: Radio, bn: 'লাইভ কুইজ', en: 'Live quiz', el: <Live /> },
   { path: 'library', icon: ShieldCheck, bn: 'কুইজ পর্যালোচনা', en: 'Quiz review', el: <LibraryReview />, noRange: true },
   { path: 'leaderboards', icon: Trophy, bn: 'লিডারবোর্ড', en: 'Leaderboards', el: <Leaderboards /> },
+  { path: 'features', icon: ToggleRight, bn: 'সাইটের অংশ', en: 'Site sections', el: <Features />, noRange: true },
   { path: 'system', icon: Server, bn: 'সিস্টেম', en: 'System', el: <System /> },
   { path: 'content', icon: LibraryBig, bn: 'বই ও কনটেন্ট', en: 'Books and content', el: <Content />, nested: true, noRange: true },
 ]

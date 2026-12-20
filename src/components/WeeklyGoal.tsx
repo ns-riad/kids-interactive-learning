@@ -56,19 +56,19 @@ export function WeeklyGoal() {
       whileHover={{ y: -3 }}
       animate={cheer && !reduce ? { scale: [1, 1.03, 1] } : undefined}
       transition={{ duration: 0.6 }}
-      className={`mt-4 flex items-center gap-4 rounded-[2rem] p-4 shadow ${g.reached ? 'bg-leaf/15 ring-2 ring-leaf/40' : 'bg-white'}`}
+      className={`home-goal flex min-w-0 items-center gap-3 rounded-3xl px-3 py-2 shadow ${g.reached ? 'bg-leaf/15 ring-2 ring-leaf/40' : 'bg-white'}`}
       aria-label={L('এই সপ্তাহের লক্ষ্য', 'This week’s goal')}
     >
-      <div className="relative size-16 shrink-0">
-        <svg viewBox="0 0 64 64" className="size-16 -rotate-90" aria-hidden>
-          <circle cx="32" cy="32" r={R} fill="none" stroke="currentColor" strokeWidth="7" className="text-ink/10" />
+      <div className="relative size-12 shrink-0">
+        <svg viewBox="0 0 64 64" className="size-12 -rotate-90" aria-hidden>
+          <circle cx="32" cy="32" r={R} fill="none" stroke="currentColor" strokeWidth="8" className="text-ink/10" />
           <motion.circle
             cx="32"
             cy="32"
             r={R}
             fill="none"
             stroke="currentColor"
-            strokeWidth="7"
+            strokeWidth="8"
             strokeLinecap="round"
             className={g.reached ? 'text-leaf' : 'text-tiger'}
             strokeDasharray={C}
@@ -77,10 +77,10 @@ export function WeeklyGoal() {
             transition={{ duration: 0.8, ease: 'easeOut' }}
           />
         </svg>
-        <span className="absolute inset-0 flex items-center justify-center text-lg font-extrabold">
+        <span className="absolute inset-0 flex items-center justify-center text-sm font-extrabold">
           {g.reached ? (
-            <motion.span animate={reduce ? undefined : { y: [0, -3, 0] }} transition={{ repeat: Infinity, duration: 2.4, ease: 'easeInOut' }}>
-              <Trophy size={26} className="text-leaf" />
+            <motion.span animate={reduce ? undefined : { y: [0, -2, 0] }} transition={{ repeat: Infinity, duration: 2.4, ease: 'easeInOut' }}>
+              <Trophy size={20} className="text-leaf" />
             </motion.span>
           ) : (
             `${N(g.done)}/${N(g.goal)}`
@@ -88,25 +88,21 @@ export function WeeklyGoal() {
         </span>
       </div>
       <div className="min-w-0 flex-1">
-        <h2 className="text-xl leading-snug font-extrabold">{L('এই সপ্তাহের লক্ষ্য', 'This week’s goal')}</h2>
-        <p className="leading-snug text-ink/70">{L(`${N(g.goal)}টি পাঠ, কুইজ বা খেলা`, `${g.goal} lessons, quizzes or games`)}</p>
-        <p className={`mt-0.5 text-sm leading-snug font-bold ${g.reached ? 'text-leaf' : 'text-ink/55'}`}>
+        <h2 className="truncate text-lg leading-snug font-extrabold">{L('এই সপ্তাহের লক্ষ্য', 'This week’s goal')}</h2>
+        <p className={`truncate text-sm leading-snug font-bold ${g.reached ? 'text-leaf' : 'text-ink/55'}`}>
           {g.reached
-            ? L('লক্ষ্য পূরণ! দারুণ! শনিবার নতুন লক্ষ্য।', 'Goal reached! Great! A new goal on Saturday.')
-            : L(`আর ${N(left)}টি বাকি · ${N(g.daysLeft)} দিন আছে`, `${left} more to go · ${g.daysLeft} day${g.daysLeft === 1 ? '' : 's'} left`)}
+            ? L('লক্ষ্য পূরণ! শনিবার নতুন লক্ষ্য।', 'Goal reached! New goal on Saturday.')
+            : L(`আর ${N(left)}টি বাকি · ${N(g.daysLeft)} দিন আছে`, `${left} more · ${g.daysLeft} day${g.daysLeft === 1 ? '' : 's'} left`)}
         </p>
       </div>
       {weeks > 0 && (
         <Link
           to="/achievements?tab=medals"
-          className="lift flex shrink-0 flex-col items-center rounded-2xl bg-white px-3 py-2 text-center shadow-sm"
-          title={L('সাপ্তাহিক লক্ষ্য পূরণ', 'Weekly goals reached')}
+          className="lift flex shrink-0 items-center gap-1 rounded-full bg-cream px-2.5 py-1 text-base font-extrabold"
+          title={L(`${N(weeks)} সপ্তাহের লক্ষ্য পূরণ`, `Weekly goals reached: ${weeks}`)}
         >
-          <span className="flex items-center gap-1 text-xl font-extrabold">
-            <CalendarCheck size={20} className="text-leaf" />
-            {N(weeks)}
-          </span>
-          <span className="text-xs leading-tight text-ink/60">{L('সপ্তাহ', weeks === 1 ? 'week' : 'weeks')}</span>
+          <CalendarCheck size={18} className="text-leaf" />
+          {N(weeks)}
         </Link>
       )}
     </motion.section>

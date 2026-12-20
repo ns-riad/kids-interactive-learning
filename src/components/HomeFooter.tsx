@@ -52,7 +52,7 @@ export function HomeFooter() {
         <span aria-hidden className="hidden text-ink/35 md:mx-2 md:inline">
           ·
         </span>
-        <p>
+        <p className="flex flex-wrap justify-center md:block">
           <span className="whitespace-nowrap">
             {L('সংস্করণ', 'Version')} {versionLabel(currentVersion, lang)}
           </span>

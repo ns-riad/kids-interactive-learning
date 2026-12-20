@@ -1,0 +1,39 @@
+import type { Bi } from '../../lib/types'
+import type { BookId } from '../curriculum/types'
+
+/**
+ * Science corner content (docs/plans/science-corner.md, section 5). One file per experiment under
+ * `src/content/science/c<class>/`, loaded per class only when the corner opens.
+ */
+
+/** What a scene drawing shows at one step: named numbers and switches the drawing reads. */
+export type SceneState = Record<string, number | boolean>
+
+/** A multiple-choice question in both languages. The right answer is written first; the page shuffles. */
+export type SciQuestion = { prompt: Bi; choices: Bi[]; why?: Bi }
+
+export type Experiment = {
+  /** Never change once published: progress is kept by it ('c4-sci-germination'). */
+  id: string
+  classNo: 3 | 4 | 5
+  /** The book page it comes from (printed page), or null for an extra experiment. */
+  source: { bookId: BookId; page: number } | null
+  title: Bi
+  /** Engage: the question the experiment answers. */
+  question: Bi
+  materials: Bi[]
+  safety: { grownUp: boolean; notes: Bi[] }
+  /** Which drawing in src/science/scenes shows it. */
+  scene: string
+  /** Watch: one step per tap. */
+  steps: { say: Bi; scene: SceneState }[]
+  /** Predict, before watching: the first choice is what really happens. */
+  predict: SciQuestion
+  /** Explain: the "why", shown after the last step. */
+  result: Bi
+  /** Explain questions after watching (first choice right). */
+  explain: SciQuestion[]
+}
+
+/** The light catalogue entry every page can import without loading the experiments. */
+export type ExperimentInfo = Pick<Experiment, 'id' | 'classNo' | 'title'> & { bookId: BookId; page: number }

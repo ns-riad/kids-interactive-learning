@@ -144,6 +144,8 @@ p133 and p134 belong with coding).
 
 ## Phase 1: six book experiments per class
 
+Built 2026-12-19: all 18 are live at `#/science` (see section 11 of [science-corner.md](science-corner.md)).
+
 Chosen so that each class covers living things, matter and energy, and so that phase 3 can reuse the scenes for
 its first lab models (float, circuit, light, magnet, growth).
 

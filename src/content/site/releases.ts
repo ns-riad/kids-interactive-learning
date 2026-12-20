@@ -11,6 +11,24 @@ export type Release = { version: string; date: string; title: Bi; summary: Bi; n
 const v2Notes: ReleaseNote[] = [
   {
     date: '2026-12-19',
+    title: { en: 'A tidier home page', bn: 'আরও গোছানো হোম পেজ' },
+    body: {
+      en: 'Your streak, points and stars, this week’s goal, Continue and Today’s review now sit in two small rows, so your books come first. Below them, every corner of Khelaghor is a square tile, with the Creative zone as the big one. On a computer the whole home fits on one screen.',
+      bn: 'দিনের ধারা, পয়েন্ট ও তারা, এই সপ্তাহের লক্ষ্য, চালিয়ে যাই আর আজকের অনুশীলন এখন ছোট দুই সারিতে, তাই তোমার বই সবার আগে। তার নিচে খেলাঘরের প্রতিটি অংশ একটি করে চৌকো টাইল, সবচেয়ে বড়টি সৃজনশীল জগৎ। কম্পিউটারে পুরো হোম পেজ এক পর্দায় দেখা যায়।',
+    },
+    to: '/',
+  },
+  {
+    date: '2026-12-19',
+    title: { en: 'Science corner: book experiments, step by step', bn: 'বিজ্ঞান কোণ: বইয়ের পরীক্ষা, ধাপে ধাপে' },
+    body: {
+      en: 'Eighteen experiments from the Class 3, 4 and 5 Science books, six per class. First guess what will happen, then watch the experiment one step at a time (press Listen to hear a step), read why it happened, and answer a few questions. Each shows what you need and the book’s safety notes. It opens soon: look for the Science corner tile on the home page.',
+      bn: 'তৃতীয়, চতুর্থ ও পঞ্চম শ্রেণির বিজ্ঞান বইয়ের ১৮টি পরীক্ষা, প্রতি শ্রেণিতে ৬টি। আগে অনুমান করো কী ঘটবে, তারপর এক ধাপ করে পরীক্ষাটি দেখো (শুনতে চাইলে শুনি বোতাম চাপো), কেন এমন হলো পড়ো, আর কয়েকটি প্রশ্নের উত্তর দাও। প্রতিটিতে কী লাগবে আর বইয়ের নিরাপত্তার কথা দেখানো আছে। শীঘ্রই খুলবে: হোম পেজে বিজ্ঞান কোণ টাইলটি দেখো।',
+    },
+    to: '/science',
+  },
+  {
+    date: '2026-12-19',
     title: { en: 'See your rating move, and a weekly rating challenge', bn: 'রেটিং বাড়তে দেখো, আর সাপ্তাহিক রেটিং চ্যালেঞ্জ' },
     body: {
       en: 'After every quiz and Creative zone level the result shows how much your rating moved, and when you reach a new league. A message pops up when you move up the leaderboard. Every Sunday night the 10 learners in each class whose rating grew most that week win a medal. The rating is checked every night against what was really played, to keep the board fair.',

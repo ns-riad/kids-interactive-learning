@@ -1,0 +1,376 @@
+import { motion, useReducedMotion } from 'framer-motion'
+import { ArrowRight, BookOpen, ChevronLeft, ChevronRight, CircleCheck, FlaskConical, House, Lightbulb, Package, RotateCcw, ShieldCheck, Star, Users, Volume2 } from 'lucide-react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { Link, Navigate } from 'react-router-dom'
+import { Page } from '../../components/Page'
+import { PageLoading } from '../../components/PageGuard'
+import { shuffle } from '../../components/Quiz'
+import { doneKey, infoById, lessonOf, loadClass } from '../../content/science'
+import type { Experiment, SciQuestion } from '../../content/science/types'
+import { useT } from '../../i18n/useT'
+import { useKid, useStore } from '../../lib/progress/ProgressContext'
+import { playCorrect, playTryAgain } from '../../lib/sfx'
+import { speak, stopSpeaking } from '../../lib/speech'
+import type { Bi } from '../../lib/types'
+import { scenes } from '../scenes'
+
+/** One experiment, as a 5E page: Engage, Predict, Watch (steps), Explain. Try at home and Build it come in later phases. */
+export function ExperimentPage({ id }: { id: string }) {
+  const { pick } = useT()
+  const info = infoById(id)
+  const [list, setList] = useState<Experiment[] | null>(null)
+  useEffect(() => {
+    if (info) void loadClass(info.classNo).then(setList)
+  }, [info])
+  useEffect(() => () => stopSpeaking(), [])
+  if (!info) return <Navigate to="/science" replace />
+  const exp = list?.find((e) => e.id === id)
+  const next = list && exp ? list[list.indexOf(exp) + 1] : undefined
+  return (
+    <Page title={pick(info.title)} backTo={`/science?class=${info.classNo}`}>
+      {exp ? <Body exp={exp} next={next} /> : <PageLoading />}
+    </Page>
+  )
+}
+
+function Card({ n, title, icon, children, dim = false }: { n?: number; title: string; icon: ReactNode; children: ReactNode; dim?: boolean }) {
+  const { N } = useT()
+  return (
+    <section className={`mt-4 rounded-[2rem] bg-white p-4 shadow-[0_6px_0_rgba(0,0,0,0.06)] sm:p-6 ${dim ? 'opacity-60' : ''}`}>
+      <h2 className="flex items-center gap-2 text-xl font-extrabold sm:text-2xl">
+        {n !== undefined && <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-leaf text-lg text-white">{N(n)}</span>}
+        {icon}
+        {title}
+      </h2>
+      {children}
+    </section>
+  )
+}
+
+/** Choices in a shuffled order that stays put while the page is open. Index 0 of `choices` is the right one. */
+function useOrder(q: SciQuestion) {
+  return useMemo(() => shuffle(q.choices.map((_, i) => i)), [q])
+}
+
+function Body({ exp, next }: { exp: Experiment; next?: Experiment }) {
+  const { L, N, pick, lang } = useT()
+  const store = useStore()
+  const kid = useKid()
+  const reduce = useReducedMotion()
+  const seenBefore = !!kid?.completed[doneKey.watched(exp.id)]
+  const [guess, setGuess] = useState<number | null>(null)
+  const [step, setStep] = useState(0)
+  const [watched, setWatched] = useState(false)
+  const order = useOrder(exp.predict)
+  const lesson = lessonOf({ bookId: exp.source!.bookId, page: exp.source!.page })
+  const last = exp.steps.length - 1
+  const Scene = scenes[exp.scene]
+  const canWatch = guess !== null || seenBefore
+  const say = (b: Bi) => void speak(b[lang], lang)
+
+  const choose = (i: number) => {
+    setGuess(i)
+    store.markCompleted(doneKey.predicted(exp.id))
+  }
+  const go = (to: number) => {
+    const t = Math.max(0, Math.min(last, to))
+    setStep(t)
+    if (t === last && !watched) {
+      setWatched(true)
+      store.markCompleted(doneKey.watched(exp.id))
+    }
+  }
+
+  return (
+    <div className="pb-8">
+      {/* Engage */}
+      <section className="mt-3 rounded-[2rem] bg-gradient-to-br from-leaf to-sky p-5 text-white shadow-[0_8px_0_rgba(0,0,0,0.1)] sm:p-6">
+        <p className="flex items-start gap-3 text-xl leading-snug font-extrabold sm:text-2xl">
+          <Lightbulb size={30} className="mt-0.5 shrink-0" />
+          {pick(exp.question)}
+        </p>
+        {exp.source && (
+          <Link to={`/book/${exp.source.bookId}/page/${exp.source.page}`} className="lift mt-3 inline-flex min-h-11 items-center gap-2 rounded-full bg-white/20 px-4 text-base font-bold">
+            <BookOpen size={18} />
+            {lesson
+              ? L(`বই: অধ্যায় ${N(lesson.no)}, পৃষ্ঠা ${N(exp.source.page)}`, `Book: chapter ${lesson.no}, page ${exp.source.page}`)
+              : L(`বইয়ের পৃষ্ঠা ${N(exp.source.page)}`, `Book page ${exp.source.page}`)}
+          </Link>
+        )}
+      </section>
+
+      <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        <div className="rounded-[2rem] bg-white p-4 shadow-[0_6px_0_rgba(0,0,0,0.06)] sm:p-5">
+          <h2 className="flex items-center gap-2 text-lg font-extrabold">
+            <Package size={20} className="text-tiger" /> {L('যা লাগবে', 'You need')}
+          </h2>
+          <ul className="mt-2 flex flex-col gap-1.5 text-base">
+            {exp.materials.map((m) => (
+              <li key={m.en} className="flex gap-2">
+                <span className="mt-2 size-2 shrink-0 rounded-full bg-tiger" />
+                {pick(m)}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="rounded-[2rem] bg-white p-4 shadow-[0_6px_0_rgba(0,0,0,0.06)] sm:p-5">
+          <h2 className="flex flex-wrap items-center gap-2 text-lg font-extrabold">
+            <ShieldCheck size={20} className="text-berry" /> {L('নিরাপত্তা', 'Safety')}
+            <span className={`flex items-center gap-1 rounded-full px-2.5 py-0.5 text-sm ${exp.safety.grownUp ? 'bg-berry/15 text-berry-deep' : 'bg-leaf/15 text-leaf-deep'}`}>
+              <Users size={14} /> {exp.safety.grownUp ? L('বড়দের সাথে', 'With a grown-up') : L('নিজে করা যায়', 'On your own')}
+            </span>
+          </h2>
+          <ul className="mt-2 flex flex-col gap-1.5 text-base">
+            {exp.safety.notes.map((m) => (
+              <li key={m.en} className="flex gap-2">
+                <span className="mt-2 size-2 shrink-0 rounded-full bg-berry" />
+                {pick(m)}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      {/* Predict */}
+      <Card n={1} title={L('আগে অনুমান করি', 'Guess first')} icon={null}>
+        <p className="mt-2 text-lg font-bold">{pick(exp.predict.prompt)}</p>
+        <div className="mt-3 grid gap-2 sm:grid-cols-3">
+          {order.map((i) => (
+            <button
+              key={i}
+              onClick={() => choose(i)}
+              aria-pressed={guess === i}
+              className={`lift min-h-12 rounded-2xl border-2 px-3 py-2 text-left text-base font-bold transition-colors ${guess === i ? 'border-grape bg-grape/10 text-grape-deep' : 'border-ink/10 bg-cream/60'}`}
+            >
+              {pick(exp.predict.choices[i])}
+            </button>
+          ))}
+        </div>
+        {guess !== null && <p className="mt-2 text-base text-ink/60">{L('দারুণ! এবার দেখি আসলে কী ঘটে।', 'Great! Now watch what really happens.')}</p>}
+      </Card>
+
+      {/* Watch */}
+      <Card n={2} title={L('দেখি', 'Watch')} icon={null} dim={!canWatch}>
+        {!canWatch ? (
+          <p className="mt-2 text-base text-ink/60">{L('আগে একটি অনুমান বেছে নাও, তারপর দেখা শুরু হবে।', 'Pick a guess first, then the experiment starts.')}</p>
+        ) : (
+          <>
+            <div className="mx-auto mt-3 max-w-xl overflow-hidden rounded-3xl border-2 border-ink/5 bg-[#fbfdff]">
+              <svg viewBox="0 0 320 200" className="sci-stage block h-auto w-full" role="img" aria-label={pick(exp.steps[step].say)}>
+                {Scene && <Scene s={exp.steps[step].scene} L={L} N={N} />}
+              </svg>
+            </div>
+            <div className="mx-auto mt-3 max-w-xl">
+              <div className="flex items-center justify-between gap-2 text-sm font-bold text-ink/50">
+                <span>{L(`ধাপ ${N(step + 1)}/${N(exp.steps.length)}`, `Step ${step + 1} of ${exp.steps.length}`)}</span>
+                <span className="flex gap-1" aria-hidden>
+                  {exp.steps.map((_, i) => (
+                    <span key={i} className={`h-2 rounded-full transition-all ${i === step ? 'w-6 bg-leaf' : i < step ? 'w-2 bg-leaf/50' : 'w-2 bg-ink/15'}`} />
+                  ))}
+                </span>
+              </div>
+              <motion.p key={step} initial={reduce ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="mt-2 min-h-[4.5rem] text-lg leading-relaxed sm:text-xl" aria-live="polite">
+                {pick(exp.steps[step].say)}
+              </motion.p>
+              <div className="mt-3 grid grid-cols-[auto_auto_1fr] gap-2">
+                <button
+                  onClick={() => go(step - 1)}
+                  disabled={step === 0}
+                  aria-label={L('আগের ধাপ', 'Previous step')}
+                  className="lift flex size-12 items-center justify-center rounded-full bg-cream disabled:opacity-40"
+                >
+                  <ChevronLeft size={24} />
+                </button>
+                <button onClick={() => say(exp.steps[step].say)} aria-label={L('শুনি', 'Listen')} className="lift flex size-12 items-center justify-center rounded-full bg-cream text-sky-deep">
+                  <Volume2 size={22} />
+                </button>
+                <button
+                  onClick={() => go(step + 1)}
+                  disabled={step === last}
+                  className="lift flex min-h-12 items-center justify-center gap-2 rounded-full bg-leaf px-5 text-lg font-extrabold text-white disabled:opacity-40"
+                >
+                  {step === last ? L('শেষ ধাপ', 'Last step') : L('পরের ধাপ', 'Next step')} <ChevronRight size={22} />
+                </button>
+              </div>
+            </div>
+            {(watched || (seenBefore && step === last)) && (
+              <div className="mx-auto mt-4 max-w-xl rounded-3xl bg-sun/20 p-4">
+                <h3 className="flex items-center gap-2 text-lg font-extrabold">
+                  <Lightbulb size={20} className="text-tiger" /> {L('কেন এমন হলো?', 'Why did this happen?')}
+                </h3>
+                <p className="mt-1 text-base leading-relaxed sm:text-lg">{pick(exp.result)}</p>
+                {guess !== null && (
+                  <p className={`mt-2 text-base font-bold ${guess === 0 ? 'text-leaf-deep' : 'text-sky-deep'}`}>
+                    {guess === 0
+                      ? L('তোমার অনুমান ঠিক ছিল!', 'Your guess was right!')
+                      : L(`তোমার অনুমান ছিল: ${exp.predict.choices[guess].bn}। এখন জানলে আসলে কী ঘটে।`, `You guessed: ${exp.predict.choices[guess].en}. Now you know what really happens.`)}
+                  </p>
+                )}
+              </div>
+            )}
+          </>
+        )}
+      </Card>
+
+      {/* Explain */}
+      <Card n={3} title={L('ব্যাখ্যা করি', 'Explain')} icon={null} dim={!(watched || seenBefore)}>
+        {watched || seenBefore ? (
+          <Explain exp={exp} next={next} />
+        ) : (
+          <p className="mt-2 text-base text-ink/60">{L('পরীক্ষাটি শেষ পর্যন্ত দেখলে প্রশ্নগুলো খুলবে।', 'Watch the experiment to the end to open the questions.')}</p>
+        )}
+      </Card>
+
+      <p className="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-center text-base text-ink/55">
+        <span className="flex items-center gap-1.5">
+          <House size={18} /> {L('বাড়িতে করি', 'Try at home')}
+        </span>
+        <span className="flex items-center gap-1.5">
+          <FlaskConical size={18} /> {L('নিজে বানাই', 'Build it')}
+        </span>
+        <span>{L('শিগগিরই আসছে', 'coming soon')}</span>
+      </p>
+    </div>
+  )
+}
+
+/** The Explain questions, one at a time: a wrong pick shakes and the child tries again. */
+function Explain({ exp, next }: { exp: Experiment; next?: Experiment }) {
+  const { L, N, pick } = useT()
+  const store = useStore()
+  const [at, setAt] = useState(0)
+  const [firstTry, setFirstTry] = useState(0)
+  const [wrong, setWrong] = useState<Set<number>>(new Set())
+  const [solved, setSolved] = useState(false)
+  const [round, setRound] = useState(0)
+  const total = exp.explain.length
+  const finished = at >= total
+
+  useEffect(() => {
+    if (finished) store.markCompleted(doneKey.explained(exp.id))
+  }, [finished, store, exp.id])
+
+  if (finished) {
+    return (
+      <div className="mt-3 flex flex-col items-center gap-3 text-center">
+        <span className="flex gap-1" aria-hidden>
+          {Array.from({ length: total }, (_, i) => (
+            <Star key={i} size={34} className={i < firstTry ? 'fill-sun text-sun' : 'text-ink/20'} />
+          ))}
+        </span>
+        <p className="text-lg font-extrabold">{L(`${N(total)}টি প্রশ্নের ${N(firstTry)}টি প্রথমবারেই ঠিক!`, `${firstTry} of ${total} right on the first try!`)}</p>
+        <div className="flex flex-wrap justify-center gap-2">
+          <button
+            onClick={() => {
+              setAt(0)
+              setFirstTry(0)
+              setWrong(new Set())
+              setSolved(false)
+              setRound((r) => r + 1)
+            }}
+            className="lift flex min-h-12 items-center gap-2 rounded-full bg-cream px-5 text-base font-bold"
+          >
+            <RotateCcw size={20} /> {L('আবার করি', 'Try again')}
+          </button>
+          {next ? (
+            <Link to={`/science/${next.id}`} className="lift flex min-h-12 items-center gap-2 rounded-full bg-leaf px-5 text-base font-extrabold text-white">
+              {L('পরের পরীক্ষা', 'Next experiment')} <ArrowRight size={20} />
+            </Link>
+          ) : (
+            <Link to={`/science?class=${exp.classNo}`} className="lift flex min-h-12 items-center gap-2 rounded-full bg-leaf px-5 text-base font-extrabold text-white">
+              <CircleCheck size={20} /> {L('বিজ্ঞান কোণে ফিরি', 'Back to the Science corner')}
+            </Link>
+          )}
+        </div>
+      </div>
+    )
+  }
+
+  const q = exp.explain[at]
+  return (
+    <Question
+      key={`${round}-${at}`}
+      q={q}
+      label={L(`প্রশ্ন ${N(at + 1)}/${N(total)}`, `Question ${at + 1} of ${total}`)}
+      wrong={wrong}
+      solved={solved}
+      onPick={(i) => {
+        if (solved) return
+        if (i === 0) {
+          playCorrect()
+          setSolved(true)
+          if (wrong.size === 0) setFirstTry((f) => f + 1)
+        } else {
+          playTryAgain()
+          setWrong((w) => new Set(w).add(i))
+        }
+      }}
+      onNext={() => {
+        setAt((a) => a + 1)
+        setWrong(new Set())
+        setSolved(false)
+      }}
+      nextLabel={at + 1 < total ? L('পরের প্রশ্ন', 'Next question') : L('শেষ', 'Finish')}
+      pick={pick}
+    />
+  )
+}
+
+function Question({
+  q,
+  label,
+  wrong,
+  solved,
+  onPick,
+  onNext,
+  nextLabel,
+  pick,
+}: {
+  q: SciQuestion
+  label: string
+  wrong: Set<number>
+  solved: boolean
+  onPick: (i: number) => void
+  onNext: () => void
+  nextLabel: string
+  pick: (b: Bi) => string
+}) {
+  const order = useOrder(q)
+  const reduce = useReducedMotion()
+  return (
+    <div className="mt-2">
+      <p className="text-sm font-bold text-ink/50">{label}</p>
+      <p className="mt-1 text-lg font-bold">{pick(q.prompt)}</p>
+      <div className="mt-3 grid gap-2 sm:grid-cols-3">
+        {order.map((i) => {
+          const isWrong = wrong.has(i)
+          const isRight = solved && i === 0
+          return (
+            <motion.button
+              key={i}
+              onClick={() => onPick(i)}
+              disabled={isWrong || solved}
+              animate={isWrong && !reduce ? { x: [0, -8, 8, -5, 5, 0] } : undefined}
+              transition={{ duration: 0.4 }}
+              className={`min-h-12 rounded-2xl border-2 px-3 py-2 text-left text-base font-bold transition-colors ${
+                isRight ? 'border-leaf bg-leaf/15 text-leaf-deep' : isWrong ? 'border-berry/40 bg-berry/10 text-berry-deep line-through' : 'lift border-ink/10 bg-cream/60'
+              }`}
+            >
+              {pick(q.choices[i])}
+            </motion.button>
+          )
+        })}
+      </div>
+      {solved && (
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+          <p className="flex items-center gap-2 text-base font-extrabold text-leaf-deep">
+            <CircleCheck size={20} /> {q.why ? pick(q.why) : pick({ bn: 'ঠিক!', en: 'Right!' })}
+          </p>
+          <button onClick={onNext} className="lift flex min-h-12 items-center gap-2 rounded-full bg-leaf px-5 text-base font-extrabold text-white">
+            {nextLabel} <ArrowRight size={20} />
+          </button>
+        </div>
+      )}
+    </div>
+  )
+}

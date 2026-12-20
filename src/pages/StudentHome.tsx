@@ -1,4 +1,24 @@
-import { Award, Blocks, BookOpen, ChevronDown, CircleHelp, GraduationCap, ClipboardList, Flame, Palette, Puzzle, Radio, RotateCcw, Star, Trophy, Users, Zap } from 'lucide-react'
+import {
+  Award,
+  Blocks,
+  BookOpen,
+  ChevronDown,
+  ChevronRight,
+  CircleHelp,
+  ClipboardList,
+  Flame,
+  FlaskConical,
+  GraduationCap,
+  Lock,
+  Palette,
+  Puzzle,
+  Radio,
+  RotateCcw,
+  Star,
+  Trophy,
+  Users,
+  Zap,
+} from 'lucide-react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, Navigate } from 'react-router-dom'
@@ -21,6 +41,7 @@ import { moduleProgress } from '../lib/preschool'
 import { useKid, useProgress } from '../lib/progress/ProgressContext'
 import { totalStars } from '../lib/progress/ProgressStore'
 import { currentStreak, dueIds } from '../lib/srs'
+import { useFeatures } from '../lib/site/features'
 
 const MotionLink = motion.create(Link)
 
@@ -135,6 +156,81 @@ function ClassPicker({ value, onChange }: { value: ClassNo; onChange: (c: ClassN
   )
 }
 
+/** The corners of the site, most used first; the live quiz (mostly for teachers) and the grown-ups' area come last. */
+const TILES = [
+  { to: '/science', feature: 'science', icon: FlaskConical, bn: 'বিজ্ঞান কোণ', en: 'Science corner', tint: 'bg-leaf/15 text-leaf' },
+  { to: '/achievements', icon: Award, bn: 'অর্জন', en: 'Achievements', tint: 'bg-tiger/15 text-tiger' },
+  { to: '/quizzes', icon: CircleHelp, bn: 'সব কুইজ', en: 'All quizzes', tint: 'bg-grape/15 text-grape' },
+  { to: '/leaderboards', icon: Trophy, bn: 'লিডারবোর্ড', en: 'Leaderboards', tint: 'bg-sun/30 text-tiger-deep' },
+  { to: '/grades', icon: ClipboardList, bn: 'গ্রেডবুক', en: 'Gradebook', tint: 'bg-sky/15 text-sky-deep' },
+  { to: '/drawings', icon: Palette, bn: 'আমার ছবি', en: 'My drawings', tint: 'bg-berry/15 text-berry' },
+  { to: '/play', icon: Radio, bn: 'লাইভ কুইজ', en: 'Live quiz', tint: 'bg-grape/15 text-grape-deep' },
+  { to: '/parents', icon: Users, bn: 'অভিভাবকের নিয়ন্ত্রণ', en: 'Parental Control', tint: 'bg-ink/10 text-ink/75' },
+] as const
+
+/** The creative zone as the big tile (two rows high), then eight square tiles. */
+function HomeTiles() {
+  const { L } = useT()
+  const reduce = useReducedMotion()
+  const science = useFeatures().science
+  return (
+    <section className="home-tiles mt-5" aria-label={L('আরও যা আছে', 'More to explore')}>
+      {/* The creative zone (chess, tangram, sudoku, symmetry, mental maths) is a main attraction: first and largest. */}
+      <MotionLink
+        to="/explore"
+        whileHover={reduce ? undefined : { y: -4, scale: 1.015 }}
+        whileTap={{ scale: 0.97 }}
+        className="home-creative relative flex flex-col justify-between gap-2 overflow-hidden rounded-[2rem] bg-gradient-to-br from-grape to-sky p-4 text-white shadow-[0_8px_20px_rgba(142,108,240,0.4)]"
+      >
+        <span aria-hidden className="absolute -right-6 -bottom-8 size-32 rounded-full bg-white/10" />
+        <span aria-hidden className="absolute top-6 -right-3 size-14 rounded-full bg-white/10" />
+        <motion.span
+          className="home-creative-icon flex size-14 items-center justify-center rounded-2xl bg-white/20"
+          animate={reduce ? undefined : { rotate: [0, -8, 8, 0], y: [0, -3, 0] }}
+          transition={{ duration: 3, repeat: Infinity, repeatDelay: 1.5 }}
+        >
+          <Puzzle size={32} />
+        </motion.span>
+        <span className="relative">
+          <span className="block text-2xl leading-tight font-extrabold">{L('সৃজনশীল জগৎ', 'Creative zone')}</span>
+          <span className="home-creative-sub mt-1 block text-sm leading-snug text-white/90">{L('দাবা, ট্যানগ্রাম, সুডোকু, প্রতিসাম্য, মনে মনে অঙ্ক', 'Chess, tangram, sudoku, symmetry, mental maths')}</span>
+          <span className="home-creative-go mt-2 hidden items-center gap-1 rounded-full bg-white/20 px-3 py-1 text-sm font-bold">
+            {L('খেলি', 'Play')} <ChevronRight size={16} />
+          </span>
+        </span>
+      </MotionLink>
+      {TILES.map((tile, i) => {
+        const Icon = tile.icon
+        const locked = 'feature' in tile && !science
+        return (
+          <MotionLink
+            key={tile.to}
+            to={tile.to}
+            whileHover={reduce ? undefined : { y: -4, scale: 1.04 }}
+            whileTap={{ scale: 0.96 }}
+            aria-label={locked ? `${L(tile.bn, tile.en)}: ${L('শীঘ্রই খুলবে', 'Opening soon')}` : undefined}
+            className={`home-tile relative flex flex-col items-center justify-center gap-1.5 rounded-3xl bg-white p-1.5 sm:rounded-[1.75rem] sm:p-2 text-center shadow-[0_6px_0_rgba(0,0,0,0.08)] ${locked ? 'bg-white/75' : ''}`}
+          >
+            <motion.span
+              className={`home-tile-icon flex items-center justify-center rounded-2xl ${tile.tint} ${locked ? 'opacity-55 saturate-50' : ''}`}
+              animate={reduce ? undefined : { y: [0, -3, 0] }}
+              transition={{ duration: 3 + (i % 4) * 0.4, repeat: Infinity, ease: 'easeInOut', delay: i * 0.2 }}
+            >
+              <Icon className="size-[55%]" />
+            </motion.span>
+            <span className={`home-tile-label line-clamp-2 text-sm leading-tight font-bold sm:text-base ${locked ? 'text-ink/65' : ''}`}>{L(tile.bn, tile.en)}</span>
+            {locked && (
+              <span className="absolute top-2 right-2 flex size-6 items-center justify-center rounded-full bg-ink/80 text-white shadow-sm" title={L('শীঘ্রই খুলবে', 'Opening soon')}>
+                <Lock size={13} strokeWidth={2.5} />
+              </span>
+            )}
+          </MotionLink>
+        )
+      })}
+    </section>
+  )
+}
+
 /** The child's home: streak, points, review, continue, and their books. */
 export function StudentHome() {
   const { L, N, pick, t } = useT()
@@ -162,62 +258,61 @@ export function StudentHome() {
   const cont = last ?? (profile.classNo === 0 ? null : nextLesson(books[0] ?? booksForClass(1)[0], kid))
 
   const stat = (icon: ReactNode, value: number, label: string) => (
-    <div className="flex flex-col items-center rounded-3xl bg-white px-2 py-3 shadow">
-      <span className="flex items-center gap-1 text-3xl font-extrabold">
-        {icon}
-        {N(value)}
+    <div className="flex items-center justify-center gap-1.5 rounded-2xl bg-white px-3 py-1.5 shadow-sm" title={label}>
+      {icon}
+      <span className="flex flex-col leading-tight sm:flex-row sm:items-baseline sm:gap-1">
+        <span className="text-lg font-extrabold">{N(value)}</span>
+        <span className="text-xs whitespace-nowrap text-ink/55 sm:text-sm">{label}</span>
       </span>
-      <span className="text-sm text-ink/60">{label}</span>
     </div>
   )
+  const action = 'flex min-w-0 items-center gap-2.5 rounded-3xl px-3 py-2 shadow-[0_4px_0_rgba(0,0,0,0.1)]'
 
   return (
     <Page className="home-page pb-5">
       <FloatingBackdrop />
-      <div className="home-summary">
-        <section className="mt-2 flex items-center gap-3">
-          <Link to="/profile" title={L('আমার প্রোফাইল', 'My profile')}>
-            <Avatar profile={profile} size={72} className="transition-transform hover:scale-110" />
+      {/* The child's own row: who is learning and their numbers, kept small so the books and corners lead. */}
+      <section className="home-summary mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
+        <div className="flex min-w-0 flex-1 items-center gap-3">
+          <Link to="/profile" title={L('আমার প্রোফাইল', 'My profile')} className="shrink-0">
+            <Avatar profile={profile} size={52} className="transition-transform hover:scale-110" />
           </Link>
           <div className="min-w-0">
-            <h2 className="truncate text-3xl font-extrabold">{L(`হ্যালো, ${profile.name || 'বন্ধু'}!`, `Hello, ${profile.name || 'friend'}!`)}</h2>
-            <p className="text-lg text-ink/60">{t('tagline')}</p>
+            <h2 className="truncate text-2xl leading-snug font-extrabold">{L(`হ্যালো, ${profile.name || 'বন্ধু'}!`, `Hello, ${profile.name || 'friend'}!`)}</h2>
+            <p className="truncate text-base leading-snug text-ink/60">{t('tagline')}</p>
           </div>
-        </section>
+        </div>
+        <div className="grid w-full grid-cols-3 gap-2 sm:flex sm:w-auto">
+          {stat(<Flame size={20} className="shrink-0 text-berry" />, streak, L('দিনের ধারা', 'Day streak'))}
+          {stat(<Zap size={20} className="shrink-0 text-tiger" />, kid.xp, L('পয়েন্ট', 'Points'))}
+          {stat(<Star size={20} className="shrink-0 text-sun" fill="currentColor" />, totalStars(kid), L('তারা', 'Stars'))}
+        </div>
+      </section>
 
-        <section className="mt-4 grid grid-cols-3 gap-3">
-          {stat(<Flame size={26} className="text-berry" />, streak, L('দিনের ধারা', 'Day streak'))}
-          {stat(<Zap size={26} className="text-tiger" />, kid.xp, L('পয়েন্ট', 'Points'))}
-          {stat(<Star size={26} className="text-sun" fill="currentColor" />, totalStars(kid), L('তারা', 'Stars'))}
-        </section>
-      </div>
-      <div className="home-actions">
-        <WeeklyGoal />
-
-        <section className="mt-4 grid gap-3 sm:grid-cols-2">
-          <MotionLink
-            to={cont ? `/book/${cont.book.id}/${cont.no}` : '/preschool'}
-            whileHover={{ y: -4 }}
-            className="flex items-center gap-3 rounded-[2rem] bg-tiger p-4 text-white shadow-[0_6px_0_rgba(0,0,0,0.12)]"
-          >
-            {cont ? <BookOpen size={40} className="shrink-0" /> : <Blocks size={40} className="shrink-0" />}
-            <span className="min-w-0">
-              <span className="block text-2xl font-extrabold">{last ? L('চালিয়ে যাই', 'Continue') : cont ? L('শুরু করি', 'Start') : L('খেলে শিখি', 'Play and learn')}</span>
-              <span className="block truncate text-lg opacity-90">{cont ? lessonTitle(cont, L, N, pick) : pick(classTitle(0))}</span>
+      <section className="home-actions mt-3 grid grid-cols-2 gap-2 sm:grid-cols-[1.3fr_1fr_1fr] sm:gap-3">
+        <div className="col-span-2 min-w-0 sm:col-span-1">
+          <WeeklyGoal />
+        </div>
+        <MotionLink to={cont ? `/book/${cont.book.id}/${cont.no}` : '/preschool'} whileHover={{ y: -3 }} className={`${action} bg-tiger text-white`}>
+          {cont ? <BookOpen className="size-6 shrink-0 sm:size-7" /> : <Blocks className="size-6 shrink-0 sm:size-7" />}
+          <span className="min-w-0">
+            <span className="block truncate text-base leading-snug font-extrabold sm:text-lg">
+              {last ? L('চালিয়ে যাই', 'Continue') : cont ? L('শুরু করি', 'Start') : L('খেলে শিখি', 'Play and learn')}
             </span>
-          </MotionLink>
-          <MotionLink to="/review" whileHover={{ y: -4 }} className={`flex items-center gap-3 rounded-[2rem] p-4 shadow-[0_6px_0_rgba(0,0,0,0.12)] ${due ? 'bg-grape text-white' : 'bg-white'}`}>
-            <RotateCcw size={40} className="shrink-0" />
-            <span>
-              <span className="block text-2xl font-extrabold">{L('আজকের অনুশীলন', 'Today’s review')}</span>
-              <span className="block text-lg opacity-90">
-                {due ? L(`${N(due)}টি প্রশ্ন অপেক্ষা করছে`, `${due} question${due > 1 ? 's' : ''} waiting`) : L('সব মনে আছে! দারুণ!', 'All remembered! Great!')}
-              </span>
+            <span className="block truncate text-sm leading-snug opacity-90">{cont ? lessonTitle(cont, L, N, pick) : pick(classTitle(0))}</span>
+          </span>
+        </MotionLink>
+        <MotionLink to="/review" whileHover={{ y: -3 }} className={`${action} ${due ? 'bg-grape text-white' : 'bg-white'}`}>
+          <RotateCcw className="size-6 shrink-0 sm:size-7" />
+          <span className="min-w-0">
+            <span className="block truncate text-base leading-snug font-extrabold sm:text-lg">{L('আজকের অনুশীলন', 'Today’s review')}</span>
+            <span className="block truncate text-sm leading-snug opacity-90">
+              {due ? L(`${N(due)}টি প্রশ্ন অপেক্ষা করছে`, `${due} question${due > 1 ? 's' : ''} waiting`) : L('সব মনে আছে! দারুণ!', 'All remembered! Great!')}
             </span>
-          </MotionLink>
-        </section>
-      </div>
-      <section className="home-shelf mt-6">
+          </span>
+        </MotionLink>
+      </section>
+      <section className="home-shelf mt-5">
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-2xl font-extrabold">{L('আমার বই', 'My books')}</h2>
           <ClassPicker value={shelf} onChange={setShelf} />
@@ -277,34 +372,7 @@ export function StudentHome() {
         )}
       </section>
 
-      <section className="home-shortcuts mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {/* The creative zone (chess, tangram, sudoku, symmetry, mental maths) is a main attraction: first and highlighted. */}
-        <MotionLink
-          to="/explore"
-          whileHover={reduce ? undefined : { y: -3, scale: 1.02 }}
-          whileTap={{ scale: 0.97 }}
-          className="home-creative flex min-h-14 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-grape to-sky px-3 py-2 text-center text-lg leading-tight font-extrabold text-white shadow-[0_6px_18px_rgba(142,108,240,0.45)] sm:px-4"
-        >
-          <motion.span className="flex" animate={reduce ? undefined : { rotate: [0, -10, 10, 0], y: [0, -2, 0] }} transition={{ duration: 3, repeat: Infinity, repeatDelay: 1.5 }}>
-            <Puzzle size={22} className="shrink-0" />
-          </motion.span>
-          {L('সৃজনশীল জগৎ', 'Creative zone')}
-        </MotionLink>
-        {/* Most used first; the live quiz (mostly for teachers) and the grown-ups' area come last. */}
-        {[
-          { to: '/achievements', icon: Award, label: L('অর্জন', 'Achievements'), color: 'text-tiger' },
-          { to: '/quizzes', icon: CircleHelp, label: L('সব কুইজ', 'All quizzes'), color: 'text-grape' },
-          { to: '/leaderboards', icon: Trophy, label: L('লিডারবোর্ড', 'Leaderboards'), color: 'text-sky' },
-          { to: '/grades', icon: ClipboardList, label: L('গ্রেডবুক', 'Gradebook'), color: 'text-leaf' },
-          { to: '/drawings', icon: Palette, label: L('আমার ছবি', 'My drawings'), color: 'text-berry' },
-          { to: '/play', icon: Radio, label: L('লাইভ কুইজ', 'Live quiz'), color: 'text-berry' },
-          { to: '/parents', icon: Users, label: L('অভিভাবকের নিয়ন্ত্রণ', 'Parental Control'), color: 'text-leaf' },
-        ].map(({ to, icon: Icon, label, color }) => (
-          <Link key={to} to={to} className="lift flex min-h-14 items-center justify-center gap-2 rounded-full bg-white px-3 py-2 text-center text-lg leading-tight font-bold shadow sm:px-4">
-            <Icon size={22} className={`shrink-0 ${color}`} /> {label}
-          </Link>
-        ))}
-      </section>
+      <HomeTiles />
 
       <HomeFooter />
     </Page>

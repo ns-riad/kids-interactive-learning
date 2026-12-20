@@ -1,0 +1,81 @@
+/* Science corner step animations (src/science/scenes). */
+
+.sci-rise {
+  animation: sci-rise 2.4s ease-in infinite;
+  transform-box: fill-box;
+}
+@keyframes sci-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  30% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-22px);
+  }
+}
+
+.sci-drip {
+  animation: sci-drip 1.4s ease-in infinite;
+}
+@keyframes sci-drip {
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+}
+
+.sci-puff {
+  animation: sci-puff 1.2s ease-out infinite;
+}
+@keyframes sci-puff {
+  0% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-30px);
+  }
+}
+
+.sci-flicker {
+  animation: sci-flicker 0.9s ease-in-out infinite alternate;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+@keyframes sci-flicker {
+  from {
+    transform: scale(1, 1);
+  }
+  to {
+    transform: scale(0.9, 1.08);
+  }
+}
+
+.sci-flow {
+  animation: sci-flow 0.8s linear infinite;
+}
+@keyframes sci-flow {
+  to {
+    stroke-dashoffset: -12;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sci-stage *,
+  .sci-stage {
+    animation: none !important;
+    transition: none !important;
+  }
+}

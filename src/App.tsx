@@ -48,6 +48,8 @@ import { activity } from './lib/analytics/activity'
 const PlayRoutes = lazy(() => importOrReload(() => import('./play/PlayRoutes')))
 /** The site statistics, for the administrator only; loaded only when someone opens /admin. */
 const AdminRoutes = lazy(() => importOrReload(() => import('./admin/AdminRoutes')))
+/** The Science corner (experiments), loaded only when someone opens /science. */
+const ScienceRoutes = lazy(() => importOrReload(() => import('./science/ScienceRoutes')))
 
 // Stable references so quiz callbacks don't rebuild every render.
 const bnGroups = [banglaVowels, banglaConsonants]
@@ -283,6 +285,14 @@ export default function App() {
             {['/bangla/*', '/english/*', '/math/*', '/rhymes/*', '/bangla', '/english', '/math', '/rhymes'].map((p) => (
               <Route key={p} path={p} element={<ToPreschool />} />
             ))}
+            <Route
+              path="/science/*"
+              element={
+                <Suspense fallback={<PageLoading />}>
+                  <ScienceRoutes />
+                </Suspense>
+              }
+            />
             <Route path="/leaderboards" element={<Leaderboards />} />
             <Route path="/leaderboards/how" element={<RatingMethod />} />
             <Route path="/profile" element={<MyProfile />} />

@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, BookOpen, Check, CircleHelp, Gamepad2, Lightbulb, List, Lock, SkipForward, Star, Telescope, UserRound } from 'lucide-react'
+import { ArrowLeft, ArrowRight, BookOpen, Check, CircleHelp, FlaskConical, Gamepad2, Lightbulb, List, Lock, SkipForward, Star, Telescope, UserRound } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
@@ -10,6 +10,8 @@ import { Page } from '../components/Page'
 import { QuizSession } from '../components/QuizSession'
 import { activities } from '../content/activities'
 import { bookById, lessonsOf } from '../content/curriculum'
+import { experimentsForLesson } from '../content/science'
+import { useFeature } from '../lib/site/features'
 import { parsePageNumber } from '../content/numbers'
 import type { Lesson, QuizItem, Step } from '../content/curriculum/types'
 import { isMathStep, mathStepLabels } from '../content/curriculum/mathSteps'
@@ -65,6 +67,8 @@ function Player({ lesson }: { lesson: Lesson }) {
   const store = useStore()
   const navigate = useNavigate()
   const { book, content } = lesson
+  const science = useFeature('science')
+  const experiments = science.open ? experimentsForLesson(lesson) : []
   const [params] = useSearchParams()
   const [quizRun, setQuizRun] = useState(0)
   // Word cards a teacher or parent added to this lesson (kept on the device).
@@ -295,6 +299,16 @@ function Player({ lesson }: { lesson: Lesson }) {
                 ))}
               </div>
             )}
+            {experiments.length > 0 && (
+              <div className="flex flex-wrap justify-center gap-2">
+                <span className="w-full text-lg font-bold text-ink/60">{L('বিজ্ঞান কোণে পরীক্ষাটি দেখি:', 'See it in the Science corner:')}</span>
+                {experiments.map((e) => (
+                  <Link key={e.id} to={`/science/${e.id}`} className="lift flex items-center gap-2 rounded-full bg-white px-4 py-2 text-lg font-bold shadow">
+                    <FlaskConical size={20} className="text-leaf" /> {pick(e.title)}
+                  </Link>
+                ))}
+              </div>
+            )}
             <div className="flex flex-wrap justify-center gap-3">
               <Link to={back} className="lift flex items-center gap-2 rounded-full bg-white px-6 py-3 text-xl font-bold shadow">
                 <BookOpen size={22} /> {L('বইয়ের তালিকা', 'All lessons')}
@@ -422,7 +436,11 @@ export function BookPageReader() {
       <motion.section key={book.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="py-3">
         <div className="lesson-progress sticky top-16 z-10 -mx-3 bg-cream/85 px-3 pt-1 pb-2 backdrop-blur sm:-mx-6 sm:px-6">
           <div className="flex items-center gap-2">
-            <Link to={back} onClick={stopSpeaking} className="lesson-contents-pill lift flex shrink-0 items-center gap-1 rounded-full bg-white px-2.5 py-1 text-xs font-bold text-ink/80 shadow-sm sm:px-3 sm:text-sm">
+            <Link
+              to={back}
+              onClick={stopSpeaking}
+              className="lesson-contents-pill lift flex shrink-0 items-center gap-1 rounded-full bg-white px-2.5 py-1 text-xs font-bold text-ink/80 shadow-sm sm:px-3 sm:text-sm"
+            >
               <List size={14} className="shrink-0" />
               <span>{L('সূচিপত্র', 'Contents')}</span>
             </Link>
@@ -437,7 +455,10 @@ export function BookPageReader() {
 
         <div className="reader-jumps">
           {canOpenLesson ? (
-            <Link to={`/book/${book.id}/${targetLesson.no}?page=${currentPage}`} className="lift flex items-center justify-center gap-2 rounded-full bg-grape font-bold text-white shadow [&>svg]:shrink-0">
+            <Link
+              to={`/book/${book.id}/${targetLesson.no}?page=${currentPage}`}
+              className="lift flex items-center justify-center gap-2 rounded-full bg-grape font-bold text-white shadow [&>svg]:shrink-0"
+            >
               <BookOpen size={20} /> <span className="jump-label">{L('পাঠ ও কুইজে যান', 'Open lesson & quiz')}</span>
             </Link>
           ) : (
