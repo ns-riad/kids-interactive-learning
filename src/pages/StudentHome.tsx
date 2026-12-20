@@ -1,4 +1,4 @@
-import { Award, Blocks, BookOpen, ChevronDown, CircleHelp, ClipboardList, Flame, GraduationCap, Lock, Palette, Radio, RotateCcw, Star, TestTubes, Trophy, Users, Zap } from 'lucide-react'
+import { Award, Blocks, BookOpen, ChevronDown, ListChecks, MonitorPlay, ClipboardList, Flame, GraduationCap, Lock, Palette, RotateCcw, Star, TestTubes, Trophy, Users, Zap } from 'lucide-react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, Navigate } from 'react-router-dom'
@@ -136,15 +136,15 @@ function ClassPicker({ value, onChange }: { value: ClassNo; onChange: (c: ClassN
   )
 }
 
-/** The corners of the site, most used first; the live quiz (mostly for teachers) and the grown-ups' area come last. */
+/** The corners of the site, most used first (the Science Lab ends the first row, so a locked tile does not lead); the live quiz (mostly for teachers) and the grown-ups' area come last. */
 const TILES = [
-  { to: '/science', feature: 'science', icon: TestTubes, bn: 'বিজ্ঞান ল্যাব', en: 'Science Lab', tint: 'bg-leaf/15 text-leaf' },
   { to: '/achievements', icon: Award, bn: 'অর্জন', en: 'Achievements', tint: 'bg-tiger/15 text-tiger' },
-  { to: '/quizzes', icon: CircleHelp, bn: 'সব কুইজ', en: 'All quizzes', tint: 'bg-grape/15 text-grape' },
+  { to: '/quizzes', icon: ListChecks, bn: 'সব কুইজ', en: 'All quizzes', tint: 'bg-grape/15 text-grape' },
   { to: '/leaderboards', icon: Trophy, bn: 'লিডারবোর্ড', en: 'Leaderboards', tint: 'bg-sun/30 text-tiger-deep' },
+  { to: '/science', feature: 'science', icon: TestTubes, bn: 'বিজ্ঞান ল্যাব', en: 'Science Lab', tint: 'bg-leaf/15 text-leaf' },
   { to: '/grades', icon: ClipboardList, bn: 'গ্রেডবুক', en: 'Gradebook', tint: 'bg-sky/15 text-sky-deep' },
-  { to: '/drawings', icon: Palette, bn: 'আমার ছবি', en: 'My drawings', tint: 'bg-berry/15 text-berry' },
-  { to: '/play', icon: Radio, bn: 'লাইভ কুইজ', en: 'Live quiz', tint: 'bg-grape/15 text-grape-deep' },
+  { to: '/drawings', icon: Palette, bn: 'আমার আঁকা ছবি', en: 'My drawings', tint: 'bg-berry/15 text-berry' },
+  { to: '/play', icon: MonitorPlay, bn: 'লাইভ কুইজ', en: 'Live quiz', tint: 'bg-grape/15 text-grape-deep' },
   { to: '/parents', icon: Users, bn: 'অভিভাবকের নিয়ন্ত্রণ', en: 'Parental Control', tint: 'bg-ink/10 text-ink/75' },
 ] as const
 
