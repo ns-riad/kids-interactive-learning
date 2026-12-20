@@ -1,6 +1,6 @@
 import { motion, useReducedMotion } from 'framer-motion'
 import { Award, CloudOff, Flag, Gauge, Lock, Star, type LucideIcon } from 'lucide-react'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Page } from '../components/Page'
 import { RewardSpotlight } from '../components/RewardSpotlight'
@@ -10,14 +10,14 @@ import { achievements, tierOf, TIERS, type Achievement } from '../content/achiev
 import { albums, STICKER_COUNT, stickerPath, stickersUnlocked, starsToNext } from '../content/stickers'
 import { useT } from '../i18n/useT'
 import { listDrawings } from '../lib/drawings'
-import { useKid, useProfile, useProgress } from '../lib/progress/ProgressContext'
+import { useKid, useProfile, useProgress, useStore } from '../lib/progress/ProgressContext'
+import { leagueOf, LEAGUES } from '../lib/rating/engine.mjs'
+import { entryFor } from '../lib/rating/live'
 import { totalStars } from '../lib/progress/ProgressStore'
-import { bandOf, PROVISIONAL, type Mine } from '../lib/analytics/boardMath'
+import type { Mine } from '../lib/analytics/boardMath'
 import { importOrReload } from '../lib/newVersion'
-import { GAMES } from '../thinking/ladder'
 import { classTitle } from '../content/curriculum/subjects'
 import type { ClassNo } from '../content/curriculum/types'
-import type { Bi } from '../lib/types'
 
 type Tab = 'stickers' | 'medals'
 
@@ -178,6 +178,7 @@ function Medals() {
         <p className="text-xl font-extrabold">{L(`${N(list.length * TIERS.length)}টির মধ্যে ${N(earned)}টি পদক`, `${earned} of ${list.length * TIERS.length} medals`)}</p>
       </section>
 
+      {profile && <LearningRatingCard />}
       <MedalGroup title={L(`${classLabel}: আমার বই`, `${classLabel}: my books`)} items={classList} onOpen={setShown} />
       <MedalGroup title={L('সব কিছুতে', 'Everything')} items={general} onOpen={setShown} />
       {profile && <CloudMedals childId={profile.id} />}
@@ -186,21 +187,11 @@ function Medals() {
   )
 }
 
-const RATED: { id: string; title: Bi }[] = [
-  { id: 'quiz', title: { bn: 'সব প্রশ্ন', en: 'All questions' } },
-  { id: 'bangla', title: { bn: 'বাংলা', en: 'Bangla' } },
-  { id: 'english', title: { bn: 'ইংরেজি', en: 'English' } },
-  { id: 'math', title: { bn: 'গণিত', en: 'Math' } },
-  { id: 'science', title: { bn: 'বিজ্ঞান', en: 'Science' } },
-  { id: 'bgs', title: { bn: 'বিশ্বপরিচয়', en: 'Global Studies' } },
-  { id: 'religion', title: { bn: 'ধর্ম', en: 'Religion' } },
-  ...GAMES.map((g) => ({ id: `game-${g.id}`, title: g.title })),
-]
 /** Weekly challenge places 1 to 3 take gold, silver and bronze; 4 to 10 take the platinum colour. */
 const PLACE_TIER = (place: number) => (place === 1 ? 2 : place === 2 ? 1 : place === 3 ? 0 : 3)
 
 /**
- * Ratings and weekly challenge medals, worked out each night by the daily job and read from the
+ * Weekly challenge medals (points and rating), given each Sunday night by the daily job and read from the
  * learner's registry entry. Needs the internet; says so kindly when offline.
  */
 function CloudMedals({ childId }: { childId: string }) {
@@ -220,10 +211,9 @@ function CloudMedals({ childId }: { childId: string }) {
   if (mine === 'error')
     return (
       <p className="mx-auto flex max-w-xl items-center gap-2 rounded-3xl bg-white/70 p-4 text-lg shadow">
-        <CloudOff className="shrink-0 text-berry" /> {L('রেটিং আর সাপ্তাহিক পদক দেখতে ইন্টারনেট লাগবে।', 'Ratings and weekly medals show when you are online.')}
+        <CloudOff className="shrink-0 text-berry" /> {L('সাপ্তাহিক পদক দেখতে ইন্টারনেট লাগবে।', 'Weekly medals show when you are online.')}
       </p>
     )
-  const ratings = RATED.flatMap((c) => (mine?.ratings?.[c.id] ? [{ ...c, ...mine.ratings[c.id] }] : []))
   const awards = [...(mine?.awards ?? [])].sort((a, b) => b.week.localeCompare(a.week) || a.place - b.place)
   const week = (key: string) => new Date(key + 'T00:00:00Z').toLocaleDateString(lang === 'bn' ? 'bn-BD' : 'en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' })
   const disc = (tier: number, emblem: LucideIcon | string) => <MedalArt tier={tier} emblem={emblem} size={60} className="shrink-0" />
@@ -231,63 +221,21 @@ function CloudMedals({ childId }: { childId: string }) {
     <>
       <section>
         <h2 className="mb-1 flex items-center gap-2 text-2xl font-extrabold">
-          <Gauge className="text-grape" /> {L('আমার রেটিং', 'My ratings')}
-        </h2>
-        <p className="mb-3 text-base text-ink/65">
-          {L('দাবার মতো রেটিং: কঠিন প্রশ্নে ঠিক উত্তর দিলে বেশি বাড়ে। প্রতি রাতে হালনাগাদ হয়।', 'Like chess ratings: a right answer to a hard question raises it more. Updated every night.')}{' '}
-          <Link to="/leaderboards?mode=rating" className="font-bold text-grape underline underline-offset-4">
-            {L('রেটিং লিডারবোর্ড', 'Rating leaderboards')}
-          </Link>
-        </p>
-        {ratings.length === 0 ? (
-          <p className="rounded-3xl bg-white p-4 text-lg shadow">
-            {L('কুইজ বা চিন্তার খেলা খেললে কাল এখানে তোমার রেটিং দেখা যাবে।', 'Play a quiz or a Creative zone game and your ratings appear here tomorrow.')}
-          </p>
-        ) : (
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {ratings.map((c, i) => {
-              const settled = c.n >= PROVISIONAL
-              const t = TIERS[bandOf(c.r)]
-              return (
-                <motion.div
-                  key={c.id}
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: Math.min(i, 9) * 0.04 }}
-                  className="lift flex items-center gap-4 rounded-3xl bg-white p-4 shadow"
-                >
-                  {settled ? disc(bandOf(c.r), Gauge) : disc(-1, Gauge)}
-                  <div className="min-w-0 flex-1">
-                    <h3 className="truncate text-lg leading-snug font-extrabold">{pick(c.title)}</h3>
-                    {settled ? (
-                      <p className="text-base font-bold">
-                        {N(Math.round(c.r))} <span style={{ color: t.color }}>· {pick(t.name)}</span>
-                      </p>
-                    ) : (
-                      <p className="text-sm text-ink/65">
-                        {L(`রেটিং তৈরি হচ্ছে: আর ${N(PROVISIONAL - c.n)}টি প্রশ্ন বা ধাপ`, `Settling: ${PROVISIONAL - c.n} more ${PROVISIONAL - c.n === 1 ? 'question or level' : 'questions or levels'}`)}
-                      </p>
-                    )}
-                  </div>
-                </motion.div>
-              )
-            })}
-          </div>
-        )}
-      </section>
-      <section>
-        <h2 className="mb-1 flex items-center gap-2 text-2xl font-extrabold">
           <Flag className="text-berry" /> {L('সাপ্তাহিক চ্যালেঞ্জের পদক', 'Weekly challenge medals')}
         </h2>
         <p className="mb-3 text-base text-ink/65">
-          {L('রবিবার রাতের হিসাবে নিজের শ্রেণির প্রথম ১০ জনের মধ্যে থাকলে একটি পদক।', 'A medal for each week you finish in the top 10 of your class by Sunday night.')}
+          {L(
+            'রবিবার রাতের হিসাবে নিজের শ্রেণির প্রথম ১০ জনের মধ্যে থাকলে একটি পদক: সপ্তাহের পয়েন্টে, আর সপ্তাহে রেটিং কতটা বেড়েছে তাতে।',
+            'A medal for each week you finish in the top 10 of your class by Sunday night: for the week’s points, and for how much your rating grew that week.',
+          )}
         </p>
         {awards.length === 0 ? (
           <p className="rounded-3xl bg-white p-4 text-lg shadow">{L('এখনো কোনো সাপ্তাহিক পদক নেই। এই সপ্তাহেই চেষ্টা করো!', 'No weekly medals yet. Have a go this week!')}</p>
         ) : (
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {awards.map((a, i) => {
-              const cl = Number(a.cat.replace('class', '')) as ClassNo
+              const byRating = a.cat.startsWith('rating-')
+              const cl = Number(a.cat.replace(/^rating-/, '').replace('class', '')) as ClassNo
               return (
                 <motion.div
                   key={`${a.week}-${a.cat}`}
@@ -296,11 +244,16 @@ function CloudMedals({ childId }: { childId: string }) {
                   transition={{ delay: Math.min(i, 9) * 0.04 }}
                   className="lift flex items-center gap-4 rounded-3xl bg-white p-4 shadow"
                 >
-                  {disc(PLACE_TIER(a.place), N(a.place))}
+                  {disc(PLACE_TIER(a.place), byRating ? Gauge : N(a.place))}
                   <div className="min-w-0 flex-1">
-                    <h3 className="text-lg leading-snug font-extrabold">{L(`${N(a.of)} জনের মধ্যে ${N(a.place)} নম্বর`, `Place ${a.place} of ${a.of}`)}</h3>
+                    <h3 className="text-lg leading-snug font-extrabold">
+                      {byRating
+                        ? L(`রেটিং চ্যালেঞ্জ: ${N(a.of)} জনের মধ্যে ${N(a.place)} নম্বর`, `Rating challenge: place ${a.place} of ${a.of}`)
+                        : L(`${N(a.of)} জনের মধ্যে ${N(a.place)} নম্বর`, `Place ${a.place} of ${a.of}`)}
+                    </h3>
                     <p className="text-sm text-ink/65">
                       {pick(classTitle(cl))} · {L(`${week(a.week)} থেকে শুরু হওয়া সপ্তাহ`, `week of ${week(a.week)}`)}
+                      {byRating && ` · ${L(`রেটিং +${N(a.score)}`, `rating +${a.score}`)}`}
                     </p>
                   </div>
                 </motion.div>
@@ -425,5 +378,63 @@ function MedalSpotlightText({ a }: { a: Achievement }) {
         <TierStrip tier={tier} />
       </div>
     </>
+  )
+}
+
+/**
+ * The learner's Khelaghor Learning Rating, worked out on this device (src/lib/rating/live.ts), so it shows offline:
+ * the rating, its league, today's change and the two branches, with links to the live board and the method.
+ */
+function LearningRatingCard() {
+  const { L, N, pick } = useT()
+  const store = useStore()
+  const data = useProgress()
+  const profile = useProfile()
+  const e = useMemo(() => (profile ? entryFor(store, profile.id) : null), [store, profile, data]) // eslint-disable-line react-hooks/exhaustive-deps
+  if (!e) return null
+  const league = leagueOf(e.rating)
+  const today = e.rating - e.d0
+  return (
+    <section>
+      <h2 className="mb-1 flex items-center gap-2 text-2xl font-extrabold">
+        <Gauge className="text-grape" /> {L('খেলাঘর লার্নিং রেটিং', 'Khelaghor Learning Rating')}
+      </h2>
+      <p className="mb-3 text-base text-ink/65">
+        {L('প্রতিটি উত্তর ও খেলার সাথে সাথে বাড়ে বা কমে।', 'Goes up or down with every answer and game.')}{' '}
+        <Link to="/leaderboards/how" className="font-bold text-grape underline underline-offset-4">
+          {L('কীভাবে হিসাব হয়', 'How it works')}
+        </Link>
+      </p>
+      <Link to="/leaderboards" className="lift flex items-center gap-4 rounded-3xl bg-white p-4 shadow">
+        <MedalArt tier={league} emblem={Gauge} size={64} className="shrink-0" />
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-baseline gap-x-3">
+            <span className="text-4xl font-extrabold tabular-nums">{N(e.rating)}</span>
+            <span className="text-lg font-extrabold" style={{ color: TIERS[league].color }}>
+              {L(`${pick(TIERS[league].name)} লিগ`, `${pick(TIERS[league].name)} league`)}
+            </span>
+            {today !== 0 && (
+              <span className={`font-bold ${today > 0 ? 'text-emerald-700' : 'text-berry'}`}>
+                {L(`আজ ${today > 0 ? '+' : '−'}${N(Math.abs(today))}`, `today ${today > 0 ? '+' : '−'}${Math.abs(today)}`)}
+              </span>
+            )}
+          </div>
+          <p className="text-base text-ink/70">{L(`পাঠ্যবই ${N(e.tb)} · সৃজনশীল জগৎ ${N(e.cz)}`, `Textbook ${e.tb} · Creative zone ${e.cz}`)}</p>
+          {league < LEAGUES.length - 1 && (
+            <div className="mt-2">
+              <div className="h-2.5 overflow-hidden rounded-full bg-ink/10">
+                <div
+                  className="h-full rounded-full"
+                  style={{ width: `${Math.min(100, ((e.rating - LEAGUES[league]) / (LEAGUES[league + 1] - LEAGUES[league])) * 100)}%`, background: TIERS[league + 1].color }}
+                />
+              </div>
+              <p className="mt-1 text-sm text-ink/60">
+                {L(`${pick(TIERS[league + 1].name)} লিগে যেতে আর ${N(LEAGUES[league + 1] - e.rating)}`, `${LEAGUES[league + 1] - e.rating} more to ${pick(TIERS[league + 1].name)} league`)}
+              </p>
+            </div>
+          )}
+        </div>
+      </Link>
+    </section>
   )
 }

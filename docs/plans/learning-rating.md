@@ -151,6 +151,9 @@ learning, and the class filter gives a fair board within a class.
 | Rules and indexes | `firestore.rules` (`live_ratings`, `rating_public`), `firestore.indexes.json` (40 composite indexes), `firebase.json` |
 | Children's pages | `src/pages/Leaderboards.tsx`, `src/components/leaderboards/LiveBoard.tsx`, `src/pages/RatingMethod.tsx` (`#/leaderboards/how`) |
 | Admin: hiding a name or deleting a learner removes the live entry at once | `setAdminHidden`, `deleteLearnerData` in `src/admin/data.ts` |
+| Fair-play check and weekly rating challenge (pure, tested) and their call in the job | `scripts/analytics/fairPlay.mjs`, `fairPlay()` in `scripts/analytics/rollup.mjs`; state in `rating_checks/state` |
+| Admin fair-play list (Hide, Looks fine) | `FairPlay` in `src/admin/tabs/Leaderboards.tsx`, `loadFairPlay`, `markFine` in `src/admin/data.ts` |
+| Result chip, rank-up toast, rating card | `src/components/rating/RatingChip.tsx` (quiz and level result screens), `RankUpToast.tsx` (every page), `LearningRatingCard` in `src/pages/Stickers.tsx` |
 
 **On the device.** The store's `answer` (first tries), `playRound` and `finishQuiz` are wrapped like the activity
 recorder does; levels call `rating.level`. Each event updates the rating in the learner's progress at once, so
@@ -180,6 +183,36 @@ value changes.
 written today (RD widened by the idle days, consistency faded, a streak with a missed day set to 0, `d0` reset);
 deletes entries of learners that were deleted, hidden by the owner, or are not registered. Report:
 `analytics_system/lastRun.live` = `{ entries, refreshed, removed, difficulties }`.
+
+**Fair-play check (phase 3, nightly, after the upkeep).** Each device works out its own rating, so a grown-up who
+edits the browser's storage could raise it. The job compares how much each entry grew since a **baseline** with how
+much the learner was **seen playing** in the activity sessions: first-try answers and Pre-School rounds against the
+textbook branch's games (`m.t.n`), Creative zone levels started against `m.c.n`, plus XP and quizzes finished. The
+evidence is the learner's summed totals (`students/{id}.totals`: `answers`, `preschoolRounds`, `levelsStarted`,
+`xp`, `quizzes`, the last two new and summed from 2026-12-19) plus today's sessions so far (one extra query). An
+entry may run ahead by an allowance (`SLACK` in `fairPlay.mjs`: 50 answers, 15 levels, 600 XP, 8 quizzes, plus a
+quarter of the real growth), which covers sessions sent late. Beyond that the entry is **flagged** with its gaps.
+Nothing is hidden automatically: the admin Leaderboards tab lists flagged learners with Hide and Looks fine. Looks
+fine sets `learners.<id>.reset`, and the next run takes a new baseline. A learner seen for the first time, or
+whose progress was reset (fewer games than the baseline), gets a new baseline. `rating_checks/state` is one
+document (`{ learners: { id: { b, f?, wk?, reset? } }, flagged }`), about 250 bytes a learner, so it holds about
+4,000 learners before it needs splitting. The check cannot stop someone who also forges activity sessions (devices
+write those too); it catches the plain storage edit, the gap that phase 1 left open.
+Report: `lastRun.fair` = `{ checked, flagged, newFlags, awards }`.
+
+**Weekly rating challenge (phase 4, nightly).** The same state keeps each learner's rating at the start of the
+week (`wk`, Monday to Sunday, Bangladesh time). The run after a Sunday gives the 10 learners of each class whose
+rating grew most that week a medal (`students/{id}.awards`, category `rating-class<N>`, score = the gain; equal
+gains share a place). Flagged learners and learners whose rating did not grow take no part. Because it rewards
+growth, a new learner can win. The medals show with the weekly points medals on the Achievements page.
+
+**On the device (phase 4).** `live.ts` remembers the rating at the first rated answer of a quiz or level (a pause
+of 30 minutes starts afresh) and, when the quiz or level ends, the result screen shows the change ("Rating 637
++18", and "New league: Silver!" when one is reached; `RatingChip`). After each send, one count query finds the
+learner's place on the whole board (at most every 15 s); when it is better than the last place kept on the device
+(`khelaghor.livePlace.v1`), a toast says "You moved up to place 13!" (`RankUpToast`). The Medals tab of
+Achievements starts with the learner's rating card (rating, league, today's change, both branches and the way to
+the next league); it replaces the old nightly per-category ratings, which the live board retired.
 
 ## 7. Rules (fair play)
 
@@ -277,9 +310,18 @@ The rating is built to grow. To add reading or science:
 |---|---|---|
 | [x] 1 | Engine (Glicko-2, opponents, composite index, consistency, overall, leagues), learner state, bootstrap, merge across devices, store hooks, sending the entry, rules, indexes, nightly upkeep, published difficulties, admin hide and delete (2026-12-19) | Glickman's example reproduced; ratings move both ways; rules tests pass; an entry sent by a real device in the emulator; the nightly job refreshes an idle learner and removes a hidden one |
 | [x] 2 | Live board page (own card, class, place and sort filters, live rows), method page, privacy text, What's new note (2026-12-19) | A change made elsewhere moves the board without a reload; phone (390 px) and desktop (1280 px) in Bangla and English with no sideways scroll; navigation test passes |
-| [ ] 3 | Fair play check: the nightly job compares each entry with the learner's activity sessions (answers and levels in the last days against `m.t.n` and `m.c.n` growth) and flags gaps on the admin Leaderboards tab, with a one-click hide | A forged entry is listed; real learners are not |
-| [ ] 4 | Delight: "+12" rating chip on the quiz and level result screens; a rank-up toast when the learner passes someone; a weekly rating challenge medal using the live board | Seen on phone and desktop in both languages |
+| [x] 3 | Fair play check (2026-12-19): the nightly job compares each entry with the learner's activity sessions (answers and levels in the last days against `m.t.n` and `m.c.n` growth) and flags gaps on the admin Leaderboards tab, with a one-click hide | A forged entry is listed; real learners are not |
+| [x] 4 | Delight (2026-12-19; the weekly challenge rewards the week's rating gain): "+12" rating chip on the quiz and level result screens; a rank-up toast when the learner passes someone; a weekly rating challenge medal using the live board | Seen on phone and desktop in both languages |
 | [ ] 5 | Reading branch from story books ([storybooks.md](storybooks.md)) and science branch from the Science corner ([science-corner.md](science-corner.md)) as section 11 describes | Both branches rated and shown, method page updated |
+
+Checks run for phases 3 and 4 (2026-12-19): `npx tsc -b`; `npm run lint` (no new warnings); `npx vitest run`
+(469 passed, 6 new for fair play and the rating challenge); `npm run test:rules` (89 passed, 1 new for
+`rating_checks`); `tests/e2e/rollup.e2e.mjs` with new steps (a forged entry is flagged and a real learner is not,
+Looks fine starts a new baseline, the rating medal goes to the biggest gain and not to a flagged learner, the new
+week starts from the rating now); in the browser against the emulators: a quiz and a Creative zone level show the
+chip (+18, +221), the rank-up toast appears after the level ("You moved up to place 13!"), the rating card on
+Achievements, in Bangla at 390 px and English at 1280 px with no sideways scroll; the admin list shows a flagged
+learner and Looks fine writes the reset.
 
 Checks run for phases 1 and 2 (2026-12-19): `npx tsc -b`; `npm run lint` (no new warnings); `npx vitest run`
 (462 passed, 18 of them for the rating); `npm run test:rules` (88 passed, 9 new); `tests/e2e/rollup.e2e.mjs` and
@@ -299,4 +341,5 @@ from outside that moved a learner to the top within a second.
 
 1. Weights by class (section 5): keep 50/50, 55/45 and 60/40, or change them?
 2. League thresholds (0, 500, 1,000, 1,500, 2,000): adjust once real numbers come in?
-3. Should the live board also have a weekly challenge (top 10 of each class by rating gain in the week)?
+3. Weekly rating challenge: built in phase 4 as top 10 of each class by rating gain in the week. Keep 10 places, or fewer?
+4. Fair-play allowances (`SLACK` in `scripts/analytics/fairPlay.mjs`): loosen them if real learners appear on the list.

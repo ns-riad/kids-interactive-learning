@@ -1,6 +1,7 @@
 import { ArrowRight, RotateCcw, Star, Volume2, Zap } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { RatingChip } from './rating/RatingChip'
 import type { BookId, Choice, QuizItem } from '../content/curriculum/types'
 import { bookById } from '../content/curriculum'
 import { useT } from '../i18n/useT'
@@ -146,6 +147,7 @@ export function QuizSession({
             </motion.span>
           ))}
         </div>
+        <RatingChip />
         <div className="grid w-full max-w-md grid-cols-3 gap-3">
           <Stat label={L('প্রথমবারেই ঠিক', 'Right first time')} value={`${N(right)}/${N(all.length)}`} />
           <Stat label={L('পয়েন্ট', 'Points')} value={`+${N(xp)}`} icon={<Zap size={18} className="text-tiger" />} />

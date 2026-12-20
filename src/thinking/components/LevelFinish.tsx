@@ -2,6 +2,7 @@
 import { motion, useReducedMotion } from 'framer-motion'
 import { ChevronRight, Map as MapIcon, RotateCcw, Star } from 'lucide-react'
 import { useT } from '../../i18n/useT'
+import { RatingChip } from '../../components/rating/RatingChip'
 
 export function StarRow({ stars, size = 22 }: { stars: number; size?: number }) {
   return (
@@ -33,8 +34,7 @@ export function LevelFinish({
 }) {
   const { L } = useT()
   const reduce = useReducedMotion()
-  const title =
-    stars === 3 ? L('অসাধারণ!', 'Brilliant!') : stars === 2 ? L('দারুণ হয়েছে!', 'Great job!') : stars === 1 ? L('পেরেছ!', 'You did it!') : L('আরেকবার চেষ্টা করো!', 'Try once more!')
+  const title = stars === 3 ? L('অসাধারণ!', 'Brilliant!') : stars === 2 ? L('দারুণ হয়েছে!', 'Great job!') : stars === 1 ? L('পেরেছ!', 'You did it!') : L('আরেকবার চেষ্টা করো!', 'Try once more!')
   const btn = 'lift flex items-center justify-center gap-2 rounded-full px-5 py-3 text-xl font-extrabold shadow'
   return (
     <motion.div className="fixed inset-0 z-40 flex items-center justify-center bg-ink/40 p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} role="dialog" aria-modal="true" aria-label={title}>
@@ -58,6 +58,9 @@ export function LevelFinish({
           ))}
         </div>
         <h2 className="mt-2 text-3xl font-extrabold">{title}</h2>
+        <div className="mt-2">
+          <RatingChip compact />
+        </div>
         <p className="mt-1 text-lg text-ink/70">{detail}</p>
         {stars > best && best > 0 && <p className="mt-1 font-bold text-leaf">{L('নতুন সেরা!', 'New best!')}</p>}
         <div className="mt-5 flex flex-col gap-2">

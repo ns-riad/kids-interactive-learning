@@ -20,6 +20,11 @@ const DIFF_KEY = 'khelaghor.difficulty.v1'
 const SOON = 3_000
 const LATER = 20_000
 const MIN_GAP = 12_000
+/** The learner's last place on the whole board, per learner, for the rank-up toast. */
+const PLACE_KEY = 'khelaghor.livePlace.v1'
+const PLACE_GAP = 15_000
+/** A pause this long ends a quiz or level that was left unfinished, for the result chip. */
+const MARK_IDLE = 30 * 60_000
 
 const cloud = () => importOrReload(() => import('./liveCloud'))
 
@@ -48,6 +53,28 @@ export const rating = {
   level: (_game: string, _level: number, _stars: number) => {},
 }
 
+// ---------- moments: what a quiz or level did to the rating, and passing someone on the board ----------
+
+/** A quiz or level just finished: the rating it started from, for the "+12" chip on the result screen. */
+export type Finish = { kidId: string; before: number; at: number }
+/** The learner moved up the live board (everyone, sorted by rating): from place `from` to place `to`. */
+export type RankUp = { kidId: string; from: number; to: number; at: number }
+
+let finish: Finish | null = null
+let rankUp: RankUp | null = null
+const listeners = new Set<() => void>()
+const notify = () => listeners.forEach((cb) => cb())
+export const subscribeRating = (cb: () => void) => {
+  listeners.add(cb)
+  return () => void listeners.delete(cb)
+}
+export const lastFinish = () => finish
+export const lastRankUp = () => rankUp
+export const dismissRankUp = () => {
+  rankUp = null
+  notify()
+}
+
 /**
  * Starts rating on this device. Local development keeps the rating on the device and sends nothing; the
  * published site and emulator runs send the board entry.
@@ -57,6 +84,17 @@ export function startRating(store: ProgressStore) {
   const send = !import.meta.env.DEV || !!import.meta.env.VITE_FIREBASE_EMULATOR
   // Replaced below when this device sends board entries.
   let schedule: (kidId: string | null, wait: number) => void = () => {}
+  let mark: { kidId: string; rating: number; at: number } | null = null
+  /** A quiz or level ended: the result screen shows the change from where it started. */
+  const finished = (kidId: string | null, before: number | null) => {
+    if (!kidId) return
+    const start = mark?.kidId === kidId ? mark.rating : before
+    mark = null
+    if (start == null) return
+    finish = { kidId, before: start, at: now() }
+    notify()
+  }
+  const ratingNow = (kidId: string | null) => (kidId ? (entryFor(store, kidId)?.rating ?? null) : null)
 
   /** Applies a change to a learner's rating, first giving them one from their history if they have none. */
   const update = (kidId: string | null, fn: ((s: RatingState, at: number) => RatingState) | null) => {
@@ -69,6 +107,9 @@ export function startRating(store: ProgressStore) {
     let s = k.rating ?? bootstrap(k, at, diff)
     const today = dayKey(at)
     if (s.d0?.day !== today) s = { ...s, d0: { day: today, rating: snapshot(p, k, s, studentCode(kidId), drawingsOf(kidId), at).rating } }
+    // The rating a quiz or level starts from: taken at its first rated answer (a pause of 30 minutes starts afresh).
+    if (fn && (!mark || mark.kidId !== kidId || at - mark.at > MARK_IDLE)) mark = { kidId, rating: snapshot(p, k, s, studentCode(kidId), drawingsOf(kidId), at).rating, at }
+    else if (fn && mark) mark.at = at
     if (fn) s = fn(s, at)
     if (s !== k.rating) store.setRating(kidId, s)
   }
@@ -84,15 +125,21 @@ export function startRating(store: ProgressStore) {
     round(activityId, firstTry)
     safe(() => update(store.get().activeId, (s, at) => rateRound(s, activityId, firstTry, at)))
   }
-  const finish = store.finishQuiz.bind(store)
+  const finishQuiz = store.finishQuiz.bind(store)
   store.finishQuiz = (lessonId, r) => {
-    finish(lessonId, r)
-    schedule(store.get().activeId, SOON)
+    const kidId = store.get().activeId
+    let before: number | null = null
+    safe(() => (before = mark?.kidId === kidId ? null : ratingNow(kidId)))
+    finishQuiz(lessonId, r)
+    safe(() => finished(kidId, before))
+    schedule(kidId, SOON)
   }
   rating.level = (game, level, stars) =>
     safe(() => {
-      update(store.get().activeId, (s, at) => rateLevel(s, game, level, stars, at, diff))
-      schedule(store.get().activeId, SOON)
+      const kidId = store.get().activeId
+      update(kidId, (s, at) => rateLevel(s, game, level, stars, at, diff))
+      finished(kidId, null)
+      schedule(kidId, SOON)
     })
 
   // A learner with history but no rating gets one as soon as they are picked.
@@ -149,10 +196,33 @@ export function startRating(store: ProgressStore) {
       await c.publishLive(kidId, e)
       sent[kidId] = print
       localStorage.setItem(SENT_KEY, JSON.stringify(sent))
+      void checkPlace(kidId, e.rating)
     } catch (err) {
       // Usually: the learner is not registered yet, or is hidden. Try again later.
       console.warn('live rating: not sent yet', err)
       schedule(kidId, 60_000)
+    }
+  }
+  /**
+   * The learner's place on the whole board after a send (one count read, at most every 15 seconds). Moving up shows
+   * the rank-up toast. The last place is kept on the device, so the first check of a learner shows nothing.
+   */
+  const checked = new Map<string, number>()
+  const checkPlace = async (kidId: string, value: number) => {
+    if (Date.now() - (checked.get(kidId) ?? 0) < PLACE_GAP || !value) return
+    checked.set(kidId, Date.now())
+    try {
+      const to = await (await cloud()).rankOf(value)
+      const places = JSON.parse(localStorage.getItem(PLACE_KEY) ?? '{}') as Record<string, number>
+      const from = places[kidId]
+      places[kidId] = to
+      localStorage.setItem(PLACE_KEY, JSON.stringify(places))
+      if (from && to < from && store.get().activeId === kidId) {
+        rankUp = { kidId, from, to, at: now() }
+        notify()
+      }
+    } catch {
+      /* offline or not allowed yet: try at the next send */
     }
   }
   // The first send of a visit also refreshes the entry after days away (skill and consistency fade).

@@ -3,7 +3,7 @@
  *   npm run test:rules
  */
 import { assertFails, assertSucceeds, initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/rules-unit-testing'
-import { collection, deleteDoc, doc, getDoc, getDocs, limit, orderBy, query, serverTimestamp, setDoc, where } from 'firebase/firestore'
+import { collection, deleteDoc, doc, getDoc, getDocs, limit, orderBy, query, serverTimestamp, setDoc, updateDoc, where } from 'firebase/firestore'
 import { readFileSync } from 'node:fs'
 import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest'
 
@@ -75,6 +75,7 @@ d('live leaderboard rules', { timeout: 20000 }, () => {
       await setDoc(doc(db, 'students/k3'), student({ code: 'KG-CCCC-DD', nickname: 'Mim', deleted: true }))
       await setDoc(doc(db, 'live_ratings/old'), { ...entry(), updatedAt: new Date(Date.now() - 60_000) })
       await setDoc(doc(db, 'students/old'), student())
+      await setDoc(doc(db, 'rating_checks/state'), { learners: { k1: { b: { at: 1, tn: 1 }, f: { at: 1 } } }, flagged: 1 })
     })
   })
 
@@ -125,5 +126,14 @@ d('live leaderboard rules', { timeout: 20000 }, () => {
   it('difficulties are readable, never writable by devices', async () => {
     await assertSucceeds(getDoc(doc(anon('dev5'), 'rating_public/items')))
     await assertFails(setDoc(doc(anon('dev5'), 'rating_public/items'), { items: {} }))
+  })
+
+  it('only the owner reads the fair-play check and marks an entry as fine', async () => {
+    await assertFails(getDoc(doc(anon('dev1'), 'rating_checks/state')))
+    await assertFails(getDoc(doc(grown('parent'), 'rating_checks/state')))
+    await assertFails(updateDoc(doc(anon('dev1'), 'rating_checks/state'), { 'learners.k1.reset': true }))
+    await assertSucceeds(getDoc(doc(grown('boss'), 'rating_checks/state')))
+    await assertSucceeds(updateDoc(doc(grown('boss'), 'rating_checks/state'), { 'learners.k1.reset': true }))
+    await assertFails(updateDoc(doc(grown('boss'), 'rating_checks/state'), { flagged: 0 }))
   })
 })

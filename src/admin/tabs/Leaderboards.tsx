@@ -1,10 +1,10 @@
-import { Eye, EyeOff, LoaderCircle } from 'lucide-react'
+import { CheckCircle2, Eye, EyeOff, LoaderCircle, ShieldAlert } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useT } from '../../i18n/useT'
 import type { BoardDoc, Entry } from '../../lib/analytics/boardMath'
 import { GAMES } from '../../thinking/ladder'
 import { DataTable, Empty, useFmt, type Col } from '../charts'
-import { loadBoard, setAdminHidden, type Student } from '../data'
+import { loadBoard, loadFairPlay, markFine, setAdminHidden, type FairState, type Gap, type Student } from '../data'
 import { classLabel, countryName, dateLabel, districtName, timeLabel } from '../labels'
 import { Grid, Note, Pic } from '../shell'
 import { useStudents } from './util'
@@ -156,6 +156,7 @@ export default function Leaderboards() {
   return (
     <>
       {err && <p className="admin-card mb-4 p-3 text-sm text-[var(--bad-text)]">{err}</p>}
+      <FairPlay students={students} hide={hide} busy={busy} onError={setErr} />
       <section className="admin-card mb-4 p-4">
         <div className="mb-3 flex flex-wrap items-center gap-2">
           <h3 className="mr-auto text-base font-semibold">{L('শিশুরা যে লিডারবোর্ড দেখে', 'The boards children see')}</h3>
@@ -226,5 +227,124 @@ export default function Leaderboards() {
         )}
       </Note>
     </>
+  )
+}
+
+type Flagged = { s: Student | undefined; id: string; at: number; rating: number; gaps: Partial<Record<'t' | 'c' | 'xp' | 'q', Gap>>; reset: boolean }
+
+/**
+ * Fair play of the live leaderboard (phase 3 of docs/plans/learning-rating.md): entries that grew far more than the
+ * activity seen in the sessions, found by the nightly job. The owner hides the learner or marks the entry as fine.
+ */
+function FairPlay({ students, hide, busy, onError }: { students: Student[]; hide: (s: Student, v: boolean) => Promise<void>; busy: string | null; onError: (m: string) => void }) {
+  const { L, lang } = useT()
+  const f = useFmt()
+  const [state, setState] = useState<FairState | null | undefined>(undefined)
+  useEffect(() => {
+    let live = true
+    loadFairPlay()
+      .then((s) => live && setState(s))
+      .catch((e: Error) => live && (setState(null), onError(e.message)))
+    return () => {
+      live = false
+    }
+  }, [onError])
+  const byId = new Map(students.map((s) => [s.id, s]))
+  const rows: Flagged[] = Object.entries(state?.learners ?? {})
+    .filter(([, l]) => l.f)
+    .map(([id, l]) => ({ id, s: byId.get(id), at: l.f!.at, rating: l.f!.rating, gaps: l.f!.gaps, reset: !!l.reset }))
+    .filter((r) => !r.s?.adminHidden)
+    .sort((a, b) => (b.gaps.t?.over ?? 0) + (b.gaps.c?.over ?? 0) - (a.gaps.t?.over ?? 0) - (a.gaps.c?.over ?? 0))
+  const names: Record<'t' | 'c' | 'xp' | 'q', string> = {
+    t: L('পাঠ্যবইয়ের উত্তর', 'Textbook answers'),
+    c: L('সৃজনশীল জগতের ধাপ', 'Creative zone levels'),
+    xp: 'XP',
+    q: L('কুইজ', 'Quizzes'),
+  }
+  const fine = async (id: string) => {
+    try {
+      await markFine(id)
+      setState((st) => (st ? { ...st, learners: { ...st.learners, [id]: { ...st.learners[id], reset: true } } } : st))
+    } catch (e) {
+      onError((e as Error).message)
+    }
+  }
+  const cols: Col<Flagged>[] = [
+    {
+      key: 'n',
+      label: L('ডাকনাম', 'Nickname'),
+      value: (r) => r.s?.nickname ?? r.id,
+      render: (r) => (
+        <span className="inline-flex items-center gap-1.5">
+          {r.s && <Pic avatar={r.s.avatar} color={r.s.color} />} {r.s?.nickname ?? r.id}
+        </span>
+      ),
+    },
+    { key: 'cl', label: L('শ্রেণি', 'Class'), value: (r) => (r.s ? classLabel(r.s.classNo, L) : '') },
+    { key: 'r', label: L('রেটিং', 'Rating'), value: (r) => r.rating, num: true },
+    {
+      key: 'g',
+      label: L('বেড়েছে / খেলতে দেখা গেছে', 'Grew / seen playing'),
+      value: (r) => (r.gaps.t?.over ?? 0) + (r.gaps.c?.over ?? 0),
+      render: (r) => (
+        <span className="flex flex-col text-xs">
+          {(Object.entries(r.gaps) as ['t' | 'c' | 'xp' | 'q', Gap][]).map(([k, g]) => (
+            <span key={k}>
+              {names[k]}: <b className="num">{f.digits(String(g.grew))}</b> / <span className="num">{f.digits(String(g.seen))}</span>
+            </span>
+          ))}
+        </span>
+      ),
+    },
+    { key: 'at', label: L('প্রথম ধরা পড়েছে', 'First found'), value: (r) => r.at, render: (r) => timeLabel(r.at, lang) },
+    {
+      key: 'act',
+      label: '',
+      value: () => '',
+      render: (r) =>
+        r.reset ? (
+          <span className="text-xs text-[var(--text-secondary)]">{L('ঠিক আছে, কাল থেকে নতুন হিসাব', 'Marked fine; counting again from tonight')}</span>
+        ) : (
+          <span className="inline-flex gap-1">
+            {r.s && (
+              <button
+                disabled={busy === r.id}
+                onClick={() => void hide(r.s!, true)}
+                className="inline-flex items-center gap-1 rounded-lg bg-[var(--series-1)] px-2 py-0.5 text-xs text-white hover:opacity-90 disabled:opacity-50"
+              >
+                <EyeOff size={14} /> {L('লুকাও', 'Hide')}
+              </button>
+            )}
+            <button onClick={() => void fine(r.id)} className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-white px-2 py-0.5 text-xs hover:bg-[var(--page-plane)]">
+              <CheckCircle2 size={14} /> {L('ঠিক আছে', 'Looks fine')}
+            </button>
+          </span>
+        ),
+    },
+  ]
+  const open = rows.filter((r) => !r.reset).length
+  return (
+    <section className="admin-card mb-4 p-4">
+      <h3 className="mb-1 flex items-center gap-1.5 text-base font-semibold">
+        <ShieldAlert size={18} className="text-[var(--series-1)]" /> {L('ন্যায্য খেলা: লাইভ লিডারবোর্ড', 'Fair play: live leaderboard')}
+        {open > 0 && <span className="num ml-1 rounded-full bg-[var(--series-1)] px-2 py-0.5 text-xs text-white">{f.digits(String(open))}</span>}
+      </h3>
+      <p className="mb-2 text-xs text-[var(--text-secondary)]">
+        {L(
+          'প্রতি রাতে প্রতিটি লাইভ এন্ট্রি শিক্ষার্থীর কার্যকলাপের সাথে মেলানো হয়। যার রেটিংয়ের খেলা খেলতে দেখা যাওয়ার চেয়ে অনেক বেশি, সে এখানে আসে। ডিভাইস দেরিতে পাঠালে সামান্য পার্থক্য স্বাভাবিক।',
+          'Every night each live entry is compared with the learner’s activity sessions. An entry that grew far more than the learner was seen playing is listed here. Small differences are normal when a device sends late.',
+        )}
+        {state?.updatedAt && ` ${L('শেষ পরীক্ষা', 'Last checked')} ${timeLabel(state.updatedAt.toMillis(), lang)}.`}
+      </p>
+      {state === undefined ? (
+        <LoaderCircle className="mx-auto my-4 animate-spin text-[var(--text-secondary)]" />
+      ) : rows.length ? (
+        <DataTable cols={cols} rows={rows} pageSize={20} />
+      ) : (
+        <p className="py-3 text-sm text-[var(--text-secondary)]">
+          {state ? L('কোনো সন্দেহজনক এন্ট্রি নেই।', 'Nothing suspicious found.') : L('দৈনিক কাজ এখনো এই পরীক্ষা চালায়নি।', 'The daily job has not run this check yet.')}
+        </p>
+      )}
+    </section>
   )
 }

@@ -253,6 +253,24 @@ export async function setAdminHidden(id: string, hidden: boolean) {
   if (s) s.adminHidden = hidden
 }
 
+// ---------- fair play of the live leaderboard (scripts/analytics/fairPlay.mjs) ----------
+
+/** One gap: how much the entry grew, how much was seen in the activity sessions, and by how much it is over. */
+export type Gap = { grew: number; seen: number; over: number }
+export type FairLearner = { b?: { at: number }; f?: { at: number; gaps: Partial<Record<'t' | 'c' | 'xp' | 'q', Gap>>; rating: number }; reset?: boolean }
+export type FairState = { learners: Record<string, FairLearner>; flagged: number; updatedAt?: { toMillis(): number } }
+
+/** Last night's fair-play check (one read; not cached, so a decision shows at once). */
+export async function loadFairPlay(): Promise<FairState | null> {
+  const s = await getDoc(doc(db, 'rating_checks', 'state'))
+  return s.exists() ? (s.data() as FairState) : null
+}
+
+/** The owner looked and the entry is fine: the next nightly run starts counting from a new baseline. */
+export async function markFine(id: string) {
+  await updateDoc(doc(db, 'rating_checks', 'state'), { [`learners.${id}.reset`]: true })
+}
+
 // ---------- dates and sums ----------
 
 const DAY = 86_400_000

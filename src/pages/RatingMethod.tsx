@@ -150,8 +150,14 @@ export function RatingMethod() {
       <Card icon={<ShieldCheck className="text-emerald-700" />} title={L('ন্যায্য খেলা', 'Fair play')}>
         <p>
           {L(
-            'শুধু প্রথম চেষ্টার উত্তর গোনা হয়। প্রশ্নের কঠিনতা রাতের হিসাবে সবার উত্তর থেকে আসে, কোনো একটি ডিভাইস থেকে নয়। বোর্ডের সংখ্যার সীমা আছে, আর সাইটের পরিচালক অন্যায্য নাম সরাতে পারেন।',
-            'Only first tries count. Question difficulty comes from everyone’s answers in the nightly count, not from any one device. Numbers on the board are bounded, and the site owner can remove an unfair name.',
+            'শুধু প্রথম চেষ্টার উত্তর গোনা হয়। প্রশ্নের কঠিনতা রাতের হিসাবে সবার উত্তর থেকে আসে, কোনো একটি ডিভাইস থেকে নয়। প্রতি রাতে প্রতিটি রেটিং শিক্ষার্থীর আসলে খেলা প্রশ্ন ও ধাপের সাথে মিলিয়ে দেখা হয়; না মিললে সাইটের পরিচালক দেখে নাম সরাতে পারেন। বোর্ডের সংখ্যারও সীমা আছে।',
+            'Only first tries count. Question difficulty comes from everyone’s answers in the nightly count, not from any one device. Every night each rating is checked against the questions and levels the learner was actually seen playing; when they do not match, the site owner looks and can remove the name. Numbers on the board are bounded too.',
+          )}
+        </p>
+        <p className="mt-2">
+          {L(
+            'সাপ্তাহিক রেটিং চ্যালেঞ্জ: প্রতি রবিবার রাতে নিজের শ্রেণিতে যাদের রেটিং সপ্তাহে সবচেয়ে বেশি বেড়েছে, সেই প্রথম ১০ জন একটি পদক পায়। তাই নতুন শিক্ষার্থীও জিততে পারে।',
+            'Weekly rating challenge: every Sunday night, the 10 learners in each class whose rating grew most that week win a medal, so a new learner can win too.',
           )}
         </p>
       </Card>

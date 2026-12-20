@@ -4,14 +4,14 @@ The single place to see what this project is, what is done and what comes next.
 **Read this file first before any work**, then the module plan you will work on.
 **Update it in the same change** whenever you finish, start or re-plan something (see section 8, "How to work on this project").
 
-Last updated: 2026-12-19 (live leaderboard with the Khelaghor Learning Rating: Glicko-2 skill, OECD composite progress, textbook and Creative zone branches weighted by class, updated as learners play; plans for story books and the Science corner; finished plans moved to docs/archive; version 2.0 released: the plan is complete and the live quiz is finished; What's new grouped by version, then date; Class 5 complete across all six subjects: Bangla, English, Math, Science, Global Studies and Religion audited and enriched to 87 chapters and 870 questions, bringing the catalogue to 24 books, 493 lessons and 4,589 questions; textbook pipeline `npm run book:build` + admin Content section; standalone `npm run book:import` CLI; book page-jump input and Contents link; live quiz number line and code questions; live quiz rewards and worlds; live quiz family and classroom; live quiz presentations and AI; live quiz analytics and administration; live quiz production readiness)
+Last updated: 2026-12-19 (learning rating phases 3 and 4: nightly fair-play check with an admin list, rating chip on results, rank-up toast, weekly rating challenge medal; live leaderboard with the Khelaghor Learning Rating: Glicko-2 skill, OECD composite progress, textbook and Creative zone branches weighted by class, updated as learners play; plans for story books and the Science corner; finished plans moved to docs/archive; version 2.0 released: the plan is complete and the live quiz is finished; What's new grouped by version, then date; Class 5 complete across all six subjects: Bangla, English, Math, Science, Global Studies and Religion audited and enriched to 87 chapters and 870 questions, bringing the catalogue to 24 books, 493 lessons and 4,589 questions; textbook pipeline `npm run book:build` + admin Content section; standalone `npm run book:import` CLI; book page-jump input and Contents link; live quiz number line and code questions; live quiz rewards and worlds; live quiz family and classroom; live quiz presentations and AI; live quiz analytics and administration; live quiz production readiness)
 
 **Version 2.0** (released 2026-12-19): everything this plan set out to build is built, and the content is in
 place (24 textbooks with a quiz in every lesson, Pre-School, the Creative zone, accounts, drawing, rewards and the
 live quiz). The live quiz is complete; no more features are planned for it.
 **Version 2.1 and on** improve what is there instead of adding modules: hard and delicate fixes, quality, and
 better and more content (section 5). After 2.0 the owner started the **live leaderboard** with the Khelaghor
-Learning Rating ([learning-rating.md](docs/plans/learning-rating.md), phases 1 and 2 done) and planned two new
+Learning Rating ([learning-rating.md](docs/plans/learning-rating.md), phases 1 to 4 done) and planned two new
 modules for the future: **story books** ([storybooks.md](docs/plans/storybooks.md)) and the **Science corner**
 ([science-corner.md](docs/plans/science-corner.md)). Finished plans are kept in [docs/archive/](docs/archive/README.md),
 so the current plans in `docs/plans/` take precedence. Each version's changes for families are listed on the What's new page
@@ -73,8 +73,8 @@ Khelaghor Kids
 ├── Learning rating and live leaderboard .................. [~]  docs/plans/learning-rating.md
 │   ├── Phase 1: engine, live entries, rules, nightly upkeep [x]
 │   ├── Phase 2: live board page, method page ............. [x]
-│   ├── Phase 3: fair play check against sessions ......... [ ]
-│   ├── Phase 4: rating chip, rank-up toast, weekly medal .. [ ]
+│   ├── Phase 3: fair play check against sessions ......... [x]
+│   ├── Phase 4: rating chip, rank-up toast, weekly medal .. [x]
 │   └── Phase 5: reading and science branches ............. [ ]
 ├── Story books (reading corner, future) .................. [ ]  docs/plans/storybooks.md
 ├── Science corner (experiments and virtual lab, future) .. [ ]  docs/plans/science-corner.md
@@ -99,7 +99,7 @@ Current plans (`docs/plans/`):
 | Textbook pipeline (PDF to book, admin Content section) | [docs/plans/content-pipeline.md](docs/plans/content-pipeline.md) |
 | Voice | [docs/plans/voice.md](docs/plans/voice.md) |
 | Explore further | [docs/plans/explore.md](docs/plans/explore.md) |
-| Khelaghor Learning Rating and the live leaderboard (phases 1 and 2 done) | [docs/plans/learning-rating.md](docs/plans/learning-rating.md) |
+| Khelaghor Learning Rating and the live leaderboard (phases 1 to 4 done) | [docs/plans/learning-rating.md](docs/plans/learning-rating.md) |
 | Story books (future) | [docs/plans/storybooks.md](docs/plans/storybooks.md) |
 | Science corner (future) | [docs/plans/science-corner.md](docs/plans/science-corner.md) |
 | Timeline of what was built | [docs/HISTORY.md](docs/HISTORY.md) |
@@ -152,13 +152,15 @@ Version 2.1 work: improvements and content, no new modules. The owner may reorde
    **Owner check of lessons** against the printed books, book by book: lesson text, words and quiz answers, and
    now also the Math steps on each page. [textbooks.md: review](docs/plans/textbooks.md#owner-review)
 3. **Deploy the Firestore rules and indexes** with this release: the live leaderboard (`live_ratings`,
-   `rating_public` and 40 indexes for its filters), long answers of up to 500 letters, player pictures and team
+   `rating_public`, the fair-play check `rating_checks` and 40 indexes for its filters), long answers of up to 500 letters, player pictures and team
    libraries are refused by the live rules until then (the live board then says it needs the internet; joining
    falls back to no picture).
    `npx -y firebase-tools@13.35.1 deploy --only firestore:rules,firestore:indexes --project kids-learning-academy-efd6e`.
    (Analytics owner setup was done on 2026-12-17; check that leaderboards appear after the nightly run.)
-4. **Learning rating, phases 3 and 4**: the nightly fair-play check of live entries against activity sessions,
-   then the "+12" rating chip on result screens, a rank-up toast and a weekly rating medal.
+4. **Learning rating, phases 3 and 4: done** (2026-12-19): the nightly fair-play check with the admin list (Hide,
+   Looks fine), the rating chip on quiz and level results, the rank-up toast, the weekly rating challenge medal and
+   the rating card on Achievements. They need item 3's deploy (the new `rating_checks` rule). Phase 5 (reading and
+   science branches) waits for the story books and the Science corner.
    [learning-rating.md](docs/plans/learning-rating.md#12-phases-and-checks)
 5. **Science corner, phase 0**: the inventory of every experiment in the Class 3 to 5 Science books, then phase 1
    (step-by-step animations with predict, observe, explain). The virtual lab is phase 3.

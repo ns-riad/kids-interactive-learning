@@ -38,6 +38,7 @@ import type { Lang } from './lib/types'
 import ThinkingRoutes from './thinking/ThinkingRoutes'
 import { PageGuard, PageLoading } from './components/PageGuard'
 import { UpdateBanner } from './components/UpdateBanner'
+import { RankUpToast } from './components/rating/RankUpToast'
 import { Leaderboards } from './pages/Leaderboards'
 import { RatingMethod } from './pages/RatingMethod'
 import { importOrReload } from './lib/newVersion'
@@ -91,6 +92,7 @@ export default function App() {
         <ScrollToTop />
         <TeachingBar />
         <UpdateBanner />
+        <RankUpToast />
         <PageGuard>
           <Routes>
             <Route path="/" element={<StudentHome />} />

@@ -55,3 +55,10 @@ export async function placeOn(f: BoardFilter, value: number): Promise<{ place: n
   const [above, total] = await Promise.all([getCountFromServer(query(col, ...filters(f), where(f.sort, '>', value))), getCountFromServer(query(col, ...filters(f)))])
   return { place: above.data().count + 1, total: total.data().count }
 }
+
+/** Place on the whole board (everyone, by rating) for a rating: one count read. */
+export async function rankOf(rating: number): Promise<number> {
+  await guestUid()
+  const above = await getCountFromServer(query(collection(playApp().db, 'live_ratings'), where('rating', '>', rating)))
+  return above.data().count + 1
+}

@@ -11,6 +11,15 @@ export type Release = { version: string; date: string; title: Bi; summary: Bi; n
 const v2Notes: ReleaseNote[] = [
   {
     date: '2026-12-19',
+    title: { en: 'See your rating move, and a weekly rating challenge', bn: 'রেটিং বাড়তে দেখো, আর সাপ্তাহিক রেটিং চ্যালেঞ্জ' },
+    body: {
+      en: 'After every quiz and Creative zone level the result shows how much your rating moved, and when you reach a new league. A message pops up when you move up the leaderboard. Every Sunday night the 10 learners in each class whose rating grew most that week win a medal. The rating is checked every night against what was really played, to keep the board fair.',
+      bn: 'প্রতিটি কুইজ আর সৃজনশীল জগতের ধাপ শেষে দেখা যায় রেটিং কতটা বদলেছে, আর নতুন লিগে উঠলে তা-ও। লিডারবোর্ডে উপরে উঠলে একটি বার্তা আসে। প্রতি রবিবার রাতে নিজের শ্রেণিতে যাদের রেটিং সপ্তাহে সবচেয়ে বেশি বেড়েছে, সেই ১০ জন পদক পায়। বোর্ড ন্যায্য রাখতে প্রতি রাতে রেটিং আসলে খেলার সাথে মিলিয়ে দেখা হয়।',
+    },
+    to: '/achievements?tab=medals',
+  },
+  {
+    date: '2026-12-19',
     title: { en: 'Always the newest version', bn: 'সবসময় নতুন সংস্করণ' },
     body: {
       en: 'A tab left open now finds out when Khelaghor is updated and shows a notice with an Update button, so no one keeps using an old copy. It never interrupts a quiz: going back home updates it too.',

@@ -7,11 +7,14 @@
 // Checks: yesterday is summed into analytics_daily; learner totals, all-time item stats, the
 // most-missed list, the 90-day document and the run report are written; an expired session is
 // deleted; a second run adds nothing twice; --force rewrites the day without double totals; ratings
-// for learners and questions; on a Sunday, the class top 10 of the week get a weekly challenge medal.
+// for learners and questions; on a Sunday, the class top 10 of the week get a weekly challenge medal;
+// fair play of the live leaderboard (a forged entry is flagged, a real learner is not, the owner's
+// "looks fine" starts a new baseline) and the weekly rating challenge medal.
 import { execFileSync } from 'node:child_process'
 import { initializeApp } from 'firebase-admin/app'
 import { getFirestore, Timestamp } from 'firebase-admin/firestore'
-import { dayRange, yesterday } from '../../scripts/analytics/aggregate.mjs'
+import { dayOf, dayRange, yesterday } from '../../scripts/analytics/aggregate.mjs'
+import { weekKey } from '../../scripts/analytics/boards.mjs'
 
 process.env.FIRESTORE_EMULATOR_HOST ??= '127.0.0.1:8080'
 const PROJECT = 'kids-learning-academy-efd6e'
@@ -168,4 +171,97 @@ const a2 = (await db.doc('students/k2').get()).data().awards
 check(a2?.length === 1 && a2[0].place === 1 && a2[0].cat === 'class1' && a2[0].of === 2 && a1?.[0]?.place === 2, `weekly medals for ${sunday}: ${JSON.stringify(a2)}`)
 run(`--date=${sunday}`, '--force')
 check((await db.doc('students/k2').get()).data().awards.length === 1, 'a forced re-run gives no second medal for the same week')
+
+log('Fair play of the live leaderboard')
+await fetch(`http://${process.env.FIRESTORE_EMULATOR_HOST}/emulator/v1/projects/${PROJECT}/databases/(default)/documents`, { method: 'DELETE' })
+const today = dayOf(Date.now())
+const [todayStart] = dayRange(today)
+const branch = (n) => ({ r: 1600, rd: 90, vol: 0.06, n, at: Date.now() })
+const live = (over, tn, cn) => ({
+  k: 'x',
+  n: 'x',
+  cl: 1,
+  co: 'BD',
+  di: null,
+  rating: 900,
+  tb: 1000,
+  cz: 700,
+  xp: 1000,
+  quizzes: 10,
+  streak: 1,
+  d0: 900,
+  dd: today,
+  m: { t: branch(tn), c: branch(cn), et: 0.2, ec: 0.1, days: [today], sd: today, sc: 1 },
+  ...over,
+})
+const f1 = db.batch()
+f1.set(db.doc('students/k1'), {
+  code: 'KG-AAAA-11',
+  nickname: 'Inaya',
+  classNo: 1,
+  country: 'BD',
+  createdAt: start - 10 * DAY,
+  history: [],
+  devices: ['dev1'],
+  deleted: false,
+  totals: { answers: 200, levelsStarted: 30, xp: 1000, quizzes: 10 },
+})
+f1.set(db.doc('students/k2'), {
+  code: 'KG-BBBB-22',
+  nickname: 'Rafi',
+  classNo: 1,
+  country: 'BD',
+  createdAt: start - 10 * DAY,
+  history: [],
+  devices: ['dev2'],
+  deleted: false,
+  totals: { answers: 200, levelsStarted: 30, xp: 1000, quizzes: 10 },
+})
+f1.set(db.doc('live_ratings/k1'), live({}, 300, 40))
+f1.set(db.doc('live_ratings/k2'), live({}, 300, 40))
+await f1.commit()
+run()
+let st = (await db.doc('rating_checks/state').get()).data()
+check(st.learners.k1.b.tn === 300 && st.learners.k2.b.tn === 300 && st.flagged === 0, 'first run takes a baseline for each entry and flags nothing')
+// Inaya plays 60 questions today (a session is sent); Rafi's entry claims 3000 more games and 50,000 XP with nothing played.
+const f2 = db.batch()
+f2.set(
+  db.doc('analytics_sessions/t1'),
+  session({
+    startedAt: todayStart + 3600_000,
+    lastAt: todayStart + 3600_000 + 60_000,
+    answers: 60,
+    right: 50,
+    quizzes: [{ lessonId: 'c1-math:3', asked: 60, firstTry: 50, xp: 400, ms: 1 }],
+    expireAt: Timestamp.fromMillis(todayStart + 90 * DAY),
+  }),
+)
+f2.set(db.doc('live_ratings/k1'), live({ xp: 1400, quizzes: 11 }, 360, 40))
+f2.set(db.doc('live_ratings/k2'), live({ xp: 51000, rating: 2600 }, 3300, 40))
+await f2.commit()
+run()
+st = (await db.doc('rating_checks/state').get()).data()
+check(!st.learners.k1.f, 'a learner who really played is not flagged')
+check(st.learners.k2.f?.gaps?.t?.over > 2000 && st.learners.k2.f.gaps.xp && st.flagged === 1, `the forged entry is flagged: ${JSON.stringify(st.learners.k2.f.gaps)}`)
+await db.doc('rating_checks/state').update({ 'learners.k2.reset': true })
+run()
+st = (await db.doc('rating_checks/state').get()).data()
+check(!st.learners.k2.f && st.learners.k2.b.tn === 3300 && !st.learners.k2.reset, 'the owner\'s "looks fine" starts a new baseline')
+
+log('A Sunday: weekly rating challenge medals')
+// The week that ended on the last Sunday: Inaya started it at 700 and is at 900 now, Rafi at 2600 but flagged.
+const ratingWeek = weekKey(sunday)
+await db
+  .doc('rating_checks/state')
+  .set({ learners: { k1: { b: st.learners.k1.b, wk: { key: ratingWeek, r: 700 } }, k2: { b: st.learners.k2.b, wk: { key: ratingWeek, r: 100 }, f: { at: 1, gaps: {}, rating: 2600 } } }, flagged: 1 })
+run(`--date=${sunday}`, '--force')
+const r1 = (await db.doc('students/k1').get()).data().awards ?? []
+const r2 = (await db.doc('students/k2').get()).data().awards ?? []
+check(
+  r1.some((a) => a.cat === 'rating-class1' && a.place === 1 && a.score === 200 && a.week === ratingWeek),
+  `rating medal for the week's rating gain: ${JSON.stringify(r1)}`,
+)
+check(!r2.some((a) => a.cat === 'rating-class1'), 'a flagged learner gets no rating medal')
+st = (await db.doc('rating_checks/state').get()).data()
+check(st.learners.k1.wk.key === weekKey(today), 'the new week starts from the rating now')
 log('Rollup test passed')

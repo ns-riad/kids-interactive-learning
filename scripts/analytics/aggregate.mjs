@@ -156,6 +156,8 @@ export function aggregateDay(date, sessions, students) {
         quizzes: 0,
         lessonsDone: 0,
         levelsCleared: 0,
+        levelsStarted: 0,
+        preschoolRounds: 0,
         liveResults: 0,
         lastSeenAt: 0,
         board: { xp: 0, subj: {}, stars: {}, live: 0 },
@@ -168,6 +170,9 @@ export function aggregateDay(date, sessions, students) {
       c.quizzes += (s.quizzes ?? []).length
       c.lessonsDone += lessonsDone
       c.levelsCleared += cleared
+      // For the live leaderboard's fair-play check (fairPlay.mjs): every level started and Pre-School round.
+      for (const g of Object.values(s.games ?? {})) for (const n of Object.values(g.started ?? {})) c.levelsStarted += n
+      for (const p of Object.values(s.preschool ?? {})) c.preschoolRounds += p.rounds ?? 0
       c.liveResults += (s.live ?? []).length
       // Scores for the leaderboards (boards.mjs): kept apart from the totals.
       c.board.xp += xp

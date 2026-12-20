@@ -20,6 +20,9 @@
  *   students/{id}.awards           weekly challenge medals (top 10 of each class), after a Sunday
  *   rating_public/items            calibrated question and level difficulties for devices (liveBoard.mjs)
  *   live_ratings/{id}              live leaderboard upkeep: entries of learners away fade, hidden ones go
+ *   rating_checks/state            fair-play check of every live entry against the activity seen (fairPlay.mjs),
+ *                                  and each learner's rating at the start of the week
+ *   students/{id}.awards           weekly rating challenge medals (top 10 rating gain of each class), after a Sunday
  *   deletes analytics_sessions past their expireAt (90 days)
  *   analytics_system/lastRun       what this run read, wrote and deleted, document counts, storage estimate
  *
@@ -32,6 +35,7 @@ import { applicationDefault, initializeApp } from 'firebase-admin/app'
 import { FieldValue, getFirestore, Timestamp } from 'firebase-admin/firestore'
 import { aggregateDay, aggregateGames, DAY, dayOf, dayRange, mergeSum, mostMissed, yesterday } from './aggregate.mjs'
 import { addDay, buildBoards, endsWeek, weeklyAwards } from './boards.mjs'
+import { checkLearner, evidenceOf, ratingAwards } from './fairPlay.mjs'
 import { publicDifficulty, refreshEntry } from './liveBoard.mjs'
 import { rateDay } from './ratings.mjs'
 
@@ -276,6 +280,49 @@ async function liveBoard(students) {
   }
   report.writes += report.live.refreshed
   report.deletes += report.live.removed
+  // The entries as they stand after this run, for the fair-play check and the weekly rating challenge.
+  const kept = new Map(changes.map((c) => [c.ref.id, c]))
+  const entries = q.docs.flatMap((d) => {
+    const c = kept.get(d.id)
+    if (c?.action === 'delete') return []
+    return [{ id: d.id, e: c?.action === 'update' ? { ...d.data(), ...c.data } : d.data() }]
+  })
+  await fairPlay(entries, byId, today)
+}
+
+/** Fair play of the live entries and the weekly rating challenge (fairPlay.mjs). */
+async function fairPlay(entries, byId, today) {
+  const ref = db.doc('rating_checks/state')
+  const snap = await ref.get()
+  report.reads++
+  const prev = snap.exists ? (snap.data().learners ?? {}) : {}
+  // Today's sessions so far: the summed totals end with yesterday.
+  const q = await db.collection('analytics_sessions').where('startedAt', '>=', dayRange(today)[0]).get()
+  report.reads += Math.max(1, q.size)
+  const todayOf = new Map()
+  for (const d of q.docs) {
+    const s = d.data()
+    if (s.childId) todayOf.set(s.childId, [...(todayOf.get(s.childId) ?? []), s])
+  }
+  const learners = {}
+  for (const { id, e } of entries) learners[id] = checkLearner(e, evidenceOf(byId[id]?.totals, todayOf.get(id)), prev[id], t0, today)
+  const flagged = Object.values(learners).filter((l) => l.f).length
+  report.fair = { checked: entries.length, flagged, newFlags: Object.entries(learners).filter(([id, l]) => l.f && !prev[id]?.f).length }
+
+  // Weekly rating challenge: the week that ended on this Sunday, against the ratings it started with.
+  const date = report.days[report.days.length - 1]?.date ?? yesterday(t0)
+  const awards = endsWeek(date) ? ratingAwards(entries, prev, byId, date) : {}
+  report.fair.awards = Object.values(awards).flat().length
+  if (DRY) return log(`fair play: ${JSON.stringify(report.fair)}`)
+  await ref.set({ learners, flagged, updatedAt: FieldValue.serverTimestamp() })
+  report.writes++
+  const ids = Object.keys(awards)
+  for (let i = 0; i < ids.length; i += 400) {
+    const b = db.batch()
+    for (const id of ids.slice(i, i + 400)) b.update(db.doc(`students/${id}`), { awards: FieldValue.arrayUnion(...awards[id]) })
+    await b.commit()
+  }
+  report.writes += ids.length
 }
 
 async function purge() {
@@ -297,7 +344,20 @@ async function purge() {
 }
 
 async function system() {
-  const names = ['students', 'analytics_sessions', 'analytics_backfill', 'analytics_daily', 'leaderboards', 'live_ratings', 'children', 'games', 'quizzes', 'public_quizzes', 'quiz_reports']
+  const names = [
+    'students',
+    'analytics_sessions',
+    'analytics_backfill',
+    'analytics_daily',
+    'leaderboards',
+    'live_ratings',
+    'rating_checks',
+    'children',
+    'games',
+    'quizzes',
+    'public_quizzes',
+    'quiz_reports',
+  ]
   const counts = {}
   for (const c of names) {
     counts[c] = (await db.collection(c).count().get()).data().count

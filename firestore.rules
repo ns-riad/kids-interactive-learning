@@ -508,6 +508,13 @@ service cloud.firestore {
     // Question and level difficulties for the learning rating, published by the nightly job.
     match /rating_public/{doc} { allow get: if signedIn(); }
 
+    // Fair-play check of the live leaderboard (nightly job, scripts/analytics/fairPlay.mjs): only the site owner
+    // reads it, and marks an entry as fine (`learners.<id>.reset`), which the next run turns into a new baseline.
+    match /rating_checks/{doc} {
+      allow get: if isAdmin();
+      allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['learners']);
+    }
+
     // Activity sessions (phase B): one document per visit and learner, written whole a few times per
     // visit by the device that made it. Sizes are capped so a session stays small.
     match /analytics_sessions/{sessionId} {
