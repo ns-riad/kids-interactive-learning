@@ -1,4 +1,4 @@
-import { Award, Blocks, BookOpen, ChevronDown, ListChecks, MonitorPlay, ClipboardList, Flame, GraduationCap, Lock, Palette, RotateCcw, Star, TestTubes, Trophy, Users, Zap } from 'lucide-react'
+import { Award, Blocks, BookOpen, ChevronDown, ListChecks, MonitorPlay, ClipboardList, Flame, GraduationCap, Lock, RotateCcw, Star, Trophy, Users, Zap } from 'lucide-react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, Navigate } from 'react-router-dom'
@@ -141,9 +141,9 @@ const TILES = [
   { to: '/achievements', icon: Award, bn: 'অর্জন', en: 'Achievements', tint: 'bg-tiger/15 text-tiger' },
   { to: '/quizzes', icon: ListChecks, bn: 'সব কুইজ', en: 'All quizzes', tint: 'bg-grape/15 text-grape' },
   { to: '/leaderboards', icon: Trophy, bn: 'লিডারবোর্ড', en: 'Leaderboards', tint: 'bg-sun/30 text-tiger-deep' },
-  { to: '/science', feature: 'science', icon: TestTubes, bn: 'বিজ্ঞান ল্যাব', en: 'Science Lab', tint: 'bg-leaf/15 text-leaf' },
+  { to: '/science', feature: 'science', art: 'art/science-lab.webp', scrim: 'from-[#13382e]/90 via-[#13382e]/50 to-transparent', bn: 'বিজ্ঞান ল্যাব', en: 'Science Lab', tint: 'bg-leaf/15 text-leaf' },
   { to: '/grades', icon: ClipboardList, bn: 'গ্রেডবুক', en: 'Gradebook', tint: 'bg-sky/15 text-sky-deep' },
-  { to: '/drawings', icon: Palette, bn: 'আমার আঁকা ছবি', en: 'My drawings', tint: 'bg-berry/15 text-berry' },
+  { to: '/drawings', art: 'art/my-drawings.webp', scrim: 'from-[#3d1822]/90 via-[#3d1822]/50 to-transparent', bn: 'আমার আঁকা ছবি', en: 'My drawings', tint: 'bg-berry/15 text-berry' },
   { to: '/play', icon: MonitorPlay, bn: 'লাইভ কুইজ', en: 'Live quiz', tint: 'bg-grape/15 text-grape-deep' },
   { to: '/parents', icon: Users, bn: 'অভিভাবকের নিয়ন্ত্রণ', en: 'Parental Control', tint: 'bg-ink/10 text-ink/75' },
 ] as const
@@ -171,7 +171,8 @@ function HomeTiles() {
         </span>
       </MotionLink>
       {TILES.map((tile, i) => {
-        const Icon = tile.icon
+        const Icon = 'icon' in tile ? tile.icon : null
+        const fullArt = 'art' in tile
         const locked = 'feature' in tile && !science
         return (
           <MotionLink
@@ -180,18 +181,39 @@ function HomeTiles() {
             whileHover={reduce ? undefined : { y: -4, scale: 1.04 }}
             whileTap={{ scale: 0.96 }}
             aria-label={locked ? `${L(tile.bn, tile.en)}: ${L('শীঘ্রই খুলবে', 'Opening soon')}` : undefined}
-            className={`home-tile relative flex flex-col items-center justify-center gap-1.5 rounded-3xl bg-white p-1.5 sm:rounded-[1.75rem] sm:p-2 text-center shadow-[0_6px_0_rgba(0,0,0,0.08)] ${locked ? 'bg-white/75' : ''}`}
+            className={`home-tile relative flex flex-col items-center overflow-hidden rounded-3xl bg-white p-1.5 text-center shadow-[0_6px_0_rgba(0,0,0,0.08)] sm:rounded-[1.75rem] sm:p-2 ${
+              fullArt ? 'justify-end' : 'justify-center gap-1.5'
+            } ${locked ? 'bg-white/75' : ''}`}
           >
-            <motion.span
-              className={`home-tile-icon flex items-center justify-center rounded-2xl ${tile.tint} ${locked ? 'opacity-55 saturate-50' : ''}`}
-              animate={reduce ? undefined : { y: [0, -3, 0] }}
-              transition={{ duration: 3 + (i % 4) * 0.4, repeat: Infinity, ease: 'easeInOut', delay: i * 0.2 }}
-            >
-              <Icon className="size-[55%]" />
-            </motion.span>
-            <span className={`home-tile-label line-clamp-2 text-sm leading-tight font-bold sm:text-base ${locked ? 'text-ink/65' : ''}`}>{L(tile.bn, tile.en)}</span>
+            {fullArt ? (
+              <>
+                <img
+                  src={`${import.meta.env.BASE_URL}${tile.art}`}
+                  alt=""
+                  width={512}
+                  height={512}
+                  className={`absolute inset-x-1 top-1 bottom-5 h-[calc(100%-1.5rem)] w-[calc(100%-0.5rem)] object-contain object-top ${locked ? 'opacity-55 saturate-50' : ''}`}
+                />
+                <span
+                  className={`pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t ${'scrim' in tile ? tile.scrim : 'from-[#13382e]/90 via-[#13382e]/50 to-transparent'}`}
+                  aria-hidden
+                />
+                <span className="home-tile-label relative z-10 line-clamp-1 font-extrabold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)]">{L(tile.bn, tile.en)}</span>
+              </>
+            ) : (
+              <>
+                <motion.span
+                  className={`home-tile-icon flex items-center justify-center rounded-2xl ${tile.tint} ${locked ? 'opacity-55 saturate-50' : ''}`}
+                  animate={reduce ? undefined : { y: [0, -3, 0] }}
+                  transition={{ duration: 3 + (i % 4) * 0.4, repeat: Infinity, ease: 'easeInOut', delay: i * 0.2 }}
+                >
+                  {Icon && <Icon className="size-[55%]" />}
+                </motion.span>
+                <span className={`home-tile-label line-clamp-2 text-sm leading-tight font-bold sm:text-base ${locked ? 'text-ink/65' : ''}`}>{L(tile.bn, tile.en)}</span>
+              </>
+            )}
             {locked && (
-              <span className="absolute top-2 right-2 flex size-6 items-center justify-center rounded-full bg-ink/80 text-white shadow-sm" title={L('শীঘ্রই খুলবে', 'Opening soon')}>
+              <span className="absolute top-2 right-2 z-10 flex size-6 items-center justify-center rounded-full bg-ink/80 text-white shadow-sm" title={L('শীঘ্রই খুলবে', 'Opening soon')}>
                 <Lock size={13} strokeWidth={2.5} />
               </span>
             )}

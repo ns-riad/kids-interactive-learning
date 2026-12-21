@@ -169,6 +169,8 @@ Stack: Vite · React · TypeScript · Tailwind CSS v4 · Framer Motion · canvas
 **Adding a Pre-School activity:** write a component (most games are a `makeRound()` function passed to
 `<Quiz>`), add an entry in `content/activities.ts`, add a `<Route>` in `App.tsx`.
 
+**Changing the Science Lab or My drawings tile thumbnail:** in `src/pages/StudentHome.tsx`, update the `art` path on the `/science` or `/drawings` entry inside `TILES` (currently `'art/science-lab.webp'` and `'art/my-drawings.webp'`). Alternate 3D sample icons are saved in `public/art/science-samples/` (`conical-flask.webp`, `screw-gauge.webp`, `microscope.webp`, `zoom-glass.webp`, `voltmeter.webp`, `magnet.webp`, `tuning-fork.webp`, `combo-flask-zoom.webp`, `combo-microscope-flask.webp`, `combo-voltmeter-magnet.webp`, `combo-flask-tuning-fork.webp`, `combo-lab-bench-trio.webp`) and `public/art/drawing-samples/` (`palette-brushes.webp`, `sketchbook-crayons.webp`, `mini-easel-canvas.webp`).
+
 ## Deploying (free)
 
 **GitHub Pages:** push to a GitHub repo, then *Settings → Pages → Source: GitHub Actions*. The
