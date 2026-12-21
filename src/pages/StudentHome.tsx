@@ -1,4 +1,4 @@
-import { Blocks, BookOpen, ChevronDown, ListChecks, MonitorPlay, ClipboardList, Flame, GraduationCap, Lock, RotateCcw, Star, Users, Zap } from 'lucide-react'
+import { Blocks, BookOpen, ChevronDown, MonitorPlay, ClipboardList, Flame, GraduationCap, Lock, RotateCcw, Star, Users, Zap } from 'lucide-react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, Navigate } from 'react-router-dom'
@@ -139,7 +139,7 @@ function ClassPicker({ value, onChange }: { value: ClassNo; onChange: (c: ClassN
 /** The corners of the site, most used first (the Science Lab ends the first row, so a locked tile does not lead); the live quiz (mostly for teachers) and the grown-ups' area come last. */
 const TILES = [
   { to: '/achievements', art: 'art/achievements.webp', scrim: 'from-[#4a260a]/90 via-[#4a260a]/50 to-transparent', bn: 'অর্জন', en: 'Achievements', tint: 'bg-tiger/15 text-tiger' },
-  { to: '/quizzes', icon: ListChecks, bn: 'সব কুইজ', en: 'All quizzes', tint: 'bg-grape/15 text-grape' },
+  { to: '/quizzes', art: 'art/all-quizzes.webp', scrim: 'from-[#332259]/90 via-[#332259]/50 to-transparent', bn: 'সব কুইজ', en: 'All quizzes', tint: 'bg-grape/15 text-grape' },
   { to: '/leaderboards', art: 'art/leaderboards.webp', scrim: 'from-[#47300d]/90 via-[#47300d]/50 to-transparent', bn: 'লিডারবোর্ড', en: 'Leaderboards', tint: 'bg-sun/30 text-tiger-deep' },
   { to: '/science', feature: 'science', art: 'art/science-lab.webp', scrim: 'from-[#13382e]/90 via-[#13382e]/50 to-transparent', bn: 'বিজ্ঞান ল্যাব', en: 'Science Lab', tint: 'bg-leaf/15 text-leaf' },
   { to: '/grades', icon: ClipboardList, bn: 'গ্রেডবুক', en: 'Gradebook', tint: 'bg-sky/15 text-sky-deep' },
