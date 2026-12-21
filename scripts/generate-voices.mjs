@@ -11,6 +11,7 @@
  *   npm run voices -- --match=rhyme-     only clips whose name contains this text
  *   npm run voices -- --book=c1-bangla   only clips of one textbook's lessons (or --book=preschool)
  *   npm run voices -- --quiz             only quiz questions (the most heard clips)
+ *   npm run voices -- --provider=edge    use free Microsoft Edge Neural TTS (bn-BD-NabanitaNeural) instead of ElevenLabs
  *
  * Settings go in .env.local (never uploaded to GitHub):
  *   ELEVENLABS_API_KEY=...        from elevenlabs.io, Developers, API Keys
@@ -25,7 +26,9 @@
  * Recorded human clips can be dropped into public/audio at any time instead.
  */
 import './ts-resolve.mjs'
-import { execFileSync } from 'node:child_process'
+import { execFile, execFileSync } from 'node:child_process'
+import { promisify } from 'node:util'
+const execFileAsync = promisify(execFile)
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -55,6 +58,8 @@ const match = opt('match')
 const limit = Number(opt('limit') ?? Infinity)
 const book = opt('book')
 const quizOnly = flag('quiz')
+const provider = opt('provider') || 'elevenlabs'
+const concurrency = Number(opt('concurrency') ?? (provider === 'edge' ? 12 : 1))
 
 // ---- settings from .env.local (or the environment) ----
 const envFile = join(root, '.env.local')
@@ -136,13 +141,18 @@ if (dryRun) {
 }
 
 // ---- check settings ----
-const missing = []
-if (!apiKey) missing.push('ELEVENLABS_API_KEY')
-for (const lang of new Set(todo.map((c) => c.lang))) if (!voices[lang]) missing.push(`ELEVENLABS_VOICE_${lang.toUpperCase()}`)
-if (missing.length) {
-  console.error(`Missing in .env.local: ${missing.join(', ')}`)
-  process.exit(1)
+if (provider === 'elevenlabs') {
+  const missing = []
+  if (!apiKey) missing.push('ELEVENLABS_API_KEY')
+  for (const lang of new Set(todo.map((c) => c.lang))) if (!voices[lang]) missing.push(`ELEVENLABS_VOICE_${lang.toUpperCase()}`)
+  if (missing.length) {
+    console.error(`Missing in .env.local: ${missing.join(', ')}`)
+    process.exit(1)
+  }
 }
+
+const edgeBin = existsSync('/tmp/edge-tts-venv/bin/edge-tts') ? '/tmp/edge-tts-venv/bin/edge-tts' : 'edge-tts'
+const edgeVoices = { bn: 'bn-BD-NabanitaNeural', en: 'en-US-JennyNeural' }
 
 /** Changes speed without changing pitch (ffmpeg's atempo filter). */
 function slowDown(file, factor) {
@@ -157,23 +167,59 @@ function slowDown(file, factor) {
 
 // ---- generate ----
 let made = 0
-for (const c of todo) {
-  const url = `https://api.elevenlabs.io/v1/text-to-speech/${voices[c.lang]}?output_format=mp3_44100_64`
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: { 'xi-api-key': apiKey, 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
-    body: JSON.stringify({ text: c.text, model_id: model }),
-  })
-  if (!res.ok) {
-    console.error(`\nStopped at ${c.lang}/${c.id}: ElevenLabs said ${res.status} ${await res.text()}`)
-    console.error(`${made} clips were saved. Run the same command again later to continue.`)
-    process.exit(1)
+let failed = 0
+
+async function makeEdge(c, file) {
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      await execFileAsync(edgeBin, ['--voice', edgeVoices[c.lang], '--rate=-15%', '--text', c.text, '--write-media', file])
+      return
+    } catch (err) {
+      if (attempt === 3) throw err
+      await new Promise((r) => setTimeout(r, attempt * 600))
+    }
   }
-  const file = fileFor(c)
-  mkdirSync(dirname(file), { recursive: true })
-  writeFileSync(file, Buffer.from(await res.arrayBuffer()))
-  if (tempo[c.lang] !== 1) slowDown(file, tempo[c.lang])
-  made++
-  console.log(`  [${made}/${todo.length}] ${c.lang}/${c.id}.mp3`)
 }
-console.log(`\nDone: ${made} clips saved in public/audio/.`)
+
+if (provider === 'edge') {
+  let cursor = 0
+  const workers = Array.from({ length: Math.min(concurrency, Math.max(1, todo.length)) }, async () => {
+    while (cursor < todo.length) {
+      const c = todo[cursor++]
+      const file = fileFor(c)
+      mkdirSync(dirname(file), { recursive: true })
+      try {
+        await makeEdge(c, file)
+        made++
+        if (made % 100 === 0 || made === todo.length) console.log(`  [${made}/${todo.length}] ${c.lang}/${c.id}.mp3`)
+      } catch (err) {
+        failed++
+        console.error(`  FAILED ${c.lang}/${c.id}: ${err instanceof Error ? err.message : String(err)}`)
+      }
+    }
+  })
+  await Promise.all(workers)
+  console.log(`\nDone: ${made} clips saved in public/audio/${failed ? ` (${failed} failed)` : ''}.`)
+  if (failed) process.exit(1)
+} else {
+  for (const c of todo) {
+    const url = `https://api.elevenlabs.io/v1/text-to-speech/${voices[c.lang]}?output_format=mp3_44100_64`
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'xi-api-key': apiKey, 'Content-Type': 'application/json', Accept: 'audio/mpeg' },
+      body: JSON.stringify({ text: c.text, model_id: model }),
+    })
+    if (!res.ok) {
+      console.error(`\nStopped at ${c.lang}/${c.id}: ElevenLabs said ${res.status} ${await res.text()}`)
+      console.error(`${made} clips were saved. Run the same command again later to continue.`)
+      process.exit(1)
+    }
+    const file = fileFor(c)
+    mkdirSync(dirname(file), { recursive: true })
+    writeFileSync(file, Buffer.from(await res.arrayBuffer()))
+    if (tempo[c.lang] !== 1) slowDown(file, tempo[c.lang])
+    made++
+    console.log(`  [${made}/${todo.length}] ${c.lang}/${c.id}.mp3`)
+  }
+  console.log(`\nDone: ${made} clips saved in public/audio/.`)
+}

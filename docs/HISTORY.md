@@ -8,6 +8,8 @@ For any line, `git show <hash> --stat` lists the files it changed.
 
 | Date | Milestone |
 |---|---|
+| 2026-12-21 | Bangla TTS voice coverage (`scripts/generate-voices.mjs`, `public/audio/bn/`, `docs/plans/voice.md`): added `--provider=edge` (`bn-BD-NabanitaNeural` at `-15%` rate) and generated all 3,939 missing Bangla clips (preserving all 679 existing ElevenLabs clips untouched; 4,618 Bangla clips total). |
+| 2026-12-21 | Voices and plan: the 231 Pre-School quiz clips are made with free Edge TTS (`npm run voices -- --book=preschool --quiz --provider=edge`), ending the ElevenLabs quota block. Next up re-planned: story books first, Firestore rules deployed by the owner, admin upload re-test parked, Explore extras deferred. |
 | 2026-12-21 | Creative zone (`Explore.tsx`): the ladder fact "Champion at 20, 40, 60" now reads "Class champion every 20 levels" (Bangla to match), since the ladders run to level 120. |
 | 2026-12-20 | Parental Control home tile (`public/art/parental-control.webp`, `StudentHome.tsx`): replaced the `Users` icon with a 512×512 3D-shaded Gear with Parent & Lock illustration (parent & child centered inside a cobalt control gear with a distinct teal padlock badge). |
 | 2026-12-20 | Live quiz home tile (`public/art/live-quiz.webp`, `StudentHome.tsx`): replaced the `MonitorPlay` icon with a 512×512 aluminium desktop monitor on a wood-grain desk, its screen showing a live question with four matte A/B/C/D options (one chosen and ticked), a progress bar, a timer and a LIVE badge. Five more concepts (screen and phones, game-show buzzer, answer console, stopwatch with pads, live microphone) are in `public/art/live-quiz-samples/`. |
