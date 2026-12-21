@@ -8,6 +8,7 @@ For any line, `git show <hash> --stat` lists the files it changed.
 
 | Date | Milestone |
 |---|---|
+| 2026-12-20 | Leaderboards home tile (`public/art/leaderboards.webp`, `StudentHome.tsx`): replaced the `Trophy` icon with a 512×512 3D Laurel Podium illustration (oak-and-gold 1-2-3 podium framed by golden laurel branches). |
 | 2026-12-20 | Achievements home tile (`public/art/achievements.webp`, `StudentHome.tsx`): replaced the `Award` icon with a 512×512 3D Award Cup & Medal illustration (gold cup on walnut pedestal with silver-and-blue ribbon medal). |
 | 2026-12-20 | My drawings home tile (`public/art/my-drawings.webp`, `public/art/drawing-samples/`, `StudentHome.tsx`): replaced the `Palette` icon with a 512×512 3D Palette & Brushes illustration and saved the first three 3D sample concepts (`palette-brushes.webp`, `sketchbook-crayons.webp`, `mini-easel-canvas.webp`). |
 | 2026-12-20 | Science Lab home tile (`public/art/science-lab.webp`, `StudentHome.tsx`): replaced the `TestTubes` icon with a 512×512 3D materialistic Lab Bench Trio illustration (microscope, bubbling conical flask, and horseshoe magnet). |
