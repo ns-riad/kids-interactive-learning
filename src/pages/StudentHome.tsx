@@ -1,4 +1,4 @@
-import { Blocks, BookOpen, ChevronDown, MonitorPlay, ClipboardList, Flame, GraduationCap, Lock, RotateCcw, Star, Users, Zap } from 'lucide-react'
+import { Blocks, BookOpen, ChevronDown, MonitorPlay, Flame, GraduationCap, Lock, RotateCcw, Star, Users, Zap } from 'lucide-react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, Navigate } from 'react-router-dom'
@@ -142,7 +142,7 @@ const TILES = [
   { to: '/quizzes', art: 'art/all-quizzes.webp', scrim: 'from-[#332259]/90 via-[#332259]/50 to-transparent', bn: 'সব কুইজ', en: 'All quizzes', tint: 'bg-grape/15 text-grape' },
   { to: '/leaderboards', art: 'art/leaderboards.webp', scrim: 'from-[#47300d]/90 via-[#47300d]/50 to-transparent', bn: 'লিডারবোর্ড', en: 'Leaderboards', tint: 'bg-sun/30 text-tiger-deep' },
   { to: '/science', feature: 'science', art: 'art/science-lab.webp', scrim: 'from-[#13382e]/90 via-[#13382e]/50 to-transparent', bn: 'বিজ্ঞান ল্যাব', en: 'Science Lab', tint: 'bg-leaf/15 text-leaf' },
-  { to: '/grades', icon: ClipboardList, bn: 'গ্রেডবুক', en: 'Gradebook', tint: 'bg-sky/15 text-sky-deep' },
+  { to: '/grades', art: 'art/gradebook.webp', scrim: 'from-[#3c1f0c]/90 via-[#3c1f0c]/50 to-transparent', bn: 'গ্রেডবুক', en: 'Gradebook', tint: 'bg-sky/15 text-sky-deep' },
   { to: '/drawings', art: 'art/my-drawings.webp', scrim: 'from-[#3d1822]/90 via-[#3d1822]/50 to-transparent', bn: 'আমার আঁকা ছবি', en: 'My drawings', tint: 'bg-berry/15 text-berry' },
   { to: '/play', icon: MonitorPlay, bn: 'লাইভ কুইজ', en: 'Live quiz', tint: 'bg-grape/15 text-grape-deep' },
   { to: '/parents', icon: Users, bn: 'অভিভাবকের নিয়ন্ত্রণ', en: 'Parental Control', tint: 'bg-ink/10 text-ink/75' },
