@@ -1,4 +1,4 @@
-import { Award, Blocks, BookOpen, ChevronDown, ListChecks, MonitorPlay, ClipboardList, Flame, GraduationCap, Lock, RotateCcw, Star, Trophy, Users, Zap } from 'lucide-react'
+import { Blocks, BookOpen, ChevronDown, ListChecks, MonitorPlay, ClipboardList, Flame, GraduationCap, Lock, RotateCcw, Star, Trophy, Users, Zap } from 'lucide-react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, Navigate } from 'react-router-dom'
@@ -138,7 +138,7 @@ function ClassPicker({ value, onChange }: { value: ClassNo; onChange: (c: ClassN
 
 /** The corners of the site, most used first (the Science Lab ends the first row, so a locked tile does not lead); the live quiz (mostly for teachers) and the grown-ups' area come last. */
 const TILES = [
-  { to: '/achievements', icon: Award, bn: 'অর্জন', en: 'Achievements', tint: 'bg-tiger/15 text-tiger' },
+  { to: '/achievements', art: 'art/achievements.webp', scrim: 'from-[#4a260a]/90 via-[#4a260a]/50 to-transparent', bn: 'অর্জন', en: 'Achievements', tint: 'bg-tiger/15 text-tiger' },
   { to: '/quizzes', icon: ListChecks, bn: 'সব কুইজ', en: 'All quizzes', tint: 'bg-grape/15 text-grape' },
   { to: '/leaderboards', icon: Trophy, bn: 'লিডারবোর্ড', en: 'Leaderboards', tint: 'bg-sun/30 text-tiger-deep' },
   { to: '/science', feature: 'science', art: 'art/science-lab.webp', scrim: 'from-[#13382e]/90 via-[#13382e]/50 to-transparent', bn: 'বিজ্ঞান ল্যাব', en: 'Science Lab', tint: 'bg-leaf/15 text-leaf' },
@@ -192,10 +192,10 @@ function HomeTiles() {
                   alt=""
                   width={512}
                   height={512}
-                  className={`absolute inset-x-1 top-1 bottom-5 h-[calc(100%-1.5rem)] w-[calc(100%-0.5rem)] object-contain object-top ${locked ? 'opacity-55 saturate-50' : ''}`}
+                  className={`absolute inset-x-2 top-1.5 bottom-7 h-[calc(100%-2.125rem)] w-[calc(100%-1rem)] object-contain object-top ${locked ? 'opacity-55 saturate-50' : ''}`}
                 />
                 <span
-                  className={`pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t ${'scrim' in tile ? tile.scrim : 'from-[#13382e]/90 via-[#13382e]/50 to-transparent'}`}
+                  className={`pointer-events-none absolute inset-x-0 bottom-0 h-9 bg-gradient-to-t ${'scrim' in tile ? tile.scrim : 'from-[#13382e]/90 via-[#13382e]/50 to-transparent'}`}
                   aria-hidden
                 />
                 <span className="home-tile-label relative z-10 line-clamp-1 font-extrabold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)]">{L(tile.bn, tile.en)}</span>
