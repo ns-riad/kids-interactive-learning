@@ -1,11 +1,12 @@
 import { motion, useReducedMotion } from 'framer-motion'
-import { BookOpen, CircleCheck, Eye, FlaskConical, GraduationCap, MonitorPlay, SlidersHorizontal, Sprout } from 'lucide-react'
+import { BookOpen, CircleCheck, Eye, FlaskConical, GraduationCap, House, NotebookPen, MonitorPlay, SlidersHorizontal, Sprout } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Page } from '../../components/Page'
 import { SCIENCE_CLASSES, catalogue, doneKey, lessonOf, type ScienceClass } from '../../content/science'
 import type { ExperimentInfo } from '../../content/science/types'
 import { simKey, simsForClass } from '../../content/science/sims'
 import { useT } from '../../i18n/useT'
+import { now } from '../../lib/clock'
 import { useKid, useProfile } from '../../lib/progress/ProgressContext'
 
 const CLASS_NAMES = {
@@ -31,8 +32,19 @@ export function ScienceCorner() {
   const list = catalogue.filter((e) => e.classNo === classNo)
   const done = (key: string) => !!kid?.completed[key]
   const watched = list.filter((e) => done(doneKey.watched(e.id))).length
+  // Home experiments started at least a day ago and not yet recorded (the exact wait is checked on the notebook).
+  const ready = Object.values(kid?.science ?? {}).filter((r) => r.homeAt && !r.doneAt && now() - r.homeAt > 3_600_000).length
   const book = list.filter((e) => !e.extra)
   const extra = list.filter((e) => e.extra)
+  // Book experiments grouped by chapter, in book order.
+  const chapters: { key: string; title: string; items: ExperimentInfo[] }[] = []
+  for (const e of book) {
+    const lesson = lessonOf(e)
+    const key = lesson ? String(lesson.no) : '-'
+    const last = chapters[chapters.length - 1]
+    if (last?.key === key) last.items.push(e)
+    else chapters.push({ key, title: lesson ? L(`অধ্যায় ${N(lesson.no)}: ${lesson.title.bn}`, `Chapter ${lesson.no}: ${lesson.title.en}`) : '', items: [e] })
+  }
 
   const card = (e: ExperimentInfo, i: number) => {
     const lesson = lessonOf(e)
@@ -49,9 +61,7 @@ export function ScienceCorner() {
             {lesson && (
               <span className="flex items-center gap-1.5 text-sm text-ink/60">
                 <BookOpen size={16} className="shrink-0" />
-                {e.extra
-                  ? L(`বইয়ের সাথে: অধ্যায় ${N(lesson.no)}, ${lesson.title.bn}`, `Goes with chapter ${lesson.no}: ${lesson.title.en}`)
-                  : L(`অধ্যায় ${N(lesson.no)}: ${lesson.title.bn} · পৃষ্ঠা ${N(e.page)}`, `Chapter ${lesson.no}: ${lesson.title.en} · page ${e.page}`)}
+                {e.extra ? L(`বইয়ের সাথে: অধ্যায় ${N(lesson.no)}, ${lesson.title.bn}`, `Goes with chapter ${lesson.no}: ${lesson.title.en}`) : L(`বইয়ের পৃষ্ঠা ${N(e.page)}`, `Book page ${e.page}`)}
               </span>
             )}
             <span className="mt-1 flex flex-wrap gap-2 text-sm font-bold">
@@ -61,6 +71,11 @@ export function ScienceCorner() {
               <span className={`flex items-center gap-1 rounded-full px-2.5 py-1 ${explained ? 'bg-leaf/15 text-leaf-deep' : 'bg-cream text-ink/50'}`}>
                 <CircleCheck size={16} /> {L('ব্যাখ্যা', 'Explained')}
               </span>
+              {e.home && (
+                <span className={`flex items-center gap-1 rounded-full px-2.5 py-1 ${kid?.science?.[e.id]?.doneAt ? 'bg-tiger/15 text-tiger-deep' : 'bg-cream text-ink/50'}`}>
+                  <House size={16} /> {L('বাড়িতে', 'At home')}
+                </span>
+              )}
             </span>
           </span>
         </Link>
@@ -88,14 +103,29 @@ export function ScienceCorner() {
             </button>
           ))}
         </div>
-        <Link to="/science/how" className="lift flex min-h-11 items-center gap-2 rounded-full bg-white px-4 text-base font-bold text-grape shadow">
-          <GraduationCap size={20} /> {L('কীভাবে শেখাই', 'How we teach')}
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link to="/science/notebook" className="lift flex min-h-11 items-center gap-2 rounded-full bg-white px-4 text-base font-bold text-tiger-deep shadow">
+            <NotebookPen size={20} /> {L('আমার ল্যাব খাতা', 'My lab notebook')}
+            {ready > 0 && <span className="flex size-6 items-center justify-center rounded-full bg-berry text-sm text-white">{N(ready)}</span>}
+          </Link>
+          <Link to="/science/how" className="lift flex min-h-11 items-center gap-2 rounded-full bg-white px-4 text-base font-bold text-grape shadow">
+            <GraduationCap size={20} /> {L('কীভাবে শেখাই', 'How we teach')}
+          </Link>
+        </div>
       </div>
 
       <p className="mt-3 text-base font-bold text-ink/60">{L(`${N(list.length)}টি পরীক্ষার ${N(watched)}টি দেখা হয়েছে`, `${watched} of ${list.length} experiments watched`)}</p>
 
-      <div className="mt-3 grid gap-4 pb-6 sm:grid-cols-2">{book.map(card)}</div>
+      {chapters.map((c) => (
+        <section key={c.key} className="pb-4">
+          {c.title && (
+            <h2 className="mt-3 flex items-center gap-2 text-lg font-extrabold text-ink/80 sm:text-xl">
+              <BookOpen size={20} className="shrink-0 text-leaf" /> {c.title}
+            </h2>
+          )}
+          <div className="mt-2 grid gap-4 sm:grid-cols-2">{c.items.map(card)}</div>
+        </section>
+      ))}
 
       {/* Extra fun experiments: not in the books, each growing from a book experiment or lesson. */}
       {extra.length > 0 && (

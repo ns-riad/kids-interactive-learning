@@ -27,6 +27,21 @@ export const magnetSeparate: Experiment = {
     },
     { say: b('কয়েকবার করলে সব লোহার গুঁড়া আলাদা হয়, বালু পরিষ্কার পড়ে থাকে।', 'After a few rounds all the iron is separated and clean sand is left.'), scene: { magnet: 3, pulled: 1, dropped: 1 } },
   ],
+  home: {
+    grownUp: true,
+    need: [b('এক মুঠো বালু বা চাল', 'A handful of sand or rice'), b('কয়েকটি আলপিন বা ছোটো লোহার পেরেক', 'A few pins or small iron nails'), b('চুম্বক, একটি পলিথিন ব্যাগ', 'A magnet and a plastic bag')],
+    steps: [
+      b('বালু আর আলপিন একটি কাগজের ওপর মিশিয়ে নাও।', 'Mix the sand and the pins on a sheet of paper.'),
+      b('চুম্বকটি পলিথিন ব্যাগে ভরে মিশ্রণের ওপর দিয়ে ধীরে ধীরে বুলাও।', 'Put the magnet in the plastic bag and move it slowly over the mixture.'),
+      b('ব্যাগটি একটি বাটির ওপর ধরে চুম্বক বের করে নাও।', 'Hold the bag over a bowl and pull the magnet out of it.'),
+    ],
+    ask: b('চুম্বক বের করলে কী হলো?', 'What happened when you pulled the magnet out?'),
+    choices: [
+      b('আলপিনগুলো বাটিতে পড়ে গেল, বালু রয়ে গেল কাগজে', 'The pins dropped into the bowl; the sand stayed on the paper'),
+      b('বালুও চুম্বকে লেগে ছিল', 'The sand stuck to the magnet too'),
+      b('কিছুই আলাদা হলো না', 'Nothing separated'),
+    ],
+  },
   predict: q(b('চুম্বকের গায়ে কোনটি লেগে যাবে?', 'What will stick to the magnet?'), [b('শুধু লোহার গুঁড়া', 'Only the iron filings'), b('বালু ও লোহা দুটোই', 'Both sand and iron'), b('শুধু বালু', 'Only sand')]),
   result: b(
     'মিশ্রণে প্রতিটি উপাদান নিজের বৈশিষ্ট্য ধরে রাখে। লোহা চৌম্বক পদার্থ, বালু নয়। তাই চুম্বক দিয়ে লোহার গুঁড়া টেনে আলাদা করা যায়। ভিন্ন মিশ্রণ আলাদা করতে ভিন্ন পদ্ধতি লাগে।',

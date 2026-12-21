@@ -27,6 +27,17 @@ export const magnet: Experiment = {
       scene: { at: 4, pin: true, nut: true, grill: true },
     },
   ],
+  home: {
+    grownUp: false,
+    need: [b('একটি ফ্রিজ চুম্বক বা খেলনা চুম্বক', 'A fridge magnet or a toy magnet'), b('সেফটিপিন, কাগজ, প্লাস্টিকের চামচ, চাবি, পয়সা', 'A safety pin, paper, a plastic spoon, a key, a coin')],
+    steps: [
+      b('জিনিসগুলো টেবিলে সারি করে রাখো।', 'Line the things up on a table.'),
+      b('আগে অনুমান করো কোনগুলো চুম্বক টানবে।', 'First guess which ones the magnet will pull.'),
+      b('এবার চুম্বক একটি একটি করে জিনিসের কাছে আনো।', 'Now bring the magnet close to each thing, one by one.'),
+    ],
+    ask: b('কোনগুলো চুম্বকে লেগে গেল?', 'Which things stuck to the magnet?'),
+    choices: [b('শুধু লোহার জিনিস, যেমন সেফটিপিন', 'Only iron things, like the safety pin'), b('সব জিনিস', 'Everything'), b('শুধু কাগজ আর প্লাস্টিক', 'Only the paper and the plastic')],
+  },
   predict: q(b('এই জিনিসগুলোর মধ্যে চুম্বক কোনটিকে টানবে?', 'Which of these will the magnet pull?'), [b('সেফটি পিন', 'The safety pin'), b('কাগজ', 'The paper'), b('প্লাস্টিকের মগ', 'The plastic mug')]),
   result: b(
     'চুম্বক লোহা দিয়ে তৈরি জিনিসকে কাছে টানে, যেমন সেফটি পিন, নাট-বল্টু আর জানালার গ্রিল। কাগজ, প্লাস্টিক, কাঠ বা কাচকে চুম্বক টানে না।',

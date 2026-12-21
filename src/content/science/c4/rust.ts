@@ -20,6 +20,17 @@ export const rust: Experiment = {
       scene: { day: 4, oil: true, rust: 1 },
     },
   ],
+  home: {
+    grownUp: false,
+    steps: [
+      b('একটি পেরেক ভেজা টিস্যুতে মুড়িয়ে একটি বাটিতে রাখো।', 'Wrap one nail in wet tissue and put it in a bowl.'),
+      b('অন্য পেরেকে তেল মাখিয়ে আরেকটি বাটিতে রাখো।', 'Rub oil on the other nail and put it in another bowl.'),
+      b('প্রতিদিন টিস্যু ভিজিয়ে রাখো। তিন দিন পর দুটি পেরেক দেখো। পরে হাত ধোও।', 'Keep the tissue wet every day. After three days, look at both nails. Wash your hands afterwards.'),
+    ],
+    ask: b('কোন পেরেকে মরিচা পড়ল?', 'Which nail rusted?'),
+    choices: [b('ভেজা টিস্যুর পেরেকে', 'The nail in wet tissue'), b('তেল মাখানো পেরেকে', 'The oiled nail'), b('কোনোটিতেই নয়', 'Neither')],
+    days: 3,
+  },
   predict: q(b('কোন পেরেকে মরিচা ধরবে?', 'Which nail will rust?'), [
     b('ভেজা টিস্যুতে মোড়ানো পেরেক', 'The nail in wet tissue'),
     b('তেল মাখানো পেরেক', 'The oiled nail'),

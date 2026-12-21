@@ -21,6 +21,20 @@ export const shapes: Experiment = {
       scene: { eraser: 0, water: 2 },
     },
   ],
+  home: {
+    grownUp: false,
+    steps: [
+      b('একটি রাবার একটি বাটিতে রাখো, তারপর একটি গ্লাসে। রাবারের আকার দেখো।', 'Put an eraser in a bowl, then in a glass. Look at its shape.'),
+      b('এক কাপ পানি একটি বাটিতে ঢালো। পানির আকার দেখো।', 'Pour a cup of water into a bowl. Look at the shape of the water.'),
+      b('একই পানি এবার একটি গ্লাসে ঢালো। আবার আকার দেখো।', 'Now pour the same water into a glass. Look at its shape again.'),
+    ],
+    ask: b('পাত্র বদলালে কী হলো?', 'What happened when you changed the container?'),
+    choices: [
+      b('পানির আকার বদলাল, রাবারের আকার একই থাকল', 'The water changed shape; the eraser stayed the same'),
+      b('দুটোরই আকার বদলাল', 'Both changed shape'),
+      b('কোনোটিরই আকার বদলাল না', 'Neither changed shape'),
+    ],
+  },
   predict: q(b('গ্লাসের পানি বাটিতে ঢাললে পানির আকৃতি কেমন হবে?', 'If we pour the water from the glass into the bowl, what shape will the water have?'), [
     b('বাটির মতো', 'The shape of the bowl'),
     b('গ্লাসের মতোই থাকবে', 'It will keep the shape of the glass'),

@@ -150,6 +150,16 @@ export function createRecorder(getChild: () => { id: string; classNo: number; co
         r[correct ? 0 : 1]++
       }
     },
+    /** A Science Lab question answered on the first try: counted like a quiz answer, without timing a quiz. */
+    scienceAnswer(itemId: string, correct: boolean) {
+      const s = cur()
+      s.answers++
+      if (correct) s.right++
+      if (roomFor(s.items, itemId, CAPS.items)) {
+        const r = (s.items[itemId] ??= [0, 0])
+        r[correct ? 0 : 1]++
+      }
+    },
     wrongChoice(itemId: string, choice: number) {
       const s = cur()
       if (!roomFor(s.wrong, itemId, CAPS.wrong)) return
@@ -206,6 +216,7 @@ let recorder: ReturnType<typeof createRecorder> | null = null
 export const activity = {
   page: (p: string) => recorder?.page(p),
   wrongChoice: (itemId: string, choice: number) => recorder?.wrongChoice(itemId, choice),
+  science: (itemId: string, correct: boolean) => recorder?.scienceAnswer(itemId, correct),
   levelStarted: (game: string, level: number) => recorder?.levelStarted(game, level),
   levelFinished: (game: string, level: number, stars: number) => recorder?.levelFinished(game, level, stars),
   liveResult: (r: Session['live'][number]) => recorder?.liveResult(r),

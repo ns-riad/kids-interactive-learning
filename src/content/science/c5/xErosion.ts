@@ -25,6 +25,16 @@ export const xErosion: Experiment = {
     { say: b('আরও বৃষ্টি: খোলা মাটি গড়িয়ে নিচে নামছে, পানি ঘোলা।', 'More rain: the bare soil slides down and the water is muddy.'), scene: { rain: 2 } },
     { say: b('ঘাসে ঢাকা মাটি জায়গায় আছে, নিচের পানি প্রায় পরিষ্কার।', 'The grass-covered soil stays in place, and the water below is nearly clear.'), scene: { rain: 3, labels: true } },
   ],
+  home: {
+    grownUp: false,
+    steps: [
+      b('উঠানে দুটি ছোটো মাটির ঢিবি বানাও: একটি খালি, অন্যটিতে ঘাস বা পাতা বিছিয়ে দাও।', 'Outside, make two small heaps of soil: one bare, one covered with grass or leaves.'),
+      b('ছিদ্র করা মগ দিয়ে দুটির ওপর একই পরিমাণ পানি বৃষ্টির মতো ঢালো।', 'Sprinkle the same amount of water over both from a cup with holes, like rain.'),
+      b('নিচে গড়িয়ে আসা পানি দেখো। শেষে হাত ধোও।', 'Look at the water that runs down. Wash your hands afterwards.'),
+    ],
+    ask: b('কোন ঢিবি থেকে বেশি মাটি ধুয়ে গেল?', 'Which heap lost more soil?'),
+    choices: [b('খালি ঢিবি', 'The bare one'), b('ঘাসে ঢাকা ঢিবি', 'The grass-covered one'), b('দুটো থেকে সমান', 'Both the same')],
+  },
   predict: q(b('কোন ট্রের মাটি বেশি ধুয়ে যাবে?', 'Which tray will lose more soil?'), [
     b('খোলা মাটির ট্রে', 'The bare soil tray'),
     b('ঘাসে ঢাকা ট্রে', 'The grass-covered tray'),

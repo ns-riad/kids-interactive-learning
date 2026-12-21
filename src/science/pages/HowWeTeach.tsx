@@ -1,4 +1,4 @@
-import { Eye, FlaskConical, House, Lightbulb, MessageCircleQuestion, ShieldCheck, SlidersHorizontal, type LucideIcon } from 'lucide-react'
+import { ChartNoAxesColumn, Eye, FlaskConical, House, Lightbulb, MessageCircleQuestion, ShieldCheck, SlidersHorizontal, Wrench, type LucideIcon } from 'lucide-react'
 import { Page } from '../../components/Page'
 import { useT } from '../../i18n/useT'
 import type { Bi } from '../../lib/types'
@@ -26,6 +26,14 @@ const steps: { icon: LucideIcon; title: Bi; body: Bi }[] = [
     },
   },
   {
+    icon: Wrench,
+    title: { bn: 'নিজে সাজাও (Build it)', en: 'Build it' },
+    body: {
+      bn: 'সিমুলেটর চালানোর আগে শিশু টেবিলে ঠিক জিনিস ঠিক জায়গায় টেনে বসায়। ট্রেতে দুটি অপ্রয়োজনীয় জিনিসও থাকে, তাই ভাবতে হয় পরীক্ষায় আসলে কী লাগে। আঙুল, মাউস বা কিবোর্ড দিয়ে করা যায়।',
+      en: 'Before running a simulator, the child drags the right things to the right places on a bench. Two things on the tray are not needed, so the child has to think about what the test really needs. It works with a finger, a mouse or the keyboard.',
+    },
+  },
+  {
     icon: SlidersHorizontal,
     title: { bn: 'সিমুলেশন (Explore)', en: 'Simulations (Explore)' },
     body: {
@@ -35,10 +43,18 @@ const steps: { icon: LucideIcon; title: Bi; body: Bi }[] = [
   },
   {
     icon: House,
-    title: { bn: 'বাড়িতে করি (শিগগিরই)', en: 'Try at home (coming soon)' },
+    title: { bn: 'বাড়িতে করি', en: 'Try at home' },
     body: {
-      bn: 'নিরাপদ ঘরোয়া জিনিস দিয়ে বড়দের সাথে বাড়িতে আসল পরীক্ষা, তারপর কী ঘটল লিখে রাখা।',
-      en: 'Real experiments at home with safe household things and a grown-up, then a note of what happened.',
+      bn: 'নিরাপদ ঘরোয়া জিনিস দিয়ে বাড়িতে আসল পরীক্ষা, যেখানে দরকার বড়দের সাথে। শেষে শিশু শুধু বেছে নেয় কী ঘটল (ছবি বা লেখা নয়), আর তা ল্যাব খাতায় জমা থাকে। আগুন, বিদ্যুৎ বা ধারালো জিনিস লাগে এমন পরীক্ষা শুধু দেখার জন্য।',
+      en: 'Real experiments at home with safe household things, with a grown-up where needed. Afterwards the child only chooses what happened (no photos, no writing), and it is kept in the lab notebook. Experiments that need fire, mains electricity or sharp tools are for watching only.',
+    },
+  },
+  {
+    icon: ChartNoAxesColumn,
+    title: { bn: 'যেভাবে গোনা হয়', en: 'How it counts' },
+    body: {
+      bn: 'আগে একবার দেখা পরীক্ষায় অনুমান আর ব্যাখ্যার প্রশ্নে প্রথম চেষ্টার উত্তর বইয়ের রেটিংয়ে যোগ হয়, অন্য প্রশ্নের মতোই। প্রথমবার অনুমান শুধু ভাবার জন্য, তাই গোনা হয় না। গ্রেডবুকে প্রতিটি পরীক্ষার সেরা ফল আর পদকে খুদে বিজ্ঞানী, ন্যায্য পরীক্ষক আর ঘরের ল্যাব দেখা যায়।',
+      en: 'First-try answers to the Explain questions, and predictions on an experiment already watched once, count in the book rating like any other question. A first prediction is for thinking only, so it does not count. The gradebook shows each experiment’s best score, and the achievements include Young scientist, Fair tester and Home lab.',
     },
   },
 ]

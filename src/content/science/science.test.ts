@@ -11,20 +11,21 @@ const all = async () => (await Promise.all(SCIENCE_CLASSES.map((c) => loadClass(
 /** Every text of an experiment, in both languages. */
 function texts(e: Experiment): string[] {
   const qs = [e.predict, ...e.explain]
-  return [e.title, e.question, e.result, ...e.materials, ...e.safety.notes, ...e.steps.map((s) => s.say), ...qs.flatMap((q) => [q.prompt, ...q.choices, ...(q.why ? [q.why] : [])])].flatMap((b) => [
-    b.bn,
-    b.en,
-  ])
+  const home = e.home ? [...(e.home.need ?? []), ...e.home.steps, e.home.ask, ...e.home.choices] : []
+  return [e.title, e.question, e.result, ...e.materials, ...e.safety.notes, ...e.steps.map((s) => s.say), ...qs.flatMap((q) => [q.prompt, ...q.choices, ...(q.why ? [q.why] : [])]), ...home].flatMap(
+    (b) => [b.bn, b.en],
+  )
 }
 
 describe('Science corner content', () => {
-  it('has six book experiments and three extra experiments per class that match the catalogue', async () => {
+  it('has every book experiment of the inventory (17, 16 and 15) and three extra experiments per class that match the catalogue', async () => {
     const list = await all()
     expect(list.map((e) => e.id)).toEqual(catalogue.map((e) => e.id))
     for (const c of SCIENCE_CLASSES) {
-      expect(list.filter((e) => e.classNo === c && e.source)).toHaveLength(6)
+      expect(list.filter((e) => e.classNo === c && e.source)).toHaveLength({ 3: 17, 4: 16, 5: 15 }[c])
       expect(list.filter((e) => e.classNo === c && !e.source)).toHaveLength(3)
     }
+    expect(new Set(list.map((e) => e.id)).size).toBe(list.length)
     for (const e of list) {
       const info = catalogue.find((x) => x.id === e.id)!
       expect(e.classNo).toBe(info.classNo)
@@ -38,6 +39,12 @@ describe('Science corner content', () => {
           e.id,
         ).toBeDefined()
       if (e.sim) expect(simById(e.sim), e.id).toBeDefined()
+      expect(!!info.home, e.id).toBe(!!e.home)
+      if (e.home) {
+        expect(e.home.steps.length, e.id).toBeGreaterThanOrEqual(3)
+        expect(e.home.choices.length, e.id).toBe(3)
+        expect(new Set(e.home.choices.map((c) => c.en)).size, e.id).toBe(3)
+      }
     }
   })
 
@@ -72,5 +79,5 @@ describe('Science corner content', () => {
         }
       }
     }
-  })
+  }, 30_000)
 })

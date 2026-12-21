@@ -36,6 +36,16 @@ export const xWarmSugar: Experiment = {
     },
     { say: b('গরম পানিতে চিনি দ্রুত দ্রবীভূত হয়।', 'Sugar dissolves faster in warm water.'), scene: { mode: 1, added: true, t: 1, labels: true } },
   ],
+  home: {
+    grownUp: true,
+    steps: [
+      b('দুটি গ্লাস নাও: একটিতে ঠান্ডা পানি, অন্যটিতে বড়রা কুসুম গরম পানি ঢালবেন।', 'Take two glasses: cold water in one, and a grown-up pours warm water into the other.'),
+      b('দুটিতে এক চামচ করে চিনি দাও, একসাথে নাড়া শুরু করো।', 'Add a spoon of sugar to each and start stirring both at once.'),
+      b('ঘড়ি দেখে লক্ষ করো কোনটিতে চিনি আগে মিশে যায়।', 'Watch the clock: in which glass does the sugar disappear first?'),
+    ],
+    ask: b('কোন গ্লাসে চিনি আগে মিশে গেল?', 'In which glass did the sugar dissolve first?'),
+    choices: [b('গরম পানির গ্লাসে', 'The warm one'), b('ঠান্ডা পানির গ্লাসে', 'The cold one'), b('দুটোতে একসাথে', 'Both at the same time')],
+  },
   predict: q(b('কোন গ্লাসে চিনি আগে মিশে যাবে?', 'In which glass will the sugar dissolve first?'), [
     b('গরম পানির গ্লাসে', 'The warm water'),
     b('ঠান্ডা পানির গ্লাসে', 'The cold water'),

@@ -27,6 +27,16 @@ export const xFloat: Experiment = {
     { say: b('স্টিলের চামচ ডোবে, কিন্তু প্লাস্টিকের চামচ ভাসে।', 'The steel spoon sinks, but the plastic spoon floats.'), scene: { drop: 5 } },
     { say: b('বড় পাতাটি ভাসে। ছোটো পয়সা ডোবে, বড় পাতা ভাসে!', 'The big leaf floats. A small coin sinks, a big leaf floats!'), scene: { drop: 6, sort: true } },
   ],
+  home: {
+    grownUp: false,
+    steps: [
+      b('একটি বালতিতে পানি নাও আর জিনিসগুলো পাশে রাখো।', 'Fill a bucket with water and put the things beside it.'),
+      b('প্রতিটি জিনিস ছাড়ার আগে বলো: ভাসবে না ডুববে?', 'Before dropping each thing, say: will it float or sink?'),
+      b('একটি একটি করে পানিতে ছাড়ো আর দেখো। শেষে মেঝে মুছে দাও।', 'Drop them in one at a time and watch. Mop up afterwards.'),
+    ],
+    ask: b('তোমার অনুমান কতগুলো মিলল?', 'How many of your guesses were right?'),
+    choices: [b('বেশিরভাগ মিলেছে', 'Most of them'), b('অর্ধেকের মতো', 'About half'), b('খুব কম', 'Very few')],
+  },
   predict: q(b('কোনটি পানিতে ভাসবে বলে মনে হয়?', 'Which one do you think will float?'), [b('প্লাস্টিকের চামচ', 'The plastic spoon'), b('স্টিলের চামচ', 'The steel spoon'), b('পয়সা', 'The coin')]),
   result: b(
     'ভাসা বা ডোবা জিনিসের আকারের উপর নির্ভর করে না। নিজের আকারের তুলনায় যে জিনিস ভারী, সেটি ডোবে (পয়সা, স্টিলের চামচ, আলু)। নিজের আকারের তুলনায় যে জিনিস হালকা, সেটি ভাসে (পাতা, প্লাস্টিকের চামচ, লেবু)।',

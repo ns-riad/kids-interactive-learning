@@ -5,6 +5,7 @@ export const lever: Experiment = {
   id: 'c5-sci-lever',
   classNo: 5,
   source: { bookId: 'c5-science', page: 67 },
+  sim: 'lever',
   title: b('সরল যন্ত্র দিয়ে কাজ করি (লিভার)', 'A lever'),
   question: b('লিভার কীভাবে কম বলে ভারী জিনিস তুলতে সাহায্য করে?', 'How does a lever help lift a load with less force?'),
   materials: [b('একটি কাঠি বা স্কেল', 'A stick or ruler'), b('একটি পেনসিল (ভিত্তি)', 'A pencil (the pivot)'), b('ছোটো পাথর', 'A small stone')],
@@ -24,6 +25,17 @@ export const lever: Experiment = {
       scene: { pivot: 0.72, ruler: true, stone: true, press: true, effort: 3 },
     },
   ],
+  home: {
+    grownUp: false,
+    need: [b('একটি লম্বা স্কেল, একটি গোল পেনসিল', 'A long ruler and a round pencil'), b('একটি ছোটো বই বা কয়েকটি পয়সা (বোঝা)', 'A small book or a few coins (the load)')],
+    steps: [
+      b('পেনসিলটি টেবিলে রেখে তার ওপর স্কেল আড়াআড়ি রাখো।', 'Lay the pencil on the table and rest the ruler across it.'),
+      b('স্কেলের এক মাথায় বোঝা রাখো, অন্য মাথায় আঙুল দিয়ে চাপ দাও।', 'Put the load on one end and press the other end with a finger.'),
+      b('পেনসিলটি বোঝার কাছে সরাও, তারপর দূরে সরাও। প্রতিবার চাপ দিয়ে দেখো।', 'Move the pencil close to the load, then far from it. Press each time.'),
+    ],
+    ask: b('কখন বোঝা তুলতে সবচেয়ে কম জোর লাগল?', 'When did lifting the load take the least force?'),
+    choices: [b('পেনসিল বোঝার কাছে থাকলে', 'With the pencil close to the load'), b('পেনসিল আঙুলের কাছে থাকলে', 'With the pencil close to my finger'), b('সবসময় একই', 'Always the same')],
+  },
   predict: q(b('পেনসিলটি পাথরের কাছে সরালে পাথর তুলতে কেমন লাগবে?', 'If the pencil moves closer to the stone, how will lifting feel?'), [
     b('আরও সহজ', 'Easier'),
     b('আরও কঠিন', 'Harder'),

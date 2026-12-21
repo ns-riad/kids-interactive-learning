@@ -20,6 +20,16 @@ export const greenhouse: Experiment = {
       scene: { a: 1, b: 0.6, glass: true, sun: true, trap: true },
     },
   ],
+  home: {
+    grownUp: false,
+    steps: [
+      b('দুটি প্লেটে একই মাপের একটি করে বরফের টুকরা রাখো।', 'Put an ice cube of the same size on each of two plates.'),
+      b('একটি বরফ উল্টো করা কাচের গ্লাস দিয়ে ঢেকে দাও। কাচ সাবধানে ধরো।', 'Cover one with an upside-down glass. Handle the glass carefully.'),
+      b('দুটি প্লেট রোদে রেখে দেখো কোনটি আগে গলে।', 'Put both plates in the sun and watch which melts first.'),
+    ],
+    ask: b('কোন বরফ আগে গলল?', 'Which ice cube melted first?'),
+    choices: [b('গ্লাসের নিচের বরফ', 'The one under the glass'), b('খোলা বরফ', 'The uncovered one'), b('দুটো একসাথে', 'Both at the same time')],
+  },
   predict: q(b('কোন প্লেটের বরফ আগে গলবে?', 'Which plate’s ice will melt first?'), [
     b('গ্লাসে ঢাকা প্লেটের', 'The one under the glass'),
     b('খোলা প্লেটের', 'The open one'),

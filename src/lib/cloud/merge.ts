@@ -4,7 +4,7 @@
  */
 import type { Card, Streak } from '../srs'
 import { mergeRating } from '../rating/learner'
-import { emptyKid, LIVE_LIMIT, type KidProgress, type LessonResult, type LiveResult, type QuizLog } from '../progress/ProgressStore'
+import { emptyKid, LIVE_LIMIT, type KidProgress, type LessonResult, type LiveResult, type QuizLog, type SciRecord } from '../progress/ProgressStore'
 
 export const LOG_LIMIT = 300
 
@@ -56,6 +56,23 @@ function mergeLive(a: LiveResult[], b: LiveResult[]): LiveResult[] {
   return [...seen.values()].sort((x, y) => x.at - y.at).slice(-LIVE_LIMIT)
 }
 
+/** A Science Lab record from two places: the best score, the first start and the latest recorded result win. */
+export function mergeSci(a: SciRecord, b: SciRecord): SciRecord {
+  const done = (a.doneAt ?? 0) >= (b.doneAt ?? 0) ? a : b
+  const out: SciRecord = {}
+  const best = Math.max(a.best ?? -1, b.best ?? -1)
+  if (best >= 0) out.best = best
+  const of = a.of ?? b.of
+  if (of !== undefined) out.of = of
+  const starts = [a.homeAt, b.homeAt].filter((x): x is number => !!x)
+  if (starts.length) out.homeAt = Math.min(...starts)
+  if (done.doneAt) {
+    out.doneAt = done.doneAt
+    if (done.pick !== undefined) out.pick = done.pick
+  }
+  return out
+}
+
 /**
  * Progress from a side that has not seen the latest reset: only what happened after the
  * reset is kept (quizzes and lessons finished later, e.g. on a device that was offline).
@@ -82,6 +99,7 @@ export function mergeKid(a: KidProgress, b: KidProgress): KidProgress {
   }
   const play = mergeMap(a.play ?? {}, b.play ?? {}, (x, y) => (x.rounds >= y.rounds ? x : y))
   const live = mergeLive(a.live ?? [], b.live ?? [])
+  const science = mergeMap(a.science ?? {}, b.science ?? {}, mergeSci)
   // A side that has not seen the latest reset brings no rating (afterReset starts it empty).
   const rating = mergeRating(a.rating, b.rating)
   return {
@@ -95,6 +113,7 @@ export function mergeKid(a: KidProgress, b: KidProgress): KidProgress {
     cards: mergeMap(a.cards, b.cards, mergeCard),
     log: mergeLog(a.log, b.log),
     ...(live.length ? { live } : {}),
+    ...(Object.keys(science).length ? { science } : {}),
     ...(rating ? { rating } : {}),
     ...((a.lastLessonId ?? b.lastLessonId) ? { lastLessonId: a.lastLessonId ?? b.lastLessonId } : {}),
   }

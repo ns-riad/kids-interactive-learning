@@ -18,6 +18,17 @@ export const condensation: Experiment = {
     { say: b('প্লেটের নিচের দিকে লক্ষ করি: বিন্দু বিন্দু পানির ফোঁটা জমছে।', 'Look under the plate: little drops of water are forming.'), scene: { hot: true, plate: true, ice: true, drops: 1 } },
     { say: b('ফোঁটাগুলো বড় ও ভারী হয়ে বৃষ্টির মতো নিচে পড়ে।', 'The drops grow big and heavy and fall like rain.'), scene: { hot: true, plate: true, ice: true, drops: 2 } },
   ],
+  home: {
+    grownUp: false,
+    need: [b('একটি স্টিলের গ্লাস', 'A steel glass'), b('কয়েকটি বরফের টুকরা আর পানি', 'A few ice cubes and water')],
+    steps: [
+      b('গ্লাসের বাইরেটা শুকনো কাপড় দিয়ে মুছে নাও।', 'Wipe the outside of the glass dry with a cloth.'),
+      b('গ্লাসে বরফ আর একটু পানি দাও।', 'Put ice and a little water in the glass.'),
+      b('১০ মিনিট পর গ্লাসের বাইরের দিকে আঙুল বুলিয়ে দেখো।', 'After 10 minutes, run a finger over the outside of the glass.'),
+    ],
+    ask: b('গ্লাসের বাইরে কী পেলে?', 'What did you find on the outside of the glass?'),
+    choices: [b('পানির ফোঁটা', 'Drops of water'), b('কিছুই না, শুকনো', 'Nothing, it was dry'), b('বরফের টুকরা', 'Pieces of ice')],
+  },
   predict: q(b('বরফ রাখা প্লেটের নিচে কী দেখা যাবে?', 'What will we see under the plate with ice on it?'), [b('পানির ফোঁটা', 'Drops of water'), b('বরফ', 'Ice'), b('ধোঁয়া', 'Smoke')]),
   result: b(
     'গরম পানি থেকে জলীয় বাষ্প ওঠে। বাষ্প ঠান্ডা প্লেটের সংস্পর্শে এসে আবার পানির ফোঁটায় পরিণত হয়। আকাশেও বাষ্প ঠান্ডা হয়ে মেঘের কণা হয়, কণাগুলো মিলে বড় ও ভারী হলে বৃষ্টি হয়ে পড়ে।',

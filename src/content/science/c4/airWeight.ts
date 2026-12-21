@@ -28,6 +28,21 @@ export const airWeight: Experiment = {
     },
     { say: b('রুলারটি বাতাসভরা বেলুনের দিকে নিচে হেলে পড়েছে!', 'The ruler tips down on the side of the full balloon!'), scene: { a: 1, b: 0, tilt: 1, balloons: true } },
   ],
+  home: {
+    grownUp: false,
+    need: [b('একটি স্কেল, সুতা', 'A ruler and thread'), b('দুটি একই রকম বেলুন', 'Two balloons of the same kind')],
+    steps: [
+      b('স্কেলের মাঝখানে সুতা বেঁধে ঝুলিয়ে দাও, যেন সোজা থাকে।', 'Tie a thread to the middle of the ruler and hang it so it hangs level.'),
+      b('দুই প্রান্তে দুটি খালি বেলুন বাঁধো। স্কেল সোজা আছে কিনা দেখো।', 'Tie an empty balloon to each end. Check the ruler is still level.'),
+      b('একটি বেলুন খুলে ফুলিয়ে আবার একই জায়গায় বাঁধো।', 'Take one balloon off, blow it up and tie it back in the same place.'),
+    ],
+    ask: b('স্কেলের কী হলো?', 'What did the ruler do?'),
+    choices: [
+      b('ফোলানো বেলুনের দিকে নেমে গেল', 'It tipped down on the side of the blown-up balloon'),
+      b('খালি বেলুনের দিকে নেমে গেল', 'It tipped down on the side of the empty balloon'),
+      b('সোজা থাকল', 'It stayed level'),
+    ],
+  },
   predict: q(b('বাতাসভরা বেলুনটি আবার ঝোলালে রুলারটি কী করবে?', 'When the air-filled balloon hangs again, what will the ruler do?'), [
     b('বাতাসভরা বেলুনের দিকে হেলে পড়বে', 'Tip towards the full balloon'),
     b('চুপসানো বেলুনের দিকে হেলে পড়বে', 'Tip towards the flat balloon'),

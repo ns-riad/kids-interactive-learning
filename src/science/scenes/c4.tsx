@@ -146,12 +146,7 @@ export function MoonPhases({ s, L }: SceneProps) {
   const ey = 104
   const er = 22
   // The lit half of the Moon, as seen from Earth, aligned to the preview circle (cx=290, cy=32, r=16).
-  const views = [
-    '',
-    'M290 16 A16 16 0 0 1 290 48 Z',
-    'M290 16 A16 16 0 0 1 290 48 A16 16 0 0 1 290 16 Z',
-    'M290 16 A16 16 0 0 0 290 48 Z',
-  ]
+  const views = ['', 'M290 16 A16 16 0 0 1 290 48 Z', 'M290 16 A16 16 0 0 1 290 48 A16 16 0 0 1 290 16 Z', 'M290 16 A16 16 0 0 0 290 48 Z']
   return (
     <g>
       <defs>

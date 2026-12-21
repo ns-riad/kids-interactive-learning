@@ -16,6 +16,7 @@ import {
   Star,
   Users,
   Volume2,
+  Wrench,
 } from 'lucide-react'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link, Navigate } from 'react-router-dom'
@@ -23,16 +24,19 @@ import { Page } from '../../components/Page'
 import { PageLoading } from '../../components/PageGuard'
 import { shuffle } from '../../components/Quiz'
 import { doneKey, infoById, lessonOf, loadClass } from '../../content/science'
+import { buildKey, labFor } from '../../content/science/labs'
 import { simById } from '../../content/science/sims'
 import type { Experiment, SciQuestion } from '../../content/science/types'
 import { useT } from '../../i18n/useT'
 import { useKid, useStore } from '../../lib/progress/ProgressContext'
+import { activity } from '../../lib/analytics/activity'
+import { rating } from '../../lib/rating/live'
 import { playCorrect, playTryAgain } from '../../lib/sfx'
 import { speak, stopSpeaking } from '../../lib/speech'
 import type { Bi } from '../../lib/types'
 import { scenes } from '../scenes'
 
-/** One experiment, as a 5E page: Engage, Predict, Watch (steps), Explain. Try at home and Build it come in later phases. */
+/** One experiment, as a 5E page: Engage, Predict, Watch (steps), Explain, then Build it, the simulator and Try at home. */
 export function ExperimentPage({ id }: { id: string }) {
   const { pick } = useT()
   const info = infoById(id)
@@ -91,6 +95,8 @@ function Body({ exp, next, extras }: { exp: Experiment; next?: Experiment; extra
   const say = (b: Bi) => void speak(b[lang], lang)
 
   const choose = (i: number) => {
+    // A prediction counts for the rating only once the child has seen the result before, so a first guess is never punished.
+    if (seenBefore && guess === null) rating.science(`sci-${exp.id}:0`, i === 0)
     setGuess(i)
     store.markCompleted(doneKey.predicted(exp.id))
   }
@@ -259,6 +265,21 @@ function Body({ exp, next, extras }: { exp: Experiment; next?: Experiment; extra
         )}
       </Card>
 
+      {sim && labFor(sim.id) && (
+        <Link to={`/science/sims/${sim.id}/build`} className="lift mt-4 flex items-center gap-3 rounded-[2rem] bg-white p-4 shadow-[0_6px_0_rgba(0,0,0,0.06)] sm:p-5">
+          <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-grape/15 text-grape">
+            {kid?.completed[buildKey(sim.id)] ? <CircleCheck size={26} className="text-leaf" /> : <Wrench size={26} />}
+          </span>
+          <span className="flex-1">
+            <span className="block text-lg font-extrabold sm:text-xl">{L('নিজে সাজাও', 'Build it')}</span>
+            <span className="block text-base text-ink/70">
+              {L('টেবিলে ঠিক জিনিস ঠিক জায়গায় রাখো, তারপর সিমুলেটরে চালাও।', 'Put the right things in the right places on the bench, then run it in the simulator.')}
+            </span>
+          </span>
+          <ArrowRight size={24} className="shrink-0 text-ink/50" />
+        </Link>
+      )}
+
       {sim && (
         <Link to={`/science/sims/${sim.id}`} className="lift mt-4 flex items-center gap-3 rounded-[2rem] bg-gradient-to-r from-grape to-sky p-4 text-white shadow-[0_6px_0_rgba(0,0,0,0.08)] sm:p-5">
           <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-white/20">
@@ -289,16 +310,40 @@ function Body({ exp, next, extras }: { exp: Experiment; next?: Experiment; extra
         </section>
       )}
 
-      <p className="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-center text-base text-ink/55">
-        <span className="flex items-center gap-1.5">
-          <House size={18} /> {L('বাড়িতে করি', 'Try at home')}
-        </span>
-        <span className="flex items-center gap-1.5">
-          <FlaskConical size={18} /> {L('নিজে বানাই', 'Build it')}
-        </span>
-        <span>{L('শিগগিরই আসছে', 'coming soon')}</span>
-      </p>
+      <HomeCard exp={exp} />
     </div>
+  )
+}
+
+/** Try at home: where the child stands, and the way in. */
+function HomeCard({ exp }: { exp: Experiment }) {
+  const { L, N } = useT()
+  const kid = useKid()
+  const rec = kid?.science?.[exp.id]
+  if (!exp.home)
+    return (
+      <p className="mt-4 flex items-center justify-center gap-2 text-center text-base text-ink/55">
+        <ShieldCheck size={18} className="shrink-0" /> {L('এই পরীক্ষাটি শুধু দেখার জন্য: এতে আগুন বা বিপজ্জনক জিনিস লাগে।', 'This one is for watching only: it needs fire or something unsafe at home.')}
+      </p>
+    )
+  const status = rec?.doneAt
+    ? L('করা হয়েছে, খাতায় লেখা আছে', 'Done and in your notebook')
+    : rec?.homeAt
+      ? L('শুরু করেছ: ফলাফল লেখা বাকি', 'Started: the result is still to record')
+      : L('বাড়িতে সত্যি করে দেখো', 'Do it for real at home')
+  return (
+    <Link to={`/science/${exp.id}/home`} className="lift mt-4 flex items-center gap-3 rounded-[2rem] bg-gradient-to-r from-tiger to-sun p-4 text-white shadow-[0_6px_0_rgba(0,0,0,0.08)] sm:p-5">
+      <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-white/25">{rec?.doneAt ? <CircleCheck size={26} /> : <House size={26} />}</span>
+      <span className="flex-1">
+        <span className="block text-lg font-extrabold sm:text-xl">{L('বাড়িতে করি', 'Try at home')}</span>
+        <span className="block text-base font-bold opacity-95">
+          {status}
+          {exp.home.days ? L(` · ${N(exp.home.days)} দিন লাগে`, ` · takes ${exp.home.days} days`) : ''}
+          {exp.home.grownUp ? L(' · বড়দের সাথে', ' · with a grown-up') : ''}
+        </span>
+      </span>
+      <ArrowRight size={24} className="shrink-0" />
+    </Link>
   )
 }
 
@@ -315,8 +360,11 @@ function Explain({ exp, next }: { exp: Experiment; next?: Experiment }) {
   const finished = at >= total
 
   useEffect(() => {
-    if (finished) store.markCompleted(doneKey.explained(exp.id))
-  }, [finished, store, exp.id])
+    if (!finished) return
+    store.markCompleted(doneKey.explained(exp.id))
+    store.science(exp.id, { best: firstTry, of: total })
+    rating.scienceDone()
+  }, [finished, store, exp.id, firstTry, total])
 
   if (finished) {
     return (
@@ -363,6 +411,13 @@ function Explain({ exp, next }: { exp: Experiment; next?: Experiment }) {
       solved={solved}
       onPick={(i) => {
         if (solved) return
+        // Only the first pick of the first round counts for the rating (a retry of the same questions does not).
+        if (wrong.size === 0 && round === 0) {
+          const itemId = `sci-${exp.id}:${at + 1}`
+          rating.science(itemId, i === 0)
+          activity.science(itemId, i === 0)
+          if (i !== 0) activity.wrongChoice(itemId, i)
+        }
         if (i === 0) {
           playCorrect()
           setSolved(true)

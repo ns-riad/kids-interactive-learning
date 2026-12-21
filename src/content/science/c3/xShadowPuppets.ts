@@ -23,6 +23,16 @@ export const xShadowPuppets: Experiment = {
     { say: b('এবার হাতটি দেয়ালের কাছে নিই। ছায়া ছোটো আর স্পষ্ট হয়।', 'Now move your hand near the wall. The shadow is small and sharp.'), scene: { torch: true, hand: 0.85 } },
     { say: b('দুই হাত জুড়ে পাখি বানাই। দেয়ালে পাখি উড়ছে!', 'Join both hands to make a bird. A bird flies on the wall!'), scene: { torch: true, hand: 0.45, bird: true } },
   ],
+  home: {
+    grownUp: false,
+    steps: [
+      b('সন্ধ্যায় একটি সাদা দেয়ালের সামনে টর্চ রাখো।', 'In the evening, put a torch in front of a white wall.'),
+      b('টর্চ আর দেয়ালের মাঝে হাত দিয়ে পাখি বা কুকুর বানাও।', 'Make a bird or a dog with your hands between the torch and the wall.'),
+      b('হাত টর্চের কাছে আনো, তারপর দেয়ালের কাছে নাও।', 'Move your hands near the torch, then near the wall.'),
+    ],
+    ask: b('হাত টর্চের কাছে আনলে ছায়ার কী হলো?', 'What happened to the shadow when your hands came near the torch?'),
+    choices: [b('ছায়া বড় হলো', 'It got bigger'), b('ছায়া ছোটো হলো', 'It got smaller'), b('ছায়া একই রইল', 'It stayed the same')],
+  },
   predict: q(b('হাত টর্চের কাছে আনলে ছায়ার কী হবে?', 'What will happen to the shadow when your hand moves closer to the torch?'), [
     b('ছায়া বড় হবে', 'It will get bigger'),
     b('ছায়া ছোটো হবে', 'It will get smaller'),

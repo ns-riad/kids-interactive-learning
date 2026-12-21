@@ -3,7 +3,10 @@ import { ITEMS, brightness, current, glowLevel } from './circuitModel'
 import { DAYS, proven, sprouted, stage } from './germModel'
 import { E_BOIL, E_END, E_MELT, E_WATER, ROOM, stateOf, tick } from './heatModel'
 import { MATERIALS, facing, moves, reach } from './magnetModel'
+import { LOADS, PIVOT_MIN, canLift, pushNeeded } from './leverModel'
+import { PUSH_MAX, PUSH_MIN, SURFACES, distance, inZone } from './rollModel'
 import { MAX_D, MIN_D, darkness, shadowHeight, times } from './shadowModel'
+import { SETTLE, SOILS, drained, fair, held, type Soil } from './soilModel'
 
 const item = (id: string) => ITEMS.find((i) => i.id === id)!
 
@@ -99,5 +102,44 @@ describe('germination model', () => {
         5,
       ),
     ).toEqual([])
+  })
+})
+
+describe('soil model', () => {
+  it('sand lets most water through and clay keeps the most', () => {
+    const end = (s: Soil) => drained(s, 100, SETTLE * 3)
+    expect(end('sand')).toBeGreaterThan(end('loam'))
+    expect(end('loam')).toBeGreaterThan(end('clay'))
+    for (const s of SOILS) expect(held(s, 100, 0)).toBe(100)
+  })
+  it('a fair test pours the same on each', () => {
+    expect(fair([100, 100, 100])).toBe(true)
+    expect(fair([100, 50, 100])).toBe(false)
+  })
+})
+
+describe('rolling model', () => {
+  it('more friction means a shorter roll for the same push', () => {
+    for (let i = 1; i < SURFACES.length; i++) expect(distance(SURFACES[i], 5)).toBeLessThan(distance(SURFACES[i - 1], 5))
+  })
+  it('every surface but sand can reach the target zone with some push', () => {
+    const pushes = Array.from({ length: (PUSH_MAX - PUSH_MIN) * 2 + 1 }, (_, i) => PUSH_MIN + i / 2)
+    for (const s of SURFACES)
+      expect(
+        pushes.some((p) => inZone(distance(s, p))),
+        s,
+      ).toBe(s !== 'sand')
+  })
+})
+
+describe('lever model', () => {
+  it('moving the pivot towards the stone makes the push smaller', () => {
+    expect(pushNeeded(30, 2)).toBeLessThan(pushNeeded(30, 5))
+    expect(pushNeeded(20, 5)).toBe(20)
+  })
+  it('the heaviest stone can be lifted, but only with the pivot close to it', () => {
+    expect(canLift(30, 2.5)).toBe(true)
+    expect(canLift(30, 3)).toBe(false)
+    for (const load of LOADS) expect(canLift(load, PIVOT_MIN)).toBe(true)
   })
 })

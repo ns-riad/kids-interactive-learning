@@ -31,6 +31,16 @@ export const xConductors: Experiment = {
     { say: b('রাবার রাখি। বাল্ব জ্বলে না।', 'Try an eraser. The bulb stays off.'), scene: { item: 4 } },
     { say: b('প্লাস্টিকের স্কেল রাখি। বাল্ব জ্বলে না।', 'Try a plastic ruler. The bulb stays off.'), scene: { item: 5 } },
   ],
+  home: {
+    grownUp: true,
+    steps: [
+      b('বাল্বের বর্তনী বানাও, কিন্তু একটি তারের মাঝে ফাঁক রাখো।', 'Set up the bulb circuit, but leave a gap in one wire.'),
+      b('ফাঁকের দুই মাথা একটি একটি করে চামচ, পয়সা, পেনসিলের সিস, রাবার আর স্কেলে ছোঁয়াও।', 'Touch the two ends of the gap to a spoon, a coin, pencil lead, an eraser and a ruler, one at a time.'),
+      b('প্রতিবার বাল্ব জ্বলে কিনা দেখো। শুধু টর্চের ব্যাটারি।', 'Each time, see if the bulb lights. Torch cells only.'),
+    ],
+    ask: b('রাবার আর প্লাস্টিকের স্কেল দিলে বাল্বের কী হলো?', 'What did the bulb do with the eraser and the plastic ruler?'),
+    choices: [b('জ্বলল না', 'It did not light'), b('খুব উজ্জ্বল জ্বলল', 'It lit very brightly'), b('একটু জ্বলল', 'It lit a little')],
+  },
   predict: q(b('কোনটি ফাঁকে রাখলে বাল্ব জ্বলবে?', 'Which one will light the bulb when put in the gap?'), [
     b('স্টিলের চামচ', 'The steel spoon'),
     b('রাবার', 'The eraser'),

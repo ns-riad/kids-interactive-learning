@@ -26,6 +26,16 @@ export const xEgg: Experiment = {
     { say: b('ডিমটি আবার ছাড়ি। এবার ডিম ভেসে ওঠে!', 'Put the egg back in. Now the egg floats!'), scene: { salt: 3, float: true } },
     { say: b('লবণ পানিকে ঘন করে, তাই পানি ডিমকে বেশি জোরে উপরে ঠেলে।', 'Salt makes the water denser, so it pushes the egg up harder.'), scene: { salt: 3, float: true, labels: true } },
   ],
+  home: {
+    grownUp: false,
+    steps: [
+      b('একটি গ্লাসে পানি নিয়ে সাবধানে একটি কাঁচা ডিম ছাড়ো।', 'Fill a glass with water and gently put a raw egg in.'),
+      b('ডিমটি তুলে নাও। পানিতে ৩ চামচ লবণ মিশিয়ে ভালো করে নাড়ো।', 'Take the egg out. Stir 3 spoons of salt into the water.'),
+      b('ডিমটি আবার ছাড়ো। কাজ শেষে সাবান দিয়ে হাত ধোও।', 'Put the egg back in. Wash your hands with soap afterwards.'),
+    ],
+    ask: b('লবণ পানিতে ডিমের কী হলো?', 'What did the egg do in the salty water?'),
+    choices: [b('ভেসে উঠল', 'It floated'), b('তলায় ডুবে থাকল', 'It stayed at the bottom'), b('ফেটে গেল', 'It cracked')],
+  },
   predict: q(b('যথেষ্ট লবণ মেশালে ডিমের কী হবে?', 'What will happen to the egg with enough salt in the water?'), [
     b('ডিম ভাসবে', 'It will float'),
     b('আরও দ্রুত ডুববে', 'It will sink faster'),

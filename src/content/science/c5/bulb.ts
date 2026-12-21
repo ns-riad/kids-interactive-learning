@@ -28,6 +28,19 @@ export const bulb: Experiment = {
       scene: { w1: true, w2: true, b1: true, b2: true, lit: true, chain: true },
     },
   ],
+  home: {
+    grownUp: true,
+    steps: [
+      b('শুধু টর্চের ব্যাটারি ব্যবহার করো, দেয়ালের সকেট কখনো নয়।', 'Use only a torch cell, never a wall socket.'),
+      b('একটি তারের এক মাথা ব্যাটারির এক প্রান্তে, অন্য মাথা বাল্বের প্যাঁচে ধরো।', 'Hold one wire from one end of the cell to the side of the bulb.'),
+      b(
+        'দ্বিতীয় তার ব্যাটারির অন্য প্রান্ত থেকে বাল্বের তলায় ধরো। কিছুক্ষণ পর আলতো করে বাল্ব ছুঁয়ে দেখো।',
+        'Hold the second wire from the other end of the cell to the bottom of the bulb. After a while, gently touch the bulb.',
+      ),
+    ],
+    ask: b('বাল্ব জ্বলার পর ছুঁয়ে কেমন লাগল?', 'How did the glowing bulb feel?'),
+    choices: [b('একটু গরম', 'A little warm'), b('বরফের মতো ঠান্ডা', 'Ice cold'), b('ভেজা', 'Wet')],
+  },
   predict: q(b('দুটি তারই বাল্বে লাগালে কী হবে?', 'What will happen when both wires touch the bulb?'), [
     b('বাল্ব জ্বলবে এবং গরম হবে', 'The bulb will glow and get warm'),
     b('কিছুই হবে না', 'Nothing will happen'),

@@ -30,6 +30,19 @@ export const germination: Experiment = {
       scene: { day: 5, water: true, sprout: 1 },
     },
   ],
+  home: {
+    grownUp: false,
+    need: [b('ছোলা বা মুগ ডাল', 'Chickpeas or mung beans'), b('তিনটি ছোটো বাটি, তুলা বা টিস্যু', 'Three small bowls, cotton wool or tissue')],
+    steps: [
+      b('প্রথম বাটিতে শুকনো তুলার ওপর কয়েকটি বীজ রাখো।', 'In the first bowl, put a few seeds on dry cotton.'),
+      b('দ্বিতীয় বাটিতে ভেজা তুলার ওপর বীজ রাখো, প্রতিদিন তুলা ভিজিয়ে রাখো।', 'In the second, put seeds on wet cotton and keep it damp every day.'),
+      b('তৃতীয় বাটিতে বীজ পুরো পানিতে ডুবিয়ে রাখো।', 'In the third, cover the seeds completely with water.'),
+      b('তিন দিন পর তিনটি বাটি দেখো।', 'After three days, look at all three bowls.'),
+    ],
+    ask: b('কোন বাটির বীজ অঙ্কুরিত হলো?', 'In which bowl did the seeds sprout?'),
+    choices: [b('ভেজা তুলার বাটিতে', 'The one on wet cotton'), b('শুকনো তুলার বাটিতে', 'The one on dry cotton'), b('পানিতে ডোবানো বাটিতে', 'The one under water')],
+    days: 3,
+  },
   predict: q(b('কোন বীজটি সবচেয়ে ভালোভাবে গজাবে?', 'Which seed will sprout best?'), [
     b('মাঝের বীজ, যা পানি ও বাতাস দুটোই পায়', 'The middle seed, which gets both water and air'),
     b('উপরের শুকনো বীজ', 'The dry top seed'),

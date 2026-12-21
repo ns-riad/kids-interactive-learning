@@ -8,6 +8,8 @@ For any line, `git show <hash> --stat` lists the files it changed.
 
 | Date | Milestone |
 |---|---|
+| 2026-12-20 | Science Lab complete (`docs/plans/science-corner.md` sections 15 to 17): Try at home with a choice-only record and the lab notebook (`#/science/notebook`); science answers rated through the textbook branch, three medals, a gradebook section and an admin card; 30 more book experiments so every inventory experiment is built, grouped by chapter; own simulators for soil, a rolling ball and a lever; Build it, a drag-and-drop bench (mouse, touch and keyboard) before each own simulator. |
+| 2026-12-20 | All quizzes home tile (`public/art/all-quizzes.webp`, `StudentHome.tsx`): replaced the `ListChecks` icon with a 512×512 3D Quiz Clipboard & Pencil illustration (oak clipboard, brass clip, A/B/C checkmarks, and yellow pencil). |
 | 2026-12-20 | Leaderboards home tile (`public/art/leaderboards.webp`, `StudentHome.tsx`): replaced the `Trophy` icon with a 512×512 3D Laurel Podium illustration (oak-and-gold 1-2-3 podium framed by golden laurel branches). |
 | 2026-12-20 | Achievements home tile (`public/art/achievements.webp`, `StudentHome.tsx`): replaced the `Award` icon with a 512×512 3D Award Cup & Medal illustration (gold cup on walnut pedestal with silver-and-blue ribbon medal). |
 | 2026-12-20 | My drawings home tile (`public/art/my-drawings.webp`, `public/art/drawing-samples/`, `StudentHome.tsx`): replaced the `Palette` icon with a 512×512 3D Palette & Brushes illustration and saved the first three 3D sample concepts (`palette-brushes.webp`, `sketchbook-crayons.webp`, `mini-easel-canvas.webp`). |

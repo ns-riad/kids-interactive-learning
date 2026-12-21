@@ -105,6 +105,13 @@ export type LessonResult = {
   doneAt: number
 }
 
+/**
+ * One Science Lab experiment (docs/plans/science-corner.md, section 8). `best`: Explain questions right on the first
+ * try, in the best round, out of `of`. Try at home: `homeAt` when the child started it, `doneAt` when they recorded
+ * what happened, `pick` the choice they recorded (an index into the experiment's home choices).
+ */
+export type SciRecord = { best?: number; of?: number; homeAt?: number; doneAt?: number; pick?: number }
+
 /** A Pre-School game (activity id): rounds played, how many right on the first try, points. */
 export type PlayResult = { rounds: number; firstTry: number; xp: number; lastAt: number }
 
@@ -146,6 +153,8 @@ export type KidProgress = {
   play?: Record<string, PlayResult>
   /** Live quiz games saved to this learner (missing until the first one). At most LIVE_LIMIT, newest last. */
   live?: LiveResult[]
+  /** Science Lab experiments, by experiment id. Missing until the first one. */
+  science?: Record<string, SciRecord>
   /** The Khelaghor Learning Rating's state (src/lib/rating/learner.ts). Missing until worked out the first time. */
   rating?: RatingState
   lastLessonId?: string
@@ -201,6 +210,8 @@ export interface ProgressStore {
   playRound(activityId: string, firstTry: boolean): void
   /** A live quiz game for the given learner (not only the active one). Returns false if it was already saved. */
   addLiveResult(kidId: string, r: LiveResult): boolean
+  /** Science Lab: changes the active child's record for one experiment. */
+  science(experimentId: string, patch: SciRecord): void
   /** The learning rating of the given learner (src/lib/rating/live.ts keeps it up to date). */
   setRating(kidId: string, r: RatingState): void
 

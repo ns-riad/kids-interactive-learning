@@ -3,7 +3,7 @@
  * Each achievement has five goals: bronze, silver, gold, platinum and diamond.
  * "Class" achievements follow the books of the child's own class (or the Pre-School subjects).
  */
-import { Brain, CalendarCheck, CircleHelp, Flame, FlaskConical, Gamepad2, Globe2, MoonStar, Palette, Star, Target, Zap, type LucideIcon } from 'lucide-react'
+import { Brain, CalendarCheck, CircleHelp, Flame, FlaskConical, Gamepad2, Globe2, House, Microscope, MoonStar, Palette, SlidersHorizontal, Star, Target, Zap, type LucideIcon } from 'lucide-react'
 import { modules } from './activities'
 import { booksForClass, lessonsOf } from './curriculum'
 import type { ClassNo } from './curriculum/types'
@@ -135,5 +135,46 @@ export function achievements(kid: KidProgress, classNo: ClassNo, drawings: numbe
           }
         })
 
-  return [...ofClass, ...general]
+  return [...ofClass, ...general, ...science(kid)]
+}
+
+/**
+ * Science Lab medals (docs/plans/science-corner.md, section 8). Shown once the child has done anything in the lab,
+ * so children who never open it are not shown empty medals.
+ */
+function science(kid: KidProgress): Achievement[] {
+  const keys = Object.keys(kid.completed).filter((k) => k.startsWith('sci:'))
+  if (!keys.length && !kid.science) return []
+  const watched = keys.filter((k) => k.endsWith(':watch')).length
+  const sims = keys.filter((k) => k.startsWith('sci:sim:')).length
+  const home = Object.values(kid.science ?? {}).filter((r) => r.doneAt).length
+  return [
+    {
+      id: 'scientist',
+      group: 'general',
+      icon: Microscope,
+      title: { bn: 'খুদে বিজ্ঞানী', en: 'Young scientist' },
+      unit: { bn: 'পরীক্ষা দেখা', en: 'experiments watched' },
+      value: watched,
+      goals: [1, 5, 15, 30, 50],
+    },
+    {
+      id: 'fair-tester',
+      group: 'general',
+      icon: SlidersHorizontal,
+      title: { bn: 'ন্যায্য পরীক্ষক', en: 'Fair tester' },
+      unit: { bn: 'সিমুলেশন চ্যালেঞ্জ', en: 'simulator challenges' },
+      value: sims,
+      goals: [1, 3, 6, 10, 15],
+    },
+    {
+      id: 'home-lab',
+      group: 'general',
+      icon: House,
+      title: { bn: 'ঘরের ল্যাব', en: 'Home lab' },
+      unit: { bn: 'বাড়িতে করা পরীক্ষা', en: 'experiments done at home' },
+      value: home,
+      goals: [1, 3, 8, 15, 25],
+    },
+  ]
 }

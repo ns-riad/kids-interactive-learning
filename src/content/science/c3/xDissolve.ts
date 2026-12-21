@@ -19,6 +19,16 @@ export const xDissolve: Experiment = {
     { say: b('এক মিনিট পর: চিনি আর লবণ দেখা যায় না। বালু তলায় জমে আছে।', 'A minute later: the sugar and salt cannot be seen. The sand lies at the bottom.'), scene: { mode: 0, added: true, t: 1 } },
     { say: b('চিনি আর লবণ পানিতে দ্রবীভূত হয়েছে। বালু দ্রবীভূত হয় না।', 'The sugar and salt have dissolved in the water. Sand does not dissolve.'), scene: { mode: 0, added: true, t: 1, labels: true } },
   ],
+  home: {
+    grownUp: false,
+    steps: [
+      b('তিনটি গ্লাসে সমান পানি নাও।', 'Put the same amount of water in three glasses.'),
+      b('একটিতে এক চামচ চিনি, একটিতে লবণ, একটিতে বালু দাও।', 'Add a spoon of sugar to one, salt to another and sand to the third.'),
+      b('প্রতিটি গ্লাস এক মিনিট নাড়ো, তারপর দেখো। এই পানি খাবে না।', 'Stir each for a minute, then look. Do not drink it.'),
+    ],
+    ask: b('কোনটি পানিতে মিশে গেল না?', 'Which one did not dissolve?'),
+    choices: [b('বালু', 'The sand'), b('চিনি', 'The sugar'), b('লবণ', 'The salt')],
+  },
   predict: q(b('নেড়ে দেওয়ার পর চিনির কী হবে?', 'What will happen to the sugar after stirring?'), [
     b('পানিতে মিশে যাবে, আর দেখা যাবে না', 'It will mix into the water and not be seen'),
     b('পানির উপর ভাসবে', 'It will float on top'),

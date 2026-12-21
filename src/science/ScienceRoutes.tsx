@@ -5,8 +5,11 @@ import { Link, Route, Routes, useParams } from 'react-router-dom'
 import { Page } from '../components/Page'
 import { useT } from '../i18n/useT'
 import { useFeature } from '../lib/site/features'
+import { BuildPage } from './pages/BuildPage'
 import { ExperimentPage } from './pages/ExperimentPage'
+import { HomeExperimentPage } from './pages/HomeExperimentPage'
 import { HowWeTeach } from './pages/HowWeTeach'
+import { Notebook } from './pages/Notebook'
 import { ScienceCorner } from './pages/ScienceCorner'
 import { SimPage } from './pages/SimPage'
 import './science.css'
@@ -20,8 +23,11 @@ export default function ScienceRoutes() {
       <Routes>
         <Route index element={<ScienceCorner />} />
         <Route path="how" element={<HowWeTeach />} />
+        <Route path="notebook" element={<Notebook />} />
         <Route path="sims/:id" element={<FreshSim />} />
+        <Route path="sims/:id/build" element={<FreshBuild />} />
         <Route path=":id" element={<FreshExperiment />} />
+        <Route path=":id/home" element={<FreshHome />} />
       </Routes>
     </>
   )
@@ -31,6 +37,18 @@ export default function ScienceRoutes() {
 function FreshExperiment() {
   const { id = '' } = useParams()
   return <ExperimentPage key={id} id={id} />
+}
+
+/** A fresh Try at home page for every experiment. */
+function FreshHome() {
+  const { id = '' } = useParams()
+  return <HomeExperimentPage key={id} id={id} />
+}
+
+/** A fresh bench for every Build it. */
+function FreshBuild() {
+  const { id = '' } = useParams()
+  return <BuildPage key={id} id={id} />
 }
 
 /** A fresh simulator for every simulation. */

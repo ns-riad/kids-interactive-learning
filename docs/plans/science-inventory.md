@@ -1,6 +1,6 @@
 # Science inventory: every activity in the Class 3 to 5 Science books
 
-Phase 0 of the [Science corner](science-corner.md). Status: **done** (2026-12-19). This is the list phases 1, 4
+Phase 0 of the [Science corner](science-corner.md). Status: **done** (2026-12-19); every experiment listed here is built (phase 6, 2026-12-20). This is the list phases 1, 4
 and 6 build from: what each book asks children to do, on which page, and which form fits it in the corner.
 
 ## How this was made
@@ -193,7 +193,9 @@ Not in the books; each grows from a book experiment (`extraOf`) and uses things 
 - Every Watch page shows the book's own safety note where it has one (Class 5 p52, p53, p54 and Class 4 p120
   say "with the teacher's help"). Rows marked fire have no home steps at all.
 - New lab models found here that section 6 of the plan did not list: `soil` (drain rate), `friction` (a ball on
-  three surfaces) and `lever` (pivot position). They belong to phase 6.
+  three surfaces) and `lever` (pivot position). They belong to phase 6. Built 2026-12-20 as the simulators
+  `soil-drain`, `rolling` and `lever`.
+- "Explain only" boxes are covered by the book lessons' own quizzes, so the lab does not repeat them.
 - Class 4 p120 (cloud in a bottle) is a good Watch but never a home experiment: it needs a lit match.
 - Class 5 chapter 4 (puberty) stays Explain only, worded carefully and reviewed by the owner before it ships.
 - The OCR text is in the session scratchpad only; phase 1 writes each experiment's Bangla text fresh from the

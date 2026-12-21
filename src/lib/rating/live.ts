@@ -51,6 +51,10 @@ export function entryFor(store: ProgressStore, kidId: string, at = now()): LiveE
 /** For pages to report what happened (does nothing until startRating runs). */
 export const rating = {
   level: (_game: string, _level: number, _stars: number) => {},
+  /** A Science Lab question answered on the first try (item id `sci-<experimentId>:<n>`): a textbook game. */
+  science: (_itemId: string, _correct: boolean) => {},
+  /** A Science Lab round of Explain questions finished. */
+  scienceDone: () => {},
 }
 
 // ---------- moments: what a quiz or level did to the rating, and passing someone on the board ----------
@@ -138,6 +142,14 @@ export function startRating(store: ProgressStore) {
     safe(() => {
       const kidId = store.get().activeId
       update(kidId, (s, at) => rateLevel(s, game, level, stars, at, diff))
+      finished(kidId, null)
+      schedule(kidId, SOON)
+    })
+
+  rating.science = (itemId, correct) => safe(() => update(store.get().activeId, (s, at) => rateAnswer(s, itemId, correct, at, diff)))
+  rating.scienceDone = () =>
+    safe(() => {
+      const kidId = store.get().activeId
       finished(kidId, null)
       schedule(kidId, SOON)
     })

@@ -36,6 +36,17 @@ export const moonPhases: Experiment = {
       scene: { pos: 3, view: true, lit: true },
     },
   ],
+  home: {
+    grownUp: false,
+    need: [b('একটি টর্চ (সূর্য)', 'A torch (the Sun)'), b('একটি সাদা বল বা কমলা (চাঁদ)', 'A white ball or an orange (the Moon)')],
+    steps: [
+      b('অন্ধকার ঘরে টর্চটি টেবিলে রেখে জ্বালাও। তুমি নিজে পৃথিবী।', 'In a dark room, put the lit torch on a table. You are the Earth.'),
+      b('বলটি হাতে ধরে টর্চের দিকে মুখ করে দাঁড়াও। বলের কতটা আলোকিত দেখছ?', 'Hold the ball and face the torch. How much of the ball looks lit?'),
+      b('এবার টর্চের দিকে পিঠ দিয়ে বলটি মাথার একটু ওপরে ধরো।', 'Now turn your back to the torch and hold the ball a little above your head.'),
+    ],
+    ask: b('টর্চের দিকে পিঠ দিলে বলটি কেমন দেখাল?', 'How did the ball look with your back to the torch?'),
+    choices: [b('পুরো গোল আলোকিত, পূর্ণিমার মতো', 'Fully lit, like a full moon'), b('পুরো অন্ধকার, অমাবস্যার মতো', 'All dark, like a new moon'), b('অর্ধেক আলোকিত', 'Half lit')],
+  },
   predict: q(b('পূর্ণিমার সময় পৃথিবী, চাঁদ ও সূর্য কীভাবে থাকে?', 'At full moon, how are the Earth, Moon and Sun placed?'), [
     b('পৃথিবী সূর্য ও চাঁদের মাঝখানে', 'The Earth is between the Sun and the Moon'),
     b('চাঁদ পৃথিবী ও সূর্যের মাঝখানে', 'The Moon is between the Earth and the Sun'),

@@ -17,6 +17,21 @@ export const conduction: Experiment = {
     { say: b('তাপ ধীরে ধীরে চামচ বেয়ে উপরের দিকে আসে।', 'Heat slowly travels up along the spoon.'), scene: { heat: 0.6, water: true, spoonIn: true } },
     { say: b('কিছুক্ষণ পর মোম গলে চামচ বেয়ে নেমে আসে!', 'After a while the wax melts and slides down the spoon!'), scene: { heat: 1, water: true, spoonIn: true, melt: true } },
   ],
+  home: {
+    grownUp: true,
+    need: [
+      b('একটি স্টিলের চামচ আর একটি প্লাস্টিকের চামচ', 'A steel spoon and a plastic spoon'),
+      b('একটি মগ, গরম পানি (বড়রা ঢালবেন)', 'A mug, hot water (a grown-up pours it)'),
+      b('একটু মাখন', 'A little butter'),
+    ],
+    steps: [
+      b('দুটি চামচের হাতলের মাথায় একটু করে মাখন লাগাও।', 'Put a dab of butter on the end of each spoon handle.'),
+      b('বড়দের দিয়ে মগে গরম পানি ঢালাও, তারপর দুটি চামচ মাথা নিচে রেখে দাঁড় করাও।', 'Ask a grown-up to pour hot water into the mug, then stand both spoons in it, handles up.'),
+      b('৫ মিনিট দূর থেকে মাখন দেখো। গরম পানি ছোঁবে না।', 'Watch the butter from a little way off for 5 minutes. Do not touch the hot water.'),
+    ],
+    ask: b('কোন চামচের মাখন আগে গলল?', 'On which spoon did the butter melt first?'),
+    choices: [b('স্টিলের চামচে', 'The steel spoon'), b('প্লাস্টিকের চামচে', 'The plastic spoon'), b('দুটোতে একসাথে', 'Both at the same time')],
+  },
   predict: q(b('কিছুক্ষণ পর মোমের কী হবে?', 'What will happen to the wax after a while?'), [
     b('গলে যাবে', 'It will melt'),
     b('একই রকম থাকবে', 'It will stay the same'),

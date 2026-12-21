@@ -138,13 +138,7 @@ export function Conduction({ s, L }: SceneProps) {
           <path d="M12 0 L142 0" pathLength={1} stroke="#ff6b2b" strokeWidth={6} strokeOpacity={0.75} strokeLinecap="round" style={{ ...tr, strokeDasharray: `${heat} 1` }} />
           {/* Wax lump sitting directly on top of the spoon handle */}
           <Shift x={melt ? -8 : 0} y={melt ? 2 : 0}>
-            <path
-              d={melt ? 'M126 -4.5 Q136 -9 146 -4.5 Q138 -1 126 -4.5 Z' : 'M128 -5 L130 -17 Q136 -19 142 -17 L144 -5 Z'}
-              fill="#fff5cc"
-              stroke="#d8be6b"
-              strokeWidth={1.4}
-              style={tr}
-            />
+            <path d={melt ? 'M126 -4.5 Q136 -9 146 -4.5 Q138 -1 126 -4.5 Z' : 'M128 -5 L130 -17 Q136 -19 142 -17 L144 -5 Z'} fill="#fff5cc" stroke="#d8be6b" strokeWidth={1.4} style={tr} />
             {!melt && <ellipse cx={136} cy={-17} rx={6} ry={2} fill="#fffbea" stroke="#d8be6b" strokeWidth={1} />}
           </Shift>
           <Fade show={melt}>

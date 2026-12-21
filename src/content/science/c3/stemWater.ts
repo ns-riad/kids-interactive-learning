@@ -27,6 +27,21 @@ export const stemWater: Experiment = {
       scene: { water: 0.7, red: true, plant: true, rise: 1, leaves: 1, clock: 1 },
     },
   ],
+  home: {
+    grownUp: true,
+    need: [b('একটি নরম কাণ্ডের গাছ বা কলমি শাক', 'A soft-stemmed plant or a stalk of kolmi shak'), b('একটি গ্লাস পানি', 'A glass of water'), b('লাল খাবারের রং', 'Red food colour')],
+    steps: [
+      b('গ্লাসের পানিতে কয়েক ফোঁটা লাল খাবারের রং মেশাও।', 'Mix a few drops of red food colour into the glass of water.'),
+      b('বড়দের সাহায্যে শাকের ডাঁটার নিচের দিক একটু কেটে নাও, তারপর ডাঁটাটি রঙিন পানিতে দাঁড় করাও।', 'Ask a grown-up to cut the bottom of the stalk, then stand it in the coloured water.'),
+      b('৬ থেকে ৭ ঘণ্টা রেখে দাও। মাঝে মাঝে পাতা আর ডাঁটা দেখো।', 'Leave it for 6 to 7 hours. Look at the leaves and the stalk now and then.'),
+    ],
+    ask: b('পাতা আর ডাঁটায় কী দেখলে?', 'What did you see in the leaves and the stalk?'),
+    choices: [
+      b('লাল রং পাতা পর্যন্ত উঠে গেছে', 'The red colour went up to the leaves'),
+      b('রং শুধু পানিতেই রয়ে গেছে', 'The colour stayed in the water only'),
+      b('পাতা সাদা হয়ে গেছে', 'The leaves turned white'),
+    ],
+  },
   predict: q(b('লাল পানিতে গাছ রাখলে ৬ থেকে ৭ ঘণ্টা পর কী হবে?', 'What will happen 6 to 7 hours after the plant stands in red water?'), [
     b('পাতার শিরা লালচে হবে', 'The leaf veins will turn reddish'),
     b('কিছুই বদলাবে না', 'Nothing will change'),

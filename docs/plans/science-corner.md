@@ -1,7 +1,7 @@
 # Science corner: animated experiments, home experiments and a virtual lab
 
-Part of the [master plan](../../MASTERPLAN.md). Status: **phases 0 and 1 done** (2026-12-19: [science-inventory.md](science-inventory.md) and 18 experiments
-at `#/science`, see section 11; closed for children until the owner opens it in the admin portal, see section 12); phase 2 is next (owner's idea, 2026-12-19; "the huge next step"). This file is written so that any developer or coding assistant can build it phase by phase
+Part of the [master plan](../../MASTERPLAN.md). Status: **complete** (2026-12-20): all phases 0 to 6 are built, see sections 11 to 17. The corner
+is closed for children until the owner opens it in the admin portal (section 12). This file is written so that any developer or coding assistant can build it phase by phase
 without the original discussion. Tick the checkboxes in section 10 as work is done, and update MASTERPLAN.md and
 docs/HISTORY.md in the same change. Read [learning-rating.md](learning-rating.md) first: science becomes a branch
 of the rating.
@@ -190,12 +190,12 @@ experiment, and the source page linked from the experiment.
 |---|---|---|
 | [x] 0 | Inventory of every experiment in the Class 3 to 5 Science books (section 4) | `science-inventory.md` lists them with page numbers and the chosen form |
 | [x] 1 | Content model, `#/science`, the 5E page with Watch (step animations) and Explain questions for 6 book experiments per class | 18 experiments watchable on a phone in both languages |
-| [ ] 2 | Try at home: steps, safety, the later "what happened?" record, notebook | A home experiment recorded and shown in the notebook |
+| [x] 2 | Try at home: steps, safety, the later "what happened?" record, notebook | A home experiment recorded and shown in the notebook |
 | [x] 3a | Simulations shelf (section 13): 12 PhET simulations in a frame with their credit, Bangla where translated; the first own simulator, Float or sink | Every class has simulations; the PhET credit sits under each frame |
 | [x] 3b | More own simulators in the PhET style (section 13): circuit, shadows and light, magnets, states of water, plant growth | Children run 5 own simulators with fair-test questions; axe-core clean |
 | [x] 4 | Extra fun experiments (3 per class), links from the textbook lessons | Extra experiments reachable from the book and the corner |
-| [ ] 5 | Science branch in the rating (section 8), achievements, gradebook, admin card, method page | Rating moves with science answers; tests and rules tests pass |
-| [ ] 6 | Remaining lab models and the rest of the inventory | Every inventoried experiment has at least Watch and Explain |
+| [x] 5 | Science branch in the rating (section 8), achievements, gradebook, admin card, method page | Rating moves with science answers; tests and rules tests pass |
+| [x] 6 | Remaining lab models and the rest of the inventory | Every inventoried experiment has at least Watch and Explain |
 
 Checks: `npx tsc -b`, `npx vitest run` (each lab model is a pure, tested function), `npm run lint`,
 `npm run build`, `npm run test:rules` when rules change, an axe-core pass on the lab pages, and a look at 390 px
@@ -227,7 +227,7 @@ and 1280 px in Bangla and English.
 
 Found while building, for later phases:
 
-- [ ] Phase 2: home steps for the experiments marked "on your own" first (shapes, magnet, shadow, germination,
+- [x] Phase 2: home steps for the experiments marked "on your own" first (shapes, magnet, shadow, germination,
   air weight, rust, greenhouse, lever).
 - [ ] The step animation could use the book's own picture of the set-up as an optional first frame.
 - [x] A Science corner shortcut on the home page (2026-12-19, with the new home layout; section 12).
@@ -319,4 +319,60 @@ New scenes are in `src/science/scenes/extras.tsx`: `xFloat`, `dissolve` (two mod
   row on book experiments; a "Try it yourself in the simulator" card wherever `sim` is set (8 book experiments and
   4 extras).
 - Textbook lessons: `experimentsForLesson` finds the extras by their `near` page, so a lesson lists both.
+
+**Own simulators added in phase 6 (2026-12-20)**, the lab models the inventory found:
+
+| Id | Classes | Model | Challenge |
+|---|---|---|---|
+| `soil-drain` | 3 | Sand, garden soil and clay in funnels; each keeps a share of the water (15, 40, 65 %) and lets the rest through at its own pace (through = (poured - kept)(1 - e^(-t/tau))); 50, 100 or 150 ml per funnel | A fair test (the same water on all three), then say which soil kept the most |
+| `rolling` | 5 | A ball pushed along ice, a floor, carpet, grass or sand stops after v^2 / (2 mu g); a 10 m lane with a target zone at 4 to 5.5 m; sand cannot reach it | Stop the ball in the target on three different surfaces |
+| `lever` | 5 | A plank of 10 units on a movable pivot, a stone of 10, 20 or 30 kg; push needed = load x load arm / push arm; the child pushes up to 10 kg | Lift the 30 kg stone (pivot 2.5 or less from it) |
+
+## 15. Try at home and the lab notebook, phase 2 (2026-12-20)
+
+- Content: `Experiment.home` (`HomeExperiment` in `types.ts`): `grownUp`, optional `need`, at least three `steps`,
+  the "What happened?" `ask` with three `choices` (the first is what usually happens) and optional `days` (seeds 3
+  or 5, rust 3, the moon 7). 54 of the 57 experiments have one; cloud in a bottle, heating ice and convection
+  need fire, so they are Watch only, and the experiment page says so. The catalogue marks those 54 with `home: true`.
+- `#/science/<id>/home`: what you need, the safety notes, the steps (each with Listen), then "I am starting"
+  (stores `homeAt`), a wait when `days` is set (`homeReady`, one hour of grace), and the record: a shuffled choice,
+  nothing else (no photos, no free text). The result compares the choice with the usual outcome and shows the "why".
+- `#/science/notebook`: watched, explained, done at home and simulator challenges; "Ready to record" and "In
+  progress" lists; one card per experiment with its best Explain score and home result; the simulations done. The
+  corner's notebook button shows how many home experiments are ready to record.
+- Progress: `KidProgress.science[experimentId] = { best, of, homeAt, doneAt, pick }` (`SciRecord`), merged across
+  devices by `mergeSci` (higher best, earlier start, the later record), plus `sci:<id>:home` in `completed`.
+
+## 16. Rating, achievements, gradebook and admin, phase 5 (2026-12-20)
+
+Decided while building, to keep it simple, instead of a separate science branch (section 8's proposal):
+
+- First-try Explain answers, and predictions on an experiment already watched once, are rated through the
+  existing textbook branch (`rating.science(itemId, correct)` in `src/lib/rating/live.ts`, item ids
+  `sci-<experimentId>:<n>`, n = 0 for the prediction). A first prediction is never rated. No new branch, no schema
+  or rules change, no spaced repetition cards.
+- `activity.science` logs the answers into the session's `items`, so the admin's hardest-questions view works.
+- Achievements (shown once a child has used the lab): Young scientist (experiments watched), Fair tester
+  (simulator challenges), Home lab (home experiments recorded).
+- Gradebook: a Science Lab section with each experiment's best score, a grade badge and a home mark.
+- Admin, Learning tab: a Science Lab card with use by page kind, accuracy per experiment, the hardest questions
+  and the simulations opened; science items are left out of the per-book accuracy.
+- The method page (`#/science/how`) explains Build it, Try at home and how science counts.
+- The inventory's "Explain only" boxes stay with the book lessons' own quizzes, which already cover them.
+
+## 17. The rest of the inventory and Build it, phase 6 (2026-12-20)
+
+- 30 more book experiments, each with Watch steps, a scene, a prediction, the result, three Explain questions and,
+  where safe, a home version: 11 for Class 3 (`c3/more.ts`), 10 for Class 4 (`c4/more.ts`) and 9 for Class 5
+  (`c5/more.ts`). Each class's list is in book page order, so the corner shows 17, 16 and 15 book experiments
+  plus the three extras. New scenes are in `src/science/scenes/c3more.tsx`, `c4more.tsx` and `c5more.tsx`.
+- The corner groups book experiments by chapter.
+- Three own simulators (`soil-drain`, `rolling`, `lever`, section 13) linked from soil water, friction and the lever.
+- **Build it** (the drag-and-drop bench of section 6, kept small): `src/content/science/labs.ts` holds one bench
+  per own simulator (9): its places, the thing each place needs, two things that are not needed, and lines drawn
+  between places once filled (wires, a beam). `src/science/lab/BuildBench.tsx` is the engine: drag with pointer
+  events (mouse, finger or pen, no page scroll while dragging), or tap a thing and then a place, or Tab and
+  Enter; a wrong drop shakes and says why; 88 px tray items. `src/science/lab/items.tsx` draws the 28 things.
+  `#/science/sims/<id>/build` opens it from the experiment page (a Build it card) and the simulator page, marks
+  `sci:build:<id>` when done, and leads into the simulator. `lab.test.ts` checks every bench.
 

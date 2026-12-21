@@ -21,6 +21,16 @@ export const xStringPhone: Experiment = {
     { say: b('এবার সুতা টানটান করি। বন্ধু পরিষ্কার শুনতে পায়!', 'Now pull the string tight. Your friend hears you clearly!'), scene: { thread: true, talk: true, tight: true } },
     { say: b('কেউ আঙুল দিয়ে সুতা চেপে ধরলে শব্দ থেমে যায়।', 'If someone pinches the string, the sound stops.'), scene: { thread: true, talk: true, tight: true, pinch: true } },
   ],
+  home: {
+    grownUp: true,
+    steps: [
+      b('বড়দের দিয়ে দুটি কাগজের কাপের তলায় পেনসিল দিয়ে ছোটো ছিদ্র করাও।', 'Ask a grown-up to poke a small hole in the bottom of two paper cups with a pencil.'),
+      b('সুতার দুই মাথা দুই কাপে ঢুকিয়ে ভেতরে দিয়াশলাইয়ের কাঠি বেঁধে আটকে দাও।', 'Thread each end through a cup and tie it to a matchstick inside.'),
+      b('বন্ধুর সাথে দূরে সরে সুতা টানটান করো, একজন কাপে ফিসফিস করে কথা বলো, অন্যজন কানে কাপ ধরো।', 'Move apart with a friend until the string is tight. One whispers into a cup; the other listens.'),
+    ],
+    ask: b('সুতা টানটান থাকলে কথা কেমন শোনা গেল?', 'How did the whisper sound with the string tight?'),
+    choices: [b('পরিষ্কার শোনা গেল', 'Clear'), b('একদম শোনা গেল না', 'Not at all'), b('সুতা ঢিলা থাকলেই ভালো শোনা গেল', 'Better with the string loose')],
+  },
   predict: q(b('সুতা টানটান থাকলে বন্ধু কেমন শুনবে?', 'How well will your friend hear when the string is tight?'), [
     b('পরিষ্কার শুনবে', 'Clearly'),
     b('একেবারেই শুনবে না', 'Not at all'),

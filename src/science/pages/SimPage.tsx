@@ -1,18 +1,32 @@
-import { ExternalLink, Info, Lightbulb, Maximize, Play } from 'lucide-react'
+import { CircleCheck, ExternalLink, Info, Lightbulb, Maximize, Play, Wrench } from 'lucide-react'
 import { useRef, useState, type JSX } from 'react'
-import { Navigate } from 'react-router-dom'
+import { Link, Navigate } from 'react-router-dom'
 import { Page } from '../../components/Page'
 import { PHET_CREDIT_BN, phetUrl, simById, simKey, type PhetSim } from '../../content/science/sims'
 import { useT } from '../../i18n/useT'
-import { useStore } from '../../lib/progress/ProgressContext'
+import { buildKey, labFor } from '../../content/science/labs'
+import { useKid, useStore } from '../../lib/progress/ProgressContext'
 import { Circuit } from '../sims/Circuit'
 import { FloatSink } from '../sims/FloatSink'
 import { Germination } from '../sims/Germination'
 import { HeatWater } from '../sims/HeatWater'
+import { Lever } from '../sims/Lever'
 import { Magnets } from '../sims/Magnets'
+import { Rolling } from '../sims/Rolling'
 import { Shadows } from '../sims/Shadows'
+import { SoilDrain } from '../sims/SoilDrain'
 
-const OWN: Record<string, () => JSX.Element> = { 'float-sink': FloatSink, circuit: Circuit, shadows: Shadows, magnets: Magnets, 'heat-water': HeatWater, germination: Germination }
+const OWN: Record<string, () => JSX.Element> = {
+  'float-sink': FloatSink,
+  circuit: Circuit,
+  shadows: Shadows,
+  magnets: Magnets,
+  'heat-water': HeatWater,
+  germination: Germination,
+  'soil-drain': SoilDrain,
+  rolling: Rolling,
+  lever: Lever,
+}
 
 /** One simulation: "try this" prompts, then our own simulator, or a PhET simulation in a frame with its credit. */
 export function SimPage({ id }: { id: string }) {
@@ -20,6 +34,7 @@ export function SimPage({ id }: { id: string }) {
   const sim = simById(id)
   if (!sim) return <Navigate to="/science" replace />
   const Own = sim.kind === 'own' ? OWN[sim.id] : undefined
+  const lab = labFor(sim.id)
   return (
     <Page title={pick(sim.title)} backTo={`/science?class=${sim.classes[0]}`}>
       <p className="mt-2 text-center text-base text-ink/70 sm:text-lg">
@@ -35,8 +50,24 @@ export function SimPage({ id }: { id: string }) {
           ))}
         </ol>
       </section>
+      {lab && <BuildLink id={sim.id} />}
       <div className="mt-4 pb-8">{Own ? <Own /> : sim.kind === 'phet' && <PhetFrame sim={sim} />}</div>
     </Page>
+  )
+}
+
+/** Build it: set up the bench before running the simulator (optional, the simulator works without it). */
+function BuildLink({ id }: { id: string }) {
+  const { L } = useT()
+  const kid = useKid()
+  const built = !!kid?.completed[buildKey(id)]
+  return (
+    <Link to={`/science/sims/${id}/build`} className="lift mt-3 flex min-h-12 items-center gap-2 rounded-full bg-grape/10 px-4 py-2 text-base font-bold text-grape-deep">
+      {built ? <CircleCheck size={20} className="shrink-0 text-leaf" /> : <Wrench size={20} className="shrink-0" />}
+      <span className="flex-1">
+        {built ? L('টেবিল সাজানো হয়েছে। আবার সাজাতে চাও?', 'Bench built. Build it again?') : L('আগে নিজে টেবিল সাজাও: কী কী লাগবে, কোথায় বসবে', 'First build the bench yourself: what goes where')}
+      </span>
+    </Link>
   )
 }
 

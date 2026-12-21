@@ -158,6 +158,14 @@ export function createLocalStore(): ProgressStore {
             },
       )
     },
+    science(id, patch) {
+      kid((k) => {
+        const prev = k.science?.[id] ?? {}
+        const next = { ...prev, ...patch }
+        if (patch.best !== undefined) next.best = Math.max(prev.best ?? 0, patch.best)
+        return { ...k, science: { ...k.science, [id]: next } }
+      })
+    },
     playRound(activityId, firstTry) {
       const t = now()
       const xp = firstTry ? XP_FIRST_TRY : XP_AFTER_RETRY

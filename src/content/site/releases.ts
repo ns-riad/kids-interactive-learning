@@ -10,6 +10,15 @@ export type Release = { version: string; date: string; title: Bi; summary: Bi; n
 
 const v2Notes: ReleaseNote[] = [
   {
+    date: '2026-12-20',
+    title: { en: 'Science Lab: every book experiment, try it at home, build it yourself', bn: 'বিজ্ঞান ল্যাব: বইয়ের সব পরীক্ষা, বাড়িতে করি, নিজে সাজাও' },
+    body: {
+      en: 'Every experiment in the Class 3, 4 and 5 Science books is now in the lab, grouped by chapter. Most have a Try at home version with safe household things: do it for real, then choose what happened, and it goes into your lab notebook. Before running one of our simulators you can build the bench yourself by dragging the right things into place. Three new simulators: which soil holds water, roll the ball, and lift the stone with a lever. Your answers now count in your rating, there are three science medals, and the gradebook shows your best scores.',
+      bn: 'তৃতীয়, চতুর্থ ও পঞ্চম শ্রেণির বিজ্ঞান বইয়ের সব পরীক্ষা এখন ল্যাবে, অধ্যায় অনুযায়ী সাজানো। বেশির ভাগেরই বাড়িতে করার সহজ নিরাপদ উপায় আছে: সত্যি করে দেখো, তারপর কী ঘটল বেছে নাও, তা তোমার ল্যাব খাতায় জমা থাকবে। আমাদের সিমুলেটর চালানোর আগে নিজে টেবিল সাজাতে পারো, ঠিক জিনিস টেনে ঠিক জায়গায় রেখে। নতুন তিনটি সিমুলেটর: কোন মাটি পানি ধরে, বল গড়াও আর লিভার দিয়ে পাথর তোলো। তোমার উত্তর এখন রেটিংয়ে গোনা হয়, আছে বিজ্ঞানের তিনটি পদক, আর গ্রেডবুকে দেখা যায় তোমার সেরা ফল।',
+    },
+    to: '/science',
+  },
+  {
     date: '2026-12-19',
     title: { en: 'A tidier home page', bn: 'আরও গোছানো হোম পেজ' },
     body: {

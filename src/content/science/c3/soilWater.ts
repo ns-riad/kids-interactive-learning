@@ -5,6 +5,7 @@ export const soilWater: Experiment = {
   id: 'c3-sci-soil-water',
   classNo: 3,
   source: { bookId: 'c3-science', page: 98 },
+  sim: 'soil-drain',
   title: b('মাটির পানিধারণ ক্ষমতা', 'Which soil holds water?'),
   question: b('বেলে, দোআঁশ আর এঁটেল মাটির মধ্যে কোনটি সবচেয়ে বেশি পানি ধরে রাখে?', 'Of sandy soil, loam and clay, which one holds the most water?'),
   materials: [
@@ -33,6 +34,22 @@ export const soilWater: Experiment = {
       scene: { soil: true, sand: 0.8, loam: 0.45, clay: 0.15, wet: true },
     },
   ],
+  home: {
+    grownUp: true,
+    need: [
+      b('বালু, দোআঁশ মাটি আর এঁটেল মাটি', 'Sand, loam and clay soil'),
+      b('তিনটি প্লাস্টিকের কাপ, নিচে ছোট ছিদ্র করা', 'Three plastic cups with small holes in the bottom'),
+      b('তিনটি গ্লাস, পানি', 'Three glasses, water'),
+    ],
+    steps: [
+      b('বড়দের দিয়ে তিনটি কাপের নিচে কয়েকটি ছোট ছিদ্র করিয়ে নাও।', 'Ask a grown-up to make a few small holes in the bottom of three cups.'),
+      b('প্রতিটি কাপে আলাদা মাটি সমান পরিমাণে ভরো, আর প্রতিটি কাপ একটি গ্লাসের ওপর বসাও।', 'Fill each cup with the same amount of a different soil and set each cup on a glass.'),
+      b('প্রতিটি কাপে সমান পানি ঢালো, তারপর ১০ মিনিট দেখো কোন গ্লাসে কত পানি জমে।', 'Pour the same amount of water into each cup, then watch for 10 minutes how much drips into each glass.'),
+      b('কাজ শেষে সাবান দিয়ে হাত ধোও।', 'Wash your hands with soap afterwards.'),
+    ],
+    ask: b('কোন মাটির নিচের গ্লাসে সবচেয়ে বেশি পানি জমল?', 'Under which soil did the most water collect?'),
+    choices: [b('বালু', 'Sand'), b('এঁটেল মাটি', 'Clay'), b('তিনটিতে সমান', 'The same under all three')],
+  },
   predict: q(b('কোন মাটির মধ্য দিয়ে পানি সবচেয়ে দ্রুত চুইয়ে পড়বে?', 'Through which soil will water seep fastest?'), [b('বেলে মাটি', 'Sandy soil'), b('এঁটেল মাটি', 'Clay'), b('দোআঁশ মাটি', 'Loam')]),
   result: b(
     'বেলে মাটির কণা বড়, কণার মাঝে ফাঁকও বড়, তাই পানি দ্রুত বেরিয়ে যায়। এঁটেল মাটির কণা সবচেয়ে ছোটো, তাই এটি সবচেয়ে বেশি পানি ধরে রাখে। দোআঁশ মাটি মাঝামাঝি, তাই অনেক ফসলের জন্য ভালো।',

@@ -39,6 +39,24 @@ export type Experiment = {
   result: Bi
   /** Explain questions after watching (first choice right). */
   explain: SciQuestion[]
+  /** Try at home. Missing where the experiment needs fire, mains electricity or a hammer: Watch only. */
+  home?: HomeExperiment
+}
+
+/**
+ * Try at home (phase 2): a version with safe household things. The child does it for real, then records what
+ * happened by choosing (no photos, no free text). `days`: how long to wait before recording (rust: 3 days).
+ */
+export type HomeExperiment = {
+  grownUp: boolean
+  /** Things to gather, when they differ from the book's. */
+  need?: Bi[]
+  steps: Bi[]
+  /** "What happened?", asked when the child records the result. */
+  ask: Bi
+  /** The first choice is what usually happens. */
+  choices: Bi[]
+  days?: number
 }
 
 /** The light catalogue entry every page can import without loading the experiments. */
@@ -48,4 +66,6 @@ export type ExperimentInfo = Pick<Experiment, 'id' | 'classNo' | 'title'> & {
   page: number
   /** An extra experiment, not in the book. */
   extra?: true
+  /** It has a Try at home part. */
+  home?: true
 }

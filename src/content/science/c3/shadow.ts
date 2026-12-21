@@ -26,6 +26,17 @@ export const shadow: Experiment = {
       scene: { sun: 2, tape: true },
     },
   ],
+  home: {
+    grownUp: false,
+    need: [b('একটি লম্বা লাঠি', 'A long stick'), b('একটি ফিতা বা স্কেল, চক বা ইটের টুকরা', 'A tape or ruler, and chalk or a piece of brick')],
+    steps: [
+      b('রোদ পড়ে এমন খোলা জায়গায় লাঠিটি সোজা পুঁতে দাও।', 'Stand the stick upright in an open, sunny place.'),
+      b('সকালে, দুপুরে আর বিকেলে ছায়ার মাথায় একটি দাগ দাও আর ছায়ার দৈর্ঘ্য মাপো।', 'In the morning, at noon and in the afternoon, mark the tip of the shadow and measure its length.'),
+      b('সূর্যের দিকে কখনো সরাসরি তাকাবে না।', 'Never look straight at the Sun.'),
+    ],
+    ask: b('কখন ছায়া সবচেয়ে ছোটো ছিল?', 'When was the shadow shortest?'),
+    choices: [b('দুপুরে', 'At noon'), b('সকালে', 'In the morning'), b('বিকেলে', 'In the afternoon')],
+  },
   predict: q(b('দুপুর ১২টার দিকে লাঠির ছায়া কেমন হবে?', 'What will the stick’s shadow be like around 12 noon?'), [
     b('সবচেয়ে ছোটো', 'The shortest'),
     b('সবচেয়ে লম্বা', 'The longest'),

@@ -72,7 +72,24 @@
   }
 }
 
+/* Build it: a thing dropped in the wrong place shakes before going back to the tray. */
+.sci-shake {
+  animation: sci-shake 0.4s ease;
+}
+@keyframes sci-shake {
+  20% {
+    transform: translateX(-7px);
+  }
+  45% {
+    transform: translateX(7px);
+  }
+  70% {
+    transform: translateX(-4px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .sci-shake,
   .sci-stage *,
   .sci-stage {
     animation: none !important;

@@ -25,6 +25,16 @@ export const xDrying: Experiment = {
     { say: b('৩ ঘণ্টা পর: ছায়ার রুমাল এখনো একটু স্যাঁতসেঁতে।', 'After 3 hours: the shady one is still a little damp.'), scene: { h: 3 } },
     { say: b('৪ ঘণ্টা পর: দুটিই শুকনো। রোদের রুমাল অনেক আগে শুকিয়েছে।', 'After 4 hours: both are dry. The sunny one dried much sooner.'), scene: { h: 4 } },
   ],
+  home: {
+    grownUp: false,
+    steps: [
+      b('দুটি একই রকম রুমাল পানিতে ভিজিয়ে চিপে নাও।', 'Wet two handkerchiefs of the same kind and wring them out.'),
+      b('একটি রোদে, একটি ছায়ায় মেলে দাও।', 'Hang one in the sun and one in the shade.'),
+      b('প্রতি ঘণ্টায় হাত দিয়ে দেখো কোনটি শুকিয়েছে।', 'Every hour, feel which one has dried.'),
+    ],
+    ask: b('কোন রুমাল আগে শুকাল?', 'Which one dried first?'),
+    choices: [b('রোদের রুমাল', 'The one in the sun'), b('ছায়ার রুমাল', 'The one in the shade'), b('দুটো একসাথে', 'Both at the same time')],
+  },
   predict: q(b('কোন রুমাল আগে শুকাবে?', 'Which handkerchief will dry first?'), [
     b('রোদের রুমাল', 'The one in the sun'),
     b('ছায়ার রুমাল', 'The one in the shade'),

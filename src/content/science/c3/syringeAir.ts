@@ -21,6 +21,17 @@ export const syringeAir: Experiment = {
     { say: b('পিস্টন ছেড়ে দিই। চাপা বাতাস পিস্টনকে আবার পেছনে ঠেলে দেয়।', 'Let go of the piston. The squeezed air pushes it back out.'), scene: { push: 0.05, finger: true } },
     { say: b('আঙুল সরিয়ে চাপ দিলে বাতাস মুখ দিয়ে সহজেই বেরিয়ে যায়।', 'Take the finger away and push: the air rushes out of the mouth easily.'), scene: { push: 0.9, out: true, force: true } },
   ],
+  home: {
+    grownUp: true,
+    need: [b('সুঁই ছাড়া একটি সিরিঞ্জ (ওষুধ খাওয়ানোর)', 'A syringe without a needle (the kind for giving medicine)')],
+    steps: [
+      b('বড়দের কাছ থেকে সুঁই ছাড়া সিরিঞ্জ নাও। সুঁই কখনো নয়।', 'Get a syringe with no needle from a grown-up. Never a needle.'),
+      b('পিস্টন টেনে সিরিঞ্জে বাতাস ভরো।', 'Pull the plunger to fill the syringe with air.'),
+      b('আঙুল দিয়ে মুখ শক্ত করে বন্ধ রেখে পিস্টন চাপ দাও, তারপর ছেড়ে দাও।', 'Hold your finger tight over the tip, push the plunger in, then let go.'),
+    ],
+    ask: b('পিস্টন ছেড়ে দিলে কী হলো?', 'What happened when you let go?'),
+    choices: [b('পিস্টন আবার পেছনে ফিরে এল', 'The plunger sprang back'), b('পিস্টন ভেতরেই আটকে থাকল', 'The plunger stayed pushed in'), b('বাতাস হারিয়ে গেল', 'The air disappeared')],
+  },
   predict: q(b('মুখ বন্ধ রেখে পিস্টনে চাপ দিলে কী হবে?', 'With the mouth closed, what will happen when we push the piston?'), [
     b('একটু ঢুকবে, তারপর শক্ত লাগবে', 'It will go in a little, then feel stiff'),
     b('একটুও ঢুকবে না', 'It will not move at all'),

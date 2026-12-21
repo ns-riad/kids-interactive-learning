@@ -1,4 +1,4 @@
-import { Check, ChevronDown, ChevronRight, CircleHelp, Play, RotateCcw, Star, Trophy, Zap } from 'lucide-react'
+import { Check, ChevronDown, ChevronRight, CircleHelp, FlaskConical, House, Play, RotateCcw, Star, Trophy, Zap } from 'lucide-react'
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Avatar } from '../components/Avatar'
@@ -8,6 +8,7 @@ import { Page } from '../components/Page'
 import { QuizHistory } from '../components/QuizHistory'
 import { modules } from '../content/activities'
 import { books } from '../content/curriculum'
+import { catalogue } from '../content/science'
 import { classTitle, subjectStyle } from '../content/curriculum/subjects'
 import { useT } from '../i18n/useT'
 import { attemptsFor, bookGrade, type LessonGrade } from '../lib/grades'
@@ -164,6 +165,8 @@ export function Gradebook() {
         )
       })}
 
+      <ScienceGrades kid={kid} open={isOpen('science')} onToggle={() => setOpened((o) => ({ ...o, science: !isOpen('science') }))} />
+
       {ownClass !== undefined && (hidden > 0 || allClasses) && (
         <button onClick={() => setAllClasses(!allClasses)} className="lift mt-6 flex items-center gap-2 rounded-full bg-white px-5 py-2 text-lg font-bold shadow">
           {allClasses ? <ChevronDown size={20} /> : <ChevronRight size={20} />}
@@ -202,6 +205,57 @@ export function Gradebook() {
  * A subject's bar: the title and the grade on the first line, the counts on the second, so the grade
  * never wraps away from the title in either language.
  */
+/** Science Lab: Explain questions right on the first try in each experiment's best round, and home experiments done. */
+function ScienceGrades({ kid, open, onToggle }: { kid: ReturnType<typeof emptyKid>; open: boolean; onToggle: () => void }) {
+  const { L, N, pick } = useT()
+  const rows = catalogue.flatMap((e) => {
+    const r = kid.science?.[e.id]
+    return r && (r.of !== undefined || r.doneAt) ? [{ e, r }] : []
+  })
+  if (!rows.length) return null
+  const scored = rows.filter((x) => x.r.of)
+  const right = scored.reduce((n, x) => n + (x.r.best ?? 0), 0)
+  const asked = scored.reduce((n, x) => n + (x.r.of ?? 0), 0)
+  const average = asked ? right / asked : null
+  const home = rows.filter((x) => x.r.doneAt).length
+  return (
+    <section className="mt-6 overflow-hidden rounded-[2rem] bg-white shadow">
+      <BookHeader
+        open={open}
+        onToggle={onToggle}
+        bg="bg-leaf"
+        title={L('বিজ্ঞান ল্যাব', 'Science Lab')}
+        count={L(`${N(scored.length)}টি পরীক্ষা ব্যাখ্যা · ${N(home)}টি বাড়িতে`, `${scored.length} experiments explained · ${home} at home`)}
+        average={average}
+        points={right}
+        grade={average === null ? null : gradeFor(average)}
+      />
+      {open && (
+        <>
+          <div className="hidden grid-cols-[1fr_6rem_4rem_4rem] gap-2 border-b border-ink/10 px-4 py-2 text-sm font-bold text-ink/60 sm:grid">
+            <span>{L('পরীক্ষা', 'Experiment')}</span>
+            <span className="text-center">{L('প্রথমবারে ঠিক', 'First try')}</span>
+            <span className="text-center">{L('গ্রেড', 'Grade')}</span>
+            <span className="text-center">{L('বাড়িতে', 'At home')}</span>
+          </div>
+          <ul>
+            {rows.map(({ e, r }) => (
+              <li key={e.id} className="grid grid-cols-[1fr_auto_auto_auto] items-center gap-2 border-b border-ink/5 px-4 py-2 sm:grid-cols-[1fr_6rem_4rem_4rem]">
+                <Link to={`/science/${e.id}`} className="flex min-w-0 items-center gap-2 font-bold hover:underline">
+                  <FlaskConical size={18} className="shrink-0 text-leaf" /> <span className="min-w-0">{pick(e.title)}</span>
+                </Link>
+                <span className="text-center text-base">{r.of ? `${N(r.best ?? 0)}/${N(r.of)}` : '–'}</span>
+                <span className="flex justify-center">{r.of ? <GradeBadge grade={gradeFor((r.best ?? 0) / r.of)} size={30} /> : '–'}</span>
+                <span className="flex justify-center">{r.doneAt ? <House size={20} className="text-tiger" aria-label={L('বাড়িতে করা হয়েছে', 'Done at home')} /> : '–'}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </section>
+  )
+}
+
 function BookHeader({
   open,
   onToggle,

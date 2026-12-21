@@ -2,7 +2,9 @@ import { useT } from '../../i18n/useT'
 import { Grid, Note, useRange } from '../shell'
 import { BarList, ChartCard, ColumnChart, DataTable, LineChart, useFmt, type Col } from '../charts'
 import { bookName, bookShort, dateLabel, lessonName } from '../labels'
-import { kvCols, mapRows } from './util'
+import { kvCols, mapRows, type KV } from './util'
+import { infoById } from '../../content/science'
+import { simById } from '../../content/science/sims'
 
 type LessonRow = { id: string; name: string; book: string; opened: number; done: number }
 
@@ -25,6 +27,7 @@ export default function Learning() {
   // First-try accuracy per book, from every quiz answer in the period.
   const acc: Record<string, [number, number]> = {}
   for (const [id, [r, w]] of Object.entries(s.items ?? {})) {
+    if (id.startsWith('sci-')) continue
     const b = id.split(':')[0]
     acc[b] = [(acc[b]?.[0] ?? 0) + r, (acc[b]?.[1] ?? 0) + w]
   }
@@ -39,6 +42,32 @@ export default function Learning() {
     { key: 'done', label: L('শেষ', 'Finished'), value: (r) => r.done, num: true },
     { key: 'rate', label: L('শেষ করার হার', 'Finish rate'), value: (r) => (r.opened ? r.done / r.opened : 0), render: (r) => (r.opened ? f.pct(Math.min(1, r.done / r.opened)) : '–'), num: true },
   ]
+  // Science Lab: first-try answers per experiment and per question (item ids sci-<experimentId>:<n>, 0 is the prediction).
+  const sciTitle = (id: string) => {
+    const e = infoById(id)
+    return e ? `${pick(e.title)} (${L('শ্রেণি', 'Class')} ${f.digits(String(e.classNo))})` : id
+  }
+  const sciExp: Record<string, [number, number]> = {}
+  const sciQ: KV[] = []
+  for (const [id, [r, w]] of Object.entries(s.items ?? {})) {
+    const m = /^sci-(.+):(\d+)$/.exec(id)
+    if (!m) continue
+    sciExp[m[1]] = [(sciExp[m[1]]?.[0] ?? 0) + r, (sciExp[m[1]]?.[1] ?? 0) + w]
+    if (r + w >= 3) sciQ.push({ key: id, label: `${sciTitle(m[1])} · ${m[2] === '0' ? L('অনুমান', 'prediction') : L(`প্রশ্ন ${f.digits(m[2])}`, `question ${m[2]}`)}`, value: r / (r + w) })
+  }
+  const sciRows = Object.entries(sciExp).map(([id, [r, w]]) => ({ key: id, label: sciTitle(id), value: r / (r + w), note: L(`${f.digits(String(r + w))}টি উত্তর`, `${r + w} answers`) }))
+  const hardest = sciQ.sort((a, b) => a.value - b.value).slice(0, 10)
+  const sciPages: Record<string, number> = {}
+  for (const [p, n] of Object.entries(s.pages ?? {})) {
+    const parts = p.split('/').filter(Boolean)
+    if (parts[0] !== 'science' || !parts[1]) continue
+    const kind = parts[1] === 'sims' ? L('সিমুলেশন খোলা', 'Simulations opened') : parts[1] === 'notebook' ? L('ল্যাব খাতা খোলা', 'Notebook opened') : parts[1] === 'how' ? L('কীভাবে শেখাই', 'How we teach') : parts[2] === 'home' ? L('বাড়িতে করি খোলা', 'Try at home opened') : L('পরীক্ষা খোলা', 'Experiments opened')
+    sciPages[kind] = (sciPages[kind] ?? 0) + n
+  }
+  const simPages = mapRows(
+    Object.fromEntries(Object.entries(s.pages ?? {}).flatMap(([p, n]) => (p.startsWith('/science/sims/') ? [[p.slice(14), n]] : []))),
+    (id) => (simById(id) ? pick(simById(id)!.title) : id),
+  )
   const preschool = mapRows(Object.fromEntries(Object.entries(s.preschool ?? {}).map(([k, [rounds]]) => [k, rounds])))
 
   return (
@@ -95,6 +124,31 @@ export default function Learning() {
           csvName="preschool-rounds"
         >
           <BarList rows={preschool} />
+        </ChartCard>
+      </Grid>
+      <h3 className="mt-2 mb-2 text-base font-semibold">{L('বিজ্ঞান ল্যাব', 'Science Lab')}</h3>
+      <Grid>
+        <ChartCard title={L('বিজ্ঞান ল্যাবে যা খোলা হয়েছে', 'Science Lab use')} table={{ cols: kvCols(L('কী', 'What'), L('বার', 'Times')), rows: mapRows(sciPages) }} csvName="science-use">
+          <BarList rows={mapRows(sciPages)} />
+        </ChartCard>
+        <ChartCard
+          title={L('পরীক্ষা অনুযায়ী সঠিক উত্তর', 'Accuracy per experiment')}
+          subtitle={L('ব্যাখ্যার প্রশ্ন আর অনুমান, প্রথম চেষ্টা', 'Explain questions and predictions, first tries')}
+          table={{ cols: kvCols(L('পরীক্ষা', 'Experiment'), L('সঠিক', 'Right'), f.pct), rows: sciRows }}
+          csvName="science-accuracy"
+        >
+          <BarList rows={sciRows} format={f.pct} />
+        </ChartCard>
+        <ChartCard
+          title={L('সবচেয়ে কঠিন বিজ্ঞান প্রশ্ন', 'Hardest science questions')}
+          subtitle={L('অন্তত ৩টি উত্তর পাওয়া প্রশ্ন, কম সঠিক আগে', 'Questions with at least 3 answers, lowest first')}
+          table={{ cols: kvCols(L('প্রশ্ন', 'Question'), L('সঠিক', 'Right'), f.pct), rows: hardest }}
+          csvName="science-hardest"
+        >
+          <BarList rows={hardest} format={f.pct} />
+        </ChartCard>
+        <ChartCard title={L('সিমুলেশন', 'Simulations')} subtitle={L('কোনটি কতবার খোলা হয়েছে', 'Times each was opened')} table={{ cols: kvCols(L('সিমুলেশন', 'Simulation'), L('বার', 'Times')), rows: simPages }} csvName="science-sims">
+          <BarList rows={simPages} />
         </ChartCard>
       </Grid>
       <section className="admin-card mb-4 p-4">
