@@ -19,7 +19,7 @@ const games: { to: string; icon: LucideIcon; title: Bi; body: Bi }[] = [
 const ladderFacts: { icon: LucideIcon; text: Bi }[] = [
   { icon: TrendingUp, text: { bn: 'ধাপে ধাপে উপরে উঠি', en: 'Climb level by level' } },
   { icon: Layers, text: { bn: 'প্রতি শ্রেণিতে ২০ ধাপ', en: '20 levels per class' } },
-  { icon: Medal, text: { bn: '২০, ৪০, ৬০ ধাপে চ্যাম্পিয়ন', en: 'Champion at 20, 40, 60' } },
+  { icon: Medal, text: { bn: 'প্রতি ২০ ধাপ শেষে শ্রেণি চ্যাম্পিয়ন', en: 'Class champion every 20 levels' } },
 ]
 
 /** Tracks being built next (shown so families know what is coming). */
