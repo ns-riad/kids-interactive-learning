@@ -138,14 +138,14 @@ function ClassPicker({ value, onChange }: { value: ClassNo; onChange: (c: ClassN
 
 /** The corners of the site, most used first (the Science Lab ends the first row, so a locked tile does not lead); the live quiz (mostly for teachers) and the grown-ups' area come last. */
 const TILES = [
-  { to: '/achievements', art: 'art/achievements.webp', scrim: 'from-[#4a260a]/90 via-[#4a260a]/50 to-transparent', bn: 'অর্জন', en: 'Achievements', tint: 'bg-tiger/15 text-tiger' },
-  { to: '/quizzes', art: 'art/all-quizzes.webp', scrim: 'from-[#332259]/90 via-[#332259]/50 to-transparent', bn: 'সব কুইজ', en: 'All quizzes', tint: 'bg-grape/15 text-grape' },
-  { to: '/leaderboards', art: 'art/leaderboards.webp', scrim: 'from-[#47300d]/90 via-[#47300d]/50 to-transparent', bn: 'লিডারবোর্ড', en: 'Leaderboards', tint: 'bg-sun/30 text-tiger-deep' },
-  { to: '/science', feature: 'science', art: 'art/science-lab.webp', scrim: 'from-[#13382e]/90 via-[#13382e]/50 to-transparent', bn: 'বিজ্ঞান ল্যাব', en: 'Science Lab', tint: 'bg-leaf/15 text-leaf' },
-  { to: '/grades', art: 'art/gradebook.webp', scrim: 'from-[#3c1f0c]/90 via-[#3c1f0c]/50 to-transparent', bn: 'গ্রেডবুক', en: 'Gradebook', tint: 'bg-sky/15 text-sky-deep' },
-  { to: '/drawings', art: 'art/my-drawings.webp', scrim: 'from-[#3d1822]/90 via-[#3d1822]/50 to-transparent', bn: 'আমার আঁকা ছবি', en: 'My drawings', tint: 'bg-berry/15 text-berry' },
-  { to: '/play', art: 'art/live-quiz.webp', scrim: 'from-[#4f2a10]/90 via-[#4f2a10]/50 to-transparent', bn: 'লাইভ কুইজ', en: 'Live quiz', tint: 'bg-grape/15 text-grape-deep' },
-  { to: '/parents', art: 'art/parental-control.webp', scrim: 'from-[#1b294f]/90 via-[#1b294f]/50 to-transparent', bn: 'অভিভাবকের নিয়ন্ত্রণ', en: 'Parental Control', tint: 'bg-ink/10 text-ink/75' },
+  { to: '/achievements', art: 'art/achievements.webp', accent: 'text-[#8c4812]', bn: 'অর্জন', en: 'Achievements' },
+  { to: '/quizzes', art: 'art/all-quizzes.webp', accent: 'text-[#5638a8]', bn: 'সব কুইজ', en: 'All quizzes' },
+  { to: '/leaderboards', art: 'art/leaderboards.webp', accent: 'text-[#785112]', bn: 'লিডারবোর্ড', en: 'Leaderboards' },
+  { to: '/science', feature: 'science', art: 'art/science-lab.webp', accent: 'text-[#1d6346]', bn: 'বিজ্ঞান ল্যাব', en: 'Science Lab' },
+  { to: '/grades', art: 'art/gradebook.webp', accent: 'text-[#0f5c8a]', bn: 'গ্রেডবুক', en: 'Gradebook' },
+  { to: '/drawings', art: 'art/my-drawings.webp', accent: 'text-[#992944]', bn: 'আমার আঁকা ছবি', en: 'My drawings' },
+  { to: '/play', art: 'art/live-quiz.webp', accent: 'text-[#b24700]', bn: 'লাইভ কুইজ', en: 'Live quiz' },
+  { to: '/parents', art: 'art/parental-control.webp', accent: 'text-[#1e356b]', bn: 'অভিভাবকের নিয়ন্ত্রণ', en: 'Parental Control' },
 ] as const
 
 /** The creative zone as the big tile (two rows high), then eight square tiles. */
@@ -179,17 +179,21 @@ function HomeTiles() {
             whileHover={reduce ? undefined : { y: -4, scale: 1.04 }}
             whileTap={{ scale: 0.96 }}
             aria-label={locked ? `${L(tile.bn, tile.en)}: ${L('শীঘ্রই খুলবে', 'Opening soon')}` : undefined}
-            className={`home-tile relative flex flex-col items-center justify-end overflow-hidden rounded-3xl bg-white p-1.5 text-center shadow-[0_6px_0_rgba(0,0,0,0.08)] sm:rounded-[1.75rem] sm:p-2 ${locked ? 'bg-white/75' : ''}`}
+            className={`home-tile relative flex flex-col items-center overflow-hidden rounded-3xl bg-white text-center shadow-[0_6px_0_rgba(0,0,0,0.08)] sm:rounded-[1.75rem] ${locked ? 'bg-white/75' : ''}`}
           >
-            <img
-              src={`${import.meta.env.BASE_URL}${tile.art}`}
-              alt=""
-              width={512}
-              height={512}
-              className={`absolute inset-x-2 top-1.5 bottom-7 h-[calc(100%-2.125rem)] w-[calc(100%-1rem)] object-contain object-top ${locked ? 'opacity-55 saturate-50' : ''}`}
-            />
-            <span className={`pointer-events-none absolute inset-x-0 bottom-0 h-9 bg-gradient-to-t ${tile.scrim}`} aria-hidden />
-            <span className="home-tile-label relative z-10 line-clamp-1 font-extrabold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)]">{L(tile.bn, tile.en)}</span>
+            <span className="flex min-h-0 w-full flex-1 items-center justify-center px-2 pt-1.5 pb-1">
+              <img
+                src={`${import.meta.env.BASE_URL}${tile.art}`}
+                alt=""
+                width={512}
+                height={512}
+                className={`h-full w-full object-contain ${locked ? 'opacity-55 saturate-50' : ''}`}
+              />
+            </span>
+            <span className={`h-[2px] w-4/5 shrink-0 bg-gradient-to-r from-transparent via-current to-transparent opacity-45 ${tile.accent}`} aria-hidden />
+            <span className={`home-tile-label line-clamp-1 w-full shrink-0 px-1.5 py-1 font-extrabold sm:py-1.5 ${tile.accent} ${locked ? 'opacity-60' : ''}`}>
+              {L(tile.bn, tile.en)}
+            </span>
             {locked && (
               <span className="absolute top-2 right-2 z-10 flex size-6 items-center justify-center rounded-full bg-ink/80 text-white shadow-sm" title={L('শীঘ্রই খুলবে', 'Opening soon')}>
                 <Lock size={13} strokeWidth={2.5} />

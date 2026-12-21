@@ -56,7 +56,7 @@
     grid-auto-rows: var(--tile);
   }
   .home-tiles > .home-creative { aspect-ratio: auto; }
-  .home-tile { padding: clamp(0.3rem, calc(var(--tile) / 16), 0.6rem); gap: clamp(0.2rem, calc(var(--tile) / 24), 0.4rem); }
+  .home-tile { padding: 0; gap: 0; }
   .home-tile-icon { width: auto; height: calc(var(--tile) * 0.42); }
   .home-tile-label { font-size: clamp(0.78rem, calc(var(--tile) / 8.5), 1.1rem); }
 
