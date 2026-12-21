@@ -5,9 +5,14 @@ import { Page } from '../../components/Page'
 import { PHET_CREDIT_BN, phetUrl, simById, simKey, type PhetSim } from '../../content/science/sims'
 import { useT } from '../../i18n/useT'
 import { useStore } from '../../lib/progress/ProgressContext'
+import { Circuit } from '../sims/Circuit'
 import { FloatSink } from '../sims/FloatSink'
+import { Germination } from '../sims/Germination'
+import { HeatWater } from '../sims/HeatWater'
+import { Magnets } from '../sims/Magnets'
+import { Shadows } from '../sims/Shadows'
 
-const OWN: Record<string, () => JSX.Element> = { 'float-sink': FloatSink }
+const OWN: Record<string, () => JSX.Element> = { 'float-sink': FloatSink, circuit: Circuit, shadows: Shadows, magnets: Magnets, 'heat-water': HeatWater, germination: Germination }
 
 /** One simulation: "try this" prompts, then our own simulator, or a PhET simulation in a frame with its credit. */
 export function SimPage({ id }: { id: string }) {

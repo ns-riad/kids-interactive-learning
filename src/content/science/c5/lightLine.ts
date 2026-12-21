@@ -5,6 +5,7 @@ export const lightLine: Experiment = {
   id: 'c5-sci-light-line',
   classNo: 5,
   source: { bookId: 'c5-science', page: 56 },
+  sim: 'shadows',
   title: b('আলো চলার পথ পর্যবেক্ষণ', 'Light travels in straight lines'),
   question: b('আলো কি বাঁকা পথে চলতে পারে?', 'Can light travel along a bent path?'),
   materials: [b('একটি মোমবাতি (শিক্ষক জ্বালাবেন)', 'A candle (the teacher lights it)'), b('মাঝখানে একই মাপের ছিদ্রসহ তিনটি শক্ত কাগজ', 'Three stiff cards with a same-sized hole in the middle')],

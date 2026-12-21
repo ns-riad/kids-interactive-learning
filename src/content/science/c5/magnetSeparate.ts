@@ -5,6 +5,7 @@ export const magnetSeparate: Experiment = {
   id: 'c5-sci-magnet-separate',
   classNo: 5,
   source: { bookId: 'c5-science', page: 44 },
+  sim: 'magnets',
   title: b('মিশ্রণের উপাদান পৃথক করা', 'Separate sand and iron filings'),
   question: b('বালু আর লোহার গুঁড়া মিশে গেলে কীভাবে আলাদা করব?', 'If sand and iron filings get mixed, how can we separate them?'),
   materials: [b('বালু ও লোহার গুঁড়ার মিশ্রণ', 'A mixture of sand and iron filings'), b('একটি চুম্বক ও একটি পলিথিনের ব্যাগ', 'A magnet and a polythene bag'), b('দুটি সাদা কাগজ', 'Two sheets of white paper')],

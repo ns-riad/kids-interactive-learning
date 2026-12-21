@@ -5,6 +5,7 @@ export const condensation: Experiment = {
   id: 'c4-sci-condensation',
   classNo: 4,
   source: { bookId: 'c4-science', page: 120 },
+  sim: 'heat-water',
   title: b('জলীয় বাষ্প থেকে পানি তৈরি', 'Water from water vapour'),
   question: b('বৃষ্টি হয় কীভাবে?', 'How does rain form?'),
   materials: [b('একটি স্বচ্ছ কাচের গ্লাস', 'A clear glass'), b('গরম পানি', 'Hot water'), b('কয়েক টুকরা বরফ', 'A few pieces of ice'), b('একটি স্টিলের প্লেট', 'A steel plate')],

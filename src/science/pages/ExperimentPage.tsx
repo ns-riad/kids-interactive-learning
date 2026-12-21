@@ -1,11 +1,30 @@
 import { motion, useReducedMotion } from 'framer-motion'
-import { ArrowRight, BookOpen, ChevronLeft, ChevronRight, CircleCheck, FlaskConical, House, Lightbulb, Package, RotateCcw, ShieldCheck, Star, Users, Volume2 } from 'lucide-react'
+import {
+  ArrowRight,
+  BookOpen,
+  ChevronLeft,
+  ChevronRight,
+  CircleCheck,
+  FlaskConical,
+  House,
+  Lightbulb,
+  Package,
+  RotateCcw,
+  ShieldCheck,
+  SlidersHorizontal,
+  Sparkles,
+  Sprout,
+  Star,
+  Users,
+  Volume2,
+} from 'lucide-react'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { Page } from '../../components/Page'
 import { PageLoading } from '../../components/PageGuard'
 import { shuffle } from '../../components/Quiz'
 import { doneKey, infoById, lessonOf, loadClass } from '../../content/science'
+import { simById } from '../../content/science/sims'
 import type { Experiment, SciQuestion } from '../../content/science/types'
 import { useT } from '../../i18n/useT'
 import { useKid, useStore } from '../../lib/progress/ProgressContext'
@@ -26,9 +45,10 @@ export function ExperimentPage({ id }: { id: string }) {
   if (!info) return <Navigate to="/science" replace />
   const exp = list?.find((e) => e.id === id)
   const next = list && exp ? list[list.indexOf(exp) + 1] : undefined
+  const extras = list && exp ? list.filter((e) => e.extraOf === exp.id) : []
   return (
     <Page title={pick(info.title)} backTo={`/science?class=${info.classNo}`}>
-      {exp ? <Body exp={exp} next={next} /> : <PageLoading />}
+      {exp ? <Body exp={exp} next={next} extras={extras} /> : <PageLoading />}
     </Page>
   )
 }
@@ -52,7 +72,7 @@ function useOrder(q: SciQuestion) {
   return useMemo(() => shuffle(q.choices.map((_, i) => i)), [q])
 }
 
-function Body({ exp, next }: { exp: Experiment; next?: Experiment }) {
+function Body({ exp, next, extras }: { exp: Experiment; next?: Experiment; extras: Experiment[] }) {
   const { L, N, pick, lang } = useT()
   const store = useStore()
   const kid = useKid()
@@ -62,7 +82,10 @@ function Body({ exp, next }: { exp: Experiment; next?: Experiment }) {
   const [step, setStep] = useState(0)
   const [watched, setWatched] = useState(false)
   const order = useOrder(exp.predict)
-  const lesson = lessonOf({ bookId: exp.source!.bookId, page: exp.source!.page })
+  const where = exp.source ?? exp.near!
+  const lesson = lessonOf(where)
+  const parent = exp.extraOf ? infoById(exp.extraOf) : undefined
+  const sim = exp.sim ? simById(exp.sim) : undefined
   const last = exp.steps.length - 1
   const Scene = scenes[exp.scene]
   const canWatch = guess !== null || seenBefore
@@ -94,15 +117,25 @@ function Body({ exp, next }: { exp: Experiment; next?: Experiment }) {
             <FlaskConical size={18} />
             {L('বিজ্ঞান ল্যাব', 'Science Lab')}
           </Link>
-          {exp.source && (
-            <Link to={`/book/${exp.source.bookId}/page/${exp.source.page}`} className="lift inline-flex min-h-11 items-center gap-2 rounded-full bg-white/20 px-4 text-base font-bold">
-              <BookOpen size={18} />
-              {lesson
-                ? L(`বই: অধ্যায় ${N(lesson.no)}, পৃষ্ঠা ${N(exp.source.page)}`, `Book: chapter ${lesson.no}, page ${exp.source.page}`)
-                : L(`বইয়ের পৃষ্ঠা ${N(exp.source.page)}`, `Book page ${exp.source.page}`)}
-            </Link>
-          )}
+          <Link to={`/book/${where.bookId}/page/${where.page}`} className="lift inline-flex min-h-11 items-center gap-2 rounded-full bg-white/20 px-4 text-base font-bold">
+            <BookOpen size={18} />
+            {lesson ? L(`বই: অধ্যায় ${N(lesson.no)}, পৃষ্ঠা ${N(where.page)}`, `Book: chapter ${lesson.no}, page ${where.page}`) : L(`বইয়ের পৃষ্ঠা ${N(where.page)}`, `Book page ${where.page}`)}
+          </Link>
         </div>
+        {!exp.source && (
+          <p className="mt-3 flex flex-wrap items-center gap-2 text-base font-bold">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-sun px-3 py-1 text-ink">
+              <Sparkles size={16} /> {L('বাড়তি পরীক্ষা', 'Extra experiment')}
+            </span>
+            {parent ? (
+              <Link to={`/science/${parent.id}`} className="underline decoration-white/50 underline-offset-4 hover:decoration-white">
+                {L(`বইয়ের পরীক্ষা থেকে: ${parent.title.bn}`, `Grows from the book experiment: ${parent.title.en}`)}
+              </Link>
+            ) : (
+              <span>{L('বইয়ে নেই, কিন্তু বইয়ের এই পাঠের সাথে মেলে।', 'Not in the book, but it goes with this lesson.')}</span>
+            )}
+          </p>
+        )}
       </section>
 
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -226,6 +259,36 @@ function Body({ exp, next }: { exp: Experiment; next?: Experiment }) {
           <p className="mt-2 text-base text-ink/60">{L('পরীক্ষাটি শেষ পর্যন্ত দেখলে প্রশ্নগুলো খুলবে।', 'Watch the experiment to the end to open the questions.')}</p>
         )}
       </Card>
+
+      {sim && (
+        <Link to={`/science/sims/${sim.id}`} className="lift mt-4 flex items-center gap-3 rounded-[2rem] bg-gradient-to-r from-grape to-sky p-4 text-white shadow-[0_6px_0_rgba(0,0,0,0.08)] sm:p-5">
+          <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-white/20">
+            <SlidersHorizontal size={26} />
+          </span>
+          <span className="flex-1">
+            <span className="block text-lg font-extrabold sm:text-xl">{L('সিমুলেটরে নিজে করে দেখো', 'Try it yourself in the simulator')}</span>
+            <span className="block text-base opacity-90">
+              {pick(sim.title)} · {pick(sim.blurb)}
+            </span>
+          </span>
+          <ArrowRight size={24} className="shrink-0" />
+        </Link>
+      )}
+
+      {extras.length > 0 && (
+        <section className="mt-4 rounded-[2rem] bg-white p-4 shadow-[0_6px_0_rgba(0,0,0,0.06)] sm:p-5">
+          <h2 className="flex items-center gap-2 text-lg font-extrabold">
+            <Sprout size={20} className="text-leaf" /> {L('আরও মজার পরীক্ষা', 'More fun from this experiment')}
+          </h2>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {extras.map((x) => (
+              <Link key={x.id} to={`/science/${x.id}`} className="lift inline-flex min-h-11 items-center gap-2 rounded-full bg-sun/30 px-4 text-base font-bold">
+                <Sparkles size={16} className="text-tiger" /> {pick(x.title)}
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       <p className="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-center text-base text-ink/55">
         <span className="flex items-center gap-1.5">

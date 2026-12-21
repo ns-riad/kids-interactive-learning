@@ -5,6 +5,7 @@ export const germination: Experiment = {
   id: 'c4-sci-germination',
   classNo: 4,
   source: { bookId: 'c4-science', page: 1 },
+  sim: 'germination',
   title: b('বীজের অঙ্কুরোদ্গম পরীক্ষা', 'Seed germination test'),
   question: b('একটি বীজ থেকে চারা গজাতে কী কী লাগে?', 'What does a seed need to sprout into a seedling?'),
   materials: [b('তিনটি ছোলা বীজ', 'Three chickpea seeds'), b('একটি কাঠি ও সুতা', 'A stick and thread'), b('একটি স্বচ্ছ গ্লাস বা বিকার ও পানি', 'A clear glass or beaker and water')],

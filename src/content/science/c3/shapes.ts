@@ -5,6 +5,7 @@ export const shapes: Experiment = {
   id: 'c3-sci-shapes',
   classNo: 3,
   source: { bookId: 'c3-science', page: 44 },
+  sim: 'heat-water',
   title: b('ইরেজার ও পানির আকৃতি পরীক্ষা', 'Shape of an eraser and of water'),
   question: b('পাত্র বদলালে কোন জিনিসের আকৃতি বদলায়, আর কোনটির বদলায় না?', 'When we change the container, which things change shape and which do not?'),
   materials: [b('একটি ইরেজার', 'An eraser'), b('পানি', 'Water'), b('ভিন্ন আকৃতির একটি বাটি ও একটি গ্লাস', 'A bowl and a glass of different shapes')],

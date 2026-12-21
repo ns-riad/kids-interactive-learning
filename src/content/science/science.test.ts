@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { scenes } from '../../science/scenes'
 import { SCIENCE_CLASSES, catalogue, lessonOf, loadClass } from '.'
+import { simById } from './sims'
 import type { Experiment } from './types'
 
 const all = async () => (await Promise.all(SCIENCE_CLASSES.map((c) => loadClass(c)))).flat()
@@ -17,16 +18,26 @@ function texts(e: Experiment): string[] {
 }
 
 describe('Science corner content', () => {
-  it('has six book experiments per class that match the catalogue', async () => {
+  it('has six book experiments and three extra experiments per class that match the catalogue', async () => {
     const list = await all()
     expect(list.map((e) => e.id)).toEqual(catalogue.map((e) => e.id))
-    for (const c of SCIENCE_CLASSES) expect(list.filter((e) => e.classNo === c)).toHaveLength(6)
+    for (const c of SCIENCE_CLASSES) {
+      expect(list.filter((e) => e.classNo === c && e.source)).toHaveLength(6)
+      expect(list.filter((e) => e.classNo === c && !e.source)).toHaveLength(3)
+    }
     for (const e of list) {
       const info = catalogue.find((x) => x.id === e.id)!
       expect(e.classNo).toBe(info.classNo)
       expect(e.title).toEqual(info.title)
-      expect(e.source).toEqual({ bookId: info.bookId, page: info.page })
+      expect(e.source ?? e.near, e.id).toEqual({ bookId: info.bookId, page: info.page })
+      expect(!!info.extra, e.id).toBe(!e.source)
       expect(lessonOf(info), e.id).toBeDefined()
+      if (e.extraOf)
+        expect(
+          catalogue.find((x) => x.id === e.extraOf && !x.extra),
+          e.id,
+        ).toBeDefined()
+      if (e.sim) expect(simById(e.sim), e.id).toBeDefined()
     }
   })
 

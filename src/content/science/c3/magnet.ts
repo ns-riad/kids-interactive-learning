@@ -5,6 +5,7 @@ export const magnet: Experiment = {
   id: 'c3-sci-magnet',
   classNo: 3,
   source: { bookId: 'c3-science', page: 51 },
+  sim: 'magnets',
   title: b('বিভিন্ন পদার্থের প্রতি চুম্বকের আচরণ', 'What does a magnet pull?'),
   question: b('চুম্বক কি সব জিনিসকেই কাছে টানে?', 'Does a magnet pull every kind of thing?'),
   materials: [b('একটি চুম্বক', 'A magnet'), b('সেফটি পিন, কাগজ, প্লাস্টিকের মগ', 'A safety pin, paper, a plastic mug'), b('লোহার নাট-বল্টু, জানালার গ্রিল', 'An iron nut and bolt, a window grill')],

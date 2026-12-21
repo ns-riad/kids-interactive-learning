@@ -5,6 +5,7 @@ export const bulb: Experiment = {
   id: 'c5-sci-bulb',
   classNo: 5,
   source: { bookId: 'c5-science', page: 51 },
+  sim: 'circuit',
   title: b('শক্তির রূপান্তরের পরীক্ষা', 'Battery, wire and bulb'),
   question: b('টর্চের ব্যাটারির শক্তি কীভাবে আলো হয়ে যায়?', 'How does the energy in a torch cell become light?'),
   materials: [b('একটি টর্চলাইটের ব্যাটারি', 'A torch cell'), b('দুটি বৈদ্যুতিক তার', 'Two electric wires'), b('একটি ছোটো টর্চের বাল্ব', 'A small torch bulb')],

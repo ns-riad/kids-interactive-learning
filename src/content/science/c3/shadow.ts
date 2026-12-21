@@ -5,6 +5,7 @@ export const shadow: Experiment = {
   id: 'c3-sci-shadow',
   classNo: 3,
   source: { bookId: 'c3-science', page: 116 },
+  sim: 'shadows',
   title: b('ছায়া পর্যবেক্ষণ', 'Shadow of a stick through the day'),
   question: b('সূর্যের অবস্থান বদলালে লাঠির ছায়ার দৈর্ঘ্য ও দিক কীভাবে বদলায়?', 'As the Sun moves across the sky, how do the length and direction of a stick’s shadow change?'),
   materials: [b('লম্বা একটি লাঠি', 'A long stick'), b('মাপার ফিতা', 'A measuring tape'), b('খাতা ও পেনসিল', 'A notebook and pencil')],

@@ -192,8 +192,8 @@ experiment, and the source page linked from the experiment.
 | [x] 1 | Content model, `#/science`, the 5E page with Watch (step animations) and Explain questions for 6 book experiments per class | 18 experiments watchable on a phone in both languages |
 | [ ] 2 | Try at home: steps, safety, the later "what happened?" record, notebook | A home experiment recorded and shown in the notebook |
 | [x] 3a | Simulations shelf (section 13): 12 PhET simulations in a frame with their credit, Bangla where translated; the first own simulator, Float or sink | Every class has simulations; the PhET credit sits under each frame |
-| [ ] 3b | More own simulators in the PhET style (section 13): circuit, shadows and light, magnets, states of water, plant growth | Children run 5 own simulators with fair-test questions; axe-core clean |
-| [ ] 4 | Extra fun experiments (3 per class), links from the textbook lessons | Extra experiments reachable from the book and the corner |
+| [x] 3b | More own simulators in the PhET style (section 13): circuit, shadows and light, magnets, states of water, plant growth | Children run 5 own simulators with fair-test questions; axe-core clean |
+| [x] 4 | Extra fun experiments (3 per class), links from the textbook lessons | Extra experiments reachable from the book and the corner |
 | [ ] 5 | Science branch in the rating (section 8), achievements, gradebook, admin card, method page | Rating moves with science answers; tests and rules tests pass |
 | [ ] 6 | Remaining lab models and the rest of the inventory | Every inventoried experiment has at least Watch and Explain |
 
@@ -294,7 +294,29 @@ first step; the bench can still come later inside our own simulators.
   the two PhET references and the credits.
 - Progress: `sci:sim:<id>` in `KidProgress.completed` (own: the challenge met; PhET: started).
 
-**Next own simulators (3b)**, one per book topic that PhET does not cover in Bangla or at this age: a simple
-circuit with a switch and conductors (Class 5), light and shadows with a torch and a card (Class 3), magnets and
-materials (Class 3), heating and cooling water with a time slider (Class 4), seed germination conditions as a
-time-lapse (Class 4).
+**Own simulators, phase 3b (built 2026-12-20)**, one per book topic that PhET does not cover in Bangla or at this
+age. Each has a pure, tested model in `src/science/sims/*Model.ts` (tests in `models.test.ts`), shared controls in
+`src/science/sims/ui.tsx`, a "What we found" record or graph, and a challenge that marks `sci:sim:<id>`:
+
+| Id | Classes | Model | Challenge |
+|---|---|---|---|
+| `circuit` | 5 | 1 or 2 cells of 1.5 V, 1 or 2 bulbs of 3 ohms in series, a switch and 8 things in a gap; I = V / R, brightness from I squared R; pencil lead dims | Test all 8 things and sort conductors from insulators |
+| `shadows` | 3, 5 | Torch, cut-out cat and wall; shadow height = object x wall distance / object distance; opaque, translucent, transparent | Make the shadow exactly twice as tall (the cat halfway) |
+| `magnets` | 3, 5 | Pull = strength / distance squared against the table's grip, small and big magnet, 8 materials (aluminium is not pulled); two bar magnets with a flip | Sort all 8 things into magnetic and not magnetic |
+| `heat-water` | 3, 4 | Energy units: ice from -10 degrees, flat at 0 while melting and at 100 while boiling, room loss toward 25; stove off, low, high; lid with condensation; live temperature graph | Take the ice all the way to boiling |
+| `germination` | 4 | Four pots with water, air (a sealed jar) and warmth (the fridge); a day slider and a played week; a seed sprouts only with all three | Fair tests (pots differing in one thing) that show all three are needed |
+
+## 14. Extra fun experiments, phase 4 (2026-12-20)
+
+Nine experiments not in the books, three per class, listed in [science-inventory.md](science-inventory.md#phase-4-three-extra-experiments-per-class).
+Each has `source: null`, `near: {bookId, page}` (the lesson it goes with), `extraOf` (the book experiment it grows
+from, where there is one) and, where it fits, `sim` (an own simulator). The catalogue marks them `extra: true`.
+New scenes are in `src/science/scenes/extras.tsx`: `xFloat`, `dissolve` (two modes), `puppets`, `egg`, `drying`,
+`stringPhone`, `conductors`, `erosion`.
+
+- `#/science`: book experiments first, then an "Extra fun experiments" section per class.
+- Experiment page: an "Extra experiment" chip and a "Grows from" link on extras; a "More fun from this experiment"
+  row on book experiments; a "Try it yourself in the simulator" card wherever `sim` is set (8 book experiments and
+  4 extras).
+- Textbook lessons: `experimentsForLesson` finds the extras by their `near` page, so a lesson lists both.
+

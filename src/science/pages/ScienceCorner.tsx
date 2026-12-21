@@ -1,8 +1,9 @@
 import { motion, useReducedMotion } from 'framer-motion'
-import { BookOpen, CircleCheck, Eye, FlaskConical, GraduationCap, MonitorPlay, SlidersHorizontal } from 'lucide-react'
+import { BookOpen, CircleCheck, Eye, FlaskConical, Sparkles, GraduationCap, MonitorPlay, SlidersHorizontal } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Page } from '../../components/Page'
 import { SCIENCE_CLASSES, catalogue, doneKey, lessonOf, type ScienceClass } from '../../content/science'
+import type { ExperimentInfo } from '../../content/science/types'
 import { simKey, simsForClass } from '../../content/science/sims'
 import { useT } from '../../i18n/useT'
 import { useKid, useProfile } from '../../lib/progress/ProgressContext'
@@ -30,6 +31,42 @@ export function ScienceCorner() {
   const list = catalogue.filter((e) => e.classNo === classNo)
   const done = (key: string) => !!kid?.completed[key]
   const watched = list.filter((e) => done(doneKey.watched(e.id))).length
+  const book = list.filter((e) => !e.extra)
+  const extra = list.filter((e) => e.extra)
+
+  const card = (e: ExperimentInfo, i: number) => {
+    const lesson = lessonOf(e)
+    const seen = done(doneKey.watched(e.id))
+    const explained = done(doneKey.explained(e.id))
+    return (
+      <motion.div key={e.id} initial={reduce ? false : { y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: i * 0.05 }} whileHover={reduce ? undefined : { y: -4 }}>
+        <Link to={`/science/${e.id}`} className="flex h-full items-start gap-3 rounded-[2rem] bg-white p-4 shadow-[0_6px_0_rgba(0,0,0,0.08)]">
+          <span className={`flex size-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br text-white ${e.extra ? 'from-sun to-tiger' : 'from-leaf to-sky'}`}>
+            {e.extra ? <Sparkles size={28} /> : <FlaskConical size={28} />}
+          </span>
+          <span className="flex min-w-0 flex-1 flex-col gap-1">
+            <span className="text-xl leading-snug font-extrabold">{pick(e.title)}</span>
+            {lesson && (
+              <span className="flex items-center gap-1.5 text-sm text-ink/60">
+                <BookOpen size={16} className="shrink-0" />
+                {e.extra
+                  ? L(`বইয়ের সাথে: অধ্যায় ${N(lesson.no)}, ${lesson.title.bn}`, `Goes with chapter ${lesson.no}: ${lesson.title.en}`)
+                  : L(`অধ্যায় ${N(lesson.no)}: ${lesson.title.bn} · পৃষ্ঠা ${N(e.page)}`, `Chapter ${lesson.no}: ${lesson.title.en} · page ${e.page}`)}
+              </span>
+            )}
+            <span className="mt-1 flex flex-wrap gap-2 text-sm font-bold">
+              <span className={`flex items-center gap-1 rounded-full px-2.5 py-1 ${seen ? 'bg-sky/15 text-sky-deep' : 'bg-cream text-ink/50'}`}>
+                <Eye size={16} /> {L('দেখা', 'Watched')}
+              </span>
+              <span className={`flex items-center gap-1 rounded-full px-2.5 py-1 ${explained ? 'bg-leaf/15 text-leaf-deep' : 'bg-cream text-ink/50'}`}>
+                <CircleCheck size={16} /> {L('ব্যাখ্যা', 'Explained')}
+              </span>
+            </span>
+          </span>
+        </Link>
+      </motion.div>
+    )
+  }
 
   return (
     <Page title={L('বিজ্ঞান ল্যাব', 'Science Lab')} backTo="/">
@@ -58,39 +95,20 @@ export function ScienceCorner() {
 
       <p className="mt-3 text-base font-bold text-ink/60">{L(`${N(list.length)}টি পরীক্ষার ${N(watched)}টি দেখা হয়েছে`, `${watched} of ${list.length} experiments watched`)}</p>
 
-      <div className="mt-3 grid gap-4 pb-6 sm:grid-cols-2">
-        {list.map((e, i) => {
-          const lesson = lessonOf(e)
-          const seen = done(doneKey.watched(e.id))
-          const explained = done(doneKey.explained(e.id))
-          return (
-            <motion.div key={e.id} initial={reduce ? false : { y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: i * 0.05 }} whileHover={reduce ? undefined : { y: -4 }}>
-              <Link to={`/science/${e.id}`} className="flex h-full items-start gap-3 rounded-[2rem] bg-white p-4 shadow-[0_6px_0_rgba(0,0,0,0.08)]">
-                <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-leaf to-sky text-white">
-                  <FlaskConical size={28} />
-                </span>
-                <span className="flex min-w-0 flex-1 flex-col gap-1">
-                  <span className="text-xl leading-snug font-extrabold">{pick(e.title)}</span>
-                  {lesson && (
-                    <span className="flex items-center gap-1.5 text-sm text-ink/60">
-                      <BookOpen size={16} className="shrink-0" />
-                      {L(`অধ্যায় ${N(lesson.no)}: ${lesson.title.bn} · পৃষ্ঠা ${N(e.page)}`, `Chapter ${lesson.no}: ${lesson.title.en} · page ${e.page}`)}
-                    </span>
-                  )}
-                  <span className="mt-1 flex flex-wrap gap-2 text-sm font-bold">
-                    <span className={`flex items-center gap-1 rounded-full px-2.5 py-1 ${seen ? 'bg-sky/15 text-sky-deep' : 'bg-cream text-ink/50'}`}>
-                      <Eye size={16} /> {L('দেখা', 'Watched')}
-                    </span>
-                    <span className={`flex items-center gap-1 rounded-full px-2.5 py-1 ${explained ? 'bg-leaf/15 text-leaf-deep' : 'bg-cream text-ink/50'}`}>
-                      <CircleCheck size={16} /> {L('ব্যাখ্যা', 'Explained')}
-                    </span>
-                  </span>
-                </span>
-              </Link>
-            </motion.div>
-          )
-        })}
-      </div>
+      <div className="mt-3 grid gap-4 pb-6 sm:grid-cols-2">{book.map(card)}</div>
+
+      {/* Extra fun experiments: not in the books, each growing from a book experiment or lesson. */}
+      {extra.length > 0 && (
+        <>
+          <h2 className="mt-2 flex items-center gap-2 text-2xl font-extrabold">
+            <Sparkles size={24} className="shrink-0 text-tiger" /> {L('বাড়তি মজার পরীক্ষা', 'Extra fun experiments')}
+          </h2>
+          <p className="mt-1 text-base text-ink/60">
+            {L('বইয়ে নেই, কিন্তু বইয়ের পরীক্ষা থেকেই এসেছে। বাড়িতে সহজ জিনিস দিয়ে করা যায়।', 'Not in the books, but they grow from the book experiments. Easy to do at home with simple things.')}
+          </p>
+          <div className="mt-3 grid gap-4 pb-6 sm:grid-cols-2">{extra.map(card)}</div>
+        </>
+      )}
 
       {/* Simulations: our own simulators first, then PhET's, for this class. */}
       <h2 className="mt-2 flex items-center gap-2 text-2xl font-extrabold">

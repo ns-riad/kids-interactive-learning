@@ -172,6 +172,8 @@ its first lab models (float, circuit, light, magnet, growth).
 
 ## Phase 4: three extra experiments per class
 
+Built 2026-12-20 (see section 14 of [science-corner.md](science-corner.md)).
+
 Not in the books; each grows from a book experiment (`extraOf`) and uses things found in any Bangladeshi home.
 
 | Class | Id | Experiment | Materials | What it shows | Safety | Grows from | Lab |

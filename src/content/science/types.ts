@@ -18,6 +18,12 @@ export type Experiment = {
   classNo: 3 | 4 | 5
   /** The book page it comes from (printed page), or null for an extra experiment. */
   source: { bookId: BookId; page: number } | null
+  /** An extra experiment (phase 4): the book experiment it grows from, if there is one. */
+  extraOf?: string
+  /** An extra experiment: the book page whose lesson links to it. */
+  near?: { bookId: BookId; page: number }
+  /** A simulator in the Science Lab (src/content/science/sims.ts) where the child can try it themselves. */
+  sim?: string
   title: Bi
   /** Engage: the question the experiment answers. */
   question: Bi
@@ -36,4 +42,10 @@ export type Experiment = {
 }
 
 /** The light catalogue entry every page can import without loading the experiments. */
-export type ExperimentInfo = Pick<Experiment, 'id' | 'classNo' | 'title'> & { bookId: BookId; page: number }
+export type ExperimentInfo = Pick<Experiment, 'id' | 'classNo' | 'title'> & {
+  /** The book page: its source, or for an extra experiment the page that links to it. */
+  bookId: BookId
+  page: number
+  /** An extra experiment, not in the book. */
+  extra?: true
+}
