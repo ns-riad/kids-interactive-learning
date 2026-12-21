@@ -12,7 +12,6 @@ import {
   RotateCcw,
   ShieldCheck,
   SlidersHorizontal,
-  Sparkles,
   Sprout,
   Star,
   Users,
@@ -125,7 +124,7 @@ function Body({ exp, next, extras }: { exp: Experiment; next?: Experiment; extra
         {!exp.source && (
           <p className="mt-3 flex flex-wrap items-center gap-2 text-base font-bold">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-sun px-3 py-1 text-ink">
-              <Sparkles size={16} /> {L('বাড়তি পরীক্ষা', 'Extra experiment')}
+              <Sprout size={16} /> {L('বাড়তি পরীক্ষা', 'Extra experiment')}
             </span>
             {parent ? (
               <Link to={`/science/${parent.id}`} className="underline decoration-white/50 underline-offset-4 hover:decoration-white">
@@ -283,7 +282,7 @@ function Body({ exp, next, extras }: { exp: Experiment; next?: Experiment; extra
           <div className="mt-2 flex flex-wrap gap-2">
             {extras.map((x) => (
               <Link key={x.id} to={`/science/${x.id}`} className="lift inline-flex min-h-11 items-center gap-2 rounded-full bg-sun/30 px-4 text-base font-bold">
-                <Sparkles size={16} className="text-tiger" /> {pick(x.title)}
+                <Sprout size={16} className="text-tiger" /> {pick(x.title)}
               </Link>
             ))}
           </div>

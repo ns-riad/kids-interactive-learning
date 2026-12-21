@@ -3,7 +3,7 @@
  * so a few lines become a butterfly, a snowflake or a kaleidoscope.
  */
 import { motion } from 'framer-motion'
-import { Download, Eraser, RotateCcw, Sparkles } from 'lucide-react'
+import { Download, Eraser, RotateCcw, Rainbow } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Page } from '../../components/Page'
 import { useT } from '../../i18n/useT'
@@ -201,7 +201,7 @@ export function FreeMirror() {
                 style={{ background: 'conic-gradient(#e0526b, #ffcf4a, #3bb273, #4aa8ff, #8e6cf0, #e0526b)' }}
                 aria-label={L('রংধনু', 'Rainbow')}
               >
-                <Sparkles size={20} />
+                <Rainbow size={20} />
               </motion.button>
             </div>
             <div className="grid grid-cols-6 gap-1.5 lg:grid-cols-3 lg:gap-2">

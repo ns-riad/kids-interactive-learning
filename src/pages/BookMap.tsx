@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, CircleHelp, ClipboardList, Lock, Sparkles, Star } from 'lucide-react'
+import { ArrowRight, BookOpen, CircleHelp, ClipboardList, Lock, Star } from 'lucide-react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { Fragment, useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
@@ -125,11 +125,7 @@ export function BookMap() {
                       <span className="truncate text-xl font-bold">{pick(l.title)}</span>
                       <span className="flex items-center gap-2 text-sm text-ink/55">
                         {L('পৃষ্ঠা', 'Page')} {N(l.pages[0])}
-                        {l.content && (
-                          <span className="flex items-center gap-1 rounded-full bg-grape/10 px-2 text-grape">
-                            <Sparkles size={13} /> {L('খেলা ও কুইজ', 'Games & quiz')}
-                          </span>
-                        )}
+                        {l.content && <span className="rounded-full bg-grape/10 px-2 text-grape">{L('খেলা ও কুইজ', 'Games & quiz')}</span>}
                       </span>
                       {m !== null && m > 0 && (
                         <span className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-cream">

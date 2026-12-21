@@ -38,13 +38,13 @@ import {
   Search,
   Settings2,
   SlidersHorizontal,
-  Sparkles,
   Star,
   TextCursorInput,
   ToggleLeft,
   Trash2,
   Undo2,
   Volume2,
+  Wand,
   X,
   type LucideIcon,
 } from 'lucide-react'
@@ -476,7 +476,7 @@ function EditorInner({ initial, isNew }: { initial: QuizDoc; isNew: boolean }) {
               <LayoutTemplate size={20} className="shrink-0" /> {L('টেমপ্লেট থেকে', 'From the template')}
             </button>
             <button className={`${btnSoft} px-3 text-base leading-snug lg:text-lg`} onClick={() => setPanel('ai')} data-ai-open>
-              <Sparkles size={20} className="shrink-0" /> {L('এআই দিয়ে খসড়া', 'Draft with AI')}
+              <Wand size={20} className="shrink-0" /> {L('এআই দিয়ে খসড়া', 'Draft with AI')}
             </button>
           </div>
           <div className="grid grid-cols-2 items-center gap-2 border-t border-ink/10 pt-3 md:grid-cols-4">
@@ -510,7 +510,10 @@ function EditorInner({ initial, isNew }: { initial: QuizDoc; isNew: boolean }) {
             {L('কুইজটি সংরক্ষণ করা গেল না: ', 'The quiz could not be saved: ')}
             {authMessage(saveErr, L)}
             {(saveErr as { code?: string } | null)?.code === 'permission-denied' &&
-              L(' সাইটের মালিককে Firestore rules ডিপ্লয় করতে হবে (docs/archive/academy-play/DEPLOYMENT.md)।', ' The site owner needs to deploy the Firestore rules (docs/archive/academy-play/DEPLOYMENT.md).')}
+              L(
+                ' সাইটের মালিককে Firestore rules ডিপ্লয় করতে হবে (docs/archive/academy-play/DEPLOYMENT.md)।',
+                ' The site owner needs to deploy the Firestore rules (docs/archive/academy-play/DEPLOYMENT.md).',
+              )}
           </p>
         )}
         {tooBig && (

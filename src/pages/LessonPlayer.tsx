@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, BookOpen, Check, CircleHelp, FlaskConical, Gamepad2, Lightbulb, List, Lock, SkipForward, Sparkles, Star, Telescope, UserRound } from 'lucide-react'
+import { ArrowLeft, ArrowRight, BookOpen, Check, CircleHelp, FlaskConical, Gamepad2, Lightbulb, List, Lock, SkipForward, Star, Telescope, UserRound } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
@@ -306,7 +306,7 @@ function Player({ lesson }: { lesson: Lesson }) {
                 </span>
                 {experiments.map((e) => (
                   <Link key={e.id} to={`/science/${e.id}`} className="lift flex items-center gap-2 rounded-full bg-white px-4 py-2 text-lg font-bold shadow">
-                    {e.extra ? <Sparkles size={20} className="text-tiger" /> : <FlaskConical size={20} className="text-leaf" />} {pick(e.title)}
+                    <FlaskConical size={20} className="text-leaf" /> {pick(e.title)}
                   </Link>
                 ))}
               </div>

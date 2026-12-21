@@ -21,7 +21,7 @@ import {
   Satellite,
   Shell,
   Ship,
-  Sparkles,
+  Star,
   Store,
   Sun,
   Telescope,
@@ -39,6 +39,6 @@ import type { JourneyWorld } from '../engine/types'
 export const WORLDS: Record<JourneyWorld, { badge: LucideIcon; marks: LucideIcon[]; rest: LucideIcon; goal: LucideIcon; ground: string }> = {
   meadow: { badge: Compass, marks: [TreePine, Mountain, Waves, TreePalm, Flower2, Compass], rest: Tent, goal: Castle, ground: '#ffffff' },
   ocean: { badge: Anchor, marks: [Fish, Shell, Waves, Turtle, Sailboat, Anchor], rest: LifeBuoy, goal: Ship, ground: '#eaf6ff' },
-  space: { badge: Rocket, marks: [Satellite, Moon, Orbit, Sparkles, Telescope, Sun], rest: Rocket, goal: Earth, ground: '#efedff' },
+  space: { badge: Rocket, marks: [Satellite, Moon, Orbit, Star, Telescope, Sun], rest: Rocket, goal: Earth, ground: '#efedff' },
   city: { badge: Building2, marks: [Building2, TrainFront, Bus, Bike, Store, TramFront], rest: Coffee, goal: Landmark, ground: '#f6f3ee' },
 }

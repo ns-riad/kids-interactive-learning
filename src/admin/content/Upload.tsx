@@ -2,7 +2,7 @@
  * Upload a textbook PDF: it is committed as source.pdf to a short-lived branch book-upload/<request>, the book
  * workflow is started, and its progress is shown stage by stage until the draft is ready to review.
  */
-import { ExternalLink, FileUp, FileText, Sparkles, TriangleAlert, X } from 'lucide-react'
+import { ExternalLink, FileUp, FileText, TriangleAlert, Wand, X } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { books } from '../../content/curriculum'
@@ -191,7 +191,7 @@ export default function Upload() {
             <input type="checkbox" checked={ai} disabled={!!job} onChange={(e) => setAi(e.target.checked)} className="mt-0.5 accent-[var(--series-1)]" />
             <span>
               <span className="inline-flex items-center gap-1 font-medium">
-                <Sparkles size={14} className="text-[var(--series-2)]" /> {L('এআই দিয়ে আরও ভালো করা', 'Improve with AI')}
+                <Wand size={14} className="text-[var(--series-2)]" /> {L('এআই দিয়ে আরও ভালো করা', 'Improve with AI')}
               </span>
               <span className="block text-xs text-[var(--text-secondary)]">
                 {L(

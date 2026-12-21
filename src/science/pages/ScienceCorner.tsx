@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from 'framer-motion'
-import { BookOpen, CircleCheck, Eye, FlaskConical, Sparkles, GraduationCap, MonitorPlay, SlidersHorizontal } from 'lucide-react'
+import { BookOpen, CircleCheck, Eye, FlaskConical, GraduationCap, MonitorPlay, SlidersHorizontal, Sprout } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Page } from '../../components/Page'
 import { SCIENCE_CLASSES, catalogue, doneKey, lessonOf, type ScienceClass } from '../../content/science'
@@ -42,7 +42,7 @@ export function ScienceCorner() {
       <motion.div key={e.id} initial={reduce ? false : { y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: i * 0.05 }} whileHover={reduce ? undefined : { y: -4 }}>
         <Link to={`/science/${e.id}`} className="flex h-full items-start gap-3 rounded-[2rem] bg-white p-4 shadow-[0_6px_0_rgba(0,0,0,0.08)]">
           <span className={`flex size-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br text-white ${e.extra ? 'from-sun to-tiger' : 'from-leaf to-sky'}`}>
-            {e.extra ? <Sparkles size={28} /> : <FlaskConical size={28} />}
+            {e.extra ? <Sprout size={28} /> : <FlaskConical size={28} />}
           </span>
           <span className="flex min-w-0 flex-1 flex-col gap-1">
             <span className="text-xl leading-snug font-extrabold">{pick(e.title)}</span>
@@ -101,7 +101,7 @@ export function ScienceCorner() {
       {extra.length > 0 && (
         <>
           <h2 className="mt-2 flex items-center gap-2 text-2xl font-extrabold">
-            <Sparkles size={24} className="shrink-0 text-tiger" /> {L('বাড়তি মজার পরীক্ষা', 'Extra fun experiments')}
+            <Sprout size={24} className="shrink-0 text-tiger" /> {L('বাড়তি মজার পরীক্ষা', 'Extra fun experiments')}
           </h2>
           <p className="mt-1 text-base text-ink/60">
             {L('বইয়ে নেই, কিন্তু বইয়ের পরীক্ষা থেকেই এসেছে। বাড়িতে সহজ জিনিস দিয়ে করা যায়।', 'Not in the books, but they grow from the book experiments. Easy to do at home with simple things.')}

@@ -1,6 +1,6 @@
 import confetti from 'canvas-confetti'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Brush, Eraser, PaintBucket, Printer, Redo2, Shapes, Sparkles, Spline, Trash2, Undo2 } from 'lucide-react'
+import { Brush, Eraser, PaintBucket, Printer, Redo2, Shapes, Spline, ThumbsUp, Trash2, Undo2 } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { pageUrl } from '../content/curriculum'
 import type { Book } from '../content/curriculum/types'
@@ -48,9 +48,7 @@ export function PageDrawing({ book, page, overlay }: { book: Book; page: number;
   const tap = useRef<{ id: number; x: number; y: number } | null>(null)
   const saveTimer = useRef<number | undefined>(undefined)
   const [ready, setReady] = useState(false)
-  const [tool, setTool] = useState<Tool>(() =>
-    window.matchMedia('(width < 40rem), (pointer: coarse) and (height < 32rem) and (width < 64rem)').matches ? 'brush' : 'fill',
-  )
+  const [tool, setTool] = useState<Tool>(() => (window.matchMedia('(width < 40rem), (pointer: coarse) and (height < 32rem) and (width < 64rem)').matches ? 'brush' : 'fill'))
   const [color, setColor] = useState(COLORS[0])
   const [size, setSize] = useState(SIZES[1])
   const [canUndo, setCanUndo] = useState(false)
@@ -354,12 +352,7 @@ export function PageDrawing({ book, page, overlay }: { book: Book; page: number;
             {toolBtn('trace', <Spline size={20} />, L('দাগ বুলাই', 'Trace'))}
             <span className="mx-0.5 h-6 w-px shrink-0 bg-ink/15" />
             {tool !== 'eraser' && (
-              <button
-                onClick={() => setPalette((o) => !o)}
-                aria-label={L('রং বাছো', 'Choose a colour')}
-                aria-expanded={palette}
-                className={`drawing-swatch ${round} bg-white sm:hidden`}
-              >
+              <button onClick={() => setPalette((o) => !o)} aria-label={L('রং বাছো', 'Choose a colour')} aria-expanded={palette} className={`drawing-swatch ${round} bg-white sm:hidden`}>
                 <span className="h-6 w-6 rounded-full ring-2 ring-ink/20" style={{ background: color }} />
               </button>
             )}
@@ -411,12 +404,7 @@ export function PageDrawing({ book, page, overlay }: { book: Book; page: number;
             </button>
           </div>
           {/* Colours: always shown on wider screens, from the swatch on phones. */}
-          <div
-            role="radiogroup"
-            aria-label={L('রং', 'Colour')}
-            data-open={palette}
-            className="drawing-palette mt-2 flex flex-wrap justify-center gap-2"
-          >
+          <div role="radiogroup" aria-label={L('রং', 'Colour')} data-open={palette} className="drawing-palette mt-2 flex flex-wrap justify-center gap-2">
             {colours}
           </div>
         </div>
@@ -471,7 +459,7 @@ function TracePill({ progress, offLine, wellDone }: { progress: number; offLine:
             transition={{ y: { repeat: Infinity, duration: 1.6, ease: 'easeInOut' } }}
             className="flex items-center gap-2 rounded-full bg-leaf px-4 py-2 text-lg leading-snug font-extrabold text-white shadow-lg"
           >
-            <Sparkles size={22} /> {L('দারুণ! খুব সুন্দর হয়েছে!', 'Well done! Lovely tracing!')}
+            <ThumbsUp size={22} /> {L('দারুণ! খুব সুন্দর হয়েছে!', 'Well done! Lovely tracing!')}
           </motion.div>
         ) : (
           <motion.div
