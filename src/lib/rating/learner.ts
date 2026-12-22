@@ -10,7 +10,7 @@ import { ACTIVE_BANDS, place } from '../../thinking/bands'
 import type { KidProgress, Profile } from '../progress/ProgressStore'
 import { currentStreak, dayKey, MASTERED_BOX } from '../srs'
 import { catalogue, doneKey } from '../../content/science'
-import { combine, CREATIVE, effort, LEVEL_SCORE, newBranch, opponent, play, SCIENCE, TEXTBOOK, type Branch, type Difficulty, type Game } from './engine.mjs'
+import { branchWeights, combine, CREATIVE, effort, LEVEL_SCORE, newBranch, opponent, play, SCIENCE, TEXTBOOK, type Branch, type Difficulty, type Game } from './engine.mjs'
 
 export type RatingState = {
   v: 1
@@ -185,6 +185,8 @@ export type LiveEntry = {
   /** Rating at the start of the day (dd: that day), for the change today. */
   d0: number
   dd: string
+  /** Science lab points, Class 3 to 5 only (the board sorts by it; the same value as `m.sp`). */
+  sp?: number
   /** The model the nightly job decays; `s`, `es`, `sp` (science points) and `ss` (science skill) are the Science lab part. */
   m: { t: Branch; c: Branch; et: number; ec: number; days: string[]; sd: string | null; sc: number; s?: Branch; es?: number; sp?: number; ss?: number }
 }
@@ -196,7 +198,7 @@ export function snapshot(profile: Profile, k: KidProgress, s: RatingState, code:
   const ec = effort(ind.creative, CREATIVE)
   const es = effort(ind.science, SCIENCE)
   const model = { t: s.t, c: s.c, et, ec, days: s.days, s: s.s ?? newBranch(), es }
-  // Science lab points stay inside the model: the rules allow only the board's known top-level fields.
+  // Science lab points: inside the model for the nightly job, and on top (`sp`, Class 3 to 5) for the board's sort.
   const { sc: sp, ss, ...r } = combine(model, profile.classNo, now, today)
   const m = { ...model, sd: k.streak.lastDay, sc: k.streak.count, sp, ss }
   const d0 = s.d0?.day === today ? s.d0.rating : r.rating
@@ -218,6 +220,7 @@ export function snapshot(profile: Profile, k: KidProgress, s: RatingState, code:
     levels: ind.levels,
     d0,
     dd: today,
+    ...(branchWeights(profile.classNo).s > 0 ? { sp } : {}),
     m,
   }
 }

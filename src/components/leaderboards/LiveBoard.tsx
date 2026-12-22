@@ -12,6 +12,7 @@ import { useProfile, useProgress, useStore } from '../../lib/progress/ProgressCo
 import type { AvatarId } from '../../lib/progress/ProgressStore'
 import { branchWeights, leagueOf } from '../../lib/rating/engine.mjs'
 import { entryFor } from '../../lib/rating/live'
+import type { LiveEntry } from '../../lib/rating/learner'
 import type { BoardFilter, Row, SortKey } from '../../lib/rating/liveCloud'
 import type { Bi } from '../../lib/types'
 import { Avatar } from '../Avatar'
@@ -25,6 +26,7 @@ const SORT_TITLES: Record<SortKey, Bi> = {
   rating: { bn: 'রেটিং', en: 'Rating' },
   tb: { bn: 'পাঠ্যবই', en: 'Textbook' },
   cz: { bn: 'সৃজনশীল জগৎ', en: 'Creative zone' },
+  sp: { bn: 'বিজ্ঞান ল্যাব', en: 'Science lab' },
   stars: { bn: 'তারা', en: 'Stars' },
   xp: { bn: 'পয়েন্ট (XP)', en: 'XP' },
   streak: { bn: 'টানা দিন', en: 'Streak' },
@@ -35,8 +37,12 @@ const SORT_TITLES: Record<SortKey, Bi> = {
 /** Short column heads for the desktop table, so the learner's name has room; the full title is the tooltip. */
 const SHORT_HEADS: Partial<Record<SortKey, Bi>> = {
   cz: { bn: 'সৃজনশীল', en: 'Creative' },
+  sp: { bn: 'বিজ্ঞান', en: 'Science' },
   streak: { bn: 'টানা', en: 'Streak' },
 }
+
+/** An entry's value for a sort; Science lab points of entries sent before the `sp` field are in the model. */
+const valueOf = (e: LiveEntry, k: SortKey) => (k === 'sp' ? (e.sp ?? e.m?.sp ?? 0) : e[k])
 
 /** The class in a word for the table: "Pre" for Pre-School, otherwise just the number. */
 const classShort = (cl: number, L: (bn: string, en: string) => string, N: (n: number) => string) => (cl === 0 ? L('প্রাক', 'Pre') : N(cl))
@@ -115,8 +121,9 @@ export function LiveBoard({ params, set }: { params: URLSearchParams; set: (k: s
   }, [key, filter])
 
   // The learner's own place on this board, from their own value (two count reads, again when it changes).
-  const myValue = mine ? (mine[sort] as number) : 0
-  const onThisBoard = !!mine && (filter.cl == null || filter.cl === mine.cl) && (!filter.di || filter.di === mine.di) && (!filter.co || filter.co === mine.co)
+  const myValue = mine ? valueOf(mine, sort) : 0
+  // The Science lab board holds Class 3 to 5 only.
+  const onThisBoard = !!mine && (sort !== 'sp' || branchWeights(mine.cl).s > 0) && (filter.cl == null || filter.cl === mine.cl) && (!filter.di || filter.di === mine.di) && (!filter.co || filter.co === mine.co)
   const [place, setPlace] = useState<{ key: string; place: number; total: number } | null>(null)
   useEffect(() => {
     if (!onThisBoard || !myValue) return
@@ -180,7 +187,7 @@ export function LiveBoard({ params, set }: { params: URLSearchParams; set: (k: s
           <div className={`mt-3 grid gap-2 text-sm ${w.s > 0 ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-2'}`}>
             <Part icon={<BookOpen size={16} />} title={L(`পাঠ্যবই · ${N(pctOf(w.t))}%`, `Textbook · ${pctOf(w.t)}%`)} value={N(mine.tb)} />
             <Part icon={<Puzzle size={16} />} title={L(`সৃজনশীল জগৎ · ${N(pctOf(w.c))}%`, `Creative zone · ${pctOf(w.c)}%`)} value={N(mine.cz)} />
-            {w.s > 0 && <Part icon={<FlaskConical size={16} />} title={L(`বিজ্ঞান ল্যাব · ${N(pctOf(w.s))}%`, `Science lab · ${pctOf(w.s)}%`)} value={N(mine.m?.sp ?? 0)} />}
+            {w.s > 0 && <Part icon={<FlaskConical size={16} />} title={L(`বিজ্ঞান ল্যাব · ${N(pctOf(w.s))}%`, `Science lab · ${pctOf(w.s)}%`)} value={N(valueOf(mine, 'sp'))} />}
           </div>
         </section>
       )}
@@ -238,7 +245,11 @@ export function LiveBoard({ params, set }: { params: URLSearchParams; set: (k: s
             <p className="mt-2 text-lg font-bold">{L('লিডারবোর্ড দেখতে ইন্টারনেট লাগবে।', 'The leaderboard needs the internet.')}</p>
           </div>
         ) : rows.length === 0 ? (
-          <p className="py-8 text-center text-xl text-ink/60">{L('এখানে এখনো কেউ নেই। প্রথম হও তুমিই!', 'Nobody here yet. You could be the first!')}</p>
+          <p className="py-8 text-center text-xl text-ink/60">
+            {sort === 'sp' && filter.cl != null && branchWeights(filter.cl).s === 0
+              ? L('বিজ্ঞান ল্যাব রেটিংয়ে গোনা হয় তৃতীয় থেকে পঞ্চম শ্রেণিতে।', 'The Science lab counts in the rating from Class 3 to Class 5.')
+              : L('এখানে এখনো কেউ নেই। প্রথম হও তুমিই!', 'Nobody here yet. You could be the first!')}
+          </p>
         ) : (
           <div className="mt-2">
             {/* Phone and tablet: what the small icons under each name mean. */}
@@ -261,11 +272,10 @@ export function LiveBoard({ params, set }: { params: URLSearchParams; set: (k: s
                 <Head key={k} k={k} sort={sort} />
               ))}
               <span className="text-right">{L('আজ', 'Today')}</span>
-              {(['tb', 'cz'] as SortKey[]).map((k) => (
+              {/* Science lab: Class 3 to 5 only, "-" for the others. */}
+              {(['tb', 'cz', 'sp'] as SortKey[]).map((k) => (
                 <Head key={k} k={k} sort={sort} />
               ))}
-              {/* Science lab (Class 3 to 5): shown, not a sort; it lives in the entry's model. */}
-              <span className="text-right">{L('বিজ্ঞান', 'Science')}</span>
               {(['stars', 'streak', 'medals', 'quizzes'] as SortKey[]).map((k) => (
                 <Head key={k} k={k} sort={sort} />
               ))}
@@ -310,7 +320,7 @@ export function LiveBoard({ params, set }: { params: URLSearchParams; set: (k: s
                             </span>
                             {branchWeights(r.cl).s > 0 && (
                               <span className="inline-flex items-center gap-0.5" title={L('বিজ্ঞান ল্যাব', 'Science lab')}>
-                                <FlaskConical size={12} aria-label={L('বিজ্ঞান ল্যাব', 'Science lab')} /> {N(r.m?.sp ?? 0)}
+                                <FlaskConical size={12} aria-label={L('বিজ্ঞান ল্যাব', 'Science lab')} /> {N(valueOf(r, 'sp'))}
                               </span>
                             )}
                           </span>
@@ -319,7 +329,7 @@ export function LiveBoard({ params, set }: { params: URLSearchParams; set: (k: s
                       {/* Phone and tablet: the sorted value, the league colour and the change today. */}
                       <span className="flex flex-col items-end lg:hidden">
                         <span className="flex items-center gap-1.5 text-lg font-extrabold tabular-nums">
-                          {fmt(sort, r[sort] as number)}
+                          {fmt(sort, valueOf(r, sort))}
                           {sort === 'rating' && <League rating={r.rating} compact />}
                         </span>
                         <span className="text-xs">
@@ -340,7 +350,7 @@ export function LiveBoard({ params, set }: { params: URLSearchParams; set: (k: s
                       </span>
                       <Cell on={sort === 'tb'}>{N(r.tb)}</Cell>
                       <Cell on={sort === 'cz'}>{N(r.cz)}</Cell>
-                      <Cell on={false}>{branchWeights(r.cl).s > 0 ? N(r.m?.sp ?? 0) : '-'}</Cell>
+                      <Cell on={sort === 'sp'}>{branchWeights(r.cl).s > 0 ? N(valueOf(r, 'sp')) : '-'}</Cell>
                       <Cell on={sort === 'stars'}>{N(r.stars)}</Cell>
                       <Cell on={sort === 'streak'}>
                         <span className="inline-flex items-center gap-0.5">

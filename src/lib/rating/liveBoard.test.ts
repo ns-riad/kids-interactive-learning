@@ -46,8 +46,8 @@ describe('nightly upkeep of the live leaderboard', () => {
     expect(r.data.d0).toBe(r.data.rating)
   })
 
-  it('keeps the Science lab inside the model, never as a new top-level field', () => {
-    const top = new Set(['rating', 'tb', 'cz', 'ts', 'cs', 'cons', 'streak', 'd0', 'dd', 'm'])
+  it('keeps the Science lab in the model and as sp (Class 3 to 5), and no other new top-level field', () => {
+    const top = new Set(['rating', 'tb', 'cz', 'ts', 'cs', 'cons', 'streak', 'd0', 'dd', 'sp', 'm'])
     let sb = newBranch()
     for (let i = 0; i < 10; i++) sb = play(sb, [{ r: 1500, rd: 120, s: 1 }], T0 - 10 * DAY)
     const sci = { ...entry, cl: 4, m: { ...entry.m, s: sb, es: 0.3, sp: 999, ss: 999 } }
@@ -55,10 +55,15 @@ describe('nightly upkeep of the live leaderboard', () => {
     expect(r.action).toBe('update')
     for (const k of Object.keys(r.data)) expect(top.has(k)).toBe(true)
     expect(r.data.m.sp).toBeGreaterThan(0)
+    expect(r.data.sp).toBe(r.data.m.sp)
     expect(r.data.m.s).toEqual(sb)
     // An entry from before the Science lab branch still refreshes.
     const old = refreshEntry({ ...entry, cl: 4 }, student, T0, '2026-12-19', '2026-12-18')
     expect(old.action).toBe('update')
     for (const k of Object.keys(old.data)) expect(top.has(k)).toBe(true)
+    expect(old.data.sp).toBe(0)
+    // Below Class 3 there is no science part, so no sp.
+    const young = refreshEntry({ ...entry, cl: 1 }, student, T0, '2026-12-19', '2026-12-18')
+    expect('sp' in young.data).toBe(false)
   })
 })

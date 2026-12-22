@@ -8,6 +8,7 @@ For any line, `git show <hash> --stat` lists the files it changed.
 
 | Date | Milestone |
 |---|---|
+| 2026-12-22 | Leaderboard sorts by Science lab (in Sort by on every screen, and the desktop Science column is a sort): Class 3 to 5 entries carry the points as a top-level `sp` (devices and the nightly job), the rules allow it (optional, bounded; 1 rules test) and 5 more indexes (45). A Pre-School to Class 2 board sorted by science explains that science counts from Class 3. |
 | 2026-12-22 | Leaderboard on phones and tablets: under each name the parts of the rating (textbook, Creative zone and, for Class 3 to 5, the Science lab) with a small key above the list, as the desktop columns show them. |
 | 2026-12-22 | What's new caught up (`src/content/site/releases.ts`): notes for the new voices and reading aloud in every class (2026-12-21), the Science Lab in the rating (2026-12-21) and Trace numbers, numbers in Pre-School Math and PhET full screen on iPhone (2026-12-22). |
 | 2026-12-22 | Full screen on every device (`src/lib/fullscreen.ts`): the PhET simulations use the browser's full screen where there is one and on iPhone fill the window with an Exit button; the live quiz screen hides its full-screen button where a page cannot go full screen. Pre-School: Bangla numbers and the Numbers quiz moved from Bangla to Math (old link redirects, progress kept), and a new Trace numbers activity (Bangla ০ to ৯, English 0 to 9). Khoka ghumalo line 2 now says "দেবো" (spoken form in `say`, clip remade with the same voice). |

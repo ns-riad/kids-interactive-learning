@@ -105,6 +105,10 @@ d('live leaderboard rules', { timeout: 20000 }, () => {
     await assertFails(setDoc(doc(anon('dev1'), 'live_ratings/k1'), entry({ rating: 10.5 })))
     await assertFails(setDoc(doc(anon('dev1'), 'live_ratings/k1'), entry({ photo: 'data:image/webp;base64,AAAA' })))
     await assertFails(setDoc(doc(anon('dev1'), 'live_ratings/k1'), entry({ updatedAt: new Date() })))
+    // Science lab points (Class 3 to 5): optional, a whole number in bounds.
+    await assertFails(setDoc(doc(anon('dev1'), 'live_ratings/k1'), entry({ sp: 99999 })))
+    await assertFails(setDoc(doc(anon('dev1'), 'live_ratings/k1'), entry({ sp: 'lots' })))
+    await assertSucceeds(setDoc(doc(anon('dev1'), 'live_ratings/k1'), entry({ sp: 420 })))
   })
 
   it('sends are at least 10 seconds apart', async () => {

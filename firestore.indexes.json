@@ -243,6 +243,84 @@
           "order": "ASCENDING"
         },
         {
+          "fieldPath": "sp",
+          "order": "DESCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "live_ratings",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "co",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "sp",
+          "order": "DESCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "live_ratings",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "di",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "sp",
+          "order": "DESCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "live_ratings",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "cl",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "co",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "sp",
+          "order": "DESCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "live_ratings",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "cl",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "di",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "sp",
+          "order": "DESCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "live_ratings",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "cl",
+          "order": "ASCENDING"
+        },
+        {
           "fieldPath": "stars",
           "order": "DESCENDING"
         }

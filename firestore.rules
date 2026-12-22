@@ -500,13 +500,14 @@ service cloud.firestore {
       function n(x, top) { return x is int && x >= 0 && x <= top; }
       function validLive(d) {
         return d.keys().hasOnly(['k', 'n', 'a', 'c', 'cl', 'co', 'di', 'rating', 'tb', 'cz', 'ts', 'cs', 'cons', 'stars', 'xp', 'medals',
-               'quizzes', 'streak', 'levels', 'd0', 'dd', 'm', 'v', 'updatedAt'])
+               'quizzes', 'streak', 'levels', 'd0', 'dd', 'sp', 'm', 'v', 'updatedAt'])
           && d.k == st().code && d.n == st().nickname && d.cl == st().classNo
           && d.a is string && d.a.size() <= 20 && d.c is string && d.c.size() <= 12
           && d.co is string && d.co.size() <= 8 && (d.di == null || (d.di is string && d.di.size() <= 40))
           && n(d.rating, 6000) && n(d.tb, 6000) && n(d.cz, 6000) && n(d.ts, 5000) && n(d.cs, 5000) && n(d.cons, 100)
           && n(d.stars, 100000) && n(d.xp, 10000000) && n(d.medals, 500) && n(d.quizzes, 100000) && n(d.streak, 5000)
           && n(d.levels, 10000) && n(d.d0, 6000) && d.dd is string && d.dd.size() == 10
+          && (!('sp' in d) || n(d.sp, 6000))
           && d.m is map && d.v == 1 && d.updatedAt == request.time;
       }
       allow get, list: if signedIn();

@@ -8,7 +8,7 @@
  *     site owner takes an entry off the board (admin Leaderboards tab), never this job.
  * Pure, so it is unit-tested (src/lib/rating/liveBoard.test.ts); rollup.mjs reads and writes.
  */
-import { CALIBRATED, combine } from '../../src/lib/rating/engine.mjs'
+import { branchWeights, CALIBRATED, combine } from '../../src/lib/rating/engine.mjs'
 
 /** The difficulties devices need: questions and levels with enough answers, as [rating, games]. */
 export function publicDifficulty(items) {
@@ -29,9 +29,9 @@ export function refreshEntry(e, student, now, today, yesterday) {
   if (e.dd === today || !e.m?.t || !e.m?.c) return { action: 'keep' }
   const { sc: sp, ss, ...r } = combine({ t: e.m.t, c: e.m.c, et: e.m.et ?? 0, ec: e.m.ec ?? 0, days: e.m.days ?? [], s: e.m.s, es: e.m.es ?? 0 }, e.cl ?? 0, now, today)
   const streak = e.m.sd === today || e.m.sd === yesterday ? (e.m.sc ?? e.streak ?? 0) : 0
-  // Science lab points live inside the model (`m.sp`, `m.ss`): the rules allow only the board's known top-level fields.
+  // Science lab points: in the model (`m.sp`, `m.ss`), and on top (`sp`, Class 3 to 5) for the board's sort.
   const scienceSame = (e.m.sp ?? 0) === sp && (e.m.ss ?? 0) === ss
-  const data = { ...r, streak, d0: r.rating, dd: today, ...(scienceSame ? {} : { m: { ...e.m, sp, ss } }) }
+  const data = { ...r, streak, d0: r.rating, dd: today, ...(branchWeights(e.cl ?? 0).s > 0 ? { sp } : {}), ...(scienceSame ? {} : { m: { ...e.m, sp, ss } }) }
   const same = Object.entries(data).every(([k, v]) => e[k] === v)
   return same ? { action: 'keep' } : { action: 'update', data }
 }

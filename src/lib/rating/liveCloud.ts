@@ -24,7 +24,7 @@ export async function loadDifficulty(): Promise<Difficulty | null> {
 
 /** What to show: a class (or all), a place (everyone, a country or a district) and what to sort by. */
 export type BoardFilter = { cl: number | null; co: string | null; di: string | null; sort: SortKey }
-export const SORTS = ['rating', 'tb', 'cz', 'stars', 'xp', 'streak', 'medals', 'quizzes'] as const
+export const SORTS = ['rating', 'tb', 'cz', 'sp', 'stars', 'xp', 'streak', 'medals', 'quizzes'] as const
 export type SortKey = (typeof SORTS)[number]
 export type Row = LiveEntry & { id: string }
 
@@ -52,7 +52,9 @@ export function watchBoard(f: BoardFilter, size: number, onRows: (rows: Row[]) =
 export async function placeOn(f: BoardFilter, value: number): Promise<{ place: number; total: number }> {
   await guestUid()
   const col = collection(playApp().db, 'live_ratings')
-  const [above, total] = await Promise.all([getCountFromServer(query(col, ...filters(f), where(f.sort, '>', value))), getCountFromServer(query(col, ...filters(f)))])
+  // The science board holds only entries with Science lab points (Class 3 to 5), so count only those.
+  const all = f.sort === 'sp' ? [...filters(f), where('sp', '>=', 0)] : filters(f)
+  const [above, total] = await Promise.all([getCountFromServer(query(col, ...filters(f), where(f.sort, '>', value))), getCountFromServer(query(col, ...all))])
   return { place: above.data().count + 1, total: total.data().count }
 }
 

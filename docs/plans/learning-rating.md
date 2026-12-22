@@ -129,9 +129,11 @@ so totals stay comparable on the all-class board and the younger classes are not
 Classes 3 to 5, like the Creative zone (the lab is open for children). Skill: Explain answers (`rateScience`, its
 own Glicko-2 branch `s`). Progress (`SCIENCE`): own class's experiments watched 25% and explained 25%, Try at home
 recorded 15% (reference 10), Build it finished 15% (reference 9), consistency 20%. The science points and skill
-are kept inside the board entry's model (`m.sp`, `m.ss`, with `m.s` and `m.es`), not as top-level fields, so no
-rules or index change was needed; they are shown (own card, Science column, Achievements, method page) but are
-not a board sort. A sort would need a top-level field, the rules' key list and an index. The nightly fair-play
+are kept inside the board entry's model (`m.sp`, `m.ss`, with `m.s` and `m.es`). Since 2026-12-22 the points are
+also a top-level field `sp` on Class 3 to 5 entries only (devices and the nightly job write it; the rules allow it
+as an optional bounded number; 5 more indexes, 45 in all), so the board sorts by Science lab. Entries sent before
+that read `m.sp` until their next send or nightly refresh. The Science lab board holds only entries with `sp`,
+so its "of N" count uses `sp >= 0`. The nightly fair-play
 check counts science games with the textbook games (science answers are answers in the evidence).
 
 Younger children learn more through play, so the Creative zone weighs more in the lower classes. The weights are
@@ -158,7 +160,7 @@ learning, and the class filter gives a fair board within a class.
 | Creative zone level results | `rating.level(...)` in `src/thinking/pages/PlayLevel.tsx` |
 | Rating state in the learner's progress (syncs with the account; the state with more games wins a merge) | `KidProgress.rating`, `setRating` in `src/lib/progress/`, `mergeRating` used by `src/lib/cloud/merge.ts` |
 | Nightly upkeep (pure, tested) and its call in the job | `scripts/analytics/liveBoard.mjs`, `liveBoard()` in `scripts/analytics/rollup.mjs` |
-| Rules and indexes | `firestore.rules` (`live_ratings`, `rating_public`), `firestore.indexes.json` (40 composite indexes), `firebase.json` |
+| Rules and indexes | `firestore.rules` (`live_ratings`, `rating_public`), `firestore.indexes.json` (45 composite indexes), `firebase.json` |
 | Children's pages | `src/pages/Leaderboards.tsx`, `src/components/leaderboards/LiveBoard.tsx`, `src/pages/RatingMethod.tsx` (`#/leaderboards/how`) |
 | Admin: hiding a name removes the live entry at once; deleted or unregistered learners stay on the board, flagged, until the owner presses Remove | `setAdminHidden`, `deleteLiveRating`, `markLearnerDeleted`, `deleteLearnerData` in `src/admin/data.ts`; live view of `src/admin/tabs/Leaderboards.tsx` |
 | Fair-play check and weekly rating challenge (pure, tested) and their call in the job | `scripts/analytics/fairPlay.mjs`, `fairPlay()` in `scripts/analytics/rollup.mjs`; state in `rating_checks/state` |
@@ -269,10 +271,10 @@ pause the listener when the page is hidden; past that, see the archived plan's "
 - **Own card**: picture, nickname, place ("Place 6 of 21"), the rating with its league and today's change, and the
   two branches with their weights for the learner's class. Worked out on the device, so it is instant.
 - **Filters**: Class (all classes by default, Pre-School, Class 1 to 5; a "My class board" shortcut), Where
-  (everyone, country, district), Sort by (rating, textbook, Creative zone, stars, XP, streak, medals, quizzes).
+  (everyone, country, district), Sort by (rating, textbook, Creative zone, Science lab, stars, XP, streak, medals, quizzes).
 - **Board**: top 50 with medals for the top three, the learner's own row highlighted, the class on every row.
-  Desktop shows every column with the sorted one highlighted; phones show the sorted value, the league colour and
-  today's change. Rows animate to their new place when the order changes.
+  Desktop shows every column with the sorted one highlighted; phones show the sorted value, the league colour,
+  today's change and, under the name, the textbook, Creative zone and Science lab parts. Rows animate to their new place when the order changes.
 - `#/leaderboards/how`: the method page, naming each method, with the formulas typeset in LaTeX by KaTeX (no
   scroll boxes; long formulas wrap on phones), the weights (read from `engine.mjs`, so the page never disagrees
   with the code), the leagues, fair play and the references.
