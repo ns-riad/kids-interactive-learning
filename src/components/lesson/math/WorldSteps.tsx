@@ -3,18 +3,13 @@ import { motion } from 'framer-motion'
 import { useState } from 'react'
 import type { MathStep, MeasureRound, ShapeKind } from '../../../content/curriculum/types'
 import { useT } from '../../../i18n/useT'
-import type { Bi } from '../../../lib/types'
+import { mathPrompt } from './prompts'
 import { Board, Choices, Emoji, Rounds, Shake, Solved } from './kit'
 import { numOptions, playCorrect, playPop, playTryAgain, useSay } from './helpers'
 
 type Of<K extends MathStep['kind']> = Extract<MathStep, { kind: K }>
 
 // ---------------- Shapes ----------------
-const shapeName: Record<ShapeKind, Bi> = {
-  round: { bn: 'গোল', en: 'round' },
-  three: { bn: 'তিনকোনা', en: 'three-cornered (triangle)' },
-  four: { bn: 'চারকোনা', en: 'four-cornered' },
-}
 const fills = ['#ff8a3d', '#4aa8ff', '#3bb273', '#e0526b', '#8e6cf0', '#ffcf4a']
 
 function ShapeSvg({ kind, k }: { kind: ShapeKind; k: number }) {
@@ -34,10 +29,7 @@ export function ShapesStep({ step, doneId }: { step: Of<'shapes'>; doneId: strin
     <Rounds
       count={step.rounds.length}
       doneId={doneId}
-      prompt={(i) => {
-        const n = shapeName[step.rounds[i].target]
-        return { bn: `সব ${n.bn} আকৃতি খুঁজে চাপ দাও।`, en: `Find and tap every ${n.en} shape.` }
-      }}
+      prompt={(i) => mathPrompt(step, i)!}
       render={(i, solved) => <ShapesRound round={step.rounds[i]} solved={solved} />}
     />
   )
@@ -109,12 +101,11 @@ export function Taka({ v, small }: { v: number; small?: boolean }) {
 }
 
 export function MoneyStep({ step, doneId }: { step: Of<'money'>; doneId: string }) {
-  const { N } = useT()
   return (
     <Rounds
       count={step.rounds.length}
       doneId={doneId}
-      prompt={(i) => ({ bn: `ঠিক ${N(step.rounds[i].target)} টাকা দাও। কয়েন বা নোটে চাপ দাও।`, en: `Pay exactly ${step.rounds[i].target} taka. Tap the coins and notes.` })}
+      prompt={(i) => mathPrompt(step, i)!}
       render={(i, solved) => <MoneyRound round={step.rounds[i]} solved={solved} />}
     />
   )
@@ -197,17 +188,11 @@ function ClockFace({ h, m, onHour, hl }: { h: number; m: number; onHour?: (h: nu
 }
 
 export function ClockStep({ step, doneId }: { step: Of<'clock'>; doneId: string }) {
-  const { N } = useT()
   return (
     <Rounds
       count={step.rounds.length}
       doneId={doneId}
-      prompt={(i) => {
-        const r = step.rounds[i]
-        return r.mode === 'read'
-          ? { bn: 'ঘড়িতে কয়টা বাজে?', en: 'What time is it?' }
-          : { bn: `ঘড়িতে ${N(r.h)}টা বাজাও: ঘণ্টার কাঁটা কোন সংখ্যায় যাবে, সেখানে চাপ দাও।`, en: `Make it ${r.h} o'clock: tap the number the hour hand points to.` }
-      }}
+      prompt={(i) => mathPrompt(step, i)!}
       render={(i, solved) => <ClockRound round={step.rounds[i]} solved={solved} />}
     />
   )
@@ -270,13 +255,7 @@ export function MeasureStep({ step, doneId }: { step: Of<'measure'>; doneId: str
     <Rounds
       count={step.rounds.length}
       doneId={doneId}
-      prompt={(i) => {
-        const r = step.rounds[i]
-        if (r.type === 'length')
-          return { bn: `জিনিসটির নিচের ঘরগুলোতে চাপ দিয়ে ${r.unit.bn} বসাও। কত ${r.unit.bn} লম্বা?`, en: `Tap the boxes under it to lay ${r.unit.en} along it. How many ${r.unit.en} long?` }
-        if (r.type === 'weigh') return { bn: 'কোনটি বেশি ভারী? সেই পাল্লায় চাপ দাও।', en: 'Which one is heavier? Tap its pan.' }
-        return { bn: 'কাপে চাপ দিয়ে পানি ঢালো। পাত্রটি ভরতে কয় কাপ লাগল?', en: 'Tap the cup to pour water. How many cups fill the jug?' }
-      }}
+      prompt={(i) => mathPrompt(step, i)!}
       render={(i, solved) => {
         const r = step.rounds[i]
         return r.type === 'length' ? <LengthRound r={r} solved={solved} /> : r.type === 'weigh' ? <WeighRound r={r} solved={solved} /> : <PourRound r={r} solved={solved} />
@@ -430,7 +409,7 @@ export function TallyStep({ step, doneId }: { step: Of<'tally'>; doneId: string 
     <Rounds
       count={1}
       doneId={doneId}
-      prompt={() => ({ bn: 'প্রতিটি জিনিসে চাপ দাও: সেটি তার সারিতে একটি দাগ হবে।', en: 'Tap each thing: it becomes a tally mark in its row.' })}
+      prompt={(i) => mathPrompt(step, i)!}
       render={(_, solved) => <TallyRound step={step} solved={solved} />}
     />
   )

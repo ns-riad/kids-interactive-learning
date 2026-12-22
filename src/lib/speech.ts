@@ -41,10 +41,12 @@ function voiceFor(lang: Lang): SpeechSynthesisVoice | undefined {
     .filter((v) => v.lang.toLowerCase().startsWith(prefix))
     // On-device voices first: online voices fail silently when the network blocks them.
     .sort((a, b) => Number(b.localService) - Number(a.localService))
-  // Prefer Bangladesh / India Bangla, then any; prefer en-GB/en-US for English.
-  const preferred = lang === 'bn' ? ['bn-bd', 'bn-in'] : ['en-gb', 'en-us', 'en-in']
+  // Prefer Bangladesh / India Bangla, then any. English: a US woman's voice, matching the recorded clips.
+  const preferred = lang === 'bn' ? ['bn-bd', 'bn-in'] : ['en-us', 'en-ca', 'en-gb', 'en-in']
+  const female = /samantha|zira|aria|jenny|michelle|ava|allison|susan|google us english|female/i
   for (const p of preferred) {
-    const v = voices.find((x) => x.lang.toLowerCase().replace('_', '-') === p)
+    const inLang = voices.filter((x) => x.lang.toLowerCase().replace('_', '-') === p)
+    const v = (lang === 'en' && inLang.find((x) => female.test(x.name))) || inLang[0]
     if (v) return v
   }
   return voices[0]
@@ -107,24 +109,28 @@ export async function speak(text: string, lang: Lang, opts: SpeakOptions = {}): 
         a.onended = () => resolve(true)
         a.onerror = () => resolve(false)
         a.play().catch((e: unknown) => {
-          // Autoplay blocked is not a broken file; anything else is.
-          resolve(e instanceof DOMException && e.name === 'NotAllowedError')
+          // Autoplay blocked, or cut short by a newer tap (pause() during play()), is not a broken file.
+          resolve(e instanceof DOMException && (e.name === 'NotAllowedError' || e.name === 'AbortError'))
         })
       })
       if (played) {
         report({ lang, outcome: 'clip', detail: clipId })
         return
       }
+      // A newer speak() took over: stay quiet, and keep the clip (it is not broken).
+      if (myGen !== generation) return
       clipExists.set(url, false) // broken file: use text-to-speech from now on
     }
   }
 
+  // While developing, name every sentence that has no recorded clip yet (scripts/generate-voices.mjs makes them).
+  if (import.meta.env.DEV) console.info(`[voice] no clip ${lang}/${clipId}: ${text}`)
   if (!('speechSynthesis' in window)) {
     report({ lang, outcome: 'failed', detail: 'This browser has no text-to-speech' })
     return
   }
   if (myGen !== generation) return
-  return ttsSpeak(spoken(text), lang, opts.rate ?? 0.85, myGen)
+  return ttsSpeak(spoken(text), lang, opts.rate ?? (lang === 'en' ? 0.8 : 0.85), myGen)
 }
 
 /**

@@ -28,6 +28,23 @@ Voices: Bangla Jessica, English Matilda (US) at 85% speed; per-language speed se
   (`bn-BD-NabanitaNeural`, `en-US-JennyNeural`, 15% slower). It needs the `edge-tts` command (pip) and no key.
 - [x] Pre-School quiz prompts: all 231 clips made with Edge TTS (`--book=preschool --quiz --provider=edge`).
 
+## Full coverage and the ElevenLabs month (2026-12-21)
+
+- [x] Found why Bangla sounded poor: the ElevenLabs Bangla voice was "Jessica" (an American English voice), and
+  many places had no clip, so the browser's Bangla voice read them.
+- [x] The voice script now also lists: Pre-School first words and "find the picture" questions, every add and
+  take away sum, the sorting prompts and names, the prompt above every math lesson round (now in
+  `src/components/lesson/math/prompts.ts`), numbers 0 to 200, English letter-card sentences, thinking-game hints
+  (`src/thinking/instructions.ts`) and every science Watch and Try at home step. 8,910 clips in all.
+- [x] A clip cut short by a quick second tap was marked broken and the browser voice took over for the rest of
+  the visit; fixed in `src/lib/speech.ts`. In development, every sentence without a clip is named in the console.
+- [x] English: every clip remade with Edge `en-US-JennyNeural` at 80% speed; without a clip, the browser picks a
+  US woman's voice at 0.8.
+- [x] Bangla: the owner chose **Arfa** (`5WbDBNLwAg4h26Km0GgQ`) on **eleven_v4** from test clips of four voices on
+  v3 and v4. Every Bangla clip (5,578, 248,350 characters) remade with it on the Creator plan (one month, to
+  2027-01-21), Pre-School and shared clips first, then Class 1, 2, ... and the labs. The script now runs four
+  requests at once, retries rate limits, and `--remake-before=<time>` resumes a remake that stopped.
+
 ## Not done
 
 - [ ] Quiz prompts for the other books (Class 1 English and Math, Class 2), in order of use. Count the

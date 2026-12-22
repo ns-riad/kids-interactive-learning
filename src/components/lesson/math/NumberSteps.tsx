@@ -3,6 +3,7 @@ import { motion } from 'framer-motion'
 import { useState } from 'react'
 import type { MathStep, PatItem } from '../../../content/curriculum/types'
 import { useT } from '../../../i18n/useT'
+import { mathPrompt, ordinalBn, ordinalEn } from './prompts'
 import { Blocks, Board, Choices, Emoji, Objects, Rounds, Shake, Solved } from './kit'
 import { equation, numOptions, playCorrect, playPop, playTryAgain, useSay } from './helpers'
 
@@ -14,7 +15,7 @@ export function CountStep({ step, doneId }: { step: Of<'count'>; doneId: string 
     <Rounds
       count={step.rounds.length}
       doneId={doneId}
-      prompt={() => ({ bn: 'প্রতিটি ছবিতে চাপ দিয়ে গোনো। তারপর বলো কয়টি।', en: 'Tap each one to count it. Then say how many.' })}
+      prompt={(i) => mathPrompt(step, i)!}
       render={(i, solved) => <CountRound {...step.rounds[i]} solved={solved} />}
     />
   )
@@ -69,7 +70,7 @@ function CountRound({ emoji, n, solved }: { emoji: string; n: number; solved: ()
 
 // ---------------- Compare pictures: tap the one that is more, bigger, taller... ----------------
 export function CompareStep({ step, doneId }: { step: Of<'compare'>; doneId: string }) {
-  return <Rounds count={step.rounds.length} doneId={doneId} prompt={(i) => step.rounds[i].ask} render={(i, solved) => <CompareRound round={step.rounds[i]} solved={solved} />} />
+  return <Rounds count={step.rounds.length} doneId={doneId} prompt={(i) => mathPrompt(step, i)!} render={(i, solved) => <CompareRound round={step.rounds[i]} solved={solved} />} />
 }
 
 function CompareRound({ round, solved }: { round: Of<'compare'>['rounds'][number]; solved: () => void }) {
@@ -113,7 +114,7 @@ export function SignStep({ step, doneId }: { step: Of<'sign'>; doneId: string })
     <Rounds
       count={step.rounds.length}
       doneId={doneId}
-      prompt={() => ({ bn: 'মাঝে কোন চিহ্ন বসবে? বড় (>), ছোট (<) নাকি সমান (=)?', en: 'Which sign goes in the middle: greater (>), less (<) or equal (=)?' })}
+      prompt={(i) => mathPrompt(step, i)!}
       render={(i, solved) => <SignRound round={step.rounds[i]} solved={solved} />}
     />
   )
@@ -156,18 +157,11 @@ function SignRound({ round, solved }: { round: Of<'sign'>['rounds'][number]; sol
 
 // ---------------- Number line: hop one number at a time ----------------
 export function NumberLineStep({ step, doneId }: { step: Of<'numberLine'>; doneId: string }) {
-  const { N } = useT()
   return (
     <Rounds
       count={step.rounds.length}
       doneId={doneId}
-      prompt={(i) => {
-        const r = step.rounds[i]
-        const k = Math.abs(r.move)
-        return r.move > 0
-          ? { bn: `ব্যাঙ আছে ${N(r.start)}-এ। সামনে ${N(k)} লাফ দাও: পরের সংখ্যায় চাপ দাও।`, en: `The frog is on ${r.start}. Hop ${k} forward: tap the next number.` }
-          : { bn: `ব্যাঙ আছে ${N(r.start)}-এ। পেছনে ${N(k)} লাফ দাও: আগের সংখ্যায় চাপ দাও।`, en: `The frog is on ${r.start}. Hop ${k} back: tap the number before.` }
-      }}
+      prompt={(i) => mathPrompt(step, i)!}
       render={(i, solved) => <LineRound round={step.rounds[i]} solved={solved} />}
     />
   )
@@ -234,7 +228,7 @@ export function PatternStep({ step, doneId }: { step: Of<'pattern'>; doneId: str
     <Rounds
       count={step.rounds.length}
       doneId={doneId}
-      prompt={() => ({ bn: 'খালি ঘরে কী বসবে? নিচ থেকে বেছে চাপ দাও।', en: 'What goes in the empty box? Tap it below.' })}
+      prompt={(i) => mathPrompt(step, i)!}
       render={(i, solved) => <PatternRound round={step.rounds[i]} solved={solved} />}
     />
   )
@@ -300,20 +294,13 @@ function PatternRound({ round, solved }: { round: Of<'pattern'>['rounds'][number
 }
 
 // ---------------- Ordinals: who is third from the left? ----------------
-const ordinalBn = ['প্রথম', 'দ্বিতীয়', 'তৃতীয়', 'চতুর্থ', 'পঞ্চম', 'ষষ্ঠ', 'সপ্তম', 'অষ্টম', 'নবম', 'দশম']
-const ordinalEn = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth']
 
 export function OrdinalStep({ step, doneId }: { step: Of<'ordinal'>; doneId: string }) {
   return (
     <Rounds
       count={step.rounds.length}
       doneId={doneId}
-      prompt={(i) => {
-        const r = step.rounds[i]
-        return r.from === 'left'
-          ? { bn: `বাম দিক থেকে ${ordinalBn[r.pos - 1]} কে? তাকে চাপ দাও।`, en: `Who is ${ordinalEn[r.pos - 1]} from the left? Tap it.` }
-          : { bn: `ডান দিক থেকে ${ordinalBn[r.pos - 1]} কে? তাকে চাপ দাও।`, en: `Who is ${ordinalEn[r.pos - 1]} from the right? Tap it.` }
-      }}
+      prompt={(i) => mathPrompt(step, i)!}
       render={(i, solved) => <OrdinalRound line={step.line} round={step.rounds[i]} solved={solved} />}
     />
   )
@@ -366,7 +353,7 @@ export function PairsStep({ step, doneId }: { step: Of<'pairs'>; doneId: string 
     <Rounds
       count={step.rounds.length}
       doneId={doneId}
-      prompt={() => ({ bn: 'দুটি দুটি করে চাপ দিয়ে জোড়া বানাও। সবাই জোড়া পেল কি?', en: 'Tap two at a time to make pairs. Does everyone get a partner?' })}
+      prompt={(i) => mathPrompt(step, i)!}
       render={(i, solved) => <PairsRound {...step.rounds[i]} solved={solved} />}
     />
   )
@@ -432,11 +419,7 @@ export function BondStep({ step, doneId }: { step: Of<'bond'>; doneId: string })
     <Rounds
       count={step.rounds.length}
       doneId={doneId}
-      prompt={(i) =>
-        step.rounds[i].hide === 'whole'
-          ? { bn: 'দুটি অংশ মিলে কত হয়?', en: 'What do the two parts make together?' }
-          : { bn: 'আর কত হলে উপরের সংখ্যাটি হবে?', en: 'Which part is missing to make the top number?' }
-      }
+      prompt={(i) => mathPrompt(step, i)!}
       render={(i, solved) => <BondRound round={step.rounds[i]} solved={solved} />}
     />
   )

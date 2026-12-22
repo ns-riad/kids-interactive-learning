@@ -4,6 +4,7 @@ import { Minus, Package, Plus } from 'lucide-react'
 import { useState } from 'react'
 import type { MathStep } from '../../../content/curriculum/types'
 import { useT } from '../../../i18n/useT'
+import { mathPrompt, withObjects } from './prompts'
 import { Block, Blocks, Board, Choices, Emoji, Rounds, Shake, Solved } from './kit'
 import { equation, numOptions, places, playCorrect, playPop, playTryAgain, useSay } from './helpers'
 
@@ -16,18 +17,7 @@ export function AddTakeStep({ step, doneId }: { step: Of<'addTake'>; doneId: str
     <Rounds
       count={step.rounds.length}
       doneId={doneId}
-      prompt={(i) => {
-        const r = step.rounds[i]
-        if (r.story) return r.story
-        const objects = withObjects(r)
-        if (r.op === '+')
-          return objects
-            ? { bn: 'ডানের জিনিসগুলোতে চাপ দিয়ে বামের সাথে মেলাও। একসাথে কয়টি হলো?', en: 'Tap the things on the right to put them with the left. How many together?' }
-            : { bn: '"একসাথে করি" চাপো, তারপর দশের দল বানাও। মোট কত হলো?', en: 'Press "Put together", then make tens. How many in all?' }
-        return objects
-          ? { bn: 'যতগুলো সরাতে হবে, ততগুলোতে চাপ দাও। কয়টি রইল?', en: 'Tap the ones to take away. How many are left?' }
-          : { bn: 'যতগুলো দশ আর এক সরাতে হবে, সেগুলোতে চাপ দাও। দরকার হলে একটি দশ ভেঙে নাও।', en: 'Tap the tens and ones to take away. Break a ten if you need more ones.' }
-      }}
+      prompt={(i) => mathPrompt(step, i)!}
       render={(i, solved) => {
         const r = step.rounds[i]
         return withObjects(r) ? <ObjectsRound round={r} solved={solved} /> : r.op === '+' ? <BlocksAdd round={r} solved={solved} /> : <BlocksTake round={r} solved={solved} />
@@ -37,7 +27,6 @@ export function AddTakeStep({ step, doneId }: { step: Of<'addTake'>; doneId: str
 }
 
 /** Objects for small numbers (up to 20 with a picture), blocks for bigger ones. */
-const withObjects = (r: AddRound) => !!r.emoji && Math.max(r.a, r.op === '+' ? r.a + r.b : 0) <= 20
 
 function Question({ r, done, onRight }: { r: AddRound; done: boolean; onRight: () => void }) {
   const { N } = useT()
@@ -264,17 +253,11 @@ function BlocksTake({ round: r, solved }: { round: AddRound; solved: () => void 
 
 // ---------------- Place value ----------------
 export function PlaceValueStep({ step, doneId }: { step: Of<'placeValue'>; doneId: string }) {
-  const { N } = useT()
   return (
     <Rounds
       count={step.rounds.length}
       doneId={doneId}
-      prompt={(i) => {
-        const r = step.rounds[i]
-        return r.mode === 'build'
-          ? { bn: `ব্লক দিয়ে ${N(r.n)} বানাও।`, en: `Make ${r.n} with blocks.` }
-          : { bn: 'দশটি করে কাঠি নিয়ে বান্ডিল বানাও। তারপর বলো মোট কয়টি কাঠি।', en: 'Bundle the sticks in tens. Then say how many sticks there are.' }
-      }}
+      prompt={(i) => mathPrompt(step, i)!}
       render={(i, solved) => {
         const r = step.rounds[i]
         return r.mode === 'build' ? <BuildRound n={r.n} solved={solved} /> : <BundleRound n={r.n} solved={solved} />
@@ -413,15 +396,11 @@ function BundleRound({ n, solved }: { n: number; solved: () => void }) {
 
 // ---------------- Equal groups (multiplying) ----------------
 export function GroupsStep({ step, doneId }: { step: Of<'groups'>; doneId: string }) {
-  const { N } = useT()
   return (
     <Rounds
       count={step.rounds.length}
       doneId={doneId}
-      prompt={(i) => {
-        const r = step.rounds[i]
-        return { bn: `প্রতিটি থালায় ${N(r.each)}টি করে রাখো (থালায় চাপ দাও)। মোট কয়টি হলো?`, en: `Put ${r.each} on each plate (tap a plate). How many in all?` }
-      }}
+      prompt={(i) => mathPrompt(step, i)!}
       render={(i, solved) => <GroupsRound {...step.rounds[i]} solved={solved} />}
     />
   )
