@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Check, RotateCcw, SkipForward, Star, Volume2, Zap } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, RotateCcw, SkipForward, Star, Volume2, VolumeX, Zap } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { RatingChip } from './rating/RatingChip'
@@ -8,7 +8,7 @@ import { attemptsFor } from '../lib/grades'
 import { classOfId, useAutoVoice, useLearnerClass } from '../lib/autoVoice'
 import { useKid, useStore } from '../lib/progress/ProgressContext'
 import { playTryAgain } from '../lib/sfx'
-import { speak, stopSpeaking } from '../lib/speech'
+import { speak, stopSpeaking, toggleMuted, useSoundMuted } from '../lib/speech'
 import { gradeFor, requeueIndex, starsFor, XP_AFTER_RETRY, XP_FIRST_TRY } from '../lib/srs'
 import { useCelebrate } from './Celebrate'
 import { GradeBadge } from './GradeBadge'
@@ -81,6 +81,7 @@ export function QuizSession({
   // parental corner's switch is on (it starts on).
   const learnerClass = useLearnerClass()
   const autoSpeak = useAutoVoice('quiz', (item && classOfId(item.id)) ?? learnerClass)
+  const muted = useSoundMuted()
   useEffect(() => {
     if (!finished && autoSpeak) sayPrompt()
   }, [pos, finished, autoSpeak, sayPrompt])
@@ -290,9 +291,20 @@ export function QuizSession({
           </div>
         )}
         {item.say && (
-          <button onClick={sayPrompt} className="lift flex items-center gap-2 rounded-full bg-sun px-5 py-2 text-xl font-bold shadow">
-            <Volume2 size={22} /> {t('listen')}
-          </button>
+          <div className="flex items-center gap-2">
+            <button onClick={sayPrompt} disabled={muted} className={`lift flex items-center gap-2 rounded-full bg-sun px-5 py-2 text-xl font-bold shadow ${muted ? 'opacity-50' : ''}`}>
+              <Volume2 size={22} /> {t('listen')}
+            </button>
+            <button
+              type="button"
+              onClick={toggleMuted}
+              aria-label={muted ? L('শব্দ চালু করুন', 'Turn sound on') : L('শব্দ বন্ধ করুন', 'Turn sound off')}
+              title={muted ? L('শব্দ চালু করুন', 'Turn sound on') : L('শব্দ বন্ধ করুন', 'Turn sound off')}
+              className={`lift flex size-11 items-center justify-center rounded-full shadow ${muted ? 'bg-berry/15 text-berry' : 'bg-cream text-ink/75'}`}
+            >
+              {muted ? <VolumeX size={20} /> : <Volume2 size={20} />}
+            </button>
+          </div>
         )}
       </div>
       {/* As many columns as answers (up to 4, then rows of 3 or 4) across the full width; a row that is not full is centred. */}

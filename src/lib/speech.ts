@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from 'react'
 import { phrases, type PhraseId } from '../content/phrases'
 import { spoken, textClip } from './clipId'
 import type { Lang } from './types'
@@ -75,6 +76,50 @@ export const speechStatus = {
   },
 }
 
+const MUTED_KEY = 'khelaghor-muted'
+let muted = (() => {
+  try {
+    return typeof localStorage !== 'undefined' && localStorage.getItem(MUTED_KEY) === '1'
+  } catch {
+    return false
+  }
+})()
+const muteListeners = new Set<() => void>()
+
+export function isMuted(): boolean {
+  return muted
+}
+
+export function setMuted(next: boolean): void {
+  if (muted === next) return
+  muted = next
+  try {
+    if (typeof localStorage !== 'undefined') {
+      if (next) localStorage.setItem(MUTED_KEY, '1')
+      else localStorage.removeItem(MUTED_KEY)
+    }
+  } catch {
+    // ignore storage errors
+  }
+  if (next) stopSpeaking()
+  muteListeners.forEach((l) => l())
+}
+
+export function toggleMuted(): void {
+  setMuted(!muted)
+}
+
+export function useSoundMuted(): boolean {
+  return useSyncExternalStore(
+    (l) => {
+      muteListeners.add(l)
+      return () => muteListeners.delete(l)
+    },
+    () => muted,
+    () => false,
+  )
+}
+
 /** Each speak() call gets a number, so a newer call silences retries of an older one. */
 let generation = 0
 /** Chrome can drop an utterance that nothing references before it finishes; keep it here. */
@@ -93,8 +138,9 @@ export type SpeakOptions = {
   rate?: number
 }
 
-/** Speaks text; resolves when finished (or immediately if speech is unavailable). */
+/** Speaks text; resolves when finished (or immediately if speech is unavailable or muted). */
 export async function speak(text: string, lang: Lang, opts: SpeakOptions = {}): Promise<void> {
+  if (muted) return
   stopSpeaking()
   const myGen = generation
   const clipId = opts.clipId ?? textClip(text)

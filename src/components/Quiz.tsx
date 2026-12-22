@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, SkipForward, Volume2 } from 'lucide-react'
+import { ArrowLeft, ArrowRight, SkipForward, Volume2, VolumeX } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -6,7 +6,7 @@ import { useT } from '../i18n/useT'
 import { useStore } from '../lib/progress/ProgressContext'
 import { newSeed, withSeed } from '../lib/seeded'
 import { playTryAgain } from '../lib/sfx'
-import { stopSpeaking } from '../lib/speech'
+import { stopSpeaking, toggleMuted, useSoundMuted } from '../lib/speech'
 import { useCelebrate } from './Celebrate'
 import { Mascot } from './Mascot'
 
@@ -35,6 +35,7 @@ export function Quiz({
   optionClass?: string
 }) {
   const { t, L } = useT()
+  const muted = useSoundMuted()
   const navigate = useNavigate()
   const celebrate = useCelebrate()
   const store = useStore()
@@ -78,9 +79,20 @@ export function Quiz({
       <div className="flex w-full flex-col items-center gap-3 rounded-[2rem] bg-white p-5 shadow-md">
         {round.prompt}
         {round.speakPrompt && (
-          <button onClick={round.speakPrompt} className="lift flex items-center gap-2 rounded-full bg-sun px-5 py-2 text-xl font-bold shadow">
-            <Volume2 size={22} /> {t('listen')}
-          </button>
+          <div className="flex items-center gap-2">
+            <button onClick={round.speakPrompt} disabled={muted} className={`lift flex items-center gap-2 rounded-full bg-sun px-5 py-2 text-xl font-bold shadow ${muted ? 'opacity-50' : ''}`}>
+              <Volume2 size={22} /> {t('listen')}
+            </button>
+            <button
+              type="button"
+              onClick={toggleMuted}
+              aria-label={muted ? L('শব্দ চালু করুন', 'Turn sound on') : L('শব্দ বন্ধ করুন', 'Turn sound off')}
+              title={muted ? L('শব্দ চালু করুন', 'Turn sound on') : L('শব্দ বন্ধ করুন', 'Turn sound off')}
+              className={`lift flex size-11 items-center justify-center rounded-full shadow ${muted ? 'bg-berry/15 text-berry' : 'bg-cream text-ink/75'}`}
+            >
+              {muted ? <VolumeX size={20} /> : <Volume2 size={20} />}
+            </button>
+          </div>
         )}
       </div>
       <div className="grid w-full grid-cols-2 gap-4 sm:grid-cols-4">

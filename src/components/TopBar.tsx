@@ -1,10 +1,10 @@
-import { ArrowLeft, Palette } from 'lucide-react'
+import { ArrowLeft, Palette, Volume2, VolumeX } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useProfile, useProgress, useStore } from '../lib/progress/ProgressContext'
 import { useT } from '../i18n/useT'
 import { getThemeMeta } from '../lib/themes'
-import { stopSpeaking } from '../lib/speech'
+import { stopSpeaking, toggleMuted, useSoundMuted } from '../lib/speech'
 import { Avatar } from './Avatar'
 import { ThemePicker } from './ThemePicker'
 
@@ -17,6 +17,7 @@ export function TopBar({ title, backTo }: { title?: string; backTo?: string }) {
   const navigate = useNavigate()
   const activeTheme = getThemeMeta(useProgress().settings.theme)
   const [themesOpen, setThemesOpen] = useState(false)
+  const muted = useSoundMuted()
   const nested = backTo !== undefined
   const ref = useRef<HTMLElement>(null)
 
@@ -61,6 +62,15 @@ export function TopBar({ title, backTo }: { title?: string; backTo?: string }) {
           <Avatar profile={profile} size={48} className="transition-transform hover:scale-110" />
         </Link>
       )}
+      <button
+        type="button"
+        onClick={toggleMuted}
+        className={`lift flex h-12 w-12 shrink-0 items-center justify-center rounded-full shadow sm:w-auto sm:gap-1.5 sm:px-3.5 ${muted ? 'bg-berry/10 text-berry' : 'bg-white text-ink'}`}
+        aria-label={muted ? L('শব্দ চালু করুন', 'Turn sound on') : L('শব্দ বন্ধ করুন', 'Turn sound off')}
+        title={muted ? L('শব্দ চালু করুন', 'Turn sound on') : L('শব্দ বন্ধ করুন', 'Turn sound off')}
+      >
+        {muted ? <VolumeX size={20} /> : <Volume2 size={20} className="text-leaf-deep" />}
+      </button>
       <button
         type="button"
         onClick={() => setThemesOpen(true)}

@@ -1,3 +1,4 @@
+import { useLocation } from 'react-router-dom'
 import { toBnDigits } from '../content/numbers'
 import { useProgress } from '../lib/progress/ProgressContext'
 import type { Bi } from '../lib/types'
@@ -9,7 +10,8 @@ import { strings, type StringKey } from './strings'
  */
 export function useT() {
   const { settings } = useProgress()
-  return forLang(settings.uiLang)
+  const { pathname } = useLocation()
+  return forLang(pathname.startsWith('/admin') ? 'en' : settings.uiLang)
 }
 
 // One set of functions per language, so they keep their identity between renders: pages that load data in an
