@@ -60,6 +60,7 @@ export function QuizSession({
   const [pos, setPos] = useState(0)
   const [wrong, setWrong] = useState<Set<number>>(new Set())
   const [solvedSlots, setSolvedSlots] = useState<Set<number>>(new Set())
+  const [missedSlots, setMissedSlots] = useState<Set<number>>(new Set())
   const [skippedSlots, setSkippedSlots] = useState<Set<number>>(new Set())
   /** First answer to each question: right (true) or wrong (false). */
   const [answers, setAnswers] = useState<Record<string, boolean>>({})
@@ -102,9 +103,9 @@ export function QuizSession({
   const unansweredIndices = useMemo(
     () =>
       queue
-        .map((q, i) => (solvedSlots.has(i) || q.id in answers ? -1 : i))
+        .map((_, i) => (solvedSlots.has(i) || missedSlots.has(i) ? -1 : i))
         .filter((i) => i >= 0),
-    [queue, solvedSlots, answers],
+    [queue, solvedSlots, missedSlots],
   )
 
   const next = () => {
@@ -164,14 +165,20 @@ export function QuizSession({
     } else {
       playTryAgain()
       setWrong((w) => new Set(w).add(choiceIndex))
+      setMissedSlots((s) => new Set(s).add(pos))
       if (first) {
         setAnswers((a) => ({ ...a, [item.id]: false }))
         store.answer(item.id, false, true)
         activity.wrongChoice(item.id, choiceIndex)
-        // Ask it again a little later.
+        // Ask it again a little later, shifting any tracked slots at or after the insertion point.
+        const ins = requeueIndex(pos + 1, queue.length)
+        const shift = (set: Set<number>) => new Set([...set].map((k) => (k >= ins ? k + 1 : k)))
+        setSolvedSlots(shift)
+        setMissedSlots(shift)
+        setSkippedSlots(shift)
         setQueue((q) => {
           const copy = [...q]
-          copy.splice(requeueIndex(pos + 1, q.length), 0, item)
+          copy.splice(ins, 0, item)
           return copy
         })
       }
@@ -237,8 +244,8 @@ export function QuizSession({
         <div className="flex flex-wrap items-center gap-1.5" role="navigation" aria-label={L('প্রশ্ন তালিকা', 'Question navigator')}>
           {queue.map((q, i) => {
             const current = i === pos
-            const done = solvedSlots.has(i) || answers[q.id] === true
-            const missed = !done && answers[q.id] === false
+            const done = solvedSlots.has(i)
+            const missed = !done && missedSlots.has(i)
             const skipped = !done && !missed && skippedSlots.has(i)
             return (
               <button
