@@ -41,6 +41,7 @@ import { PageGuard, PageLoading } from './components/PageGuard'
 import { UpdateBanner } from './components/UpdateBanner'
 import { RankUpToast } from './components/rating/RankUpToast'
 import { Leaderboards } from './pages/Leaderboards'
+import { Stories } from './pages/Stories'
 import { RatingMethod } from './pages/RatingMethod'
 import { importOrReload } from './lib/newVersion'
 import { activity } from './lib/analytics/activity'
@@ -305,6 +306,7 @@ export default function App() {
               }
             />
             <Route path="/leaderboards" element={<Leaderboards />} />
+            <Route path="/stories" element={<Stories />} />
             <Route path="/leaderboards/how" element={<RatingMethod />} />
             <Route path="/profile" element={<MyProfile />} />
             <Route path="/achievements" element={<Stickers />} />

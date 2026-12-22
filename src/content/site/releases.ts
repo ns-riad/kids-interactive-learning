@@ -11,6 +11,15 @@ export type Release = { version: string; date: string; title: Bi; summary: Bi; n
 const v2Notes: ReleaseNote[] = [
   {
     date: '2026-12-22',
+    title: { en: 'Story books are coming, and a new home layout', bn: 'গল্পসল্প আসছে, আর হোম পেজের নতুন সাজ' },
+    body: {
+      en: 'Story books is the next corner of Khelaghor: a shelf for every class, from Aesop’s fables and folk tales for the youngest to adventure, mystery and Bangla novels for Class 5. Have a look at the first covers now; reading opens soon. On the home page the Creative zone and the Science Lab are now two wide tiles, one above the other.',
+      bn: 'খেলাঘরের পরের অংশ গল্পসল্প: প্রতিটি শ্রেণির জন্য আলাদা তাক, ছোটদের জন্য ঈশপের গল্প আর লোককাহিনি থেকে পঞ্চম শ্রেণির অভিযান, রহস্য আর বাংলা উপন্যাস পর্যন্ত। প্রথম বইগুলোর মলাট এখনই দেখে নাও, পড়া শুরু হবে শীঘ্রই। হোম পেজে সৃজনশীল জগৎ আর বিজ্ঞান ল্যাব এখন দুটি চওড়া টাইল, একটির নিচে আরেকটি।',
+    },
+    to: '/stories',
+  },
+  {
+    date: '2026-12-22',
     title: { en: 'Trace numbers, and numbers now in Pre-School Math', bn: 'সংখ্যা লিখি, আর সংখ্যা এখন প্রাক্‌-প্রাথমিকের গণিতে' },
     body: {
       en: 'Pre-School has a new Trace numbers game: pick a number and draw over it with your finger, Bangla ০ to ৯ and English 0 to 9, and hear it said. Bangla numbers and the Numbers quiz have moved from Bangla to Math, with all your stars kept. PhET simulations in the Science Lab now open full screen on iPhone too.',

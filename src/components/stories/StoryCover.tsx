@@ -1,0 +1,64 @@
+import { Bird, BookOpen, Castle, Crown, Feather, Fish, Flower2, Ghost, Globe, House, Map, Moon, PawPrint, Rabbit, Rocket, Search, Ship, Star, Sun, TreePine, type LucideIcon } from 'lucide-react'
+import { storyCategories, type CoverMotif, type StoryBook } from '../../content/stories/shelf'
+import { useT } from '../../i18n/useT'
+
+const MOTIFS: Record<CoverMotif, LucideIcon> = {
+  lion: PawPrint,
+  rabbit: Rabbit,
+  bird: Bird,
+  moon: Moon,
+  star: Star,
+  crown: Crown,
+  castle: Castle,
+  tree: TreePine,
+  ship: Ship,
+  map: Map,
+  globe: Globe,
+  search: Search,
+  rocket: Rocket,
+  ghost: Ghost,
+  feather: Feather,
+  book: BookOpen,
+  flower: Flower2,
+  fish: Fish,
+  house: House,
+  sun: Sun,
+}
+
+/**
+ * A drawn cover for a story book that has no printed cover yet: the category's colours, a spine, the motif large
+ * in the middle and the title in the book's own language. Pure CSS and an icon, so it is sharp at any size.
+ */
+export function StoryCover({ book, soon = true }: { book: StoryBook; soon?: boolean }) {
+  const { L } = useT()
+  const c = storyCategories[book.category]
+  const Icon = MOTIFS[book.motif]
+  const title = book.lang === 'bn' ? book.title.bn : book.title.en
+  return (
+    <span
+      className="relative flex aspect-[3/4] w-full flex-col overflow-hidden rounded-xl text-white shadow-[0_6px_14px_rgba(0,0,0,0.18)]"
+      style={{ background: `linear-gradient(155deg, ${c.from}, ${c.to})` }}
+      lang={book.lang}
+      aria-hidden
+    >
+      {/* Spine, page edge and soft shapes, so it reads as a book. */}
+      <span className="absolute inset-y-0 left-0 w-2.5 bg-black/20" />
+      <span className="absolute inset-y-0 left-2.5 w-px bg-white/25" />
+      <span className="absolute -top-8 -right-8 size-28 rounded-full bg-white/12" />
+      <span className="absolute -bottom-10 -left-4 size-28 rounded-full bg-black/10" />
+      <span className="relative flex flex-1 items-center justify-center pt-3">
+        <span className="flex size-[46%] items-center justify-center rounded-full bg-white/18 ring-4 ring-white/15">
+          <Icon className="size-[58%]" strokeWidth={1.6} />
+        </span>
+      </span>
+      <span className="relative px-3 pb-3 text-center">
+        <span className="block text-[0.95rem] leading-snug font-extrabold [overflow-wrap:anywhere] drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)]">{title}</span>
+      </span>
+      {soon && (
+        <span className="absolute top-2.5 -right-9 w-32 rotate-45 bg-sun py-0.5 text-center text-[0.62rem] font-extrabold tracking-wide text-ink shadow">
+          {L('শীঘ্রই', 'Soon')}
+        </span>
+      )}
+    </span>
+  )
+}

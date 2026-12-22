@@ -1,6 +1,8 @@
-# Story books: a reading corner that counts toward the rating
+# Story books (গল্পসল্প): a reading corner that counts toward the rating
 
-Part of the [master plan](../../MASTERPLAN.md). Status: **planned, not started** (owner's idea, 2026-12-19). This
+Part of the [master plan](../../MASTERPLAN.md). Status: **phase 0 done, preview live** (2026-12-22): the home tile
+and the shelf at `#/stories` with every class, its categories and 2 or 3 sample covers each, all "Coming soon".
+Phase 1 is next. Owner's idea, 2026-12-19; shelf structure decided 2026-12-22 (section 4a). This
 file is written so that any developer or coding assistant can build it phase by phase without the original
 discussion. Tick the checkboxes in section 9 as work is done, and update MASTERPLAN.md and docs/HISTORY.md in the
 same change. Read [learning-rating.md](learning-rating.md) first: reading becomes a branch of the rating.
@@ -35,6 +37,82 @@ Only openly licensed or own-written stories. Candidate sources (check each book'
 
 Record per book: source URL, authors, illustrators, translator, licence, any changes made. CC BY-SA books must
 keep the same licence for the changed version.
+
+## 4a. The shelf (built in phase 0)
+
+Name on the site: **গল্পসল্প** / **Story books**. Home: the Creative zone and the Science Lab are now two wide tiles
+(2 by 1), one above the other, and Story books takes the Science Lab's old square, with Baghu holding the "Coming
+soon" board (`StoryTileArt` in `src/components/ShelfArt.tsx`). The admin lock tree has a `stories` switch.
+
+`#/stories` (`src/pages/Stories.tsx`):
+
+- A banner with Baghu's "Coming soon" board and what the reader will do.
+- One folding section per class; the learner's own class comes first and is open, the others are folded.
+- Inside a class, a row of category tabs: **All books**, then the class's categories.
+- Books as drawn covers (`src/components/stories/StoryCover.tsx`: category colours, spine, a lucide motif, the
+  title in the book's language) with a "Soon" ribbon, the title in the site language, the writer, category and
+  language. A finished book gets `ready: true`, a printed cover and pages.
+
+Categories per class (`classCategories` in `src/content/stories/shelf.ts`; the test keeps 2 or 3 samples in each):
+
+| Class | Categories |
+|---|---|
+| Pre-School | Aesop's fables, bedtime stories, folk tales (Tuntunir Boi) |
+| 1 | Aesop's fables, bedtime stories, folk tales, fairy tales |
+| 2 | Aesop's fables, folk tales, fairy tales, Russian fairy tales, funny stories |
+| 3 | folk tales (Thakurmar Jhuli), fairy tales, Russian fairy tales, funny stories (Sukumar Ray), fantasy, adventure |
+| 4 | fantasy, adventure, travel, mystery, science fiction, Bangla short stories (Tagore) |
+| 5 | adventure, travel, mystery, science fiction, ghost stories (gentle), magical realism, Bangla novels |
+
+Every sample title is in the public domain: traditional tales (Aesop, Afanasyev, folk tales), or writers who died
+more than 60 years ago (Bangladesh: life + 60 years; also past most other countries' terms): Upendrakishore Ray
+Chowdhury, Dakshinaranjan Mitra Majumder, Sukumar Ray, Rabindranath Tagore, Sarat Chandra Chattopadhyay, Begum
+Rokeya, Andersen, the Grimms, Carroll, Baum, Kipling, Defoe, Stevenson, Verne, Swift, Doyle, Wells, Wilde, Irving.
+A **translation** or **illustrations** made recently have their own copyright: use only our own translation and
+art, old public-domain illustrations, or openly licensed ones (section 3), and record which.
+
+Young classes (Pre-School to Class 2): picture books, one picture per page with one or two short lines under it,
+like a comic or the textbook stories (The Lion and the Mouse). Class 3 up: longer text with fewer pictures, and
+for full public-domain ebooks the page images themselves (section 4b).
+
+## 4b. Adding books: from a folder or the admin panel
+
+Two ways in, both ending in the same book folder:
+
+1. **Local**: put the file (PDF or EPUB of a public-domain or openly licensed book, or a folder of page images) in
+   `books/stories/c<class>/<category>/<book-id>/` with a small `book.json` (title, writer, licence, source URL), and
+   run `npm run story:build`. Like `book:build` for textbooks, it renders every page to WebP (1200 px wide), makes
+   the cover thumbnail, and writes `src/content/stories/<id>/story.json` and `public/stories/<id>/`.
+2. **Admin panel**: an upload form in Manage site (class, category, file, licence fields) that runs the same build
+   on GitHub, as the textbook pipeline does.
+
+Picture books written for the site (Aesop and other fables) are made page by page: the owner's pictures (for
+example made with an image tool) plus one or two lines each, in `story.json`.
+
+## 4c. The reader and its tools (phase 2)
+
+An ebook reader over the page images (and over text pages for picture books):
+
+- Turn pages by swipe, arrows or keys; one page on a phone, two on a wide screen; zoom; full screen (the shared
+  `src/lib/fullscreen.ts`, which also works on iPhone).
+- **Highlight** in several colours; **pen** to write or draw on the page; **text** notes placed on the page;
+  **eraser**; undo. The drawing layer can reuse the book-page drawing of the textbooks (`src/lib/trace.ts` and the
+  drawing canvas) and is kept per learner and page, synced like drawings.
+- **My highlights and notes**: a list of everything the learner marked, by book and page, that opens the page.
+- Read aloud for picture books (clips per page line, section 5), and "Continue reading" on the shelf.
+
+## 4d. Pictures to make (an image tool, for example Antigravity)
+
+Pictures the drawn placeholders stand in for; each prompt ends with: "Soft 3D children's book illustration,
+bright friendly colours, clean white background, no text, no letters".
+
+- Home, Creative zone wide tile, 1600 x 800: "a chess knight and pawn on a board, a Rubik's cube, tangram pieces,
+  a symmetric butterfly and floating + x ÷ bubbles, spread left to right on a purple to sky-blue gradient, the
+  lower middle left clear for a title". Done: `public/art/creative-zone-wide.webp` (1200 x 600).
+- Home, Science Lab wide tile, 1600 x 800: "a wooden lab bench with a microscope, conical flask and horseshoe
+  magnet on the right, the left third empty and pale mint". Today: the square `science-lab.webp` on the right.
+- Home, Story books tile, 512 x 512: "a small stack of colourful picture books with one open book in front".
+- One cover per book (3:4) once its pictures are made.
 
 ## 4. Content model
 
@@ -112,6 +190,7 @@ Follow section 11 of [learning-rating.md](learning-rating.md):
 
 | Phase | Work | Done when |
 |---|---|---|
+| [x] 0 | Home tiles (Creative zone and Science Lab wide, Story books tile with Baghu's Coming soon board), `#/stories` preview shelf by class and category with 2 or 3 sample covers each, admin lock, What's new note (2026-12-22) | Shelf at 390 and 1280 px in both languages; test keeps 2 or 3 per category |
 | [ ] 1 | Content model, import script, 20 books (10 Bangla, 10 English) across levels 0 to 3 with credits | `npm run story:import` makes a book that passes a content check |
 | [ ] 2 | Shelf, reader, read-aloud, tap a word, progress, offline cache | Read a book on a phone offline in both languages |
 | [ ] 3 | Comprehension quizzes, achievements, gradebook and report | Questions on every book; achievements unlock |

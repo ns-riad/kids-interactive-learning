@@ -91,3 +91,42 @@ export function PlaceholderCover({ subject }: { subject: ShelfSubject }) {
     </span>
   )
 }
+
+/**
+ * The Story books tile: a row of picture books with an open one in front, and Baghu holding the "Coming soon"
+ * board below them. SVG, so it stays sharp on every tile size.
+ */
+export function StoryTileArt() {
+  return (
+    <span className="relative flex h-full w-full items-start justify-center" aria-hidden>
+      <svg viewBox="0 0 200 120" className="h-[70%] w-auto max-w-full">
+        <defs>
+          <filter id="stShadow" x="-10%" y="-10%" width="120%" height="130%">
+            <feDropShadow dx="0" dy="3" stdDeviation="2.5" floodColor="#3a1d2a" floodOpacity="0.25" />
+          </filter>
+        </defs>
+        <g filter="url(#stShadow)">
+          {/* Standing books */}
+          <rect x="28" y="22" width="26" height="84" rx="4" fill="#ef4444" />
+          <rect x="28" y="22" width="5" height="84" rx="2" fill="#9f1239" />
+          <rect x="56" y="12" width="24" height="94" rx="4" fill="#6366f1" />
+          <rect x="56" y="12" width="5" height="94" rx="2" fill="#312e81" />
+          <rect x="124" y="18" width="24" height="88" rx="4" fill="#14b8a6" />
+          <rect x="124" y="18" width="5" height="88" rx="2" fill="#115e59" />
+          <rect x="150" y="30" width="22" height="76" rx="4" transform="rotate(8 161 68)" fill="#f59e0b" />
+          {/* The open book in front */}
+          <path d="M100 52 C84 44 64 44 48 50 L48 110 C64 104 84 104 100 112 Z" fill="#fff7ea" stroke="#d9a35b" strokeWidth="2.5" strokeLinejoin="round" />
+          <path d="M100 52 C116 44 136 44 152 50 L152 110 C136 104 116 104 100 112 Z" fill="#fffdf7" stroke="#d9a35b" strokeWidth="2.5" strokeLinejoin="round" />
+          <path d="M100 52 V112" stroke="#d9a35b" strokeWidth="2.5" />
+          {/* A little picture and lines on the pages */}
+          <circle cx="70" cy="68" r="8" fill="#fbbf24" />
+          <path d="M56 88 L68 78 L78 86 L88 76 L94 82 L94 92 L56 94 Z" fill="#4ade80" />
+          <path d="M110 64 H142 M110 72 H138 M110 80 H142 M110 88 H134" stroke="#c9b28c" strokeWidth="3" strokeLinecap="round" />
+        </g>
+      </svg>
+      {/* As on a textbook that is not ready yet: the picture fades and Baghu holds the board in front of it. */}
+      <span className="absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-white via-white/70 to-transparent" />
+      <ComingSoonSign className="absolute bottom-0 left-1/2 h-[80%] w-auto max-w-[100%] -translate-x-1/2" />
+    </span>
+  )
+}

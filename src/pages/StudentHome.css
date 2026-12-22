@@ -1,6 +1,6 @@
 /*
  * The child's home: a small row about the child, a small row of what to do next, the books, then the corners of the
- * site as tiles (the creative zone two rows high, eight squares beside it). On a desktop the whole home fits the
+ * site as tiles (the creative zone and the Science Lab as two wide tiles, one above the other, and eight squares). On a desktop the whole home fits the
  * window: book covers and tiles take their size from the window height.
  */
 
@@ -12,20 +12,23 @@
 .home-page .home-tiles { margin-bottom: 1rem; }
 .home-page .home-footer { margin-top: auto; }
 
-/* Tiles. Phone: three columns, the creative zone a big square (two by two) and the eight squares around it.
-   Tablet and up: the creative zone a square two rows high, and the eight tiles in four wider columns beside it. */
+/* Tiles. Phone: three columns; the creative zone and the Science Lab each two columns wide (one row high), one
+   above the other, with a square beside each, then the other squares. Tablet and up: the two wide tiles in the
+   first column, one per row, and the eight squares in four columns beside them. The wide tiles are placed by
+   hand; the squares fill the cells around them. */
 .home-tiles {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.625rem;
 }
 .home-tiles > .home-tile { aspect-ratio: 1; }
-.home-tiles > .home-creative { grid-row: span 2; grid-column: span 2; aspect-ratio: 1; }
+.home-tiles > .home-creative { grid-row: 1; grid-column: 1 / span 2; }
+.home-tiles > .home-science { grid-row: 2; grid-column: 1 / span 2; }
 .home-tile-icon { width: 46%; aspect-ratio: 1; }
 @media (min-width: 640px) {
-  .home-tiles { grid-template-columns: minmax(0, 1.6fr) repeat(4, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 0.75rem; }
-  .home-tiles > .home-creative { grid-column: auto; }
-  .home-tiles > .home-tile { aspect-ratio: auto; }
+  .home-tiles { grid-template-columns: minmax(0, 1.9fr) repeat(4, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 0.75rem; }
+  .home-tiles > .home-creative { grid-column: 1; grid-row: 1; }
+  .home-tiles > .home-science { grid-column: 1; grid-row: 2; }
   .home-tile-icon { width: auto; height: 46%; }
 }
 
@@ -48,14 +51,14 @@
   .home-shelf :is(a, .shelf-soon) { gap: 0.5rem; }
   .home-shelf :is(a, .shelf-soon) > span:first-child { height: var(--cover); }
 
-  /* The creative zone takes the width the four columns of squares leave: a wide card on a desktop. */
-  /* Desktop: the square takes two tile rows (and the gap between them); the eight tiles share the rest of the width. */
+  /* Desktop: the first column is two tiles wide (and the gap), so each wide tile is about two squares side by side;
+     the eight squares share the rest of the width. */
   .home-tiles {
     margin-top: 1rem;
     grid-template-columns: calc(2 * var(--tile) + 0.75rem) repeat(4, minmax(0, 1fr));
     grid-auto-rows: var(--tile);
   }
-  .home-tiles > .home-creative { aspect-ratio: auto; }
+  .home-tiles > .home-tile { aspect-ratio: auto; }
   .home-tile { padding: 0; gap: 0; }
   .home-tile-icon { width: auto; height: calc(var(--tile) * 0.42); }
   .home-tile-label { font-size: clamp(0.78rem, calc(var(--tile) / 8.5), 1.1rem); }
@@ -104,8 +107,8 @@
   .home-preschool a > span:last-child > span:first-child { font-size: 1.125rem; }
   .home-shelf, .home-tiles { margin-top: 0.75rem; }
   /* A smaller creative zone square: the picture speaks, only the name stays. */
-  .home-creative .home-creative-sub { display: none; }
-  .home-creative > span > span:first-child { font-size: 1.15rem; }
+  .home-tiles .home-creative-sub { display: none; }
+  .home-creative > span > span:first-child, .home-science > span > span:first-child { font-size: 1.15rem; }
   .home-page .home-tiles { margin-bottom: 0.5rem; }
   .home-footer { margin-top: 0.5rem; }
 }
