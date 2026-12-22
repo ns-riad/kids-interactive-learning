@@ -184,10 +184,27 @@ export function LiveBoard({ params, set }: { params: URLSearchParams; set: (k: s
             </div>
             {myPlace && myPlace <= 3 && <Medal size={36} className="shrink-0" style={{ color: MEDALS[myPlace - 1] }} />}
           </div>
-          <div className={`mt-3 grid gap-2 text-sm ${w.s > 0 ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-2'}`}>
-            <Part icon={<BookOpen size={16} />} title={L(`পাঠ্যবই · ${N(pctOf(w.t))}%`, `Textbook · ${pctOf(w.t)}%`)} value={N(mine.tb)} />
-            <Part icon={<Puzzle size={16} />} title={L(`সৃজনশীল জগৎ · ${N(pctOf(w.c))}%`, `Creative zone · ${pctOf(w.c)}%`)} value={N(mine.cz)} />
-            {w.s > 0 && <Part icon={<FlaskConical size={16} />} title={L(`বিজ্ঞান ল্যাব · ${N(pctOf(w.s))}%`, `Science lab · ${pctOf(w.s)}%`)} value={N(valueOf(mine, 'sp'))} />}
+          <div className={`mt-2.5 grid gap-1.5 text-sm sm:mt-3 sm:gap-2 ${w.s > 0 ? 'grid-cols-3' : 'grid-cols-2'}`}>
+            <Part
+              icon={<BookOpen size={15} className="shrink-0" />}
+              shortTitle={L(`বই · ${N(pctOf(w.t))}%`, `Book · ${pctOf(w.t)}%`)}
+              title={L(`পাঠ্যবই · ${N(pctOf(w.t))}%`, `Textbook · ${pctOf(w.t)}%`)}
+              value={N(mine.tb)}
+            />
+            <Part
+              icon={<Puzzle size={15} className="shrink-0" />}
+              shortTitle={L(`সৃজনশীল · ${N(pctOf(w.c))}%`, `Creative · ${pctOf(w.c)}%`)}
+              title={L(`সৃজনশীল জগৎ · ${N(pctOf(w.c))}%`, `Creative zone · ${pctOf(w.c)}%`)}
+              value={N(mine.cz)}
+            />
+            {w.s > 0 && (
+              <Part
+                icon={<FlaskConical size={15} className="shrink-0" />}
+                shortTitle={L(`বিজ্ঞান · ${N(pctOf(w.s))}%`, `Science · ${pctOf(w.s)}%`)}
+                title={L(`বিজ্ঞান ল্যাব · ${N(pctOf(w.s))}%`, `Science lab · ${pctOf(w.s)}%`)}
+                value={N(valueOf(mine, 'sp'))}
+              />
+            )}
           </div>
         </section>
       )}
@@ -400,13 +417,21 @@ function Cell({ on, children }: { on: boolean; children: ReactNode }) {
   return <span className={`hidden text-right tabular-nums lg:block ${on ? 'text-lg font-extrabold text-grape' : 'text-base font-bold'}`}>{children}</span>
 }
 
-function Part({ icon, title, value }: { icon: ReactNode; title: string; value: string }) {
+function Part({ icon, shortTitle, title, value }: { icon: ReactNode; shortTitle?: string; title: string; value: string }) {
   return (
-    <div className="rounded-2xl bg-white/15 px-3 py-2">
-      <p className="flex items-center gap-1.5 text-white/85">
-        {icon} {title}
+    <div className="min-w-0 rounded-2xl bg-white/15 px-2 py-1.5 sm:px-3 sm:py-2">
+      <p className="flex items-center gap-1 text-xs text-white/85 sm:gap-1.5 sm:text-sm">
+        {icon}
+        {shortTitle ? (
+          <>
+            <span className="truncate sm:hidden">{shortTitle}</span>
+            <span className="hidden truncate sm:inline">{title}</span>
+          </>
+        ) : (
+          <span className="truncate">{title}</span>
+        )}
       </p>
-      <p className="text-xl font-extrabold tabular-nums">{value}</p>
+      <p className="text-lg font-extrabold tabular-nums sm:text-xl">{value}</p>
     </div>
   )
 }
