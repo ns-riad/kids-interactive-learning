@@ -14,7 +14,8 @@
  *      (2008) describes: each indicator log-transformed and scaled against a reference, then weighted and added.
  *      Consistency is an exponentially weighted moving average of active days (half-life 7 days), because
  *      spaced practice beats cramming (Cepeda et al. 2006).
- *   3. Overall: a weighted linear total of the textbook branch and the Creative zone branch, with weights by class.
+ *   3. Overall: a weighted linear total of the textbook, Creative zone and (Classes 3 to 5) Science lab branches,
+ *      with weights by class.
  */
 
 // ---------- 1. Glicko-2 ----------
@@ -197,6 +198,15 @@ export const CREATIVE = {
   consistency: { w: 0.2, ref: 1 },
 }
 
+/** Science lab (Classes 3 to 5), from the learner's own class's experiments. */
+export const SCIENCE = {
+  watched: { w: 0.25, ref: 1 }, // share of the class's experiments watched to the end
+  explained: { w: 0.25, ref: 1 }, // share explained (the questions after watching)
+  home: { w: 0.15, ref: 10 }, // Try at home experiments recorded
+  built: { w: 0.15, ref: 9 }, // Build it set-ups finished before a simulator
+  consistency: { w: 0.2, ref: 1 },
+}
+
 /** A branch's progress without consistency (0 to 1 minus the consistency weight). Shares (ref 1) are used as they are. */
 export function effort(values, weights) {
   let s = 0
@@ -210,9 +220,20 @@ export function effort(values, weights) {
 
 // ---------- 3. Overall ----------
 
-/** The textbook branch's weight by class (Pre-School is 0); the Creative zone gets the rest. */
-export const TEXTBOOK_WEIGHT = [0.5, 0.5, 0.55, 0.6, 0.6, 0.6]
-export const textbookWeight = (classNo) => TEXTBOOK_WEIGHT[Math.max(0, Math.min(TEXTBOOK_WEIGHT.length - 1, classNo | 0))]
+/**
+ * Branch weights by class (index 0 = Pre-School), each adding up to 1: textbook t, Creative zone c, Science lab s.
+ * Science shares the same 100% in Classes 3 to 5, so totals stay comparable across classes on one board.
+ */
+export const BRANCH_WEIGHTS = [
+  { t: 0.5, c: 0.5, s: 0 },
+  { t: 0.5, c: 0.5, s: 0 },
+  { t: 0.55, c: 0.45, s: 0 },
+  { t: 0.5, c: 0.35, s: 0.15 },
+  { t: 0.5, c: 0.35, s: 0.15 },
+  { t: 0.5, c: 0.35, s: 0.15 },
+]
+export const branchWeights = (classNo) => BRANCH_WEIGHTS[Math.max(0, Math.min(BRANCH_WEIGHTS.length - 1, classNo | 0))]
+export const textbookWeight = (classNo) => branchWeights(classNo).t
 /** Where the shown skill starts: the conservative estimate of a brand-new learner (1500 - 2 x 350). */
 export const SKILL_ZERO = START.r - 2 * START.rd
 /** Progress points: a full progress index is worth this many points. */
@@ -236,8 +257,12 @@ export function combine(m, classNo, now, todayKey) {
   // A branch counts once something was played in it.
   const tb = m.t.n > 0 || m.et > 0 ? Math.round(ts + PROGRESS_POINTS * (m.et + TEXTBOOK.consistency.w * cons)) : 0
   const cz = m.c.n > 0 || m.ec > 0 ? Math.round(cs + PROGRESS_POINTS * (m.ec + CREATIVE.consistency.w * cons)) : 0
-  const w = textbookWeight(classNo)
-  return { rating: Math.round(w * tb + (1 - w) * cz), tb, cz, ts, cs, cons: Math.round(cons * 100) }
+  const w = branchWeights(classNo)
+  // Science lab (Classes 3 to 5 only); older entries have no science model and count 0.
+  const ss = w.s > 0 ? skillPoints(m.s, now) : 0
+  const es = w.s > 0 ? (m.es ?? 0) : 0
+  const sc = w.s > 0 && ((m.s?.n ?? 0) > 0 || es > 0) ? Math.round(ss + PROGRESS_POINTS * (es + SCIENCE.consistency.w * cons)) : 0
+  return { rating: Math.round(w.t * tb + w.c * cz + w.s * sc), tb, cz, ts, cs, cons: Math.round(cons * 100), sc, ss }
 }
 
 /** Leagues by overall rating, using the five medal colours: bronze, silver, gold, platinum, diamond. */

@@ -6,8 +6,9 @@ export type Branch = Glicko & { n: number; at: number }
 export type Game = { r: number; rd: number; s: number }
 export type Difficulty = Record<string, [number, number]>
 export type Weights = Record<string, { w: number; ref: number }>
-export type Model = { t: Branch; c: Branch; et: number; ec: number; days: string[] }
-export type Combined = { rating: number; tb: number; cz: number; ts: number; cs: number; cons: number }
+/** Science lab: `s` its skill, `es` its progress without consistency (both missing in older entries). */
+export type Model = { t: Branch; c: Branch; et: number; ec: number; days: string[]; s?: Branch; es?: number }
+export type Combined = { rating: number; tb: number; cz: number; ts: number; cs: number; cons: number; sc: number; ss: number }
 
 export const SCALE: number
 export const TAU: number
@@ -37,9 +38,12 @@ export const WINDOW: number
 export function consistency(days: string[] | undefined, todayKey: string): number
 export const TEXTBOOK: Weights
 export const CREATIVE: Weights
+export const SCIENCE: Weights
 export function effort(values: Record<string, number>, weights: Weights): number
 
-export const TEXTBOOK_WEIGHT: number[]
+export type BranchWeights = { t: number; c: number; s: number }
+export const BRANCH_WEIGHTS: BranchWeights[]
+export function branchWeights(classNo: number): BranchWeights
 export function textbookWeight(classNo: number): number
 export const SKILL_ZERO: number
 export const PROGRESS_POINTS: number

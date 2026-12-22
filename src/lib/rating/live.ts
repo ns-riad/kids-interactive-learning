@@ -12,7 +12,7 @@ import type { ProgressStore } from '../progress/ProgressStore'
 import { studentCode } from '../analytics/studentCode'
 import { dayKey } from '../srs'
 import type { Difficulty } from './engine.mjs'
-import { bootstrap, rateAnswer, rateLevel, rateRound, snapshot, type LiveEntry, type RatingState } from './learner'
+import { bootstrap, rateAnswer, rateLevel, rateRound, rateScience, snapshot, type LiveEntry, type RatingState } from './learner'
 
 const SENT_KEY = 'khelaghor.liveRating.v1'
 const DIFF_KEY = 'khelaghor.difficulty.v1'
@@ -51,7 +51,7 @@ export function entryFor(store: ProgressStore, kidId: string, at = now()): LiveE
 /** For pages to report what happened (does nothing until startRating runs). */
 export const rating = {
   level: (_game: string, _level: number, _stars: number) => {},
-  /** A Science Lab question answered on the first try (item id `sci-<experimentId>:<n>`): a textbook game. */
+  /** A Science Lab question answered on the first try (item id `sci-<experimentId>:<n>`): a Science lab game. */
   science: (_itemId: string, _correct: boolean) => {},
   /** A Science Lab round of Explain questions finished. */
   scienceDone: () => {},
@@ -146,7 +146,7 @@ export function startRating(store: ProgressStore) {
       schedule(kidId, SOON)
     })
 
-  rating.science = (itemId, correct) => safe(() => update(store.get().activeId, (s, at) => rateAnswer(s, itemId, correct, at, diff)))
+  rating.science = (itemId, correct) => safe(() => update(store.get().activeId, (s, at) => rateScience(s, itemId, correct, at, diff)))
   rating.scienceDone = () =>
     safe(() => {
       const kidId = store.get().activeId

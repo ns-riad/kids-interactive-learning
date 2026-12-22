@@ -376,3 +376,8 @@ Decided while building, to keep it simple, instead of a separate science branch 
   `#/science/sims/<id>/build` opens it from the experiment page (a Build it card) and the simulator page, marks
   `sci:build:<id>` when done, and leads into the simulator. `lab.test.ts` checks every bench.
 
+## Learning rating (2026-12-21)
+
+The Science lab is its own branch of the learning rating for Classes 3 to 5: 15% of the same 100% (textbook 50%,
+Creative zone 35%). Explain answers rate its skill; watched, explained, Try at home and Build it are its progress.
+Details in [learning-rating.md](learning-rating.md#5-layer-3-overall-rating).

@@ -35,6 +35,15 @@ describe('fair play of the live leaderboard', () => {
     expect(forged.b).toEqual(prev.b)
   })
 
+  it('Science lab games count with the textbook games: real ones pass, forged ones are flagged', () => {
+    const withSci = (tn: number, sn: number) => entry(tn, 50, { m: { t: { n: tn }, c: { n: 50 }, s: { n: sn } } })
+    const prev = checkLearner(withSci(400, 0), { t: 100, c: 10, xp: 500, q: 5 }, undefined, T0, '2026-12-21')
+    // 30 science answers seen, 30 science games on the entry.
+    expect(checkLearner(withSci(400, 30), { t: 130, c: 10, xp: 500, q: 5 }, prev, T0 + 1, '2026-12-22').f).toBeUndefined()
+    // 2000 science games with nothing seen.
+    expect(checkLearner(withSci(400, 2000), { t: 100, c: 10, xp: 500, q: 5 }, prev, T0 + 1, '2026-12-22').f.gaps.t.over).toBeGreaterThan(1500)
+  })
+
   it('the owner marking it fine, or a progress reset, starts a new baseline', () => {
     const prev = { b: { at: 0, tn: 400, cn: 50, xp: 0, q: 0, et: 0, ec: 0, ex: 0, eq: 0 }, f: { at: 0, gaps: {} }, reset: true }
     expect(checkLearner(entry(4000, 50), { t: 0, c: 0, xp: 0, q: 0 }, prev, T0, '2026-12-21').f).toBeUndefined()

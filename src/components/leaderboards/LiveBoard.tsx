@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { ArrowDown, ArrowUp, BookOpen, ChevronRight, CloudOff, Flame, GraduationCap, Info, ListOrdered, LoaderCircle, MapPin, Medal, Puzzle, Radio } from 'lucide-react'
+import { ArrowDown, ArrowUp, BookOpen, ChevronRight, CloudOff, Flame, FlaskConical, GraduationCap, Info, ListOrdered, LoaderCircle, MapPin, Medal, Puzzle, Radio } from 'lucide-react'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { TIERS } from '../../content/achievements'
@@ -10,7 +10,7 @@ import { useT } from '../../i18n/useT'
 import { importOrReload } from '../../lib/newVersion'
 import { useProfile, useProgress, useStore } from '../../lib/progress/ProgressContext'
 import type { AvatarId } from '../../lib/progress/ProgressStore'
-import { leagueOf, textbookWeight } from '../../lib/rating/engine.mjs'
+import { branchWeights, leagueOf } from '../../lib/rating/engine.mjs'
 import { entryFor } from '../../lib/rating/live'
 import type { BoardFilter, Row, SortKey } from '../../lib/rating/liveCloud'
 import type { Bi } from '../../lib/types'
@@ -129,7 +129,8 @@ export function LiveBoard({ params, set }: { params: URLSearchParams; set: (k: s
   const myCode = mine?.k
   const myRow = rows?.findIndex((r) => r.k === myCode) ?? -1
   const myPlace = myRow >= 0 ? myRow + 1 : place?.key === `${key}:${myValue}` ? place.place : null
-  const w = textbookWeight(profile?.classNo ?? 1)
+  const w = branchWeights(profile?.classNo ?? 1)
+  const pctOf = (x: number) => Math.round(x * 100)
 
   const classOptions = [{ id: 'all', title: { bn: 'সব শ্রেণি', en: 'All classes' } }, ...([0, 1, 2, 3, 4, 5] as ClassNo[]).map((c) => ({ id: String(c), title: classTitle(c) }))]
   const whereOptions = [
@@ -167,9 +168,10 @@ export function LiveBoard({ params, set }: { params: URLSearchParams; set: (k: s
             </div>
             {myPlace && myPlace <= 3 && <Medal size={36} className="shrink-0" style={{ color: MEDALS[myPlace - 1] }} />}
           </div>
-          <div className="mt-3 grid grid-cols-2 gap-2 text-sm">
-            <Part icon={<BookOpen size={16} />} title={L(`পাঠ্যবই · ${N(Math.round(w * 100))}%`, `Textbook · ${Math.round(w * 100)}%`)} value={N(mine.tb)} />
-            <Part icon={<Puzzle size={16} />} title={L(`সৃজনশীল জগৎ · ${N(Math.round((1 - w) * 100))}%`, `Creative zone · ${Math.round((1 - w) * 100)}%`)} value={N(mine.cz)} />
+          <div className={`mt-3 grid gap-2 text-sm ${w.s > 0 ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-2'}`}>
+            <Part icon={<BookOpen size={16} />} title={L(`পাঠ্যবই · ${N(pctOf(w.t))}%`, `Textbook · ${pctOf(w.t)}%`)} value={N(mine.tb)} />
+            <Part icon={<Puzzle size={16} />} title={L(`সৃজনশীল জগৎ · ${N(pctOf(w.c))}%`, `Creative zone · ${pctOf(w.c)}%`)} value={N(mine.cz)} />
+            {w.s > 0 && <Part icon={<FlaskConical size={16} />} title={L(`বিজ্ঞান ল্যাব · ${N(pctOf(w.s))}%`, `Science lab · ${pctOf(w.s)}%`)} value={N(mine.m?.sp ?? 0)} />}
           </div>
         </section>
       )}
@@ -230,7 +232,7 @@ export function LiveBoard({ params, set }: { params: URLSearchParams; set: (k: s
           <p className="py-8 text-center text-xl text-ink/60">{L('এখানে এখনো কেউ নেই। প্রথম হও তুমিই!', 'Nobody here yet. You could be the first!')}</p>
         ) : (
           <div className="mt-2">
-            <div className="hidden grid-cols-[2.5rem_minmax(0,1fr)_5.5rem_6rem_3.5rem_repeat(6,4rem)] items-center gap-2 px-3 pb-1 text-xs font-bold text-ink/55 lg:grid">
+            <div className="hidden grid-cols-[2.5rem_minmax(0,1fr)_5.5rem_6rem_3.5rem_repeat(7,4rem)] items-center gap-2 px-3 pb-1 text-xs font-bold text-ink/55 lg:grid">
               <span>#</span>
               <span>{L('শিক্ষার্থী', 'Learner')}</span>
               <span>{L('শ্রেণি', 'Class')}</span>
@@ -238,7 +240,12 @@ export function LiveBoard({ params, set }: { params: URLSearchParams; set: (k: s
                 <Head key={k} k={k} sort={sort} />
               ))}
               <span className="text-right">{L('আজ', 'Today')}</span>
-              {(['tb', 'cz', 'stars', 'streak', 'medals', 'quizzes'] as SortKey[]).map((k) => (
+              {(['tb', 'cz'] as SortKey[]).map((k) => (
+                <Head key={k} k={k} sort={sort} />
+              ))}
+              {/* Science lab (Class 3 to 5): shown, not a sort; it lives in the entry's model. */}
+              <span className="text-right">{L('বিজ্ঞান', 'Science')}</span>
+              {(['stars', 'streak', 'medals', 'quizzes'] as SortKey[]).map((k) => (
                 <Head key={k} k={k} sort={sort} />
               ))}
             </div>
@@ -255,7 +262,7 @@ export function LiveBoard({ params, set }: { params: URLSearchParams; set: (k: s
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0 }}
                       transition={{ type: 'spring', stiffness: 380, damping: 34 }}
-                      className={`grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-2 rounded-2xl px-3 py-2 lg:grid-cols-[2.5rem_minmax(0,1fr)_5.5rem_6rem_3.5rem_repeat(6,4rem)] ${isMe ? 'bg-sun/30 ring-2 ring-sun' : i < 3 ? 'bg-cream' : 'bg-cream/50'}`}
+                      className={`grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-2 rounded-2xl px-3 py-2 lg:grid-cols-[2.5rem_minmax(0,1fr)_5.5rem_6rem_3.5rem_repeat(7,4rem)] ${isMe ? 'bg-sun/30 ring-2 ring-sun' : i < 3 ? 'bg-cream' : 'bg-cream/50'}`}
                     >
                       <span className="flex justify-center text-lg font-extrabold tabular-nums">
                         {rank <= 3 ? <Medal size={28} style={{ color: MEDALS[rank - 1] }} aria-label={N(rank)} /> : N(rank)}
@@ -295,6 +302,7 @@ export function LiveBoard({ params, set }: { params: URLSearchParams; set: (k: s
                       </span>
                       <Cell on={sort === 'tb'}>{N(r.tb)}</Cell>
                       <Cell on={sort === 'cz'}>{N(r.cz)}</Cell>
+                      <Cell on={false}>{branchWeights(r.cl).s > 0 ? N(r.m?.sp ?? 0) : '-'}</Cell>
                       <Cell on={sort === 'stars'}>{N(r.stars)}</Cell>
                       <Cell on={sort === 'streak'}>
                         <span className="inline-flex items-center gap-0.5">

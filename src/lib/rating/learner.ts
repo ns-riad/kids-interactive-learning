@@ -9,13 +9,16 @@ import { GAMES } from '../../thinking/ladder'
 import { ACTIVE_BANDS, place } from '../../thinking/bands'
 import type { KidProgress, Profile } from '../progress/ProgressStore'
 import { currentStreak, dayKey, MASTERED_BOX } from '../srs'
-import { combine, CREATIVE, effort, LEVEL_SCORE, newBranch, opponent, play, TEXTBOOK, type Branch, type Difficulty, type Game } from './engine.mjs'
+import { catalogue, doneKey } from '../../content/science'
+import { combine, CREATIVE, effort, LEVEL_SCORE, newBranch, opponent, play, SCIENCE, TEXTBOOK, type Branch, type Difficulty, type Game } from './engine.mjs'
 
 export type RatingState = {
   v: 1
   /** Textbook branch (quiz questions and Pre-School rounds) and Creative zone branch (levels). */
   t: Branch
   c: Branch
+  /** Science lab branch (Explain answers), Classes 3 to 5; missing in ratings made before it. */
+  s?: Branch
   /** Days with learning (local day keys), newest last, at most KEEP_DAYS. */
   days: string[]
   /** The overall rating at the start of the day, for the "today" change. */
@@ -23,17 +26,17 @@ export type RatingState = {
 }
 const KEEP_DAYS = 40
 
-export const emptyRating = (): RatingState => ({ v: 1, t: newBranch(), c: newBranch(), days: [] })
+export const emptyRating = (): RatingState => ({ v: 1, t: newBranch(), c: newBranch(), s: newBranch(), days: [] })
 const games = (b: Branch) => b.n
 
 /** The state that saw more games wins (two devices); on a tie, the newer one. */
 export function mergeRating(a: RatingState | undefined, b: RatingState | undefined): RatingState | undefined {
   if (!a) return b
   if (!b) return a
-  const na = games(a.t) + games(a.c)
-  const nb = games(b.t) + games(b.c)
+  const na = games(a.t) + games(a.c) + (a.s?.n ?? 0)
+  const nb = games(b.t) + games(b.c) + (b.s?.n ?? 0)
   if (na !== nb) return na > nb ? a : b
-  return Math.max(a.t.at, a.c.at) >= Math.max(b.t.at, b.c.at) ? a : b
+  return Math.max(a.t.at, a.c.at, a.s?.at ?? 0) >= Math.max(b.t.at, b.c.at, b.s?.at ?? 0) ? a : b
 }
 
 const withDay = (days: string[], at: number) => {
@@ -45,6 +48,12 @@ const withDay = (days: string[], at: number) => {
 export function rateAnswer(s: RatingState, itemId: string, correct: boolean, at: number, diff?: Difficulty | null): RatingState {
   const o = opponent(itemId, diff)
   return { ...s, t: play(s.t, [{ ...o, s: correct ? 1 : 0 }], at), days: withDay(s.days, at) }
+}
+
+/** One first-try answer to a Science lab question (item id `sci-<experimentId>:<n>`). */
+export function rateScience(s: RatingState, itemId: string, correct: boolean, at: number, diff?: Difficulty | null): RatingState {
+  const o = opponent(itemId, diff)
+  return { ...s, s: play(s.s ?? newBranch(), [{ ...o, s: correct ? 1 : 0 }], at), days: withDay(s.days, at) }
 }
 
 /** One Pre-School round (first try right is a win). */
@@ -90,8 +99,17 @@ export function bootstrap(k: KidProgress, at: number, diff?: Difficulty | null):
     if (!m || stars <= 0) continue
     cGames.push({ ...opponent(`lv:${m[1]}:${m[2]}`, diff), s: LEVEL_SCORE[Math.min(3, stars)] })
   }
+  // Science lab: each experiment's best Explain round, its right answers as wins and the rest as losses.
+  const sGames: Game[] = []
+  for (const [id, r] of Object.entries(k.science ?? {})) {
+    if (!r.of) continue
+    const o = opponent(`sci-${id}:1`, diff)
+    const best = Math.max(0, Math.min(r.of, r.best ?? 0))
+    for (let i = 0; i < best; i++) sGames.push({ ...o, s: 1 })
+    for (let i = 0; i < r.of - best; i++) sGames.push({ ...o, s: 0 })
+  }
   const days = historyDays(k)
-  return { v: 1, t: play(newBranch(), tGames, at), c: play(newBranch(), cGames, at), days }
+  return { v: 1, t: play(newBranch(), tGames, at), c: play(newBranch(), cGames, at), s: play(newBranch(), sGames, at), days }
 }
 
 /** The numbers behind each branch's progress index, from the learner's progress. */
@@ -114,6 +132,15 @@ export function indicators(k: KidProgress, classNo: number, drawings: number) {
       if (place(Number(m[2])).champion) champions++
     }
   }
+  // Science lab, measured against the learner's own class's experiments (none below Class 3).
+  const mine = catalogue.filter((e) => e.classNo === classNo)
+  const share = (key: (id: string) => string) => (mine.length ? mine.filter((e) => k.completed[key(e.id)]).length / mine.length : 0)
+  const science = {
+    watched: share(doneKey.watched),
+    explained: share(doneKey.explained),
+    home: Object.values(k.science ?? {}).filter((r) => r.doneAt).length,
+    built: Object.keys(k.completed).filter((id) => id.startsWith('sci:build:')).length,
+  }
   const list = achievements(k, classNo as ClassNo, drawings)
   const medals = list.reduce((s, a) => s + tierOf(a), 0)
   return {
@@ -125,6 +152,7 @@ export function indicators(k: KidProgress, classNo: number, drawings: number) {
       medals: list.length ? medals / (list.length * 5) : 0,
     },
     creative: { stars: cStars, cleared, breadth: played.size / GAMES.length, champions: champions / (GAMES.length * ACTIVE_BANDS) },
+    science,
     medals,
     stars: tStars + cStars,
     levels: cleared,
@@ -157,7 +185,8 @@ export type LiveEntry = {
   /** Rating at the start of the day (dd: that day), for the change today. */
   d0: number
   dd: string
-  m: { t: Branch; c: Branch; et: number; ec: number; days: string[]; sd: string | null; sc: number }
+  /** The model the nightly job decays; `s`, `es`, `sp` (science points) and `ss` (science skill) are the Science lab part. */
+  m: { t: Branch; c: Branch; et: number; ec: number; days: string[]; sd: string | null; sc: number; s?: Branch; es?: number; sp?: number; ss?: number }
 }
 
 export function snapshot(profile: Profile, k: KidProgress, s: RatingState, code: string, drawings: number, now: number): LiveEntry {
@@ -165,8 +194,11 @@ export function snapshot(profile: Profile, k: KidProgress, s: RatingState, code:
   const ind = indicators(k, profile.classNo, drawings)
   const et = effort(ind.textbook, TEXTBOOK)
   const ec = effort(ind.creative, CREATIVE)
-  const m = { t: s.t, c: s.c, et, ec, days: s.days, sd: k.streak.lastDay, sc: k.streak.count }
-  const r = combine(m, profile.classNo, now, today)
+  const es = effort(ind.science, SCIENCE)
+  const model = { t: s.t, c: s.c, et, ec, days: s.days, s: s.s ?? newBranch(), es }
+  // Science lab points stay inside the model: the rules allow only the board's known top-level fields.
+  const { sc: sp, ss, ...r } = combine(model, profile.classNo, now, today)
+  const m = { ...model, sd: k.streak.lastDay, sc: k.streak.count, sp, ss }
   const d0 = s.d0?.day === today ? s.d0.rating : r.rating
   const country = profile.country ?? 'BD'
   return {

@@ -17,7 +17,7 @@ import { periodKey } from './boards.mjs'
 
 /** How far the entry may run ahead of what was seen: a fixed allowance plus a share of the real growth. */
 export const SLACK = {
-  t: { add: 50, share: 0.25 }, // textbook games: first-try answers and Pre-School rounds
+  t: { add: 50, share: 0.25 }, // textbook and Science lab games: first-try answers and Pre-School rounds
   c: { add: 15, share: 0.25 }, // Creative zone levels
   xp: { add: 600, share: 0.25 },
   q: { add: 8, share: 0.25 }, // quizzes finished
@@ -37,7 +37,8 @@ export function evidenceOf(totals, sessions) {
   return ev
 }
 
-const counts = (e) => ({ tn: e.m?.t?.n ?? 0, cn: e.m?.c?.n ?? 0, xp: e.xp ?? 0, q: e.quizzes ?? 0 })
+// Science lab answers are counted as answers in the evidence too, so its games join the textbook ones.
+const counts = (e) => ({ tn: (e.m?.t?.n ?? 0) + (e.m?.s?.n ?? 0), cn: e.m?.c?.n ?? 0, xp: e.xp ?? 0, q: e.quizzes ?? 0 })
 const baseline = (e, ev, at) => ({ at, ...counts(e), et: ev.t, ec: ev.c, ex: ev.xp, eq: ev.q })
 
 /** The gaps of one entry against its baseline: positive where the entry grew more than the slack allows. */

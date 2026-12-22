@@ -112,17 +112,27 @@ drop it to 0, which is too harsh for children. Consistency measures the same hab
 
 ## 5. Layer 3: overall rating
 
-Code: `combine`, `TEXTBOOK_WEIGHT`, `LEAGUES` in `engine.mjs`.
+Code: `combine`, `BRANCH_WEIGHTS`, `LEAGUES` in `engine.mjs`.
 
 branch points = shown skill + progress points (a branch counts 0 until something was played in it)
 
-rating = w x textbook + (1 - w) x Creative zone
+rating = w_t x textbook + w_c x Creative zone + w_s x Science lab
 
-| Class | Textbook w | Creative zone |
-|---|---|---|
-| Pre-School, Class 1 | 50% | 50% |
-| Class 2 | 55% | 45% |
-| Classes 3 to 5 | 60% | 40% |
+| Class | Textbook | Creative zone | Science lab |
+|---|---|---|---|
+| Pre-School, Class 1 | 50% | 50% | - |
+| Class 2 | 55% | 45% | - |
+| Classes 3 to 5 | 50% | 35% | 15% |
+
+**Science lab branch** (owner, 2026-12-21; before that Classes 3 to 5 were 60% / 40%). Science shares the same 100%,
+so totals stay comparable on the all-class board and the younger classes are not left behind. It always counts in
+Classes 3 to 5, like the Creative zone (the lab is open for children). Skill: Explain answers (`rateScience`, its
+own Glicko-2 branch `s`). Progress (`SCIENCE`): own class's experiments watched 25% and explained 25%, Try at home
+recorded 15% (reference 10), Build it finished 15% (reference 9), consistency 20%. The science points and skill
+are kept inside the board entry's model (`m.sp`, `m.ss`, with `m.s` and `m.es`), not as top-level fields, so no
+rules or index change was needed; they are shown (own card, Science column, Achievements, method page) but are
+not a board sort. A sort would need a top-level field, the rules' key list and an index. The nightly fair-play
+check counts science games with the textbook games (science answers are answers in the evidence).
 
 Younger children learn more through play, so the Creative zone weighs more in the lower classes. The weights are
 a value judgement, as the OECD handbook says weights always are: they are written here and in one array, and
@@ -289,7 +299,7 @@ pause the listener when the page is hidden; past that, see the archived plan's "
 11. Roediger, H. L., & Karpicke, J. D. (2006). Test-enhanced learning: Taking memory tests improves long-term
     retention. *Psychological Science, 17*(3), 249-255.
 
-## 11. Adding a new branch or measure (story books, Science corner)
+## 11. Adding a new branch or measure (story books; Science corner done 2026-12-21, see section 5)
 
 The rating is built to grow. To add reading or science:
 
@@ -312,7 +322,7 @@ The rating is built to grow. To add reading or science:
 | [x] 2 | Live board page (own card, class, place and sort filters, live rows), method page, privacy text, What's new note (2026-12-19) | A change made elsewhere moves the board without a reload; phone (390 px) and desktop (1280 px) in Bangla and English with no sideways scroll; navigation test passes |
 | [x] 3 | Fair play check (2026-12-19): the nightly job compares each entry with the learner's activity sessions (answers and levels in the last days against `m.t.n` and `m.c.n` growth) and flags gaps on the admin Leaderboards tab, with a one-click hide | A forged entry is listed; real learners are not |
 | [x] 4 | Delight (2026-12-19; the weekly challenge rewards the week's rating gain): "+12" rating chip on the quiz and level result screens; a rank-up toast when the learner passes someone; a weekly rating challenge medal using the live board | Seen on phone and desktop in both languages |
-| [ ] 5 | Reading branch from story books ([storybooks.md](storybooks.md)) and science branch from the Science corner ([science-corner.md](science-corner.md)) as section 11 describes | Both branches rated and shown, method page updated |
+| [~] 5 | Science branch from the Science corner ([science-corner.md](science-corner.md)): **done 2026-12-21** (Classes 3 to 5, 15%, section 5). Reading branch from story books ([storybooks.md](storybooks.md)) as section 11 describes: open | Both branches rated and shown, method page updated |
 
 Checks run for phases 3 and 4 (2026-12-19): `npx tsc -b`; `npm run lint` (no new warnings); `npx vitest run`
 (469 passed, 6 new for fair play and the rating challenge); `npm run test:rules` (89 passed, 1 new for

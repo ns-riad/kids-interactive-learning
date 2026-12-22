@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { emptyKid } from '../progress/ProgressStore'
 import { mergeKid } from '../cloud/merge'
-import { combine, consistency, DAY, effort, glicko2, inflate, leagueOf, newBranch, norm, opponent, play, skillPoints, TEXTBOOK, CREATIVE, textbookWeight } from './engine.mjs'
+import { combine, consistency, DAY, effort, glicko2, inflate, leagueOf, newBranch, norm, opponent, play, skillPoints, TEXTBOOK, CREATIVE, SCIENCE, textbookWeight, branchWeights, BRANCH_WEIGHTS } from './engine.mjs'
 import { bootstrap, emptyRating, mergeRating, rateAnswer, rateLevel, snapshot } from './learner'
 
 const T0 = Date.UTC(2026, 11, 19, 6)
@@ -85,17 +85,42 @@ describe('progress index', () => {
 })
 
 describe('overall', () => {
-  it('weights the textbook branch by class', () => {
+  it('weights the branches by class, each class adding up to 1', () => {
     expect(textbookWeight(0)).toBe(0.5)
-    expect(textbookWeight(5)).toBe(0.6)
-    expect(textbookWeight(9)).toBe(0.6)
+    expect(textbookWeight(2)).toBe(0.55)
+    expect(textbookWeight(5)).toBe(0.5)
+    expect(textbookWeight(9)).toBe(0.5)
+    expect(branchWeights(1)).toEqual({ t: 0.5, c: 0.5, s: 0 })
+    expect(branchWeights(3)).toEqual({ t: 0.5, c: 0.35, s: 0.15 })
+    for (const w of BRANCH_WEIGHTS) expect(w.t + w.c + w.s).toBeCloseTo(1)
+  })
+  it('the Science lab counts only in Classes 3 to 5, inside the same total', () => {
+    let t = newBranch()
+    for (let i = 0; i < 40; i++) t = play(t, [{ r: 1500, rd: 120, s: 1 }], T0)
+    let sb = newBranch()
+    for (let i = 0; i < 20; i++) sb = play(sb, [{ r: 1500, rd: 120, s: 1 }], T0)
+    const base = { t, c: newBranch(), et: 0.4, ec: 0, days: [keyOf(T0)] }
+    // Class 2: science is ignored even when played; nothing changes from before.
+    const c2 = combine({ ...base, s: sb, es: 0.5 }, 2, T0, keyOf(T0))
+    expect(c2.sc).toBe(0)
+    expect(c2.rating).toBe(Math.round(0.55 * c2.tb))
+    // Class 4: no science yet counts 0 for that part; with science, the total adds its 15%.
+    const none = combine(base, 4, T0, keyOf(T0))
+    expect(none.sc).toBe(0)
+    expect(none.rating).toBe(Math.round(0.5 * none.tb))
+    const some = combine({ ...base, s: sb, es: 0.5 }, 4, T0, keyOf(T0))
+    expect(some.sc).toBeGreaterThan(0)
+    expect(some.rating).toBe(Math.round(0.5 * some.tb + 0.15 * some.sc))
+    // More science progress, more points.
+    expect(combine({ ...base, s: sb, es: 0.7 }, 4, T0, keyOf(T0)).sc).toBeGreaterThan(some.sc)
+    expect(effort({ watched: 1, explained: 1, home: 1e6, built: 1e6 }, SCIENCE)).toBeCloseTo(0.8)
   })
   it('a branch that was never played counts 0, and the overall is the weighted total', () => {
     let t = newBranch()
     for (let i = 0; i < 40; i++) t = play(t, [{ r: 1500, rd: 120, s: 1 }], T0)
     const r = combine({ t, c: newBranch(), et: 0.4, ec: 0, days: [keyOf(T0)] }, 3, T0, keyOf(T0))
     expect(r.cz).toBe(0)
-    expect(r.rating).toBe(Math.round(0.6 * r.tb))
+    expect(r.rating).toBe(Math.round(0.5 * r.tb))
     expect(leagueOf(0)).toBe(0)
     expect(leagueOf(1700)).toBe(3)
     expect(leagueOf(2100)).toBe(4)

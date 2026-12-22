@@ -11,7 +11,7 @@ import { albums, STICKER_COUNT, stickerPath, stickersUnlocked, starsToNext } fro
 import { useT } from '../i18n/useT'
 import { listDrawings } from '../lib/drawings'
 import { useKid, useProfile, useProgress, useStore } from '../lib/progress/ProgressContext'
-import { leagueOf, LEAGUES } from '../lib/rating/engine.mjs'
+import { branchWeights, leagueOf, LEAGUES } from '../lib/rating/engine.mjs'
 import { entryFor } from '../lib/rating/live'
 import { totalStars } from '../lib/progress/ProgressStore'
 import type { Mine } from '../lib/analytics/boardMath'
@@ -383,7 +383,7 @@ function MedalSpotlightText({ a }: { a: Achievement }) {
 
 /**
  * The learner's Khelaghor Learning Rating, worked out on this device (src/lib/rating/live.ts), so it shows offline:
- * the rating, its league, today's change and the two branches, with links to the live board and the method.
+ * the rating, its league, today's change and its branches (Science lab in Class 3 to 5), with links to the live board and the method.
  */
 function LearningRatingCard() {
   const { L, N, pick } = useT()
@@ -419,7 +419,10 @@ function LearningRatingCard() {
               </span>
             )}
           </div>
-          <p className="text-base text-ink/70">{L(`পাঠ্যবই ${N(e.tb)} · সৃজনশীল জগৎ ${N(e.cz)}`, `Textbook ${e.tb} · Creative zone ${e.cz}`)}</p>
+          <p className="text-base text-ink/70">
+            {L(`পাঠ্যবই ${N(e.tb)} · সৃজনশীল জগৎ ${N(e.cz)}`, `Textbook ${e.tb} · Creative zone ${e.cz}`)}
+            {branchWeights(e.cl).s > 0 && L(` · বিজ্ঞান ল্যাব ${N(e.m.sp ?? 0)}`, ` · Science lab ${e.m.sp ?? 0}`)}
+          </p>
           {league < LEAGUES.length - 1 && (
             <div className="mt-2">
               <div className="h-2.5 overflow-hidden rounded-full bg-ink/10">

@@ -1,11 +1,11 @@
-import { BookOpen, BookMarked, Brain, CalendarCheck, Gauge, Puzzle, Scale, ShieldCheck, Sigma, TrendingDown, TrendingUp } from 'lucide-react'
+import { BookOpen, BookMarked, Brain, CalendarCheck, FlaskConical, Gauge, Puzzle, Scale, ShieldCheck, Sigma, TrendingDown, TrendingUp } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Page } from '../components/Page'
 import { TIERS } from '../content/achievements'
 import { classTitle } from '../content/curriculum/subjects'
 import type { ClassNo } from '../content/curriculum/types'
 import { useT } from '../i18n/useT'
-import { CREATIVE, HALF_LIFE, LEAGUES, PROGRESS_POINTS, TEXTBOOK, TEXTBOOK_WEIGHT, WINDOW } from '../lib/rating/engine.mjs'
+import { BRANCH_WEIGHTS, CREATIVE, HALF_LIFE, LEAGUES, PROGRESS_POINTS, SCIENCE, TEXTBOOK, WINDOW } from '../lib/rating/engine.mjs'
 import type { Bi } from '../lib/types'
 
 /** The indicators of each branch, named for children and grown-ups (weights come from engine.mjs). */
@@ -19,6 +19,10 @@ const NAMES: Record<string, Bi> = {
   cleared: { bn: 'পার হওয়া ধাপ', en: 'Levels cleared' },
   breadth: { bn: 'কয়টি খেলা খেলেছে', en: 'How many of the games are played' },
   champions: { bn: 'চ্যাম্পিয়ন ধাপ', en: 'Champion levels cleared' },
+  watched: { bn: 'নিজের শ্রেণির শেষ পর্যন্ত দেখা পরীক্ষা', en: 'Own class experiments watched to the end' },
+  explained: { bn: 'ব্যাখ্যার প্রশ্ন শেষ করা পরীক্ষা', en: 'Experiments explained' },
+  home: { bn: 'বাড়িতে করে লেখা পরীক্ষা', en: 'Try at home experiments recorded' },
+  built: { bn: 'শেষ করা "বানিয়ে দেখি"', en: 'Build it set-ups finished' },
 }
 
 const REFERENCES = [
@@ -105,6 +109,7 @@ export function RatingMethod() {
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <Weights icon={<BookOpen size={18} />} title={L('পাঠ্যবই', 'Textbook')} weights={TEXTBOOK} pct={pct} pick={pick} />
           <Weights icon={<Puzzle size={18} />} title={L('সৃজনশীল জগৎ', 'Creative zone')} weights={CREATIVE} pct={pct} pick={pick} />
+          <Weights icon={<FlaskConical size={18} />} title={L('বিজ্ঞান ল্যাব (৩য় থেকে ৫ম শ্রেণি)', 'Science lab (Class 3 to 5)')} weights={SCIENCE} pct={pct} pick={pick} />
         </div>
       </Card>
 
@@ -112,7 +117,10 @@ export function RatingMethod() {
         <Formula
           tex={[
             L(String.raw`\text{শাখা} = \text{দক্ষতা} + \text{অগ্রগতি}`, String.raw`\text{branch} = \text{skill} + \text{progress}`),
-            L(String.raw`\text{রেটিং} = w \times \text{পাঠ্যবই} + (\text{১} - w) \times \text{সৃজনশীল জগৎ}`, String.raw`\text{rating} = w \times \text{textbook} + (1 - w) \times \text{Creative zone}`),
+            L(
+              String.raw`\text{রেটিং} = w_t \times \text{পাঠ্যবই} + w_c \times \text{সৃজনশীল জগৎ} + w_s \times \text{বিজ্ঞান ল্যাব}`,
+              String.raw`\text{rating} = w_t \times \text{textbook} + w_c \times \text{Creative zone} + w_s \times \text{Science lab}`,
+            ),
           ]}
         />
         <div className="mt-3 overflow-x-auto">
@@ -121,22 +129,27 @@ export function RatingMethod() {
               <tr className="text-ink/60">
                 <th className="py-1 pr-3">{L('শ্রেণি', 'Class')}</th>
                 <th className="py-1 pr-3">{L('পাঠ্যবই', 'Textbook')}</th>
-                <th className="py-1">{L('সৃজনশীল জগৎ', 'Creative zone')}</th>
+                <th className="py-1 pr-3">{L('সৃজনশীল জগৎ', 'Creative zone')}</th>
+                <th className="py-1">{L('বিজ্ঞান ল্যাব', 'Science lab')}</th>
               </tr>
             </thead>
             <tbody>
-              {TEXTBOOK_WEIGHT.map((w, c) => (
+              {BRANCH_WEIGHTS.map((w, c) => (
                 <tr key={c} className="border-t border-ink/10">
                   <td className="py-1 pr-3 font-bold">{pick(classTitle(c as ClassNo))}</td>
-                  <td className="py-1 pr-3 tabular-nums">{pct(w)}</td>
-                  <td className="py-1 tabular-nums">{pct(1 - w)}</td>
+                  <td className="py-1 pr-3 tabular-nums">{pct(w.t)}</td>
+                  <td className="py-1 pr-3 tabular-nums">{pct(w.c)}</td>
+                  <td className="py-1 tabular-nums">{w.s ? pct(w.s) : '-'}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
         <p className="mt-2">
-          {L('ছোটরা খেলে খেলে বেশি শেখে, তাই ছোট শ্রেণিতে সৃজনশীল জগতের ওজন বেশি।', 'Younger children learn more through play, so the Creative zone weighs more in the lower classes.')}
+          {L(
+            'ছোটরা খেলে খেলে বেশি শেখে, তাই ছোট শ্রেণিতে সৃজনশীল জগতের ওজন বেশি। ৩য় থেকে ৫ম শ্রেণিতে বিজ্ঞান ল্যাব একই ১০০%-এর একটি অংশ পায়, তাই সব শ্রেণির রেটিং একই মাপে থাকে।',
+            'Younger children learn more through play, so the Creative zone weighs more in the lower classes. In Class 3 to 5 the Science lab takes a share of the same 100%, so every class is rated on the same scale.',
+          )}
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
           {LEAGUES.map((at, i) => (

@@ -25,9 +25,11 @@ export function publicDifficulty(items) {
 export function refreshEntry(e, student, now, today, yesterday) {
   if (!student || student.deleted || student.adminHidden === true) return { action: 'delete' }
   if (e.dd === today || !e.m?.t || !e.m?.c) return { action: 'keep' }
-  const r = combine({ t: e.m.t, c: e.m.c, et: e.m.et ?? 0, ec: e.m.ec ?? 0, days: e.m.days ?? [] }, e.cl ?? 0, now, today)
+  const { sc: sp, ss, ...r } = combine({ t: e.m.t, c: e.m.c, et: e.m.et ?? 0, ec: e.m.ec ?? 0, days: e.m.days ?? [], s: e.m.s, es: e.m.es ?? 0 }, e.cl ?? 0, now, today)
   const streak = e.m.sd === today || e.m.sd === yesterday ? (e.m.sc ?? e.streak ?? 0) : 0
-  const data = { ...r, streak, d0: r.rating, dd: today }
+  // Science lab points live inside the model (`m.sp`, `m.ss`): the rules allow only the board's known top-level fields.
+  const scienceSame = (e.m.sp ?? 0) === sp && (e.m.ss ?? 0) === ss
+  const data = { ...r, streak, d0: r.rating, dd: today, ...(scienceSame ? {} : { m: { ...e.m, sp, ss } }) }
   const same = Object.entries(data).every(([k, v]) => e[k] === v)
   return same ? { action: 'keep' } : { action: 'update', data }
 }
