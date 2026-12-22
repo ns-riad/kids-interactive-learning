@@ -8,7 +8,7 @@ import { Page } from '../components/Page'
 import { HomeFooter } from '../components/HomeFooter'
 import './StudentHome.css'
 import { WeeklyGoal } from '../components/WeeklyGoal'
-import { ComingSoonSign, PlaceholderCover } from '../components/ShelfArt'
+import { ComingSoonSign, PlaceholderCover, StoryTileArt } from '../components/ShelfArt'
 import { shelfFor, shelfSubjects, type ShelfItem } from '../content/curriculum/shelf'
 import { booksForClass, coverUrl, lessonById, quizItemById } from '../content/curriculum'
 import { modules } from '../content/activities'
@@ -155,24 +155,29 @@ function ClassPicker({ value, onChange }: { value: ClassNo; onChange: (c: ClassN
   )
 }
 
-/** The corners of the site, most used first (the Science Lab ends the first row, so a locked tile does not lead); the live quiz (mostly for teachers) and the grown-ups' area come last. */
+/**
+ * The corners of the site, most used first (Story books end the first row: a "Coming soon" tile does not lead); the
+ * live quiz (mostly for teachers) and the grown-ups' area come last. The Creative zone and the Science Lab are the
+ * two wide tiles before these.
+ */
 const TILES = [
   { to: '/achievements', lockKey: 'achievements', art: 'art/achievements.webp', accent: 'text-[#8c4812]', bn: 'অর্জন', en: 'Achievements' },
   { to: '/quizzes', lockKey: 'quizzes', art: 'art/all-quizzes.webp', accent: 'text-[#5638a8]', bn: 'সব কুইজ', en: 'All quizzes' },
   { to: '/leaderboards', lockKey: 'leaderboards', art: 'art/leaderboards.webp', accent: 'text-[#785112]', bn: 'লিডারবোর্ড', en: 'Leaderboards' },
-  { to: '/science', lockKey: 'science', art: 'art/science-lab.webp', accent: 'text-[#1d6346]', bn: 'বিজ্ঞান ল্যাব', en: 'Science Lab' },
+  { to: '/stories', lockKey: 'stories', art: null, accent: 'text-[#9d2b55]', bn: 'গল্পসল্প', en: 'Story books' },
   { to: '/grades', lockKey: 'gradebook', art: 'art/gradebook.webp', accent: 'text-[#0f5c8a]', bn: 'গ্রেডবুক', en: 'Gradebook' },
   { to: '/drawings', lockKey: 'drawings', art: 'art/my-drawings.webp', accent: 'text-[#992944]', bn: 'আমার আঁকা ছবি', en: 'My drawings' },
   { to: '/play', lockKey: 'liveQuiz', art: 'art/live-quiz.webp', accent: 'text-[#b24700]', bn: 'লাইভ কুইজ', en: 'Live quiz' },
   { to: '/parents', art: 'art/parental-control.webp', accent: 'text-[#1e356b]', bn: 'অভিভাবকের নিয়ন্ত্রণ', en: 'Parental Control' },
 ] as const
 
-/** The creative zone as the big tile (two rows high), then eight square tiles. */
+/** The creative zone and the Science Lab as two wide tiles, one above the other, then eight square tiles. */
 function HomeTiles() {
   const { L } = useT()
   const reduce = useReducedMotion()
   const { isLocked } = useLocks()
   const creativeLocked = isLocked('creative')
+  const scienceLocked = isLocked('science')
   return (
     <section className="home-tiles mt-5" aria-label={L('আরও যা আছে', 'More to explore')}>
       {/* The creative zone (chess, tangram, sudoku, symmetry, mental maths) is a main attraction: first and largest. */}
@@ -186,18 +191,48 @@ function HomeTiles() {
         whileTap={creativeLocked ? undefined : { scale: 0.97 }}
         className={`home-creative relative flex flex-col items-center justify-end overflow-hidden rounded-[2rem] bg-grape p-3 text-center text-white shadow-[0_8px_20px_rgba(142,108,240,0.45)] sm:p-4 ${creativeLocked ? 'cursor-not-allowed opacity-75' : ''}`}
       >
-        <img src={`${import.meta.env.BASE_URL}art/creative-zone.svg`} alt="" width={800} height={800} className={`absolute inset-0 h-full w-full object-cover ${creativeLocked ? 'opacity-60 saturate-50' : ''}`} />
+        <img src={`${import.meta.env.BASE_URL}art/creative-zone-wide.webp`} alt="" width={1200} height={600} className={`absolute inset-0 h-full w-full object-cover object-top ${creativeLocked ? 'opacity-60 saturate-50' : ''}`} />
+        <span className="pointer-events-none absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-[#190f45]/85 via-[#190f45]/30 to-transparent" aria-hidden />
         {creativeLocked && (
           <span className="absolute top-3 right-3 z-10 flex size-7 items-center justify-center rounded-full bg-ink/80 text-white shadow-sm" title={L('শীঘ্রই খুলবে', 'Opening soon')}>
             <Lock size={14} strokeWidth={2.5} />
           </span>
         )}
-        <span className="relative">
-          <span className="block text-xl leading-tight font-extrabold drop-shadow-[0_2px_4px_rgba(30,15,80,0.6)] sm:text-2xl">{L('সৃজনশীল জগৎ', 'Creative zone')}</span>
-          <span className="home-creative-sub mt-0.5 hidden text-sm leading-snug text-white/95 drop-shadow-[0_1px_3px_rgba(30,15,80,0.7)] sm:block">
+        <span className="relative z-10">
+          <span className="block text-xl leading-tight font-extrabold tracking-tight text-white drop-shadow-[0_2px_6px_rgba(12,6,42,0.9)] sm:text-2xl">{L('সৃজনশীল জগৎ', 'Creative zone')}</span>
+          <span className="home-creative-sub mt-0.5 hidden text-sm leading-snug font-semibold text-white/95 drop-shadow-[0_1px_4px_rgba(12,6,42,0.9)] sm:block">
             {L('দাবা, সুডোকু, ট্যানগ্রাম আর আরও অনেক খেলা', 'Chess, sudoku, tangram and more')}
           </span>
         </span>
+      </MotionLink>
+      {/* The Science Lab, as wide as the creative zone: the lab bench on the right, its name on the left. */}
+      <MotionLink
+        to={scienceLocked ? '#' : '/science'}
+        onClick={(e) => {
+          if (scienceLocked) e.preventDefault()
+        }}
+        aria-disabled={scienceLocked || undefined}
+        aria-label={scienceLocked ? `${L('বিজ্ঞান ল্যাব', 'Science Lab')}: ${L('শীঘ্রই খুলবে', 'Opening soon')}` : undefined}
+        whileHover={reduce || scienceLocked ? undefined : { y: -4, scale: 1.02 }}
+        whileTap={scienceLocked ? undefined : { scale: 0.97 }}
+        className={`home-science relative flex items-center overflow-hidden rounded-[2rem] bg-gradient-to-r from-[#d9f3e6] via-white to-white shadow-[0_6px_0_rgba(0,0,0,0.08)] ${scienceLocked ? 'cursor-not-allowed opacity-75' : ''}`}
+      >
+        <span className="relative z-10 flex min-w-0 flex-1 flex-col justify-center gap-0.5 pl-4 sm:pl-5">
+          <span className="block text-xl leading-tight font-extrabold text-[#1d6346] sm:text-2xl">{L('বিজ্ঞান ল্যাব', 'Science Lab')}</span>
+          <span className="home-creative-sub hidden text-sm leading-snug text-[#1d6346]/80 sm:block">{L('পরীক্ষা, বাড়িতে করি আর সিমুলেশন', 'Experiments, try at home and simulations')}</span>
+        </span>
+        <img
+          src={`${import.meta.env.BASE_URL}art/science-lab.webp`}
+          alt=""
+          width={512}
+          height={512}
+          className={`h-full w-auto max-w-[55%] shrink-0 object-contain py-1 pr-2 ${scienceLocked ? 'opacity-55 saturate-50' : ''}`}
+        />
+        {scienceLocked && (
+          <span className="absolute top-3 right-3 z-10 flex size-7 items-center justify-center rounded-full bg-ink/80 text-white shadow-sm" title={L('শীঘ্রই খুলবে', 'Opening soon')}>
+            <Lock size={14} strokeWidth={2.5} />
+          </span>
+        )}
       </MotionLink>
       {TILES.map((tile) => {
         const locked = 'lockKey' in tile && isLocked(tile.lockKey)
@@ -215,13 +250,17 @@ function HomeTiles() {
             className={`home-tile relative flex flex-col items-center overflow-hidden rounded-3xl bg-white text-center shadow-[0_6px_0_rgba(0,0,0,0.08)] sm:rounded-[1.75rem] ${locked ? 'cursor-not-allowed bg-white/75' : ''}`}
           >
             <span className="flex min-h-0 w-full flex-1 items-center justify-center px-2 pt-1.5 pb-1">
-              <img
-                src={`${import.meta.env.BASE_URL}${tile.art}`}
-                alt=""
-                width={512}
-                height={512}
-                className={`h-full w-full object-contain ${locked ? 'opacity-55 saturate-50' : ''}`}
-              />
+              {tile.art ? (
+                <img
+                  src={`${import.meta.env.BASE_URL}${tile.art}`}
+                  alt=""
+                  width={512}
+                  height={512}
+                  className={`h-full w-full object-contain ${locked ? 'opacity-55 saturate-50' : ''}`}
+                />
+              ) : (
+                <StoryTileArt />
+              )}
             </span>
             <span className={`h-[2px] w-4/5 shrink-0 bg-gradient-to-r from-transparent via-current to-transparent opacity-45 ${tile.accent}`} aria-hidden />
             <span className={`home-tile-label line-clamp-1 w-full shrink-0 px-1.5 py-1 font-extrabold sm:py-1.5 ${tile.accent} ${locked ? 'opacity-60' : ''}`}>

@@ -6,6 +6,7 @@ import {
   ChevronRight,
   ClipboardList,
   FlaskConical,
+  Library,
   Gamepad2,
   HelpCircle,
   Lock,
@@ -27,7 +28,7 @@ type TreeNode = {
   key: string
   label: string
   subtitle?: string
-  icon?: 'books' | 'creative' | 'science' | 'quizzes' | 'liveQuiz' | 'drawings' | 'leaderboards' | 'achievements' | 'gradebook'
+  icon?: 'books' | 'creative' | 'science' | 'stories' | 'quizzes' | 'liveQuiz' | 'drawings' | 'leaderboards' | 'achievements' | 'gradebook'
   children?: TreeNode[]
 }
 
@@ -113,6 +114,7 @@ function buildTree(): TreeNode[] {
       icon: 'science',
       children: scienceChildren,
     },
+    { key: 'stories', label: 'Story books', subtitle: 'Story shelf by class (preview, coming soon)', icon: 'stories' },
     { key: 'quizzes', label: 'All quizzes', subtitle: 'Subject & chapter quiz browser', icon: 'quizzes' },
     { key: 'liveQuiz', label: 'Live quiz', subtitle: 'Classroom game host & join', icon: 'liveQuiz' },
     { key: 'drawings', label: 'My drawings', subtitle: 'Saved coloring & freehand art', icon: 'drawings' },
@@ -126,6 +128,7 @@ const ICONS: Record<NonNullable<TreeNode['icon']>, typeof BookOpen> = {
   books: BookOpen,
   creative: Gamepad2,
   science: FlaskConical,
+  stories: Library,
   quizzes: HelpCircle,
   liveQuiz: Radio,
   drawings: Palette,
