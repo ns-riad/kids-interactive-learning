@@ -6,7 +6,8 @@ import { Page } from '../../components/Page'
 import { useT } from '../../i18n/useT'
 import { useKid, useProfile, useProgress } from '../../lib/progress/ProgressContext'
 import { LadderMap } from '../components/LadderMap'
-import { ACTIVE_BANDS } from '../bands'
+import { ACTIVE_BANDS, PER_BAND } from '../bands'
+import { useLocks } from '../../lib/site/features'
 import { championsWon, gameById, gameStars, homeBand, isOpen, levelStars, nextLevel, stageOf } from '../ladder'
 
 export function LadderPage() {
@@ -18,12 +19,17 @@ export function LadderPage() {
   const profile = useProfile()
   const nav = useNavigate()
   const reduce = useReducedMotion()
+  const { isLocked } = useLocks()
   if (!g) return <Navigate to="/explore" replace />
 
   const classNo = profile?.classNo ?? 0
   const home = homeBand(classNo)
   const next = nextLevel(kid, g, classNo, settings.openAllGameLevels)
-  const open = Array.from({ length: g.levels }, (_, i) => isOpen(kid, g, i, classNo, settings.openAllGameLevels))
+  const gameLocked = isLocked('creative') || isLocked(`creative.${g.id}`)
+  const open = Array.from(
+    { length: g.levels },
+    (_, i) => !gameLocked && !isLocked(`creative.${g.id}.band-${Math.floor(i / PER_BAND)}`) && isOpen(kid, g, i, classNo, settings.openAllGameLevels),
+  )
   const crowns = championsWon(kid, g)
   const stars = Array.from({ length: g.levels }, (_, i) => levelStars(kid, g.id, i))
   const total = gameStars(kid, g)

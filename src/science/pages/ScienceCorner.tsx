@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from 'framer-motion'
-import { BookOpen, CircleCheck, Eye, FlaskConical, GraduationCap, House, NotebookPen, MonitorPlay, SlidersHorizontal, Sprout } from 'lucide-react'
+import { BookOpen, CircleCheck, Eye, FlaskConical, GraduationCap, House, Lock, MonitorPlay, NotebookPen, SlidersHorizontal, Sprout } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Page } from '../../components/Page'
 import { SCIENCE_CLASSES, catalogue, doneKey, lessonOf, type ScienceClass } from '../../content/science'
@@ -7,6 +7,7 @@ import type { ExperimentInfo } from '../../content/science/types'
 import { simKey, simsForClass } from '../../content/science/sims'
 import { useT } from '../../i18n/useT'
 import { now } from '../../lib/clock'
+import { useLocks } from '../../lib/site/features'
 import { useKid, useProfile } from '../../lib/progress/ProgressContext'
 
 const CLASS_NAMES = {
@@ -22,6 +23,7 @@ export function ScienceCorner() {
   const profile = useProfile()
   const reduce = useReducedMotion()
   const [params, setParams] = useSearchParams()
+  const { isLocked } = useLocks()
   const own = profile?.classNo
   const fromUrl = Number(params.get('class'))
   const classNo: ScienceClass = (SCIENCE_CLASSES as readonly number[]).includes(fromUrl)
@@ -30,6 +32,9 @@ export function ScienceCorner() {
       ? (own as ScienceClass)
       : 3
   const list = catalogue.filter((e) => e.classNo === classNo)
+  const classLocked = isLocked('science') || isLocked(`science.class.${classNo}`)
+  const extraLocked = isLocked('science') || isLocked('science.extra')
+  const simsLocked = isLocked('science') || isLocked('science.sims')
   const done = (key: string) => !!kid?.completed[key]
   const watched = list.filter((e) => done(doneKey.watched(e.id))).length
   // Home experiments started at least a day ago and not yet recorded (the exact wait is checked on the notebook).
@@ -116,19 +121,26 @@ export function ScienceCorner() {
 
       <p className="mt-3 text-base font-bold text-ink/60">{L(`${N(list.length)}টি পরীক্ষার ${N(watched)}টি দেখা হয়েছে`, `${watched} of ${list.length} experiments watched`)}</p>
 
-      {chapters.map((c) => (
-        <section key={c.key} className="pb-4">
-          {c.title && (
-            <h2 className="mt-3 flex items-center gap-2 text-lg font-extrabold text-ink/80 sm:text-xl">
-              <BookOpen size={20} className="shrink-0 text-leaf" /> {c.title}
-            </h2>
-          )}
-          <div className="mt-2 grid gap-4 sm:grid-cols-2">{c.items.map(card)}</div>
-        </section>
-      ))}
+      {classLocked ? (
+        <div className="mt-4 flex items-center gap-3 rounded-[2rem] bg-white p-5 text-ink/70 shadow-sm">
+          <Lock size={22} className="shrink-0 text-berry" />
+          <span className="text-base font-bold">{L('এই শ্রেণির বিজ্ঞান পরীক্ষাগুলো এখন লক করা আছে।', 'Experiments for this class are currently locked.')}</span>
+        </div>
+      ) : (
+        chapters.map((c) => (
+          <section key={c.key} className="pb-4">
+            {c.title && (
+              <h2 className="mt-3 flex items-center gap-2 text-lg font-extrabold text-ink/80 sm:text-xl">
+                <BookOpen size={20} className="shrink-0 text-leaf" /> {c.title}
+              </h2>
+            )}
+            <div className="mt-2 grid gap-4 sm:grid-cols-2">{c.items.map(card)}</div>
+          </section>
+        ))
+      )}
 
       {/* Extra fun experiments: not in the books, each growing from a book experiment or lesson. */}
-      {extra.length > 0 && (
+      {!extraLocked && extra.length > 0 && (
         <>
           <h2 className="mt-2 flex items-center gap-2 text-2xl font-extrabold">
             <Sprout size={24} className="shrink-0 text-tiger" /> {L('বাড়তি মজার পরীক্ষা', 'Extra fun experiments')}
@@ -141,40 +153,44 @@ export function ScienceCorner() {
       )}
 
       {/* Simulations: our own simulators first, then PhET's, for this class. */}
-      <h2 className="mt-2 flex items-center gap-2 text-2xl font-extrabold">
-        <SlidersHorizontal size={24} className="shrink-0 text-grape" /> {L('সিমুলেশন', 'Simulations')}
-      </h2>
-      <p className="mt-1 text-base text-ink/60">{L('নিজে জিনিস বদলে দেখো কী হয়। একবারে একটি জিনিস বদলাও।', 'Change things yourself and see what happens. Change one thing at a time.')}</p>
-      <div className="mt-3 grid gap-4 pb-8 sm:grid-cols-2 lg:grid-cols-3">
-        {simsForClass(classNo).map((sim, i) => {
-          const used = done(simKey(sim.id))
-          return (
-            <motion.div key={sim.id} initial={reduce ? false : { y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: i * 0.04 }} whileHover={reduce ? undefined : { y: -4 }}>
-              <Link to={`/science/sims/${sim.id}`} className="flex h-full items-start gap-3 rounded-[2rem] bg-white p-4 shadow-[0_6px_0_rgba(0,0,0,0.08)]">
-                <span
-                  className={`flex size-14 shrink-0 items-center justify-center rounded-2xl text-white ${sim.kind === 'own' ? 'bg-gradient-to-br from-tiger to-berry' : 'bg-gradient-to-br from-grape to-sky'}`}
-                >
-                  {sim.kind === 'own' ? <SlidersHorizontal size={28} /> : <MonitorPlay size={28} />}
-                </span>
-                <span className="flex min-w-0 flex-1 flex-col gap-1">
-                  <span className="text-xl leading-snug font-extrabold">{pick(sim.title)}</span>
-                  <span className="text-sm leading-snug text-ink/65">{pick(sim.blurb)}</span>
-                  <span className="mt-1 flex flex-wrap gap-2 text-xs font-bold">
-                    <span className={`rounded-full px-2.5 py-1 ${sim.kind === 'own' ? 'bg-tiger/15 text-tiger-deep' : 'bg-grape/15 text-grape-deep'}`}>
-                      {sim.kind === 'own' ? L('খেলাঘরের', 'Khelaghor') : 'PhET'}
+      {!simsLocked && (
+        <>
+          <h2 className="mt-2 flex items-center gap-2 text-2xl font-extrabold">
+            <SlidersHorizontal size={24} className="shrink-0 text-grape" /> {L('সিমুলেশন', 'Simulations')}
+          </h2>
+          <p className="mt-1 text-base text-ink/60">{L('নিজে জিনিস বদলে দেখো কী হয়। একবারে একটি জিনিস বদলাও।', 'Change things yourself and see what happens. Change one thing at a time.')}</p>
+          <div className="mt-3 grid gap-4 pb-8 sm:grid-cols-2 lg:grid-cols-3">
+            {simsForClass(classNo).map((sim, i) => {
+              const used = done(simKey(sim.id))
+              return (
+                <motion.div key={sim.id} initial={reduce ? false : { y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: i * 0.04 }} whileHover={reduce ? undefined : { y: -4 }}>
+                  <Link to={`/science/sims/${sim.id}`} className="flex h-full items-start gap-3 rounded-[2rem] bg-white p-4 shadow-[0_6px_0_rgba(0,0,0,0.08)]">
+                    <span
+                      className={`flex size-14 shrink-0 items-center justify-center rounded-2xl text-white ${sim.kind === 'own' ? 'bg-gradient-to-br from-tiger to-berry' : 'bg-gradient-to-br from-grape to-sky'}`}
+                    >
+                      {sim.kind === 'own' ? <SlidersHorizontal size={28} /> : <MonitorPlay size={28} />}
                     </span>
-                    {used && (
-                      <span className="flex items-center gap-1 rounded-full bg-leaf/15 px-2.5 py-1 text-leaf-deep">
-                        <CircleCheck size={14} /> {L('করা হয়েছে', 'Tried')}
+                    <span className="flex min-w-0 flex-1 flex-col gap-1">
+                      <span className="text-xl leading-snug font-extrabold">{pick(sim.title)}</span>
+                      <span className="text-sm leading-snug text-ink/65">{pick(sim.blurb)}</span>
+                      <span className="mt-1 flex flex-wrap gap-2 text-xs font-bold">
+                        <span className={`rounded-full px-2.5 py-1 ${sim.kind === 'own' ? 'bg-tiger/15 text-tiger-deep' : 'bg-grape/15 text-grape-deep'}`}>
+                          {sim.kind === 'own' ? L('খেলাঘরের', 'Khelaghor') : 'PhET'}
+                        </span>
+                        {used && (
+                          <span className="flex items-center gap-1 rounded-full bg-leaf/15 px-2.5 py-1 text-leaf-deep">
+                            <CircleCheck size={14} /> {L('করা হয়েছে', 'Tried')}
+                          </span>
+                        )}
                       </span>
-                    )}
-                  </span>
-                </span>
-              </Link>
-            </motion.div>
-          )
-        })}
-      </div>
+                    </span>
+                  </Link>
+                </motion.div>
+              )
+            })}
+          </div>
+        </>
+      )}
     </Page>
   )
 }

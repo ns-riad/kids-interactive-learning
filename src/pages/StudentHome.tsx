@@ -21,7 +21,7 @@ import { moduleProgress } from '../lib/preschool'
 import { useKid, useProgress } from '../lib/progress/ProgressContext'
 import { totalStars } from '../lib/progress/ProgressStore'
 import { currentStreak, dueIds } from '../lib/srs'
-import { useFeatures } from '../lib/site/features'
+import { useLocks } from '../lib/site/features'
 
 const MotionLink = motion.create(Link)
 
@@ -29,13 +29,32 @@ const MotionLink = motion.create(Link)
 function ShelfCard({ item, compact }: { item: ShelfItem; compact: boolean }) {
   const { L, N, pick } = useT()
   const kid = useKid()
+  const { isLocked } = useLocks()
   const s = shelfSubjects[item.subject]
   const shape = `flex h-full rounded-[2rem] bg-white p-3 shadow-[0_6px_0_rgba(0,0,0,0.08)] ${compact ? 'flex-col items-stretch gap-2' : 'items-center gap-3 sm:flex-col sm:items-stretch'}`
   const coverBox = `${s.bg} relative flex shrink-0 items-center justify-center overflow-hidden rounded-2xl ${compact ? 'h-36 w-full sm:h-40' : 'h-28 w-24 sm:h-40 sm:w-full'}`
   const titleSize = compact ? 'text-xl' : 'text-2xl'
   if (item.book) {
     const b = item.book
+    const locked = isLocked(`books.c${b.classNo}.${b.id}`)
     const p = bookProgress(b, kid)
+    if (locked) {
+      return (
+        <div className={`${shape} cursor-not-allowed opacity-75`} aria-label={`${pick(s.title)}: ${L('শীঘ্রই খুলবে', 'Opening soon')}`}>
+          <span className={coverBox}>
+            <img src={coverUrl(b)} alt="" loading="lazy" className="h-full w-full object-cover object-top opacity-50 saturate-50" />
+            <span className="absolute top-2 right-2 flex size-7 items-center justify-center rounded-full bg-ink/80 text-white shadow-sm">
+              <Lock size={14} strokeWidth={2.5} />
+            </span>
+          </span>
+          <span className="flex min-w-0 flex-1 flex-col gap-1">
+            <span className={`${titleSize} font-extrabold ${s.text}`}>{pick(s.title)}</span>
+            <span className="truncate text-base text-ink/60">{pick(b.title)}</span>
+            <span className="mt-auto self-start rounded-full bg-cream px-3 py-0.5 text-sm font-bold text-ink/60">{L('লক করা', 'Locked')}</span>
+          </span>
+        </div>
+      )
+    }
     return (
       <MotionLink to={`/book/${b.id}`} whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }} className={shape}>
         <span className={coverBox}>
@@ -138,13 +157,13 @@ function ClassPicker({ value, onChange }: { value: ClassNo; onChange: (c: ClassN
 
 /** The corners of the site, most used first (the Science Lab ends the first row, so a locked tile does not lead); the live quiz (mostly for teachers) and the grown-ups' area come last. */
 const TILES = [
-  { to: '/achievements', art: 'art/achievements.webp', accent: 'text-[#8c4812]', bn: 'অর্জন', en: 'Achievements' },
-  { to: '/quizzes', art: 'art/all-quizzes.webp', accent: 'text-[#5638a8]', bn: 'সব কুইজ', en: 'All quizzes' },
-  { to: '/leaderboards', art: 'art/leaderboards.webp', accent: 'text-[#785112]', bn: 'লিডারবোর্ড', en: 'Leaderboards' },
-  { to: '/science', feature: 'science', art: 'art/science-lab.webp', accent: 'text-[#1d6346]', bn: 'বিজ্ঞান ল্যাব', en: 'Science Lab' },
-  { to: '/grades', art: 'art/gradebook.webp', accent: 'text-[#0f5c8a]', bn: 'গ্রেডবুক', en: 'Gradebook' },
-  { to: '/drawings', art: 'art/my-drawings.webp', accent: 'text-[#992944]', bn: 'আমার আঁকা ছবি', en: 'My drawings' },
-  { to: '/play', art: 'art/live-quiz.webp', accent: 'text-[#b24700]', bn: 'লাইভ কুইজ', en: 'Live quiz' },
+  { to: '/achievements', lockKey: 'achievements', art: 'art/achievements.webp', accent: 'text-[#8c4812]', bn: 'অর্জন', en: 'Achievements' },
+  { to: '/quizzes', lockKey: 'quizzes', art: 'art/all-quizzes.webp', accent: 'text-[#5638a8]', bn: 'সব কুইজ', en: 'All quizzes' },
+  { to: '/leaderboards', lockKey: 'leaderboards', art: 'art/leaderboards.webp', accent: 'text-[#785112]', bn: 'লিডারবোর্ড', en: 'Leaderboards' },
+  { to: '/science', lockKey: 'science', art: 'art/science-lab.webp', accent: 'text-[#1d6346]', bn: 'বিজ্ঞান ল্যাব', en: 'Science Lab' },
+  { to: '/grades', lockKey: 'gradebook', art: 'art/gradebook.webp', accent: 'text-[#0f5c8a]', bn: 'গ্রেডবুক', en: 'Gradebook' },
+  { to: '/drawings', lockKey: 'drawings', art: 'art/my-drawings.webp', accent: 'text-[#992944]', bn: 'আমার আঁকা ছবি', en: 'My drawings' },
+  { to: '/play', lockKey: 'liveQuiz', art: 'art/live-quiz.webp', accent: 'text-[#b24700]', bn: 'লাইভ কুইজ', en: 'Live quiz' },
   { to: '/parents', art: 'art/parental-control.webp', accent: 'text-[#1e356b]', bn: 'অভিভাবকের নিয়ন্ত্রণ', en: 'Parental Control' },
 ] as const
 
@@ -152,17 +171,27 @@ const TILES = [
 function HomeTiles() {
   const { L } = useT()
   const reduce = useReducedMotion()
-  const science = useFeatures().science
+  const { isLocked } = useLocks()
+  const creativeLocked = isLocked('creative')
   return (
     <section className="home-tiles mt-5" aria-label={L('আরও যা আছে', 'More to explore')}>
       {/* The creative zone (chess, tangram, sudoku, symmetry, mental maths) is a main attraction: first and largest. */}
       <MotionLink
-        to="/explore"
-        whileHover={reduce ? undefined : { y: -4, scale: 1.02 }}
-        whileTap={{ scale: 0.97 }}
-        className="home-creative relative flex flex-col items-center justify-end overflow-hidden rounded-[2rem] bg-grape p-3 text-center text-white shadow-[0_8px_20px_rgba(142,108,240,0.45)] sm:p-4"
+        to={creativeLocked ? '#' : '/explore'}
+        onClick={(e) => {
+          if (creativeLocked) e.preventDefault()
+        }}
+        aria-disabled={creativeLocked || undefined}
+        whileHover={reduce || creativeLocked ? undefined : { y: -4, scale: 1.02 }}
+        whileTap={creativeLocked ? undefined : { scale: 0.97 }}
+        className={`home-creative relative flex flex-col items-center justify-end overflow-hidden rounded-[2rem] bg-grape p-3 text-center text-white shadow-[0_8px_20px_rgba(142,108,240,0.45)] sm:p-4 ${creativeLocked ? 'cursor-not-allowed opacity-75' : ''}`}
       >
-        <img src={`${import.meta.env.BASE_URL}art/creative-zone.svg`} alt="" width={800} height={800} className="absolute inset-0 h-full w-full object-cover" />
+        <img src={`${import.meta.env.BASE_URL}art/creative-zone.svg`} alt="" width={800} height={800} className={`absolute inset-0 h-full w-full object-cover ${creativeLocked ? 'opacity-60 saturate-50' : ''}`} />
+        {creativeLocked && (
+          <span className="absolute top-3 right-3 z-10 flex size-7 items-center justify-center rounded-full bg-ink/80 text-white shadow-sm" title={L('শীঘ্রই খুলবে', 'Opening soon')}>
+            <Lock size={14} strokeWidth={2.5} />
+          </span>
+        )}
         <span className="relative">
           <span className="block text-xl leading-tight font-extrabold drop-shadow-[0_2px_4px_rgba(30,15,80,0.6)] sm:text-2xl">{L('সৃজনশীল জগৎ', 'Creative zone')}</span>
           <span className="home-creative-sub mt-0.5 hidden text-sm leading-snug text-white/95 drop-shadow-[0_1px_3px_rgba(30,15,80,0.7)] sm:block">
@@ -171,15 +200,19 @@ function HomeTiles() {
         </span>
       </MotionLink>
       {TILES.map((tile) => {
-        const locked = 'feature' in tile && !science
+        const locked = 'lockKey' in tile && isLocked(tile.lockKey)
         return (
           <MotionLink
             key={tile.to}
-            to={tile.to}
-            whileHover={reduce ? undefined : { y: -4, scale: 1.04 }}
-            whileTap={{ scale: 0.96 }}
+            to={locked ? '#' : tile.to}
+            onClick={(e) => {
+              if (locked) e.preventDefault()
+            }}
+            aria-disabled={locked || undefined}
+            whileHover={reduce || locked ? undefined : { y: -4, scale: 1.04 }}
+            whileTap={locked ? undefined : { scale: 0.96 }}
             aria-label={locked ? `${L(tile.bn, tile.en)}: ${L('শীঘ্রই খুলবে', 'Opening soon')}` : undefined}
-            className={`home-tile relative flex flex-col items-center overflow-hidden rounded-3xl bg-white text-center shadow-[0_6px_0_rgba(0,0,0,0.08)] sm:rounded-[1.75rem] ${locked ? 'bg-white/75' : ''}`}
+            className={`home-tile relative flex flex-col items-center overflow-hidden rounded-3xl bg-white text-center shadow-[0_6px_0_rgba(0,0,0,0.08)] sm:rounded-[1.75rem] ${locked ? 'cursor-not-allowed bg-white/75' : ''}`}
           >
             <span className="flex min-h-0 w-full flex-1 items-center justify-center px-2 pt-1.5 pb-1">
               <img
@@ -212,6 +245,7 @@ export function StudentHome() {
   const data = useProgress()
   const kid = useKid()
   const reduce = useReducedMotion()
+  const { isLocked } = useLocks()
   const profile = data.profiles.find((p) => p.id === data.activeId)
   const [shelf, setShelf] = useState<ClassNo>(profile?.classNo ?? 1)
 
@@ -296,6 +330,7 @@ export function StudentHome() {
           <div className="home-preschool mt-3 grid grid-cols-1 gap-4 sm:grid-cols-4">
             {modules.map((m, i) => {
               const p = moduleProgress(kid, m.id)
+              const locked = isLocked(`books.c0.${m.id}`)
               return (
                 <motion.div
                   key={m.id}
@@ -304,13 +339,22 @@ export function StudentHome() {
                   transition={{ opacity: { delay: i * 0.08 }, y: reduce ? { delay: i * 0.08 } : { duration: 3.4 + i * 0.4, repeat: Infinity, ease: 'easeInOut' } }}
                 >
                   <MotionLink
-                    to={m.id === 'rhymes' ? '/preschool/rhymes' : `/preschool/${m.id}`}
-                    whileHover={{ scale: 1.03 }}
-                    whileTap={{ scale: 0.97 }}
-                    className="flex items-center gap-3 rounded-[2rem] bg-white p-3 shadow-[0_6px_0_rgba(0,0,0,0.08)] sm:flex-col sm:items-stretch"
+                    to={locked ? '#' : m.id === 'rhymes' ? '/preschool/rhymes' : `/preschool/${m.id}`}
+                    onClick={(e) => {
+                      if (locked) e.preventDefault()
+                    }}
+                    aria-disabled={locked || undefined}
+                    whileHover={locked ? undefined : { scale: 1.03 }}
+                    whileTap={locked ? undefined : { scale: 0.97 }}
+                    className={`relative flex items-center gap-3 rounded-[2rem] bg-white p-3 shadow-[0_6px_0_rgba(0,0,0,0.08)] sm:flex-col sm:items-stretch ${locked ? 'cursor-not-allowed opacity-75' : ''}`}
                   >
-                    <span className={`${m.color} flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl shadow-sm sm:h-36 sm:w-full`}>
-                      <img src={`${import.meta.env.BASE_URL}${m.cover}`} alt="" className="h-full w-full object-cover" />
+                    <span className={`${m.color} relative flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl shadow-sm sm:h-36 sm:w-full`}>
+                      <img src={`${import.meta.env.BASE_URL}${m.cover}`} alt="" className={`h-full w-full object-cover ${locked ? 'opacity-55 saturate-50' : ''}`} />
+                      {locked && (
+                        <span className="absolute top-2 right-2 flex size-6 items-center justify-center rounded-full bg-ink/80 text-white shadow-sm">
+                          <Lock size={13} strokeWidth={2.5} />
+                        </span>
+                      )}
                     </span>
                     <span className="flex min-w-0 flex-1 flex-col gap-1">
                       <span className="text-2xl font-extrabold">{pick(m.title)}</span>

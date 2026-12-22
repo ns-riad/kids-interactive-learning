@@ -9,6 +9,7 @@ import { classTitle, subjectStyle } from '../content/curriculum/subjects'
 import { useT } from '../i18n/useT'
 import { bookPagePath, bookProgress, isDone, isUnlocked, lessonMastery, nextLesson } from '../lib/learning'
 import { useTeaching } from '../lib/teaching'
+import { useLocks } from '../lib/site/features'
 import { useKid, useProgress } from '../lib/progress/ProgressContext'
 
 /** A book as a path of lessons, like a map: done lessons have stars, the next one glows. */
@@ -22,7 +23,8 @@ export function BookMap() {
   const navigate = useNavigate()
   const reduce = useReducedMotion()
   const [pageDraft, setPageDraft] = useState('')
-  if (!book) return <Navigate to="/" replace />
+  const { isLocked } = useLocks()
+  if (!book || isLocked(`books.c${book.classNo}.${book.id}`)) return <Navigate to="/" replace />
 
   const style = subjectStyle[book.subject]
   const lessons = lessonsOf(book)
@@ -92,7 +94,7 @@ export function BookMap() {
 
       <ol className="relative mx-auto mt-6 flex max-w-xl flex-col gap-3 pb-10">
         {lessons.map((l, i) => {
-          const open = isUnlocked(l, kid, settings)
+          const open = !isLocked(`books.c${book.classNo}.${book.id}.${l.no}`) && isUnlocked(l, kid, settings)
           const done = isDone(l, kid)
           const stars = kid.lessons[l.id]?.stars ?? 0
           const m = lessonMastery(l, kid)

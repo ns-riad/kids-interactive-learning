@@ -174,8 +174,15 @@ function SubTabs() {
 
 export default function AdminRoutes() {
   const cloud = useCloud()
+  const store = useStore()
   const { L } = useT()
   const [admin, setAdmin] = useState<boolean | null>(null)
+
+  useEffect(() => {
+    if (store.get().settings.uiLang !== 'en') {
+      store.updateSettings({ uiLang: 'en' })
+    }
+  }, [store])
 
   useEffect(() => {
     if (!cloud.user) return setAdmin(null)
