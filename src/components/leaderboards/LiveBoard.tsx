@@ -241,6 +241,18 @@ export function LiveBoard({ params, set }: { params: URLSearchParams; set: (k: s
           <p className="py-8 text-center text-xl text-ink/60">{L('এখানে এখনো কেউ নেই। প্রথম হও তুমিই!', 'Nobody here yet. You could be the first!')}</p>
         ) : (
           <div className="mt-2">
+            {/* Phone and tablet: what the small icons under each name mean. */}
+            <p className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 px-1 text-xs font-bold text-ink/60 lg:hidden">
+              <span className="inline-flex items-center gap-1">
+                <BookOpen size={12} aria-hidden /> {pick(SORT_TITLES.tb)}
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <Puzzle size={12} aria-hidden /> {L('সৃজনশীল', 'Creative')}
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <FlaskConical size={12} aria-hidden /> {L('বিজ্ঞান (৩য় থেকে ৫ম শ্রেণি)', 'Science (Class 3 to 5)')}
+              </span>
+            </p>
             <div className="hidden grid-cols-[2.5rem_minmax(0,1fr)_3rem_5.5rem_3.25rem_repeat(7,3.5rem)] lg:gap-1.5 items-center gap-2 px-3 pb-1 text-xs font-bold text-ink/55 lg:grid">
               <span>#</span>
               <span>{L('শিক্ষার্থী', 'Learner')}</span>
@@ -287,6 +299,20 @@ export function LiveBoard({ params, set }: { params: URLSearchParams; set: (k: s
                           <span className="block text-sm text-ink/60 lg:hidden">
                             {pick(classTitle(r.cl as ClassNo))}
                             {sort !== 'rating' && <> · {L(`রেটিং ${N(r.rating)}`, `rating ${r.rating}`)}</>}
+                          </span>
+                          {/* Phone and tablet: the parts of the rating, as the desktop columns show them (science for Class 3 to 5). */}
+                          <span className="mt-0.5 flex flex-wrap items-center gap-x-2.5 text-xs font-bold text-ink/65 tabular-nums lg:hidden">
+                            <span className="inline-flex items-center gap-0.5" title={pick(SORT_TITLES.tb)}>
+                              <BookOpen size={12} aria-label={pick(SORT_TITLES.tb)} /> {N(r.tb)}
+                            </span>
+                            <span className="inline-flex items-center gap-0.5" title={pick(SORT_TITLES.cz)}>
+                              <Puzzle size={12} aria-label={pick(SORT_TITLES.cz)} /> {N(r.cz)}
+                            </span>
+                            {branchWeights(r.cl).s > 0 && (
+                              <span className="inline-flex items-center gap-0.5" title={L('বিজ্ঞান ল্যাব', 'Science lab')}>
+                                <FlaskConical size={12} aria-label={L('বিজ্ঞান ল্যাব', 'Science lab')} /> {N(r.m?.sp ?? 0)}
+                              </span>
+                            )}
                           </span>
                         </span>
                       </span>
