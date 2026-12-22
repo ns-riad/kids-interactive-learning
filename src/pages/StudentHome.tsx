@@ -160,7 +160,7 @@ function HomeTiles() {
         to="/explore"
         whileHover={reduce ? undefined : { y: -4, scale: 1.02 }}
         whileTap={{ scale: 0.97 }}
-        className="home-creative relative flex flex-col justify-end overflow-hidden rounded-[2rem] bg-grape p-3 text-white shadow-[0_8px_20px_rgba(142,108,240,0.45)] sm:p-4"
+        className="home-creative relative flex flex-col items-center justify-end overflow-hidden rounded-[2rem] bg-grape p-3 text-center text-white shadow-[0_8px_20px_rgba(142,108,240,0.45)] sm:p-4"
       >
         <img src={`${import.meta.env.BASE_URL}art/creative-zone.svg`} alt="" width={800} height={800} className="absolute inset-0 h-full w-full object-cover" />
         <span className="relative">

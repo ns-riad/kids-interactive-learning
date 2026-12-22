@@ -2,24 +2,24 @@
 import { PartyPopper } from 'lucide-react'
 import type { ReactNode } from 'react'
 
-/** The simulator's layout: the picture on the left (top on phones), the controls on the right. */
+/** The simulator's layout: the stage stays pinned at the top on mobile (and left on desktop) so controls stay usable without scrolling back and forth. */
 export function SimLayout({ stage, controls }: { stage: ReactNode; controls: ReactNode }) {
   return (
-    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-      <div className="rounded-[2rem] bg-white p-3 shadow">{stage}</div>
-      <div className="flex flex-col gap-3">{controls}</div>
+    <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-4">
+      <div className="sticky top-[var(--topbar-h,3.5rem)] z-10 rounded-[1.75rem] bg-white p-2.5 shadow-md sm:rounded-[2rem] sm:p-3 lg:top-[calc(var(--topbar-h,4rem)+0.5rem)]">{stage}</div>
+      <div className="flex flex-col gap-2.5 sm:gap-3">{controls}</div>
     </div>
   )
 }
 
 export function Panel({ title, children, aside }: { title: string; children: ReactNode; aside?: ReactNode }) {
   return (
-    <section className="rounded-[2rem] bg-white p-4 shadow" aria-label={title}>
+    <section className="rounded-[1.5rem] bg-white p-3 shadow sm:rounded-[2rem] sm:p-4" aria-label={title}>
       <div className="flex items-center gap-2">
-        <h3 className="flex-1 text-lg font-extrabold">{title}</h3>
+        <h3 className="flex-1 text-base font-extrabold sm:text-lg">{title}</h3>
         {aside}
       </div>
-      <div className="mt-2">{children}</div>
+      <div className="mt-1.5 sm:mt-2">{children}</div>
     </section>
   )
 }

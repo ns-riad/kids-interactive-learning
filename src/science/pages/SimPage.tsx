@@ -1,4 +1,4 @@
-import { CircleCheck, ExternalLink, Info, Lightbulb, Maximize, Play, Wrench } from 'lucide-react'
+import { ChevronDown, CircleCheck, ExternalLink, Info, Lightbulb, Maximize, Play, Wrench } from 'lucide-react'
 import { useRef, useState, type JSX } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { Page } from '../../components/Page'
@@ -31,27 +31,39 @@ const OWN: Record<string, () => JSX.Element> = {
 /** One simulation: "try this" prompts, then our own simulator, or a PhET simulation in a frame with its credit. */
 export function SimPage({ id }: { id: string }) {
   const { L, N, pick } = useT()
+  const [showTry, setShowTry] = useState(false)
   const sim = simById(id)
   if (!sim) return <Navigate to="/science" replace />
   const Own = sim.kind === 'own' ? OWN[sim.id] : undefined
   const lab = labFor(sim.id)
   return (
     <Page title={pick(sim.title)} backTo={`/science?class=${sim.classes[0]}`}>
-      <p className="mt-2 text-center text-base text-ink/70 sm:text-lg">
-        {pick(sim.topic)} · {L('শ্রেণি', 'Class')} {sim.classes.map((c) => N(c)).join(', ')}
-      </p>
-      <section className="mt-3 rounded-[2rem] bg-white p-4 shadow">
-        <h2 className="flex items-center gap-2 text-lg font-extrabold">
-          <Lightbulb size={20} className="shrink-0 text-tiger" /> {L('এগুলো করে দেখো', 'Try this')}
-        </h2>
-        <ol className="mt-1 list-decimal space-y-1 pl-6 text-base leading-relaxed">
-          {sim.tryThis.map((t) => (
-            <li key={t.en}>{pick(t)}</li>
-          ))}
-        </ol>
-      </section>
+      <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm text-ink/70 sm:text-base">
+          {pick(sim.topic)} · {L('শ্রেণি', 'Class')} {sim.classes.map((c) => N(c)).join(', ')}
+        </p>
+        <button
+          type="button"
+          onClick={() => setShowTry((v) => !v)}
+          aria-expanded={showTry}
+          className="lift inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-sm font-extrabold shadow-sm"
+        >
+          <Lightbulb size={16} className="shrink-0 text-tiger" />
+          {L('এগুলো করে দেখো', 'Try this')}
+          <ChevronDown size={16} className={`transition-transform ${showTry ? 'rotate-180' : ''}`} />
+        </button>
+      </div>
+      {showTry && (
+        <section className="mt-2 rounded-3xl bg-white p-3.5 shadow sm:p-4">
+          <ol className="list-decimal space-y-1 pl-5 text-sm leading-relaxed sm:text-base">
+            {sim.tryThis.map((t) => (
+              <li key={t.en}>{pick(t)}</li>
+            ))}
+          </ol>
+        </section>
+      )}
       {lab && <BuildLink id={sim.id} />}
-      <div className="mt-4 pb-8">{Own ? <Own /> : sim.kind === 'phet' && <PhetFrame sim={sim} />}</div>
+      <div className="mt-3 pb-8">{Own ? <Own /> : sim.kind === 'phet' && <PhetFrame sim={sim} />}</div>
     </Page>
   )
 }
@@ -62,7 +74,7 @@ function BuildLink({ id }: { id: string }) {
   const kid = useKid()
   const built = !!kid?.completed[buildKey(id)]
   return (
-    <Link to={`/science/sims/${id}/build`} className="lift mt-3 flex min-h-12 items-center gap-2 rounded-full bg-grape/10 px-4 py-2 text-base font-bold text-grape-deep">
+    <Link to={`/science/sims/${id}/build`} className="lift mt-2 flex min-h-10 items-center gap-2 rounded-full bg-grape/10 px-4 py-1.5 text-sm font-bold text-grape-deep sm:text-base">
       {built ? <CircleCheck size={20} className="shrink-0 text-leaf" /> : <Wrench size={20} className="shrink-0" />}
       <span className="flex-1">
         {built ? L('টেবিল সাজানো হয়েছে। আবার সাজাতে চাও?', 'Bench built. Build it again?') : L('আগে নিজে টেবিল সাজাও: কী কী লাগবে, কোথায় বসবে', 'First build the bench yourself: what goes where')}
