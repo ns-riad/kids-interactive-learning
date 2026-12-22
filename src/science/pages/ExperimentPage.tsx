@@ -33,6 +33,7 @@ import { activity } from '../../lib/analytics/activity'
 import { rating } from '../../lib/rating/live'
 import { playCorrect, playTryAgain } from '../../lib/sfx'
 import { speak, stopSpeaking } from '../../lib/speech'
+import { useAutoVoice, useLearnerClass } from '../../lib/autoVoice'
 import type { Bi } from '../../lib/types'
 import { scenes } from '../scenes'
 
@@ -94,13 +95,14 @@ function Body({ exp, next, extras }: { exp: Experiment; next?: Experiment; extra
   const canWatch = guess !== null || seenBefore
   const say = (b: Bi) => void speak(b[lang], lang)
 
-  // The guess question is read out when the page opens, and each Watch step as it appears.
+  // The guess question is read out when the page opens, and each Watch step as it appears (parental switch).
+  const autoSpeak = useAutoVoice('science', useLearnerClass())
   useEffect(() => {
-    if (guess === null && !seenBefore) void speak(exp.predict.prompt[lang], lang)
-  }, [exp, lang, guess, seenBefore])
+    if (autoSpeak && guess === null && !seenBefore) void speak(exp.predict.prompt[lang], lang)
+  }, [exp, lang, guess, seenBefore, autoSpeak])
   useEffect(() => {
-    if (canWatch) void speak(exp.steps[step].say[lang], lang)
-  }, [exp, lang, step, canWatch])
+    if (autoSpeak && canWatch) void speak(exp.steps[step].say[lang], lang)
+  }, [exp, lang, step, canWatch, autoSpeak])
   useEffect(() => () => stopSpeaking(), [])
 
   const choose = (i: number) => {
@@ -474,10 +476,11 @@ function Question({
   const order = useOrder(q)
   const reduce = useReducedMotion()
   const { L, lang } = useT()
-  // Each Explain question is read out when it appears.
+  // Each Explain question is read out when it appears (parental switch).
+  const autoSpeak = useAutoVoice('science', useLearnerClass())
   useEffect(() => {
-    void speak(q.prompt[lang], lang)
-  }, [q, lang])
+    if (autoSpeak) void speak(q.prompt[lang], lang)
+  }, [q, lang, autoSpeak])
   return (
     <div className="mt-2">
       <p className="text-sm font-bold text-ink/50">{label}</p>

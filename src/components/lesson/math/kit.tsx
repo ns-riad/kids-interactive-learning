@@ -6,6 +6,7 @@ import { useT } from '../../../i18n/useT'
 import { useStore } from '../../../lib/progress/ProgressContext'
 import { playCorrect, playTryAgain } from '../../../lib/sfx'
 import { places, useSay } from './helpers'
+import { classOfId, useAutoVoice } from '../../../lib/autoVoice'
 import { stopSpeaking } from '../../../lib/speech'
 import type { Bi } from '../../../lib/types'
 
@@ -68,14 +69,16 @@ export function Rounds({ count, doneId, prompt, render }: { count: number; doneI
   const finished = i >= count
   const text = finished ? null : prompt(i)
   const spokenKey = useRef('')
+  // Read out on its own: always for Class 1, for Class 2 to 5 when the parental corner's switch is on.
+  const autoSpeak = useAutoVoice('quiz', classOfId(doneId))
 
   useEffect(() => {
     const key = `${run}-${i}`
-    if (text && spokenKey.current !== key) {
+    if (autoSpeak && text && spokenKey.current !== key) {
       spokenKey.current = key
       say(text)
     }
-  }, [run, i, text, say])
+  }, [run, i, text, say, autoSpeak])
   useEffect(() => () => stopSpeaking(), [])
   useEffect(() => {
     if (finished) store.markCompleted(doneId)

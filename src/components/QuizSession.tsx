@@ -5,6 +5,7 @@ import { RatingChip } from './rating/RatingChip'
 import type { BookId, Choice, QuizItem } from '../content/curriculum/types'
 import { useT } from '../i18n/useT'
 import { attemptsFor } from '../lib/grades'
+import { classOfId, useAutoVoice, useLearnerClass } from '../lib/autoVoice'
 import { useKid, useStore } from '../lib/progress/ProgressContext'
 import { playTryAgain } from '../lib/sfx'
 import { speak, stopSpeaking } from '../lib/speech'
@@ -76,10 +77,13 @@ export function QuizSession({
     if (item?.say) void speak(item.say.text, item.say.lang, { clipId: item.say.clip })
   }, [item])
 
-  // Every class hears each question read out when it appears (all questions have a recorded clip).
+  // Each question is read out when it appears: always for Pre-School and Class 1, for Class 2 to 5 when the
+  // parental corner's switch is on (it starts on).
+  const learnerClass = useLearnerClass()
+  const autoSpeak = useAutoVoice('quiz', (item && classOfId(item.id)) ?? learnerClass)
   useEffect(() => {
-    if (!finished) sayPrompt()
-  }, [pos, finished, sayPrompt])
+    if (!finished && autoSpeak) sayPrompt()
+  }, [pos, finished, autoSpeak, sayPrompt])
 
   useEffect(
     () => () => {

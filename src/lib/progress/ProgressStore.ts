@@ -175,6 +175,14 @@ export type Settings = {
   openAllLessons: boolean
   /** Open every available Thinking Ladder level on this device. */
   openAllGameLevels: boolean
+  /**
+   * Read out on their own for Class 2 to 5, the science corner and the thinking games (Pre-School and Class 1
+   * always hear them; see src/lib/autoVoice.ts). Missing in older saved data means on.
+   */
+  autoReadQuiz?: boolean
+  autoPlayListening?: boolean
+  autoReadScience?: boolean
+  autoReadHints?: boolean
 }
 
 export type ProgressData = {
@@ -237,7 +245,7 @@ export const emptyKid = (): KidProgress => ({
   log: [],
 })
 
-export const defaultSettings = (): Settings => ({ uiLang: 'bn', theme: 'classic', ageBand: null, breakMinutes: 20, openAllLessons: false, openAllGameLevels: false })
+export const defaultSettings = (): Settings => ({ uiLang: 'bn', theme: 'classic', ageBand: null, breakMinutes: 20, openAllLessons: false, openAllGameLevels: false, autoReadQuiz: true, autoPlayListening: true, autoReadScience: true, autoReadHints: true })
 
 export const emptyProgress = (): ProgressData => ({
   version: 2,

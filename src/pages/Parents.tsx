@@ -7,6 +7,10 @@ import {
   Info,
   ChevronDown,
   ChevronRight,
+  CircleHelp,
+  FlaskConical,
+  Headphones,
+  Lightbulb,
   ClipboardList,
   GraduationCap,
   HardDriveDownload,
@@ -25,6 +29,7 @@ import {
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Avatar } from '../components/Avatar'
+import { autoVoiceKey } from '../lib/autoVoice'
 import { AccountCard } from '../components/cloud/AccountCard'
 import { ChildClasses } from '../components/cloud/ChildClasses'
 import { GrownUpGate } from '../components/GrownUpGate'
@@ -278,6 +283,49 @@ function ParentDashboard() {
             </span>
             <TogglePill on={data.settings.openAllGameLevels} />
           </button>
+        </section>
+
+        <section className={`${card} flex flex-col gap-4 md:col-span-2`}>
+          <div>
+            <h2 className={h2}>
+              <Volume2 className="text-sky" /> {L('নিজে থেকে পড়ে শোনানো', 'Reading aloud on its own')}
+            </h2>
+            <p className="mt-1 text-lg text-ink/70">
+              {L(
+                'প্রাক-প্রাথমিক ও প্রথম শ্রেণির শিশুরা সবসময় প্রশ্ন ও নির্দেশনা নিজে থেকে শোনে। দ্বিতীয় থেকে পঞ্চম শ্রেণি, বিজ্ঞান কর্নার আর ভাবনার খেলার জন্য এখানে চালু বা বন্ধ করুন। বন্ধ থাকলেও শুনি বোতাম চাপলে শোনা যাবে।',
+                'Pre-School and Class 1 always hear questions and instructions on their own. For Class 2 to 5, the science corner and the thinking games, turn it on or off here. When it is off, the Listen button still reads aloud.',
+              )}
+            </p>
+          </div>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {(
+              [
+                ['quiz', CircleHelp, L('কুইজ ও অঙ্কের প্রশ্ন', 'Quiz and math questions')],
+                ['listen', Headphones, L('পাঠের শোনার অংশ', 'Listening parts of lessons')],
+                ['science', FlaskConical, L('বিজ্ঞান কর্নার', 'Science corner')],
+                ['hints', Lightbulb, L('ভাবনার খেলার নির্দেশনা', 'Thinking game hints')],
+              ] as const
+            ).map(([area, Icon, label]) => {
+              const key = autoVoiceKey[area]
+              const on = data.settings[key] !== false
+              return (
+                <button
+                  key={area}
+                  type="button"
+                  role="switch"
+                  aria-checked={on}
+                  onClick={() => store.updateSettings({ [key]: !on })}
+                  className="flex w-full items-center justify-between gap-3 rounded-2xl border border-ink/10 bg-cream/50 px-4 py-3 text-left text-lg font-bold transition-colors hover:bg-cream"
+                >
+                  <span className="flex items-center gap-2">
+                    <Icon size={20} className={on ? 'text-sky-deep' : 'text-ink/50'} />
+                    {label}
+                  </span>
+                  <TogglePill on={on} />
+                </button>
+              )
+            })}
+          </div>
         </section>
 
         <section className={`${card} flex flex-col justify-between gap-4`}>

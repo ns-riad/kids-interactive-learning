@@ -5,6 +5,7 @@ import { banglaConsonants, banglaVowels, type LetterItem } from '../../content/b
 import { englishLetters } from '../../content/english-alphabet'
 import type { BookId, Step } from '../../content/curriculum/types'
 import { bnWord, bnWords, categories } from '../../content/wordbank/bn'
+import { classOfId, useAutoVoice } from '../../lib/autoVoice'
 import { useT } from '../../i18n/useT'
 import { useStore } from '../../lib/progress/ProgressContext'
 import { speak, stopSpeaking } from '../../lib/speech'
@@ -25,7 +26,7 @@ export function StepView({ step, lessonId, book, lang, page, onPage, onJumpPage 
     case 'words':
       return <WordsStep step={step} lessonId={lessonId} book={book} />
     case 'read':
-      return <ReadStep step={step} lang={step.lang ?? lang} />
+      return <ReadStep step={step} lang={step.lang ?? lang} book={book} />
     case 'trace':
       return <TraceStep step={step} lessonId={lessonId} lang={lang} />
     case 'draw':
@@ -106,7 +107,7 @@ function WordsStep({ step, lessonId, book }: { step: Extract<Step, { kind: 'word
   )
 }
 
-function ReadStep({ step, lang }: { step: Extract<Step, { kind: 'read' }>; lang: Lang }) {
+function ReadStep({ step, lang, book }: { step: Extract<Step, { kind: 'read' }>; lang: Lang; book: BookId }) {
   const { L } = useT()
   const [line, setLine] = useState<number | null>(null)
   const [playing, setPlaying] = useState(false)
@@ -138,9 +139,12 @@ function ReadStep({ step, lang }: { step: Extract<Step, { kind: 'read' }>; lang:
     setLine(null)
   }
 
-  // The listening part starts on its own when it opens; the button stops or restarts it.
+  // The listening part starts on its own when it opens (always for Class 1, for Class 2 to 5 when the parental
+  // corner's switch is on); the button stops or restarts it.
+  const autoPlay = useAutoVoice('listen', classOfId(book))
   const startedRef = useRef(false)
   useEffect(() => {
+    if (!autoPlay) return
     const t = window.setTimeout(() => {
       if (startedRef.current) return
       startedRef.current = true

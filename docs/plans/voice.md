@@ -53,6 +53,13 @@ Voices: Bangla Jessica, English Matilda (US) at 85% speed; per-language speed se
   button on the questions; their clips were added (228 Bangla with Arfa v4, 226 English with Edge).
 - [x] Thinking games: the level hint is read out when a level opens.
 
+## Parental switches for reading aloud (2026-12-21)
+
+- [x] Parental corner, "Reading aloud on its own": four switches (quiz and math questions, listening parts,
+  science corner, thinking game hints), all on by default and kept on this device. Pre-School and Class 1 always
+  hear everything on their own; the switches apply to Class 2 to 5, the science corner and the thinking games.
+  The Listen button works either way. The rule is in `src/lib/autoVoice.ts` (with a test).
+
 ## Not done
 
 - [ ] Quiz prompts for the other books (Class 1 English and Math, Class 2), in order of use. Count the
