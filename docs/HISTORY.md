@@ -8,6 +8,7 @@ For any line, `git show <hash> --stat` lists the files it changed.
 
 | Date | Milestone |
 |---|---|
+| 2026-12-21 | Science Lab mobile header (`ScienceCorner.tsx`): made both the 3-class tab bar and the 2-button row (`My lab notebook` and `How we teach`) span the full container width evenly on mobile. |
 | 2026-12-21 | Creative zone & Science Lab sim layout (`StudentHome.tsx`, `SimPage.tsx`, `sims/ui.tsx`): bottom-centered the Creative zone tile text; collapsed "Try this" into a compact toggle pill on simulator pages; pinned the simulator stage sticky under the top bar on mobile and desktop with tighter panel spacing so controls and live output stay visible together. |
 | 2026-12-21 | Exam-style quiz navigator (`QuizSession.tsx`, `Quiz.tsx`): added a Canvas/GRE-style numbered question pill bar tracking answered, missed, and skipped/unanswered questions with direct jump-to-question, an Unanswered counter jump, and an aligned Previous / Skip / Next / Submit navigation row across all Pre-School and Class 1–5 quizzes. |
 | 2026-12-21 | Quiz navigation (`Quiz.tsx`, `QuizSession.tsx`, `PreschoolQuiz.tsx`): added a **Skip** button on active quiz questions across Pre-School and Class 1–5 quizzes (recording missed status without awarding XP/stars) and a **Back** button on Pre-School games and Pre-School quizzes. |

@@ -89,27 +89,27 @@ export function ScienceCorner() {
         <FlaskConical className="shrink-0 text-leaf" /> {L('বইয়ের পরীক্ষা: আগে অনুমান, তারপর দেখা, শেষে ব্যাখ্যা।', 'Book experiments: guess first, then watch, then explain.')}
       </p>
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-        <div role="tablist" aria-label={L('শ্রেণি', 'Class')} className="flex gap-1 rounded-full bg-white p-1 shadow">
+      <div className="mt-4 flex flex-col gap-2.5 md:flex-row md:items-center md:justify-between md:gap-3">
+        <div role="tablist" aria-label={L('শ্রেণি', 'Class')} className="grid w-full grid-cols-3 gap-1 rounded-full bg-white p-1 shadow md:flex md:w-auto">
           {SCIENCE_CLASSES.map((c) => (
             <button
               key={c}
               role="tab"
               aria-selected={c === classNo}
               onClick={() => setParams({ class: String(c) }, { replace: true })}
-              className={`min-h-11 rounded-full px-4 text-base font-bold whitespace-nowrap transition-colors sm:px-5 ${c === classNo ? 'bg-leaf text-white' : 'text-ink/70 hover:bg-cream'}`}
+              className={`min-h-11 rounded-full px-2 text-center text-sm font-bold whitespace-nowrap transition-colors sm:px-5 sm:text-base ${c === classNo ? 'bg-leaf text-white' : 'text-ink/70 hover:bg-cream'}`}
             >
               {pick(CLASS_NAMES[c])}
             </button>
           ))}
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Link to="/science/notebook" className="lift flex min-h-11 items-center gap-2 rounded-full bg-white px-4 text-base font-bold text-tiger-deep shadow">
-            <NotebookPen size={20} /> {L('আমার ল্যাব খাতা', 'My lab notebook')}
-            {ready > 0 && <span className="flex size-6 items-center justify-center rounded-full bg-berry text-sm text-white">{N(ready)}</span>}
+        <div className="grid w-full grid-cols-2 gap-2 md:flex md:w-auto">
+          <Link to="/science/notebook" className="lift flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-white px-3 text-center text-sm font-bold text-tiger-deep shadow sm:gap-2 sm:px-4 sm:text-base">
+            <NotebookPen size={18} className="shrink-0" /> <span className="truncate">{L('আমার ল্যাব খাতা', 'My lab notebook')}</span>
+            {ready > 0 && <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-berry text-sm text-white">{N(ready)}</span>}
           </Link>
-          <Link to="/science/how" className="lift flex min-h-11 items-center gap-2 rounded-full bg-white px-4 text-base font-bold text-grape shadow">
-            <GraduationCap size={20} /> {L('কীভাবে শেখাই', 'How we teach')}
+          <Link to="/science/how" className="lift flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-white px-3 text-center text-sm font-bold text-grape shadow sm:gap-2 sm:px-4 sm:text-base">
+            <GraduationCap size={18} className="shrink-0" /> <span className="truncate">{L('কীভাবে শেখাই', 'How we teach')}</span>
           </Link>
         </div>
       </div>
