@@ -1,4 +1,4 @@
-import { ArrowRight, RotateCcw, Star, Volume2, Zap } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, RotateCcw, SkipForward, Star, Volume2, Zap } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { RatingChip } from './rating/RatingChip'
@@ -42,12 +42,14 @@ export function QuizSession({
   lessonId,
   onDone,
   onRestart,
+  onBack,
 }: {
   items: QuizItem[]
   /** null for the daily review. */
   lessonId: string | null
   onDone: () => void
   onRestart?: () => void
+  onBack?: () => void
 }) {
   const { t, L, N } = useT()
   const store = useStore()
@@ -57,7 +59,8 @@ export function QuizSession({
   const [queue, setQueue] = useState<QuizItem[]>(items)
   const [pos, setPos] = useState(0)
   const [wrong, setWrong] = useState<Set<number>>(new Set())
-  const [solved, setSolved] = useState(false)
+  const [solvedSlots, setSolvedSlots] = useState<Set<number>>(new Set())
+  const [skippedSlots, setSkippedSlots] = useState<Set<number>>(new Set())
   /** First answer to each question: right (true) or wrong (false). */
   const [answers, setAnswers] = useState<Record<string, boolean>>({})
   const [xp, setXp] = useState(0)
@@ -65,6 +68,7 @@ export function QuizSession({
   const timer = useRef<number | undefined>(undefined)
   const finished = pos >= queue.length
   const item = queue[pos] as QuizItem | undefined
+  const solved = solvedSlots.has(pos)
 
   // Choices in a new order every time a question appears (the same question can come twice).
   const order = useMemo(() => (item ? shuffle(item.choices.map((_, i) => i)) : []), [item])
@@ -88,12 +92,49 @@ export function QuizSession({
     [],
   )
 
-  const next = () => {
+  const jumpTo = (target: number) => {
     window.clearTimeout(timer.current)
     stopSpeaking()
     setWrong(new Set())
-    setSolved(false)
-    setPos((p) => p + 1)
+    setPos(target)
+  }
+
+  const unansweredIndices = useMemo(
+    () =>
+      queue
+        .map((q, i) => (solvedSlots.has(i) || q.id in answers ? -1 : i))
+        .filter((i) => i >= 0),
+    [queue, solvedSlots, answers],
+  )
+
+  const next = () => {
+    const after = unansweredIndices.find((i) => i > pos)
+    if (pos + 1 < queue.length) {
+      jumpTo(pos + 1)
+      return
+    }
+    if (after !== undefined) {
+      jumpTo(after)
+      return
+    }
+    if (unansweredIndices.length > 0) {
+      jumpTo(unansweredIndices[0])
+      return
+    }
+    jumpTo(queue.length)
+  }
+
+  const skip = () => {
+    if (!item || solved) return
+    setSkippedSlots((s) => new Set(s).add(pos))
+    const nextUnanswered = unansweredIndices.find((i) => i > pos) ?? unansweredIndices.find((i) => i !== pos)
+    if (pos + 1 < queue.length) {
+      jumpTo(pos + 1)
+    } else if (nextUnanswered !== undefined) {
+      jumpTo(nextUnanswered)
+    } else {
+      jumpTo(queue.length)
+    }
   }
 
   // Record the result once, when the last question is done.
@@ -111,7 +152,13 @@ export function QuizSession({
       if (first) setAnswers((a) => ({ ...a, [item.id]: true }))
       setXp((x) => x + (first ? XP_FIRST_TRY : XP_AFTER_RETRY))
       store.answer(item.id, true, first)
-      setSolved(true)
+      setSolvedSlots((s) => new Set(s).add(pos))
+      setSkippedSlots((s) => {
+        if (!s.has(pos)) return s
+        const copy = new Set(s)
+        copy.delete(pos)
+        return copy
+      })
       celebrate(lessonId ?? 'review')
       timer.current = window.setTimeout(next, 1800)
     } else {
@@ -182,8 +229,50 @@ export function QuizSession({
   return (
     <div className="flex flex-col items-center gap-4 py-2">
       {Object.keys(answers).length === 0 && <LastTime kid={kid} lessonId={lessonId} />}
-      <div className="h-4 w-full overflow-hidden rounded-full bg-white shadow-inner" role="progressbar" aria-valuemin={0} aria-valuemax={queue.length} aria-valuenow={pos}>
-        <motion.div className="h-full rounded-full bg-leaf" animate={{ width: `${(pos / queue.length) * 100}%` }} />
+      <div className="h-4 w-full overflow-hidden rounded-full bg-white shadow-inner" role="progressbar" aria-valuemin={0} aria-valuemax={queue.length} aria-valuenow={solvedSlots.size}>
+        <motion.div className="h-full rounded-full bg-leaf" animate={{ width: `${(solvedSlots.size / Math.max(1, queue.length)) * 100}%` }} />
+      </div>
+      {/* Question navigator (Canvas / GRE style): jump to any question or unanswered item */}
+      <div className="flex w-full flex-wrap items-center justify-between gap-2 rounded-2xl bg-white/80 px-3 py-2 shadow-sm">
+        <div className="flex flex-wrap items-center gap-1.5" role="navigation" aria-label={L('প্রশ্ন তালিকা', 'Question navigator')}>
+          {queue.map((q, i) => {
+            const current = i === pos
+            const done = solvedSlots.has(i) || answers[q.id] === true
+            const missed = !done && answers[q.id] === false
+            const skipped = !done && !missed && skippedSlots.has(i)
+            return (
+              <button
+                key={`${i}-${q.id}`}
+                type="button"
+                onClick={() => jumpTo(i)}
+                aria-current={current ? 'step' : undefined}
+                aria-label={L(`প্রশ্ন ${N(i + 1)}`, `Question ${i + 1}`)}
+                className={`flex h-8 min-w-8 items-center justify-center rounded-full px-2 text-sm font-extrabold transition-transform ${
+                  current
+                    ? 'scale-105 bg-tiger text-white ring-2 ring-tiger/40'
+                    : done
+                      ? 'bg-leaf text-white'
+                      : missed
+                        ? 'bg-berry/20 text-berry-deep'
+                        : skipped
+                          ? 'border-2 border-amber-400 bg-amber-50 text-amber-900'
+                          : 'border border-ink/15 bg-white text-ink/75 hover:border-ink/35'
+                }`}
+              >
+                {N(i + 1)}
+              </button>
+            )
+          })}
+        </div>
+        {unansweredIndices.length > 0 && (
+          <button
+            type="button"
+            onClick={() => jumpTo(unansweredIndices[0])}
+            className="rounded-full bg-cream px-3 py-1 text-xs font-extrabold text-ink/80 hover:bg-sun/30 sm:text-sm"
+          >
+            {L(`বাকি: ${N(unansweredIndices.length)}`, `Unanswered: ${unansweredIndices.length}`)}
+          </button>
+        )}
       </div>
       <div className="flex w-full flex-col items-center gap-3 rounded-[2rem] bg-white p-4 shadow-md sm:p-5">
         <p className="text-center text-2xl font-bold">{L(item.prompt.bn, item.prompt.en)}</p>
@@ -222,11 +311,53 @@ export function QuizSession({
           )
         })}
       </div>
-      {solved && (
-        <button onClick={next} className="lift flex items-center gap-2 rounded-full bg-tiger px-8 py-3 text-2xl font-bold text-white shadow">
-          {t('next')} <ArrowRight size={24} strokeWidth={2.6} />
-        </button>
-      )}
+      <div className="flex w-full items-center justify-between gap-2 pt-1">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            disabled={pos === 0}
+            onClick={() => jumpTo(pos - 1)}
+            className="lift flex items-center gap-2 rounded-full bg-white px-4 py-3 text-lg font-bold shadow disabled:opacity-40 sm:px-5 sm:text-xl"
+          >
+            <ArrowLeft size={20} strokeWidth={2.5} /> {L('আগের প্রশ্ন', 'Previous')}
+          </button>
+          {onBack && (
+            <button
+              type="button"
+              onClick={() => {
+                window.clearTimeout(timer.current)
+                stopSpeaking()
+                onBack()
+              }}
+              className="lift hidden items-center gap-1.5 rounded-full bg-white/80 px-4 py-3 text-lg font-bold shadow sm:flex"
+            >
+              {L('তালিকা', 'Exit')}
+            </button>
+          )}
+        </div>
+        <div className="flex items-center gap-2">
+          {!solved && (
+            <button type="button" onClick={skip} className="lift flex items-center gap-2 rounded-full bg-white px-4 py-3 text-lg font-bold shadow sm:px-5 sm:text-xl">
+              {L('এড়িয়ে যাই', 'Skip')} <SkipForward size={20} strokeWidth={2.4} />
+            </button>
+          )}
+          {solved ? (
+            <button type="button" onClick={next} className="lift flex items-center gap-2 rounded-full bg-tiger px-6 py-3 text-lg font-bold text-white shadow sm:px-8 sm:text-xl">
+              {pos + 1 >= queue.length && unansweredIndices.length === 0 ? L('শেষ করি', 'Finish') : t('next')} <ArrowRight size={22} strokeWidth={2.6} />
+            </button>
+          ) : (
+            pos + 1 >= queue.length && (
+              <button
+                type="button"
+                onClick={() => jumpTo(queue.length)}
+                className="lift flex items-center gap-2 rounded-full bg-leaf px-5 py-3 text-lg font-bold text-white shadow sm:px-6 sm:text-xl"
+              >
+                <Check size={20} strokeWidth={2.5} /> {L('জমা দিই', 'Submit')}
+              </button>
+            )
+          )}
+        </div>
+      </div>
     </div>
   )
 }

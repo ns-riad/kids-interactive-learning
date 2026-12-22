@@ -1,10 +1,12 @@
-import { ArrowRight, Volume2 } from 'lucide-react'
+import { ArrowLeft, ArrowRight, SkipForward, Volume2 } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useT } from '../i18n/useT'
 import { useStore } from '../lib/progress/ProgressContext'
 import { newSeed, withSeed } from '../lib/seeded'
 import { playTryAgain } from '../lib/sfx'
+import { stopSpeaking } from '../lib/speech'
 import { useCelebrate } from './Celebrate'
 import { Mascot } from './Mascot'
 
@@ -32,7 +34,8 @@ export function Quiz({
   makeRound: () => QuizRound
   optionClass?: string
 }) {
-  const { t } = useT()
+  const { t, L } = useT()
+  const navigate = useNavigate()
   const celebrate = useCelebrate()
   const store = useStore()
   // The round is rebuilt from its seed whenever makeRound changes (a language switch), so the
@@ -102,11 +105,35 @@ export function Quiz({
           )
         })}
       </div>
-      {solved && (
-        <button onClick={next} className="lift flex items-center gap-2 rounded-full bg-tiger px-8 py-3 text-2xl font-bold text-white shadow">
-          {t('next')} <ArrowRight size={24} strokeWidth={2.6} />
+      <div className="flex w-full items-center justify-between gap-3 pt-1">
+        <button
+          type="button"
+          onClick={() => {
+            window.clearTimeout(advance.current)
+            stopSpeaking()
+            navigate(-1)
+          }}
+          className="lift flex items-center gap-2 rounded-full bg-white px-5 py-3 text-xl font-bold shadow"
+        >
+          <ArrowLeft size={22} strokeWidth={2.5} /> {L('আগে', 'Back')}
         </button>
-      )}
+        {solved ? (
+          <button type="button" onClick={next} className="lift flex items-center gap-2 rounded-full bg-tiger px-8 py-3 text-2xl font-bold text-white shadow">
+            {t('next')} <ArrowRight size={24} strokeWidth={2.6} />
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => {
+              stopSpeaking()
+              next()
+            }}
+            className="lift flex items-center gap-2 rounded-full bg-white px-6 py-3 text-xl font-bold shadow"
+          >
+            {L('এড়িয়ে যাই', 'Skip')} <SkipForward size={20} strokeWidth={2.4} />
+          </button>
+        )}
+      </div>
     </div>
   )
 }
