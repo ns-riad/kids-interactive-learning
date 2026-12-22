@@ -88,6 +88,14 @@ d('student registry rules', { timeout: 20000 }, () => {
     await assertFails(updateDoc(doc(grown('boss'), 'students/k1'), { nickname: 'x' }))
   })
 
+  it('a deletion request: only the admin marks a learner deleted, with the photo gone and the history kept', async () => {
+    const ev = { type: 'deleted', at: 9, by: 'admin', device: 'admin' }
+    await assertFails(updateDoc(doc(grown('parent'), 'students/k1'), { deleted: true, photo: null, history: arrayUnion(ev), updatedAt: serverTimestamp() }))
+    await assertFails(updateDoc(doc(grown('boss'), 'students/k1'), { deleted: true, photo: null, history: [], updatedAt: serverTimestamp() }))
+    await assertFails(updateDoc(doc(grown('boss'), 'students/k1'), { deleted: true, nickname: 'x', history: arrayUnion(ev), updatedAt: serverTimestamp() }))
+    await assertSucceeds(updateDoc(doc(grown('boss'), 'students/k1'), { deleted: true, photo: null, history: arrayUnion(ev), updatedAt: serverTimestamp() }))
+  })
+
   it('leaderboards: any device reads a board, nobody writes one', async () => {
     await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), 'leaderboards/week_all'), { period: 'week', boards: {} }))
     await assertSucceeds(getDoc(doc(anon('dev9'), 'leaderboards/week_all')))

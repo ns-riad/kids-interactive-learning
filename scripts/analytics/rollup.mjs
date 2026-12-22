@@ -263,8 +263,7 @@ async function liveBoard(students) {
   const changes = q.docs.map((d) => ({ ref: d.ref, ...refreshEntry(d.data(), byId[d.id], t0, today, prev) })).filter((c) => c.action !== 'keep')
   report.live = {
     entries: q.size,
-    refreshed: changes.filter((c) => c.action === 'update').length,
-    removed: changes.filter((c) => c.action === 'delete').length,
+    refreshed: changes.length,
     difficulties: Object.keys(items).length,
   }
   if (DRY) return log(`live board: ${JSON.stringify(report.live)}`)
@@ -272,20 +271,15 @@ async function liveBoard(students) {
   report.writes++
   for (let i = 0; i < changes.length; i += 400) {
     const b = db.batch()
-    for (const c of changes.slice(i, i + 400)) {
-      if (c.action === 'delete') b.delete(c.ref)
-      else b.update(c.ref, { ...c.data, updatedAt: FieldValue.serverTimestamp() })
-    }
+    for (const c of changes.slice(i, i + 400)) b.update(c.ref, { ...c.data, updatedAt: FieldValue.serverTimestamp() })
     await b.commit()
   }
   report.writes += report.live.refreshed
-  report.deletes += report.live.removed
   // The entries as they stand after this run, for the fair-play check and the weekly rating challenge.
   const kept = new Map(changes.map((c) => [c.ref.id, c]))
-  const entries = q.docs.flatMap((d) => {
+  const entries = q.docs.map((d) => {
     const c = kept.get(d.id)
-    if (c?.action === 'delete') return []
-    return [{ id: d.id, e: c?.action === 'update' ? { ...d.data(), ...c.data } : d.data() }]
+    return { id: d.id, e: c ? { ...d.data(), ...c.data } : d.data() }
   })
   await fairPlay(entries, byId, today)
 }

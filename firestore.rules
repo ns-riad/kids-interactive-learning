@@ -469,6 +469,16 @@ service cloud.firestore {
       allow update: if isAdmin()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['adminHidden'])
         && request.resource.data.adminHidden is bool;
+      // The administrator carries out a grown-up's deletion request: marks the learner deleted, drops the photo
+      // and adds the "deleted" event to the history. The entry itself stays, so the activity log shows it.
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['deleted', 'photo', 'history', 'updatedAt'])
+        && request.resource.data.deleted == true
+        && request.resource.data.photo == null
+        && request.resource.data.history is list
+        && request.resource.data.history.size() >= resource.data.history.size()
+        && request.resource.data.history.size() <= 201
+        && request.resource.data.updatedAt == request.time;
     }
 
     // Leaderboards (phase E): written by the daily job, read by any device (nickname, avatar, class and
@@ -510,8 +520,9 @@ service cloud.firestore {
     match /site_settings/{id} {
       allow get: if true;
       allow create, update: if isAdmin() && id == 'features'
-        && request.resource.data.keys().hasOnly(['science', 'updatedAt'])
-        && request.resource.data.get('science', false) is bool;
+        && request.resource.data.keys().hasOnly(['science', 'locks', 'updatedAt'])
+        && request.resource.data.get('science', false) is bool
+        && request.resource.data.get('locks', {}) is map;
     }
 
     // Question and level difficulties for the learning rating, published by the nightly job.

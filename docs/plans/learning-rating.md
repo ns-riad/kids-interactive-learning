@@ -160,7 +160,7 @@ learning, and the class filter gives a fair board within a class.
 | Nightly upkeep (pure, tested) and its call in the job | `scripts/analytics/liveBoard.mjs`, `liveBoard()` in `scripts/analytics/rollup.mjs` |
 | Rules and indexes | `firestore.rules` (`live_ratings`, `rating_public`), `firestore.indexes.json` (40 composite indexes), `firebase.json` |
 | Children's pages | `src/pages/Leaderboards.tsx`, `src/components/leaderboards/LiveBoard.tsx`, `src/pages/RatingMethod.tsx` (`#/leaderboards/how`) |
-| Admin: hiding a name or deleting a learner removes the live entry at once | `setAdminHidden`, `deleteLearnerData` in `src/admin/data.ts` |
+| Admin: hiding a name removes the live entry at once; deleted or unregistered learners stay on the board, flagged, until the owner presses Remove | `setAdminHidden`, `deleteLiveRating`, `markLearnerDeleted`, `deleteLearnerData` in `src/admin/data.ts`; live view of `src/admin/tabs/Leaderboards.tsx` |
 | Fair-play check and weekly rating challenge (pure, tested) and their call in the job | `scripts/analytics/fairPlay.mjs`, `fairPlay()` in `scripts/analytics/rollup.mjs`; state in `rating_checks/state` |
 | Admin fair-play list (Hide, Looks fine) | `FairPlay` in `src/admin/tabs/Leaderboards.tsx`, `loadFairPlay`, `markFine` in `src/admin/data.ts` |
 | Result chip, rank-up toast, rating card | `src/components/rating/RatingChip.tsx` (quiz and level result screens), `RankUpToast.tsx` (every page), `LearningRatingCard` in `src/pages/Stickers.tsx` |
@@ -191,8 +191,10 @@ value changes.
 
 **Nightly job** (after the points boards): writes `rating_public/items`; reads every entry; refreshes entries not
 written today (RD widened by the idle days, consistency faded, a streak with a missed day set to 0, `d0` reset);
-deletes entries of learners that were deleted, hidden by the owner, or are not registered. Report:
-`analytics_system/lastRun.live` = `{ entries, refreshed, removed, difficulties }`.
+never deletes an entry: learners that were deleted, hidden by the owner or are not registered are left as they
+are (frozen). Taking an entry off the board is always the owner's hand action in the admin Leaderboards tab, which
+marks such entries "Deleted", "Not registered", "Hidden" or "Inactive" (no play for 30 days) and has a "To remove"
+filter. Report: `analytics_system/lastRun.live` = `{ entries, refreshed, difficulties }`.
 
 **Fair-play check (phase 3, nightly, after the upkeep).** Each device works out its own rating, so a grown-up who
 edits the browser's storage could raise it. The job compares how much each entry grew since a **baseline** with how

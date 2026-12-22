@@ -8,11 +8,11 @@
  * documents; the learner list reads every registered learner once per session; the activity log 50
  * sessions a page.
  */
-import { collection, deleteDoc, doc, getDoc, getDocs, limit, orderBy, query, serverTimestamp, setDoc, startAfter, updateDoc, where, writeBatch, type QueryDocumentSnapshot } from 'firebase/firestore'
+import { arrayUnion, collection, deleteDoc, doc, getDoc, getDocs, limit, orderBy, query, serverTimestamp, setDoc, startAfter, updateDoc, where, writeBatch, type QueryDocumentSnapshot } from 'firebase/firestore'
 import type { Award, BoardDoc, Rating } from '../lib/analytics/boardMath'
 import { fbDb as db } from '../lib/cloud/firebase'
 import type { LiveEntry } from '../lib/rating/learner'
-import type { Feature, Features } from '../lib/site/features'
+import type { Feature, Features, Locks } from '../lib/site/features'
 
 // ---------- types (what the daily job writes) ----------
 
@@ -227,10 +227,29 @@ export function loadLearner(childId: string) {
   })
 }
 
-/** Removes everything kept about a learner for the statistics (a grown-up's deletion request). */
+/**
+ * Marks a learner deleted, as the delete button on a device does: the registry entry stays with its nickname and
+ * history, the photo goes and a "deleted" event (by the admin) is added, so the activity log and the learner list
+ * show it. Visits stay until they expire. The live leaderboard entry is left alone: the site owner removes it by
+ * hand in the Leaderboards tab, where it shows as deleted.
+ */
+export async function markLearnerDeleted(childId: string) {
+  const event: HistoryEvent = { type: 'deleted', at: Date.now(), by: 'admin', device: 'admin' }
+  await updateDoc(doc(db, 'students', childId), { deleted: true, photo: null, history: arrayUnion(event), updatedAt: serverTimestamp() })
+  const list = (await cache.get('students')) as Student[] | undefined
+  const s = list?.find((x) => x.id === childId)
+  if (s) Object.assign(s, { deleted: true, photo: null, history: [...(s.history ?? []), event] })
+}
+
+/**
+ * Erases everything kept about a learner for the statistics (a grown-up's request to remove the nickname and the
+ * record of changes too, as the privacy page offers): visits, backfill and the registry entry, so no record of
+ * it is left in the activity log. The live leaderboard entry is not removed here: it shows as "Not registered"
+ * in the Leaderboards tab until the site owner removes it.
+ */
 export async function deleteLearnerData(childId: string) {
   const { sessions, backfill } = await loadLearner(childId)
-  const refs = [...sessions.map((s) => doc(db, 'analytics_sessions', s.id)), ...backfill.map((b) => doc(db, 'analytics_backfill', b.id)), doc(db, 'live_ratings', childId)]
+  const refs = [...sessions.map((s) => doc(db, 'analytics_sessions', s.id)), ...backfill.map((b) => doc(db, 'analytics_backfill', b.id))]
   for (let i = 0; i < refs.length; i += 400) {
     const b = writeBatch(db)
     refs.slice(i, i + 400).forEach((r) => b.delete(r))
@@ -287,14 +306,21 @@ export async function markFine(id: string) {
 // ---------- site sections the owner opens and closes (src/lib/site/features.ts) ----------
 
 /** The switches as saved (one read, not cached). A missing document means every section is closed. */
-export async function loadFeatures(): Promise<Partial<Features> & { updatedAt?: { toMillis(): number } }> {
+export async function loadFeatures(): Promise<Partial<Features> & { locks?: Locks; updatedAt?: { toMillis(): number } }> {
   const s = await getDoc(doc(db, 'site_settings', 'features'))
-  return s.exists() ? (s.data() as Partial<Features>) : {}
+  return s.exists() ? (s.data() as Partial<Features> & { locks?: Locks }) : {}
 }
 
 /** Opens or closes a section for everyone; devices see it the next time they open the home page. */
 export async function saveFeature(key: Feature, on: boolean) {
   await setDoc(doc(db, 'site_settings', 'features'), { [key]: on, updatedAt: serverTimestamp() }, { merge: true })
+}
+
+/** Saves the hierarchical lock map (only `true` = locked keys are stored). */
+export async function saveLocks(locks: Locks) {
+  const clean: Locks = {}
+  for (const [k, v] of Object.entries(locks)) if (v) clean[k] = true
+  await setDoc(doc(db, 'site_settings', 'features'), { locks: clean, updatedAt: serverTimestamp() }, { merge: true })
 }
 
 // ---------- dates and sums ----------

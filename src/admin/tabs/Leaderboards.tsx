@@ -11,6 +11,13 @@ import { Grid, Note, Pic } from '../shell'
 import { useStudents } from './util'
 
 const sel = 'rounded-lg border border-[var(--border)] bg-white px-2 py-1 text-sm'
+/** An entry whose learner has not played for this many days shows as inactive on the live board. */
+const INACTIVE_DAYS = 30
+const DAY_MS = 86_400_000
+type LiveStatus = 'deleted' | 'missing' | 'hidden' | 'inactive' | 'active'
+/** The last day the learner played, from the entry's model (or the day it was last written). */
+const lastDay = (r: LiveEntry) => r.m?.days?.[r.m.days.length - 1] ?? r.dd
+const daysSince = (day: string) => Math.max(0, Math.floor((Date.now() - Date.parse(`${day}T00:00:00Z`)) / DAY_MS))
 const scopeOf = (kind: 'c' | 'd', name: string) => `${kind}-${name.replace(/[^A-Za-z0-9]+/g, '_')}`
 
 /** The boards children see, with the administrator's hide action for an unsuitable nickname. */
@@ -26,6 +33,7 @@ export default function Leaderboards() {
   const [err, setErr] = useState<string | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
   const [tick, redraw] = useState(0)
+  const [status, setStatus] = useState<'' | 'attention' | LiveStatus>('')
 
   const want = `${period}_${scope}`
   useEffect(() => {
@@ -81,7 +89,9 @@ export default function Leaderboards() {
       setBusy(null)
     }
   }
-  const removeLive = async (id: string) => {
+  const removeLive = async (r: LiveEntry & { id: string }) => {
+    if (!confirm(L(`${r.n} (${r.k}) কে লাইভ রেটিং বোর্ড থেকে সরাবেন? শিক্ষার্থী আবার খেললে নতুন করে বোর্ডে আসবে।`, `Remove ${r.n} (${r.k}) from the live rating board? A learner who plays again comes back on the board.`))) return
+    const id = r.id
     setBusy(id)
     try {
       await deleteLiveRating(id)
@@ -103,11 +113,33 @@ export default function Leaderboards() {
       </button>
     )
 
+  const tag = (text: string, bad = false) => (
+    <span className={`whitespace-nowrap rounded px-1.5 py-0.5 text-[10px] ${bad ? 'bg-[var(--bad-bg)] font-semibold text-[var(--bad-text)]' : 'bg-[var(--page-plane)] text-[var(--text-secondary)]'}`}>{text}</span>
+  )
   const statusTag = (s: Student | undefined) => {
-    if (!s || s.deleted) return <span className="rounded bg-[var(--bad-bg)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--bad-text)]">{L('মুছে ফেলা / অস্তিত্ব নেই', 'Deleted')}</span>
-    if (s.adminHidden) return <span className="rounded bg-[var(--page-plane)] px-1.5 py-0.5 text-[10px] text-[var(--text-secondary)]">{L('লুকানো', 'Hidden')}</span>
+    if (!s) return tag(L('নিবন্ধনে নেই', 'Not registered'), true)
+    if (s.deleted) return tag(L('মুছে ফেলা', 'Deleted'), true)
+    if (s.adminHidden) return tag(L('লুকানো', 'Hidden'))
     return null
   }
+  /** Where the learner of a live entry stands. Deleted and unknown learners stay on the board until removed here. */
+  const liveStatus = (r: LiveEntry & { id: string }): LiveStatus => {
+    const s = allById.get(r.id) ?? allByCode.get(r.k)
+    if (!s) return 'missing'
+    if (s.deleted) return 'deleted'
+    if (s.adminHidden) return 'hidden'
+    return daysSince(lastDay(r)) >= INACTIVE_DAYS ? 'inactive' : 'active'
+  }
+  const liveTag = (st: LiveStatus) =>
+    st === 'missing'
+      ? tag(L('নিবন্ধনে নেই', 'Not registered'), true)
+      : st === 'deleted'
+        ? tag(L('মুছে ফেলা', 'Deleted'), true)
+        : st === 'hidden'
+          ? tag(L('লুকানো', 'Hidden'))
+          : st === 'inactive'
+            ? tag(L('নিষ্ক্রিয়', 'Inactive'))
+            : null
 
   const cols: Col<Entry>[] = [
     { key: 'rank', label: '#', value: (e) => e.rank, num: true },
@@ -129,7 +161,7 @@ export default function Leaderboards() {
     { key: 'act', label: '', value: () => '', render: (e) => hideButton(allByCode.get(e.k)) },
   ]
 
-  type LiveRow = LiveEntry & { id: string; rank: number }
+  type LiveRow = LiveEntry & { id: string; rank: number; st: LiveStatus }
   const filteredLive: LiveRow[] = (liveRows ?? [])
     .filter((r) => {
       if (scope.startsWith('c-')) return scopeOf('c', r.co) === scope
@@ -140,7 +172,12 @@ export default function Leaderboards() {
       if (cat.startsWith('class')) return r.cl === Number(cat.slice(5))
       return true
     })
-    .map((r, i) => ({ ...r, rank: i + 1 }))
+    .map((r, i) => ({ ...r, rank: i + 1, st: liveStatus(r) }))
+    .filter((r) => !status || (status === 'attention' ? r.st === 'deleted' || r.st === 'missing' : r.st === status))
+  const attention = (liveRows ?? []).filter((r) => {
+    const st = liveStatus(r)
+    return st === 'deleted' || st === 'missing'
+  }).length
 
   const liveCols: Col<LiveRow>[] = [
     { key: 'rank', label: '#', value: (r) => r.rank, num: true },
@@ -148,21 +185,24 @@ export default function Leaderboards() {
       key: 'n',
       label: L('ডাকনাম', 'Nickname'),
       value: (r) => r.n,
-      render: (r) => {
-        const s = allById.get(r.id) ?? allByCode.get(r.k)
-        return (
-          <span className="inline-flex items-center gap-1.5">
-            <Pic avatar={r.a} color={r.c} /> {r.n}
-            {statusTag(s)}
-          </span>
-        )
-      },
+      render: (r) => (
+        <span className="inline-flex items-center gap-1.5">
+          <Pic avatar={r.a} color={r.c} /> {r.n}
+          {liveTag(r.st)}
+        </span>
+      ),
     },
     { key: 'k', label: L('কোড', 'Code'), value: (r) => r.k, render: (r) => <span className="font-mono text-xs">{r.k}</span> },
     { key: 'cl', label: L('শ্রেণি', 'Class'), value: (r) => classLabel(r.cl, L) },
     { key: 'd', label: L('জেলা', 'District'), value: (r) => (r.di ? districtName(r.di, pick) : '') },
     { key: 'r', label: L('রেটিং', 'Rating'), value: (r) => r.rating, num: true },
     { key: 'xp', label: 'XP', value: (r) => r.xp, num: true },
+    {
+      key: 'last',
+      label: L('শেষ খেলা', 'Last played'),
+      value: (r) => lastDay(r),
+      render: (r) => <span className="whitespace-nowrap">{dateLabel(lastDay(r), lang, true)}</span>,
+    },
     {
       key: 'act',
       label: '',
@@ -174,7 +214,7 @@ export default function Leaderboards() {
             {hideButton(s)}
             <button
               disabled={busy === r.id}
-              onClick={() => void removeLive(r.id)}
+              onClick={() => void removeLive(r)}
               title={L('লাইভ বোর্ড থেকে সরাও', 'Remove from live board')}
               className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-white px-2 py-0.5 text-xs text-[var(--bad-text)] hover:bg-[var(--bad-bg)] disabled:opacity-50"
             >
@@ -266,6 +306,14 @@ export default function Leaderboards() {
               </option>
             ))}
           </select>
+          {period === 'live' && (
+            <select value={status} onChange={(e) => setStatus(e.target.value as typeof status)} className={sel} aria-label={L('অবস্থা', 'Status')}>
+              <option value="">{L('সব অবস্থা', 'Every status')}</option>
+              <option value="attention">{L('সরানো দরকার (মুছে ফেলা বা নিবন্ধনে নেই)', 'To remove (deleted or not registered)')}</option>
+              <option value="inactive">{L(`নিষ্ক্রিয় (${f.digits(String(INACTIVE_DAYS))}+ দিন)`, `Inactive (${INACTIVE_DAYS}+ days)`)}</option>
+              <option value="active">{L('সক্রিয়', 'Active')}</option>
+            </select>
+          )}
           <select value={cat} onChange={(e) => setCat(e.target.value)} className={sel} aria-label={L('বিভাগ', 'Category')}>
             {cats.map(([id, t]) => (
               <option key={id} value={id}>
@@ -282,6 +330,18 @@ export default function Leaderboards() {
               <p className="mb-2 text-xs text-[var(--text-secondary)]">
                 {L(`লাইভ রেটিং বোর্ডে ${f.digits(String(filteredLive.length))} জন শিক্ষার্থী`, `${filteredLive.length} learners on the live rating board`)}
               </p>
+              {attention > 0 && (
+                <button
+                  onClick={() => setStatus('attention')}
+                  className="mb-2 inline-flex items-center gap-1.5 rounded-lg border border-[var(--bad-text)]/30 bg-[var(--bad-bg)] px-2.5 py-1 text-xs text-[var(--bad-text)] hover:opacity-90"
+                >
+                  <ShieldAlert size={14} />
+                  {L(
+                    `${f.digits(String(attention))} জন মুছে ফেলা বা নিবন্ধনে নেই এমন শিক্ষার্থী এখনো বোর্ডে আছে। দেখে সরাও।`,
+                    `${attention} deleted or unregistered learners are still on the board. Review and remove them.`,
+                  )}
+                </button>
+              )}
               {filteredLive.length ? <DataTable cols={liveCols} rows={filteredLive} pageSize={20} csvName={`live-ratings-${scope}-${cat}`} /> : <Empty />}
             </>
           )
@@ -321,8 +381,8 @@ export default function Leaderboards() {
       </Grid>
       <Note>
         {L(
-          'বোর্ড প্রতি রাতে দৈনিক কাজে তৈরি হয়, তাই লুকানো বা আবার দেখানো পরের দিনের বোর্ডে দেখা যাবে। শুধু আপনিই নাম লুকাতে পারেন; অভিভাবক শুধু অনুরোধ পাঠান।',
-          'Boards are made by the daily job every night, so hiding or showing again appears on the next day’s boards. Only you can hide a name; a grown-up can only send a request.',
+          'সপ্তাহ, মাস ও সব সময়ের বোর্ড প্রতি রাতে দৈনিক কাজে তৈরি হয়, তাই লুকানো বা আবার দেখানো পরের দিনের বোর্ডে দেখা যাবে। শুধু আপনিই নাম লুকাতে পারেন; অভিভাবক শুধু অনুরোধ পাঠান। লাইভ রেটিং বোর্ড থেকে কোনো শিক্ষার্থী নিজে থেকে সরে না, মুছে ফেলা হলেও না: সেখানে "মুছে ফেলা" বা "নিবন্ধনে নেই" দেখলে আপনি নিজে সরান।',
+          'The week, month and all-time boards are made by the daily job every night, so hiding or showing again appears on the next day’s boards. Only you can hide a name; a grown-up can only send a request. Nobody leaves the live rating board on their own, not even a deleted learner: when you see "Deleted" or "Not registered" there, remove the entry yourself.',
         )}
       </Note>
     </>

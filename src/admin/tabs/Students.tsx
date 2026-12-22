@@ -1,9 +1,9 @@
-import { LoaderCircle, Trash2, X } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { LoaderCircle, Trash2, UserX, X } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { useT } from '../../i18n/useT'
 import { Grid, Pic } from '../shell'
 import { BarList, DataTable, Empty, useFmt, type Col } from '../charts'
-import { deleteLearnerData, loadLearner, setAdminHidden, type SessionDoc, type Student } from '../data'
+import { deleteLearnerData, loadLearner, markLearnerDeleted, setAdminHidden, type SessionDoc, type Student } from '../data'
 import { bookShort, classLabel, dateLabel, countryName, districtName, eventLabel, gameName, itemInfo, lessonName, timeLabel } from '../labels'
 import { useStudents } from './util'
 import { TIERS } from '../../content/achievements'
@@ -22,9 +22,11 @@ export default function Students() {
   const [country, setCountry] = useState('')
   const [device, setDevice] = useState('')
   const [shown, setShown] = useState<'live' | 'deleted' | 'all'>('live')
+  // Erased learners leave the list; a learner marked deleted stays, under "Deleted" (the bump redraws it).
   const [removed, setRemoved] = useState<Set<string>>(new Set())
+  const [, setChanged] = useState(0)
 
-  const all = useMemo(() => (list ?? []).filter((s) => !removed.has(s.id)), [list, removed])
+  const all = (list ?? []).filter((s) => !removed.has(s.id))
   const opts = (key: (s: Student) => string | number | null | undefined) => [...new Set(all.map((s) => String(key(s) ?? '')).filter(Boolean))].sort()
   const rows = all.filter(
     (s) =>
@@ -146,8 +148,9 @@ export default function Students() {
         <Drawer
           s={open}
           onClose={() => setOpen(null)}
-          onDeleted={() => {
-            setRemoved((r) => new Set(r).add(open.id))
+          onDeleted={(erased) => {
+            if (erased) setRemoved((r) => new Set(r).add(open.id))
+            else setChanged((n) => n + 1)
             setOpen(null)
           }}
         />
@@ -156,7 +159,7 @@ export default function Students() {
   )
 }
 
-function Drawer({ s, onClose, onDeleted }: { s: Student; onClose: () => void; onDeleted: () => void }) {
+function Drawer({ s, onClose, onDeleted }: { s: Student; onClose: () => void; onDeleted: (erased: boolean) => void }) {
   const { L, lang, pick } = useT()
   const f = useFmt()
   const [data, setData] = useState<{
@@ -203,12 +206,23 @@ function Drawer({ s, onClose, onDeleted }: { s: Student; onClose: () => void; on
   const feed = sessions.flatMap((x) => x.feed ?? []).sort((a, b) => b.at - a.at)
   const t = s.totals ?? {}
 
+  const mark = async () => {
+    if (!confirm(L(`${s.nickname} (${s.code}) কে মুছে ফেলা হিসেবে চিহ্নিত করবেন?`, `Mark ${s.nickname} (${s.code}) as deleted?`))) return
+    setDeleting(true)
+    try {
+      await markLearnerDeleted(s.id)
+      onDeleted(false)
+    } catch (e) {
+      setErr((e as Error).message)
+      setDeleting(false)
+    }
+  }
   const remove = async () => {
     if (!confirm(L(`${s.nickname} (${s.code}) এর সব পরিসংখ্যান মুছে ফেলবেন? এটি ফেরানো যাবে না।`, `Delete all statistics kept about ${s.nickname} (${s.code})? This cannot be undone.`))) return
     setDeleting(true)
     try {
       await deleteLearnerData(s.id)
-      onDeleted()
+      onDeleted(true)
     } catch (e) {
       setErr((e as Error).message)
       setDeleting(false)
@@ -397,12 +411,31 @@ function Drawer({ s, onClose, onDeleted }: { s: Student; onClose: () => void; on
           </>
         )}
 
+        {!s.deleted && (
+          <section className="admin-card mb-4 p-4 text-sm">
+            <h3 className="mb-1 font-semibold">{L('মুছে ফেলা হিসেবে চিহ্নিত করা', 'Mark as deleted')}</h3>
+            <p className="mb-2 text-[var(--text-secondary)]">
+              {L(
+                'যন্ত্রের মুছে ফেলার বোতামের মতো: তালিকায় শিক্ষার্থী "মুছে ফেলা" হিসেবে থাকে, ছবি মুছে যায়, আর কার্যকলাপে "মুছে ফেলা" ঘটনা দেখা যায়। লাইভ রেটিং বোর্ড থেকে আপনি নিজে সরাবেন (লিডারবোর্ড ট্যাব)।',
+                'Like the delete button on a device: the learner stays in the list as deleted, the photo goes, and the activity log shows a "deleted" event. You remove the live rating board entry yourself (Leaderboards tab).',
+              )}
+            </p>
+            <button
+              disabled={deleting}
+              onClick={() => void mark()}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-white px-3 py-1.5 hover:bg-[var(--page-plane)] disabled:opacity-50"
+            >
+              {deleting ? <LoaderCircle size={16} className="animate-spin" /> : <UserX size={16} />} {L('মুছে ফেলা চিহ্নিত করুন', 'Mark as deleted')}
+            </button>
+          </section>
+        )}
+
         <section className="admin-card border-[var(--bad-text)]/30 p-4 text-sm">
           <h3 className="mb-1 font-semibold">{L('সব তথ্য মুছে ফেলা', 'Delete all data')}</h3>
           <p className="mb-2 text-[var(--text-secondary)]">
             {L(
-              'অভিভাবক অনুরোধ করলে: এই শিক্ষার্থীর তালিকার তথ্য, ভিজিট আর আগের অগ্রগতির সারাংশ মুছে যাবে। দৈনিক মোট সংখ্যায় নাম ছাড়া যোগফল থেকে যায়। প্রোফাইলটি যন্ত্রে থেকে গেলে আবার ব্যবহার করলে নতুন করে তালিকায় আসবে, তাই অভিভাবককে সেখানেও মুছতে বলুন।',
-              'On a grown-up’s request: removes this learner’s registry entry, visits and earlier progress summary. The daily totals keep only nameless sums. If the profile is still on the device it registers again when used, so ask the grown-up to delete it there too.',
+              'অভিভাবক সম্পূর্ণ মুছে ফেলার অনুরোধ করলে: এই শিক্ষার্থীর তালিকার তথ্য, ইতিহাস, ভিজিট আর আগের অগ্রগতির সারাংশ মুছে যাবে, তাই কার্যকলাপেও কোনো চিহ্ন থাকবে না। দৈনিক মোট সংখ্যায় নাম ছাড়া যোগফল থেকে যায়। লাইভ রেটিং বোর্ডে এন্ট্রিটি "নিবন্ধনে নেই" হিসেবে থাকবে, সেটি আপনি নিজে সরাবেন। প্রোফাইলটি যন্ত্রে থেকে গেলে আবার ব্যবহার করলে নতুন করে তালিকায় আসবে, তাই অভিভাবককে সেখানেও মুছতে বলুন।',
+              'On a grown-up’s request to remove everything: erases this learner’s registry entry, history, visits and earlier progress summary, so no trace is left in the activity log either. The daily totals keep only nameless sums. The live rating board entry stays, marked "Not registered", until you remove it. If the profile is still on the device it registers again when used, so ask the grown-up to delete it there too.',
             )}
           </p>
           <button

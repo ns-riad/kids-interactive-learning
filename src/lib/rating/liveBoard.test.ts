@@ -26,10 +26,10 @@ describe('nightly upkeep of the live leaderboard', () => {
     expect(publicDifficulty({ a: [1100.4, 50], b: [900, 3], c: 'bad' })).toEqual({ a: [1100, 50] })
   })
 
-  it('removes learners that were deleted or hidden by the owner, or are not registered', () => {
-    expect(refreshEntry(entry, undefined, T0, '2026-12-19', '2026-12-18').action).toBe('delete')
-    expect(refreshEntry(entry, { deleted: true }, T0, '2026-12-19', '2026-12-18').action).toBe('delete')
-    expect(refreshEntry(entry, { deleted: false, adminHidden: true }, T0, '2026-12-19', '2026-12-18').action).toBe('delete')
+  it('never removes an entry: deleted, hidden or unknown learners stay, frozen, for the owner to remove', () => {
+    expect(refreshEntry(entry, undefined, T0, '2026-12-19', '2026-12-18').action).toBe('keep')
+    expect(refreshEntry(entry, { deleted: true }, T0, '2026-12-19', '2026-12-18').action).toBe('keep')
+    expect(refreshEntry(entry, { deleted: false, adminHidden: true }, T0, '2026-12-19', '2026-12-18').action).toBe('keep')
   })
 
   it('leaves entries written today alone', () => {
