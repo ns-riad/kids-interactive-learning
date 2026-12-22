@@ -10,6 +10,33 @@ export type Release = { version: string; date: string; title: Bi; summary: Bi; n
 
 const v2Notes: ReleaseNote[] = [
   {
+    date: '2026-12-22',
+    title: { en: 'Trace numbers, and numbers now in Pre-School Math', bn: 'সংখ্যা লিখি, আর সংখ্যা এখন প্রাক্‌-প্রাথমিকের গণিতে' },
+    body: {
+      en: 'Pre-School has a new Trace numbers game: pick a number and draw over it with your finger, Bangla ০ to ৯ and English 0 to 9, and hear it said. Bangla numbers and the Numbers quiz have moved from Bangla to Math, with all your stars kept. PhET simulations in the Science Lab now open full screen on iPhone too.',
+      bn: 'প্রাক্‌-প্রাথমিকে নতুন খেলা সংখ্যা লিখি: একটি সংখ্যা বেছে আঙুল দিয়ে তার উপর আঁকো, বাংলা ০ থেকে ৯ আর ইংরেজি 0 থেকে 9, আর শুনে নাও সংখ্যাটি। বাংলা সংখ্যা আর সংখ্যার কুইজ বাংলা থেকে গণিতে এসেছে, তোমার সব তারা ঠিক আছে। বিজ্ঞান ল্যাবের PhET সিমুলেশন এখন আইফোনেও পুরো পর্দায় খোলে।',
+    },
+    to: '/preschool/math',
+  },
+  {
+    date: '2026-12-21',
+    title: { en: 'New, natural voices that read everything aloud', bn: 'নতুন স্বাভাবিক কণ্ঠ, সব কিছু পড়ে শোনায়' },
+    body: {
+      en: 'Every Bangla sentence on the site now has a new, natural voice, from Pre-School letters and rhymes to the Science Lab. English is read by an American woman’s voice, a little slower so it is easy to follow. Every spoken sentence now has its own recording: quiz questions, listening parts, maths rounds, science steps and Creative zone hints. In every class, quiz questions and listening parts now read aloud on their own. From Class 2 up, grown-ups can switch each of these off in Parental Control.',
+      bn: 'সাইটের প্রতিটি বাংলা বাক্য এখন নতুন, স্বাভাবিক কণ্ঠে, প্রাক্‌-প্রাথমিকের বর্ণ আর ছড়া থেকে বিজ্ঞান ল্যাব পর্যন্ত। ইংরেজি পড়ে একজন আমেরিকান নারীর কণ্ঠ, একটু ধীরে, যাতে সহজে বোঝা যায়। বলা প্রতিটি বাক্যের এখন নিজস্ব রেকর্ডিং আছে: কুইজের প্রশ্ন, শোনার অংশ, গণিতের ধাপ, বিজ্ঞানের ধাপ আর সৃজনশীল জগতের ইঙ্গিত। সব শ্রেণিতে কুইজের প্রশ্ন আর শোনার অংশ এখন নিজে থেকেই পড়ে শোনায়। দ্বিতীয় শ্রেণি থেকে উপরে বড়রা অভিভাবকের নিয়ন্ত্রণ পাতায় এগুলোর প্রতিটি আলাদা করে বন্ধ করতে পারেন।',
+    },
+    to: '/parents',
+  },
+  {
+    date: '2026-12-21',
+    title: { en: 'Science Lab counts in the rating for Classes 3 to 5', bn: 'তৃতীয় থেকে পঞ্চম শ্রেণির রেটিংয়ে বিজ্ঞান ল্যাব' },
+    body: {
+      en: 'For Classes 3, 4 and 5 the rating is now textbook 50%, Creative zone 35% and Science Lab 15%: watching and explaining experiments, trying them at home and building the bench all count. The total is still out of the same 100%, so every class stays fair on the board. The leaderboard also shows every name in full.',
+      bn: 'তৃতীয়, চতুর্থ ও পঞ্চম শ্রেণিতে রেটিং এখন পাঠ্যবই ৫০%, সৃজনশীল জগৎ ৩৫% আর বিজ্ঞান ল্যাব ১৫%: পরীক্ষা দেখা ও ব্যাখ্যা করা, বাড়িতে করে দেখা আর টেবিল সাজানো, সবই গোনা হয়। মোট হিসাব আগের মতোই ১০০%-এর মধ্যে, তাই বোর্ডে সব শ্রেণি সমান সুযোগ পায়। লিডারবোর্ডে এখন প্রতিটি নাম পুরোটা দেখা যায়।',
+    },
+    to: '/leaderboards/how',
+  },
+  {
     date: '2026-12-20',
     title: { en: 'Science Lab: every book experiment, try it at home, build it yourself', bn: 'বিজ্ঞান ল্যাব: বইয়ের সব পরীক্ষা, বাড়িতে করি, নিজে সাজাও' },
     body: {
