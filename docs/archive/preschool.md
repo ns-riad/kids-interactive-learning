@@ -19,11 +19,13 @@ Play-first learning before Class 1: letters, numbers, shapes, rhymes and short q
 
 - [x] Pre-School is a class (classNo 0): shelf on the home page before Class 1, chosen per learner profile.
 - [x] Age bands 1 to 3 and 4 to 6 (the old 7 to 10 band was merged into 4 to 6).
-- [x] Bangla: vowels, consonants, numbers, tracing, hear and find, picture to letter.
+- [x] Bangla: vowels, consonants, tracing, hear and find, picture to letter.
 - [x] English: A to Z, tracing, hear and find, picture to letter.
-- [x] Math: counting, shapes, patterns, adding and taking away, odd one out, brain puzzles.
+- [x] Math: Bangla numbers (moved from Bangla on 2026-12-22, `#/preschool/bangla/numbers` redirects), Trace numbers
+  (Bangla ০ to ৯ and English 0 to 9, `math-trace`), counting, shapes, patterns, adding and taking away, odd one
+  out, brain puzzles.
 - [x] Rhymes in Bangla and English, read aloud line by line.
-- [x] Six graded quizzes (Bangla vowels, consonants, numbers; English letters; Math; Rhymes), 10 questions a run,
+- [x] Six graded quizzes (Bangla vowels, consonants; English letters; Math, numbers; Rhymes), 10 questions a run,
   in the gradebook, all quizzes, review, Teach now and reports.
 - [x] Game rounds counted and graded (`play` in progress); cards show clear counts.
 - [x] Switching language mid-game changes the question at once (same question, new language).

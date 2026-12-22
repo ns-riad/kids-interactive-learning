@@ -18,6 +18,7 @@ export const strings = {
   stop: { bn: 'থামাও', en: 'Stop' },
   clear: { bn: 'মুছে ফেলি', en: 'Clear' },
   traceHint: { bn: 'আঙুল দিয়ে বর্ণের উপর আঁকো', en: 'Draw over the letter with your finger' },
+  traceNumberHint: { bn: 'আঙুল দিয়ে সংখ্যার উপর আঁকো', en: 'Draw over the number with your finger' },
   findHint: { bn: 'শোনো, তারপর সঠিক বর্ণটি ছুঁয়ে দাও', en: 'Listen, then tap the right letter' },
   pictureHint: { bn: 'ছবিটি কোন বর্ণ দিয়ে শুরু?', en: 'Which letter does it start with?' },
   pictureHintBn: { bn: 'ছবির নামে কোন বর্ণটি আছে?', en: 'Which letter is in the word?' },

@@ -13,6 +13,7 @@ import { useT } from './i18n/useT'
 import { BanglaNumbers } from './modules/bangla/BanglaNumbers'
 import { HearAndFind, PictureToLetter } from './modules/letters/LetterQuizzes'
 import { LetterTrace } from './modules/letters/LetterTrace'
+import { NumberTrace } from './modules/math/NumberTrace'
 import { AddGame, CountGame, OddOneOutGame, PatternsGame, PuzzleGame, ShapesGame } from './modules/math/MathGames'
 import { RhymeList, RhymePlayer } from './modules/rhymes/Rhymes'
 import { SortGame } from './modules/math/SortGame'
@@ -130,14 +131,8 @@ export default function App() {
                 </Activity>
               }
             />
-            <Route
-              path="/preschool/bangla/numbers"
-              element={
-                <Activity id="bn-numbers" voice="bn">
-                  <BanglaNumbers />
-                </Activity>
-              }
-            />
+            {/* Bangla numbers moved to Math; old links still work. */}
+            <Route path="/preschool/bangla/numbers" element={<Navigate to="/preschool/math/numbers" replace />} />
             <Route
               path="/preschool/bangla/trace"
               element={
@@ -214,6 +209,22 @@ export default function App() {
             />
 
             <Route path="/preschool/math" element={<ModuleHub moduleId="math" />} />
+            <Route
+              path="/preschool/math/numbers"
+              element={
+                <Activity id="bn-numbers" voice="bn">
+                  <BanglaNumbers />
+                </Activity>
+              }
+            />
+            <Route
+              path="/preschool/math/trace"
+              element={
+                <Activity id="math-trace">
+                  <NumberTrace />
+                </Activity>
+              }
+            />
             <Route
               path="/preschool/math/count"
               element={

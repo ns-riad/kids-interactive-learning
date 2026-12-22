@@ -290,7 +290,9 @@ first step; the bench can still come later inside our own simulators.
   things, a salt control (one variable), guess first (on by default, PhET-free POE), "Show density", a "What we
   found" record, and the challenge of floating the egg by changing only the salt.
 - Pages: a Simulations section per class on `#/science`, and `#/science/sims/<id>` (Try this, then the simulator
-  or the PhET frame with Start, Full screen, Open on PhET and the credit). The How we teach page names the method,
+  or the PhET frame with Start, Full screen, Open on PhET and the credit). Full screen uses the browser's own
+  where there is one (also the `webkit` form for older Safari) and on iPhone, which has none for a page, fills the
+  window with the simulation and an Exit button (`src/lib/fullscreen.ts`). The How we teach page names the method,
   the two PhET references and the credits.
 - Progress: `sci:sim:<id>` in `KidProgress.completed` (own: the challenge met; PhET: started).
 

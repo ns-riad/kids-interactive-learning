@@ -98,7 +98,7 @@ for (const [lang, items] of [['bn', [...banglaVowels, ...banglaConsonants]], ['e
   }
 }
 for (const n of numbers) add('bn', `num-${n.value}`, n.bnWord)
-for (const r of rhymes) r.lines.forEach((line, i) => add(r.lang, `rhyme-${r.id}-${i + 1}`, line))
+for (const r of rhymes) r.lines.forEach((line, i) => add(r.lang, `rhyme-${r.id}-${i + 1}`, r.say?.[i] ?? line))
 for (const [id, text] of Object.entries(phrases)) {
   add('bn', `phrase-${id}`, text.bn)
   add('en', `phrase-${id}`, text.en)

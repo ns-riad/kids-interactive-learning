@@ -17,7 +17,8 @@ Voices: Bangla Jessica, English Matilda (US) at 85% speed; per-language speed se
 
 ## Done
 
-- [x] Letters, number names, words, rhymes and phrases in both languages.
+- [x] Letters, number names, words, rhymes and phrases in both languages. A rhyme line whose printed spelling the
+  voice reads wrong has a spoken form in `say` (`src/content/rhymes.ts`), e.g. "দেবো" for "দেব" in Khoka ghumalo.
 - [x] Quiz prompts for Class 1 Bangla (and other `t-*` clips): 441 Bangla prompt clips in total.
 - [x] Device voice fallback for anything without a clip; sound check on the grown-ups page.
 - [x] Remaining Bangla clips (2026-12-21): generated 3,939 missing Bangla clips (Pre-School + Class 1–5 quizzes/lessons) via `npm run voices -- --provider=edge --only=bn` (`bn-BD-NabanitaNeural` at `-15%` rate), keeping all 679 existing ElevenLabs clips untouched (4,618 Bangla clips total).

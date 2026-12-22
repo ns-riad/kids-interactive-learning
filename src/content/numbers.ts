@@ -30,3 +30,9 @@ export const numbers: NumberItem[] = bnWords.map((bnWord, value) => ({
 
 /** Objects used in counting games. */
 export const countables = ['🍎', '🐟', '🦆', '⭐', '🌸', '🥭', '🐞', '🎈', '🚗', '🍌']
+
+/** The digits a child traces in Pre-School (Trace numbers): Bangla ০ to ৯, then English 0 to 9. */
+export const traceDigits: { digit: string; value: number; lang: 'bn' | 'en' }[] = [
+  ...Array.from({ length: 10 }, (_, v) => ({ digit: bnDigits[v], value: v, lang: 'bn' as const })),
+  ...Array.from({ length: 10 }, (_, v) => ({ digit: String(v), value: v, lang: 'en' as const })),
+]

@@ -1,5 +1,6 @@
 /** /play/screen/:id: full-screen view for a projector or TV. It only shows; the host console controls. */
 import { BadgeHighlights, PlayerAvatar } from '../components/Rewards'
+import { canFullscreen, requestFullscreen } from '../../lib/fullscreen'
 import { Maximize, Users } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { useEffect } from 'react'
@@ -160,13 +161,16 @@ function BigScreen() {
 
   return (
     <div className="min-h-dvh bg-cream p-6 sm:p-10">
-      <button
-        className="fixed top-3 right-3 rounded-full bg-white p-2 opacity-40 shadow hover:opacity-100"
-        onClick={() => void document.documentElement.requestFullscreen?.()}
-        aria-label={L('পুরো পর্দা', 'Full screen')}
-      >
-        <Maximize />
-      </button>
+      {/* iPhone has no full screen for a page; the screen is meant for a TV or projector anyway. */}
+      {canFullscreen() && (
+        <button
+          className="fixed top-3 right-3 rounded-full bg-white p-2 opacity-40 shadow hover:opacity-100"
+          onClick={() => void requestFullscreen(document.documentElement)}
+          aria-label={L('পুরো পর্দা', 'Full screen')}
+        >
+          <Maximize />
+        </button>
+      )}
       {g.game.brand ? (
         <div className="mx-auto mb-6 max-w-4xl">
           <BrandBar brand={g.game.brand} big />

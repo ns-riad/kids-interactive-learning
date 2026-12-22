@@ -77,7 +77,7 @@ export function RhymePlayer() {
 
   if (!rhyme) return <Page backTo="/preschool/rhymes">{null}</Page>
 
-  const say = (i: number) => speak(rhyme.lines[i], rhyme.lang, { clipId: `rhyme-${rhyme.id}-${i + 1}`, rate: 0.8 })
+  const say = (i: number) => speak(rhyme.say?.[i] ?? rhyme.lines[i], rhyme.lang, { clipId: `rhyme-${rhyme.id}-${i + 1}`, rate: 0.8 })
 
   const playAll = async () => {
     const token = ++run.current

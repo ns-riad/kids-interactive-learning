@@ -75,9 +75,9 @@ describe('local store', () => {
     expect(rhymes).toMatchObject({ unit: 'cards', done: 2 })
     expect(rhymes.total).toBeGreaterThan(1)
     const math = moduleProgress(kid, 'math')
-    // 7 games and the Math quiz.
-    expect(math).toMatchObject({ unit: 'activities', done: 1, total: 8 })
-    expect(math.share).toBeCloseTo(0.5 / 8)
+    // 7 games, Bangla numbers, Trace numbers, the Math quiz and the Numbers quiz.
+    expect(math).toMatchObject({ unit: 'activities', done: 1, total: 11 })
+    expect(math.share).toBeCloseTo(0.5 / 11)
   })
 
   it('teaches Pre-School games next to lessons', () => {

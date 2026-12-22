@@ -8,7 +8,7 @@ import { activities, modules, type Activity, type ModuleId } from '../content/ac
 import { banglaConsonants, banglaVowels } from '../content/bangla-alphabet'
 import { englishLetters } from '../content/english-alphabet'
 import { firstWords } from '../content/first-words'
-import { numbers } from '../content/numbers'
+import { numbers, traceDigits } from '../content/numbers'
 import { rhymes } from '../content/rhymes'
 import type { KidProgress } from './progress/ProgressStore'
 import { gradeFor, type Grade } from './srs'
@@ -22,6 +22,7 @@ const cards: Record<string, { prefix: string; total: number; game?: true }> = {
   'bn-consonants': { prefix: 'bn-consonants:', total: banglaConsonants.length },
   'bn-trace': { prefix: 'bn-trace:', total: banglaVowels.length + banglaConsonants.length },
   'bn-numbers': { prefix: 'bn-numbers:', total: numbers.length },
+  'math-trace': { prefix: 'math-trace:', total: traceDigits.length },
   'en-letters': { prefix: 'en-letters:', total: englishLetters.length },
   'en-trace': { prefix: 'en-trace:', total: englishLetters.length },
   rhymes: { prefix: 'rhyme:', total: rhymes.length },

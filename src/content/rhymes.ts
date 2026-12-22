@@ -5,7 +5,11 @@
  */
 import type { Lang } from '../lib/types'
 
-export type Rhyme = { id: string; lang: Lang; title: string; credit: string; lines: string[] }
+/**
+ * `say`: how a line should be spoken where the printed spelling would be read wrong (the voice reads "দেব" as
+ * "deb"; in the rhyme it is "debo"). Same index as `lines`; a missing entry means "as printed".
+ */
+export type Rhyme = { id: string; lang: Lang; title: string; credit: string; lines: string[]; say?: (string | undefined)[] }
 
 export const rhymes: Rhyme[] = [
   {
@@ -56,6 +60,7 @@ export const rhymes: Rhyme[] = [
       'ধান ফুরালো পান ফুরালো খাজনার উপায় কী?',
       'আর কটা দিন সবুর করো রসুন বুনেছি।',
     ],
+    say: [undefined, 'বুলবুলিতে ধান খেয়েছে খাজনা দেবো কিসে?'],
   },
   {
     id: 'twinkle',
