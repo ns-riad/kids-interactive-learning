@@ -46,7 +46,7 @@ export function PreschoolQuiz() {
           </span>
         )}
       </p>
-      <Run key={run} bank={bank} lessonId={lessonId} onDone={() => navigate(back)} onRestart={() => setRun((r) => r + 1)} />
+      <Run key={run} bank={bank} lessonId={lessonId} onDone={() => navigate(back)} onBack={() => navigate(back)} onRestart={() => setRun((r) => r + 1)} />
       {result && (
         <section className="mt-6">
           <QuizHistory kid={kid} lessonId={lessonId} />
@@ -56,7 +56,7 @@ export function PreschoolQuiz() {
   )
 }
 
-function Run({ bank, lessonId, onDone, onRestart }: { bank: (typeof preschoolQuizzes)[string]; lessonId: string; onDone: () => void; onRestart: () => void }) {
+function Run({ bank, lessonId, onDone, onBack, onRestart }: { bank: (typeof preschoolQuizzes)[string]; lessonId: string; onDone: () => void; onBack: () => void; onRestart: () => void }) {
   const kid = useKid()
   // Picked once per run: due questions first, then new ones.
   const [items] = useState(() => {
@@ -68,5 +68,5 @@ function Run({ bank, lessonId, onDone, onRestart }: { bank: (typeof preschoolQui
       PRESCHOOL_QUIZ_SIZE,
     ).map((qid) => byId.get(qid)!)
   })
-  return <QuizSession items={items} lessonId={lessonId} onDone={onDone} onRestart={onRestart} />
+  return <QuizSession items={items} lessonId={lessonId} onDone={onDone} onBack={onBack} onRestart={onRestart} />
 }
