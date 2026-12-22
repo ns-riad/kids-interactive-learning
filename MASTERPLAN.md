@@ -179,9 +179,11 @@ Version 2.1 work: improvements and content, no new modules. The owner may reorde
 8. **Firestore rules and indexes: deployed** by the owner (2026-12-21): the live leaderboard, fair-play check
    (`rating_checks`), long answers, player pictures and team libraries now work online. Check that leaderboards
    appear after the nightly run.
-9. **Voice clips: switched to free Edge TTS** (2026-12-21): `npm run voices -- --provider=edge` uses Microsoft's
-   neural voices (`bn-BD-NabanitaNeural`, `en-US-JennyNeural`), so the ElevenLabs quota no longer blocks clips. All
-   231 Pre-School quiz clips are made. [voice.md](docs/plans/voice.md)
+9. **Voice clips: done** (2026-12-21): every Bangla clip is ElevenLabs Arfa on v4 (one paid month, to 2027-01-21;
+   about 9,400 credits left for re-takes), every English clip Edge `en-US-JennyNeural` at 80%. The voice script
+   lists every spoken sentence (9,364 clips); reading aloud on its own has parental switches for Class 2 to 5.
+   New content needs `npm run voices -- --only=bn` (Arfa) and `npm run voices -- --only=en --provider=edge`.
+   [voice.md](docs/plans/voice.md)
 10. **Live quiz: complete** (version 2.0, 2026-12-19). All ten phases are built and tested; the owner closed
    feature work on it. What remains is the owner's: try a game on real phones (the rules are deployed).
    Ideas not taken up are kept, unplanned, in [IMPLEMENTATION_PLAN.md](docs/archive/academy-play/IMPLEMENTATION_PLAN.md);
