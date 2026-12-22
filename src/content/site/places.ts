@@ -140,5 +140,8 @@ export const districtsByDivision: { division: Bi; districts: Bi[] }[] = [
 
 export const districts: Bi[] = districtsByDivision.flatMap((d) => d.districts)
 
-/** Ages offered on the form: Pre-School starts at 1, Class 2 children are about 8. */
-export const ages = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+/**
+ * Ages offered on the form, 1 to 18: Pre-School starts at 1, and older learners (a late start, a revision, an
+ * older brother or sister) are welcome too. 18 is also the limit the registry rules and the backup import accept.
+ */
+export const ages = Array.from({ length: 18 }, (_, i) => i + 1)

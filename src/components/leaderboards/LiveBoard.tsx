@@ -32,6 +32,15 @@ const SORT_TITLES: Record<SortKey, Bi> = {
   quizzes: { bn: 'কুইজ', en: 'Quizzes' },
 }
 
+/** Short column heads for the desktop table, so the learner's name has room; the full title is the tooltip. */
+const SHORT_HEADS: Partial<Record<SortKey, Bi>> = {
+  cz: { bn: 'সৃজনশীল', en: 'Creative' },
+  streak: { bn: 'টানা', en: 'Streak' },
+}
+
+/** The class in a word for the table: "Pre" for Pre-School, otherwise just the number. */
+const classShort = (cl: number, L: (bn: string, en: string) => string, N: (n: number) => string) => (cl === 0 ? L('প্রাক', 'Pre') : N(cl))
+
 /** A league chip: the medal colour of a rating band. */
 function League({ rating, compact = false }: { rating: number; compact?: boolean }) {
   const { pick } = useT()
@@ -232,10 +241,10 @@ export function LiveBoard({ params, set }: { params: URLSearchParams; set: (k: s
           <p className="py-8 text-center text-xl text-ink/60">{L('এখানে এখনো কেউ নেই। প্রথম হও তুমিই!', 'Nobody here yet. You could be the first!')}</p>
         ) : (
           <div className="mt-2">
-            <div className="hidden grid-cols-[2.5rem_minmax(0,1fr)_5.5rem_6rem_3.5rem_repeat(7,4rem)] items-center gap-2 px-3 pb-1 text-xs font-bold text-ink/55 lg:grid">
+            <div className="hidden grid-cols-[2.5rem_minmax(0,1fr)_3rem_5.5rem_3.25rem_repeat(7,3.5rem)] lg:gap-1.5 items-center gap-2 px-3 pb-1 text-xs font-bold text-ink/55 lg:grid">
               <span>#</span>
               <span>{L('শিক্ষার্থী', 'Learner')}</span>
-              <span>{L('শ্রেণি', 'Class')}</span>
+              <span className="text-center">{L('শ্রেণি', 'Class')}</span>
               {(['rating'] as SortKey[]).map((k) => (
                 <Head key={k} k={k} sort={sort} />
               ))}
@@ -262,7 +271,7 @@ export function LiveBoard({ params, set }: { params: URLSearchParams; set: (k: s
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0 }}
                       transition={{ type: 'spring', stiffness: 380, damping: 34 }}
-                      className={`grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-2 rounded-2xl px-3 py-2 lg:grid-cols-[2.5rem_minmax(0,1fr)_5.5rem_6rem_3.5rem_repeat(7,4rem)] ${isMe ? 'bg-sun/30 ring-2 ring-sun' : i < 3 ? 'bg-cream' : 'bg-cream/50'}`}
+                      className={`grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-2 rounded-2xl px-3 py-2 lg:grid-cols-[2.5rem_minmax(0,1fr)_3rem_5.5rem_3.25rem_repeat(7,3.5rem)] lg:gap-1.5 ${isMe ? 'bg-sun/30 ring-2 ring-sun' : i < 3 ? 'bg-cream' : 'bg-cream/50'}`}
                     >
                       <span className="flex justify-center text-lg font-extrabold tabular-nums">
                         {rank <= 3 ? <Medal size={28} style={{ color: MEDALS[rank - 1] }} aria-label={N(rank)} /> : N(rank)}
@@ -270,7 +279,8 @@ export function LiveBoard({ params, set }: { params: URLSearchParams; set: (k: s
                       <span className="flex min-w-0 items-center gap-2">
                         <Avatar profile={{ avatar: r.a as AvatarId, color: r.c }} size={36} />
                         <span className="min-w-0">
-                          <span className="block truncate text-lg font-bold">
+                          {/* The whole nickname, wrapped onto a second line when long: never cut off. */}
+                          <span className="block text-lg leading-tight font-bold [overflow-wrap:anywhere]">
                             {r.n || L('শিক্ষার্থী', 'Learner')}
                             {isMe && <span className="ml-1 text-sm text-ink/60">({L('তুমি', 'you')})</span>}
                           </span>
@@ -291,7 +301,9 @@ export function LiveBoard({ params, set }: { params: URLSearchParams; set: (k: s
                         </span>
                       </span>
                       {/* Desktop: every column. */}
-                      <span className="hidden truncate text-sm lg:block">{pick(classTitle(r.cl as ClassNo))}</span>
+                      <span className="hidden text-center text-sm font-bold lg:block" title={pick(classTitle(r.cl as ClassNo))}>
+                        {classShort(r.cl, L, N)}
+                      </span>
                       <Cell on={sort === 'rating'}>
                         <span className="inline-flex items-center gap-1.5">
                           {N(r.rating)} <League rating={r.rating} compact />
@@ -341,7 +353,11 @@ export function LiveBoard({ params, set }: { params: URLSearchParams; set: (k: s
 
 function Head({ k, sort }: { k: SortKey; sort: SortKey }) {
   const { pick } = useT()
-  return <span className={`text-right ${k === sort ? 'text-grape' : ''}`}>{pick(SORT_TITLES[k])}</span>
+  return (
+    <span className={`truncate text-right ${k === sort ? 'text-grape' : ''}`} title={pick(SORT_TITLES[k])}>
+      {pick(SHORT_HEADS[k] ?? SORT_TITLES[k])}
+    </span>
+  )
 }
 
 function Cell({ on, children }: { on: boolean; children: ReactNode }) {
