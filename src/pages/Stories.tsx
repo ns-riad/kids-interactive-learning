@@ -207,16 +207,16 @@ function ClassShelf({
                 ))}
               </div>
 
-              {/* 3D Wooden Bookshelf */}
+              {/* 3D Light Honey-Oak Wooden Bookshelf */}
               <div
-                className="relative overflow-hidden rounded-2xl border-[6px] border-[#5d3316] bg-[#3a1f0d] p-2.5 shadow-[inset_0_10px_24px_rgba(0,0,0,0.65),0_10px_24px_rgba(45,22,8,0.28)] sm:p-3.5"
+                className="relative overflow-hidden rounded-2xl border-[7px] border-[#c79358] bg-[#b47c44] p-2.5 shadow-[inset_0_8px_20px_rgba(70,38,12,0.35),0_10px_24px_rgba(92,52,18,0.22)] sm:p-3.5"
                 style={{
                   backgroundImage:
-                    'repeating-linear-gradient(90deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 2px, transparent 2px, transparent 14px), linear-gradient(180deg, #4b2912 0%, #311909 100%)',
+                    'repeating-linear-gradient(90deg, rgba(110,60,18,0.06) 0px, rgba(110,60,18,0.06) 2px, transparent 2px, transparent 11px), repeating-linear-gradient(0deg, rgba(255,240,210,0.06) 0px, rgba(255,240,210,0.06) 1px, transparent 1px, transparent 19px), linear-gradient(180deg, #deb582 0%, #c79358 100%)',
                 }}
               >
-                {/* Top wooden cornice highlight */}
-                <div className="pointer-events-none absolute inset-x-0 top-0 h-1.5 bg-gradient-to-b from-white/15 to-transparent" aria-hidden />
+                {/* Top wooden cornice bevel */}
+                <div className="pointer-events-none absolute inset-x-0 top-0 h-1.5 bg-gradient-to-b from-white/35 to-transparent" aria-hidden />
 
                 <div className={`grid gap-3 ${frontFacing ? 'grid-cols-1 md:grid-cols-3' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'}`}>
                   {cats.map((c) => {
@@ -228,122 +228,120 @@ function ClassShelf({
                         onClick={() => {
                           if (!lit) setCat(c)
                         }}
-                        className={`relative flex flex-col justify-between overflow-hidden rounded-xl border-x-[5px] border-t-[4px] border-[#6a3b1a] bg-[#2a1508] transition-all duration-300 ${
-                          lit ? 'shadow-[inset_0_14px_26px_rgba(0,0,0,0.55),0_0_0_1px_rgba(255,220,130,0.28)]' : 'cursor-pointer opacity-45 brightness-60 saturate-75 hover:opacity-65'
+                        className={`relative flex flex-col justify-end overflow-hidden rounded-xl border-x-[6px] border-t-[6px] border-[#c48d52] bg-[#b57e46] transition-all duration-300 ${
+                          lit
+                            ? 'shadow-[inset_0_14px_24px_rgba(68,36,10,0.38),0_0_0_1px_rgba(255,235,180,0.4)]'
+                            : 'cursor-pointer opacity-45 brightness-65 saturate-75 hover:opacity-65'
                         }`}
+                        style={{
+                          backgroundImage:
+                            'repeating-linear-gradient(0deg, rgba(85,45,12,0.06) 0px, rgba(85,45,12,0.06) 2px, transparent 2px, transparent 14px), linear-gradient(180deg, #9d6834 0%, #b8824a 55%, #c79259 100%)',
+                        }}
                       >
                         {/* Overhead partition spotlight */}
                         <div
                           className="pointer-events-none absolute inset-0 transition-opacity duration-300"
                           style={{
                             opacity: lit ? 1 : 0,
-                            background: 'radial-gradient(ellipse 85% 65% at 50% 0%, rgba(255,232,165,0.34), rgba(255,210,115,0.1) 55%, transparent 80%)',
+                            background: 'radial-gradient(ellipse 90% 72% at 50% 0%, rgba(255,248,215,0.45), rgba(255,230,170,0.16) 58%, transparent 82%)',
                           }}
                           aria-hidden
                         />
 
-                        {/* Partition brass/wood category plaque */}
-                        <div className="relative z-10 flex items-center justify-between gap-2 px-3 pt-2.5 pb-1">
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation()
-                              setCat(cat === c ? 'all' : c)
-                            }}
-                            title={lit && cat === c ? L('সব বিভাগ দেখুন', 'Show all categories') : L('এই বিভাগটি আলোকিত করুন', 'Highlight this partition')}
-                            className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-0.5 text-xs font-extrabold shadow-sm transition-colors ${
-                              lit
-                                ? 'border-[#a8741a] bg-gradient-to-b from-[#ffe79e] to-[#d99b2a] text-[#3b1e03]'
-                                : 'border-[#6d4525] bg-[#4d2c14] text-[#d6b796]'
-                            }`}
-                          >
-                            <span className={`size-2 rounded-full ${lit ? 'bg-emerald-600 shadow-[0_0_6px_#10b981]' : 'bg-stone-500'}`} />
-                            {pick(storyCategories[c].title)}
-                          </button>
-                          <span className="text-[11px] font-bold text-amber-100/70">{L(`${N(catBooks.length)}টি`, `${catBooks.length}`)}</span>
-                        </div>
-
-                        {/* Books standing on the wooden shelf */}
+                        {/* Books standing strictly perpendicular & flush on the wooden shelf surface */}
                         {frontFacing ? (
-                          <div className="relative z-10 grid grid-cols-3 gap-2 px-2.5 pt-2 pb-1.5">
+                          <div className="relative z-10 grid grid-cols-3 items-end gap-2 px-3 pt-5 pb-0">
                             {catBooks.map((b) => (
-                              <div key={b.id} className="flex flex-col items-center">
-                                <motion.button
-                                  type="button"
-                                  whileHover={reduce || !lit ? undefined : { y: -5, scale: 1.03 }}
-                                  whileTap={lit ? { scale: 0.97 } : undefined}
-                                  onClick={(e) => {
-                                    e.stopPropagation()
-                                    if (!lit) setCat(c)
-                                    onOpenBook(b)
-                                  }}
-                                  className="group relative w-full text-left focus:outline-none"
-                                  aria-label={pick(b.title)}
-                                >
-                                  <div className="relative rounded-xl shadow-[0_8px_12px_rgba(0,0,0,0.55)] ring-1 ring-white/10">
-                                    <StoryCover book={b} />
-                                  </div>
-                                </motion.button>
-                                <button
-                                  type="button"
-                                  onClick={(e) => {
-                                    e.stopPropagation()
-                                    if (!lit) setCat(c)
-                                    onOpenBook(b)
-                                  }}
-                                  className="mt-1.5 line-clamp-2 w-full text-center text-[11px] leading-tight font-bold text-amber-50 hover:text-sun hover:underline"
-                                >
-                                  {pick(b.title)}
-                                </button>
-                              </div>
+                              <motion.button
+                                key={b.id}
+                                type="button"
+                                whileHover={reduce || !lit ? undefined : { y: -5 }}
+                                whileTap={lit ? { scale: 0.98 } : undefined}
+                                onClick={(e) => {
+                                  e.stopPropagation()
+                                  if (!lit) setCat(c)
+                                  onOpenBook(b)
+                                }}
+                                title={`${pick(b.title)} · ${pick(b.author)}`}
+                                aria-label={pick(b.title)}
+                                className="group relative block w-full origin-bottom text-left focus:outline-none"
+                              >
+                                {/* Cast shadow on back wall and base */}
+                                <span
+                                  className="pointer-events-none absolute -right-1.5 bottom-0 left-1 top-1.5 rounded-r-xl bg-black/30 blur-[3px]"
+                                  aria-hidden
+                                />
+                                <span className="relative block overflow-hidden rounded-t-lg rounded-b-[2px] shadow-[0_2px_4px_rgba(0,0,0,0.45)] ring-1 ring-black/15">
+                                  <StoryCover book={b} />
+                                </span>
+                              </motion.button>
                             ))}
                           </div>
                         ) : (
-                          <div className="relative z-10 flex items-end justify-center gap-2.5 px-3 pt-2 pb-0.5">
+                          <div className="relative z-10 flex items-end justify-center gap-2 px-3 pt-5 pb-0">
                             {catBooks.map((b, idx) => (
-                              <div key={b.id} className="flex flex-col items-center">
-                                <motion.button
-                                  type="button"
-                                  whileHover={reduce || !lit ? undefined : { y: -7 }}
-                                  whileTap={lit ? { scale: 0.97 } : undefined}
-                                  onClick={(e) => {
-                                    e.stopPropagation()
-                                    if (!lit) setCat(c)
-                                    onOpenBook(b)
-                                  }}
-                                  title={`${pick(b.title)} · ${pick(b.author)}`}
-                                  aria-label={pick(b.title)}
-                                  className="focus:outline-none"
-                                >
+                              <motion.button
+                                key={b.id}
+                                type="button"
+                                whileHover={reduce || !lit ? undefined : { y: -6 }}
+                                whileTap={lit ? { scale: 0.98 } : undefined}
+                                onClick={(e) => {
+                                  e.stopPropagation()
+                                  if (!lit) setCat(c)
+                                  onOpenBook(b)
+                                }}
+                                title={`${pick(b.title)} · ${pick(b.author)}`}
+                                aria-label={pick(b.title)}
+                                className="relative block origin-bottom focus:outline-none"
+                              >
+                                {/* Realistic side & back-wall shadow cast by standing spine */}
+                                <span
+                                  className="pointer-events-none absolute -right-1.5 bottom-0 left-1 top-1 rounded-sm bg-black/35 blur-[3px]"
+                                  aria-hidden
+                                />
+                                <span className="relative block">
                                   <StorySpine book={b} tall={idx % 2 === 0} />
-                                </motion.button>
-                              </div>
+                                </span>
+                              </motion.button>
                             ))}
                           </div>
                         )}
 
-                        {/* 3D Wooden Shelf Plank Ledge */}
-                        <div className="relative z-10">
-                          <div className="h-3 bg-gradient-to-b from-[#a86a38] to-[#874f24] shadow-[0_-2px_6px_rgba(0,0,0,0.45)_inset]" />
-                          <div className="h-2 bg-gradient-to-b from-[#693a17] to-[#4e290d] shadow-[0_3px_6px_rgba(0,0,0,0.5)]" />
-                          {!frontFacing && (
-                            <div className="flex flex-wrap justify-center gap-x-2 gap-y-1 bg-[#3f210b]/95 px-2 py-1.5">
-                              {catBooks.map((b) => (
-                                <button
-                                  key={b.id}
-                                  type="button"
-                                  onClick={(e) => {
-                                    e.stopPropagation()
-                                    if (!lit) setCat(c)
-                                    onOpenBook(b)
-                                  }}
-                                  className="max-w-[120px] truncate rounded bg-amber-950/60 px-1.5 py-0.5 text-[11px] font-bold text-amber-100 hover:bg-amber-800/70 hover:text-sun"
-                                >
-                                  {pick(b.title)}
-                                </button>
-                              ))}
-                            </div>
-                          )}
+                        {/* 3D Wooden Shelf Plank ("basement") with Category Label on the front face */}
+                        <div className="relative z-20">
+                          {/* Top horizontal shelf ledge where books rest */}
+                          <div
+                            className="h-3 border-t border-white/35 bg-[#e6bd88] shadow-[inset_0_-2px_4px_rgba(92,50,14,0.22)]"
+                            style={{
+                              backgroundImage: 'linear-gradient(180deg, #efd0a4 0%, #d8a76b 100%)',
+                            }}
+                          />
+                          {/* Front vertical plank face with the category plaque */}
+                          <div
+                            className="flex items-center justify-between gap-2 border-t border-[#aa7339]/50 bg-[#c58e52] px-3 py-1.5 shadow-[0_4px_8px_rgba(60,30,8,0.35)]"
+                            style={{
+                              backgroundImage:
+                                'repeating-linear-gradient(90deg, rgba(105,58,16,0.08) 0px, rgba(105,58,16,0.08) 3px, transparent 3px, transparent 16px), linear-gradient(180deg, #cc965a 0%, #b0793f 100%)',
+                            }}
+                          >
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation()
+                                setCat(cat === c ? 'all' : c)
+                              }}
+                              title={lit && cat === c ? L('সব বিভাগ দেখুন', 'Show all categories') : L('এই বিভাগটি আলোকিত করুন', 'Highlight this partition')}
+                              className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-0.5 text-xs font-extrabold shadow-sm transition-colors ${
+                                lit
+                                  ? 'border-[#8f5c1a] bg-gradient-to-b from-[#fff2c6] to-[#f2cb72] text-[#3f2104]'
+                                  : 'border-[#7c5025] bg-[#8e5f32]/85 text-amber-100/80'
+                              }`}
+                            >
+                              <span className={`size-2 rounded-full ${lit ? 'bg-emerald-600 shadow-[0_0_5px_#10b981]' : 'bg-stone-500'}`} />
+                              {pick(storyCategories[c].title)}
+                            </button>
+                            <span className="text-[11px] font-extrabold text-[#3f2104]/80">{L(`${N(catBooks.length)}টি`, `${catBooks.length}`)}</span>
+                          </div>
                         </div>
                       </div>
                     )

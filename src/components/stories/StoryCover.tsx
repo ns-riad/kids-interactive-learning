@@ -74,7 +74,7 @@ export function StorySpine({ book, tall = false, soon = true }: { book: StoryBoo
   const title = book.lang === 'bn' ? book.title.bn : book.title.en
   return (
     <span
-      className={`relative flex w-11 flex-col items-center justify-between overflow-hidden rounded-t-md rounded-b-sm py-2 text-white shadow-[3px_0_8px_rgba(0,0,0,0.42),-1px_0_2px_rgba(255,255,255,0.18)_inset] sm:w-12 ${tall ? 'h-44 sm:h-48' : 'h-40 sm:h-44'}`}
+      className={`relative flex w-11 flex-col items-center justify-between overflow-hidden rounded-t-md rounded-b-[2px] py-2 text-white shadow-[2px_0_6px_rgba(0,0,0,0.38),-1px_0_2px_rgba(255,255,255,0.22)_inset] sm:w-12 ${tall ? 'h-44 sm:h-48' : 'h-40 sm:h-44'}`}
       style={{
         background: `linear-gradient(90deg, rgba(0,0,0,0.22) 0%, rgba(255,255,255,0.14) 22%, rgba(255,255,255,0) 55%, rgba(0,0,0,0.26) 100%), linear-gradient(180deg, ${c.from}, ${c.to})`,
       }}
