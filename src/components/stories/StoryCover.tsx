@@ -62,3 +62,40 @@ export function StoryCover({ book, soon = true }: { book: StoryBook; soon?: bool
     </span>
   )
 }
+
+/**
+ * A 3D side-view book spine for upper-class shelves: category gradient, raised spine bands,
+ * motif emblem at the top, and vertical title along the spine.
+ */
+export function StorySpine({ book, tall = false, soon = true }: { book: StoryBook; tall?: boolean; soon?: boolean }) {
+  const { L } = useT()
+  const c = storyCategories[book.category]
+  const Icon = MOTIFS[book.motif]
+  const title = book.lang === 'bn' ? book.title.bn : book.title.en
+  return (
+    <span
+      className={`relative flex w-11 flex-col items-center justify-between overflow-hidden rounded-t-md rounded-b-sm py-2 text-white shadow-[3px_0_8px_rgba(0,0,0,0.42),-1px_0_2px_rgba(255,255,255,0.18)_inset] sm:w-12 ${tall ? 'h-44 sm:h-48' : 'h-40 sm:h-44'}`}
+      style={{
+        background: `linear-gradient(90deg, rgba(0,0,0,0.22) 0%, rgba(255,255,255,0.14) 22%, rgba(255,255,255,0) 55%, rgba(0,0,0,0.26) 100%), linear-gradient(180deg, ${c.from}, ${c.to})`,
+      }}
+      lang={book.lang}
+      aria-hidden
+    >
+      {/* Top & bottom raised cloth bands */}
+      <span className="w-full border-y border-white/25 bg-black/15 py-1 flex items-center justify-center">
+        <Icon size={14} strokeWidth={2} />
+      </span>
+
+      <span
+        className="my-1 flex-1 overflow-hidden px-0.5 text-center text-[0.72rem] leading-tight font-extrabold tracking-tight drop-shadow-[0_1px_1px_rgba(0,0,0,0.45)]"
+        style={{ writingMode: 'vertical-rl', textOrientation: 'mixed' }}
+      >
+        <span className="line-clamp-1">{title}</span>
+      </span>
+
+      <span className="flex w-full flex-col items-center gap-0.5 border-t border-white/20 bg-black/20 px-0.5 py-1">
+        {soon && <span className="text-[0.52rem] font-extrabold uppercase tracking-wider text-sun">{L('শীঘ্রই', 'Soon')}</span>}
+      </span>
+    </span>
+  )
+}
