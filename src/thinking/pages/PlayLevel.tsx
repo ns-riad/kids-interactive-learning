@@ -9,7 +9,7 @@ import { useProgress, useStore } from '../../lib/progress/ProgressContext'
 import { activeKid } from '../../lib/progress/ProgressStore'
 import { activity } from '../../lib/analytics/activity'
 import { rating } from '../../lib/rating/live'
-import { speak } from '../../lib/speech'
+import { speak, stopSpeaking } from '../../lib/speech'
 import { LevelFinish, StarRow } from '../components/LevelFinish'
 import { ChessGame } from '../games/ChessGame'
 import { TangramGame } from '../games/TangramGame'
@@ -45,6 +45,13 @@ export function PlayLevel() {
   useEffect(() => {
     if (gameId && Number.isInteger(level)) activity.levelStarted(gameId, level)
   }, [gameId, level, round])
+  // The level's hint is read out when the level opens.
+  useEffect(() => {
+    if (!gameId || !Number.isInteger(level) || level < 0 || level >= (g?.levels ?? 0)) return
+    const bn = lang === 'bn'
+    void speak(instructions(gameId, level, (b, e) => (bn ? b : e)), lang)
+    return () => stopSpeaking()
+  }, [gameId, level, lang, g?.levels])
 
   if (!g || !Number.isInteger(level) || level < 0 || level >= g.levels) return <Navigate to="/explore" replace />
   if (!isOpen(kid, g, level, data.profiles.find((p) => p.id === data.activeId)?.classNo ?? 0, data.settings.openAllGameLevels)) return <Navigate to={`/explore/${g.id}`} replace />

@@ -94,6 +94,15 @@ function Body({ exp, next, extras }: { exp: Experiment; next?: Experiment; extra
   const canWatch = guess !== null || seenBefore
   const say = (b: Bi) => void speak(b[lang], lang)
 
+  // The guess question is read out when the page opens, and each Watch step as it appears.
+  useEffect(() => {
+    if (guess === null && !seenBefore) void speak(exp.predict.prompt[lang], lang)
+  }, [exp, lang, guess, seenBefore])
+  useEffect(() => {
+    if (canWatch) void speak(exp.steps[step].say[lang], lang)
+  }, [exp, lang, step, canWatch])
+  useEffect(() => () => stopSpeaking(), [])
+
   const choose = (i: number) => {
     // A prediction counts for the rating only once the child has seen the result before, so a first guess is never punished.
     if (seenBefore && guess === null) rating.science(`sci-${exp.id}:0`, i === 0)
@@ -177,7 +186,12 @@ function Body({ exp, next, extras }: { exp: Experiment; next?: Experiment; extra
 
       {/* Predict */}
       <Card n={1} title={L('আগে অনুমান করি', 'Guess first')} icon={null}>
-        <p className="mt-2 text-lg font-bold">{pick(exp.predict.prompt)}</p>
+        <div className="mt-2 flex items-start gap-2">
+          <p className="text-lg font-bold">{pick(exp.predict.prompt)}</p>
+          <button onClick={() => say(exp.predict.prompt)} aria-label={L('শুনি', 'Listen')} className="lift flex size-10 shrink-0 items-center justify-center rounded-full bg-cream text-sky-deep">
+            <Volume2 size={20} />
+          </button>
+        </div>
         <div className="mt-3 grid gap-2 sm:grid-cols-3">
           {order.map((i) => (
             <button
@@ -459,10 +473,20 @@ function Question({
 }) {
   const order = useOrder(q)
   const reduce = useReducedMotion()
+  const { L, lang } = useT()
+  // Each Explain question is read out when it appears.
+  useEffect(() => {
+    void speak(q.prompt[lang], lang)
+  }, [q, lang])
   return (
     <div className="mt-2">
       <p className="text-sm font-bold text-ink/50">{label}</p>
-      <p className="mt-1 text-lg font-bold">{pick(q.prompt)}</p>
+      <div className="mt-1 flex items-start gap-2">
+        <p className="text-lg font-bold">{pick(q.prompt)}</p>
+        <button onClick={() => void speak(q.prompt[lang], lang)} aria-label={L('শুনি', 'Listen')} className="lift flex size-10 shrink-0 items-center justify-center rounded-full bg-cream text-sky-deep">
+          <Volume2 size={20} />
+        </button>
+      </div>
       <div className="mt-3 grid gap-2 sm:grid-cols-3">
         {order.map((i) => {
           const isWrong = wrong.has(i)

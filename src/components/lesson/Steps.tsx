@@ -138,6 +138,17 @@ function ReadStep({ step, lang }: { step: Extract<Step, { kind: 'read' }>; lang:
     setLine(null)
   }
 
+  // The listening part starts on its own when it opens; the button stops or restarts it.
+  const startedRef = useRef(false)
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      if (startedRef.current) return
+      startedRef.current = true
+      void playAll()
+    }, 500)
+    return () => window.clearTimeout(t)
+  })
+
   return (
     <div className="flex flex-col items-center gap-3">
       <button onClick={() => void playAll()} className="lift flex items-center gap-2 rounded-full bg-sun px-6 py-2 text-xl font-bold shadow">

@@ -175,10 +175,10 @@ for (const g of GAMES) {
   }
 }
 
-// Science corner: each Watch step and each Try at home step.
+// Science corner: the guess question, each Watch step, each Explain question and each Try at home step.
 for (const classNo of SCIENCE_CLASSES) {
   for (const exp of await loadClass(classNo)) {
-    const texts = [...exp.steps.map((st) => st.say), ...(exp.home?.steps ?? [])]
+    const texts = [exp.predict.prompt, ...exp.steps.map((st) => st.say), ...exp.explain.map((q) => q.prompt), ...(exp.home?.steps ?? [])]
     for (const t of texts) for (const lang of ['bn', 'en']) add(lang, textClip(t[lang]), t[lang], { book: `science-${classNo}` })
   }
 }

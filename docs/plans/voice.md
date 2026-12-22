@@ -45,6 +45,14 @@ Voices: Bangla Jessica, English Matilda (US) at 85% speed; per-language speed se
   2027-01-21), Pre-School and shared clips first, then Class 1, 2, ... and the labs. The script now runs four
   requests at once, retries rate limits, and `--remake-before=<time>` resumes a remake that stopped.
 
+## Auto audio for every class (2026-12-21)
+
+- [x] Quiz questions are read out when they appear for every class (before: Pre-School and Class 1 only).
+- [x] The textbook listening part (read lines) starts playing on its own; "Hear all" stops or restarts it.
+- [x] Science corner: the guess question, each Watch step and each Explain question are read out, with a Listen
+  button on the questions; their clips were added (228 Bangla with Arfa v4, 226 English with Edge).
+- [x] Thinking games: the level hint is read out when a level opens.
+
 ## Not done
 
 - [ ] Quiz prompts for the other books (Class 1 English and Math, Class 2), in order of use. Count the
