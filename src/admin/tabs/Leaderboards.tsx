@@ -1,10 +1,11 @@
-import { CheckCircle2, Eye, EyeOff, LoaderCircle, ShieldAlert } from 'lucide-react'
+import { CheckCircle2, Eye, EyeOff, LoaderCircle, ShieldAlert, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useT } from '../../i18n/useT'
 import type { BoardDoc, Entry } from '../../lib/analytics/boardMath'
+import type { LiveEntry } from '../../lib/rating/learner'
 import { GAMES } from '../../thinking/ladder'
 import { DataTable, Empty, useFmt, type Col } from '../charts'
-import { loadBoard, loadFairPlay, markFine, setAdminHidden, type FairState, type Gap, type Student } from '../data'
+import { deleteLiveRating, loadBoard, loadFairPlay, loadLiveRatings, markFine, setAdminHidden, type FairState, type Gap, type Student } from '../data'
 import { classLabel, countryName, dateLabel, districtName, timeLabel } from '../labels'
 import { Grid, Note, Pic } from '../shell'
 import { useStudents } from './util'
@@ -17,27 +18,36 @@ export default function Leaderboards() {
   const { L, lang, pick } = useT()
   const f = useFmt()
   const { list } = useStudents()
-  const [period, setPeriod] = useState('week')
+  const [period, setPeriod] = useState('live')
   const [scope, setScope] = useState('all')
   const [cat, setCat] = useState('xp')
   const [doc, setDoc] = useState<{ key: string; board: BoardDoc | null } | null>(null)
+  const [liveRows, setLiveRows] = useState<(LiveEntry & { id: string })[] | null>(null)
   const [err, setErr] = useState<string | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
-  const [, redraw] = useState(0)
+  const [tick, redraw] = useState(0)
 
   const want = `${period}_${scope}`
   useEffect(() => {
     let live = true
-    loadBoard(period, scope)
-      .then((board) => live && setDoc({ key: want, board }))
-      .catch((e: Error) => live && setErr(e.message))
+    if (period === 'live') {
+      loadLiveRatings()
+        .then((rows) => live && setLiveRows(rows))
+        .catch((e: Error) => live && setErr(e.message))
+    } else {
+      loadBoard(period, scope)
+        .then((board) => live && setDoc({ key: want, board }))
+        .catch((e: Error) => live && setErr(e.message))
+    }
     return () => {
       live = false
     }
-  }, [want, period, scope])
+  }, [want, period, scope, tick])
 
-  const students = (list ?? []).filter((s) => !s.deleted)
-  const byCode = new Map(students.map((s) => [s.code, s]))
+  const allStudents = list ?? []
+  const students = allStudents.filter((s) => !s.deleted)
+  const allByCode = new Map(allStudents.map((s) => [s.code, s]))
+  const allById = new Map(allStudents.map((s) => [s.id, s]))
   const countries = [...new Set(students.map((s) => s.country).filter(Boolean))].sort()
   const districts = [...new Set(students.map((s) => s.district).filter((d): d is string => !!d))].sort()
   const cats: [string, string][] = [
@@ -45,6 +55,9 @@ export default function Leaderboards() {
     ['class0', classLabel(0, L)],
     ['class1', classLabel(1, L)],
     ['class2', classLabel(2, L)],
+    ['class3', classLabel(3, L)],
+    ['class4', classLabel(4, L)],
+    ['class5', classLabel(5, L)],
     ['bangla', L('বাংলা', 'Bangla')],
     ['english', L('ইংরেজি', 'English')],
     ['math', L('গণিত', 'Math')],
@@ -68,8 +81,19 @@ export default function Leaderboards() {
       setBusy(null)
     }
   }
+  const removeLive = async (id: string) => {
+    setBusy(id)
+    try {
+      await deleteLiveRating(id)
+      setLiveRows((rows) => (rows ? rows.filter((r) => r.id !== id) : rows))
+    } catch (e) {
+      setErr((e as Error).message)
+    } finally {
+      setBusy(null)
+    }
+  }
   const hideButton = (s: Student | undefined) =>
-    !s ? null : (
+    !s || s.deleted ? null : (
       <button
         disabled={busy === s.id}
         onClick={() => void hide(s, !s.adminHidden)}
@@ -78,6 +102,12 @@ export default function Leaderboards() {
         {s.adminHidden ? <Eye size={14} /> : <EyeOff size={14} />} {s.adminHidden ? L('আবার দেখাও', 'Show again') : L('লুকাও', 'Hide')}
       </button>
     )
+
+  const statusTag = (s: Student | undefined) => {
+    if (!s || s.deleted) return <span className="rounded bg-[var(--bad-bg)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--bad-text)]">{L('মুছে ফেলা / অস্তিত্ব নেই', 'Deleted')}</span>
+    if (s.adminHidden) return <span className="rounded bg-[var(--page-plane)] px-1.5 py-0.5 text-[10px] text-[var(--text-secondary)]">{L('লুকানো', 'Hidden')}</span>
+    return null
+  }
 
   const cols: Col<Entry>[] = [
     { key: 'rank', label: '#', value: (e) => e.rank, num: true },
@@ -88,15 +118,72 @@ export default function Leaderboards() {
       render: (e) => (
         <span className="inline-flex items-center gap-1.5">
           <Pic avatar={e.a} color={e.c} /> {e.n}
-          {byCode.get(e.k)?.adminHidden && <span className="rounded bg-[var(--page-plane)] px-1 text-[10px] text-[var(--text-secondary)]">{L('লুকানো, কাল থেকে', 'hidden from tomorrow')}</span>}
+          {statusTag(allByCode.get(e.k))}
         </span>
       ),
     },
     { key: 'k', label: L('কোড', 'Code'), value: (e) => e.k, render: (e) => <span className="font-mono text-xs">{e.k}</span> },
     { key: 'cl', label: L('শ্রেণি', 'Class'), value: (e) => classLabel(e.cl, L) },
-    { key: 'd', label: L('জেলা', 'District'), value: (e) => (byCode.get(e.k)?.district ? districtName(byCode.get(e.k)!.district!, pick) : '') },
+    { key: 'd', label: L('জেলা', 'District'), value: (e) => (allByCode.get(e.k)?.district ? districtName(allByCode.get(e.k)!.district!, pick) : '') },
     { key: 's', label: L('স্কোর', 'Score'), value: (e) => e.s, num: true },
-    { key: 'act', label: '', value: () => '', render: (e) => hideButton(byCode.get(e.k)) },
+    { key: 'act', label: '', value: () => '', render: (e) => hideButton(allByCode.get(e.k)) },
+  ]
+
+  type LiveRow = LiveEntry & { id: string; rank: number }
+  const filteredLive: LiveRow[] = (liveRows ?? [])
+    .filter((r) => {
+      if (scope.startsWith('c-')) return scopeOf('c', r.co) === scope
+      if (scope.startsWith('d-')) return r.di ? scopeOf('d', r.di) === scope : false
+      return true
+    })
+    .filter((r) => {
+      if (cat.startsWith('class')) return r.cl === Number(cat.slice(5))
+      return true
+    })
+    .map((r, i) => ({ ...r, rank: i + 1 }))
+
+  const liveCols: Col<LiveRow>[] = [
+    { key: 'rank', label: '#', value: (r) => r.rank, num: true },
+    {
+      key: 'n',
+      label: L('ডাকনাম', 'Nickname'),
+      value: (r) => r.n,
+      render: (r) => {
+        const s = allById.get(r.id) ?? allByCode.get(r.k)
+        return (
+          <span className="inline-flex items-center gap-1.5">
+            <Pic avatar={r.a} color={r.c} /> {r.n}
+            {statusTag(s)}
+          </span>
+        )
+      },
+    },
+    { key: 'k', label: L('কোড', 'Code'), value: (r) => r.k, render: (r) => <span className="font-mono text-xs">{r.k}</span> },
+    { key: 'cl', label: L('শ্রেণি', 'Class'), value: (r) => classLabel(r.cl, L) },
+    { key: 'd', label: L('জেলা', 'District'), value: (r) => (r.di ? districtName(r.di, pick) : '') },
+    { key: 'r', label: L('রেটিং', 'Rating'), value: (r) => r.rating, num: true },
+    { key: 'xp', label: 'XP', value: (r) => r.xp, num: true },
+    {
+      key: 'act',
+      label: '',
+      value: () => '',
+      render: (r) => {
+        const s = allById.get(r.id) ?? allByCode.get(r.k)
+        return (
+          <span className="inline-flex items-center gap-1">
+            {hideButton(s)}
+            <button
+              disabled={busy === r.id}
+              onClick={() => void removeLive(r.id)}
+              title={L('লাইভ বোর্ড থেকে সরাও', 'Remove from live board')}
+              className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-white px-2 py-0.5 text-xs text-[var(--bad-text)] hover:bg-[var(--bad-bg)] disabled:opacity-50"
+            >
+              <Trash2 size={13} /> {L('সরাও', 'Remove')}
+            </button>
+          </span>
+        )
+      },
+    },
   ]
   // A grown-up's request (hidden) waits until the owner approves (adminHidden true) or declines (false).
   const requests = students.filter((s) => s.hidden && s.adminHidden === undefined && !s.deleted)
@@ -161,6 +248,7 @@ export default function Leaderboards() {
         <div className="mb-3 flex flex-wrap items-center gap-2">
           <h3 className="mr-auto text-base font-semibold">{L('শিশুরা যে লিডারবোর্ড দেখে', 'The boards children see')}</h3>
           <select value={period} onChange={(e) => setPeriod(e.target.value)} className={sel} aria-label={L('সময়', 'Period')}>
+            <option value="live">{L('রেটিং (লাইভ)', 'Rating (Live)')}</option>
             <option value="week">{L('এই সপ্তাহ', 'This week')}</option>
             <option value="month">{L('এই মাস', 'This month')}</option>
             <option value="all">{L('সব সময়', 'All time')}</option>
@@ -186,7 +274,18 @@ export default function Leaderboards() {
             ))}
           </select>
         </div>
-        {!doc || doc.key !== want ? (
+        {period === 'live' ? (
+          !liveRows ? (
+            <LoaderCircle className="mx-auto my-6 animate-spin text-[var(--text-secondary)]" />
+          ) : (
+            <>
+              <p className="mb-2 text-xs text-[var(--text-secondary)]">
+                {L(`লাইভ রেটিং বোর্ডে ${f.digits(String(filteredLive.length))} জন শিক্ষার্থী`, `${filteredLive.length} learners on the live rating board`)}
+              </p>
+              {filteredLive.length ? <DataTable cols={liveCols} rows={filteredLive} pageSize={20} csvName={`live-ratings-${scope}-${cat}`} /> : <Empty />}
+            </>
+          )
+        ) : !doc || doc.key !== want ? (
           <LoaderCircle className="mx-auto my-6 animate-spin text-[var(--text-secondary)]" />
         ) : !board ? (
           <p className="py-6 text-center text-sm text-[var(--text-secondary)]">

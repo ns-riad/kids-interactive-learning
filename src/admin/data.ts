@@ -11,6 +11,7 @@
 import { collection, deleteDoc, doc, getDoc, getDocs, limit, orderBy, query, serverTimestamp, setDoc, startAfter, updateDoc, where, writeBatch, type QueryDocumentSnapshot } from 'firebase/firestore'
 import type { Award, BoardDoc, Rating } from '../lib/analytics/boardMath'
 import { fbDb as db } from '../lib/cloud/firebase'
+import type { LiveEntry } from '../lib/rating/learner'
 import type { Feature, Features } from '../lib/site/features'
 
 // ---------- types (what the daily job writes) ----------
@@ -241,6 +242,17 @@ export async function deleteLearnerData(childId: string) {
 
 /** One leaderboard document (period and place), as the children see it. */
 export const loadBoard = (period: string, scope: string) => one<BoardDoc>(`leaderboards/${period}_${scope}`)
+
+/** All entries currently on the live rating leaderboard, ordered by rating descending. */
+export async function loadLiveRatings(): Promise<(LiveEntry & { id: string })[]> {
+  const snap = await getDocs(query(collection(db, 'live_ratings'), orderBy('rating', 'desc')))
+  return snap.docs.map((d) => ({ id: d.id, ...(d.data() as LiveEntry) }))
+}
+
+/** Removes a learner's entry directly from the live rating leaderboard (admin-only per firestore.rules). */
+export async function deleteLiveRating(childId: string) {
+  await deleteDoc(doc(db, 'live_ratings', childId))
+}
 
 /**
  * Hides a nickname from the leaderboards (or shows it again). The live leaderboard loses the entry at once (the
