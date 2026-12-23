@@ -3,6 +3,7 @@ import { useEffect } from 'react'
 import { useT } from '../i18n/useT'
 import { useProgress, useStore } from '../lib/progress/ProgressContext'
 import { getThemeMeta, THEMES } from '../lib/themes'
+import { TextSizeChoices } from './TextSize'
 
 export function ThemePicker({ onClose }: { onClose: () => void }) {
   const { lang, L } = useT()
@@ -26,7 +27,7 @@ export function ThemePicker({ onClose }: { onClose: () => void }) {
       onClick={onClose}
     >
       <div
-        className="w-full max-w-xl rounded-t-3xl bg-white p-5 shadow-2xl sm:rounded-3xl sm:p-6"
+        className="max-h-[92dvh] w-full max-w-xl overflow-y-auto rounded-t-3xl bg-white p-5 shadow-2xl sm:rounded-3xl sm:p-6"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-4 flex items-start justify-between gap-3">
@@ -89,6 +90,12 @@ export function ThemePicker({ onClose }: { onClose: () => void }) {
               </button>
             )
           })}
+        </div>
+
+        {/* Phones only: the top bar has a text size button on wider screens. */}
+        <div className="mt-5 sm:hidden">
+          <h3 className="mb-2 text-base font-extrabold">{L('লেখার মাপ', 'Text size')}</h3>
+          <TextSizeChoices />
         </div>
       </div>
     </div>

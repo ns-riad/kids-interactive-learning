@@ -217,7 +217,7 @@ function HomeTiles() {
         whileTap={scienceLocked ? undefined : { scale: 0.97 }}
         className={`home-science relative flex items-center overflow-hidden rounded-[2rem] bg-gradient-to-r from-[#d9f3e6] via-white to-white shadow-[0_6px_0_rgba(0,0,0,0.08)] ${scienceLocked ? 'cursor-not-allowed opacity-75' : ''}`}
       >
-        <span className="relative z-10 flex min-w-0 flex-1 flex-col justify-center gap-0.5 pl-4 sm:pl-5">
+        <span className="relative z-10 flex min-w-0 flex-1 flex-col justify-center gap-0.5 pr-[46%] pl-4 sm:pl-5">
           <span className="block text-xl leading-tight font-extrabold text-[#1d6346] sm:text-2xl">{L('বিজ্ঞান ল্যাব', 'Science Lab')}</span>
           <span className="home-creative-sub hidden text-sm leading-snug text-[#1d6346]/80 sm:block">{L('পরীক্ষা, বাড়িতে করি আর সিমুলেশন', 'Experiments, try at home and simulations')}</span>
         </span>
@@ -226,7 +226,7 @@ function HomeTiles() {
           alt=""
           width={512}
           height={512}
-          className={`h-full w-auto max-w-[55%] shrink-0 object-contain py-1 pr-2 ${scienceLocked ? 'opacity-55 saturate-50' : ''}`}
+          className={`pointer-events-none absolute inset-y-1 right-2 h-[calc(100%-0.5rem)] w-auto max-w-[46%] object-contain ${scienceLocked ? 'opacity-55 saturate-50' : ''}`}
         />
         {scienceLocked && (
           <span className="absolute top-3 right-3 z-10 flex size-7 items-center justify-center rounded-full bg-ink/80 text-white shadow-sm" title={L('শীঘ্রই খুলবে', 'Opening soon')}>

@@ -10,12 +10,14 @@ import { startActivity } from './lib/analytics/activity'
 import { startRating } from './lib/rating/live'
 import { startHoverEffects } from './lib/hoverEffects'
 import { applyTheme } from './lib/themes'
+import { applyTextSize } from './lib/textSize'
 import { watchNewVersion } from './lib/newVersion'
 
 // Progress lives on the device; CloudProvider copies it to a grown-up's account when they sign in.
 const store = createLocalStore()
 document.documentElement.lang = store.get().settings.uiLang
 applyTheme(store.get().settings.theme)
+applyTextSize()
 store.subscribe(() => {
   const s = store.get().settings
   document.documentElement.lang = s.uiLang

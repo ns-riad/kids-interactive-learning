@@ -195,14 +195,14 @@ function ClassShelf({
               </div>
 
               {/* Desktop category tabs */}
-              <div role="tablist" aria-label={L('বিভাগ', 'Category')} className="drop-nav mb-3 hidden flex-wrap gap-2 rounded-full sm:flex">
+              <div role="tablist" aria-label={L('বিভাগ', 'Category')} className="drop-nav mb-3 hidden flex-wrap gap-1 rounded-[1.6rem] bg-cream/70 p-1 sm:flex">
                 {(['all', ...cats] as const).map((c) => (
                   <button
                     key={c}
                     role="tab"
                     aria-selected={cat === c}
                     onClick={() => setCat(c)}
-                    className={`rounded-full px-3.5 py-1.5 text-sm font-bold whitespace-nowrap transition-colors ${cat === c ? 'bg-ink text-white shadow' : 'bg-cream/80 text-ink/75 hover:text-ink'}`}
+                    className={`rounded-full px-3.5 py-1.5 text-sm font-bold whitespace-nowrap transition-colors ${cat === c ? 'bg-ink text-white shadow' : 'text-ink/75 hover:text-ink'}`}
                   >
                     {c === 'all' ? L('সব বই', 'All books') : pick(storyCategories[c].title)}
                   </button>
@@ -276,8 +276,9 @@ function ClassShelf({
 
 /** How the spines lean: every book tips the same way, the first one's top against the left wall. */
 const LEAN = 15
-const SPINE_W = 44
-const SPINE_H = [178, 190, 170, 184]
+const SPINE_W = 48
+// Next to each other, every height step is clear (short, tall, short, tall), so a leaning row reads naturally.
+const SPINE_H = [168, 192, 166, 188]
 const rad = (LEAN * Math.PI) / 180
 
 /**
@@ -401,7 +402,7 @@ function Cubby({
       </div>
       {/* Front edge of the shelf, with the label card. */}
       <div
-        className="relative flex items-center justify-center border-t border-white/40 bg-[#d5ad79] bg-cover bg-center px-3 py-1.5 shadow-[inset_0_-2px_3px_rgba(80,44,12,0.25)]"
+        className="relative flex items-center justify-center border-t border-white/40 bg-[#d5ad79] bg-cover bg-center px-3 py-2 shadow-[inset_0_-2px_3px_rgba(80,44,12,0.25)]"
         style={oak('rgba(110,65,22,0.16)')}
       >
         <button
@@ -411,12 +412,12 @@ function Cubby({
             onLabel()
           }}
           title={labelTitle}
-          className="relative inline-flex items-center gap-1 rounded-[3px] border border-[#a98457] bg-gradient-to-b from-[#fffaf0] to-[#f1e3c8] px-6 py-0.5 text-xs font-extrabold text-[#3f2104] shadow-[0_1px_2px_rgba(60,30,8,0.45),inset_0_1px_0_rgba(255,255,255,0.9)] transition-transform hover:-translate-y-px"
+          className="relative inline-flex items-center gap-1.5 rounded-[4px] border border-[#a98457] bg-gradient-to-b from-[#fffaf0] to-[#f1e3c8] px-8 py-1 text-[0.95rem] leading-snug font-extrabold text-[#3f2104] shadow-[0_1px_2px_rgba(60,30,8,0.45),inset_0_1px_0_rgba(255,255,255,0.9)] transition-transform hover:-translate-y-px"
         >
-          <Bolt className="left-1.5" />
+          <Bolt className="left-2" />
           <span>{label}</span>
           <span className="font-bold text-[#3f2104]/60">({count})</span>
-          <Bolt className="right-1.5" />
+          <Bolt className="right-2" />
         </button>
       </div>
     </div>
@@ -427,11 +428,11 @@ function Cubby({
 function Bolt({ className }: { className: string }) {
   return (
     <span
-      className={`absolute top-1/2 size-2.5 -translate-y-1/2 rounded-full shadow-[0_1px_1px_rgba(0,0,0,0.45)] ${className}`}
+      className={`absolute top-1/2 size-3 -translate-y-1/2 rounded-full shadow-[0_1px_1px_rgba(0,0,0,0.45)] ${className}`}
       style={{ background: 'radial-gradient(circle at 35% 30%, #ffffff, #c4c4c4 45%, #7a7a7a 85%)' }}
       aria-hidden
     >
-      <span className="absolute inset-x-[2px] top-1/2 h-[1.5px] -translate-y-1/2 rotate-[35deg] rounded-full bg-[#4a4a4a]/80" />
+      <span className="absolute inset-x-[2.5px] top-1/2 h-[1.5px] -translate-y-1/2 rotate-[35deg] rounded-full bg-[#4a4a4a]/80" />
     </span>
   )
 }

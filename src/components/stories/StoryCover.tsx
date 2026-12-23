@@ -72,6 +72,7 @@ export function StorySpine({ book, width = 44, height = 176, soon = true }: { bo
   const c = storyCategories[book.category]
   const Icon = MOTIFS[book.motif]
   const title = book.lang === 'bn' ? book.title.bn : book.title.en
+  const fit = spineFit(title, width, height, book.lang)
   return (
     <span
       className="relative flex flex-col items-center justify-between overflow-hidden rounded-[3px] py-2 text-white shadow-[inset_1px_0_1px_rgba(255,255,255,0.3),inset_-1px_0_1px_rgba(0,0,0,0.25)]"
@@ -88,16 +89,32 @@ export function StorySpine({ book, width = 44, height = 176, soon = true }: { bo
         <Icon size={14} strokeWidth={2} />
       </span>
 
-      <span
-        className="my-1 flex-1 overflow-hidden px-0.5 text-center text-[0.72rem] leading-tight font-extrabold tracking-tight drop-shadow-[0_1px_1px_rgba(0,0,0,0.45)]"
-        style={{ writingMode: 'vertical-rl', textOrientation: 'mixed' }}
-      >
-        <span className="line-clamp-1">{title}</span>
+      <span className="flex min-h-0 w-full flex-1 items-center justify-center overflow-hidden px-1.5 py-2">
+        <span
+          className="text-center font-extrabold drop-shadow-[0_1px_1px_rgba(0,0,0,0.45)] [overflow-wrap:anywhere]"
+          style={{ writingMode: 'vertical-rl', textOrientation: 'sideways', fontSize: fit.size, lineHeight: 1.12, maxHeight: '100%' }}
+        >
+          {title}
+        </span>
       </span>
 
       <span className="flex w-full flex-col items-center gap-0.5 border-t border-white/20 bg-black/20 px-0.5 py-1">
-        {soon && <span className="text-[0.52rem] font-extrabold uppercase tracking-wider text-sun">{L('শীঘ্রই', 'Soon')}</span>}
+        {soon && <span className="text-[0.68rem] font-extrabold uppercase tracking-wider text-sun">{L('শীঘ্রই', 'Soon')}</span>}
       </span>
     </span>
   )
+}
+
+/**
+ * The largest title size that fits a spine, on one line or wrapped onto two. The length along the spine is its
+ * height less the two bands and some padding; across, the width less padding holds one or two lines.
+ */
+function spineFit(title: string, width: number, height: number, lang: 'bn' | 'en') {
+  const along = height - 34 - 26 - 16
+  const across = width - 12
+  const charW = lang === 'bn' ? 0.62 : 0.56 // average glyph width, in em
+  const chars = Math.max(1, [...title].length)
+  const best = [1, 2].map((lines) => Math.min(across / (lines * 1.12), (along * lines) / (chars * charW * 1.08)))
+  const size = Math.max(9, Math.min(18, Math.floor(Math.max(...best))))
+  return { size }
 }

@@ -6,6 +6,7 @@ import { useT } from '../i18n/useT'
 import { getThemeMeta } from '../lib/themes'
 import { stopSpeaking, toggleMuted, useSoundMuted } from '../lib/speech'
 import { Avatar } from './Avatar'
+import { TextSizeButton } from './TextSize'
 import { ThemePicker } from './ThemePicker'
 
 const logo = `${import.meta.env.BASE_URL}favicon.svg`
@@ -34,7 +35,7 @@ export function TopBar({ title, backTo }: { title?: string; backTo?: string }) {
 
   return (
     <>
-    <header ref={ref} data-drop-pad="5" className="drop-nav sticky top-0 z-20 flex items-center gap-1.5 bg-cream/85 px-3 py-2 backdrop-blur sm:gap-2 sm:px-6">
+    <header ref={ref} data-drop-pad="5" className="drop-nav sticky top-0 z-20 flex items-center gap-1.5 bg-cream/85 px-3 py-2 backdrop-blur [--spacing:4px] [--text-2xl:24px] [--text-3xl:30px] [--text-base:16px] [--text-lg:18px] [--text-sm:14px] [--text-xs:12px] sm:gap-2 sm:px-6">
       {nested && (
         <button
           onClick={() => {
@@ -55,7 +56,7 @@ export function TopBar({ title, backTo }: { title?: string; backTo?: string }) {
         <span className={`text-2xl font-extrabold text-tiger transition-colors group-hover:text-berry sm:text-3xl ${nested ? 'hidden md:inline' : ''}`}>{t('appName')}</span>
       </Link>
 
-      <h1 className="line-clamp-2 min-w-0 flex-1 px-1 py-1 text-center text-balance text-[clamp(.95rem,4vw,1.125rem)] leading-tight font-extrabold sm:text-3xl sm:leading-snug">{title}</h1>
+      <h1 className="line-clamp-2 min-w-0 flex-1 px-1 py-1 text-center text-balance text-[clamp(15px,4vw,18px)] leading-tight font-extrabold sm:text-3xl sm:leading-snug">{title}</h1>
 
       {profile && (
         <Link to="/profile" onClick={stopSpeaking} className="hidden shrink-0 sm:block" title={profile.name} aria-label={profile.name}>
@@ -71,6 +72,7 @@ export function TopBar({ title, backTo }: { title?: string; backTo?: string }) {
       >
         {muted ? <VolumeX size={20} /> : <Volume2 size={20} className="text-leaf-deep" />}
       </button>
+      <TextSizeButton />
       <button
         type="button"
         onClick={() => setThemesOpen(true)}
@@ -95,3 +97,4 @@ export function TopBar({ title, backTo }: { title?: string; backTo?: string }) {
     </>
   )
 }
+
