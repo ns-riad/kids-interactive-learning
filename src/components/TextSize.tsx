@@ -1,5 +1,5 @@
 import { RotateCcw } from 'lucide-react'
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useT } from '../i18n/useT'
 import { MAX_TEXT_PCT, MIN_TEXT_PCT, STEP_TEXT_PCT, setTextSize, useTextSize } from '../lib/textSize'
 
@@ -66,44 +66,16 @@ export function TextSizeChoices() {
 }
 
 /**
- * The button's mark: a letter of the site language (A / অ) with a magnifying glass over its upper right, and inside
- * the lens that part of the letter drawn larger, as a real lens would show it. The lens leans in on hover.
+ * The button's mark: a small A beside a large A on one baseline, the sign people know for text size (as on the
+ * iPhone browser's "AA" button). It means neither a grade (A+) nor search (a magnifier), and reads the same in
+ * Bangla and English. Drawn as strokes with the same weight as the other top bar icons; the large A rises a
+ * little on hover.
  */
-function TextSizeIcon({ letter }: { letter: string }) {
-  const id = useId().replace(/:/g, '')
-  const lens = { cx: 19.5, cy: 17, r: 6.2 }
-  const glyph = (
-    <text x="13.5" y="26.5" textAnchor="middle" fontSize="25" fontWeight="800" fill="currentColor" style={{ fontFamily: 'inherit' }}>
-      {letter}
-    </text>
-  )
+function TextSizeIcon() {
   return (
-    <svg viewBox="0 0 32 32" className="size-8 overflow-visible" aria-hidden>
-      <defs>
-        <clipPath id={`${id}-lens`}>
-          <circle {...lens} />
-        </clipPath>
-        <radialGradient id={`${id}-glass`} cx="35%" cy="30%" r="75%">
-          <stop offset="0%" stopColor="#ffffff" />
-          <stop offset="100%" stopColor="#e6f1fb" />
-        </radialGradient>
-        <linearGradient id={`${id}-rim`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#a9a9b6" />
-          <stop offset="100%" stopColor="#4b4b5a" />
-        </linearGradient>
-      </defs>
-      {glyph}
-      <g className="origin-[19.5px_17px] transition-transform duration-300 ease-out group-hover:scale-110">
-        {/* Handle first, so the rim sits over its end. */}
-        <line x1="24" y1="21.5" x2="28.4" y2="25.9" stroke="var(--color-tiger, #ff8a3d)" strokeWidth="3" strokeLinecap="round" />
-        <circle {...lens} fill={`url(#${id}-glass)`} />
-        <g clipPath={`url(#${id}-lens)`}>
-          <g transform={`translate(${lens.cx} ${lens.cy}) scale(1.55) translate(${-lens.cx} ${-lens.cy})`}>{glyph}</g>
-          {/* Sheen across the top of the glass. */}
-          <path d="M15.2 15.5A4.5 4.5 0 0 1 18.7 12.6" fill="none" stroke="#fff" strokeOpacity="0.9" strokeWidth="1.6" strokeLinecap="round" />
-        </g>
-        <circle {...lens} fill="none" stroke={`url(#${id}-rim)`} strokeWidth="1.7" />
-      </g>
+    <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M2.5 20 6 11l3.5 9M3.7 17h4.6" />
+      <path className="origin-[16px_20px] transition-transform duration-200 ease-out group-hover:scale-110" d="M10.8 20 16 4.5 21.2 20M12.6 15h6.8" />
     </svg>
   )
 }
@@ -128,7 +100,6 @@ export function TextSizeButton() {
     }
   }, [open])
   const label = L('লেখার মাপ', 'Text size')
-  const ch = L('অ', 'A')
   return (
     <div ref={box} className="relative hidden shrink-0 sm:block">
       <button
@@ -140,7 +111,7 @@ export function TextSizeButton() {
         title={label}
         className={`lift group relative flex h-12 w-12 items-center justify-center rounded-full shadow ${size === 1 ? 'bg-white text-ink' : 'bg-grape/10 text-grape'}`}
       >
-        <TextSizeIcon letter={ch} />
+        <TextSizeIcon />
       </button>
       {open && (
         <div role="dialog" aria-label={label} className="absolute top-full right-0 z-30 mt-2 w-64 rounded-2xl border border-ink/10 bg-white p-2 shadow-xl">
