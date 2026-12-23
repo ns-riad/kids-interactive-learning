@@ -1,6 +1,6 @@
 # Story books (গল্পসল্প): real books, a page-turning reader and a reading corner that counts
 
-Part of the [master plan](../../MASTERPLAN.md). Status: **phases 0 to 4 done** (2026-12-22): 13 real books built,
+Part of the [master plan](../../MASTERPLAN.md). Status: **phases 0 to 4 done** (2026-12-22); progress and the book review register: [stories/progress.md](stories/progress.md): 13 real books built,
 the page-turning reader with marking tools at `#/stories/<id>`, My reading at `#/stories/mine`, notes synced like
 drawings. Next: phase 5 (progress, questions, achievements) and phase 6 (the content streams, section 10). This file
 is written so that any developer or coding assistant can carry on without the original discussion. Tick section 9
@@ -227,6 +227,10 @@ from the wish lists. Kankabati was built and dropped: its old formal Bangla is t
 
 ## 10. Content workstreams (parallel agents)
 
+**Progress and review register: [stories/progress.md](stories/progress.md).** Every book goes Proposed, Reviewed,
+owner Approved, then built (owner, 2026-12-22: books are sensitive, so a few carefully reviewed books beat many).
+No book is built before the owner approves it.
+
 One agent per class. Claim a row before starting, and write your name and the date.
 
 | Stream | Class | Agent | Claimed | Status |
@@ -249,7 +253,7 @@ A stream never edits `shelf.ts` (categories), the reader code, `CREDITS.md` by h
 stream that needs a new category or finds a reader bug writes it under "Requests for the lead" in its progress
 file. Each stream finishes with one line in `docs/HISTORY.md`; the owner commits.
 
-Steps for each book: find it, record the rights evidence (source URL, author's death year, licence words), choose
+Steps for each book: propose it in the register, review it against the checklist there, wait for the owner's approval, record the rights evidence (source URL, author's death year, licence words), choose
 the rights type (section 3), add `book.json`, run `npm run story:build -- --only=<id>` and `npm run story:check`,
 read it at 390 and 1280 px, tick it in the progress file.
 

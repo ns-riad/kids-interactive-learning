@@ -29,7 +29,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { magickCmd } from './lib/pdfRender.mjs'
-import { checkBookJson, COPIED, eblChapterTitle, eblSteps, eblText, eblTidy, paginate, parseStoryText, sourceOf, tidyBlocks, wikisourceToText } from './lib/storyBook.mjs'
+import { checkBookJson, COPIED, shortDashes, eblChapterTitle, eblSteps, eblText, eblTidy, paginate, parseStoryText, sourceOf, tidyBlocks, wikisourceToText } from './lib/storyBook.mjs'
 
 const root = new URL('..', import.meta.url).pathname
 const SRC = join(root, 'books/stories')
@@ -260,11 +260,11 @@ async function buildBook(dir) {
     const textFile = join(dir, 'text.md')
     if (b.from.kind === 'wikisource' && (!existsSync(textFile) || reparse)) {
       console.log(`${id}: making text.md from Wikisource`)
-      writeFileSync(textFile, await fetchWikisource(id, b.from))
+      writeFileSync(textFile, shortDashes(await fetchWikisource(id, b.from)))
     }
     if (b.from.kind === 'ebanglalibrary' && (!existsSync(textFile) || reparse)) {
       console.log(`${id}: making text.md from eBanglaLibrary`)
-      writeFileSync(textFile, await fetchEbl(id, b))
+      writeFileSync(textFile, shortDashes(await fetchEbl(id, b)))
     }
     if (!existsSync(textFile)) throw new Error(`${id}: text.md is missing`)
     // The title is on the cover: drop it from the first page, and lines that repeat a heading.
