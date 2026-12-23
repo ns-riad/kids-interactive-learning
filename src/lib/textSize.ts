@@ -32,11 +32,13 @@ function read(): TextSize {
 
 let current: TextSize = typeof localStorage === 'undefined' ? 1 : read()
 
-/** What was previously 90% is now 100% (normal), so the slider's 75%-150% scales relative to 0.9. */
-const BASE_SCALE = 0.9
+/** At 100% (normal), fonts sit at 1.12x for comfortable desk reading without enlarging component boxes. */
+const BASE_FONT_SCALE = 1.12
 
 function apply(size: TextSize) {
-  if (typeof document !== 'undefined') document.documentElement.style.fontSize = `${Math.round(size * BASE_SCALE * 1000) / 10}%`
+  if (typeof document === 'undefined') return
+  document.documentElement.style.fontSize = ''
+  document.documentElement.style.setProperty('--font-scale', String(Math.round(size * BASE_FONT_SCALE * 1000) / 1000))
 }
 
 /** Puts the saved size on the page; call once at start. */

@@ -61,7 +61,7 @@
   .home-tiles > .home-tile { aspect-ratio: auto; }
   .home-tile { padding: 0; gap: 0; }
   .home-tile-icon { width: auto; height: calc(var(--tile) * 0.42); }
-  .home-tile-label { font-size: clamp(0.78rem, calc(var(--tile) / 8.5), 1.1rem); }
+  .home-tile-label { font-size: calc(clamp(0.78rem, calc(var(--tile) / 8.5), 1.1rem) * var(--font-scale, 1.12)); }
 
   .home-footer { margin-top: 0.75rem; padding-top: 0.5rem; }
   .home-footer-links {
@@ -84,7 +84,7 @@
   .home-books.six :is(a, .shelf-soon) { flex-direction: column; align-items: stretch; }
   .home-books.six :is(a, .shelf-soon) > span:first-child { width: 100%; }
   .home-books.six :is(a, .shelf-soon) > span:first-child img { object-fit: cover; object-position: top; }
-  .home-books.six :is(a, .shelf-soon) > span:last-child > span:first-child { font-size: 1.15rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .home-books.six :is(a, .shelf-soon) > span:last-child > span:first-child { font-size: calc(1.15rem * var(--font-scale, 1.12)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
 
 /* Laptop windows: the cover already names the book, so only the subject, the bar and the count stay below it. */
@@ -104,12 +104,12 @@
   .home-books:not(.six) :is(a, .shelf-soon) > span:last-child { min-width: 0; }
   .home-preschool a { flex-direction: row; align-items: center; }
   .home-preschool a > span:first-child { width: 3rem; height: 3.5rem; }
-  .home-preschool a > span:last-child > span:first-child { font-size: 1.125rem; }
+  .home-preschool a > span:last-child > span:first-child { font-size: calc(1.125rem * var(--font-scale, 1.12)); }
   .home-shelf, .home-tiles { margin-top: 0.75rem; }
   /* A smaller creative zone square: the picture speaks, only the name stays. */
   .home-tiles .home-creative-sub { display: none; }
-  .home-creative .home-wide-title { font-size: min(1.15rem, 13cqw); }
-  .home-science .home-wide-title { font-size: min(1.15rem, 8.5cqw); }
+  .home-creative .home-wide-title { font-size: calc(min(1.15rem, 13cqw) * var(--font-scale, 1.12)); }
+  .home-science .home-wide-title { font-size: calc(min(1.15rem, 8.5cqw) * var(--font-scale, 1.12)); }
   .home-page .home-tiles { margin-bottom: 0.5rem; }
   .home-footer { margin-top: 0.5rem; }
 }
