@@ -1,0 +1,146 @@
+# Publishes a story book from a PDF uploaded in the admin panel (#/admin/content/upload).
+# The admin panel commits source.pdf (and optional cover.<ext>) to a short-lived branch story-upload/<request>,
+# and this workflow runs `npm run story:publish`, commits the built story assets to main, and cleans up the branch.
+name: Publish a story book
+
+run-name: "Story ${{ inputs.book_id }} (${{ inputs.request }})"
+
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: 'Upload branch holding source.pdf, for example story-upload/r1234'
+        required: true
+      book_id:
+        description: 'Story book id (lowercase letters, digits, dashes)'
+        required: true
+      class_no:
+        description: 'Class number (0 = Pre-School, 1..5)'
+        required: true
+      category:
+        description: 'Story category id, e.g. aesop, folk, adventure'
+        required: true
+      title_bn:
+        description: 'Bangla title'
+        required: true
+      title_en:
+        description: 'English title'
+        required: true
+      lang:
+        description: 'Book language (bn or en)'
+        required: false
+        default: 'bn'
+      pages:
+        description: 'Optional PDF page ranges, e.g. 1-30 or 1-2,31-60'
+        required: false
+        default: ''
+      site_cover:
+        description: 'Use the site-themed default cover instead of PDF page 1'
+        type: boolean
+        default: false
+      cover_ext:
+        description: 'Uploaded cover file extension (webp, png, jpg) if provided'
+        required: false
+        default: ''
+      request:
+        description: 'Request id from the admin panel'
+        required: false
+        default: 'manual'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: story-${{ inputs.book_id }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      SOURCE: ${{ inputs.source }}
+      BOOK_ID: ${{ inputs.book_id }}
+      CLASS_NO: ${{ inputs.class_no }}
+      CATEGORY: ${{ inputs.category }}
+      TITLE_BN: ${{ inputs.title_bn }}
+      TITLE_EN: ${{ inputs.title_en }}
+      LANG_CODE: ${{ inputs.lang }}
+      PAGES: ${{ inputs.pages }}
+      SITE_COVER: ${{ inputs.site_cover }}
+      COVER_EXT: ${{ inputs.cover_ext }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Validate request
+        run: |
+          if ! [[ "$BOOK_ID" =~ ^[a-z0-9][a-z0-9-]{2,60}$ ]]; then
+            echo "::error title=Build failed::Book id must use lowercase letters, digits and dashes (got '$BOOK_ID')."
+            exit 1
+          fi
+          if ! [[ "$CLASS_NO" =~ ^[0-5]$ ]]; then
+            echo "::error title=Build failed::Class must be 0..5 (got '$CLASS_NO')."
+            exit 1
+          fi
+          if ! [[ "$SOURCE" =~ ^story-upload/[A-Za-z0-9_-]+$ ]]; then
+            echo "::error title=Build failed::Source must be an upload branch like story-upload/r1234 (got '$SOURCE')."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install tools and dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ghostscript imagemagick
+          npm ci
+
+      - name: Fetch uploaded PDF and optional cover
+        run: |
+          mkdir -p /tmp/story-upload
+          git fetch origin "$SOURCE"
+          git show "origin/${SOURCE}:source.pdf" > /tmp/story-upload/source.pdf
+          if [ -n "$COVER_EXT" ]; then
+            git show "origin/${SOURCE}:cover.${COVER_EXT}" > "/tmp/story-upload/cover.${COVER_EXT}"
+          fi
+
+      - name: Build and check story book
+        run: |
+          ARGS=(
+            "--pdf=/tmp/story-upload/source.pdf"
+            "--class=${CLASS_NO}"
+            "--category=${CATEGORY}"
+            "--id=${BOOK_ID}"
+            "--title-bn=${TITLE_BN}"
+            "--title-en=${TITLE_EN}"
+            "--lang=${LANG_CODE}"
+            "--force"
+          )
+          if [ -n "$PAGES" ]; then
+            ARGS+=("--pages=${PAGES}")
+          fi
+          if [ -n "$COVER_EXT" ]; then
+            ARGS+=("--cover=/tmp/story-upload/cover.${COVER_EXT}")
+          elif [ "$SITE_COVER" = "true" ]; then
+            ARGS+=("--site-cover")
+          fi
+          node scripts/story-publish.mjs "${ARGS[@]}"
+
+      - name: Commit and push to main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "books/stories/c${CLASS_NO}/${CATEGORY}/${BOOK_ID}" "public/stories/${BOOK_ID}" "src/content/stories/books/${BOOK_ID}.json" "src/content/stories/books/${BOOK_ID}.meta.json" CREDITS.md
+          git commit -m "Publish story book ${BOOK_ID} (${TITLE_EN})"
+          git push origin main
+
+      - name: Delete upload branch
+        if: always()
+        run: |
+          git push origin --delete "$SOURCE" || true

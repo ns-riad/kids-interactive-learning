@@ -315,7 +315,7 @@ function Reader({ bookId, data }: { bookId: string; data: StoryData }) {
       for (let i = 0; i < paras.length; i++) {
         if (gen !== readGen.current) return
         setSpeaking({ page, para: i })
-        await speak(paras[i], data.lang)
+        await speak(paras[i], data.lang, { ttsOnly: true })
       }
     }
     if (gen === readGen.current) {
@@ -344,7 +344,7 @@ function Reader({ bookId, data }: { bookId: string; data: StoryData }) {
         editing,
         setEditing,
         speaking,
-        sayWord: (w) => void speak(w.replace(/[^\p{L}\p{N}\p{M}'’-]/gu, ''), data.lang),
+        sayWord: (w) => void speak(w.replace(/[^\p{L}\p{N}\p{M}'’-]/gu, ''), data.lang, { ttsOnly: true }),
       }
     : null
 

@@ -10,6 +10,7 @@ const TOKEN_KEY = 'khelaghor-admin-github-token'
 const REPO_KEY = 'khelaghor-admin-github-repo'
 export const DEFAULT_REPO = 'ns-riad/kids-interactive-learning'
 export const WORKFLOW = 'book-pipeline.yml'
+export const STORY_WORKFLOW = 'story-upload.yml'
 export const DEPLOY_WORKFLOW = 'deploy.yml'
 export const GENERATED_DIR = 'src/content/generated'
 
@@ -239,6 +240,12 @@ export async function runFailure(runId: number): Promise<string> {
 /** The book id and request id that the book workflow puts in its run name: "Book c5-bangla (r123)". */
 export function parseRunTitle(title: string): { bookId: string; request: string } | null {
   const m = /^Book (c\d-[a-z]+) \(([^)]*)\)$/.exec(title)
+  return m ? { bookId: m[1], request: m[2] } : null
+}
+
+/** The book id and request id that the story workflow puts in its run name: "Story c0-aesop-part-1 (r123)". */
+export function parseStoryRunTitle(title: string): { bookId: string; request: string } | null {
+  const m = /^Story ([a-z0-9-]+) \(([^)]*)\)$/.exec(title)
   return m ? { bookId: m[1], request: m[2] } : null
 }
 

@@ -136,6 +136,11 @@ export type SpeakOptions = {
   /** File name (without .mp3) of a recorded clip to prefer over TTS. Defaults to textClip(text). */
   clipId?: string
   rate?: number
+  /**
+   * Text with no recorded clip (story books): skip the clip lookup and speak at once. Safari only lets a page
+   * speak straight from a tap or click; waiting for the lookup first makes it stay silent.
+   */
+  ttsOnly?: boolean
 }
 
 /** Speaks text; resolves when finished (or immediately if speech is unavailable or muted). */
@@ -145,7 +150,7 @@ export async function speak(text: string, lang: Lang, opts: SpeakOptions = {}): 
   const myGen = generation
   const clipId = opts.clipId ?? textClip(text)
 
-  {
+  if (!opts.ttsOnly) {
     const url = clipUrl(lang, clipId)
     if (await hasClip(url)) {
       if (myGen !== generation) return
@@ -170,7 +175,7 @@ export async function speak(text: string, lang: Lang, opts: SpeakOptions = {}): 
   }
 
   // While developing, name every sentence that has no recorded clip yet (scripts/generate-voices.mjs makes them).
-  if (import.meta.env.DEV) console.info(`[voice] no clip ${lang}/${clipId}: ${text}`)
+  if (import.meta.env.DEV && !opts.ttsOnly) console.info(`[voice] no clip ${lang}/${clipId}: ${text}`)
   if (!('speechSynthesis' in window)) {
     report({ lang, outcome: 'failed', detail: 'This browser has no text-to-speech' })
     return

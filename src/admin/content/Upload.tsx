@@ -2,21 +2,348 @@
  * Upload a textbook PDF: it is committed as source.pdf to a short-lived branch book-upload/<request>, the book
  * workflow is started, and its progress is shown stage by stage until the draft is ready to review.
  */
-import { ExternalLink, FileUp, FileText, TriangleAlert, Wand, X } from 'lucide-react'
+import { BookOpen, ExternalLink, FileUp, FileText, Image as ImageIcon, Library, TriangleAlert, Wand, X } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { books } from '../../content/curriculum'
+import { classNos, classTitle } from '../../content/curriculum/subjects'
+import type { ClassNo } from '../../content/curriculum/types'
 import { shelfSubjects } from '../../content/curriculum/shelf'
+import { classCategories, storyCategories, type StoryCategory } from '../../content/stories/shelf'
 import { useT } from '../../i18n/useT'
 import { toBn } from '../labels'
 import { useRepo } from './repo'
-import { commitFiles, dispatch, parseRunTitle, runFailure, runSteps, runs as listRuns, uploadBlob, type Run } from './github'
+import { commitFiles, dispatch, parseRunTitle, parseStoryRunTitle, runFailure, runSteps, runs as listRuns, STORY_WORKFLOW, uploadBlob, type Run } from './github'
 import { CLASSES, bookIdOf, guessFromFileName, newRequestId, stageOf, subjectsOf, type StageKey } from './meta'
 import { Btn, Card, ErrorNote, Stepper } from './ui'
 
 const MAX_MB = 95
 
 export default function Upload() {
+  const { L } = useT()
+  const [params, setParams] = useSearchParams()
+  const mode = params.get('kind') === 'story' ? 'story' : 'textbook'
+
+  return (
+    <div className="space-y-4">
+      <div className="inline-flex rounded-full bg-white p-1 shadow-sm ring-1 ring-[var(--border)]">
+        <button
+          type="button"
+          onClick={() => setParams({}, { replace: true })}
+          className={`flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-bold transition-colors ${mode === 'textbook' ? 'bg-[var(--series-1)] text-white' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
+        >
+          <BookOpen size={15} /> {L('পাঠ্যবই', 'Textbook')}
+        </button>
+        <button
+          type="button"
+          onClick={() => setParams({ kind: 'story' }, { replace: true })}
+          className={`flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-bold transition-colors ${mode === 'story' ? 'bg-[var(--series-1)] text-white' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
+        >
+          <Library size={15} /> {L('গল্পের বই', 'Story Book')}
+        </button>
+      </div>
+      {mode === 'story' ? <StoryUpload /> : <TextbookUpload />}
+    </div>
+  )
+}
+
+function slugifyId(raw: string): string {
+  return raw
+    .toLowerCase()
+    .replace(/\.pdf$/i, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 50)
+}
+
+function StoryUpload() {
+  const { L, pick } = useT()
+  const [file, setFile] = useState<File | null>(null)
+  const [cover, setCover] = useState<File | null>(null)
+  const [siteCover, setSiteCover] = useState(false)
+  const [classNo, setClassNo] = useState<ClassNo>(0)
+  const [category, setCategory] = useState<StoryCategory>('aesop')
+  const [bookId, setBookId] = useState('')
+  const [titleBn, setTitleBn] = useState('')
+  const [titleEn, setTitleEn] = useState('')
+  const [lang, setLang] = useState<'bn' | 'en'>('bn')
+  const [pages, setPages] = useState('')
+  const [drag, setDrag] = useState(false)
+  const [error, setError] = useState<unknown>(null)
+  const [job, setJob] = useState<{ request: string; bookId: string; stage: StageKey; failed: boolean; run: Run | null; reason?: string } | null>(null)
+  const input = useRef<HTMLInputElement>(null)
+  const coverInput = useRef<HTMLInputElement>(null)
+
+  const classCats = classCategories[classNo]
+  const otherCats = (Object.keys(storyCategories) as StoryCategory[]).filter((c) => !classCats.includes(c))
+  const tooBig = !!file && file.size > MAX_MB * 1024 * 1024
+  const validId = /^[a-z0-9][a-z0-9-]{2,60}$/.test(bookId)
+  const ready = !!file && !tooBig && validId && !!titleBn.trim() && !!titleEn.trim() && !job
+
+  const pickPdf = (f: File | undefined) => {
+    if (!f) return
+    if (!/\.pdf$/i.test(f.name) && f.type !== 'application/pdf') return setError(new Error(L('শুধু পিডিএফ ফাইল দেওয়া যাবে।', 'Only PDF files can be uploaded.')))
+    setError(null)
+    setFile(f)
+    if (!bookId) {
+      const slug = slugifyId(f.name)
+      if (slug) setBookId(`c${classNo}-${slug}`)
+    }
+    if (!titleEn) setTitleEn(f.name.replace(/\.pdf$/i, '').replace(/[-_]+/g, ' ').trim())
+  }
+
+  const start = async () => {
+    if (!file || !ready) return
+    const request = newRequestId()
+    setError(null)
+    setJob({ request, bookId, stage: 'upload', failed: false, run: null })
+    try {
+      const changes: Parameters<typeof commitFiles>[1] = [{ path: 'source.pdf', sha: await uploadBlob(file) }]
+      let coverExt = ''
+      if (cover) {
+        const ext = (cover.name.split('.').pop() || 'jpg').toLowerCase()
+        coverExt = ext === 'jpeg' ? 'jpg' : ext
+        changes.push({ path: `cover.${coverExt}`, sha: await uploadBlob(cover) })
+      }
+      const branch = `story-upload/${request}`
+      await commitFiles(branch, changes, `Upload story PDF ${file.name} for ${bookId}`, { create: true })
+      await dispatch(
+        {
+          source: branch,
+          book_id: bookId,
+          class_no: String(classNo),
+          category,
+          title_bn: titleBn.trim(),
+          title_en: titleEn.trim(),
+          lang,
+          pages: pages.trim(),
+          site_cover: !cover && siteCover,
+          cover_ext: coverExt,
+          request,
+        },
+        STORY_WORKFLOW,
+      )
+      setJob((j) => j && { ...j, stage: 'queue' })
+    } catch (e) {
+      setError(e)
+      setJob(null)
+    }
+  }
+
+  const active = !!job && job.stage !== 'upload' && job.run?.status !== 'completed'
+  const request = job?.request
+  const runId = job?.run?.id
+  useEffect(() => {
+    if (!active) return
+    let live = true
+    const look = async () => {
+      try {
+        const all = await listRuns(STORY_WORKFLOW)
+        const run = runId ? all.find((r) => r.id === runId) : all.find((r) => parseStoryRunTitle(r.display_title)?.request === request)
+        if (!live || !run) return
+        const steps = await runSteps(run.id).catch(() => [])
+        if (!live) return
+        const s = stageOf(run, steps)
+        setJob((j) => j && { ...j, run, stage: s.stage, failed: s.failed })
+        if (run.status === 'completed' && s.failed) {
+          const reason = await runFailure(run.id).catch(() => '')
+          if (live && reason) setJob((j) => j && { ...j, reason })
+        }
+      } catch (e) {
+        if (live) setError(e)
+      }
+    }
+    void look()
+    const t = setInterval(look, 6000)
+    return () => {
+      live = false
+      clearInterval(t)
+    }
+  }, [active, request, runId])
+
+  return (
+    <div className="grid gap-4 lg:grid-cols-[1fr_20rem]">
+      <div className="flex flex-col gap-4">
+        <Card title={L('পিডিএফ থেকে গল্পের বই প্রকাশ', 'Publish a Story Book from PDF')}>
+          <ErrorNote error={error} />
+          <div
+            role="button"
+            tabIndex={0}
+            onClick={() => input.current?.click()}
+            onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && input.current?.click()}
+            onDragOver={(e) => {
+              e.preventDefault()
+              setDrag(true)
+            }}
+            onDragLeave={() => setDrag(false)}
+            onDrop={(e) => {
+              e.preventDefault()
+              setDrag(false)
+              pickPdf(e.dataTransfer.files[0])
+            }}
+            className={`mb-4 flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed p-6 text-center transition-colors ${drag ? 'border-[var(--series-1)] bg-[var(--seq-100)]' : 'border-[var(--border)] hover:border-[var(--seq-300)] hover:bg-[var(--page-plane)]'}`}
+          >
+            <input ref={input} type="file" accept="application/pdf,.pdf" className="hidden" onChange={(e) => pickPdf(e.target.files?.[0])} />
+            {file ? (
+              <>
+                <FileText size={28} className="text-[var(--series-1)]" />
+                <span className="font-medium break-all">{file.name}</span>
+                <span className="num text-xs text-[var(--text-secondary)]">{(file.size / 1024 / 1024).toFixed(1)} MB</span>
+                {!job && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      setFile(null)
+                    }}
+                    className="inline-flex items-center gap-1 text-xs text-[var(--text-secondary)] hover:text-[var(--bad-text)]"
+                  >
+                    <X size={12} /> {L('অন্য ফাইল', 'Choose another')}
+                  </button>
+                )}
+              </>
+            ) : (
+              <>
+                <FileUp size={28} className="text-[var(--series-1)]" />
+                <span className="font-medium">{L('গল্পের বইয়ের পিডিএফ এখানে দিন', 'Drop story book PDF here, or click to browse')}</span>
+                <span className="text-xs text-[var(--text-secondary)]">{L(`সর্বোচ্চ ${toBn(MAX_MB)} এমবি`, `Up to ${MAX_MB} MB`)}</span>
+              </>
+            )}
+          </div>
+          {tooBig && <p className="mb-3 text-sm text-[var(--bad-text)]">{L('ফাইলটি ৯৫ এমবির বেশি।', 'File exceeds 95 MB upload limit.')}</p>}
+
+          <div className="grid gap-3 sm:grid-cols-3">
+            <Field label={L('শ্রেণি', 'Class')}>
+              <select
+                value={classNo}
+                disabled={!!job}
+                onChange={(e) => {
+                  const next = Number(e.target.value) as ClassNo
+                  setClassNo(next)
+                  if (!classCategories[next].includes(category)) setCategory(classCategories[next][0])
+                }}
+                className={selectCls}
+              >
+                {classNos.map((c) => (
+                  <option key={c} value={c}>
+                    {pick(classTitle(c))}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label={L('বিভাগ / ধরন', 'Category / Genre')}>
+              <select value={category} disabled={!!job} onChange={(e) => setCategory(e.target.value as StoryCategory)} className={selectCls}>
+                <optgroup label={pick(classTitle(classNo))}>
+                  {classCats.map((c) => (
+                    <option key={c} value={c}>
+                      {pick(storyCategories[c].title)}
+                    </option>
+                  ))}
+                </optgroup>
+                {otherCats.length > 0 && (
+                  <optgroup label={L('অন্যান্য বিভাগ', 'Other categories')}>
+                    {otherCats.map((c) => (
+                      <option key={c} value={c}>
+                        {pick(storyCategories[c].title)}
+                      </option>
+                    ))}
+                  </optgroup>
+                )}
+              </select>
+            </Field>
+            <Field label={L('ভাষা', 'Language')}>
+              <select value={lang} disabled={!!job} onChange={(e) => setLang(e.target.value as 'bn' | 'en')} className={selectCls}>
+                <option value="bn">বাংলা (bn)</option>
+                <option value="en">English (en)</option>
+              </select>
+            </Field>
+          </div>
+
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <Field label={L('বাংলা নাম', 'Bangla title')}>
+              <input value={titleBn} disabled={!!job} onChange={(e) => setTitleBn(e.target.value)} placeholder="যেমন: ঈশপের গল্প (পর্ব ১)" className={selectCls} />
+            </Field>
+            <Field label={L('ইংরেজি নাম', 'English title')}>
+              <input value={titleEn} disabled={!!job} onChange={(e) => setTitleEn(e.target.value)} placeholder="e.g. Aesop's Fable Part 1" className={selectCls} />
+            </Field>
+          </div>
+
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <Field label={L('বই আইডি (স্লাগ)', 'Book ID (slug)')}>
+              <input
+                value={bookId}
+                disabled={!!job}
+                onChange={(e) => setBookId(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))}
+                placeholder={`c${classNo}-my-story`}
+                className={selectCls}
+              />
+            </Field>
+            <Field label={L('পৃষ্ঠার সীমা (ঐচ্ছিক)', 'Page ranges (optional)')}>
+              <input value={pages} disabled={!!job} onChange={(e) => setPages(e.target.value)} placeholder="e.g. 1-30 or 1-2,31-60" className={selectCls} />
+            </Field>
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--page-plane)] p-3">
+            <input ref={coverInput} type="file" accept="image/webp,image/png,image/jpeg,.webp,.png,.jpg,.jpeg" className="hidden" onChange={(e) => setCover(e.target.files?.[0] ?? null)} />
+            <Btn type="button" onClick={() => coverInput.current?.click()} disabled={!!job}>
+              <ImageIcon size={15} /> {cover ? cover.name : L('কভার ছবি (ঐচ্ছিক)', 'Custom cover image (optional)')}
+            </Btn>
+            {cover && !job && (
+              <button type="button" onClick={() => setCover(null)} className="text-xs font-bold text-[var(--bad-text)] hover:underline">
+                {L('বাদ দিন', 'Remove')}
+              </button>
+            )}
+            {!cover && (
+              <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-[var(--text-secondary)]">
+                <input type="checkbox" checked={siteCover} disabled={!!job} onChange={(e) => setSiteCover(e.target.checked)} className="accent-[var(--series-1)]" />
+                {L('পিডিএফের ১ম পাতার বদলে সাইটের থিম কভার ব্যবহার করুন', 'Use default site-theme cover instead of PDF page 1')}
+              </label>
+            )}
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <Btn tone="primary" disabled={!ready} onClick={() => void start()}>
+              <FileUp size={15} /> {L('গল্পের বই প্রকাশ করুন', 'Publish Story Book')}
+            </Btn>
+            {job?.run && (
+              <a href={job.run.html_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs text-[var(--link)] hover:underline">
+                {L('গিটহাব অ্যাকশন দেখুন', 'View GitHub Action run')} <ExternalLink size={12} />
+              </a>
+            )}
+          </div>
+        </Card>
+
+        {job && (
+          <Card title={L('প্রকাশের অবস্থা', 'Publishing progress')}>
+            <Stepper stage={job.stage} failed={job.failed} />
+            {job.failed && (
+              <div className="mt-3 rounded-lg bg-[var(--bad-bg)] p-3 text-sm text-[var(--bad-text)]">
+                <p className="font-semibold">{L('প্রকাশ করা যায়নি', 'Publishing failed')}</p>
+                {job.reason && <p className="mt-1 whitespace-pre-wrap">{job.reason}</p>}
+              </div>
+            )}
+            {job.stage === 'done' && !job.failed && (
+              <div className="mt-3 flex flex-wrap items-center gap-3 rounded-lg bg-[var(--good-bg)] p-3 text-sm text-[var(--good-text)]">
+                <span>{L('গল্পের বইটি সাইটে যোগ হয়েছে! ডিপ্লয় শেষ হলেই পড়া যাবে।', 'Story book committed to main! It will be live once GitHub Pages finishes deploying.')}</span>
+                <Btn onClick={() => setJob(null)}>{L('আরেকটি বই দিন', 'Upload another')}</Btn>
+              </div>
+            )}
+          </Card>
+        )}
+      </div>
+
+      <Card title={L('কীভাবে কাজ করে', 'How Story Publish works')}>
+        <ol className="list-decimal space-y-2 pl-4 text-sm text-[var(--text-secondary)]">
+          <li>{L('শ্রেণি, বিভাগ, নাম ও পিডিএফ বেছে নিন।', 'Pick class, category/genre, titles, and the PDF.')}</li>
+          <li>{L('কভার ছবি না দিলে পিডিএফের প্রথম পাতা বা সাইটের থিম কভার ব্যবহার হবে।', 'Without a custom cover, PDF page 1 or the site-theme cover is used.')}</li>
+          <li>{L('গিটহাব অ্যাকশন পিডিএফ থেকে ওয়েব-রেডি পাতা তৈরি করে সরাসরি সাইটে প্রকাশ করবে।', 'GitHub Actions converts the PDF to WebP pages and publishes straight to the site.')}</li>
+        </ol>
+      </Card>
+    </div>
+  )
+}
+
+function TextbookUpload() {
   const { L } = useT()
   const repo = useRepo()
   const [params] = useSearchParams()

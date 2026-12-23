@@ -16,6 +16,7 @@ import { CATEGORIES, CLASSES, MOTIFS } from './lib/storyBook.mjs'
 
 const root = new URL('..', import.meta.url).pathname
 const STORIES = join(root, 'books/stories')
+const OUT_DATA = join(root, 'src/content/stories/books')
 const args = process.argv.slice(2)
 const arg = (name) => args.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3)
 const has = (name) => args.includes(`--${name}`)
@@ -139,6 +140,7 @@ if (cliPdf) {
         if (!bookEnt.isDirectory()) continue
         const bookDir = join(catDir, bookEnt.name)
         const id = bookEnt.name
+        const alreadyBuilt = existsSync(join(OUT_DATA, `${id}.meta.json`))
         if (!existsSync(join(bookDir, 'book.json'))) {
           const pdfFile = readdirSync(bookDir).find((f) => f.toLowerCase().endsWith('.pdf'))
           if (!pdfFile) continue
@@ -156,16 +158,18 @@ if (cliPdf) {
             titleBn: id.replace(/[-_]+/g, ' '),
             siteCover: !coverImg,
           })
+          builtIds.push(id)
+        } else if (!alreadyBuilt || has('all') || has('force')) {
+          builtIds.push(id)
         }
-        builtIds.push(id)
       }
     }
   }
 }
 
 if (!builtIds.length && !has('all')) {
-  console.log('No new PDF folders found under books/stories/c0..c5/<category>/.')
-  console.log('Run with --all to rebuild all books, or pass --pdf=... --class=... --category=...')
+  console.log('All story books under books/stories/c0..c5/ are already built.')
+  console.log('Pass --all or --force to rebuild existing books, or --pdf=... --class=... --category=... to add a new PDF.')
   process.exit(0)
 }
 

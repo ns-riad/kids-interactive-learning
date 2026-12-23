@@ -43,7 +43,7 @@ You can publish any PDF in **one command** using `npm run story:publish`:
    ```bash
    npm run story:publish
    ```
-   This automatically creates `book.json` (if missing), converts the PDF pages into WebP images under `public/stories/<id>/`, generates `src/content/stories/books/<id>.json` and `<id>.meta.json`, updates `CREDITS.md`, and runs `npm run story:check`.
+   This automatically creates `book.json` (if missing) for **newly added / unbuilt** books, converts the PDF pages into WebP images under `public/stories/<id>/`, generates `src/content/stories/books/<id>.json` and `<id>.meta.json`, updates `CREDITS.md`, and runs `npm run story:check`. Already-built books are skipped automatically unless you pass `--all` or `--force`.
 
 ### Option B: Publish Directly from Any PDF Path via CLI
 Run this command from the **project root directory** (where `package.json` is located):
