@@ -285,8 +285,9 @@ function ClassShelf({
 /** How the spines lean: every book tips the same way, the first one's top against the left wall. */
 const LEAN = 15
 const SPINE_W = 48
-// Next to each other, every height step is clear (short, tall, short, tall), so a leaning row reads naturally.
-const SPINE_H = [168, 192, 166, 188]
+// Each book stands a step lower than the one it leans on: the tallest against the wall, then shorter and shorter,
+// so the row reads as a natural slope.
+const SPINE_H = [194, 180, 166, 152]
 const rad = (LEAN * Math.PI) / 180
 
 /**
