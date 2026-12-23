@@ -139,7 +139,16 @@ Name on the site: **গল্পসল্প** / **Story books**. Home: the Crea
   scan page, credit page, back cover), `MarkLayer.tsx`, `Toolbar.tsx`, `tools.ts`, `reader.css`.
 - Two pages from a 900 px wide stage, one below; switch, zoom (1 to 2x), full screen, paper white, sepia or night,
   text size, page slider with a peek, Contents for chaptered books, bookmark ribbon, read aloud by paragraph
-  (device voice), tap a word to hear it, arrows and keys, and it opens where the learner left off.
+  (recorded natural voice where the book has clips, else the device voice), tap a word to hear it, arrows and keys, and it opens where the learner left off.
+- Read-aloud voice (2026-12-23): `npm run story:voices` records each paragraph of the text books with free
+  Microsoft Edge Neural TTS (`bn-BD-NabanitaNeural` at -15%, `en-US-JennyNeural` at -20%, the same voices as
+  [voice.md](voice.md)) into `public/stories/<id>/audio/<textClip>.mp3` plus `audio/index.json`. Default classes
+  0 to 2 (`--classes=`, `--only=`, `--force`); about 3 KB a word, so Pre-School to Class 2 is 11 MB. The long
+  Class 3 to 5 books (about 160,000 words, about 500 MB) keep the device voice until the owner decides. Rerun the
+  script after a book's text changes: unlisted paragraphs fall back to the device voice. The reader loads the list
+  when the book opens and plays a clip through one shared audio element with no lookup first, because Safari stays
+  silent when speech or audio starts after a wait; the device voice is only cancelled when something is speaking
+  (Safari drops an utterance spoken straight after `cancel()`).
 - Page sound: `playPageTurn()` in `src/lib/sfx.ts` plays the recording `public/stories/page-turn.mp3` (supplied by
   the owner), a little faster or slower each time; loaded when the reader opens, silent when sound is off.
 - A full cubby on the shelf shrinks its leaning row to fit, so no book is cut off by the wall.

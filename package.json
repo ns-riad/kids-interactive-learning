@@ -16,6 +16,7 @@
     "story:build": "node scripts/story-build.mjs",
     "story:publish": "node scripts/story-publish.mjs",
     "story:check": "node --import ./scripts/ts-resolve.mjs scripts/story-check.mjs",
+    "story:voices": "node scripts/story-voices.mjs",
     "book:check": "node --import ./scripts/ts-resolve.mjs scripts/book-check.mjs",
     "test": "vitest run",
     "test:rules": "npx -y firebase-tools@13.35.1 emulators:exec --only firestore --project demo-khelaghor \"vitest run tests/rules\"",

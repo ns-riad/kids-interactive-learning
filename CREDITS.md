@@ -15,7 +15,8 @@
   "আমাদের ছোটো নদী" by Rabindranath Tagore (public domain).
 - **Mascot "Baghu" the tiger cub, app icon:** original artwork made for this project.
 - **Voices:** generated with [ElevenLabs](https://elevenlabs.io) text to speech (free plan, non-commercial,
-  attribution required). Recorded human clips may replace any of them.
+  attribution required), and with Microsoft Edge neural text to speech (bn-BD-NabanitaNeural, en-US-JennyNeural)
+  for the other Bangla clips and the story books read aloud. Recorded human clips may replace any of them.
 - **Sound effects:** generated in the browser with the Web Audio API (no audio files).
 - **Maths formulas (live quiz):** [KaTeX](https://katex.org), MIT License; its fonts, SIL Open Font License 1.1.
 <!-- story-books:start -->

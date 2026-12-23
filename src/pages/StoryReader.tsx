@@ -27,6 +27,7 @@ import { useFullscreen } from '../lib/fullscreen'
 import { useProgress } from '../lib/progress/ProgressContext'
 import { playPageTurn, preloadPageTurn } from '../lib/sfx'
 import { isMuted, speak, stopSpeaking } from '../lib/speech'
+import { textClip } from '../lib/clipId'
 import { loadStory, storyAsset } from '../lib/stories/load'
 import { emptyNotes, loadNotes, notesKey, saveNotes, type Mark, type StoryNotes } from '../lib/stories/notes'
 
@@ -301,6 +302,24 @@ function Reader({ bookId, data }: { bookId: string; data: StoryData }) {
 
   // Reading aloud: every paragraph of the pages in view, one after another; stops when the page turns.
   const readGen = useRef(0)
+  // Paragraphs recorded with a natural voice (`npm run story:voices`): stories/<id>/audio/index.json lists them.
+  // Loaded when the book opens, so a click can play the clip at once (Safari needs that).
+  const [voiced, setVoiced] = useState<Set<string>>(() => new Set())
+  useEffect(() => {
+    let live = true
+    fetch(`${import.meta.env.BASE_URL}stories/${data.id}/audio/index.json`)
+      .then((r) => (r.ok && (r.headers.get('content-type') ?? '').includes('json') ? r.json() : []))
+      .then((names: string[]) => live && setVoiced(new Set(names)))
+      .catch(() => {})
+    return () => {
+      live = false
+    }
+  }, [data.id])
+  const sayPara = (text: string) => {
+    const name = textClip(text)
+    const src = voiced.has(name) ? `${import.meta.env.BASE_URL}stories/${data.id}/audio/${name}.mp3` : undefined
+    return speak(text, data.lang, src ? { src } : { ttsOnly: true })
+  }
   const stopReading = useCallback(() => {
     readGen.current++
     stopSpeaking()
@@ -315,7 +334,7 @@ function Reader({ bookId, data }: { bookId: string; data: StoryData }) {
       for (let i = 0; i < paras.length; i++) {
         if (gen !== readGen.current) return
         setSpeaking({ page, para: i })
-        await speak(paras[i], data.lang, { ttsOnly: true })
+        await sayPara(paras[i])
       }
     }
     if (gen === readGen.current) {

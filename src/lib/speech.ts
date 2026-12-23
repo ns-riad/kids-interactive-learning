@@ -129,7 +129,9 @@ export function stopSpeaking() {
   generation++
   current?.pause()
   current = null
-  if ('speechSynthesis' in window) speechSynthesis.cancel()
+  // Only when something is queued: Safari silently skips an utterance spoken straight after cancel(), so a
+  // cancel before every sentence left reading aloud quiet on a Mac while the highlight still moved on.
+  if ('speechSynthesis' in window && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel()
 }
 
 export type SpeakOptions = {
@@ -141,7 +143,15 @@ export type SpeakOptions = {
    * speak straight from a tap or click; waiting for the lookup first makes it stay silent.
    */
   ttsOnly?: boolean
+  /**
+   * A recorded clip known to exist (story books list theirs): played at once, with no lookup, through one shared
+   * audio element. Safari lets an element that has played after a click play again later, so a whole page can be
+   * read one paragraph after another. Falls back to text-to-speech if the file fails.
+   */
+  src?: string
 }
+
+let player: HTMLAudioElement | null = null
 
 /** Speaks text; resolves when finished (or immediately if speech is unavailable or muted). */
 export async function speak(text: string, lang: Lang, opts: SpeakOptions = {}): Promise<void> {
@@ -150,7 +160,21 @@ export async function speak(text: string, lang: Lang, opts: SpeakOptions = {}): 
   const myGen = generation
   const clipId = opts.clipId ?? textClip(text)
 
-  if (!opts.ttsOnly) {
+  if (opts.src) {
+    const a = (player ??= new Audio())
+    current = a
+    const played = await new Promise<boolean>((resolve) => {
+      a.onended = () => resolve(true)
+      a.onerror = () => resolve(false)
+      a.src = opts.src!
+      a.play().catch((e: unknown) => resolve(e instanceof DOMException && e.name === 'AbortError'))
+    })
+    if (myGen !== generation) return
+    if (played) {
+      report({ lang, outcome: 'clip', detail: opts.src })
+      return
+    }
+  } else if (!opts.ttsOnly) {
     const url = clipUrl(lang, clipId)
     if (await hasClip(url)) {
       if (myGen !== generation) return
@@ -175,7 +199,7 @@ export async function speak(text: string, lang: Lang, opts: SpeakOptions = {}): 
   }
 
   // While developing, name every sentence that has no recorded clip yet (scripts/generate-voices.mjs makes them).
-  if (import.meta.env.DEV && !opts.ttsOnly) console.info(`[voice] no clip ${lang}/${clipId}: ${text}`)
+  if (import.meta.env.DEV && !opts.ttsOnly && !opts.src) console.info(`[voice] no clip ${lang}/${clipId}: ${text}`)
   if (!('speechSynthesis' in window)) {
     report({ lang, outcome: 'failed', detail: 'This browser has no text-to-speech' })
     return
