@@ -1,0 +1,29 @@
+{
+  "id": "fun-pagla-dashu",
+  "title": {
+    "bn": "পাগলা দাশু",
+    "en": "Pagla Dashu"
+  },
+  "author": {
+    "bn": "সুকুমার রায়",
+    "en": "Sukumar Ray"
+  },
+  "authorDied": 1923,
+  "category": "funny",
+  "classes": [
+    3
+  ],
+  "lang": "bn",
+  "motif": "book",
+  "level": 3,
+  "rights": "public-domain",
+  "licence": "Public domain",
+  "edition": "From Sukumar Ray's school stories (1940 collection of stories written before 1923)",
+  "evidence": "Sukumar Ray wrote the Pagla Dashu stories for Sandesh before his death in 1923.",
+  "changed": "Split into pages for reading on screen.",
+  "from": {
+    "kind": "wikisource",
+    "lang": "bn",
+    "page": "সুকুমার রায় সমগ্র রচনাবলী (দ্বিতীয় খণ্ড)/ইস্কুলের গল্প/পাগলা দাশু"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "id": "c0-hasi-khushi",
+  "title": {
+    "bn": "হাসিখুশি",
+    "en": "Hasikhushi"
+  },
+  "author": {
+    "bn": "যোগীন্দ্রনাথ সরকার",
+    "en": "Jogindranath Sarkar"
+  },
+  "authorDied": 1937,
+  "category": "rhymes",
+  "classes": [
+    0,
+    1
+  ],
+  "lang": "bn",
+  "motif": "sun",
+  "level": 0,
+  "rights": "public-domain",
+  "licence": "Public domain",
+  "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "edition": "Hasikhushi, part 1 (first printed 1897), from a later reprint scanned for Internet Archive",
+  "evidence": "Jogindranath Sarkar wrote Hasikhushi in 1897 and died in 1937; Internet Archive marks the item with the Public Domain Mark 1.0. The scan is a later reprint whose illustrator is not named: the owner should confirm the pictures before wide sharing.",
+  "changed": "Only the printed pages (PDF pages 5 to 36); blank end papers left out.",
+  "from": {
+    "kind": "ia",
+    "id": "hasi-khusi-1st",
+    "file": "Hasi Khusi 1st.pdf",
+    "pages": [
+      5,
+      36
+    ]
+  }
+}

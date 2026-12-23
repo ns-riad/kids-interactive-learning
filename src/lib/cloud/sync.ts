@@ -7,6 +7,8 @@
  * learners are read from the account and merged in.
  */
 import { DRAWING_CHANGED, DRAWINGS_ARRIVED, drawingMeta, forgetKidDrawings, listDrawings, loadDrawing, markSynced, takeFromCloud } from '../drawings'
+import { forgetKidNotes, listNotes, loadNotes, markNotesSynced, notesMeta, STORY_NOTES_ARRIVED, STORY_NOTES_CHANGED, takeNotesFromCloud, type StoryNotes } from '../stories/notes'
+import { simplify } from '../stories/geometry'
 import { clearCards, loadCards, storeCards, type CustomCard } from '../customCards'
 import type { KidProgress, Profile, ProgressStore } from '../progress/ProgressStore'
 import type * as FB from './firebase'
@@ -35,11 +37,13 @@ export type CloudMeta = {
   synced: Record<string, string>
   /** Server time of the newest drawing read from the account, per learner. */
   drawingsSeen: Record<string, number>
+  /** The same for story book notes. */
+  notesSeen: Record<string, number>
   /** Word cards: the child through which this grown-up may read each other grown-up's cards. */
   cardLinks: Record<string, string>
 }
 
-const emptyMeta = (): CloudMeta => ({ wanted: false, uid: null, link: {}, owner: {}, classCodes: {}, synced: {}, drawingsSeen: {}, cardLinks: {} })
+const emptyMeta = (): CloudMeta => ({ wanted: false, uid: null, link: {}, owner: {}, classCodes: {}, synced: {}, drawingsSeen: {}, notesSeen: {}, cardLinks: {} })
 
 export function loadMeta(): CloudMeta {
   try {
@@ -147,6 +151,51 @@ export function createSync(store: ProgressStore, fb: typeof FB, uid: string, onS
     delete meta.classCodes[id]
     delete meta.synced[id]
     delete meta.drawingsSeen[id]
+    delete meta.notesSeen[id]
+  }
+
+  /** Brings story book notes from the account, then saves the ones changed on this device (as syncDrawings). */
+  async function syncNotes() {
+    const kids = store
+      .get()
+      .profiles.map((p) => p.id)
+      .filter((id) => meta.link[id] === uid)
+    let arrived = false
+    for (const kid of kids) {
+      const local = notesMeta()
+      const remote = await fb.storyNotesSince(kid, meta.notesSeen[kid] ?? 0)
+      let seen = meta.notesSeen[kid] ?? 0
+      for (const r of remote) {
+        const key = `${kid}:${r.bookId}`
+        if ((local[key]?.at ?? 0) < r.at) {
+          let notes: StoryNotes | null = null
+          try {
+            notes = r.data ? (JSON.parse(r.data) as StoryNotes) : null
+          } catch {
+            continue
+          }
+          await takeNotesFromCloud(key, notes, r.at)
+          arrived = true
+        }
+        seen = Math.max(seen, r.saved)
+      }
+      meta.notesSeen[kid] = seen
+      saveMeta(meta)
+
+      const after = notesMeta()
+      const keys = new Set(Object.keys(after).filter((k) => k.startsWith(kid + ':')))
+      for (const n of await listNotes(kid)) if (!after[n.key]) keys.add(n.key)
+      for (const key of keys) {
+        const e = after[key] ?? { at: 1 }
+        if (e.synced === e.at) continue
+        const bookId = key.slice(kid.length + 1)
+        const notes = e.gone ? null : await loadNotes(key)
+        await fb.putStoryNotes(kid, bookId, e.at, notes ? notesForCloud(notes) : null)
+        if (!after[key]) await takeNotesFromCloud(key, notes, e.at)
+        else markNotesSynced(key, e.at)
+      }
+    }
+    if (arrived) window.dispatchEvent(new Event(STORY_NOTES_ARRIVED))
   }
 
   /** Brings drawings from the account, then saves the ones changed on this device. */
@@ -250,6 +299,7 @@ export function createSync(store: ProgressStore, fb: typeof FB, uid: string, onS
     store.applyCloud(upsert, remove)
     await push()
     await syncDrawings()
+    await syncNotes()
     await syncCards(remote)
   }
 
@@ -282,6 +332,11 @@ export function createSync(store: ProgressStore, fb: typeof FB, uid: string, onS
         drawingTimer = undefined
         void queue(syncDrawings)
       }
+      if (notesTimer !== undefined) {
+        window.clearTimeout(notesTimer)
+        notesTimer = undefined
+        void queue(syncNotes)
+      }
     } else if (Date.now() - lastPull > PULL_GAP) void queue(pull)
   }
   document.addEventListener('visibilitychange', onVisible)
@@ -296,6 +351,16 @@ export function createSync(store: ProgressStore, fb: typeof FB, uid: string, onS
   }
   window.addEventListener(DRAWING_CHANGED, onDrawing)
 
+  let notesTimer: number | undefined
+  const onNotes = () => {
+    window.clearTimeout(notesTimer)
+    notesTimer = window.setTimeout(() => {
+      notesTimer = undefined
+      void queue(syncNotes)
+    }, DRAWING_DELAY)
+  }
+  window.addEventListener(STORY_NOTES_CHANGED, onNotes)
+
   void queue(pull)
 
   return {
@@ -307,9 +372,11 @@ export function createSync(store: ProgressStore, fb: typeof FB, uid: string, onS
     flush: () => {
       window.clearTimeout(timer)
       window.clearTimeout(drawingTimer)
+      window.clearTimeout(notesTimer)
       return queue(async () => {
         await push()
         await syncDrawings()
+        await syncNotes()
       })
     },
     meta: () => meta,
@@ -322,6 +389,8 @@ export function createSync(store: ProgressStore, fb: typeof FB, uid: string, onS
       unsubscribe()
       document.removeEventListener('visibilitychange', onVisible)
       window.removeEventListener(DRAWING_CHANGED, onDrawing)
+      window.clearTimeout(notesTimer)
+      window.removeEventListener(STORY_NOTES_CHANGED, onNotes)
     },
   }
 }
@@ -335,16 +404,16 @@ export type SyncEngine = ReturnType<typeof createSync>
 export function afterSignOut(store: ProgressStore, uid: string, removeOwn: boolean) {
   const meta = loadMeta()
   const data = store.get()
-  const remove = data.profiles
-    .filter((p) => meta.link[p.id] === uid && (removeOwn || meta.owner[p.id] !== uid))
-    .map((p) => p.id)
+  const remove = data.profiles.filter((p) => meta.link[p.id] === uid && (removeOwn || meta.owner[p.id] !== uid)).map((p) => p.id)
   for (const id of remove) {
     delete meta.link[id]
     delete meta.owner[id]
     delete meta.classCodes[id]
     delete meta.synced[id]
     delete meta.drawingsSeen[id]
+    delete meta.notesSeen[id]
     void forgetKidDrawings(id)
+    void forgetKidNotes(id)
   }
   meta.uid = null
   meta.wanted = false
@@ -368,4 +437,18 @@ async function forCloud(png: Blob): Promise<Uint8Array> {
     }
   }
   return new Uint8Array(await blob.arrayBuffer())
+}
+
+/** Firestore documents hold at most 1 MiB: past this, pen lines are thinned until the notes fit. */
+const MAX_NOTES_CHARS = 700_000
+
+/** A learner's notes as JSON small enough for one Firestore document. */
+export function notesForCloud(n: StoryNotes): string {
+  let json = JSON.stringify(n)
+  for (let eps = 0.003; json.length > MAX_NOTES_CHARS && eps < 0.05; eps *= 2) {
+    const pages: StoryNotes['pages'] = {}
+    for (const [p, marks] of Object.entries(n.pages)) pages[Number(p)] = marks.map((m) => (m.t === 'ink' ? { ...m, pts: simplify(m.pts, eps, 0.7) } : m))
+    json = JSON.stringify({ ...n, pages })
+  }
+  return json
 }

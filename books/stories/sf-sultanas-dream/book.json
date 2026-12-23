@@ -1,0 +1,30 @@
+{
+  "id": "sf-sultanas-dream",
+  "title": {
+    "bn": "সুলতানার স্বপ্ন",
+    "en": "Sultana’s Dream"
+  },
+  "author": {
+    "bn": "বেগম রোকেয়া",
+    "en": "Begum Rokeya"
+  },
+  "authorDied": 1932,
+  "category": "scifi",
+  "classes": [
+    4,
+    5
+  ],
+  "lang": "en",
+  "motif": "rocket",
+  "level": 4,
+  "rights": "public-domain",
+  "licence": "Public domain",
+  "edition": "The Indian Ladies' Magazine (1905), from English Wikisource",
+  "evidence": "Begum Rokeya Sakhawat Hossain wrote Sultana's Dream in English in 1905 and died in 1932.",
+  "changed": "Split into pages for reading on screen.",
+  "from": {
+    "kind": "wikisource",
+    "lang": "en",
+    "page": "Sultana's Dream"
+  }
+}

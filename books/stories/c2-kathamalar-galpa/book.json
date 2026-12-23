@@ -1,0 +1,26 @@
+{
+  "id": "c2-kathamalar-galpa",
+  "title": {
+    "bn": "কথামালার গল্প",
+    "en": "Stories from Kathamala"
+  },
+  "author": {
+    "bn": "অশোক কুমার (ন্যাশনাল বুক ট্রাস্ট)",
+    "en": "Ashok Kumar (National Book Trust)"
+  },
+  "category": "aesop",
+  "classes": [
+    2,
+    3
+  ],
+  "lang": "bn",
+  "motif": "lion",
+  "level": 2,
+  "rights": "ia-embed",
+  "licence": "Copyright of its publisher; shown in the Internet Archive viewer, not copied",
+  "evidence": "Published by NBT India (Nehru Bal Pustakalaya series), still in copyright; uploaded to Internet Archive by Arvind Gupta for free reading.",
+  "from": {
+    "kind": "ia-embed",
+    "id": "katha-malar-galpa-ashok-kumar-B"
+  }
+}

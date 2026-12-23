@@ -1,12 +1,12 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { BookOpen, ChevronDown, Highlighter, Library, NotebookPen, PenLine, Volume2, X } from 'lucide-react'
+import { BookOpen, ChevronDown, ExternalLink, Highlighter, Library, MessageSquarePlus, NotebookPen, PenLine, Shapes, Volume2, X } from 'lucide-react'
 import { useRef, useState, type ReactNode } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { Page } from '../components/Page'
-import { ComingSoonSign } from '../components/ShelfArt'
 import { StoryCover, StorySpine } from '../components/stories/StoryCover'
 import { classNos, classTitle } from '../content/curriculum/subjects'
 import type { ClassNo } from '../content/curriculum/types'
-import { booksFor, classCategories, storyCategories, type StoryBook, type StoryCategory } from '../content/stories/shelf'
+import { booksFor, shelfCategories, storyBooks, storyCategories, type StoryBook, type StoryCategory } from '../content/stories/shelf'
 import { useT } from '../i18n/useT'
 import { useProgress } from '../lib/progress/ProgressContext'
 
@@ -23,6 +23,12 @@ export function Stories() {
   const own = (data.profiles.find((p) => p.id === data.activeId)?.classNo ?? 1) as ClassNo
   const [open, setOpen] = useState<Set<ClassNo>>(() => new Set([own]))
   const [selectedBook, setSelectedBook] = useState<StoryBook | null>(null)
+  const navigate = useNavigate()
+  // A book that can be read here opens the reader; the others show their card (coming soon, or the source site).
+  const openBook = (b: StoryBook) => {
+    if (b.ready && b.format !== 'link') navigate(`/stories/${b.id}`)
+    else setSelectedBook(b)
+  }
   const toggle = (c: ClassNo) =>
     setOpen((s) => {
       const n = new Set(s)
@@ -45,14 +51,14 @@ export function Stories() {
               own={c === own}
               open={open.has(c)}
               onToggle={() => toggle(c)}
-              onOpenBook={setSelectedBook}
+              onOpenBook={openBook}
             />
           ))}
         </div>
         <p className="mt-6 rounded-2xl bg-white/80 px-4 py-3 text-sm leading-relaxed text-ink/70">
           {L(
-            'এখানের সব গল্প কপিরাইটমুক্ত (অনেক পুরনো লেখকের লেখা বা প্রচলিত লোককাহিনি) অথবা খোলা লাইসেন্সের। প্রতিটি বইয়ের প্রথম পাতায় লেখক, শিল্পী আর লাইসেন্সের কথা লেখা থাকবে।',
-            'Every story here is in the public domain (by writers of long ago, or traditional tales) or openly licensed. Each book will name its writer, artist and licence on its first page.',
+            'এখানে পড়ার বইগুলো কপিরাইটমুক্ত (অনেক পুরনো লেখকের লেখা বা প্রচলিত লোককাহিনি) অথবা খোলা লাইসেন্সের; প্রতিটি বইয়ের শেষে লেখক, শিল্পী, উৎস আর লাইসেন্সের কথা আছে, প্রতিটি পাতার নিচেও উৎস লেখা। নতুন যে বইয়ের কপিরাইট এখনো প্রকাশকের, সেটি খোলে ইন্টারনেট আর্কাইভের নিজের পাঠকে।',
+            'The books read here are in the public domain (by writers of long ago, or traditional tales) or openly licensed; each names its writer, artist, source and licence at the end, and its source under every page. A newer book whose publisher still holds the copyright opens in Internet Archive’s own reader.',
           )}
         </p>
       </div>
@@ -61,36 +67,44 @@ export function Stories() {
   )
 }
 
-/** Baghu with the "Coming soon" board, and what the reader will do. */
+/** What the reading corner offers, how many books are ready, and the way to My reading. */
 function Intro() {
-  const { L } = useT()
+  const { L, N } = useT()
+  const ready = storyBooks.filter((b) => b.ready).length
   const features = [
-    { icon: BookOpen, text: L('ছবির পর ছবি, নিচে ছোট লেখা', 'Picture by picture, a short line under each') },
-    { icon: Volume2, text: L('পড়ে শোনানো', 'Read aloud') },
+    { icon: BookOpen, text: L('পাতা ওল্টানো আসল বইয়ের মতো', 'Pages turn like a real book') },
+    { icon: Volume2, text: L('পড়ে শোনানো, শব্দে চাপ দিলে শোনা', 'Read aloud, tap a word to hear it') },
     { icon: Highlighter, text: L('রং দিয়ে দাগাও', 'Highlight in colours') },
-    { icon: PenLine, text: L('লেখো আর নোট রাখো', 'Write and add notes') },
-    { icon: NotebookPen, text: L('আমার দাগানো আর নোটের খাতা', 'My highlights and notes') },
+    { icon: PenLine, text: L('লেখো, আঁকো, আকার বসাও', 'Write, draw and add shapes') },
+    { icon: MessageSquarePlus, text: L('মন্তব্য আর উত্তর', 'Comments and replies') },
+    { icon: Shapes, text: L('স্টিকার আর বুকমার্ক', 'Stickers and bookmarks') },
   ]
   return (
     <section className="mt-3 flex flex-col items-center gap-4 overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#fff1dc] to-[#ffe0ec] p-4 shadow sm:flex-row sm:p-6">
-      <ComingSoonSign className="h-32 w-auto shrink-0 sm:h-40" />
+      <span className="flex size-24 shrink-0 items-center justify-center rounded-[1.6rem] bg-white/80 text-grape shadow-inner sm:size-28" aria-hidden>
+        <Library size={56} strokeWidth={1.5} />
+      </span>
       <div className="w-full min-w-0 flex-1 text-center sm:text-left">
-        <h2 className="flex items-center justify-center gap-2 text-2xl font-extrabold text-ink sm:justify-start">
-          <Library className="text-berry" size={26} aria-hidden /> {L('গল্পসল্প আসছে', 'Story books are coming')}
-        </h2>
+        <h2 className="flex items-center justify-center gap-2 text-2xl font-extrabold text-ink sm:justify-start">{L('গল্পসল্প', 'Story books')}</h2>
         <p className="mt-1 text-base text-ink/70">
           {L(
-            'প্রতিটি শ্রেণির জন্য আলাদা কাঠের তাক: ঈশপের গল্প, লোককাহিনি, রূপকথা থেকে অভিযান, রহস্য আর বাংলা উপন্যাস। বইয়ে বা নামে চাপ দিলেই বইয়ের বিবরণ দেখা যাবে।',
-            'A wooden bookshelf for every class: Aesop’s fables, folk and fairy tales, up to adventure, mystery and Bangla novels. Tap any book or title to preview it.',
+            `প্রতিটি শ্রেণির জন্য আলাদা কাঠের তাক, ছড়া আর লোককাহিনি থেকে অভিযান আর বাংলা উপন্যাস। এখন ${N(ready)}টি বই পড়া যায়, আরও আসছে। বইয়ে চাপ দিলেই খুলবে।`,
+            `A wooden bookshelf for every class, from rhymes and folk tales to adventure and Bangla novels. ${ready} books can be read now, with more on the way. Tap a book to open it.`,
           )}
         </p>
         <ul className="mt-3 grid w-full grid-cols-1 gap-2 sm:grid-cols-2">
           {features.map(({ icon: Icon, text }) => (
-            <li key={text} className="flex w-full items-center justify-center gap-2 rounded-full bg-white/85 px-3.5 py-2 text-sm font-bold text-ink/75 shadow-sm sm:justify-start last:sm:col-span-2">
+            <li key={text} className="flex w-full items-center justify-center gap-2 rounded-full bg-white/85 px-3.5 py-2 text-sm font-bold text-ink/75 shadow-sm sm:justify-start">
               <Icon size={15} className="shrink-0 text-grape" aria-hidden /> <span className="truncate">{text}</span>
             </li>
           ))}
         </ul>
+        <Link
+          to="/stories/mine"
+          className="mt-3 inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2 text-sm font-extrabold text-white shadow transition-transform hover:-translate-y-0.5 hover:bg-grape"
+        >
+          <NotebookPen size={16} /> {L('আমার পড়া ও খাতা', 'My reading and notebook')}
+        </Link>
       </div>
     </section>
   )
@@ -115,7 +129,7 @@ function ClassShelf({
   const [cat, setCat] = useState<StoryCategory | 'all'>('all')
   const [menuOpen, setMenuOpen] = useState(false)
   const cubbyRefs = useRef<Record<string, HTMLDivElement | null>>({})
-  const cats = classCategories[classNo]
+  const cats = shelfCategories(classNo)
   const all = booksFor(classNo)
   const frontFacing = classNo <= 1
   const panel = `stories-class-${classNo}`
@@ -477,12 +491,28 @@ function BookPreviewModal({ book, onClose }: { book: StoryBook | null; onClose: 
           </span>
           <h3 className="mt-2 text-xl font-extrabold text-ink">{pick(book.title)}</h3>
           <p className="mt-0.5 text-sm font-semibold text-ink/65">{pick(book.author)}</p>
-          <p className="mt-3 rounded-2xl bg-cream/80 px-3 py-2 text-xs leading-relaxed font-semibold text-ink/75">
-            {L(
-              'এই গল্পের বইটি শীঘ্রই আসছে! পড়ার সময় প্রতিটি লাইন শুনে পড়া, রং দিয়ে দাগানো ও নোট লেখার সুবিধা থাকবে।',
-              'This story book is coming soon! You will be able to listen line by line, highlight in colours, and save notes.',
-            )}
-          </p>
+          {book.ready && book.format === 'link' && book.source ? (
+            <>
+              <p className="mt-3 rounded-2xl bg-cream/80 px-3 py-2 text-xs leading-relaxed font-semibold text-ink/75">
+                {L('এই বইয়ের কপিরাইট এখনো লেখক বা প্রকাশকের, তাই বইটি তাদের নিজের সাইটে খোলে।', 'Its writer or publisher still holds the copyright, so the book opens on their own site.')}
+              </p>
+              <a
+                href={book.source.url}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-sm font-extrabold text-white hover:bg-grape"
+              >
+                {L('পড়তে যাও', 'Open on')} {book.source.site} <ExternalLink size={14} />
+              </a>
+            </>
+          ) : (
+            <p className="mt-3 rounded-2xl bg-cream/80 px-3 py-2 text-xs leading-relaxed font-semibold text-ink/75">
+              {L(
+                'এই গল্পের বইটি শীঘ্রই আসছে! পড়ার সময় পাতা ওল্টানো, পড়ে শোনানো, রং দিয়ে দাগানো, আঁকা আর মন্তব্য লেখার সুবিধা থাকবে।',
+                'This story book is coming soon! It will turn like a real book, read aloud, and let you highlight, draw and write comments.',
+              )}
+            </p>
+          )}
         </div>
       </motion.div>
     </div>

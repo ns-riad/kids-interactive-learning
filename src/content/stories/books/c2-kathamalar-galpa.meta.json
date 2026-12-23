@@ -1,0 +1,29 @@
+{
+ "id": "c2-kathamalar-galpa",
+ "title": {
+  "bn": "কথামালার গল্প",
+  "en": "Stories from Kathamala"
+ },
+ "author": {
+  "bn": "অশোক কুমার (ন্যাশনাল বুক ট্রাস্ট)",
+  "en": "Ashok Kumar (National Book Trust)"
+ },
+ "category": "aesop",
+ "classes": [
+  2,
+  3
+ ],
+ "lang": "bn",
+ "motif": "lion",
+ "ready": true,
+ "rights": "ia-embed",
+ "format": "embed",
+ "level": 2,
+ "source": {
+  "site": "Internet Archive",
+  "url": "https://archive.org/details/katha-malar-galpa-ashok-kumar-B"
+ },
+ "cover": "stories/c2-kathamalar-galpa/cover.webp",
+ "pages": 0,
+ "words": 0
+}

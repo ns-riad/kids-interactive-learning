@@ -38,3 +38,40 @@ export function playTryAgain() {
 export function playPop() {
   tone(880, 0, 0.08, 'square', 0.05)
 }
+
+/**
+ * A paper page turning: a short burst of soft noise that sweeps from a low rustle to a light swish, made on the
+ * spot (no audio file). Quiet, so it never startles.
+ */
+export function playPageTurn() {
+  const a = audio()
+  if (!a) return
+  const len = 0.42
+  const buf = a.createBuffer(1, Math.floor(a.sampleRate * len), a.sampleRate)
+  const d = buf.getChannelData(0)
+  for (let i = 0; i < d.length; i++) {
+    const t = i / d.length
+    // Rustle: noise with a few small crinkles, loudest a third of the way through.
+    const env = Math.sin(Math.PI * Math.min(1, t * 1.4)) ** 1.6 * (1 - t * 0.35)
+    const crinkle = Math.random() < 0.004 ? 2.2 : 1
+    d[i] = (Math.random() * 2 - 1) * env * crinkle
+  }
+  const src = a.createBufferSource()
+  src.buffer = buf
+  const band = a.createBiquadFilter()
+  band.type = 'bandpass'
+  band.Q.value = 0.8
+  const t0 = a.currentTime
+  band.frequency.setValueAtTime(900, t0)
+  band.frequency.exponentialRampToValueAtTime(3800, t0 + len * 0.8)
+  const high = a.createBiquadFilter()
+  high.type = 'highpass'
+  high.frequency.value = 350
+  const gain = a.createGain()
+  gain.gain.setValueAtTime(0.0001, t0)
+  gain.gain.exponentialRampToValueAtTime(0.22, t0 + 0.05)
+  gain.gain.exponentialRampToValueAtTime(0.0001, t0 + len)
+  src.connect(band).connect(high).connect(gain).connect(a.destination)
+  src.start(t0)
+  src.stop(t0 + len + 0.02)
+}

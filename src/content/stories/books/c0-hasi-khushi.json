@@ -1,0 +1,183 @@
+{
+ "id": "c0-hasi-khushi",
+ "format": "scan",
+ "lang": "bn",
+ "level": 0,
+ "words": 0,
+ "pages": [
+  {
+   "img": "stories/c0-hasi-khushi/p001.webp",
+   "ratio": 0.723,
+   "words": 0
+  },
+  {
+   "img": "stories/c0-hasi-khushi/p002.webp",
+   "ratio": 0.732,
+   "words": 0
+  },
+  {
+   "img": "stories/c0-hasi-khushi/p003.webp",
+   "ratio": 0.745,
+   "words": 0
+  },
+  {
+   "img": "stories/c0-hasi-khushi/p004.webp",
+   "ratio": 0.738,
+   "words": 0
+  },
+  {
+   "img": "stories/c0-hasi-khushi/p005.webp",
+   "ratio": 0.723,
+   "words": 0
+  },
+  {
+   "img": "stories/c0-hasi-khushi/p006.webp",
+   "ratio": 0.719,
+   "words": 0
+  },
+  {
+   "img": "stories/c0-hasi-khushi/p007.webp",
+   "ratio": 0.721,
+   "words": 0
+  },
+  {
+   "img": "stories/c0-hasi-khushi/p008.webp",
+   "ratio": 0.719,
+   "words": 0
+  },
+  {
+   "img": "stories/c0-hasi-khushi/p009.webp",
+   "ratio": 0.721,
+   "words": 0
+  },
+  {
+   "img": "stories/c0-hasi-khushi/p010.webp",
+   "ratio": 0.725,
+   "words": 0
+  },
+  {
+   "img": "stories/c0-hasi-khushi/p011.webp",
+   "ratio": 0.727,
+   "words": 0
+  },
+  {
+   "img": "stories/c0-hasi-khushi/p012.webp",
+   "ratio": 0.71,
+   "words": 0
+  },
+  {
+   "img": "stories/c0-hasi-khushi/p013.webp",
+   "ratio": 0.711,
+   "words": 0
+  },
+  {
+   "img": "stories/c0-hasi-khushi/p014.webp",
+   "ratio": 0.699,
+   "words": 0
+  },
+  {
+   "img": "stories/c0-hasi-khushi/p015.webp",
+   "ratio": 0.719,
+   "words": 0
+  },
+  {
+   "img": "stories/c0-hasi-khushi/p016.webp",
+   "ratio": 0.681,
+   "words": 0
+  },
+  {
+   "img": "stories/c0-hasi-khushi/p017.webp",
+   "ratio": 0.701,
+   "words": 0
+  },
+  {
+   "img": "stories/c0-hasi-khushi/p018.webp",
+   "ratio": 0.703,
+   "words": 0
+  },
+  {
+   "img": "stories/c0-hasi-khushi/p019.webp",
+   "ratio": 0.711,
+   "words": 0
+  },
+  {
+   "img": "stories/c0-hasi-khushi/p020.webp",
+   "ratio": 0.717,
+   "words": 0
+  },
+  {
+   "img": "stories/c0-hasi-khushi/p021.webp",
+   "ratio": 0.725,
+   "words": 0
+  },
+  {
+   "img": "stories/c0-hasi-khushi/p022.webp",
+   "ratio": 0.754,
+   "words": 0
+  },
+  {
+   "img": "stories/c0-hasi-khushi/p023.webp",
+   "ratio": 0.733,
+   "words": 0
+  },
+  {
+   "img": "stories/c0-hasi-khushi/p024.webp",
+   "ratio": 0.754,
+   "words": 0
+  },
+  {
+   "img": "stories/c0-hasi-khushi/p025.webp",
+   "ratio": 0.743,
+   "words": 0
+  },
+  {
+   "img": "stories/c0-hasi-khushi/p026.webp",
+   "ratio": 0.756,
+   "words": 0
+  },
+  {
+   "img": "stories/c0-hasi-khushi/p027.webp",
+   "ratio": 0.74,
+   "words": 0
+  },
+  {
+   "img": "stories/c0-hasi-khushi/p028.webp",
+   "ratio": 0.753,
+   "words": 0
+  },
+  {
+   "img": "stories/c0-hasi-khushi/p029.webp",
+   "ratio": 0.748,
+   "words": 0
+  },
+  {
+   "img": "stories/c0-hasi-khushi/p030.webp",
+   "ratio": 0.739,
+   "words": 0
+  },
+  {
+   "img": "stories/c0-hasi-khushi/p031.webp",
+   "ratio": 0.753,
+   "words": 0
+  },
+  {
+   "img": "stories/c0-hasi-khushi/p032.webp",
+   "ratio": 0.737,
+   "words": 0
+  }
+ ],
+ "credit": {
+  "site": "Internet Archive",
+  "url": "https://archive.org/details/hasi-khusi-1st",
+  "authors": [
+   {
+    "bn": "যোগীন্দ্রনাথ সরকার",
+    "en": "Jogindranath Sarkar"
+   }
+  ],
+  "licence": "Public domain",
+  "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "edition": "Hasikhushi, part 1 (first printed 1897), from a later reprint scanned for Internet Archive",
+  "changed": "Only the printed pages (PDF pages 5 to 36); blank end papers left out."
+ }
+}

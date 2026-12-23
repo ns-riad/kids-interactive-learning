@@ -1,0 +1,29 @@
+{
+ "id": "c2-abol-tabol",
+ "title": {
+  "bn": "আবোল তাবোল",
+  "en": "Abol Tabol"
+ },
+ "author": {
+  "bn": "সুকুমার রায়",
+  "en": "Sukumar Ray"
+ },
+ "category": "rhymes",
+ "classes": [
+  2,
+  3
+ ],
+ "lang": "bn",
+ "motif": "feather",
+ "ready": true,
+ "rights": "public-domain",
+ "format": "text",
+ "level": 2,
+ "source": {
+  "site": "Bangla Wikisource",
+  "url": "https://bn.wikisource.org/wiki/%E0%A6%B8%E0%A7%81%E0%A6%95%E0%A7%81%E0%A6%AE%E0%A6%BE%E0%A6%B0_%E0%A6%B8%E0%A6%AE%E0%A6%97%E0%A7%8D%E0%A6%B0_%E0%A6%B0%E0%A6%9A%E0%A6%A8%E0%A6%BE%E0%A6%AC%E0%A6%B2%E0%A7%80_(%E0%A6%AA%E0%A7%8D%E0%A6%B0%E0%A6%A5%E0%A6%AE_%E0%A6%96%E0%A6%A3%E0%A7%8D%E0%A6%A1)/%E0%A6%86%E0%A6%AC%E0%A7%8B%E0%A6%B2_%E0%A6%A4%E0%A6%BE%E0%A6%AC%E0%A7%8B%E0%A6%B2"
+ },
+ "cover": "stories/c2-abol-tabol/cover.webp",
+ "pages": 25,
+ "words": 1420
+}

@@ -1,52 +1,80 @@
-# Story books (গল্পসল্প): a reading corner that counts toward the rating
+# Story books (গল্পসল্প): real books, a page-turning reader and a reading corner that counts
 
-Part of the [master plan](../../MASTERPLAN.md). Status: **phase 0 done, preview live** (2026-12-22): the home tile
-and the shelf at `#/stories` with every class, its categories and 2 or 3 sample covers each, all "Coming soon".
-Phase 1 is next. Owner's idea, 2026-12-19; shelf structure decided 2026-12-22 (section 4a). This
-file is written so that any developer or coding assistant can build it phase by phase without the original
-discussion. Tick the checkboxes in section 9 as work is done, and update MASTERPLAN.md and docs/HISTORY.md in the
-same change. Read [learning-rating.md](learning-rating.md) first: reading becomes a branch of the rating.
+Part of the [master plan](../../MASTERPLAN.md). Status: **phases 0 to 4 done** (2026-12-22): 13 real books built,
+the page-turning reader with marking tools at `#/stories/<id>`, My reading at `#/stories/mine`, notes synced like
+drawings. Next: phase 5 (progress, questions, achievements) and phase 6 (the content streams, section 10). This file
+is written so that any developer or coding assistant can carry on without the original discussion. Tick section 9
+as work is done, and update MASTERPLAN.md and docs/HISTORY.md in the same change. Read
+[learning-rating.md](learning-rating.md) before phase 7: reading becomes a branch of the rating.
 
 ---
 
 ## 1. Goal
 
-A collection of picture story books in Bangla and English for Pre-School to Class 5, read on the site with the
-same reader feel as the textbooks: pages, read-aloud voice, tap a word to hear it, a few questions at the end.
-Reading counts toward the **Khelaghor Learning Rating** as its own branch, so a child who reads is rewarded the
-same way as one who does quizzes and puzzles.
+A library of real Bangla and English books for Pre-School to Class 5, by class and category, read in a reader that
+feels like a book: the page curls under the finger with shadows and a paper sound, one page on a phone and two on a
+wide screen. Children mark the pages (highlight, pen, shapes, text boxes, comments, stickers) and find everything
+again in My reading. Later, reading counts toward the **Khelaghor Learning Rating**.
 
 ## 2. Standing rules that apply
 
-- Free, Spark plan only, works offline once a book was opened (same runtime cache as book pages).
-- Children: nickname only; no new personal data. Reading activity goes in the existing session (`activity.ts`).
-- Professional look: lucide icons, no decorative emoji in chrome, Bangla never clipped, both languages at once,
-  Bangla digits in Bangla mode. No long em dash anywhere.
-- Every book's licence and credit is recorded (`CREDITS.md` and on the book's first page).
+- Free, Spark plan only; a book opened once can be read offline (runtime cache `story-pages`).
+- Children: nickname only, no new personal data. Notes sync to the child's own Firestore record only.
+- Professional look: lucide icons, no decorative emoji in chrome, Bangla never clipped, both languages, Bangla
+  digits in Bangla mode. No long em dash anywhere.
+- Every book's source and licence is printed on its credit page, in a footnote under every page and in
+  `CREDITS.md` (generated, never edited by hand).
 
-## 3. Where the stories come from
+## 3. The rights rule (owner, 2026-12-22)
 
-Only openly licensed or own-written stories. Candidate sources (check each book's own licence before import):
+The owner allows Internet Archive and eBanglaLibrary as sources and takes responsibility for that choice. The site
+still shows each book the way its rights allow. Each `book.json` records its `rights`, and `npm run story:check`
+enforces it:
 
-| Source | Licence | Notes |
+| `rights` | When | How it is shown |
 |---|---|---|
-| StoryWeaver (Pratham Books) | mostly CC BY 4.0 | Large Bangla and English collection, levels 1 to 4, illustrations included |
-| Global Digital Library | CC BY / CC BY-SA mostly | Bangla titles, reading levels |
-| African Storybook | CC BY 4.0 | English; good for early readers |
-| Stories written for the site (owner or teachers) | site's own | Can follow NCTB themes and Bangladeshi settings |
+| `public-domain` | Author (and illustrator, translator) died in 1965 or earlier (Bangladesh: life + 60, so the year moves on each January), or a traditional tale in an old edition | Copied in: our reader, every tool, offline |
+| `cc-by` / `cc-by-sa` | StoryWeaver (Pratham Books), Global Digital Library, African Storybook | Copied in, with the credit the licence asks for |
+| `own` | Written or drawn for the site | Copied in |
+| `ia-embed` | An Internet Archive item still under copyright (for example the NBT and CBT books in the Arvind Gupta collection) | Internet Archive's own reader inside our page (`archive.org/embed/<id>`); our tools are off |
+| `link` | A modern copyrighted book on eBanglaLibrary or another site | A cover on the shelf that opens the source site |
 
-Record per book: source URL, authors, illustrators, translator, licence, any changes made. CC BY-SA books must
-keep the same licence for the changed version.
+- **Humayun Ahmed's books are left out completely** (owner, 2026-12-22), on every site.
+- A recent **retelling, translation or set of illustrations** has its own copyright even when the story is old.
+  Example: the Internet Archive item `dli.scoerat.6054thakurmarjhuli` is a modern Basak Book Store retelling with
+  new pictures, so it was not used. Use the old edition, or show the new one as `ia-embed` or `link`.
+- `story:check` fails when a `public-domain` book has a death year after 1965, when a copied book has no licence,
+  source or evidence, or when the folder name is not the id.
 
-## 4a. The shelf (built in phase 0)
+## 4. The shelf
 
-Name on the site: **গল্পসল্প** / **Story books**. Home: the Creative zone and the Science Lab are now two wide tiles
-(2 by 1), one above the other, and Story books takes the Science Lab's old square, with Baghu holding the "Coming
-soon" board (`StoryTileArt` in `src/components/ShelfArt.tsx`). The admin lock tree has a `stories` switch.
+Categories (`storyCategories` and `classCategories` in `src/content/stories/shelf.ts`; only the lead edits them):
+
+| Class | Categories |
+|---|---|
+| Pre-School | rhymes, Aesop, bedtime, folk, values, nature |
+| 1 | rhymes, Aesop, bedtime, folk, fairy, values, nature |
+| 2 | rhymes, Aesop, folk, fairy, Russian, funny, values, nature |
+| 3 | rhymes, folk, fairy, Russian, funny, fantasy, adventure, mythology, nature |
+| 4 | fantasy, adventure, mythology, travel, mystery, science fiction, Bangla short stories, biography, nature |
+| 5 | adventure, fantasy, mythology, travel, mystery, science fiction, gentle ghost stories, Bangla novels, biography, nature |
+
+Added on 2026-12-22: rhymes (ছড়া ও কবিতা), values (ভালো অভ্যাস ও বন্ধুত্ব), nature (প্রকৃতি ও বিজ্ঞান), mythology
+(পুরাণের গল্প), biography (জীবনী). `magical` was merged into fantasy.
+
+The books: each class has a wish list, `src/content/stories/catalogue/c0.ts` to `c5.ts` (titles still to build,
+shown with a Soon ribbon), joined in `wishlist.ts`. Every built book writes
+`src/content/stories/books/<id>.meta.json`, which `catalogue/index.ts` loads and which replaces a wish-list entry
+with the same id. Built books come first in a category and open the reader; `link` books open their site.
+
+### How the shelf is drawn
+
+Name on the site: **গল্পসল্প** / **Story books**. Home: the Creative zone and the Science Lab are two wide tiles
+(2 by 1), one above the other, and Story books takes the Science Lab's old square, with Baghu holding a board (`StoryTileArt` in `src/components/ShelfArt.tsx`). The admin lock tree has a `stories` switch.
 
 `#/stories` (`src/pages/Stories.tsx`):
 
-- A banner with Baghu's "Coming soon" board and what the reader will do.
+- A banner with the number of books ready, what the reader does, and a link to My reading.
 - One folding section per class; the learner's own class comes first and is open, the others are folded.
 - Inside a class, a row of category tabs: **All books**, then the class's categories.
 - Books as drawn covers (`src/components/stories/StoryCover.tsx`: category colours, spine, a lucide motif, the
@@ -61,55 +89,184 @@ soon" board (`StoryTileArt` in `src/components/ShelfArt.tsx`). The admin lock tr
   `StoryCover.tsx`). Each cubby's label is a card held by two small bolts on the shelf edge, in a readable size, and a cubby outside the chosen category has its light off. The desktop category tabs use the glass
   drop (`drop-nav`).
 
-Categories per class (`classCategories` in `src/content/stories/shelf.ts`; the test keeps 2 or 3 samples in each):
+## 5. Adding a book (the pipeline)
 
-| Class | Categories |
-|---|---|
-| Pre-School | Aesop's fables, bedtime stories, folk tales (Tuntunir Boi) |
-| 1 | Aesop's fables, bedtime stories, folk tales, fairy tales |
-| 2 | Aesop's fables, folk tales, fairy tales, Russian fairy tales, funny stories |
-| 3 | folk tales (Thakurmar Jhuli), fairy tales, Russian fairy tales, funny stories (Sukumar Ray), fantasy, adventure |
-| 4 | fantasy, adventure, travel, mystery, science fiction, Bangla short stories (Tagore) |
-| 5 | adventure, travel, mystery, science fiction, ghost stories (gentle), magical realism, Bangla novels |
+1. Make `books/stories/<id>/book.json`. Ids are lower case with hyphens; content streams prefix the class
+   (`c3-thakurmar-kalaboti`). Fields:
 
-Every sample title is in the public domain: traditional tales (Aesop, Afanasyev, folk tales), or writers who died
-more than 60 years ago (Bangladesh: life + 60 years; also past most other countries' terms): Upendrakishore Ray
-Chowdhury, Dakshinaranjan Mitra Majumder, Sukumar Ray, Rabindranath Tagore, Sarat Chandra Chattopadhyay, Begum
-Rokeya, Andersen, the Grimms, Carroll, Baum, Kipling, Defoe, Stevenson, Verne, Swift, Doyle, Wells, Wilde, Irving.
-A **translation** or **illustrations** made recently have their own copyright: use only our own translation and
-art, old public-domain illustrations, or openly licensed ones (section 3), and record which.
+   ```json
+   {
+     "id": "c2-abol-tabol", "title": { "bn": "আবোল তাবোল", "en": "Abol Tabol" },
+     "author": { "bn": "সুকুমার রায়", "en": "Sukumar Ray" }, "authorDied": 1923,
+     "illustrator": { "bn": "...", "en": "..." }, "illustratorDied": 1923,
+     "category": "rhymes", "classes": [2, 3], "lang": "bn", "motif": "star", "level": 1,
+     "rights": "public-domain", "licence": "Public domain", "licenceUrl": "",
+     "edition": "U. Ray and Sons, 1923", "evidence": "Author died 1923; Wikisource transcription of the 1923 edition",
+     "changed": "Split into pages",
+     "from": { "kind": "wikisource", "site": "Bangla Wikisource", "page": ["আবোল তাবোল/...", "..."] }
+   }
+   ```
 
-Young classes (Pre-School to Class 2): picture books, one picture per page with one or two short lines under it,
-like a comic or the textbook stories (The Lion and the Mouse). Class 3 up: longer text with fewer pictures, and
-for full public-domain ebooks the page images themselves (section 4b).
+   `from.kind` is one of: `wikisource` (`page` a title or a list of titles; `lang: "en"` for en.wikisource),
+   `text` (a `text.md` in the folder, for text copied from eBanglaLibrary or elsewhere; `url` the source page),
+   `ia` (an Internet Archive `id` and PDF `file`, downloaded and cut into pages; `pages: [first, last]` optional),
+   `storyweaver` (the owner downloads the PDF into `source.pdf`, since StoryWeaver needs a free account; `slug`
+   fills the credit from its API), `ia-embed` (an Internet Archive `id`) and `link` (`url`). Every kind also has
+   `site` (the name printed in the footnote).
+2. `text.md`: `# ` starts a chapter (shown in Contents), a blank line ends a paragraph, a poem keeps its line
+   breaks, `![caption](pictures/p1.png)` places a picture. Pages are cut at paragraph breaks by the level's word
+   budget (`PAGE_WORDS` in `scripts/lib/storyBook.mjs`: 35, 60, 100, 135, 165). The old books' long dashes are shown
+   as short ones (house style).
+3. `npm run story:build -- --only=<id>` writes `public/stories/<id>/` (cover and page WebP, 1200 px),
+   `src/content/stories/books/<id>.json` and `.meta.json`, and the stories part of `CREDITS.md`. Options:
+   `--force` rebuilds, `--reparse` re-reads cached text, `--refetch` downloads again. Downloads are cached in
+   `.book-cache/stories/` (ignored by git); PDFs in `books/` are ignored by git too.
+4. `npm run story:check`, then open the book at 390 and 1280 px in both languages.
 
-## 4b. Adding books: from a folder or the admin panel
+## 6. The reader (`#/stories/<id>`)
 
-Two ways in, both ending in the same book folder:
+- `src/pages/StoryReader.tsx` with `src/components/stories/reader/`: `FlipBook.tsx` (the `page-flip` library,
+  MIT: curl, page and spine shadows, hard covers; pages are plain DOM nodes filled through React portals, only
+  pages near the open one are drawn), `StoryPages.tsx` (cover, text page that fits its text with a measured size,
+  scan page, credit page, back cover), `MarkLayer.tsx`, `Toolbar.tsx`, `tools.ts`, `reader.css`.
+- Two pages from a 900 px wide stage, one below; switch, zoom (1 to 2x), full screen, paper white, sepia or night,
+  text size, page slider with a peek, Contents for chaptered books, bookmark ribbon, read aloud by paragraph
+  (device voice), tap a word to hear it, arrows and keys, and it opens where the learner left off.
+- Page sound: `playPageTurn()` in `src/lib/sfx.ts`, filtered noise made in the browser, silent when sound is off.
+- `embed` books show Internet Archive's reader in the page with a note that the tools are off.
 
-1. **Local**: put the file (PDF or EPUB of a public-domain or openly licensed book, or a folder of page images) in
-   `books/stories/c<class>/<category>/<book-id>/` with a small `book.json` (title, writer, licence, source URL), and
-   run `npm run story:build`. Like `book:build` for textbooks, it renders every page to WebP (1200 px wide), makes
-   the cover thumbnail, and writes `src/content/stories/<id>/story.json` and `public/stories/<id>/`.
-2. **Admin panel**: an upload form in Manage site (class, category, file, licence fields) that runs the same build
-   on GitHub, as the textbook pipeline does.
+### Marking tools
 
-Picture books written for the site (Aesop and other fables) are made page by page: the owner's pictures (for
-example made with an image tool) plus one or two lines each, in `story.json`.
+Read (hand), select and move, highlighter (snaps to words on text pages, a see-through marker on pictures), pen
+(3 sizes, 12 colours), shapes (rectangle, ellipse, line, arrow, star, tick, cross; stroke and fill), text box,
+comment (a pin with a card and replies, with a "grown-up is replying" switch), sticker, eraser (whole mark or rub
+out), undo and redo, clear the page. On a wide screen the bar stands on the left; on a phone it is a row at the
+bottom. While a drawing tool is on, dragging never turns the page.
 
-## 4c. The reader and its tools (phase 2)
+Marks are vectors with page-fraction positions (`src/lib/stories/notes.ts`), so they fit one or two pages and any
+zoom; hit tests, moving, rubbing out and line thinning are pure functions in `src/lib/stories/geometry.ts` with
+tests.
 
-An ebook reader over the page images (and over text pages for picture books):
+## 7. Notes, sync and My reading
 
-- Turn pages by swipe, arrows or keys; one page on a phone, two on a wide screen; zoom; full screen (the shared
-  `src/lib/fullscreen.ts`, which also works on iPhone).
-- **Highlight** in several colours; **pen** to write or draw on the page; **text** notes placed on the page;
-  **eraser**; undo. The drawing layer can reuse the book-page drawing of the textbooks (`src/lib/trace.ts` and the
-  drawing canvas) and is kept per learner and page, synced like drawings.
-- **My highlights and notes**: a list of everything the learner marked, by book and page, that opens the page.
-- Read aloud for picture books (clips per page line, section 5), and "Continue reading" on the shelf.
+- Notes per learner and book: IndexedDB `khelaghor-story-notes`, key `<kid>:<bookId>`:
+  `{ pages: { [page]: Mark[] }, bookmarks, lastPage, seen, at, finishedAt? }`.
+- Sync (`syncNotes` in `src/lib/cloud/sync.ts`, like drawings): Firestore `children/{id}/storynotes/{bookId}` with
+  `{ bookId, at, saved, data (JSON) | gone }`, the newer `at` wins per book, 8 seconds after the last change and on
+  leaving the page. Pen lines are thinned if a book's notes pass 700 KB. Rules: `match /storynotes/{bookId}` (members
+  of the child only, shape checked; `tests/rules/storyNotes.rules.test.ts`).
+- My reading (`src/pages/MyReading.tsx`): Reading now, Finished, Bookmarks and My notebook. The notebook lists
+  every highlight, comment, text, drawing, shape and sticker by book and page with a small page picture, filters by
+  kind and colour, opens the reader at the page, deletes one mark or a whole book, and prints.
 
-## 4d. Pictures to make (an image tool, for example Antigravity)
+## 8. Progress, questions and rating (phases 5 and 7)
+
+### Progress data
+
+`KidProgress.reading?: Record<storyId, { pages: number; finishedAt?: number; heard: boolean; minutes: number; best?: number }>`
+merged across devices like `lessons` (the larger page count and best score win). A story is "read" when the last
+page was reached and at least 60% of the expected reading time passed (words / 60 per minute for level 0 to 2,
+words / 90 for 3 and 4), so flicking through does not count.
+
+Activity session: `reading: { storyId: { pages, done } }` with a cap (add to `CAPS`, the rules and the daily job's
+sums). Admin dashboard: a Reading card on the Learning tab.
+
+### Rating: the reading branch
+
+Follow section 11 of [learning-rating.md](learning-rating.md):
+
+- **Skill (Glicko-2)**: each first-try comprehension answer is a game against the question. Prior difficulty:
+  1350 + 75 x level. The nightly job calibrates them like quiz questions (ids `st-...` go through `rateDay`).
+- **Progress (composite)**: books finished (ref 60), words read (ref 40,000), minutes read (ref 900), share of
+  levels tried, consistency (shared with the other branches). Proposed weights: 30, 25, 15, 10, 20.
+- **Overall**: suggested class weights with reading: Pre-School and Class 1: textbook 45, Creative zone 40,
+  reading 15; Class 2: 45 / 35 / 20; Classes 3 to 5: 50 / 30 / 20. The owner decides.
+- Board: a "Reading" sort and column; rules and indexes for the new field.
+
+### Risks
+
+- Licences: import only after reading each book's licence page; keep credits on the first page.
+- Size: 100 books x 16 pages x 120 KB is about 190 MB of images; they stay out of the precache (`stories/**` in
+  `globIgnores`) and are cached on first view. Book texts are small code chunks and are precached.
+- Fake reading: the time rule under Progress data, and only comprehension answers move the skill.
+
+## 9. Phases
+
+| Phase | Work | Done when |
+|---|---|---|
+| [x] 0 | Home tiles, `#/stories` preview shelf by class and category, admin lock, What's new note (2026-12-22) | Shelf at 390 and 1280 px in both languages |
+| [x] 1 | Rights rule, catalogue split into class files, new categories, `story:build` and `story:check`, importers (Wikisource, text, PDF, Internet Archive, StoryWeaver credit, embed, link), 13 seed books (2026-12-22) | `npm run story:check` passes |
+| [x] 2 | Reader: page curl and sound, 1 or 2 pages, zoom, full screen, slider, Contents, credit page and footnote, continue where left off, read aloud, offline cache (2026-12-22) | A book reads on a phone and at 1280 px in both languages |
+| [x] 3 | Toolbar and marking tools with undo and redo, saved on the device (2026-12-22) | Every tool works and drawing never turns the page |
+| [x] 4 | Notes sync, rules and rules test, My reading with the notebook (2026-12-22) | Rules tests pass; notes appear in My reading |
+| [ ] 5 | `KidProgress.reading`, comprehension questions, Bookworm achievements, gradebook rows | Questions on every built book; achievements unlock |
+| [ ] 6 | Content streams: about 20 books per class (section 10) | Every class has a built book in most categories |
+| [ ] 7 | Rating: pages, then words, then the reading branch | Rating moves with reading; tests and rules tests pass |
+
+Built so far (2026-12-22):
+
+| Id | Class | Category | Kind | Source |
+|---|---|---|---|---|
+| `c0-hasi-khushi` | 0, 1 | rhymes | scan, 32 pages | Internet Archive `hasi-khusi-1st` (Jogindranath Sarkar, d. 1937). The scan is a later reprint; the owner should confirm the pictures are the old ones |
+| `folk-boka-kumir` | 0, 1, 2 | folk | text | Wikisource, Tuntunir Boi (Upendrakishore, d. 1915) |
+| `folk-tuntuni-napit` | 0, 1 | folk | text | Wikisource, Tuntunir Boi |
+| `folk-tuntuni-biral` | 1, 2 | folk | text | Wikisource, Tuntunir Boi |
+| `fun-tuntuni-raja` | 2 | funny | text | Wikisource, Tuntunir Boi |
+| `c2-abol-tabol` | 2, 3 | rhymes | text, 11 poems | Wikisource (Sukumar Ray, d. 1923) |
+| `c2-kathamalar-galpa` | 2, 3 | Aesop | embed | Internet Archive (NBT) |
+| `fun-pagla-dashu` | 3 | funny | text | Wikisource (Sukumar Ray) |
+| `c3-puraner-galpo` | 3, 4 | mythology | embed | Internet Archive (CBT) |
+| `bs-chhuti`, `bs-postmaster` | 4, 5 | Bangla short stories | text | Wikisource (Tagore, d. 1941) |
+| `sf-sultanas-dream` | 4, 5 | science fiction | text, English | en.wikisource (Begum Rokeya, d. 1932) |
+| `bn-rajarshi` | 5 | Bangla novels | text, 45 chapters, 261 pages | Wikisource (Tagore) |
+
+## 10. Content workstreams (parallel agents)
+
+One agent per class. Claim a row before starting, and write your name and the date.
+
+| Stream | Class | Agent | Claimed | Status |
+|---|---|---|---|---|
+| c0 | Pre-School | | | open |
+| c1 | Class 1 | | | open |
+| c2 | Class 2 | | | open |
+| c3 | Class 3 | | | open |
+| c4 | Class 4 | | | open |
+| c5 | Class 5 | | | open |
+
+A stream edits **only**:
+
+- its own `src/content/stories/catalogue/c<n>.ts` (the wish list),
+- its own `books/stories/c<n>-*/` folders, ids prefixed with the class,
+- its own progress file `docs/plans/stories/c<n>.md` (candidates, rights evidence, status, books built),
+- the files `story:build` writes for its own books.
+
+A stream never edits `shelf.ts` (categories), the reader code, `CREDITS.md` by hand, or another stream's files. A
+stream that needs a new category or finds a reader bug writes it under "Requests for the lead" in its progress
+file. Each stream finishes with one line in `docs/HISTORY.md`; the owner commits.
+
+Steps for each book: find it, record the rights evidence (source URL, author's death year, licence words), choose
+the rights type (section 3), add `book.json`, run `npm run story:build -- --only=<id>` and `npm run story:check`,
+read it at 390 and 1280 px, tick it in the progress file.
+
+Targets: about 20 books per class, at least half in Bangla, at least two in most of the class's categories, a mix
+of picture, text and scan books. Young classes need short books with pictures (StoryWeaver level 1 and 2, rhymes).
+
+Where to look:
+
+1. The owner's sites: StoryWeaver (Bengali, levels 1 to 4, `cc-by`; 662 Bengali books in its API), Internet
+   Archive (Arvind Gupta and JaiGyan collections, Digital Library of India scans), eBanglaLibrary (public-domain
+   authors copied as `text`, modern books as `link`), BanglaBooks.in and BanglaBook.org (old DLI books),
+   LittleStorybook and Baalroom (check each book; usually `link`).
+2. A web search for more: Bangla Wikisource (`bn.wikisource.org`), Project Gutenberg's Bengali books, Global
+   Digital Library, old magazines in the public domain (Sandesh 1913 to 1925, Mukul), Internet Archive searches such
+   as ঠাকুরমার ঝুলি, টুনটুনির বই, ছেলেদের রামায়ণ, হাসিখুশি.
+3. Public-domain writers to look for: Upendrakishore Ray Chowdhury, Sukumar Ray, Rabindranath Tagore,
+   Dakshinaranjan Mitra Majumder (d. 1957), Jogindranath Sarkar, Abanindranath Tagore (d. 1951), Sarat Chandra
+   Chattopadhyay, Begum Rokeya, Kazi Nazrul Islam (d. 1976: **not** yet public domain), Bibhutibhushan
+   Bandyopadhyay (d. 1950), Sukhalata Rao (d. 1969: not yet).
+4. Never: Humayun Ahmed.
+
+## 11. Pictures to make (an image tool, for example Antigravity)
 
 Pictures the drawn placeholders stand in for; each prompt ends with: "Soft 3D children's book illustration,
 bright friendly colours, clean white background, no text, no letters".
@@ -122,88 +279,5 @@ bright friendly colours, clean white background, no text, no letters".
 - Home, Story books tile, 512 x 512: "a small stack of colourful picture books with one open book in front".
 - One cover per book (3:4) once its pictures are made.
 
-## 4. Content model
-
-New folder `src/content/stories/`, one folder per book: `src/content/stories/<id>/story.json` plus page images in
-`public/stories/<id>/` (WebP, 1200 px wide, like the textbook pages). A registry `src/content/stories/index.ts`
-loads them lazily, like `src/content/generated/index.ts`.
-
-```ts
-type Story = {
-  id: string                    // 'sw-12345-bn'
-  title: Bi
-  lang: 'bn' | 'en'             // the language of the text
-  level: 0 | 1 | 2 | 3 | 4      // reading level (0 = picture book, 4 = chapter-like), not the same as class
-  classes: ClassNo[]            // who it suits, for the shelf
-  words: number                 // word count, for reading points
-  pages: { image: string; text: string; audio?: string }[]
-  questions: QuizItem[]         // 3 to 6 comprehension questions, the existing quiz item shape
-  credit: { source: string; url: string; authors: string[]; illustrators: string[]; licence: string; changed?: string }
-  tags: Bi[]                    // animals, family, science, festivals ...
-}
-```
-
-Comprehension questions use the existing `QuizItem` shape, so `QuizSession` and the spaced-repetition cards work
-unchanged. Question ids: `st-<storyId>:<n>`.
-
-An import script `scripts/import-story.mjs` (like `book:import`): reads a StoryWeaver or GDL export (EPUB or their
-JSON), writes `story.json` and the WebP pages, fills `credit`, and leaves `questions` empty for an author pass.
-Questions are written by the owner, or drafted with the cached AI pass of the textbook pipeline
-(`content-cache/ai/`), then checked by a person.
-
-## 5. Pages and features
-
-| Route | What |
-|---|---|
-| `#/stories` | The reading shelf: filters by level, language and class; "Continue reading"; books read get a ribbon |
-| `#/stories/<id>` | Reader: one page at a time (two on wide screens), swipe or arrows, read-aloud with the word highlighted, tap a word to hear it, a "read to me / I read" switch |
-| `#/stories/<id>/quiz` | The comprehension questions with the normal quiz session |
-
-- Voice: ElevenLabs clips per page when the monthly quota allows (`npm run voices -- --stories`), device voice
-  otherwise, as in [voice.md](voice.md).
-- Achievements: a "Bookworm" achievement (books finished: 1, 5, 15, 40, 100) and a "Word explorer" one (words read).
-- Home: a ninth shortcut, or a "Stories" row on the shelf; keep the homepage fitting one screen.
-- Parents and teachers: books read and comprehension scores in the gradebook and the progress report.
-
-## 6. Progress data
-
-`KidProgress.reading?: Record<storyId, { pages: number; finishedAt?: number; heard: boolean; minutes: number; best?: number }>`
-merged across devices like `lessons` (the larger page count and best score win). A story is "read" when the last
-page was reached and at least 60% of the expected reading time passed (words / 60 per minute for level 0 to 2,
-words / 90 for 3 and 4), so flicking through does not count.
-
-Activity session: `reading: { storyId: { pages, done } }` with a cap (add to `CAPS`, the rules and the daily job's
-sums). Admin dashboard: a Reading card on the Learning tab.
-
-## 7. Rating: the reading branch
-
-Follow section 11 of [learning-rating.md](learning-rating.md):
-
-- **Skill (Glicko-2)**: each first-try comprehension answer is a game against the question. Prior difficulty:
-  1350 + 75 x level. The nightly job calibrates them like quiz questions (ids `st-...` go through `rateDay`).
-- **Progress (composite)**: books finished (ref 60), words read (ref 40,000), minutes read (ref 900), share of
-  levels tried, consistency (shared with the other branches). Proposed weights: 30, 25, 15, 10, 20.
-- **Overall**: suggested class weights with reading: Pre-School and Class 1: textbook 45, Creative zone 40,
-  reading 15; Class 2: 45 / 35 / 20; Classes 3 to 5: 50 / 30 / 20. The owner decides.
-- Board: a "Reading" sort and column; rules and indexes for the new field.
-
-## 8. Risks
-
-- Licences: import only after reading each book's licence page; keep credits on the first page.
-- Size: 100 books x 16 pages x 120 KB is about 190 MB of images; keep them out of the precache and cached on first
-  view, like the textbook pages.
-- Fake reading: the time rule in section 6, and only comprehension answers move the skill.
-
-## 9. Phases
-
-| Phase | Work | Done when |
-|---|---|---|
-| [x] 0 | Home tiles (Creative zone and Science Lab wide, Story books tile with Baghu's Coming soon board), `#/stories` preview shelf by class and category with 2 or 3 sample covers each, admin lock, What's new note (2026-12-22) | Shelf at 390 and 1280 px in both languages; test keeps 2 or 3 per category |
-| [ ] 1 | Content model, import script, 20 books (10 Bangla, 10 English) across levels 0 to 3 with credits | `npm run story:import` makes a book that passes a content check |
-| [ ] 2 | Shelf, reader, read-aloud, tap a word, progress, offline cache | Read a book on a phone offline in both languages |
-| [ ] 3 | Comprehension quizzes, achievements, gradebook and report | Questions on every book; achievements unlock |
-| [ ] 4 | Reading branch in the rating (section 7), board column, method page | Rating moves with reading answers; tests and rules tests pass |
-| [ ] 5 | 100+ books, teacher picks per class, a "story of the week" | Shelf full for every class |
-
-Checks: `npx tsc -b`, `npx vitest run`, `npm run lint`, `npm run build`, `npm run test:rules` when rules change,
-and a look at 390 px and 1280 px in Bangla and English.
+Checks: `npx tsc -b`, `npx vitest run`, `npm run lint`, `npm run build`, `npm run story:check`, `npm run test:rules`
+when rules change, and a look at 390 px and 1280 px in Bangla and English.

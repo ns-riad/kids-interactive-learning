@@ -1,0 +1,29 @@
+{
+ "id": "c3-puraner-galpo",
+ "title": {
+  "bn": "পুরাণের গল্প",
+  "en": "Stories from the Puranas"
+ },
+ "author": {
+  "bn": "চিলড্রেনস বুক ট্রাস্ট",
+  "en": "Children's Book Trust"
+ },
+ "category": "mythology",
+ "classes": [
+  3,
+  4
+ ],
+ "lang": "bn",
+ "motif": "castle",
+ "ready": true,
+ "rights": "ia-embed",
+ "format": "embed",
+ "level": 3,
+ "source": {
+  "site": "Internet Archive",
+  "url": "https://archive.org/details/puraner-galpo-cbt-B"
+ },
+ "cover": "stories/c3-puraner-galpo/cover.webp",
+ "pages": 0,
+ "words": 0
+}

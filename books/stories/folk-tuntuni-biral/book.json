@@ -1,0 +1,35 @@
+{
+  "id": "folk-tuntuni-biral",
+  "title": {
+    "bn": "টুনটুনি আর বিড়ালের কথা",
+    "en": "The Tailorbird and the Cat"
+  },
+  "author": {
+    "bn": "উপেন্দ্রকিশোর রায়চৌধুরী",
+    "en": "Upendrakishore Ray Chowdhury"
+  },
+  "authorDied": 1915,
+  "illustrator": {
+    "bn": "উপেন্দ্রকিশোর রায়চৌধুরী",
+    "en": "Upendrakishore Ray Chowdhury"
+  },
+  "illustratorDied": 1915,
+  "category": "folk",
+  "classes": [
+    1,
+    2
+  ],
+  "lang": "bn",
+  "motif": "bird",
+  "level": 1,
+  "rights": "public-domain",
+  "licence": "Public domain",
+  "edition": "Tuntunir Boi (1910), Wikisource text of the 1964 edition",
+  "evidence": "Upendrakishore Ray Chowdhury wrote and drew Tuntunir Boi (1910) and died in 1915. Text and pictures from the proofread Bangla Wikisource transcription of the 1964 edition.",
+  "changed": "Split into pages for reading on screen.",
+  "from": {
+    "kind": "wikisource",
+    "lang": "bn",
+    "page": "টুনটুনির বই/টুনটুনি আর বিড়ালের কথা"
+  }
+}

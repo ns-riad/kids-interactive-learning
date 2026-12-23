@@ -1,0 +1,28 @@
+{
+ "id": "fun-tuntuni-raja",
+ "title": {
+  "bn": "টুনটুনি আর রাজার কথা",
+  "en": "The Tailorbird and the King"
+ },
+ "author": {
+  "bn": "উপেন্দ্রকিশোর রায়চৌধুরী",
+  "en": "Upendrakishore Ray Chowdhury"
+ },
+ "category": "funny",
+ "classes": [
+  2
+ ],
+ "lang": "bn",
+ "motif": "crown",
+ "ready": true,
+ "rights": "public-domain",
+ "format": "text",
+ "level": 2,
+ "source": {
+  "site": "Bangla Wikisource",
+  "url": "https://bn.wikisource.org/wiki/%E0%A6%9F%E0%A7%81%E0%A6%A8%E0%A6%9F%E0%A7%81%E0%A6%A8%E0%A6%BF%E0%A6%B0_%E0%A6%AC%E0%A6%87/%E0%A6%9F%E0%A7%81%E0%A6%A8%E0%A6%9F%E0%A7%81%E0%A6%A8%E0%A6%BF_%E0%A6%86%E0%A6%B0_%E0%A6%B0%E0%A6%BE%E0%A6%9C%E0%A6%BE%E0%A6%B0_%E0%A6%95%E0%A6%A5%E0%A6%BE"
+ },
+ "cover": "stories/fun-tuntuni-raja/cover.webp",
+ "pages": 12,
+ "words": 688
+}

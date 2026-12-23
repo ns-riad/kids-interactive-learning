@@ -1,0 +1,29 @@
+{
+ "id": "c0-hasi-khushi",
+ "title": {
+  "bn": "হাসিখুশি",
+  "en": "Hasikhushi"
+ },
+ "author": {
+  "bn": "যোগীন্দ্রনাথ সরকার",
+  "en": "Jogindranath Sarkar"
+ },
+ "category": "rhymes",
+ "classes": [
+  0,
+  1
+ ],
+ "lang": "bn",
+ "motif": "sun",
+ "ready": true,
+ "rights": "public-domain",
+ "format": "scan",
+ "level": 0,
+ "source": {
+  "site": "Internet Archive",
+  "url": "https://archive.org/details/hasi-khusi-1st"
+ },
+ "cover": "stories/c0-hasi-khushi/cover.webp",
+ "pages": 32,
+ "words": 0
+}

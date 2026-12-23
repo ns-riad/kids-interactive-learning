@@ -5,6 +5,7 @@ rules_version = '2';
 //   classes/{code}: anyone signed in may look up a code to join; only its teacher may change it.
 //   sessions/{id}: a teacher's own teaching log.
 //   children/{id}/drawings/{bookId_page}: the child's coloured book pages, for the same people as the child.
+//   children/{id}/storynotes/{bookId}: the child's notes in a story book, for the same people as the child.
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
@@ -70,6 +71,24 @@ service cloud.firestore {
         allow read: if signedIn() && childMember();
         allow create, update: if signedIn() && childMember() && validDrawing(request.resource.data);
         allow delete: if signedIn() && childMember();
+      }
+
+      // Story book notes: highlights, comments, drawings, bookmarks and reading place for one book, as JSON.
+      match /storynotes/{bookId} {
+        function notesMember() {
+          return me() in get(/databases/$(database)/documents/children/$(childId)).data.memberUids;
+        }
+        function validNotes(d) {
+          return d.keys().hasOnly(['bookId', 'at', 'saved', 'data', 'gone'])
+            && d.bookId is string && d.bookId == bookId && d.bookId.size() <= 60
+            && d.at is int
+            && d.saved == request.time
+            && (('data' in d && d.data is string && d.data.size() <= 900000 && !('gone' in d))
+              || ('gone' in d && d.gone == true && !('data' in d)));
+        }
+        allow read: if signedIn() && notesMember();
+        allow create, update: if signedIn() && notesMember() && validNotes(request.resource.data);
+        allow delete: if signedIn() && notesMember();
       }
     }
 

@@ -50,7 +50,7 @@ export default defineConfig({
         // cached the first time it is opened, so lessons a child has seen work offline.
         // The Firebase code is only for grown-ups who sign in: fetched (and cached) when needed.
         // The live quiz (/play) and its Excel and QR code libraries likewise load when opened.
-        globIgnores: ['books/**', 'emoji/**', 'covers/**', 'assets/firebase-*.js', 'assets/PlayRoutes-*.js', 'assets/AdminRoutes-*', 'assets/exceljs*.js', 'assets/browser-*.js'],
+        globIgnores: ['books/**', 'stories/**', 'emoji/**', 'covers/**', 'assets/firebase-*.js', 'assets/PlayRoutes-*.js', 'assets/AdminRoutes-*', 'assets/exceljs*.js', 'assets/browser-*.js'],
         // Recorded voice clips are cached the first time they play.
         runtimeCaching: [
           {
@@ -63,6 +63,12 @@ export default defineConfig({
             urlPattern: ({ url }) => url.pathname.includes('/books/'),
             handler: 'CacheFirst',
             options: { cacheName: 'book-pages', expiration: { maxEntries: 700 } },
+          },
+          {
+            // Story book pages and covers: a book opened once can be read again offline.
+            urlPattern: ({ url }) => url.pathname.includes('/stories/'),
+            handler: 'CacheFirst',
+            options: { cacheName: 'story-pages', expiration: { maxEntries: 1500 } },
           },
           {
             urlPattern: ({ url }) => /\/assets\/firebase-[^/]+\.js$/.test(url.pathname),

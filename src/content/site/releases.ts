@@ -11,9 +11,18 @@ export type Release = { version: string; date: string; title: Bi; summary: Bi; n
 const v2Notes: ReleaseNote[] = [
   {
     date: '2026-12-22',
+    title: { en: 'Story books are open: turn the pages and make notes', bn: 'গল্পসল্প খুলে গেল: পাতা ওল্টাও, দাগ দাও' },
+    body: {
+      en: "The first real books are on the Story books shelf: Tuntunir Boi, Hasikhushi, Abol Tabol, Pagla Dashu, Tagore's stories and more. Pages turn like a real book, one or two at a time. Highlight words, write and draw, add shapes, text boxes, comments and stickers, and find them all again in My reading. Notes are kept with your account, like drawings.",
+      bn: 'গল্পসল্পের তাকে এল প্রথম আসল বইগুলো: টুনটুনির বই, হাসিখুশি, আবোল তাবোল, পাগলা দাশু, রবীন্দ্রনাথের গল্প আরও অনেক। আসল বইয়ের মতো পাতা ওল্টায়, একটি বা দুটি পাতা একসঙ্গে। শব্দ রাঙাও, লেখো ও আঁকো, আকার, লেখার বাক্স, মন্তব্য আর স্টিকার বসাও, তারপর সব খুঁজে পাও আমার পড়া-তে। তোমার দাগগুলো আঁকার মতোই অ্যাকাউন্টে থেকে যায়।',
+    },
+    to: '/stories',
+  },
+  {
+    date: '2026-12-22',
     title: { en: 'Choose your text size', bn: 'লেখার মাপ বেছে নাও' },
     body: {
-      en: 'A new Aa button at the top of every page makes the whole site\'s writing smaller or larger: Small, Normal, Large or Extra large. On a phone it is in the Theme sheet. The Story books shelf looks more like a real one too, with books leaning on each other and bigger titles on their spines.',
+      en: "A new Aa button at the top of every page makes the whole site's writing smaller or larger: Small, Normal, Large or Extra large. On a phone it is in the Theme sheet. The Story books shelf looks more like a real one too, with books leaning on each other and bigger titles on their spines.",
       bn: 'প্রতিটি পাতার উপরে নতুন Aa বোতাম দিয়ে পুরো সাইটের লেখা ছোট বা বড় করা যায়: ছোট, সাধারণ, বড় বা আরও বড়। ফোনে এটি থিমের ঘরে আছে। গল্পসল্পের তাকও এখন আসল তাকের মতো: বইগুলো একটির গায়ে আরেকটি হেলান দিয়ে আছে, পিঠে বইয়ের নাম আরও বড়।',
     },
     to: '/',

@@ -1,0 +1,28 @@
+{
+ "id": "sf-sultanas-dream",
+ "title": {
+  "bn": "সুলতানার স্বপ্ন",
+  "en": "Sultana’s Dream"
+ },
+ "author": {
+  "bn": "বেগম রোকেয়া",
+  "en": "Begum Rokeya"
+ },
+ "category": "scifi",
+ "classes": [
+  4,
+  5
+ ],
+ "lang": "en",
+ "motif": "rocket",
+ "ready": true,
+ "rights": "public-domain",
+ "format": "text",
+ "level": 4,
+ "source": {
+  "site": "Wikisource",
+  "url": "https://en.wikisource.org/wiki/Sultana's_Dream"
+ },
+ "pages": 28,
+ "words": 3986
+}

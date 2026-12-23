@@ -1,0 +1,47 @@
+{
+  "id": "c2-abol-tabol",
+  "title": {
+    "bn": "আবোল তাবোল",
+    "en": "Abol Tabol"
+  },
+  "author": {
+    "bn": "সুকুমার রায়",
+    "en": "Sukumar Ray"
+  },
+  "authorDied": 1923,
+  "illustrator": {
+    "bn": "সুকুমার রায়",
+    "en": "Sukumar Ray"
+  },
+  "illustratorDied": 1923,
+  "category": "rhymes",
+  "classes": [
+    2,
+    3
+  ],
+  "lang": "bn",
+  "motif": "feather",
+  "level": 2,
+  "rights": "public-domain",
+  "licence": "Public domain",
+  "edition": "Abol Tabol (1923): eleven poems, from Sukumar Samagra Rachanabali on Bangla Wikisource",
+  "evidence": "Abol Tabol was published in 1923; Sukumar Ray, who wrote and drew it, died in 1923.",
+  "changed": "A selection of eleven poems, one or more pages each.",
+  "from": {
+    "kind": "wikisource",
+    "lang": "bn",
+    "page": [
+      "সুকুমার সমগ্র রচনাবলী (প্রথম খণ্ড)/আবোল তাবোল/আবোল তাবোল",
+      "সুকুমার সমগ্র রচনাবলী (প্রথম খণ্ড)/আবোল তাবোল/খিচুড়ি",
+      "সুকুমার সমগ্র রচনাবলী (প্রথম খণ্ড)/আবোল তাবোল/কাঠ-বুড়ো",
+      "সুকুমার সমগ্র রচনাবলী (প্রথম খণ্ড)/আবোল তাবোল/বাবুরাম সাপুড়ে",
+      "সুকুমার সমগ্র রচনাবলী (প্রথম খণ্ড)/আবোল তাবোল/ভয় পেয়ো না",
+      "সুকুমার সমগ্র রচনাবলী (প্রথম খণ্ড)/আবোল তাবোল/গোঁফ চুরি",
+      "সুকুমার সমগ্র রচনাবলী (প্রথম খণ্ড)/আবোল তাবোল/রামগরুড়ের ছানা",
+      "সুকুমার সমগ্র রচনাবলী (প্রথম খণ্ড)/আবোল তাবোল/কুম্‌ড়োপটাশ",
+      "সুকুমার সমগ্র রচনাবলী (প্রথম খণ্ড)/আবোল তাবোল/ট্যাঁশ্ গরু",
+      "সুকুমার সমগ্র রচনাবলী (প্রথম খণ্ড)/আবোল তাবোল/প্যাঁচা আর প্যাঁচানি",
+      "সুকুমার সমগ্র রচনাবলী (প্রথম খণ্ড)/আবোল তাবোল/হাতুড়ে"
+    ]
+  }
+}

@@ -52,6 +52,9 @@ const PlayRoutes = lazy(() => importOrReload(() => import('./play/PlayRoutes')))
 const AdminRoutes = lazy(() => importOrReload(() => import('./admin/AdminRoutes')))
 /** The Science corner (experiments), loaded only when someone opens /science. */
 const ScienceRoutes = lazy(() => importOrReload(() => import('./science/ScienceRoutes')))
+// The story reader (page-flip and the marking tools) and My reading load when a book or the notebook is opened.
+const StoryReader = lazy(() => importOrReload(() => import('./pages/StoryReader')))
+const MyReading = lazy(() => importOrReload(() => import('./pages/MyReading')))
 
 // Stable references so quiz callbacks don't rebuild every render.
 const bnGroups = [banglaVowels, banglaConsonants]
@@ -307,6 +310,22 @@ export default function App() {
             />
             <Route path="/leaderboards" element={<Leaderboards />} />
             <Route path="/stories" element={<Stories />} />
+            <Route
+              path="/stories/mine"
+              element={
+                <Suspense fallback={<PageLoading />}>
+                  <MyReading />
+                </Suspense>
+              }
+            />
+            <Route
+              path="/stories/:id"
+              element={
+                <Suspense fallback={<PageLoading />}>
+                  <StoryReader />
+                </Suspense>
+              }
+            />
             <Route path="/leaderboards/how" element={<RatingMethod />} />
             <Route path="/profile" element={<MyProfile />} />
             <Route path="/achievements" element={<Stickers />} />

@@ -1,6 +1,7 @@
 import { Bird, BookOpen, Castle, Crown, Feather, Fish, Flower2, Ghost, Globe, House, Map, Moon, PawPrint, Rabbit, Rocket, Search, Ship, Star, Sun, TreePine, type LucideIcon } from 'lucide-react'
 import { storyCategories, type CoverMotif, type StoryBook } from '../../content/stories/shelf'
 import { useT } from '../../i18n/useT'
+import { storyAsset } from '../../lib/stories/asset'
 
 const MOTIFS: Record<CoverMotif, LucideIcon> = {
   lion: PawPrint,
@@ -29,9 +30,20 @@ const MOTIFS: Record<CoverMotif, LucideIcon> = {
  * A drawn cover for a story book that has no printed cover yet: the category's colours, a spine, the motif large
  * in the middle and the title in the book's own language. Pure CSS and an icon, so it is sharp at any size.
  */
-export function StoryCover({ book, soon = true }: { book: StoryBook; soon?: boolean }) {
+export function StoryCover({ book, soon = !book.ready }: { book: StoryBook; soon?: boolean }) {
   const { L } = useT()
   const c = storyCategories[book.category]
+  // A built book with its own picture: the picture, with the title on a band of the category's colour.
+  if (book.ready && book.cover)
+    return (
+      <span className="@container relative flex aspect-[3/4] w-full flex-col overflow-hidden rounded-xl bg-white shadow-[0_6px_14px_rgba(0,0,0,0.18)]" lang={book.lang} aria-hidden>
+        <img src={storyAsset(book.cover)} alt="" loading="lazy" draggable={false} className="min-h-0 w-full flex-1 object-cover" />
+        <span className="absolute inset-y-0 left-0 w-2 bg-black/20" />
+        <span className="relative px-[7%] py-[6%] text-center text-white" style={{ background: `linear-gradient(155deg, ${c.from}, ${c.to})` }}>
+          <span className="block text-[clamp(0.6rem,11.5cqw,0.92rem)] leading-snug font-extrabold [overflow-wrap:anywhere]">{book.lang === 'bn' ? book.title.bn : book.title.en}</span>
+        </span>
+      </span>
+    )
   const Icon = MOTIFS[book.motif]
   const title = book.lang === 'bn' ? book.title.bn : book.title.en
   return (
@@ -67,7 +79,7 @@ export function StoryCover({ book, soon = true }: { book: StoryBook; soon?: bool
  * A 3D side-view book spine for upper-class shelves: category gradient, raised spine bands,
  * motif emblem at the top, and vertical title along the spine.
  */
-export function StorySpine({ book, width = 44, height = 176, soon = true }: { book: StoryBook; width?: number; height?: number; soon?: boolean }) {
+export function StorySpine({ book, width = 44, height = 176, soon = !book.ready }: { book: StoryBook; width?: number; height?: number; soon?: boolean }) {
   const { L } = useT()
   const c = storyCategories[book.category]
   const Icon = MOTIFS[book.motif]
@@ -99,7 +111,7 @@ export function StorySpine({ book, width = 44, height = 176, soon = true }: { bo
       </span>
 
       <span className="flex w-full flex-col items-center gap-0.5 border-t border-white/20 bg-black/20 px-0.5 py-1">
-        {soon && <span className="text-[0.68rem] font-extrabold uppercase tracking-wider text-sun">{L('শীঘ্রই', 'Soon')}</span>}
+        {soon ? <span className="text-[0.68rem] font-extrabold uppercase tracking-wider text-sun">{L('শীঘ্রই', 'Soon')}</span> : <BookOpen size={13} strokeWidth={2.4} className="text-white" />}
       </span>
     </span>
   )

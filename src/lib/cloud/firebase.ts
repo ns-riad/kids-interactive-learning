@@ -7,6 +7,7 @@
  *   classes/{code}      { teacherUid, teacherName, name, createdAt }
  *   sessions/{id}       { teacherUid, at, minutes, childIds[], childNames[], lessonIds[], note }
  *   children/{childId}/drawings/{bookId_page}  { bookId, page, at, saved, png? (bytes), gone? }
+ *   children/{childId}/storynotes/{bookId}     { bookId, at, saved, data? (JSON of the notes), gone? }
  *   customCards/{id}    { ownerUid, lessonId, word, meaning?, emoji?, lang, createdAt }
  *   cardLinks/{ownerUid_readerUid}  { ownerUid, readerUid, childId }
  */
@@ -152,11 +153,13 @@ export async function pushChild(profile: Profile, progress: KidProgress): Promis
 export async function removeChild(id: string, ownerUid: string) {
   const ref = doc(db, 'children', id)
   if (ownerUid === uid()) {
-    const drawings = await getDocs(collection(ref, 'drawings'))
-    for (let i = 0; i < drawings.docs.length; i += 400) {
-      const batch = writeBatch(db)
-      drawings.docs.slice(i, i + 400).forEach((d) => batch.delete(d.ref))
-      await batch.commit()
+    for (const sub of ['drawings', 'storynotes']) {
+      const docs = (await getDocs(collection(ref, sub))).docs
+      for (let i = 0; i < docs.length; i += 400) {
+        const batch = writeBatch(db)
+        docs.slice(i, i + 400).forEach((d) => batch.delete(d.ref))
+        await batch.commit()
+      }
     }
     await deleteDoc(ref)
   } else await updateDoc(ref, { memberUids: arrayRemove(uid()) })
@@ -180,6 +183,25 @@ export async function drawingsSince(childId: string, since: number): Promise<Clo
 export function putDrawing(childId: string, bookId: string, page: number, at: number, png: Uint8Array | null) {
   const ref = doc(db, 'children', childId, 'drawings', `${bookId}_${page}`)
   return setDoc(ref, { bookId, page, at, saved: serverTimestamp(), ...(png ? { png: Bytes.fromUint8Array(png) } : { gone: true }) })
+}
+
+// ---- story book notes ----
+// One document per learner and book: their highlights, comments, drawings, bookmarks and reading place as JSON
+// (src/lib/stories/notes.ts). `at` and `saved` work as for drawings.
+export type CloudStoryNotes = { bookId: string; at: number; saved: number; data: string | null }
+
+export async function storyNotesSince(childId: string, since: number): Promise<CloudStoryNotes[]> {
+  const snap = await getDocs(query(collection(db, 'children', childId, 'storynotes'), where('saved', '>', Timestamp.fromMillis(since))))
+  return snap.docs.map((d) => {
+    const x = d.data() as { bookId: string; at: number; saved: Timestamp | null; data?: string; gone?: boolean }
+    return { bookId: x.bookId, at: x.at, saved: x.saved?.toMillis() ?? Date.now(), data: x.gone || !x.data ? null : x.data }
+  })
+}
+
+/** Saves a learner's notes for a book, or marks them deleted when data is null. */
+export function putStoryNotes(childId: string, bookId: string, at: number, data: string | null) {
+  const ref = doc(db, 'children', childId, 'storynotes', bookId)
+  return setDoc(ref, { bookId, at, saved: serverTimestamp(), ...(data ? { data } : { gone: true }) })
 }
 
 // ---- classes ----
