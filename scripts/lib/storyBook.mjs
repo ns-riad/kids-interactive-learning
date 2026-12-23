@@ -13,7 +13,7 @@ export const MOTIFS = ['lion', 'rabbit', 'bird', 'moon', 'star', 'crown', 'castl
 export const RIGHTS = ['public-domain', 'cc-by', 'cc-by-sa', 'own', 'ia-embed', 'link']
 /** Rights that let a book be copied into the site (our reader, every tool, offline). */
 export const COPIED = ['public-domain', 'cc-by', 'cc-by-sa', 'own']
-export const SOURCE_KINDS = ['wikisource', 'ia', 'storyweaver', 'text', 'ia-embed', 'link']
+export const SOURCE_KINDS = ['wikisource', 'ebanglalibrary', 'ia', 'storyweaver', 'text', 'ia-embed', 'link']
 
 /**
  * Bangladesh: copyright lasts for the author's life and 60 years after the year of death, so a work is in the
@@ -80,6 +80,7 @@ export function checkBookJson(b, { now = new Date() } = {}) {
   if (b.from?.kind === 'ia') need(typeof b.from.file === 'string' && b.from.file.endsWith('.pdf'), 'from.file: the PDF file name in the Internet Archive item')
   if (b.from?.kind === 'ia' && b.from.pages) need(Array.isArray(b.from.pages) && b.from.pages.length === 2 && b.from.pages[0] >= 1 && b.from.pages[1] >= b.from.pages[0], 'from.pages: [first, last] PDF page')
   if (b.from?.kind === 'storyweaver') need(typeof b.from.slug === 'string' && b.from.slug, 'from.slug: the StoryWeaver story slug, for example 323-aamaar-baadi')
+  if (b.from?.kind === 'ebanglalibrary') need(/^https:\/\/www\.ebanglalibrary\.com\/books\//.test(b.from.url ?? ''), 'from.url: the book page on www.ebanglalibrary.com/books/')
   if (b.from?.kind === 'link') need(/^https?:\/\//.test(b.from.url ?? ''), 'from.url: the page to open')
   if (b.from?.kind === 'text') need(typeof b.source?.url === 'string' && /^https?:\/\//.test(b.source.url), 'source.url: where the text was copied from')
   return errs
@@ -94,6 +95,7 @@ export function sourceOf(b) {
     const page = Array.isArray(f.page) ? (f.index ?? f.page[0].split('/').slice(0, -1).join('/')) : f.page
     return { site: f.lang === 'en' ? 'Wikisource' : 'Bangla Wikisource', url: `https://${f.lang ?? 'bn'}.wikisource.org/wiki/${encodeURI(page.replace(/ /g, '_'))}` }
   }
+  if (f.kind === 'ebanglalibrary') return { site: 'eBanglaLibrary', url: f.url }
   if (f.kind === 'ia' || f.kind === 'ia-embed') return { site: 'Internet Archive', url: `https://archive.org/details/${f.id}` }
   if (f.kind === 'storyweaver') return { site: 'StoryWeaver (Pratham Books)', url: `https://storyweaver.org.in/en/stories/${f.slug}` }
   if (f.kind === 'link') return { site: new URL(f.url).hostname.replace(/^www\./, ''), url: f.url }
@@ -112,9 +114,12 @@ export function sourceOf(b) {
 /** The site never shows the long dash (house style): the old books' long dashes become short ones. */
 export const shortDashes = (s) => String(s).replace(/\u2014/g, '\u2013')
 
+/** Old picture captions point to a page of the printed book ("[ পৃষ্ঠা ৬", "[Page 6]"): meaningless here, so dropped. */
+export const dropPageRefs = (s) => String(s).replace(/[ \t]*\[\s*(?:পৃষ্ঠা|পৃঃ|পৃ\.|[Pp]age|p\.)\s*[০-৯0-9]+\s*\]?/g, '')
+
 export function parseStoryText(md) {
   const blocks = []
-  const paras = shortDashes(md).replace(/\r\n/g, '\n').split(/\n\s*\n/)
+  const paras = dropPageRefs(shortDashes(md)).replace(/\r\n/g, '\n').split(/\n\s*\n/)
   for (const raw of paras) {
     const lines = raw.split('\n')
     let buf = []
@@ -328,4 +333,104 @@ export function wikisourceToText(html) {
   }
   endPara()
   return out.join('\n\n') + '\n'
+}
+
+// ---------------------------------------------------------------- eBanglaLibrary
+
+/**
+ * The chapter list of an eBanglaLibrary book page (or the parts of one chapter): links to lessons/ or topics/ in
+ * page order, with their titles.
+ */
+export function eblSteps(html) {
+  const out = []
+  const seen = new Set()
+  const re = /<a[^>]+href="(https:\/\/www\.ebanglalibrary\.com\/(?:lessons|topics)\/[^"]+)"[^>]*>([\s\S]*?)<\/a>/g
+  for (const m of html.matchAll(re)) {
+    if (seen.has(m[1])) continue
+    const title = decodeEntities(m[2].replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim()
+    // Previous / next buttons repeat links with words like "Next"; real items have a title of their own.
+    if (!title || /^(Back to Book|Previous|Next|Mark Complete)/i.test(title)) continue
+    seen.add(m[1])
+    out.push({ url: m[1], title })
+  }
+  return out
+}
+
+/** The text of one eBanglaLibrary chapter page as text.md paragraphs (each <br> or </p> ends one). */
+export function eblText(html, { lines = false } = {}) {
+  const start = html.indexOf('ld-tab-content')
+  if (start < 0) return ''
+  const open = html.indexOf('>', start) + 1
+  // The block ends at its matching </div>.
+  let depth = 1
+  let i = open
+  const tag = /<(\/?)div\b[^>]*>/g
+  tag.lastIndex = open
+  let m
+  while ((m = tag.exec(html))) {
+    depth += m[1] ? -1 : 1
+    if (depth === 0) {
+      i = m.index
+      break
+    }
+  }
+  let body = html.slice(open, i)
+  body = body
+    .replace(/<(script|style|button|ins|noscript)\b[\s\S]*?<\/\1>/gi, '')
+    .replace(/<div[^>]*class="[^"]*(?:ebang-|code-block|sharedaddy|ld-)[^"]*"[\s\S]*?<\/div>/gi, '')
+  const brk = lines ? '\n' : '\n\n'
+  body = body
+    .replace(/<br\s*\/?>/gi, brk)
+    .replace(/<\/(p|h\d|blockquote|li)>/gi, '\n\n')
+    .replace(/<[^>]+>/g, '')
+  return decodeEntities(body)
+    .split(/\n{2,}/)
+    .map((p) =>
+      p
+        .split('\n')
+        .map((l) => l.replace(/[ \t\u00a0]+/g, ' ').trim())
+        .filter(Boolean)
+        .join('\n'),
+    )
+    .filter(Boolean)
+    .join('\n\n')
+}
+
+/**
+ * A chapter title without its number and the book title: "০১. চাঁদের পাহাড় – প্রথম পরিচ্ছেদ" is "প্রথম পরিচ্ছেদ". The
+ * site's titles are "<book> – <chapter>", so the part after the last dash is the chapter.
+ */
+export function eblChapterTitle(title, bookTitle) {
+  const t = title.normalize('NFC').replace(/^[০-৯0-9]+[.)]\s*/, '').replace(/\s*\((?:শেষ|সমাপ্ত)\)\s*$/, '').trim()
+  const parts = t.split(/\s+[–-]\s+/)
+  if (parts.length > 1) return parts.at(-1)
+  const b = (bookTitle ?? '').normalize('NFC')
+  return b && t.startsWith(b) && t.length > b.length ? t.slice(b.length).trim() : t
+}
+
+const NUMBER_WORDS = ['এক', 'দুই', 'তিন', 'চার', 'পাঁচ', 'ছয়', 'সাত', 'আট', 'নয়', 'দশ', 'এগারো', 'বারো', 'তেরো', 'চোদ্দো', 'পনেরো', 'ষোলো', 'সতেরো', 'আঠারো', 'উনিশ', 'কুড়ি']
+
+/**
+ * Chapter breaks written as plain paragraphs become "# " headings: a contents list at the start (সূচিপত্র) is
+ * dropped and its entries mark the chapters below it, and a paragraph that is only a chapter number (এক, দুই,
+ * ১, ২) is a chapter too.
+ */
+export function eblTidy(text) {
+  let paras = text.split(/\n{2,}/)
+  const toc = []
+  if (paras[0]?.trim() === 'সূচিপত্র') {
+    let i = 1
+    while (i < paras.length && paras[i].length < 80 && !toc.includes(paras[i].trim())) toc.push(paras[i++].trim())
+    paras = paras.slice(i)
+  }
+  const plain = (t) => t.normalize('NFC').replace(/\s+/g, ' ').trim()
+  const tocSet = new Set(toc.map(plain))
+  return paras
+    .map((p) => {
+      const t = plain(p)
+      if (tocSet.has(t)) return `# ${eblChapterTitle(t)}`
+      if (NUMBER_WORDS.includes(t) || /^[০-৯]{1,2}$/.test(t)) return `# ${t}`
+      return p
+    })
+    .join('\n\n')
 }

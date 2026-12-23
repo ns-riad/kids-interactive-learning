@@ -1,0 +1,27 @@
+{
+ "id": "c5-boner-khobor",
+ "title": {
+  "bn": "বনের খবর",
+  "en": "News from the Forest"
+ },
+ "author": {
+  "bn": "প্রমদারঞ্জন রায়",
+  "en": "Pramadaranjan Ray"
+ },
+ "category": "nature",
+ "classes": [
+  5
+ ],
+ "lang": "bn",
+ "motif": "tree",
+ "ready": true,
+ "rights": "public-domain",
+ "format": "text",
+ "level": 4,
+ "source": {
+  "site": "eBanglaLibrary",
+  "url": "https://www.ebanglalibrary.com/books/%e0%a6%ac%e0%a6%a8%e0%a7%87%e0%a6%b0-%e0%a6%96%e0%a6%ac%e0%a6%b0-%e0%a6%aa%e0%a7%8d%e0%a6%b0%e0%a6%ae%e0%a6%a6%e0%a6%be%e0%a6%b0%e0%a6%9e%e0%a7%8d%e0%a6%9c%e0%a6%a8-%e0%a6%b0%e0%a6%be%e0%a6%af/"
+ },
+ "pages": 352,
+ "words": 43914
+}

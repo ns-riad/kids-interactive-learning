@@ -10,7 +10,6 @@
  },
  "category": "folk",
  "classes": [
-  0,
   1
  ],
  "lang": "bn",
@@ -24,6 +23,6 @@
   "url": "https://bn.wikisource.org/wiki/%E0%A6%9F%E0%A7%81%E0%A6%A8%E0%A6%9F%E0%A7%81%E0%A6%A8%E0%A6%BF%E0%A6%B0_%E0%A6%AC%E0%A6%87/%E0%A6%9F%E0%A7%81%E0%A6%A8%E0%A6%9F%E0%A7%81%E0%A6%A8%E0%A6%BF_%E0%A6%86%E0%A6%B0_%E0%A6%A8%E0%A6%BE%E0%A6%AA%E0%A6%BF%E0%A6%A4%E0%A7%87%E0%A6%B0_%E0%A6%95%E0%A6%A5%E0%A6%BE"
  },
  "cover": "stories/folk-tuntuni-napit/cover.webp",
- "pages": 17,
- "words": 650
+ "pages": 16,
+ "words": 641
 }

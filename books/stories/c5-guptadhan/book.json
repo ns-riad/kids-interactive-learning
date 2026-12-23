@@ -1,0 +1,31 @@
+{
+  "id": "c5-guptadhan",
+  "title": {
+    "bn": "গুপ্তধন",
+    "en": "The Hidden Treasure"
+  },
+  "author": {
+    "bn": "হেমেন্দ্রকুমার রায়",
+    "en": "Hemendrakumar Ray"
+  },
+  "authorDied": 1963,
+  "category": "mystery",
+  "classes": [
+    5
+  ],
+  "lang": "bn",
+  "motif": "search",
+  "level": 4,
+  "rights": "public-domain",
+  "licence": "Public domain",
+  "edition": "Stories written before 1963",
+  "evidence": "Hemendrakumar Ray died in 1963; in Bangladesh a work is free 60 years after the author's death. Text from eBanglaLibrary, no illustrations used.",
+  "changed": "Split into pages for reading on screen; long dashes shown as short ones.",
+  "from": {
+    "kind": "ebanglalibrary",
+    "url": "https://www.ebanglalibrary.com/books/%e0%a6%95%e0%a6%bf%e0%a6%b6%e0%a7%8b%e0%a6%b0-%e0%a6%b8%e0%a6%be%e0%a6%b9%e0%a6%bf%e0%a6%a4%e0%a7%8d%e0%a6%af-%e0%a6%b8%e0%a6%ae%e0%a7%8d%e0%a6%ad%e0%a6%be%e0%a6%b0-%e0%a6%b9%e0%a7%87%e0%a6%ae/",
+    "chapters": [
+      "গুপ্তধন"
+    ]
+  }
+}

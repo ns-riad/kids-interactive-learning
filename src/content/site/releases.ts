@@ -13,8 +13,8 @@ const v2Notes: ReleaseNote[] = [
     date: '2026-12-22',
     title: { en: 'Story books are open: turn the pages and make notes', bn: 'গল্পসল্প খুলে গেল: পাতা ওল্টাও, দাগ দাও' },
     body: {
-      en: "The first real books are on the Story books shelf: Tuntunir Boi, Hasikhushi, Abol Tabol, Pagla Dashu, Tagore's stories and more. Pages turn like a real book, one or two at a time. Highlight words, write and draw, add shapes, text boxes, comments and stickers, and find them all again in My reading. Notes are kept with your account, like drawings.",
-      bn: 'গল্পসল্পের তাকে এল প্রথম আসল বইগুলো: টুনটুনির বই, হাসিখুশি, আবোল তাবোল, পাগলা দাশু, রবীন্দ্রনাথের গল্প আরও অনেক। আসল বইয়ের মতো পাতা ওল্টায়, একটি বা দুটি পাতা একসঙ্গে। শব্দ রাঙাও, লেখো ও আঁকো, আকার, লেখার বাক্স, মন্তব্য আর স্টিকার বসাও, তারপর সব খুঁজে পাও আমার পড়া-তে। তোমার দাগগুলো আঁকার মতোই অ্যাকাউন্টে থেকে যায়।',
+      en: "The first real books are on the Story books shelf: Tuntunir Boi, Hasikhushi, Abol Tabol, Pagla Dashu, and for Class 5 Chander Pahar, Hemendrakumar Ray's adventures and Lalu. Books still under copyright, like Satyajit Ray's Feluda and Tin Goyenda, open on their own website. Pages turn like a real book, with a real paper sound, one or two at a time. Highlight words, write and draw, add shapes, text boxes, comments and stickers, and find them all again in My reading. Notes are kept with your account, like drawings.",
+      bn: 'গল্পসল্পের তাকে এল প্রথম আসল বইগুলো: টুনটুনির বই, হাসিখুশি, আবোল তাবোল, পাগলা দাশু, আর পঞ্চম শ্রেণির জন্য চাঁদের পাহাড়, হেমেন্দ্রকুমার রায়ের অভিযান আর লালু। যে বইয়ের কপিরাইট এখনো আছে, যেমন সত্যজিৎ রায়ের ফেলুদা আর তিন গোয়েন্দা, সেগুলো খোলে নিজের ওয়েবসাইটে। আসল বইয়ের মতো পাতা ওল্টায়, সঙ্গে কাগজের আসল শব্দ, একটি বা দুটি পাতা একসঙ্গে। শব্দ রাঙাও, লেখো ও আঁকো, আকার, লেখার বাক্স, মন্তব্য আর স্টিকার বসাও, তারপর সব খুঁজে পাও আমার পড়া-তে। তোমার দাগগুলো আঁকার মতোই অ্যাকাউন্টে থেকে যায়।',
     },
     to: '/stories',
   },

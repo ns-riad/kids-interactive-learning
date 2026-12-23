@@ -1,4 +1,4 @@
-// Tiny sound effects made with the Web Audio API, so no audio files are needed.
+// Tiny sound effects made with the Web Audio API; only the page turn is a recording.
 let ctx: AudioContext | null = null
 
 function audio(): AudioContext | null {
@@ -39,39 +39,38 @@ export function playPop() {
   tone(880, 0, 0.08, 'square', 0.05)
 }
 
-/**
- * A paper page turning: a short burst of soft noise that sweeps from a low rustle to a light swish, made on the
- * spot (no audio file). Quiet, so it never startles.
- */
+/** A recorded page turn (public/stories/page-turn.mp3), decoded once and kept. */
+let pageClip: AudioBuffer | null = null
+let pageClipLoading: Promise<void> | null = null
+
+/** Starts loading the page turn sound, so the first turn already sounds right. The reader calls it on opening. */
+export function preloadPageTurn() {
+  const a = audio()
+  if (!a || pageClip || pageClipLoading) return
+  pageClipLoading = fetch(`${import.meta.env.BASE_URL}stories/page-turn.mp3`)
+    .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
+    .then((b) => a.decodeAudioData(b))
+    .then((buf) => {
+      pageClip = buf
+    })
+    .catch(() => {
+      pageClipLoading = null
+    })
+}
+
+/** A paper page turning: the recorded sound, a little faster or slower each time so turns never sound copied. */
 export function playPageTurn() {
   const a = audio()
   if (!a) return
-  const len = 0.42
-  const buf = a.createBuffer(1, Math.floor(a.sampleRate * len), a.sampleRate)
-  const d = buf.getChannelData(0)
-  for (let i = 0; i < d.length; i++) {
-    const t = i / d.length
-    // Rustle: noise with a few small crinkles, loudest a third of the way through.
-    const env = Math.sin(Math.PI * Math.min(1, t * 1.4)) ** 1.6 * (1 - t * 0.35)
-    const crinkle = Math.random() < 0.004 ? 2.2 : 1
-    d[i] = (Math.random() * 2 - 1) * env * crinkle
+  if (!pageClip) {
+    preloadPageTurn()
+    return
   }
   const src = a.createBufferSource()
-  src.buffer = buf
-  const band = a.createBiquadFilter()
-  band.type = 'bandpass'
-  band.Q.value = 0.8
-  const t0 = a.currentTime
-  band.frequency.setValueAtTime(900, t0)
-  band.frequency.exponentialRampToValueAtTime(3800, t0 + len * 0.8)
-  const high = a.createBiquadFilter()
-  high.type = 'highpass'
-  high.frequency.value = 350
+  src.buffer = pageClip
+  src.playbackRate.value = 0.94 + Math.random() * 0.12
   const gain = a.createGain()
-  gain.gain.setValueAtTime(0.0001, t0)
-  gain.gain.exponentialRampToValueAtTime(0.22, t0 + 0.05)
-  gain.gain.exponentialRampToValueAtTime(0.0001, t0 + len)
-  src.connect(band).connect(high).connect(gain).connect(a.destination)
-  src.start(t0)
-  src.stop(t0 + len + 0.02)
+  gain.gain.value = 0.7
+  src.connect(gain).connect(a.destination)
+  src.start()
 }

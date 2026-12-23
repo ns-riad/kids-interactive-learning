@@ -5,7 +5,7 @@
  * books/<id>.meta.json puts it on the shelf, and replaces an entry here with the same id.
  */
 import type { StoryBook } from '../types'
-import { doyle, tagore, wilde, irving } from './authors'
+import { doyle, wilde, irving } from './authors'
 
 export const wishlist: StoryBook[] = [
   { id: 'mys-speckled-band', title: { bn: 'ছোপ ছোপ ফিতে', en: 'The Speckled Band' }, author: doyle, category: 'mystery', classes: [5], lang: 'bn', motif: 'search' },
@@ -14,7 +14,15 @@ export const wishlist: StoryBook[] = [
   { id: 'gh-sleepy-hollow', title: { bn: 'স্লিপি হলোর কিংবদন্তি', en: 'The Legend of Sleepy Hollow' }, author: irving, category: 'ghost', classes: [5], lang: 'en', motif: 'moon' },
   { id: 'mag-rip-van-winkle', title: { bn: 'রিপ ভ্যান উইঙ্কল', en: 'Rip Van Winkle' }, author: irving, category: 'fantasy', classes: [5], lang: 'bn', motif: 'moon' },
   { id: 'mag-selfish-giant', title: { bn: 'স্বার্থপর দৈত্য', en: 'The Selfish Giant' }, author: wilde, category: 'fantasy', classes: [5], lang: 'bn', motif: 'tree' },
-  { id: 'bn-ramer-sumati', title: { bn: 'রামের সুমতি', en: 'Ramer Sumati' }, author: { bn: 'শরৎচন্দ্র চট্টোপাধ্যায়', en: 'Sarat Chandra Chattopadhyay' }, category: 'banglaNovel', classes: [5], lang: 'bn', motif: 'book' },
-  { id: 'bn-rajarshi', title: { bn: 'রাজর্ষি', en: 'Rajarshi' }, author: tagore, category: 'banglaNovel', classes: [5], lang: 'bn', motif: 'crown' },
-  { id: 'c5-sw-agumbe-ajay', title: { bn: 'আগুম্বের অজয় আর সাপের সংকেত', en: 'Ajay of Agumbe and the Snake Signal' }, author: { bn: 'প্রিয়াঙ্কা সরকার', en: 'Priyanka Sarkar' }, category: 'nature', classes: [5], lang: 'bn', motif: 'map', source: { site: 'StoryWeaver', url: 'https://storyweaver.org.in/en/stories/696485-agumber-ajay-ar-saper-sanket' }, rights: 'cc-by' },
+  {
+    id: 'c5-sw-agumbe-ajay',
+    title: { bn: 'আগুম্বের অজয় আর সাপের সংকেত', en: 'Ajay of Agumbe and the Snake Signal' },
+    author: { bn: 'প্রিয়াঙ্কা সরকার', en: 'Priyanka Sarkar' },
+    category: 'nature',
+    classes: [5],
+    lang: 'bn',
+    motif: 'map',
+    source: { site: 'StoryWeaver', url: 'https://storyweaver.org.in/en/stories/696485-agumber-ajay-ar-saper-sanket' },
+    rights: 'cc-by',
+  },
 ]

@@ -1,0 +1,31 @@
+{
+  "id": "c5-gilfoy-samudra-jatra",
+  "title": {
+    "bn": "গিল্‌ফয় সাহেবের অদ্ভুত সমুদ্র-যাত্রা",
+    "en": "Mr Gilfoy’s Strange Sea Voyage"
+  },
+  "author": {
+    "bn": "উপেন্দ্রকিশোর রায়চৌধুরী",
+    "en": "Upendrakishore Ray Chowdhury"
+  },
+  "authorDied": 1915,
+  "category": "travel",
+  "classes": [
+    5
+  ],
+  "lang": "bn",
+  "motif": "ship",
+  "level": 4,
+  "rights": "public-domain",
+  "licence": "Public domain",
+  "edition": "From Galpamala, stories written before 1915",
+  "evidence": "Upendrakishore Ray Chowdhury died in 1915; in Bangladesh a work is free 60 years after the author's death. Text from eBanglaLibrary, no illustrations used.",
+  "changed": "Split into pages for reading on screen; long dashes shown as short ones.",
+  "from": {
+    "kind": "ebanglalibrary",
+    "url": "https://www.ebanglalibrary.com/books/%e0%a6%97%e0%a6%b2%e0%a7%8d%e0%a6%aa%e0%a6%ae%e0%a6%be%e0%a6%b2%e0%a6%be-%e0%a6%89%e0%a6%aa%e0%a7%87%e0%a6%a8%e0%a7%8d%e0%a6%a6%e0%a7%8d%e0%a6%b0%e0%a6%95%e0%a6%bf%e0%a6%b6%e0%a7%8b%e0%a6%b0/",
+    "chapters": [
+      "গিল্‌ফয় সাহেবের"
+    ]
+  }
+}

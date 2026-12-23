@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { checkBookJson, countWords, paginate, parseStoryText, publicDomainYear, sourceOf, splitParagraph, tidyBlocks, wikisourceToText } from './storyBook.mjs'
+import { checkBookJson, eblChapterTitle, eblSteps, eblText, eblTidy, countWords, paginate, parseStoryText, publicDomainYear, sourceOf, splitParagraph, tidyBlocks, wikisourceToText } from './storyBook.mjs'
 
 const base = {
   id: 'c1-test-book',
@@ -94,5 +94,25 @@ describe('Wikisource pages', () => {
     const blocks = parseStoryText('সে বলল\u2014চলো।')
     expect(JSON.stringify(blocks)).not.toContain('\u2014')
     expect(JSON.stringify(blocks)).toContain('\u2013')
+  })
+
+  it('drops references to pages of the printed book', () => {
+    const text = JSON.stringify(parseStoryText('রাজা হো-হো করে হাসলেন। [ পৃষ্ঠা ৬\n\nThe end. [Page 12]\n\nবেগুন পাতায় বসে'))
+    expect(text).not.toMatch(/পৃষ্ঠা|Page/)
+    expect(text).toContain('পাতায়')
+  })
+
+  it('reads eBanglaLibrary chapter lists and text', () => {
+    const book = '<a class="ld-item-name" href="https://www.ebanglalibrary.com/lessons/a/"><div class="ld-item-title">০১. বই – প্রথম পরিচ্ছেদ</div></a><a href="https://www.ebanglalibrary.com/lessons/b/">০২. বই – দ্বিতীয় পরিচ্ছেদ (শেষ)</a><a href="https://www.ebanglalibrary.com/lessons/a/">Next</a>'
+    const steps = eblSteps(book)
+    expect(steps.map((s) => eblChapterTitle(s.title, 'বই'))).toEqual(['প্রথম পরিচ্ছেদ', 'দ্বিতীয় পরিচ্ছেদ'])
+    const page = '<div class="ld-tab-content ld-visible entry-content" id="x"><p>এক লাইন।<br /> দুই &amp; তিন।</p><div class="ebang-ad">বিজ্ঞাপন</div><button>Bookmark</button></div><div>পরের অংশ</div>'
+    expect(eblText(page)).toBe('এক লাইন।\n\nদুই & তিন।')
+    expect(eblText(page, { lines: true })).toBe('এক লাইন।\nদুই & তিন।')
+  })
+
+  it('turns contents lists and chapter numbers into chapters', () => {
+    expect(eblTidy('সূচিপত্র\n\nপ্রথম পরিচ্ছেদ – অদ্ভুত জন্তু\n\nদ্বিতীয় পরিচ্ছেদ – পথে\n\nপ্রথম পরিচ্ছেদ – অদ্ভুত জন্তু\n\nগল্প শুরু।\n\nদ্বিতীয় পরিচ্ছেদ – পথে\n\nআরও।')).toBe('# অদ্ভুত জন্তু\n\nগল্প শুরু।\n\n# পথে\n\nআরও।')
+    expect(eblTidy('এক\n\nরামলালের বয়স কম ছিল।\n\nদুই\n\nতারপর।')).toBe('# এক\n\nরামলালের বয়স কম ছিল।\n\n# দুই\n\nতারপর।')
   })
 })

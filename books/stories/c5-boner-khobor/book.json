@@ -1,0 +1,28 @@
+{
+  "id": "c5-boner-khobor",
+  "title": {
+    "bn": "বনের খবর",
+    "en": "News from the Forest"
+  },
+  "author": {
+    "bn": "প্রমদারঞ্জন রায়",
+    "en": "Pramadaranjan Ray"
+  },
+  "authorDied": 1949,
+  "category": "nature",
+  "classes": [
+    5
+  ],
+  "lang": "bn",
+  "motif": "tree",
+  "level": 4,
+  "rights": "public-domain",
+  "licence": "Public domain",
+  "edition": "Written for Sandesh in the 1920s",
+  "evidence": "Pramadaranjan Ray died in 1949; in Bangladesh a work is free 60 years after the author's death. Text from eBanglaLibrary, no illustrations used.",
+  "changed": "Split into pages for reading on screen; long dashes shown as short ones.",
+  "from": {
+    "kind": "ebanglalibrary",
+    "url": "https://www.ebanglalibrary.com/books/%e0%a6%ac%e0%a6%a8%e0%a7%87%e0%a6%b0-%e0%a6%96%e0%a6%ac%e0%a6%b0-%e0%a6%aa%e0%a7%8d%e0%a6%b0%e0%a6%ae%e0%a6%a6%e0%a6%be%e0%a6%b0%e0%a6%9e%e0%a7%8d%e0%a6%9c%e0%a6%a8-%e0%a6%b0%e0%a6%be%e0%a6%af/"
+  }
+}

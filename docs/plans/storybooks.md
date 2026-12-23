@@ -40,6 +40,9 @@ enforces it:
 | `link` | A modern copyrighted book on eBanglaLibrary or another site | A cover on the shelf that opens the source site |
 
 - **Humayun Ahmed's books are left out completely** (owner, 2026-12-22), on every site.
+- **No Rabindranath Tagore books** (owner, 2026-12-22): his Bangla is too hard for primary school.
+- **Sheba Prokashoni: Tin Goyenda only.** Masud Rana (adult spy fiction) and the horror titles are left out.
+- **One class per book** (owner, 2026-12-22): a book sits on one shelf only, so `classes` has one class.
 - A recent **retelling, translation or set of illustrations** has its own copyright even when the story is old.
   Example: the Internet Archive item `dli.scoerat.6054thakurmarjhuli` is a modern Basak Book Store retelling with
   new pictures, so it was not used. Use the old edition, or show the new one as `ia-embed` or `link`.
@@ -57,7 +60,7 @@ Categories (`storyCategories` and `classCategories` in `src/content/stories/shel
 | 2 | rhymes, Aesop, folk, fairy, Russian, funny, values, nature |
 | 3 | rhymes, folk, fairy, Russian, funny, fantasy, adventure, mythology, nature |
 | 4 | fantasy, adventure, mythology, travel, mystery, science fiction, Bangla short stories, biography, nature |
-| 5 | adventure, fantasy, mythology, travel, mystery, science fiction, gentle ghost stories, Bangla novels, biography, nature |
+| 5 | adventure, fantasy, mythology, travel, mystery, science fiction, gentle ghost stories, Bangla short stories, Bangla novels, biography, nature |
 
 Added on 2026-12-22: rhymes (ছড়া ও কবিতা), values (ভালো অভ্যাস ও বন্ধুত্ব), nature (প্রকৃতি ও বিজ্ঞান), mythology
 (পুরাণের গল্প), biography (জীবনী). `magical` was merged into fantasy.
@@ -108,7 +111,10 @@ Name on the site: **গল্পসল্প** / **Story books**. Home: the Crea
    ```
 
    `from.kind` is one of: `wikisource` (`page` a title or a list of titles; `lang: "en"` for en.wikisource),
-   `text` (a `text.md` in the folder, for text copied from eBanglaLibrary or elsewhere; `url` the source page),
+   `ebanglalibrary` (`url` the book page on `www.ebanglalibrary.com/books/`; every chapter is fetched into
+   `text.md`, or only `chapters: ["title", ...]`, for one story from a collection; `lines: true` keeps line breaks
+   for poems; a contents list and chapter numbers become chapters),
+   `text` (a `text.md` in the folder, for text from elsewhere; `url` the source page),
    `ia` (an Internet Archive `id` and PDF `file`, downloaded and cut into pages; `pages: [first, last]` optional),
    `storyweaver` (the owner downloads the PDF into `source.pdf`, since StoryWeaver needs a free account; `slug`
    fills the credit from its API), `ia-embed` (an Internet Archive `id`) and `link` (`url`). Every kind also has
@@ -116,7 +122,7 @@ Name on the site: **গল্পসল্প** / **Story books**. Home: the Crea
 2. `text.md`: `# ` starts a chapter (shown in Contents), a blank line ends a paragraph, a poem keeps its line
    breaks, `![caption](pictures/p1.png)` places a picture. Pages are cut at paragraph breaks by the level's word
    budget (`PAGE_WORDS` in `scripts/lib/storyBook.mjs`: 35, 60, 100, 135, 165). The old books' long dashes are shown
-   as short ones (house style).
+   as short ones (house style), and caption references to pages of the printed book ("[ পৃষ্ঠা ৬") are dropped.
 3. `npm run story:build -- --only=<id>` writes `public/stories/<id>/` (cover and page WebP, 1200 px),
    `src/content/stories/books/<id>.json` and `.meta.json`, and the stories part of `CREDITS.md`. Options:
    `--force` rebuilds, `--reparse` re-reads cached text, `--refetch` downloads again. Downloads are cached in
@@ -132,7 +138,9 @@ Name on the site: **গল্পসল্প** / **Story books**. Home: the Crea
 - Two pages from a 900 px wide stage, one below; switch, zoom (1 to 2x), full screen, paper white, sepia or night,
   text size, page slider with a peek, Contents for chaptered books, bookmark ribbon, read aloud by paragraph
   (device voice), tap a word to hear it, arrows and keys, and it opens where the learner left off.
-- Page sound: `playPageTurn()` in `src/lib/sfx.ts`, filtered noise made in the browser, silent when sound is off.
+- Page sound: `playPageTurn()` in `src/lib/sfx.ts` plays the recording `public/stories/page-turn.mp3` (supplied by
+  the owner), a little faster or slower each time; loaded when the reader opens, silent when sound is off.
+- A full cubby on the shelf shrinks its leaning row to fit, so no book is cut off by the wall.
 - `embed` books show Internet Archive's reader in the page with a note that the tools are off.
 
 ### Marking tools
@@ -203,22 +211,19 @@ Follow section 11 of [learning-rating.md](learning-rating.md):
 | [ ] 6 | Content streams: about 20 books per class (section 10) | Every class has a built book in most categories |
 | [ ] 7 | Rating: pages, then words, then the reading branch | Rating moves with reading; tests and rules tests pass |
 
-Built so far (2026-12-22):
+Built so far (2026-12-22): 30 books, each on one class.
 
-| Id | Class | Category | Kind | Source |
-|---|---|---|---|---|
-| `c0-hasi-khushi` | 0, 1 | rhymes | scan, 32 pages | Internet Archive `hasi-khusi-1st` (Jogindranath Sarkar, d. 1937). The scan is a later reprint; the owner should confirm the pictures are the old ones |
-| `folk-boka-kumir` | 0, 1, 2 | folk | text | Wikisource, Tuntunir Boi (Upendrakishore, d. 1915) |
-| `folk-tuntuni-napit` | 0, 1 | folk | text | Wikisource, Tuntunir Boi |
-| `folk-tuntuni-biral` | 1, 2 | folk | text | Wikisource, Tuntunir Boi |
-| `fun-tuntuni-raja` | 2 | funny | text | Wikisource, Tuntunir Boi |
-| `c2-abol-tabol` | 2, 3 | rhymes | text, 11 poems | Wikisource (Sukumar Ray, d. 1923) |
-| `c2-kathamalar-galpa` | 2, 3 | Aesop | embed | Internet Archive (NBT) |
-| `fun-pagla-dashu` | 3 | funny | text | Wikisource (Sukumar Ray) |
-| `c3-puraner-galpo` | 3, 4 | mythology | embed | Internet Archive (CBT) |
-| `bs-chhuti`, `bs-postmaster` | 4, 5 | Bangla short stories | text | Wikisource (Tagore, d. 1941) |
-| `sf-sultanas-dream` | 4, 5 | science fiction | text, English | en.wikisource (Begum Rokeya, d. 1932) |
-| `bn-rajarshi` | 5 | Bangla novels | text, 45 chapters, 261 pages | Wikisource (Tagore) |
+| Class | Books |
+|---|---|
+| Pre-School | `c0-hasi-khushi` (rhymes, scan; owner to confirm the reprint's pictures), `folk-boka-kumir` |
+| 1 | `folk-tuntuni-napit`, `folk-tuntuni-biral` |
+| 2 | `fun-tuntuni-raja`, `c2-abol-tabol`, `c2-kathamalar-galpa` (embed) |
+| 3 | `fun-pagla-dashu` |
+| 4 | `sf-sultanas-dream` (English) |
+| 5 | 11 copied in from eBanglaLibrary (Chander Pahar, Ramer Sumati, Lalu, Boner Khobor, Shakuntala, Mr Gilfoy's sea voyage, five Hemendrakumar Ray stories) and 10 links (Satyajit Ray: Badshahi Angti, Sonar Kella, Professor Shonku, Sujan Harbola; Tin Goyenda volume 1; Padipishir Barmibaksa; Tenida; Ghanada; Dipu Number Two; Amar Bondhu Rashed). See [stories/c5.md](stories/c5.md) |
+
+Removed (owner, 2026-12-22): Chhuti, The Postmaster and Rajarshi (Tagore), Puraner Galpo, Sahaj Path and Kabuliwala
+from the wish lists. Kankabati was built and dropped: its old formal Bangla is too hard for Class 5.
 
 ## 10. Content workstreams (parallel agents)
 
@@ -231,7 +236,7 @@ One agent per class. Claim a row before starting, and write your name and the da
 | c2 | Class 2 | | | open |
 | c3 | Class 3 | | | open |
 | c4 | Class 4 | | | open |
-| c5 | Class 5 | | | open |
+| c5 | Class 5 | lead | 2026-12-22 | first pass done (21 books); more welcome |
 
 A stream edits **only**:
 
@@ -262,9 +267,14 @@ Where to look:
    as ঠাকুরমার ঝুলি, টুনটুনির বই, ছেলেদের রামায়ণ, হাসিখুশি.
 3. Public-domain writers to look for: Upendrakishore Ray Chowdhury, Sukumar Ray, Rabindranath Tagore,
    Dakshinaranjan Mitra Majumder (d. 1957), Jogindranath Sarkar, Abanindranath Tagore (d. 1951), Sarat Chandra
-   Chattopadhyay, Begum Rokeya, Kazi Nazrul Islam (d. 1976: **not** yet public domain), Bibhutibhushan
-   Bandyopadhyay (d. 1950), Sukhalata Rao (d. 1969: not yet).
-4. Never: Humayun Ahmed.
+   Chattopadhyay, Begum Rokeya, Bibhutibhushan Bandyopadhyay (d. 1950), Hemendrakumar Ray (d. 1963),
+   Pramadaranjan Ray (d. 1949), Trailokyanath Mukhopadhyay (d. 1919). Not yet public domain (so `link`): Kazi
+   Nazrul Islam (d. 1976), Sukhalata Rao (d. 1969), Satyajit Ray, Leela Majumdar, Narayan Gangopadhyay, Premendra
+   Mitra, Rakib Hassan, Muhammed Zafar Iqbal, Shirshendu, Sunil Gangopadhyay.
+4. eBanglaLibrary pages worth knowing: the Kishor Sahitya genre, author pages (`/authors/<name>/`), Thakurmar Jhuli
+   (Dakshinaranjan, public domain: good for Class 3), Sukumar Ray Rachanabali 1 (short stories for Class 2 and 3),
+   Upendrakishore's Galpamala, Jogindranath Sarkar's Chirokaler Sera.
+5. Never: Humayun Ahmed, Rabindranath Tagore, Masud Rana and other adult or horror titles.
 
 ## 11. Pictures to make (an image tool, for example Antigravity)
 

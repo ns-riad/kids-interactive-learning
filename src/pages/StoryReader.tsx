@@ -40,7 +40,7 @@ import type { StoryData } from '../content/stories/types'
 import { useT } from '../i18n/useT'
 import { useFullscreen } from '../lib/fullscreen'
 import { useProgress } from '../lib/progress/ProgressContext'
-import { playPageTurn } from '../lib/sfx'
+import { playPageTurn, preloadPageTurn } from '../lib/sfx'
 import { isMuted, speak, stopSpeaking } from '../lib/speech'
 import { loadStory, storyAsset } from '../lib/stories/load'
 import { emptyNotes, loadNotes, notesKey, saveNotes, type Mark, type StoryNotes } from '../lib/stories/notes'
@@ -116,6 +116,7 @@ function EmbedReader({ title, data }: { title: { bn: string; en: string }; data:
 
 function Reader({ bookId, data }: { bookId: string; data: StoryData }) {
   const { L, N, pick } = useT()
+  useEffect(preloadPageTurn, [])
   const book = storyById(bookId)!
   const { activeId } = useProgress()
   const key = notesKey(activeId ?? 'guest', bookId)
@@ -295,7 +296,10 @@ function Reader({ bookId, data }: { bookId: string; data: StoryData }) {
         setTool('read')
         setSelected(null)
       } else if ((e.key === 'Delete' || e.key === 'Backspace') && selected) {
-        setMarks(selected.page, (notes?.pages[selected.page] ?? []).filter((m) => m.id !== selected.id))
+        setMarks(
+          selected.page,
+          (notes?.pages[selected.page] ?? []).filter((m) => m.id !== selected.id),
+        )
         setSelected(null)
       } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
         e.preventDefault()
@@ -364,28 +368,50 @@ function Reader({ bookId, data }: { bookId: string; data: StoryData }) {
   const nextPaper: Record<Paper, Paper> = { white: 'sepia', sepia: 'night', night: 'white' }
 
   return (
-    <div
-      ref={frame}
-      className={`story-reader flex h-dvh flex-col overflow-hidden ${fs.mode === 'page' ? 'fixed inset-0 z-[90]' : ''}`}
-      data-paper={prefs.paper}
-    >
+    <div ref={frame} className={`story-reader flex h-dvh flex-col overflow-hidden ${fs.mode === 'page' ? 'fixed inset-0 z-[90]' : ''}`} data-paper={prefs.paper}>
       {!fs.full && <TopBar title={pick(book.title)} backTo="/stories" />}
 
       {/* Book controls. */}
       <div className="mx-auto mt-1 flex w-[calc(100%-1rem)] max-w-6xl items-center justify-between gap-1 rounded-2xl bg-white/85 px-1.5 py-1 shadow-sm ring-1 ring-ink/5 backdrop-blur sm:w-[calc(100%-2rem)]">
         <div className="flex items-center gap-1">
           {stageSize.w >= 560 && (
-            <button type="button" className={ctl} onClick={() => setPrefs((p) => ({ ...p, twoPage: !twoPage }))} title={twoPage ? L('এক পাতা', 'One page') : L('দুই পাতা', 'Two pages')} aria-label={twoPage ? L('এক পাতা', 'One page') : L('দুই পাতা', 'Two pages')}>
+            <button
+              type="button"
+              className={ctl}
+              onClick={() => setPrefs((p) => ({ ...p, twoPage: !twoPage }))}
+              title={twoPage ? L('এক পাতা', 'One page') : L('দুই পাতা', 'Two pages')}
+              aria-label={twoPage ? L('এক পাতা', 'One page') : L('দুই পাতা', 'Two pages')}
+            >
               {twoPage ? <FileText size={18} /> : <BookOpen size={18} />}
             </button>
           )}
-          <button type="button" className={`${ctl} max-sm:hidden`} onClick={() => setZoom((z) => ZOOMS[Math.max(0, ZOOMS.indexOf(z) - 1)])} disabled={zoom === ZOOMS[0]} aria-label={L('ছোট করো', 'Zoom out')} title={L('ছোট করো', 'Zoom out')}>
+          <button
+            type="button"
+            className={`${ctl} max-sm:hidden`}
+            onClick={() => setZoom((z) => ZOOMS[Math.max(0, ZOOMS.indexOf(z) - 1)])}
+            disabled={zoom === ZOOMS[0]}
+            aria-label={L('ছোট করো', 'Zoom out')}
+            title={L('ছোট করো', 'Zoom out')}
+          >
             <ZoomOut size={18} />
           </button>
-          <button type="button" className={`${ctl} max-sm:hidden`} onClick={() => setZoom((z) => ZOOMS[Math.min(ZOOMS.length - 1, ZOOMS.indexOf(z) + 1)])} disabled={zoom === ZOOMS.at(-1)} aria-label={L('বড় করো', 'Zoom in')} title={L('বড় করো', 'Zoom in')}>
+          <button
+            type="button"
+            className={`${ctl} max-sm:hidden`}
+            onClick={() => setZoom((z) => ZOOMS[Math.min(ZOOMS.length - 1, ZOOMS.indexOf(z) + 1)])}
+            disabled={zoom === ZOOMS.at(-1)}
+            aria-label={L('বড় করো', 'Zoom in')}
+            title={L('বড় করো', 'Zoom in')}
+          >
             <ZoomIn size={18} />
           </button>
-          <button type="button" className={ctl} onClick={() => setPrefs((p) => ({ ...p, paper: nextPaper[p.paper] }))} aria-label={L('পাতার রং', 'Paper colour')} title={L('পাতার রং: সাদা, পুরনো কাগজ, রাত', 'Paper: white, sepia, night')}>
+          <button
+            type="button"
+            className={ctl}
+            onClick={() => setPrefs((p) => ({ ...p, paper: nextPaper[p.paper] }))}
+            aria-label={L('পাতার রং', 'Paper colour')}
+            title={L('পাতার রং: সাদা, পুরনো কাগজ, রাত', 'Paper: white, sepia, night')}
+          >
             {prefs.paper === 'night' ? <Moon size={18} /> : <Sun size={18} />}
           </button>
           {textBook && (
@@ -401,11 +427,23 @@ function Reader({ bookId, data }: { bookId: string; data: StoryData }) {
           )}
         </div>
         <span className="min-w-0 truncate px-1 text-center text-sm font-bold text-ink/65">
-          {index === 0 ? L('প্রচ্ছদ', 'Cover') : index > total ? L('বইটির কথা', 'About this book') : visible.length > 1 ? `${N(visible[0])}–${N(visible[1])} / ${N(total)}` : `${N(current)} / ${N(total)}`}
+          {index === 0
+            ? L('প্রচ্ছদ', 'Cover')
+            : index > total
+              ? L('বইটির কথা', 'About this book')
+              : visible.length > 1
+                ? `${N(visible[0])}–${N(visible[1])} / ${N(total)}`
+                : `${N(current)} / ${N(total)}`}
         </span>
         <div className="flex items-center gap-1">
           {textBook && (
-            <button type="button" className={`${ctl} ${speaking ? 'bg-sun/60' : ''}`} onClick={() => void readAloud()} aria-label={speaking ? L('থামো', 'Stop') : L('পড়ে শোনাও', 'Read aloud')} title={speaking ? L('থামো', 'Stop') : L('পড়ে শোনাও', 'Read aloud')}>
+            <button
+              type="button"
+              className={`${ctl} ${speaking ? 'bg-sun/60' : ''}`}
+              onClick={() => void readAloud()}
+              aria-label={speaking ? L('থামো', 'Stop') : L('পড়ে শোনাও', 'Read aloud')}
+              title={speaking ? L('থামো', 'Stop') : L('পড়ে শোনাও', 'Read aloud')}
+            >
               {speaking ? <Pause size={18} /> : <Volume2 size={18} />}
             </button>
           )}
@@ -414,13 +452,26 @@ function Reader({ bookId, data }: { bookId: string; data: StoryData }) {
               <List size={18} />
             </button>
           )}
-          <button type="button" className={`${ctl} ${bookmarked ? 'text-berry' : ''}`} onClick={toggleBookmark} disabled={index === 0 || index > total} aria-label={bookmarked ? L('বুকমার্ক তুলে নাও', 'Remove bookmark') : L('বুকমার্ক', 'Bookmark')} title={bookmarked ? L('বুকমার্ক তুলে নাও', 'Remove bookmark') : L('বুকমার্ক', 'Bookmark')}>
+          <button
+            type="button"
+            className={`${ctl} ${bookmarked ? 'text-berry' : ''}`}
+            onClick={toggleBookmark}
+            disabled={index === 0 || index > total}
+            aria-label={bookmarked ? L('বুকমার্ক তুলে নাও', 'Remove bookmark') : L('বুকমার্ক', 'Bookmark')}
+            title={bookmarked ? L('বুকমার্ক তুলে নাও', 'Remove bookmark') : L('বুকমার্ক', 'Bookmark')}
+          >
             {bookmarked ? <BookmarkCheck size={18} /> : <Bookmark size={18} />}
           </button>
           <Link to="/stories/mine" className={ctl} aria-label={L('আমার পড়া', 'My reading')} title={L('আমার পড়া', 'My reading')}>
             <NotebookPen size={18} />
           </Link>
-          <button type="button" className={ctl} onClick={() => void (fs.full ? fs.exit() : fs.enter())} aria-label={fs.full ? L('ছোট পর্দা', 'Exit full screen') : L('পুরো পর্দা', 'Full screen')} title={fs.full ? L('ছোট পর্দা', 'Exit full screen') : L('পুরো পর্দা', 'Full screen')}>
+          <button
+            type="button"
+            className={ctl}
+            onClick={() => void (fs.full ? fs.exit() : fs.enter())}
+            aria-label={fs.full ? L('ছোট পর্দা', 'Exit full screen') : L('পুরো পর্দা', 'Full screen')}
+            title={fs.full ? L('ছোট পর্দা', 'Exit full screen') : L('পুরো পর্দা', 'Full screen')}
+          >
             {fs.full ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
           </button>
         </div>

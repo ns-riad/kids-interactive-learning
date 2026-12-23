@@ -1,0 +1,28 @@
+{
+  "id": "c5-chander-pahar",
+  "title": {
+    "bn": "চাঁদের পাহাড়",
+    "en": "The Mountain of the Moon"
+  },
+  "author": {
+    "bn": "বিভূতিভূষণ বন্দ্যোপাধ্যায়",
+    "en": "Bibhutibhushan Bandyopadhyay"
+  },
+  "authorDied": 1950,
+  "category": "adventure",
+  "classes": [
+    5
+  ],
+  "lang": "bn",
+  "motif": "map",
+  "level": 4,
+  "rights": "public-domain",
+  "licence": "Public domain",
+  "edition": "First published 1937",
+  "evidence": "Bibhutibhushan Bandyopadhyay died in 1950; in Bangladesh a work is free 60 years after the author's death. Text from eBanglaLibrary, no illustrations used.",
+  "changed": "Split into pages for reading on screen; long dashes shown as short ones.",
+  "from": {
+    "kind": "ebanglalibrary",
+    "url": "https://www.ebanglalibrary.com/books/%e0%a6%9a%e0%a6%be%e0%a6%81%e0%a6%a6%e0%a7%87%e0%a6%b0-%e0%a6%aa%e0%a6%be%e0%a6%b9%e0%a6%be%e0%a6%a1%e0%a6%bc-%e0%a6%ac%e0%a6%bf%e0%a6%ad%e0%a7%82%e0%a6%a4%e0%a6%bf%e0%a6%ad%e0%a7%82%e0%a6%b7/"
+  }
+}

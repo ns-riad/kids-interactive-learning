@@ -40,7 +40,7 @@ export const classCategories: Record<ClassNo, StoryCategory[]> = {
   2: ['rhymes', 'aesop', 'folk', 'fairy', 'russian', 'funny', 'values', 'nature'],
   3: ['rhymes', 'folk', 'fairy', 'russian', 'funny', 'fantasy', 'adventure', 'mythology', 'nature'],
   4: ['fantasy', 'adventure', 'mythology', 'travel', 'mystery', 'scifi', 'banglaStory', 'biography', 'nature'],
-  5: ['adventure', 'fantasy', 'mythology', 'travel', 'mystery', 'scifi', 'ghost', 'banglaNovel', 'biography', 'nature'],
+  5: ['adventure', 'fantasy', 'mythology', 'travel', 'mystery', 'scifi', 'ghost', 'banglaStory', 'banglaNovel', 'biography', 'nature'],
 }
 
 export const storyBooks: StoryBook[] = mergeCatalogue(wishlist, builtBooks)

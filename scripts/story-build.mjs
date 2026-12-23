@@ -11,7 +11,9 @@
  * Each book is a folder books/stories/<id>/ with a book.json (see the plan for its fields) and, depending on
  * from.kind:
  *   wikisource   text.md is fetched from Wikisource the first time (then edit it freely), pictures at full size
- *   text         text.md written or pasted by hand (eBanglaLibrary, Gutenberg, own stories)
+ *   ebanglalibrary  text.md is fetched from an eBanglaLibrary book page the first time: every chapter, or only
+ *                the ones named in from.chapters (titles or parts of titles), e.g. one story from a collection
+ *   text         text.md written or pasted by hand (Gutenberg, own stories)
  *   ia           a PDF of an Internet Archive item, downloaded and cut into page images (from.pages: [first, last])
  *   storyweaver  source.pdf downloaded by the owner from StoryWeaver (free account), credits read from its API
  *   ia-embed     shown in Internet Archive's own viewer; only the cover is fetched
@@ -27,7 +29,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { magickCmd } from './lib/pdfRender.mjs'
-import { checkBookJson, COPIED, paginate, parseStoryText, sourceOf, tidyBlocks, wikisourceToText } from './lib/storyBook.mjs'
+import { checkBookJson, COPIED, eblChapterTitle, eblSteps, eblText, eblTidy, paginate, parseStoryText, sourceOf, tidyBlocks, wikisourceToText } from './lib/storyBook.mjs'
 
 const root = new URL('..', import.meta.url).pathname
 const SRC = join(root, 'books/stories')
@@ -67,6 +69,14 @@ async function getJson(url) {
     }
     throw new Error(`Request failed (${res.status}): ${url}`)
   }
+}
+
+/** A web page as text, kept in .book-cache so a rebuild does not ask the site again. */
+async function getPage(url, file) {
+  if (existsSync(file) && !refetch) return readFileSync(file, 'utf8')
+  rmSync(file, { force: true })
+  await download(url, file)
+  return readFileSync(file, 'utf8')
 }
 
 /** Downloads a file once (kept in .book-cache), politely, like getJson. */
@@ -127,6 +137,40 @@ function renderPdf(id, pdf, range) {
   } finally {
     rmSync(tmp, { recursive: true, force: true })
   }
+}
+
+/** Fetches an eBanglaLibrary book (its chapters in order, or the ones in from.chapters) as text.md. */
+async function fetchEbl(id, b) {
+  const from = b.from
+  const dir = join(CACHE, id, 'ebl')
+  const key = (u) => createHash('sha1').update(u).digest('hex').slice(0, 12) + '.html'
+  const book = await getPage(from.url, join(dir, key(from.url)))
+  let steps = eblSteps(book)
+  if (from.chapters) {
+    const want = from.chapters
+    steps = want.map((w) => {
+      const plain = (t) => t.normalize('NFC').replace(/[\u200c\u200d]/g, '').replace(/\s+/g, ' ')
+      const s = steps.find((st) => plain(st.title).includes(plain(w)))
+      if (!s) throw new Error(`${id}: no chapter "${w}" on ${from.url}`)
+      return s
+    })
+  }
+  if (!steps.length) throw new Error(`${id}: no chapters found on ${from.url}`)
+  const bookTitle = b.title.bn
+  const parts = []
+  for (const st of steps) {
+    const html = await getPage(st.url, join(dir, key(st.url)))
+    const text = eblTidy(eblText(html, { lines: from.lines }))
+    // A long chapter may be split into topics: fetch those in order, each one a chapter.
+    const sub = eblSteps(html).filter((x) => x.url.includes('/topics/'))
+    if (!text.trim() && sub.length) {
+      for (const t of sub) parts.push(`# ${eblChapterTitle(t.title, bookTitle)}\n\n` + eblText(await getPage(t.url, join(dir, key(t.url))), { lines: from.lines }))
+      continue
+    }
+    const heading = steps.length > 1 ? `# ${eblChapterTitle(st.title, bookTitle)}\n\n` : ''
+    parts.push(heading + text)
+  }
+  return parts.join('\n\n') + '\n'
 }
 
 /** Fetches Wikisource pages (one or several, joined with page breaks) as text.md. */
@@ -211,12 +255,16 @@ async function buildBook(dir) {
   let cover = null
   const data = {}
 
-  if (b.from.kind === 'wikisource' || b.from.kind === 'text') {
+  if (b.from.kind === 'wikisource' || b.from.kind === 'ebanglalibrary' || b.from.kind === 'text') {
     format = 'text'
     const textFile = join(dir, 'text.md')
     if (b.from.kind === 'wikisource' && (!existsSync(textFile) || reparse)) {
       console.log(`${id}: making text.md from Wikisource`)
       writeFileSync(textFile, await fetchWikisource(id, b.from))
+    }
+    if (b.from.kind === 'ebanglalibrary' && (!existsSync(textFile) || reparse)) {
+      console.log(`${id}: making text.md from eBanglaLibrary`)
+      writeFileSync(textFile, await fetchEbl(id, b))
     }
     if (!existsSync(textFile)) throw new Error(`${id}: text.md is missing`)
     // The title is on the cover: drop it from the first page, and lines that repeat a heading.

@@ -1,6 +1,6 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { BookOpen, ChevronDown, ExternalLink, Highlighter, Library, MessageSquarePlus, NotebookPen, PenLine, Shapes, Volume2, X } from 'lucide-react'
-import { useRef, useState, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Page } from '../components/Page'
 import { StoryCover, StorySpine } from '../components/stories/StoryCover'
@@ -45,20 +45,13 @@ export function Stories() {
         <Intro />
         <div className="mt-4 flex flex-col gap-3">
           {order.map((c) => (
-            <ClassShelf
-              key={c}
-              classNo={c}
-              own={c === own}
-              open={open.has(c)}
-              onToggle={() => toggle(c)}
-              onOpenBook={openBook}
-            />
+            <ClassShelf key={c} classNo={c} own={c === own} open={open.has(c)} onToggle={() => toggle(c)} onOpenBook={openBook} />
           ))}
         </div>
         <p className="mt-6 rounded-2xl bg-white/80 px-4 py-3 text-sm leading-relaxed text-ink/70">
           {L(
-            'এখানে পড়ার বইগুলো কপিরাইটমুক্ত (অনেক পুরনো লেখকের লেখা বা প্রচলিত লোককাহিনি) অথবা খোলা লাইসেন্সের; প্রতিটি বইয়ের শেষে লেখক, শিল্পী, উৎস আর লাইসেন্সের কথা আছে, প্রতিটি পাতার নিচেও উৎস লেখা। নতুন যে বইয়ের কপিরাইট এখনো প্রকাশকের, সেটি খোলে ইন্টারনেট আর্কাইভের নিজের পাঠকে।',
-            'The books read here are in the public domain (by writers of long ago, or traditional tales) or openly licensed; each names its writer, artist, source and licence at the end, and its source under every page. A newer book whose publisher still holds the copyright opens in Internet Archive’s own reader.',
+            'এখানে পড়ার বইগুলো কপিরাইটমুক্ত (অনেক পুরনো লেখকের লেখা বা প্রচলিত লোককাহিনি) অথবা খোলা লাইসেন্সের; প্রতিটি বইয়ের শেষে লেখক, শিল্পী, উৎস আর লাইসেন্সের কথা আছে, প্রতিটি পাতার নিচেও উৎস লেখা। নতুন যে বইয়ের কপিরাইট এখনো লেখক বা প্রকাশকের (যেমন সত্যজিৎ রায়, তিন গোয়েন্দা), সেটি খোলে বইটির নিজের ওয়েবসাইটে।',
+            'The books read here are in the public domain (by writers of long ago, or traditional tales) or openly licensed; each names its writer, artist, source and licence at the end, and its source under every page. A newer book whose writer or publisher still holds the copyright (Satyajit Ray, Tin Goyenda) opens on its own website.',
           )}
         </p>
       </div>
@@ -70,7 +63,8 @@ export function Stories() {
 /** What the reading corner offers, how many books are ready, and the way to My reading. */
 function Intro() {
   const { L, N } = useT()
-  const ready = storyBooks.filter((b) => b.ready).length
+  const ready = storyBooks.filter((b) => b.ready && b.format !== 'link').length
+  const linked = storyBooks.filter((b) => b.ready && b.format === 'link').length
   const features = [
     { icon: BookOpen, text: L('পাতা ওল্টানো আসল বইয়ের মতো', 'Pages turn like a real book') },
     { icon: Volume2, text: L('পড়ে শোনানো, শব্দে চাপ দিলে শোনা', 'Read aloud, tap a word to hear it') },
@@ -88,8 +82,8 @@ function Intro() {
         <h2 className="flex items-center justify-center gap-2 text-2xl font-extrabold text-ink sm:justify-start">{L('গল্পসল্প', 'Story books')}</h2>
         <p className="mt-1 text-base text-ink/70">
           {L(
-            `প্রতিটি শ্রেণির জন্য আলাদা কাঠের তাক, ছড়া আর লোককাহিনি থেকে অভিযান আর বাংলা উপন্যাস। এখন ${N(ready)}টি বই পড়া যায়, আরও আসছে। বইয়ে চাপ দিলেই খুলবে।`,
-            `A wooden bookshelf for every class, from rhymes and folk tales to adventure and Bangla novels. ${ready} books can be read now, with more on the way. Tap a book to open it.`,
+            `প্রতিটি শ্রেণির জন্য আলাদা কাঠের তাক, ছড়া আর লোককাহিনি থেকে অভিযান আর বাংলা উপন্যাস। এখন ${N(ready)}টি বই এখানেই পড়া যায়, আর ${N(linked)}টি বই খোলে নিজের ওয়েবসাইটে। বইয়ে চাপ দিলেই খুলবে।`,
+            `A wooden bookshelf for every class, from rhymes and folk tales to adventure and Bangla novels. ${ready} books can be read right here, and ${linked} more open on their own website. Tap a book to open it.`,
           )}
         </p>
         <ul className="mt-3 grid w-full grid-cols-1 gap-2 sm:grid-cols-2">
@@ -111,19 +105,7 @@ function Intro() {
 }
 
 /** One class: a folding header, category filter (dropdown on mobile, tabs on desktop), and 3D wooden bookshelf. */
-function ClassShelf({
-  classNo,
-  own,
-  open,
-  onToggle,
-  onOpenBook,
-}: {
-  classNo: ClassNo
-  own: boolean
-  open: boolean
-  onToggle: () => void
-  onOpenBook: (b: StoryBook) => void
-}) {
+function ClassShelf({ classNo, own, open, onToggle, onOpenBook }: { classNo: ClassNo; own: boolean; open: boolean; onToggle: () => void; onOpenBook: (b: StoryBook) => void }) {
   const { L, N, pick } = useT()
   const reduce = useReducedMotion()
   const [cat, setCat] = useState<StoryCategory | 'all'>('all')
@@ -319,55 +301,53 @@ function leanLayout(heights: number[], w = SPINE_W, lean = LEAN) {
 
 /** A row of spines leaning against the left wall, one on another, never cut off. Hover slides a book a little
  *  way up out of the row, along its own lean, without standing it up. */
-function LeaningRow({
-  books,
-  reduce,
-  label,
-  onOpen,
-}: {
-  books: StoryBook[]
-  reduce: boolean
-  label: (b: StoryBook) => { title: string; aria: string }
-  onOpen: (b: StoryBook) => void
-}) {
+function LeaningRow({ books, reduce, label, onOpen }: { books: StoryBook[]; reduce: boolean; label: (b: StoryBook) => { title: string; aria: string }; onOpen: (b: StoryBook) => void }) {
   const heights = books.map((_, i) => SPINE_H[i % SPINE_H.length])
   const { feet, width, height } = leanLayout(heights)
+  // A full cubby shrinks the whole row to the room there is (standing on the shelf), so the last book is never cut off by the wall.
+  const box = useRef<HTMLDivElement>(null)
+  const [scale, setScale] = useState(1)
+  useLayoutEffect(() => {
+    const el = box.current
+    if (!el) return
+    const fit = () => setScale(Math.min(1, el.clientWidth / width))
+    fit()
+    const ro = new ResizeObserver(fit)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [width])
   return (
-    // Room above for the hover slide, so the top of a book is never cut off.
-    <div className="relative" style={{ width, height: height + 14 }}>
-      {books.map((b, i) => {
-        const h = heights[i]
-        const l = label(b)
-        return (
-          <span key={b.id}>
-            {/* Contact shadow where the book's corner meets the shelf. */}
-            <span
-              className="pointer-events-none absolute bottom-[-3px] h-2 rounded-full bg-black/35 blur-[3px]"
-              style={{ left: feet[i] - 4, width: SPINE_W * Math.cos(rad) + 6 }}
-              aria-hidden
-            />
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation()
-                onOpen(b)
-              }}
-              title={l.title}
-              aria-label={l.aria}
-              className="group absolute bottom-0 origin-bottom-left rounded-[3px] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-sun"
-              style={{ left: feet[i], width: SPINE_W, height: h, transform: `rotate(${-LEAN}deg)`, zIndex: books.length - i }}
-            >
-              {/* Its shadow on the back wall and on the book it leans on (light from the upper left). */}
-              <span className="pointer-events-none absolute inset-0 translate-x-[7px] translate-y-[3px] rounded-[3px] bg-[#2b1405]/40 blur-[4px]" aria-hidden />
-              <span
-                className={`relative block transition-[transform,filter] duration-300 ease-out group-hover:brightness-110 ${reduce ? '' : 'group-hover:-translate-y-2.5'}`}
+    <div ref={box} className="w-full" style={{ height: height + 14 }}>
+      {/* Room above for the hover slide, so the top of a book is never cut off. */}
+      <div className="relative origin-bottom-left" style={{ width, height: height + 14, transform: scale < 1 ? `scale(${scale})` : undefined }}>
+        {books.map((b, i) => {
+          const h = heights[i]
+          const l = label(b)
+          return (
+            <span key={b.id}>
+              {/* Contact shadow where the book's corner meets the shelf. */}
+              <span className="pointer-events-none absolute bottom-[-3px] h-2 rounded-full bg-black/35 blur-[3px]" style={{ left: feet[i] - 4, width: SPINE_W * Math.cos(rad) + 6 }} aria-hidden />
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  onOpen(b)
+                }}
+                title={l.title}
+                aria-label={l.aria}
+                className="group absolute bottom-0 origin-bottom-left rounded-[3px] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-sun"
+                style={{ left: feet[i], width: SPINE_W, height: h, transform: `rotate(${-LEAN}deg)`, zIndex: books.length - i }}
               >
-                <StorySpine book={b} width={SPINE_W} height={h} />
-              </span>
-            </button>
-          </span>
-        )
-      })}
+                {/* Its shadow on the back wall and on the book it leans on (light from the upper left). */}
+                <span className="pointer-events-none absolute inset-0 translate-x-[7px] translate-y-[3px] rounded-[3px] bg-[#2b1405]/40 blur-[4px]" aria-hidden />
+                <span className={`relative block transition-[transform,filter] duration-300 ease-out group-hover:brightness-110 ${reduce ? '' : 'group-hover:-translate-y-2.5'}`}>
+                  <StorySpine book={b} width={SPINE_W} height={h} />
+                </span>
+              </button>
+            </span>
+          )
+        })}
+      </div>
     </div>
   )
 }
@@ -402,10 +382,26 @@ function Cubby({
     <div ref={cubbyRef} onClick={lit ? undefined : onWake} className={`relative scroll-mt-20 overflow-hidden rounded-lg ${lit ? '' : 'cursor-pointer'}`}>
       <div className="relative bg-[#c99b63] bg-cover bg-center" style={oak('rgba(70,38,10,0.22)')}>
         {/* Ceiling, side walls and floor, each a slice of the box in perspective. */}
-        <span className="pointer-events-none absolute inset-x-0 top-0 bg-cover" style={{ height: D, clipPath: `polygon(0 0, 100% 0, calc(100% - ${D}px) 100%, ${D}px 100%)`, ...oak('rgba(40,20,4,0.55)') }} aria-hidden />
-        <span className="pointer-events-none absolute inset-y-0 left-0 bg-cover" style={{ width: D, clipPath: `polygon(0 0, 100% ${D}px, 100% calc(100% - ${D}px), 0 100%)`, ...oak('rgba(255,236,200,0.16)') }} aria-hidden />
-        <span className="pointer-events-none absolute inset-y-0 right-0 bg-cover" style={{ width: D, clipPath: `polygon(0 ${D}px, 100% 0, 100% 100%, 0 calc(100% - ${D}px))`, ...oak('rgba(55,28,6,0.38)') }} aria-hidden />
-        <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-cover" style={{ height: D, clipPath: `polygon(${D}px 0, calc(100% - ${D}px) 0, 100% 100%, 0 100%)`, ...oak('rgba(255,244,225,0.22)') }} aria-hidden />
+        <span
+          className="pointer-events-none absolute inset-x-0 top-0 bg-cover"
+          style={{ height: D, clipPath: `polygon(0 0, 100% 0, calc(100% - ${D}px) 100%, ${D}px 100%)`, ...oak('rgba(40,20,4,0.55)') }}
+          aria-hidden
+        />
+        <span
+          className="pointer-events-none absolute inset-y-0 left-0 bg-cover"
+          style={{ width: D, clipPath: `polygon(0 0, 100% ${D}px, 100% calc(100% - ${D}px), 0 100%)`, ...oak('rgba(255,236,200,0.16)') }}
+          aria-hidden
+        />
+        <span
+          className="pointer-events-none absolute inset-y-0 right-0 bg-cover"
+          style={{ width: D, clipPath: `polygon(0 ${D}px, 100% 0, 100% 100%, 0 calc(100% - ${D}px))`, ...oak('rgba(55,28,6,0.38)') }}
+          aria-hidden
+        />
+        <span
+          className="pointer-events-none absolute inset-x-0 bottom-0 bg-cover"
+          style={{ height: D, clipPath: `polygon(${D}px 0, calc(100% - ${D}px) 0, 100% 100%, 0 100%)`, ...oak('rgba(255,244,225,0.22)') }}
+          aria-hidden
+        />
         {/* Soft shade the ceiling throws on the back wall. */}
         <span className="pointer-events-none absolute bg-gradient-to-b from-[#3a1d06]/35 to-transparent" style={{ left: D, right: D, top: D, height: 34 }} aria-hidden />
         {/* Overhead light. */}
@@ -419,10 +415,7 @@ function Cubby({
           {children}
         </div>
         {/* Light off. */}
-        <span
-          className={`pointer-events-none absolute inset-0 z-20 bg-[#1f1004] transition-opacity duration-300 ${lit ? 'opacity-0' : 'opacity-50'}`}
-          aria-hidden
-        />
+        <span className={`pointer-events-none absolute inset-0 z-20 bg-[#1f1004] transition-opacity duration-300 ${lit ? 'opacity-0' : 'opacity-50'}`} aria-hidden />
       </div>
       {/* Front edge of the shelf, with the label card. */}
       <div

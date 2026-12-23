@@ -1,0 +1,27 @@
+{
+ "id": "c5-chander-pahar",
+ "title": {
+  "bn": "চাঁদের পাহাড়",
+  "en": "The Mountain of the Moon"
+ },
+ "author": {
+  "bn": "বিভূতিভূষণ বন্দ্যোপাধ্যায়",
+  "en": "Bibhutibhushan Bandyopadhyay"
+ },
+ "category": "adventure",
+ "classes": [
+  5
+ ],
+ "lang": "bn",
+ "motif": "map",
+ "ready": true,
+ "rights": "public-domain",
+ "format": "text",
+ "level": 4,
+ "source": {
+  "site": "eBanglaLibrary",
+  "url": "https://www.ebanglalibrary.com/books/%e0%a6%9a%e0%a6%be%e0%a6%81%e0%a6%a6%e0%a7%87%e0%a6%b0-%e0%a6%aa%e0%a6%be%e0%a6%b9%e0%a6%be%e0%a6%a1%e0%a6%bc-%e0%a6%ac%e0%a6%bf%e0%a6%ad%e0%a7%82%e0%a6%a4%e0%a6%bf%e0%a6%ad%e0%a7%82%e0%a6%b7/"
+ },
+ "pages": 209,
+ "words": 27624
+}

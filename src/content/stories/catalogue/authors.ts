@@ -11,6 +11,5 @@ export const afanasyev: Bi = { bn: 'আলেক্সান্দর আফা�
 export const sukumar: Bi = { bn: 'সুকুমার রায়', en: 'Sukumar Ray' }
 export const verne: Bi = { bn: 'জুল ভার্ন', en: 'Jules Verne' }
 export const doyle: Bi = { bn: 'আর্থার কোনান ডয়েল', en: 'Arthur Conan Doyle' }
-export const tagore: Bi = { bn: 'রবীন্দ্রনাথ ঠাকুর', en: 'Rabindranath Tagore' }
 export const wilde: Bi = { bn: 'অস্কার ওয়াইল্ড', en: 'Oscar Wilde' }
 export const irving: Bi = { bn: 'ওয়াশিংটন আরভিং', en: 'Washington Irving' }
