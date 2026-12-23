@@ -1,4 +1,4 @@
-import { ALargeSmall, RotateCcw } from 'lucide-react'
+import { RotateCcw } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useT } from '../i18n/useT'
 import { MAX_TEXT_PCT, MIN_TEXT_PCT, STEP_TEXT_PCT, setTextSize, useTextSize } from '../lib/textSize'
@@ -8,7 +8,7 @@ function SizeSlider({ compact = false }: { compact?: boolean }) {
   const size = useTextSize()
   const pct = Math.round(size * 100)
   const smallSample = L('অ', 'A')
-  const largeSample = L('ক', 'a')
+  const largeSample = L('অ', 'A')
 
   return (
     <div className={compact ? 'space-y-2' : 'space-y-2.5 p-2'}>
@@ -67,7 +67,7 @@ export function TextSizeChoices() {
 
 /** The site's text size: a button with a 75%-150% slider menu. */
 export function TextSizeButton() {
-  const { L, lang } = useT()
+  const { L } = useT()
   const size = useTextSize()
   const [open, setOpen] = useState(false)
   const box = useRef<HTMLDivElement>(null)
@@ -85,6 +85,7 @@ export function TextSizeButton() {
     }
   }, [open])
   const label = L('লেখার মাপ', 'Text size')
+  const ch = L('অ', 'A')
   return (
     <div ref={box} className="relative hidden shrink-0 sm:block">
       <button
@@ -94,16 +95,15 @@ export function TextSizeButton() {
         aria-expanded={open}
         aria-label={label}
         title={label}
-        className={`lift flex h-12 w-12 items-center justify-center rounded-full shadow ${size === 1 ? 'bg-white text-ink' : 'bg-grape/10 text-grape'}`}
+        className={`lift flex h-12 min-w-12 flex-col items-center justify-center rounded-full px-2 shadow ${size === 1 ? 'bg-white text-ink' : 'bg-grape/10 text-grape'}`}
       >
-        {lang === 'bn' ? (
-          <span className="flex items-baseline gap-0.5 leading-none font-extrabold" aria-hidden>
-            <span className="text-[1.05rem]">অ</span>
-            <span className="text-[0.72rem] opacity-80">ক</span>
-          </span>
-        ) : (
-          <ALargeSmall size={22} />
-        )}
+        <span className="flex items-baseline gap-0.5 leading-none font-extrabold" aria-hidden>
+          <span className="text-[0.75rem] opacity-75">{ch}</span>
+          <span className="text-[1.1rem]">{ch}</span>
+        </span>
+        <span className="mt-0.5 text-[9px] leading-none font-extrabold tracking-tighter text-ink/55" aria-hidden>
+          − / +
+        </span>
       </button>
       {open && (
         <div role="dialog" aria-label={label} className="absolute top-full right-0 z-30 mt-2 w-64 rounded-2xl border border-ink/10 bg-white p-2 shadow-xl">
