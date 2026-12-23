@@ -1,0 +1,78 @@
+{
+ "id": "c1-aesop-pipre-ghughu",
+ "format": "text",
+ "lang": "bn",
+ "level": 1,
+ "words": 89,
+ "pages": [
+  {
+   "words": 14,
+   "img": "stories/c1-aesop-pipre-ghughu/i01.webp",
+   "ratio": 0.816,
+   "text": [
+    "একটা পিঁপড়ে নদীর ধারে পানি খেতে গিয়েছিল। হঠাৎ পা পিছলে সে পানিতে পড়ে গেল।"
+   ]
+  },
+  {
+   "words": 6,
+   "text": [
+    "স্রোতে ভেসে যাচ্ছে পিঁপড়ে! \"বাঁচাও! বাঁচাও!\""
+   ]
+  },
+  {
+   "words": 14,
+   "text": [
+    "গাছের ডালে বসে ছিল একটা ঘুঘু। সে তাড়াতাড়ি একটা পাতা ছিঁড়ে পানিতে ফেলে দিল।"
+   ]
+  },
+  {
+   "words": 13,
+   "text": [
+    "পিঁপড়ে পাতায় উঠে পড়ল। পাতা ভাসতে ভাসতে পাড়ে এসে ঠেকল। পিঁপড়ে বেঁচে গেল।"
+   ]
+  },
+  {
+   "words": 11,
+   "text": [
+    "কয়েক দিন পর এক শিকারি জাল নিয়ে চুপিচুপি ঘুঘুর দিকে এগোচ্ছিল।"
+   ]
+  },
+  {
+   "words": 13,
+   "text": [
+    "পিঁপড়ে তা দেখতে পেল। সে ছুটে গিয়ে শিকারির পায়ে কুট করে কামড়ে দিল।"
+   ]
+  },
+  {
+   "words": 11,
+   "text": [
+    "\"উহ্‌!\" শিকারি লাফিয়ে উঠল। শব্দ শুনে ঘুঘু ফুড়ুৎ করে উড়ে গেল।"
+   ]
+  },
+  {
+   "words": 7,
+   "text": [
+    "কারও উপকার করলে, সেও একদিন উপকার করে।"
+   ]
+  }
+ ],
+ "credit": {
+  "site": "Project Gutenberg (pictures)",
+  "url": "https://www.gutenberg.org/ebooks/19994",
+  "authors": [
+   {
+    "bn": "ঈশপ, সহজ বাংলায় খেলাঘর",
+    "en": "Aesop, retold by Khelaghor"
+   }
+  ],
+  "illustrators": [
+   {
+    "bn": "মাইলো উইন্টার",
+    "en": "Milo Winter"
+   }
+  ],
+  "licence": "Text written for Khelaghor; pictures public domain",
+  "edition": "Pictures from The Aesop for Children (Rand McNally, 1919), illustrated by Milo Winter",
+  "changed": "Retold in simple Bangla for young readers."
+ }
+}

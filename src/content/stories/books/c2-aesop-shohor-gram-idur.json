@@ -1,0 +1,65 @@
+{
+ "id": "c2-aesop-shohor-gram-idur",
+ "format": "text",
+ "lang": "bn",
+ "level": 2,
+ "words": 119,
+ "pages": [
+  {
+   "words": 9,
+   "img": "stories/c2-aesop-shohor-gram-idur/i01.webp",
+   "ratio": 1.631,
+   "text": [
+    "গ্রামের এক ইঁদুর একবার তার শহরের বন্ধুকে বেড়াতে ডাকল।"
+   ]
+  },
+  {
+   "words": 29,
+   "text": [
+    "গ্রামের ইঁদুর যত্ন করে বন্ধুকে খাওয়াল: গমের দানা, শুকনো ফল আর কুমড়োর বীজ।",
+    "শহরের ইঁদুর নাক কুঁচকে বলল, \"এই সাদামাটা খাবার! চলো আমার সঙ্গে শহরে, দেখবে কত মজার খাবার।\""
+   ]
+  },
+  {
+   "words": 16,
+   "img": "stories/c2-aesop-shohor-gram-idur/i02.webp",
+   "ratio": 0.69,
+   "text": [
+    "শহরে গিয়ে তারা ঢুকল এক বড় বাড়িতে। খাবার টেবিলে কেক, পনির, মিষ্টি, ফল, আরও কত কী!"
+   ]
+  },
+  {
+   "words": 35,
+   "text": [
+    "তারা যেই খেতে শুরু করল, দরজায় খুট করে শব্দ। একজন লোক ঘরে ঢুকল! দুই ইঁদুর দৌড়ে গিয়ে গর্তে লুকাল।",
+    "একটু পরে তারা আবার বেরিয়ে এল। এবার শোনা গেল কুকুরের ঘেউ ঘেউ! আবার ছুটে পালাতে হলো।"
+   ]
+  },
+  {
+   "words": 30,
+   "text": [
+    "গ্রামের ইঁদুর কাঁপতে কাঁপতে বলল, \"বন্ধু, তোমার শহরে খাবার অনেক, কিন্তু শান্তি নেই। আমি গ্রামেই ফিরে যাই। সেখানে খাবার সাদামাটা, কিন্তু ভয় নেই।\"",
+    "ভয়ে ভয়ে ভোজের চেয়ে শান্তিতে ডাল-ভাত ভালো।"
+   ]
+  }
+ ],
+ "credit": {
+  "site": "Project Gutenberg (pictures)",
+  "url": "https://www.gutenberg.org/ebooks/19994",
+  "authors": [
+   {
+    "bn": "ঈশপ, সহজ বাংলায় খেলাঘর",
+    "en": "Aesop, retold by Khelaghor"
+   }
+  ],
+  "illustrators": [
+   {
+    "bn": "মাইলো উইন্টার",
+    "en": "Milo Winter"
+   }
+  ],
+  "licence": "Text written for Khelaghor; pictures public domain",
+  "edition": "Pictures from The Aesop for Children (Rand McNally, 1919), illustrated by Milo Winter",
+  "changed": "Retold in simple Bangla for young readers."
+ }
+}

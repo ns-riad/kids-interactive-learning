@@ -1,0 +1,84 @@
+{
+ "id": "c1-aesop-pipre-ghasforing",
+ "format": "text",
+ "lang": "bn",
+ "level": 1,
+ "words": 105,
+ "pages": [
+  {
+   "words": 11,
+   "img": "stories/c1-aesop-pipre-ghasforing/i01.webp",
+   "ratio": 1.038,
+   "text": [
+    "গরমকাল। পিঁপড়েরা সারাদিন খাটছে। তারা দানা বয়ে এনে বাসায় জমিয়ে রাখছে।"
+   ]
+  },
+  {
+   "words": 17,
+   "text": [
+    "ঘাসফড়িং গান গাইছে আর লাফিয়ে বেড়াচ্ছে। সে হেসে বলল, \"এত কাজ কেন? এসো, গান গাই, খেলা করি।\""
+   ]
+  },
+  {
+   "words": 13,
+   "text": [
+    "পিঁপড়েরা বলল, \"শীত আসছে। তখন খাবার পাওয়া যাবে না। তাই এখনই জমিয়ে রাখছি।\""
+   ]
+  },
+  {
+   "words": 11,
+   "text": [
+    "ঘাসফড়িং বলল, \"শীত তো এখনো অনেক দেরি!\" সে আবার গান ধরল।"
+   ]
+  },
+  {
+   "words": 11,
+   "text": [
+    "তারপর শীত এল। মাঠ ঢেকে গেল কুয়াশায়। কোথাও একটা দানাও নেই।"
+   ]
+  },
+  {
+   "words": 11,
+   "text": [
+    "ঘাসফড়িং শীতে কাঁপতে কাঁপতে পিঁপড়েদের কাছে এল। \"আমাকে একটু খেতে দেবে?\""
+   ]
+  },
+  {
+   "words": 11,
+   "text": [
+    "পিঁপড়েরা বলল, \"গরমকালে তুমি কী করছিলে?\" ঘাসফড়িং লজ্জায় মাথা নিচু করল।"
+   ]
+  },
+  {
+   "words": 14,
+   "text": [
+    "পিঁপড়েরা তবু তাকে একটু খাবার দিল। ঘাসফড়িং বলল, \"এবার থেকে আমিও সময়মতো কাজ করব।\""
+   ]
+  },
+  {
+   "words": 6,
+   "text": [
+    "সময় থাকতে কাজ করে রাখা ভালো।"
+   ]
+  }
+ ],
+ "credit": {
+  "site": "Project Gutenberg (pictures)",
+  "url": "https://www.gutenberg.org/ebooks/19994",
+  "authors": [
+   {
+    "bn": "ঈশপ, সহজ বাংলায় খেলাঘর",
+    "en": "Aesop, retold by Khelaghor"
+   }
+  ],
+  "illustrators": [
+   {
+    "bn": "মাইলো উইন্টার",
+    "en": "Milo Winter"
+   }
+  ],
+  "licence": "Text written for Khelaghor; pictures public domain",
+  "edition": "Pictures from The Aesop for Children (Rand McNally, 1919), illustrated by Milo Winter",
+  "changed": "Retold in simple Bangla for young readers. Gentler ending: the ants share their food and the grasshopper promises to work in time."
+ }
+}

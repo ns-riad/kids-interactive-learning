@@ -14,7 +14,7 @@ the same change as any book work. Last updated: 2026-12-22.
 | Notes synced to the account; My reading with a notebook (`#/stories/mine`) | Done (the owner publishes the Firestore rules) |
 | Book pipeline: `npm run story:build`, `npm run story:check`, sources Wikisource, eBanglaLibrary, Internet Archive, StoryWeaver, links | Done |
 | Shelf | Shows live books only; open-book mark = read here, white website mark = opens eBanglaLibrary; a key above each shelf |
-| Books | 30 live (Pre-School 2, Class 1 2, Class 2 3, Class 3 1, Class 4 1, Class 5 21): 20 copied in, 10 link covers |
+| Books | 41 live (Pre-School 5, Class 1 5, Class 2 7, Class 3 2, Class 4 1, Class 5 21): 31 copied in, 10 link covers |
 | Reading progress, questions, achievements (phase 5) | Not started |
 | Reading in the rating (phase 7) | Not started |
 
@@ -65,12 +65,23 @@ A quick first pass that finds passages to read (it does not replace reading):
 |---|---|---|---|---|---|---|---|
 | Pre-School | `c0-hasi-khushi` | হাসিখুশি | যোগীন্দ্রনাথ সরকার | public-domain | Live | Needs owner check | Scan of a later reprint; the illustrator is not named. Confirm the pictures are the old public-domain ones. |
 | Pre-School | `folk-boka-kumir` | বোকা কুমিরের কথা | উপেন্দ্রকিশোর রায়চৌধুরী | public-domain | Live | Checked | Short folk tale, gentle. |
+| Pre-School | `aesop-lion-mouse` | সিংহ আর ইঁদুর | ঈশপ, সহজ বাংলায় খেলাঘর | own | Live | Checked | Retold in simple Bangla for the site (owner asked for Aesop, 2026-12-22); one Milo Winter picture (1919, public domain), a moral at the end. Lead wrote it, owner to read. |
+| Pre-School | `aesop-hare-tortoise` | খরগোশ আর কচ্ছপ | ঈশপ, সহজ বাংলায় খেলাঘর | own | Live | Checked | Retold in simple Bangla for the site (owner asked for Aesop, 2026-12-22); one Milo Winter picture (1919, public domain), a moral at the end. Lead wrote it, owner to read. |
+| Pre-School | `aesop-thirsty-crow` | তৃষ্ণার্ত কাক | ঈশপ, সহজ বাংলায় খেলাঘর | own | Live | Checked | Retold in simple Bangla for the site (owner asked for Aesop, 2026-12-22); one Milo Winter picture (1919, public domain), a moral at the end. Lead wrote it, owner to read. |
 | 1 | `folk-tuntuni-biral` | টুনটুনি আর বিড়ালের কথা | উপেন্দ্রকিশোর রায়চৌধুরী | public-domain | Live | Checked | Folk tale, gentle. |
 | 1 | `folk-tuntuni-napit` | টুনটুনি আর নাপিতের কথা | উপেন্দ্রকিশোর রায়চৌধুরী | public-domain | Live | Checked | Folk tale; printed-page captions removed. |
+| 1 | `aesop-fox-grapes` | শিয়াল আর আঙুর | ঈশপ, সহজ বাংলায় খেলাঘর | own | Live | Checked | Retold in simple Bangla for the site (owner asked for Aesop, 2026-12-22); one Milo Winter picture (1919, public domain), a moral at the end. Lead wrote it, owner to read. |
+| 1 | `c1-aesop-pipre-ghasforing` | পিঁপড়ে আর ঘাসফড়িং | ঈশপ, সহজ বাংলায় খেলাঘর | own | Live | Checked | Retold in simple Bangla for the site (owner asked for Aesop, 2026-12-22); one Milo Winter picture (1919, public domain), a moral at the end. Lead wrote it, owner to read. Gentler ending: the ants share and the grasshopper promises to work. |
+| 1 | `c1-aesop-pipre-ghughu` | পিঁপড়ে আর ঘুঘু | ঈশপ, সহজ বাংলায় খেলাঘর | own | Live | Checked | Retold in simple Bangla for the site (owner asked for Aesop, 2026-12-22); one Milo Winter picture (1919, public domain), a moral at the end. Lead wrote it, owner to read. |
 | 2 | `c2-abol-tabol` | আবোল তাবোল | সুকুমার রায় | public-domain | Live | Checked | Eleven nonsense poems chosen for young readers. |
 | 2 | `c2-kathamalar-galpa` | কথামালার গল্প | অশোক কুমার (ন্যাশনাল বুক ট্রাস্ট) | ia-embed | Live | Checked | Internet Archive viewer (NBT book); not copied. |
 | 2 | `fun-tuntuni-raja` | টুনটুনি আর রাজার কথা | উপেন্দ্রকিশোর রায়চৌধুরী | public-domain | Live | Checked | Funny folk tale. |
+| 2 | `c2-aesop-shiyal-sharos` | শিয়াল আর সারস | ঈশপ, সহজ বাংলায় খেলাঘর | own | Live | Checked | Retold in simple Bangla for the site (owner asked for Aesop, 2026-12-22); one Milo Winter picture (1919, public domain), a moral at the end. Lead wrote it, owner to read. |
+| 2 | `c2-aesop-kak-shiyal` | কাক আর শিয়াল | ঈশপ, সহজ বাংলায় খেলাঘর | own | Live | Checked | Retold in simple Bangla for the site (owner asked for Aesop, 2026-12-22); one Milo Winter picture (1919, public domain), a moral at the end. Lead wrote it, owner to read. |
+| 2 | `c2-aesop-shohor-gram-idur` | শহরের ইঁদুর আর গ্রামের ইঁদুর | ঈশপ, সহজ বাংলায় খেলাঘর | own | Live | Checked | Retold in simple Bangla for the site (owner asked for Aesop, 2026-12-22); one Milo Winter picture (1919, public domain), a moral at the end. Lead wrote it, owner to read. |
+| 2 | `c2-aesop-hawa-surjo` | উত্তুরে হাওয়া আর সূর্য | ঈশপ, সহজ বাংলায় খেলাঘর | own | Live | Checked | Retold in simple Bangla for the site (owner asked for Aesop, 2026-12-22); one Milo Winter picture (1919, public domain), a moral at the end. Lead wrote it, owner to read. |
 | 3 | `fun-pagla-dashu` | পাগলা দাশু | সুকুমার রায় | public-domain | Live | Checked | School story; "লাশ" appears only as a joke word. |
+| 3 | `c3-thakurmar-jhuli` | ঠাকুরমার ঝুলি | দক্ষিণারঞ্জন মিত্র মজুমদার (died 1957) | public-domain | Live | Flagged: owner to decide | All 18 tales from eBanglaLibrary, 1907 cover from Commons; 25,100 words, old formal Bangla. Classic but harsh in places: babies buried in an ash heap and set adrift (সাত ভাই চম্পা, কিরণমালা), queens buried alive (সাত ভাই চম্পা, কিরণমালা, কলাবতী), a river of blood and skulls and rakshasas' bones (ডালিম কুমার, সোনার কাঠি রূপার কাঠি), Sukhu swallowed by a python (সুখু আর দুখু). Lead can drop chosen tales if the owner wants. |
 | 4 | `sf-sultanas-dream` | সুলতানার স্বপ্ন | বেগম রোকেয়া | public-domain | Live | Checked | English; feminist utopia, suitable. |
 | 5 | `c5-amar-bondhu-rashed` | আমার বন্ধু রাশেদ | মুহম্মদ জাফর ইকবাল | link | Live | Not read: link | Copyrighted; only a cover that opens eBanglaLibrary. Content not hosted; title chosen as a well-known children's book. Owner to confirm. |
 | 5 | `c5-badshahi-angti` | বাদশাহী আংটি | সত্যজিৎ রায় | link | Live | Not read: link | Copyrighted; only a cover that opens eBanglaLibrary. Content not hosted; title chosen as a well-known children's book. Owner to confirm. |
@@ -107,9 +118,9 @@ A quick first pass that finds passages to read (it does not replace reading):
 
 ## 7. Next
 
-- Owner: decide the three flagged Class 5 books (Kartik Pujor Bhut, Sonar Anaras, Boner Khobor) and the
-  Hasikhushi pictures; confirm the 10 link books.
+- Owner: decide the three flagged Class 5 books (Kartik Pujor Bhut, Sonar Anaras, Boner Khobor), the flagged
+  Thakurmar Jhuli tales and the Hasikhushi pictures; confirm the 10 link books; read the 10 Aesop retellings.
 - Next class: Class 4 (only Sultana's Dream so far). Propose about 6 books in section 4, review them, wait for the
   owner, then build. Candidates to review: Sukumar Ray's short stories (Rachanabali 1), Upendrakishore's Galpamala,
   Abanindranath's Kshirer Putul, Leela Majumdar (link), Satyajit Ray's shorter stories (link).
-- Then Class 3 (Thakurmar Jhuli from eBanglaLibrary, Dakshinaranjan, public domain).
+- Then Class 3 (Thakurmar Jhuli is live; more folk tales and Sukumar Ray to review).

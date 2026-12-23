@@ -1,0 +1,71 @@
+{
+ "id": "c2-aesop-shiyal-sharos",
+ "format": "text",
+ "lang": "bn",
+ "level": 2,
+ "words": 126,
+ "pages": [
+  {
+   "words": 16,
+   "img": "stories/c2-aesop-shiyal-sharos/i01.webp",
+   "ratio": 0.729,
+   "text": [
+    "এক শিয়াল ছিল ভারি দুষ্টু। একদিন সে সারসকে বলল, \"বন্ধু, আজ রাতে আমার বাড়িতে খেতে এসো।\""
+   ]
+  },
+  {
+   "words": 35,
+   "text": [
+    "সারস খুশি হয়ে গেল। কিন্তু খেতে বসে দেখে, শিয়াল ঝোল দিয়েছে একটা চ্যাপ্টা থালায়।",
+    "শিয়াল চেটে চেটে সব খেয়ে নিল। কিন্তু সারসের লম্বা সরু ঠোঁটে থালা থেকে কিছুই উঠল না। সে খিদে নিয়েই বাড়ি ফিরল।"
+   ]
+  },
+  {
+   "words": 22,
+   "text": [
+    "শিয়াল মুখ টিপে হেসে বলল, \"কী হলো বন্ধু, রান্না ভালো লাগেনি?\"",
+    "সারস কিছু বলল না। কয়েক দিন পর সে শিয়ালকে নিমন্ত্রণ করল।"
+   ]
+  },
+  {
+   "words": 15,
+   "img": "stories/c2-aesop-shiyal-sharos/i02.webp",
+   "ratio": 0.676,
+   "text": [
+    "শিয়াল গিয়ে দেখে, সারস খাবার রেখেছে লম্বা গলার একটা সরু কলসিতে। ভারি সুন্দর গন্ধ আসছে।"
+   ]
+  },
+  {
+   "words": 29,
+   "text": [
+    "সারস তার লম্বা ঠোঁট ঢুকিয়ে মজা করে খেল। শিয়াল কলসির মুখ চেটে শুধু গন্ধই পেল।",
+    "সারস বলল, \"তুমি যেমন খাইয়েছিলে, আমিও তেমনি খাওয়ালাম।\" শিয়াল লজ্জা পেয়ে চুপচাপ চলে গেল।"
+   ]
+  },
+  {
+   "words": 9,
+   "text": [
+    "অন্যের সঙ্গে যেমন ব্যবহার করবে, নিজেও তেমনি ব্যবহার পাবে।"
+   ]
+  }
+ ],
+ "credit": {
+  "site": "Project Gutenberg (pictures)",
+  "url": "https://www.gutenberg.org/ebooks/19994",
+  "authors": [
+   {
+    "bn": "ঈশপ, সহজ বাংলায় খেলাঘর",
+    "en": "Aesop, retold by Khelaghor"
+   }
+  ],
+  "illustrators": [
+   {
+    "bn": "মাইলো উইন্টার",
+    "en": "Milo Winter"
+   }
+  ],
+  "licence": "Text written for Khelaghor; pictures public domain",
+  "edition": "Pictures from The Aesop for Children (Rand McNally, 1919), illustrated by Milo Winter",
+  "changed": "Retold in simple Bangla for young readers."
+ }
+}

@@ -1,0 +1,28 @@
+{
+ "id": "c1-aesop-pipre-ghasforing",
+ "title": {
+  "bn": "পিঁপড়ে আর ঘাসফড়িং",
+  "en": "The Ants and the Grasshopper"
+ },
+ "author": {
+  "bn": "ঈশপ, সহজ বাংলায় খেলাঘর",
+  "en": "Aesop, retold by Khelaghor"
+ },
+ "category": "aesop",
+ "classes": [
+  1
+ ],
+ "lang": "bn",
+ "motif": "sun",
+ "ready": true,
+ "rights": "own",
+ "format": "text",
+ "level": 1,
+ "source": {
+  "site": "Project Gutenberg (pictures)",
+  "url": "https://www.gutenberg.org/ebooks/19994"
+ },
+ "cover": "stories/c1-aesop-pipre-ghasforing/cover.webp",
+ "pages": 9,
+ "words": 105
+}

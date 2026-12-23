@@ -114,5 +114,6 @@ describe('Wikisource pages', () => {
   it('turns contents lists and chapter numbers into chapters', () => {
     expect(eblTidy('সূচিপত্র\n\nপ্রথম পরিচ্ছেদ – অদ্ভুত জন্তু\n\nদ্বিতীয় পরিচ্ছেদ – পথে\n\nপ্রথম পরিচ্ছেদ – অদ্ভুত জন্তু\n\nগল্প শুরু।\n\nদ্বিতীয় পরিচ্ছেদ – পথে\n\nআরও।')).toBe('# অদ্ভুত জন্তু\n\nগল্প শুরু।\n\n# পথে\n\nআরও।')
     expect(eblTidy('এক\n\nরামলালের বয়স কম ছিল।\n\nদুই\n\nতারপর।')).toBe('# এক\n\nরামলালের বয়স কম ছিল।\n\n# দুই\n\nতারপর।')
+    expect(eblTidy('১\n\nগল্প।\n\n২\n\nআরও।', { parts: 'break' })).toBe('---\n\nগল্প।\n\n---\n\nআরও।')
   })
 })

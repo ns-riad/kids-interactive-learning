@@ -1,0 +1,34 @@
+{
+  "id": "c3-thakurmar-jhuli",
+  "title": {
+    "bn": "ঠাকুরমার ঝুলি",
+    "en": "Grandmother’s Bag of Tales"
+  },
+  "author": {
+    "bn": "দক্ষিণারঞ্জন মিত্র মজুমদার",
+    "en": "Dakshinaranjan Mitra Majumder"
+  },
+  "authorDied": 1957,
+  "illustrator": {
+    "bn": "দক্ষিণারঞ্জন মিত্র মজুমদার",
+    "en": "Dakshinaranjan Mitra Majumder"
+  },
+  "illustratorDied": 1957,
+  "category": "folk",
+  "classes": [
+    3
+  ],
+  "lang": "bn",
+  "motif": "moon",
+  "level": 3,
+  "rights": "public-domain",
+  "licence": "Public domain",
+  "edition": "First published 1907 (Bhattacharya and Son, Calcutta); cover from the 1907 edition",
+  "evidence": "Dakshinaranjan Mitra Majumder collected and wrote these tales and drew the pictures; he died in 1957, so in Bangladesh the book is free from 2018 (life + 60). Text from eBanglaLibrary; 1907 cover from Wikimedia Commons (public domain).",
+  "changed": "Split into pages for reading on screen; long dashes shown as short ones.",
+  "coverUrl": "https://commons.wikimedia.org/wiki/Special:FilePath/Thakurmar-jhuli-dakkhinaranjan-mitra-majumder-year-1907.jpg?width=900",
+  "from": {
+    "kind": "ebanglalibrary",
+    "url": "https://www.ebanglalibrary.com/books/%e0%a6%a0%e0%a6%be%e0%a6%95%e0%a7%81%e0%a6%b0%e0%a6%ae%e0%a6%be%e0%a6%b0-%e0%a6%9d%e0%a7%81%e0%a6%b2%e0%a6%bf-%e0%a6%a6%e0%a6%95%e0%a7%8d%e0%a6%b7%e0%a6%bf%e0%a6%a3%e0%a6%be%e0%a6%b0%e0%a6%9e/"
+  }
+}

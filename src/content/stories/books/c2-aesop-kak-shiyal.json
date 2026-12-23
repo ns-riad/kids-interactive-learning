@@ -1,0 +1,63 @@
+{
+ "id": "c2-aesop-kak-shiyal",
+ "format": "text",
+ "lang": "bn",
+ "level": 2,
+ "words": 107,
+ "pages": [
+  {
+   "words": 15,
+   "img": "stories/c2-aesop-kak-shiyal/i01.webp",
+   "ratio": 0.688,
+   "text": [
+    "একটা কাক কোথা থেকে এক টুকরো পনির পেয়েছে। পনির মুখে নিয়ে সে গাছের ডালে বসল।"
+   ]
+  },
+  {
+   "words": 36,
+   "text": [
+    "নিচ দিয়ে যাচ্ছিল এক চালাক শিয়াল। পনিরের গন্ধে তার জিভে জল এল। সে ভাবল, \"কী করে পনিরটা পাই?\"",
+    "শিয়াল মিষ্টি করে বলল, \"বাহ্‌! কাক ভাই, তোমার পালক কী চকচকে কালো! তোমার মতো সুন্দর পাখি আমি দেখিনি।\""
+   ]
+  },
+  {
+   "words": 15,
+   "text": [
+    "কাক খুশিতে ফুলে উঠল।",
+    "শিয়াল আবার বলল, \"তোমার গলাও নিশ্চয়ই খুব মিষ্টি। একটা গান শোনাবে?\""
+   ]
+  },
+  {
+   "words": 33,
+   "text": [
+    "কাক ভাবল, \"সবাই আমার গান শুনুক!\" যেই সে \"কা-কা\" করে গান ধরল, অমনি মুখ থেকে পনির টুপ করে নিচে পড়ে গেল।",
+    "শিয়াল পনির মুখে তুলে বলল, \"ধন্যবাদ, কাক ভাই!\" বলে সে দৌড়ে পালাল।"
+   ]
+  },
+  {
+   "words": 8,
+   "text": [
+    "কেউ খুব বেশি প্রশংসা করলে সাবধান হতে হয়।"
+   ]
+  }
+ ],
+ "credit": {
+  "site": "Project Gutenberg (pictures)",
+  "url": "https://www.gutenberg.org/ebooks/19994",
+  "authors": [
+   {
+    "bn": "ঈশপ, সহজ বাংলায় খেলাঘর",
+    "en": "Aesop, retold by Khelaghor"
+   }
+  ],
+  "illustrators": [
+   {
+    "bn": "মাইলো উইন্টার",
+    "en": "Milo Winter"
+   }
+  ],
+  "licence": "Text written for Khelaghor; pictures public domain",
+  "edition": "Pictures from The Aesop for Children (Rand McNally, 1919), illustrated by Milo Winter",
+  "changed": "Retold in simple Bangla for young readers."
+ }
+}

@@ -413,9 +413,9 @@ const NUMBER_WORDS = ['এক', 'দুই', 'তিন', 'চার', 'পা�
 /**
  * Chapter breaks written as plain paragraphs become "# " headings: a contents list at the start (সূচিপত্র) is
  * dropped and its entries mark the chapters below it, and a paragraph that is only a chapter number (এক, দুই,
- * ১, ২) is a chapter too.
+ * ১, ২) is a chapter too, or, inside a book of several stories (parts: 'break'), a page break.
  */
-export function eblTidy(text) {
+export function eblTidy(text, { parts = 'heading' } = {}) {
   let paras = text.split(/\n{2,}/)
   const toc = []
   if (paras[0]?.trim() === 'সূচিপত্র') {
@@ -429,7 +429,7 @@ export function eblTidy(text) {
     .map((p) => {
       const t = plain(p)
       if (tocSet.has(t)) return `# ${eblChapterTitle(t)}`
-      if (NUMBER_WORDS.includes(t) || /^[০-৯]{1,2}$/.test(t)) return `# ${t}`
+      if (NUMBER_WORDS.includes(t) || /^[০-৯]{1,2}$/.test(t)) return parts === 'break' ? '---' : `# ${t}`
       return p
     })
     .join('\n\n')

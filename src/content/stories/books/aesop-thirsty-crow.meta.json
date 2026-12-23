@@ -1,0 +1,28 @@
+{
+ "id": "aesop-thirsty-crow",
+ "title": {
+  "bn": "তৃষ্ণার্ত কাক",
+  "en": "The Crow and the Pitcher"
+ },
+ "author": {
+  "bn": "ঈশপ, সহজ বাংলায় খেলাঘর",
+  "en": "Aesop, retold by Khelaghor"
+ },
+ "category": "aesop",
+ "classes": [
+  0
+ ],
+ "lang": "bn",
+ "motif": "bird",
+ "ready": true,
+ "rights": "own",
+ "format": "text",
+ "level": 0,
+ "source": {
+  "site": "Project Gutenberg (pictures)",
+  "url": "https://www.gutenberg.org/ebooks/19994"
+ },
+ "cover": "stories/aesop-thirsty-crow/cover.webp",
+ "pages": 8,
+ "words": 75
+}

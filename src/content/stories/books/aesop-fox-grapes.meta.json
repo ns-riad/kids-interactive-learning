@@ -1,0 +1,28 @@
+{
+ "id": "aesop-fox-grapes",
+ "title": {
+  "bn": "শিয়াল আর আঙুর",
+  "en": "The Fox and the Grapes"
+ },
+ "author": {
+  "bn": "ঈশপ, সহজ বাংলায় খেলাঘর",
+  "en": "Aesop, retold by Khelaghor"
+ },
+ "category": "aesop",
+ "classes": [
+  1
+ ],
+ "lang": "bn",
+ "motif": "tree",
+ "ready": true,
+ "rights": "own",
+ "format": "text",
+ "level": 1,
+ "source": {
+  "site": "Project Gutenberg (pictures)",
+  "url": "https://www.gutenberg.org/ebooks/19994"
+ },
+ "cover": "stories/aesop-fox-grapes/cover.webp",
+ "pages": 7,
+ "words": 90
+}

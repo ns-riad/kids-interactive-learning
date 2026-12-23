@@ -1,0 +1,37 @@
+{
+  "id": "aesop-fox-grapes",
+  "title": {
+    "bn": "শিয়াল আর আঙুর",
+    "en": "The Fox and the Grapes"
+  },
+  "author": {
+    "bn": "ঈশপ, সহজ বাংলায় খেলাঘর",
+    "en": "Aesop, retold by Khelaghor"
+  },
+  "illustrator": {
+    "bn": "মাইলো উইন্টার",
+    "en": "Milo Winter"
+  },
+  "illustratorDied": 1956,
+  "category": "aesop",
+  "classes": [
+    1
+  ],
+  "lang": "bn",
+  "motif": "tree",
+  "level": 1,
+  "rights": "own",
+  "licence": "Text written for Khelaghor; pictures public domain",
+  "edition": "Pictures from The Aesop for Children (Rand McNally, 1919), illustrated by Milo Winter",
+  "evidence": "Aesop's fables are traditional. The Bangla text was written for the site. Milo Winter died in 1956, so his 1919 pictures are public domain (life + 60); taken from Project Gutenberg ebook 19994.",
+  "changed": "Retold in simple Bangla for young readers.",
+  "source": {
+    "site": "Project Gutenberg (pictures)",
+    "url": "https://www.gutenberg.org/ebooks/19994"
+  },
+  "from": {
+    "kind": "text",
+    "site": "Khelaghor",
+    "url": "https://www.gutenberg.org/ebooks/19994"
+  }
+}

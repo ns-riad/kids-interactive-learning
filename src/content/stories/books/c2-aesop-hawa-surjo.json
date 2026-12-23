@@ -1,0 +1,64 @@
+{
+ "id": "c2-aesop-hawa-surjo",
+ "format": "text",
+ "lang": "bn",
+ "level": 2,
+ "words": 107,
+ "pages": [
+  {
+   "words": 11,
+   "img": "stories/c2-aesop-hawa-surjo/i01.webp",
+   "ratio": 0.906,
+   "text": [
+    "একদিন উত্তুরে হাওয়া আর সূর্যের মধ্যে তর্ক বাধল: কার শক্তি বেশি?"
+   ]
+  },
+  {
+   "words": 27,
+   "text": [
+    "এমন সময় দেখা গেল, পথ দিয়ে একজন পথিক হেঁটে যাচ্ছে। তার গায়ে একটা চাদর।",
+    "সূর্য বলল, \"যে ওই লোকটার গা থেকে চাদর খোলাতে পারবে, সে-ই বেশি শক্তিশালী।\""
+   ]
+  },
+  {
+   "words": 31,
+   "text": [
+    "হাওয়া বলল, \"এ তো সহজ!\" সে জোরে জোরে বইতে শুরু করল। শোঁ শোঁ শোঁ!",
+    "কিন্তু হাওয়া যত জোরে বয়, পথিক তত শক্ত করে চাদর জড়িয়ে ধরে। শেষে হাওয়া হাঁপিয়ে থেমে গেল।"
+   ]
+  },
+  {
+   "words": 26,
+   "text": [
+    "এবার সূর্যের পালা। সূর্য মেঘের আড়াল থেকে বেরিয়ে মিষ্টি করে হাসল। চারদিক উষ্ণ হয়ে উঠল।",
+    "পথিকের গরম লাগতে লাগল। সে কপালের ঘাম মুছে চাদরটা খুলে ফেলল।"
+   ]
+  },
+  {
+   "words": 12,
+   "text": [
+    "সূর্য জিতে গেল।",
+    "জোর করে যা হয় না, নরম ব্যবহারে তা হয়।"
+   ]
+  }
+ ],
+ "credit": {
+  "site": "Project Gutenberg (pictures)",
+  "url": "https://www.gutenberg.org/ebooks/19994",
+  "authors": [
+   {
+    "bn": "ঈশপ, সহজ বাংলায় খেলাঘর",
+    "en": "Aesop, retold by Khelaghor"
+   }
+  ],
+  "illustrators": [
+   {
+    "bn": "মাইলো উইন্টার",
+    "en": "Milo Winter"
+   }
+  ],
+  "licence": "Text written for Khelaghor; pictures public domain",
+  "edition": "Pictures from The Aesop for Children (Rand McNally, 1919), illustrated by Milo Winter",
+  "changed": "Retold in simple Bangla for young readers."
+ }
+}

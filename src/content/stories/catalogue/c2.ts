@@ -5,11 +5,9 @@
  * books/<id>.meta.json puts it on the shelf, and replaces an entry here with the same id.
  */
 import type { StoryBook } from '../types'
-import { aesop, tuntuni, thakurmar, andersen, afanasyev, sukumar } from './authors'
+import { tuntuni, andersen, afanasyev, sukumar } from './authors'
 
 export const wishlist: StoryBook[] = [
-  { id: 'aesop-ant-grasshopper', title: { bn: 'পিঁপড়ে আর ঘাসফড়িং', en: 'The Ant and the Grasshopper' }, author: aesop, category: 'aesop', classes: [2], lang: 'en', motif: 'sun' },
-  { id: 'folk-lalkamal', title: { bn: 'লালকমল আর নীলকমল', en: 'Lalkamal and Neelkamal' }, author: thakurmar, category: 'folk', classes: [2], lang: 'bn', motif: 'crown' },
   { id: 'fairy-thumbelina', title: { bn: 'থাম্বেলিনা', en: 'Thumbelina' }, author: andersen, category: 'fairy', classes: [2], lang: 'en', motif: 'flower' },
   { id: 'ru-giant-turnip', title: { bn: 'মস্ত বড় শালগম', en: 'The Giant Turnip' }, author: afanasyev, category: 'russian', classes: [2], lang: 'bn', motif: 'sun' },
   { id: 'ru-kolobok', title: { bn: 'গোল রুটি কলোবক', en: 'Kolobok, the Round Bun' }, author: afanasyev, category: 'russian', classes: [2], lang: 'bn', motif: 'rabbit' },

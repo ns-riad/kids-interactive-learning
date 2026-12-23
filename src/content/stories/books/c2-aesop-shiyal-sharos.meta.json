@@ -1,0 +1,28 @@
+{
+ "id": "c2-aesop-shiyal-sharos",
+ "title": {
+  "bn": "শিয়াল আর সারস",
+  "en": "The Fox and the Stork"
+ },
+ "author": {
+  "bn": "ঈশপ, সহজ বাংলায় খেলাঘর",
+  "en": "Aesop, retold by Khelaghor"
+ },
+ "category": "aesop",
+ "classes": [
+  2
+ ],
+ "lang": "bn",
+ "motif": "bird",
+ "ready": true,
+ "rights": "own",
+ "format": "text",
+ "level": 2,
+ "source": {
+  "site": "Project Gutenberg (pictures)",
+  "url": "https://www.gutenberg.org/ebooks/19994"
+ },
+ "cover": "stories/c2-aesop-shiyal-sharos/cover.webp",
+ "pages": 6,
+ "words": 126
+}

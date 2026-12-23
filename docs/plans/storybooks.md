@@ -213,16 +213,22 @@ Follow section 11 of [learning-rating.md](learning-rating.md):
 | [ ] 6 | Content streams: about 20 books per class (section 10) | Every class has a built book in most categories |
 | [ ] 7 | Rating: pages, then words, then the reading branch | Rating moves with reading; tests and rules tests pass |
 
-Built so far (2026-12-22): 30 books, each on one class.
+Built so far (2026-12-22): 41 books, each on one class.
 
 | Class | Books |
 |---|---|
-| Pre-School | `c0-hasi-khushi` (rhymes, scan; owner to confirm the reprint's pictures), `folk-boka-kumir` |
-| 1 | `folk-tuntuni-napit`, `folk-tuntuni-biral` |
-| 2 | `fun-tuntuni-raja`, `c2-abol-tabol`, `c2-kathamalar-galpa` (embed) |
-| 3 | `fun-pagla-dashu` |
+| Pre-School | `c0-hasi-khushi` (rhymes, scan; owner to confirm the reprint's pictures), `folk-boka-kumir`, Aesop: `aesop-lion-mouse`, `aesop-hare-tortoise`, `aesop-thirsty-crow` |
+| 1 | `folk-tuntuni-napit`, `folk-tuntuni-biral`, Aesop: `aesop-fox-grapes`, `c1-aesop-pipre-ghasforing`, `c1-aesop-pipre-ghughu` |
+| 2 | `fun-tuntuni-raja`, `c2-abol-tabol`, `c2-kathamalar-galpa` (embed), Aesop: `c2-aesop-shiyal-sharos`, `c2-aesop-kak-shiyal`, `c2-aesop-shohor-gram-idur`, `c2-aesop-hawa-surjo` |
+| 3 | `fun-pagla-dashu`, `c3-thakurmar-jhuli` (all 18 tales, 1907 cover; some tales flagged in progress.md) |
 | 4 | `sf-sultanas-dream` (English) |
 | 5 | 11 copied in from eBanglaLibrary (Chander Pahar, Ramer Sumati, Lalu, Boner Khobor, Shakuntala, Mr Gilfoy's sea voyage, five Hemendrakumar Ray stories) and 10 links (Satyajit Ray: Badshahi Angti, Sonar Kella, Professor Shonku, Sujan Harbola; Tin Goyenda volume 1; Padipishir Barmibaksa; Tenida; Ghanada; Dipu Number Two; Amar Bondhu Rashed). See [stories/c5.md](stories/c5.md) |
+
+The ten Aesop books (owner asked, 2026-12-22) are rights `own`: simple Bangla retellings written for the site,
+kind `text`, with Milo Winter's pictures from *The Aesop for Children* (1919, Project Gutenberg 19994; Winter died
+1956) saved in each book folder, one or two paragraphs per page and a moral at the end. Pictures are kept in the
+book folder because Node's fetch cannot reach gutenberg.org through this machine's certificate proxy (curl can).
+Left out: The Boy Who Cried Wolf and The Goose with the Golden Eggs (animals killed).
 
 Removed (owner, 2026-12-22): Chhuti, The Postmaster and Rajarshi (Tagore), Puraner Galpo, Sahaj Path and Kabuliwala
 from the wish lists. Kankabati was built and dropped: its old formal Bangla is too hard for Class 5.

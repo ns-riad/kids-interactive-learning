@@ -1,0 +1,28 @@
+{
+ "id": "c2-aesop-shohor-gram-idur",
+ "title": {
+  "bn": "শহরের ইঁদুর আর গ্রামের ইঁদুর",
+  "en": "The Town Mouse and the Country Mouse"
+ },
+ "author": {
+  "bn": "ঈশপ, সহজ বাংলায় খেলাঘর",
+  "en": "Aesop, retold by Khelaghor"
+ },
+ "category": "aesop",
+ "classes": [
+  2
+ ],
+ "lang": "bn",
+ "motif": "house",
+ "ready": true,
+ "rights": "own",
+ "format": "text",
+ "level": 2,
+ "source": {
+  "site": "Project Gutenberg (pictures)",
+  "url": "https://www.gutenberg.org/ebooks/19994"
+ },
+ "cover": "stories/c2-aesop-shohor-gram-idur/cover.webp",
+ "pages": 5,
+ "words": 119
+}

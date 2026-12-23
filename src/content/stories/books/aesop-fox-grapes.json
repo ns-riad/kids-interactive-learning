@@ -1,0 +1,72 @@
+{
+ "id": "aesop-fox-grapes",
+ "format": "text",
+ "lang": "bn",
+ "level": 1,
+ "words": 90,
+ "pages": [
+  {
+   "words": 11,
+   "img": "stories/aesop-fox-grapes/i01.webp",
+   "ratio": 0.585,
+   "text": [
+    "এক দুপুরে একটা শিয়াল খাবারের খোঁজে ঘুরছিল। তার খুব খিদে পেয়েছিল।"
+   ]
+  },
+  {
+   "words": 13,
+   "text": [
+    "হঠাৎ সে দেখল, মাচার ওপর থোকা থোকা পাকা আঙুর ঝুলছে। রসে টসটস করছে।"
+   ]
+  },
+  {
+   "words": 8,
+   "text": [
+    "\"আহ্‌, কী মিষ্টি আঙুর!\" শিয়ালের জিভে জল এল।"
+   ]
+  },
+  {
+   "words": 14,
+   "text": [
+    "সে লাফ দিল, কিন্তু আঙুর পর্যন্ত পৌঁছাল না। আবার লাফ দিল, আবারও পারল না।"
+   ]
+  },
+  {
+   "words": 9,
+   "text": [
+    "অনেকবার লাফিয়ে শিয়াল হাঁপিয়ে গেল। আঙুর তখনো অনেক ওপরে।"
+   ]
+  },
+  {
+   "words": 20,
+   "text": [
+    "শেষে শিয়াল নাক উঁচু করে বলল, \"ধুর! ওই আঙুর নিশ্চয়ই টক। টক আঙুর আমি খাই না।\" বলে সে চলে গেল।"
+   ]
+  },
+  {
+   "words": 15,
+   "text": [
+    "যা পাওয়া যায় না, অনেকে তাকেই খারাপ বলে। তাই তো লোকে বলে, \"আঙুর ফল টক।\""
+   ]
+  }
+ ],
+ "credit": {
+  "site": "Project Gutenberg (pictures)",
+  "url": "https://www.gutenberg.org/ebooks/19994",
+  "authors": [
+   {
+    "bn": "ঈশপ, সহজ বাংলায় খেলাঘর",
+    "en": "Aesop, retold by Khelaghor"
+   }
+  ],
+  "illustrators": [
+   {
+    "bn": "মাইলো উইন্টার",
+    "en": "Milo Winter"
+   }
+  ],
+  "licence": "Text written for Khelaghor; pictures public domain",
+  "edition": "Pictures from The Aesop for Children (Rand McNally, 1919), illustrated by Milo Winter",
+  "changed": "Retold in simple Bangla for young readers."
+ }
+}

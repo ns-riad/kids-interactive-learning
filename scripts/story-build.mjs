@@ -160,7 +160,7 @@ async function fetchEbl(id, b) {
   const parts = []
   for (const st of steps) {
     const html = await getPage(st.url, join(dir, key(st.url)))
-    const text = eblTidy(eblText(html, { lines: from.lines }))
+    const text = eblTidy(eblText(html, { lines: from.lines }), { parts: steps.length > 1 ? 'break' : 'heading' })
     // A long chapter may be split into topics: fetch those in order, each one a chapter.
     const sub = eblSteps(html).filter((x) => x.url.includes('/topics/'))
     if (!text.trim() && sub.length) {
@@ -309,6 +309,8 @@ async function buildBook(dir) {
   }
   // An own cover picture next to book.json wins.
   for (const f of ['cover.webp', 'cover.jpg', 'cover.png']) if (existsSync(join(dir, f))) cover = join(dir, f)
+  // A cover picture from the web (an old edition's cover on Wikimedia Commons, for example).
+  if (b.coverUrl) cover = await download(b.coverUrl, join(CACHE, id, 'cover-url'))
 
   let coverPath
   if (cover) {

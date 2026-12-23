@@ -1,0 +1,28 @@
+{
+ "id": "aesop-hare-tortoise",
+ "title": {
+  "bn": "খরগোশ আর কচ্ছপ",
+  "en": "The Hare and the Tortoise"
+ },
+ "author": {
+  "bn": "ঈশপ, সহজ বাংলায় খেলাঘর",
+  "en": "Aesop, retold by Khelaghor"
+ },
+ "category": "aesop",
+ "classes": [
+  0
+ ],
+ "lang": "bn",
+ "motif": "rabbit",
+ "ready": true,
+ "rights": "own",
+ "format": "text",
+ "level": 0,
+ "source": {
+  "site": "Project Gutenberg (pictures)",
+  "url": "https://www.gutenberg.org/ebooks/19994"
+ },
+ "cover": "stories/aesop-hare-tortoise/cover.webp",
+ "pages": 8,
+ "words": 89
+}
