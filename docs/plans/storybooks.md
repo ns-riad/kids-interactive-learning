@@ -56,8 +56,9 @@ soon" board (`StoryTileArt` in `src/components/ShelfArt.tsx`). The admin lock tr
   (back wall, side walls and ceiling narrowing to the back, floor). Pre-School and Class 1 show covers face out;
   Class 2 to 5 show spines that all lean the same way, the first one's top against the left wall and each next one
   flat against the one before it (`leanLayout` in `Stories.tsx`), sized so nothing is cut off. Hover slides a book
-  a little way out along its lean; it never stands up. Each cubby's label is a card held by two small bolts on the
-  shelf edge, and a cubby outside the chosen category has its light off. The desktop category tabs use the glass
+  a little way out along its lean; it never stands up. Spine heights step short, tall, short, tall, so each
+  book reads as its own; the spine title takes the largest size that fits on one or two lines (`spineFit` in
+  `StoryCover.tsx`). Each cubby's label is a card held by two small bolts on the shelf edge, in a readable size, and a cubby outside the chosen category has its light off. The desktop category tabs use the glass
   drop (`drop-nav`).
 
 Categories per class (`classCategories` in `src/content/stories/shelf.ts`; the test keeps 2 or 3 samples in each):

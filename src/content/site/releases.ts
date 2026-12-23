@@ -11,6 +11,15 @@ export type Release = { version: string; date: string; title: Bi; summary: Bi; n
 const v2Notes: ReleaseNote[] = [
   {
     date: '2026-12-22',
+    title: { en: 'Choose your text size', bn: 'লেখার মাপ বেছে নাও' },
+    body: {
+      en: 'A new Aa button at the top of every page makes the whole site\'s writing smaller or larger: Small, Normal, Large or Extra large. On a phone it is in the Theme sheet. The Story books shelf looks more like a real one too, with books leaning on each other and bigger titles on their spines.',
+      bn: 'প্রতিটি পাতার উপরে নতুন Aa বোতাম দিয়ে পুরো সাইটের লেখা ছোট বা বড় করা যায়: ছোট, সাধারণ, বড় বা আরও বড়। ফোনে এটি থিমের ঘরে আছে। গল্পসল্পের তাকও এখন আসল তাকের মতো: বইগুলো একটির গায়ে আরেকটি হেলান দিয়ে আছে, পিঠে বইয়ের নাম আরও বড়।',
+    },
+    to: '/',
+  },
+  {
+    date: '2026-12-22',
     title: { en: 'Story books are coming, and a new home layout', bn: 'গল্পসল্প আসছে, আর হোম পেজের নতুন সাজ' },
     body: {
       en: 'Story books is the next corner of Khelaghor: a shelf for every class, from Aesop’s fables and folk tales for the youngest to adventure, mystery and Bangla novels for Class 5. Have a look at the first covers now; reading opens soon. On the home page the Creative zone and the Science Lab are now two wide tiles, one above the other.',

@@ -108,7 +108,8 @@
   .home-shelf, .home-tiles { margin-top: 0.75rem; }
   /* A smaller creative zone square: the picture speaks, only the name stays. */
   .home-tiles .home-creative-sub { display: none; }
-  .home-creative > span > span:first-child, .home-science > span > span:first-child { font-size: 1.15rem; }
+  .home-creative .home-wide-title { font-size: min(1.15rem, 13cqw); }
+  .home-science .home-wide-title { font-size: min(1.15rem, 8.5cqw); }
   .home-page .home-tiles { margin-bottom: 0.5rem; }
   .home-footer { margin-top: 0.5rem; }
 }

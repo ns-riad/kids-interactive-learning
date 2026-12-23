@@ -1,6 +1,6 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { BookOpen, ChevronDown, Highlighter, Library, NotebookPen, PenLine, Volume2, X } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { Page } from '../components/Page'
 import { ComingSoonSign } from '../components/ShelfArt'
 import { StoryCover, StorySpine } from '../components/stories/StoryCover'
@@ -74,7 +74,7 @@ function Intro() {
   return (
     <section className="mt-3 flex flex-col items-center gap-4 overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#fff1dc] to-[#ffe0ec] p-4 shadow sm:flex-row sm:p-6">
       <ComingSoonSign className="h-32 w-auto shrink-0 sm:h-40" />
-      <div className="min-w-0 text-center sm:text-left">
+      <div className="w-full min-w-0 flex-1 text-center sm:text-left">
         <h2 className="flex items-center justify-center gap-2 text-2xl font-extrabold text-ink sm:justify-start">
           <Library className="text-berry" size={26} aria-hidden /> {L('গল্পসল্প আসছে', 'Story books are coming')}
         </h2>
@@ -84,10 +84,10 @@ function Intro() {
             'A wooden bookshelf for every class: Aesop’s fables, folk and fairy tales, up to adventure, mystery and Bangla novels. Tap any book or title to preview it.',
           )}
         </p>
-        <ul className="mt-3 flex flex-wrap justify-center gap-2 sm:justify-start">
+        <ul className="mt-3 grid w-full grid-cols-1 gap-2 sm:grid-cols-2">
           {features.map(({ icon: Icon, text }) => (
-            <li key={text} className="flex items-center gap-1.5 rounded-full bg-white/85 px-3 py-1 text-sm font-bold text-ink/75 shadow-sm">
-              <Icon size={15} className="text-grape" aria-hidden /> {text}
+            <li key={text} className="flex w-full items-center justify-center gap-2 rounded-full bg-white/85 px-3.5 py-2 text-sm font-bold text-ink/75 shadow-sm sm:justify-start last:sm:col-span-2">
+              <Icon size={15} className="shrink-0 text-grape" aria-hidden /> <span className="truncate">{text}</span>
             </li>
           ))}
         </ul>
@@ -114,14 +114,25 @@ function ClassShelf({
   const reduce = useReducedMotion()
   const [cat, setCat] = useState<StoryCategory | 'all'>('all')
   const [menuOpen, setMenuOpen] = useState(false)
+  const cubbyRefs = useRef<Record<string, HTMLDivElement | null>>({})
   const cats = classCategories[classNo]
   const all = booksFor(classNo)
   const frontFacing = classNo <= 1
   const panel = `stories-class-${classNo}`
-  const currentCatLabel = cat === 'all' ? L('সব বই (সব বাতি জ্বালানো)', 'All books (all lights on)') : pick(storyCategories[cat].title)
+  const currentCatLabel = cat === 'all' ? L('সব বই', 'All books') : pick(storyCategories[cat].title)
+
+  const selectCategory = (next: StoryCategory | 'all') => {
+    setCat(next)
+    setMenuOpen(false)
+    if (next !== 'all') {
+      requestAnimationFrame(() => {
+        cubbyRefs.current[next]?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+      })
+    }
+  }
 
   return (
-    <section className="overflow-hidden rounded-[1.75rem] bg-white shadow">
+    <section className="rounded-[1.75rem] bg-white shadow">
       <button onClick={onToggle} aria-expanded={open} aria-controls={panel} className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-cream/50 sm:px-5">
         <span className="min-w-0 flex-1">
           <span className="flex flex-wrap items-center gap-2 text-xl font-extrabold text-ink">
@@ -143,11 +154,11 @@ function ClassShelf({
             animate={{ height: 'auto', opacity: 1 }}
             exit={reduce ? undefined : { height: 0, opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="overflow-hidden"
+            style={{ overflow: menuOpen ? 'visible' : 'hidden' }}
           >
             <div className="border-t border-ink/10 px-3 pt-3 pb-4 sm:px-5">
               {/* Mobile dropdown navigation */}
-              <div className="relative mb-3 sm:hidden">
+              <div className="relative z-40 mb-3 sm:hidden">
                 <button
                   type="button"
                   onClick={() => setMenuOpen((v) => !v)}
@@ -159,19 +170,16 @@ function ClassShelf({
                   <ChevronDown size={18} className={`shrink-0 transition-transform ${menuOpen ? 'rotate-180' : ''}`} />
                 </button>
                 {menuOpen && (
-                  <ul role="listbox" className="absolute right-0 left-0 z-20 mt-1.5 max-h-64 overflow-y-auto rounded-2xl border border-ink/10 bg-white p-1.5 shadow-xl">
+                  <ul role="listbox" className="absolute right-0 left-0 z-50 mt-1.5 max-h-64 overflow-y-auto rounded-2xl border border-ink/10 bg-white p-1.5 shadow-2xl">
                     <li>
                       <button
                         type="button"
                         role="option"
                         aria-selected={cat === 'all'}
-                        onClick={() => {
-                          setCat('all')
-                          setMenuOpen(false)
-                        }}
+                        onClick={() => selectCategory('all')}
                         className={`w-full rounded-xl px-3 py-2 text-left text-sm font-bold ${cat === 'all' ? 'bg-ink text-white' : 'text-ink hover:bg-cream'}`}
                       >
-                        {L('সব বই (সব বাতি জ্বালানো)', 'All books (all lights on)')}
+                        {L('সব বই', 'All books')}
                       </button>
                     </li>
                     {cats.map((c) => (
@@ -180,10 +188,7 @@ function ClassShelf({
                           type="button"
                           role="option"
                           aria-selected={cat === c}
-                          onClick={() => {
-                            setCat(c)
-                            setMenuOpen(false)
-                          }}
+                          onClick={() => selectCategory(c)}
                           className={`w-full rounded-xl px-3 py-2 text-left text-sm font-bold ${cat === c ? 'bg-ink text-white' : 'text-ink hover:bg-cream'}`}
                         >
                           {pick(storyCategories[c].title)}
@@ -201,7 +206,7 @@ function ClassShelf({
                     key={c}
                     role="tab"
                     aria-selected={cat === c}
-                    onClick={() => setCat(c)}
+                    onClick={() => selectCategory(c)}
                     className={`rounded-full px-3.5 py-1.5 text-sm font-bold whitespace-nowrap transition-colors ${cat === c ? 'bg-ink text-white shadow' : 'text-ink/75 hover:text-ink'}`}
                   >
                     {c === 'all' ? L('সব বই', 'All books') : pick(storyCategories[c].title)}
@@ -221,12 +226,15 @@ function ClassShelf({
                     return (
                       <Cubby
                         key={c}
+                        cubbyRef={(el) => {
+                          cubbyRefs.current[c] = el
+                        }}
                         lit={lit}
                         label={pick(storyCategories[c].title)}
                         count={N(catBooks.length)}
                         labelTitle={cat === c ? L('সব বিভাগ দেখো', 'Show all categories') : L('এই তাকে আলো জ্বালাও', 'Light up this shelf')}
-                        onLabel={() => setCat(cat === c ? 'all' : c)}
-                        onWake={() => setCat(c)}
+                        onLabel={() => selectCategory(cat === c ? 'all' : c)}
+                        onWake={() => selectCategory(c)}
                       >
                         {frontFacing ? (
                           <div className="flex w-full items-end gap-2.5 px-1">
@@ -356,6 +364,7 @@ function LeaningRow({
  * label card held by two small bolts. A cubby that is not chosen has its light off.
  */
 function Cubby({
+  cubbyRef,
   lit,
   label,
   count,
@@ -364,6 +373,7 @@ function Cubby({
   onWake,
   children,
 }: {
+  cubbyRef?: (el: HTMLDivElement | null) => void
   lit: boolean
   label: string
   count: string
@@ -375,7 +385,7 @@ function Cubby({
   const D = 16 // how deep the cubby looks, in px at the front edge
   const oak = (shade: string) => ({ backgroundImage: `linear-gradient(${shade}, ${shade}), url("${OAK_TEX}")` })
   return (
-    <div onClick={lit ? undefined : onWake} className={`relative overflow-hidden rounded-lg ${lit ? '' : 'cursor-pointer'}`}>
+    <div ref={cubbyRef} onClick={lit ? undefined : onWake} className={`relative scroll-mt-20 overflow-hidden rounded-lg ${lit ? '' : 'cursor-pointer'}`}>
       <div className="relative bg-[#c99b63] bg-cover bg-center" style={oak('rgba(70,38,10,0.22)')}>
         {/* Ceiling, side walls and floor, each a slice of the box in perspective. */}
         <span className="pointer-events-none absolute inset-x-0 top-0 bg-cover" style={{ height: D, clipPath: `polygon(0 0, 100% 0, calc(100% - ${D}px) 100%, ${D}px 100%)`, ...oak('rgba(40,20,4,0.55)') }} aria-hidden />

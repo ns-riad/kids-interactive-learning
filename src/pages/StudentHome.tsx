@@ -189,7 +189,7 @@ function HomeTiles() {
         aria-disabled={creativeLocked || undefined}
         whileHover={reduce || creativeLocked ? undefined : { y: -4, scale: 1.02 }}
         whileTap={creativeLocked ? undefined : { scale: 0.97 }}
-        className={`home-creative relative flex flex-col items-center justify-end overflow-hidden rounded-[2rem] bg-grape p-3 text-center text-white shadow-[0_8px_20px_rgba(142,108,240,0.45)] sm:p-4 ${creativeLocked ? 'cursor-not-allowed opacity-75' : ''}`}
+        className={`home-creative @container relative flex flex-col items-center justify-end overflow-hidden rounded-[2rem] bg-grape p-3 text-center text-white shadow-[0_8px_20px_rgba(142,108,240,0.45)] sm:p-4 ${creativeLocked ? 'cursor-not-allowed opacity-75' : ''}`}
       >
         <img src={`${import.meta.env.BASE_URL}art/creative-zone-wide.webp`} alt="" width={1200} height={600} className={`absolute inset-0 h-full w-full object-cover object-top ${creativeLocked ? 'opacity-60 saturate-50' : ''}`} />
         <span className="pointer-events-none absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-[#190f45]/85 via-[#190f45]/30 to-transparent" aria-hidden />
@@ -198,9 +198,9 @@ function HomeTiles() {
             <Lock size={14} strokeWidth={2.5} />
           </span>
         )}
-        <span className="relative z-10">
-          <span className="block text-xl leading-tight font-extrabold tracking-tight text-white drop-shadow-[0_2px_6px_rgba(12,6,42,0.9)] sm:text-2xl">{L('সৃজনশীল জগৎ', 'Creative zone')}</span>
-          <span className="home-creative-sub mt-0.5 hidden text-sm leading-snug font-semibold text-white/95 drop-shadow-[0_1px_4px_rgba(12,6,42,0.9)] sm:block">
+        <span className="relative z-10 w-full">
+          <span className="home-wide-title block text-[min(1.5rem,13cqw)] leading-tight font-extrabold tracking-tight whitespace-nowrap text-white drop-shadow-[0_2px_6px_rgba(12,6,42,0.9)]">{L('সৃজনশীল জগৎ', 'Creative zone')}</span>
+          <span className="home-creative-sub mt-0.5 hidden overflow-hidden [-webkit-box-orient:vertical] [-webkit-line-clamp:2] text-[min(0.875rem,6.5cqw)] leading-snug font-semibold text-white/95 drop-shadow-[0_1px_4px_rgba(12,6,42,0.9)] sm:[display:-webkit-box]">
             {L('দাবা, সুডোকু, ট্যানগ্রাম আর আরও অনেক খেলা', 'Chess, sudoku, tangram and more')}
           </span>
         </span>
@@ -215,11 +215,11 @@ function HomeTiles() {
         aria-label={scienceLocked ? `${L('বিজ্ঞান ল্যাব', 'Science Lab')}: ${L('শীঘ্রই খুলবে', 'Opening soon')}` : undefined}
         whileHover={reduce || scienceLocked ? undefined : { y: -4, scale: 1.02 }}
         whileTap={scienceLocked ? undefined : { scale: 0.97 }}
-        className={`home-science relative flex items-center overflow-hidden rounded-[2rem] bg-gradient-to-r from-[#d9f3e6] via-white to-white shadow-[0_6px_0_rgba(0,0,0,0.08)] ${scienceLocked ? 'cursor-not-allowed opacity-75' : ''}`}
+        className={`home-science @container relative flex items-center overflow-hidden rounded-[2rem] bg-gradient-to-r from-[#d9f3e6] via-white to-white shadow-[0_6px_0_rgba(0,0,0,0.08)] ${scienceLocked ? 'cursor-not-allowed opacity-75' : ''}`}
       >
         <span className="relative z-10 flex min-w-0 flex-1 flex-col justify-center gap-0.5 pr-[46%] pl-4 sm:pl-5">
-          <span className="block text-xl leading-tight font-extrabold text-[#1d6346] sm:text-2xl">{L('বিজ্ঞান ল্যাব', 'Science Lab')}</span>
-          <span className="home-creative-sub hidden text-sm leading-snug text-[#1d6346]/80 sm:block">{L('পরীক্ষা, বাড়িতে করি আর সিমুলেশন', 'Experiments, try at home and simulations')}</span>
+          <span className="home-wide-title block text-[min(1.5rem,8.5cqw)] leading-tight font-extrabold whitespace-nowrap text-[#1d6346]">{L('বিজ্ঞান ল্যাব', 'Science Lab')}</span>
+          <span className="home-creative-sub hidden overflow-hidden [-webkit-box-orient:vertical] [-webkit-line-clamp:2] text-[min(0.875rem,6cqw)] leading-snug text-[#1d6346]/80 sm:[display:-webkit-box]">{L('পরীক্ষা, বাড়িতে করি আর সিমুলেশন', 'Experiments, try at home and simulations')}</span>
         </span>
         <img
           src={`${import.meta.env.BASE_URL}art/science-lab.webp`}
