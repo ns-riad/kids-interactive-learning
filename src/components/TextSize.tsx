@@ -1,46 +1,74 @@
-import { ALargeSmall, Check } from 'lucide-react'
+import { ALargeSmall, RotateCcw } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useT } from '../i18n/useT'
-import { TEXT_SIZES, setTextSize, useTextSize } from '../lib/textSize'
+import { MAX_TEXT_PCT, MIN_TEXT_PCT, STEP_TEXT_PCT, setTextSize, useTextSize } from '../lib/textSize'
 
-/** The four sizes, named, each with a letter drawn at its own size. */
-function useSizeNames() {
+function SizeSlider({ compact = false }: { compact?: boolean }) {
   const { L, N } = useT()
-  const names = [L('ছোট', 'Small'), L('সাধারণ', 'Normal'), L('বড়', 'Large'), L('আরও বড়', 'Extra large')]
-  return TEXT_SIZES.map((s, i) => ({ s, name: names[i], pct: `${N(Math.round(s * 100))}%`, letter: L('অ', 'A'), px: 12 + i * 3.5 }))
-}
-
-/** On a phone the top bar has no room, so the theme sheet carries the text size as a row of four choices. */
-export function TextSizeChoices() {
-  const { L } = useT()
   const size = useTextSize()
-  const sizes = useSizeNames()
+  const pct = Math.round(size * 100)
+  const smallSample = L('অ', 'A')
+  const largeSample = L('ক', 'a')
+
   return (
-    <div role="radiogroup" aria-label={L('লেখার মাপ', 'Text size')} className="grid grid-cols-4 gap-2">
-      {sizes.map(({ s, name, letter, px }) => (
-        <button
-          key={s}
-          type="button"
-          role="radio"
-          aria-checked={size === s}
-          onClick={() => setTextSize(s)}
-          className={`flex flex-col items-center gap-0.5 rounded-2xl border-2 px-1 py-2 font-bold ${size === s ? 'border-tiger bg-cream' : 'border-ink/10 bg-cream/60'}`}
-        >
-          <span className="leading-none font-extrabold" style={{ fontSize: px + 4 }} aria-hidden>
-            {letter}
-          </span>
-          <span className="text-[12px] leading-tight text-ink/75">{name}</span>
-        </button>
-      ))}
+    <div className={compact ? 'space-y-2' : 'space-y-2.5 p-2'}>
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-xs font-bold text-ink/60">{L('লেখার মাপ', 'Text size')}</span>
+        <div className="flex items-center gap-1.5">
+          <span className="rounded-full bg-cream px-2.5 py-0.5 text-xs font-extrabold text-ink tabular-nums">{N(pct)}%</span>
+          {pct !== 100 && (
+            <button
+              type="button"
+              onClick={() => setTextSize(1)}
+              aria-label={L('সাধারণ মাপ (১০০%)', 'Reset to 100%')}
+              title={L('সাধারণ মাপ (১০০%)', 'Reset to 100%')}
+              className="flex size-6 items-center justify-center rounded-full bg-cream text-ink/70 hover:bg-ink/10 hover:text-ink"
+            >
+              <RotateCcw size={12} />
+            </button>
+          )}
+        </div>
+      </div>
+      <div className="flex items-center gap-2.5">
+        <span className="text-xs font-extrabold text-ink/60" aria-hidden>
+          {smallSample}
+        </span>
+        <input
+          type="range"
+          min={MIN_TEXT_PCT}
+          max={MAX_TEXT_PCT}
+          step={STEP_TEXT_PCT}
+          value={pct}
+          onChange={(e) => setTextSize(Number(e.target.value) / 100)}
+          aria-label={L('লেখার মাপ', 'Text size')}
+          className="h-2 w-full cursor-pointer accent-tiger"
+        />
+        <span className="text-lg leading-none font-extrabold text-ink" aria-hidden>
+          {largeSample}
+        </span>
+      </div>
+      <div className="flex justify-between text-[11px] font-bold text-ink/45 tabular-nums">
+        <span>{N(MIN_TEXT_PCT)}%</span>
+        <span>{N(100)}%</span>
+        <span>{N(MAX_TEXT_PCT)}%</span>
+      </div>
     </div>
   )
 }
 
-/** The site's text size: a button with a small menu of four sizes, each shown at its own size. */
+/** On a phone the top bar has no room, so the theme sheet carries the text-size slider. */
+export function TextSizeChoices() {
+  return (
+    <div className="rounded-2xl border border-ink/10 bg-cream/60 p-3">
+      <SizeSlider compact />
+    </div>
+  )
+}
+
+/** The site's text size: a button with a 75%-150% slider menu. */
 export function TextSizeButton() {
-  const { L } = useT()
+  const { L, lang } = useT()
   const size = useTextSize()
-  const sizes = useSizeNames()
   const [open, setOpen] = useState(false)
   const box = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -62,38 +90,24 @@ export function TextSizeButton() {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        aria-haspopup="menu"
+        aria-haspopup="dialog"
         aria-expanded={open}
         aria-label={label}
         title={label}
         className={`lift flex h-12 w-12 items-center justify-center rounded-full shadow ${size === 1 ? 'bg-white text-ink' : 'bg-grape/10 text-grape'}`}
       >
-        <ALargeSmall size={22} />
+        {lang === 'bn' ? (
+          <span className="flex items-baseline gap-0.5 leading-none font-extrabold" aria-hidden>
+            <span className="text-[1.05rem]">অ</span>
+            <span className="text-[0.72rem] opacity-80">ক</span>
+          </span>
+        ) : (
+          <ALargeSmall size={22} />
+        )}
       </button>
       {open && (
-        <div role="menu" aria-label={label} className="absolute top-full right-0 z-30 mt-2 w-48 rounded-2xl border border-ink/10 bg-white p-1.5 shadow-xl">
-          <p className="px-3 pt-1 pb-1.5 text-xs font-bold text-ink/55">{label}</p>
-          {sizes.map(({ s, name, pct, letter, px }) => (
-            <button
-              key={s}
-              type="button"
-              role="menuitemradio"
-              aria-checked={size === s}
-              onClick={() => {
-                setTextSize(s)
-                setOpen(false)
-              }}
-              className={`flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left font-bold ${size === s ? 'bg-cream text-ink' : 'text-ink/80 hover:bg-cream/60'}`}
-            >
-              <span className="w-7 text-center font-extrabold" style={{ fontSize: px }} aria-hidden>
-                {letter}
-              </span>
-              <span className="flex-1 text-sm">
-                {name} <span className="text-ink/45">{pct}</span>
-              </span>
-              {size === s && <Check size={16} className="text-leaf-deep" aria-hidden />}
-            </button>
-          ))}
+        <div role="dialog" aria-label={label} className="absolute top-full right-0 z-30 mt-2 w-64 rounded-2xl border border-ink/10 bg-white p-2 shadow-xl">
+          <SizeSlider />
         </div>
       )}
     </div>

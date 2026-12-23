@@ -4,16 +4,27 @@ import { useSyncExternalStore } from 'react'
  * Text size for the whole site, chosen from the top bar and kept on this device. It sets the root font size,
  * so everything measured in rem (text, buttons, spacing) grows or shrinks together.
  */
-export const TEXT_SIZES = [0.9, 1, 1.12, 1.25] as const
-export type TextSize = (typeof TEXT_SIZES)[number]
+export const MIN_TEXT_PCT = 75
+export const MAX_TEXT_PCT = 150
+export const STEP_TEXT_PCT = 5
+export type TextSize = number
 
 const KEY = 'khelaghor.textSize'
 const listeners = new Set<() => void>()
 
+export function clampTextPct(pct: number): number {
+  if (!Number.isFinite(pct)) return 100
+  const stepped = Math.round(pct / STEP_TEXT_PCT) * STEP_TEXT_PCT
+  return Math.min(MAX_TEXT_PCT, Math.max(MIN_TEXT_PCT, stepped))
+}
+
 function read(): TextSize {
   try {
-    const n = Number(localStorage.getItem(KEY))
-    return (TEXT_SIZES as readonly number[]).includes(n) ? (n as TextSize) : 1
+    const raw = localStorage.getItem(KEY)
+    if (!raw) return 1
+    const n = Number(raw)
+    if (!Number.isFinite(n)) return 1
+    return clampTextPct(n * 100) / 100
   } catch {
     return 1
   }
@@ -22,7 +33,7 @@ function read(): TextSize {
 let current: TextSize = typeof localStorage === 'undefined' ? 1 : read()
 
 function apply(size: TextSize) {
-  if (typeof document !== 'undefined') document.documentElement.style.fontSize = size === 1 ? '' : `${size * 100}%`
+  if (typeof document !== 'undefined') document.documentElement.style.fontSize = size === 1 ? '' : `${Math.round(size * 100)}%`
 }
 
 /** Puts the saved size on the page; call once at start. */
@@ -31,14 +42,15 @@ export function applyTextSize() {
 }
 
 export function setTextSize(size: TextSize) {
-  current = size
+  const next = clampTextPct(size * 100) / 100
+  current = next
   try {
-    if (size === 1) localStorage.removeItem(KEY)
-    else localStorage.setItem(KEY, String(size))
+    if (next === 1) localStorage.removeItem(KEY)
+    else localStorage.setItem(KEY, String(next))
   } catch {
     // storage may be off; the size still applies for this visit
   }
-  apply(size)
+  apply(next)
   listeners.forEach((l) => l())
 }
 
