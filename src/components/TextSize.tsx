@@ -1,5 +1,5 @@
 import { RotateCcw } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { useT } from '../i18n/useT'
 import { MAX_TEXT_PCT, MIN_TEXT_PCT, STEP_TEXT_PCT, setTextSize, useTextSize } from '../lib/textSize'
 
@@ -65,6 +65,49 @@ export function TextSizeChoices() {
   )
 }
 
+/**
+ * The button's mark: a letter of the site language (A / অ) with a magnifying glass over its upper right, and inside
+ * the lens that part of the letter drawn larger, as a real lens would show it. The lens leans in on hover.
+ */
+function TextSizeIcon({ letter }: { letter: string }) {
+  const id = useId().replace(/:/g, '')
+  const lens = { cx: 19.5, cy: 17, r: 6.2 }
+  const glyph = (
+    <text x="13.5" y="26.5" textAnchor="middle" fontSize="25" fontWeight="800" fill="currentColor" style={{ fontFamily: 'inherit' }}>
+      {letter}
+    </text>
+  )
+  return (
+    <svg viewBox="0 0 32 32" className="size-8 overflow-visible" aria-hidden>
+      <defs>
+        <clipPath id={`${id}-lens`}>
+          <circle {...lens} />
+        </clipPath>
+        <radialGradient id={`${id}-glass`} cx="35%" cy="30%" r="75%">
+          <stop offset="0%" stopColor="#ffffff" />
+          <stop offset="100%" stopColor="#e6f1fb" />
+        </radialGradient>
+        <linearGradient id={`${id}-rim`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#a9a9b6" />
+          <stop offset="100%" stopColor="#4b4b5a" />
+        </linearGradient>
+      </defs>
+      {glyph}
+      <g className="origin-[19.5px_17px] transition-transform duration-300 ease-out group-hover:scale-110">
+        {/* Handle first, so the rim sits over its end. */}
+        <line x1="24" y1="21.5" x2="28.4" y2="25.9" stroke="var(--color-tiger, #ff8a3d)" strokeWidth="3" strokeLinecap="round" />
+        <circle {...lens} fill={`url(#${id}-glass)`} />
+        <g clipPath={`url(#${id}-lens)`}>
+          <g transform={`translate(${lens.cx} ${lens.cy}) scale(1.55) translate(${-lens.cx} ${-lens.cy})`}>{glyph}</g>
+          {/* Sheen across the top of the glass. */}
+          <path d="M15.2 15.5A4.5 4.5 0 0 1 18.7 12.6" fill="none" stroke="#fff" strokeOpacity="0.9" strokeWidth="1.6" strokeLinecap="round" />
+        </g>
+        <circle {...lens} fill="none" stroke={`url(#${id}-rim)`} strokeWidth="1.7" />
+      </g>
+    </svg>
+  )
+}
+
 /** The site's text size: a button with a 75%-150% slider menu. */
 export function TextSizeButton() {
   const { L } = useT()
@@ -95,15 +138,9 @@ export function TextSizeButton() {
         aria-expanded={open}
         aria-label={label}
         title={label}
-        className={`lift flex h-12 min-w-12 flex-col items-center justify-center rounded-full px-2 shadow ${size === 1 ? 'bg-white text-ink' : 'bg-grape/10 text-grape'}`}
+        className={`lift group relative flex h-12 w-12 items-center justify-center rounded-full shadow ${size === 1 ? 'bg-white text-ink' : 'bg-grape/10 text-grape'}`}
       >
-        <span className="flex items-baseline gap-0.5 leading-none font-extrabold" aria-hidden>
-          <span className="text-[0.75rem] opacity-75">{ch}</span>
-          <span className="text-[1.1rem]">{ch}</span>
-        </span>
-        <span className="mt-0.5 text-[9px] leading-none font-extrabold tracking-tighter text-ink/55" aria-hidden>
-          − / +
-        </span>
+        <TextSizeIcon letter={ch} />
       </button>
       {open && (
         <div role="dialog" aria-label={label} className="absolute top-full right-0 z-30 mt-2 w-64 rounded-2xl border border-ink/10 bg-white p-2 shadow-xl">
