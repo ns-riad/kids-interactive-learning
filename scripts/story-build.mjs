@@ -287,6 +287,14 @@ async function buildBook(dir) {
     pages = renderPdf(id, pdf, b.from.pages)
     if (b.wordsPerPage) pages = pages.map((p) => ({ ...p, words: b.wordsPerPage }))
     cover = join(root, 'public', pages[(b.from.coverPage ?? 1) - 1].img)
+  } else if (b.from.kind === 'pdf') {
+    format = 'scan'
+    const pdf = join(dir, b.from.file)
+    if (!existsSync(pdf)) throw new Error(`${id}: PDF not found: ${pdf}`)
+    console.log(`${id}: rendering PDF pages ${b.from.pages ? b.from.pages.join(' to ') : '(all)'}`)
+    pages = renderPdf(id, pdf, b.from.pages)
+    if (b.wordsPerPage) pages = pages.map((p) => ({ ...p, words: b.wordsPerPage }))
+    cover = join(root, 'public', pages[(b.from.coverPage ?? 1) - 1].img)
   } else if (b.from.kind === 'storyweaver') {
     format = 'pictures'
     const pdf = join(dir, b.from.file ?? 'source.pdf')

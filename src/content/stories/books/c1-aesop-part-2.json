@@ -1,0 +1,170 @@
+{
+ "id": "c1-aesop-part-2",
+ "format": "scan",
+ "lang": "bn",
+ "level": 1,
+ "words": 1650,
+ "pages": [
+  {
+   "img": "stories/c1-aesop-part-2/p001.webp",
+   "ratio": 0.619,
+   "words": 55
+  },
+  {
+   "img": "stories/c1-aesop-part-2/p002.webp",
+   "ratio": 0.619,
+   "words": 55
+  },
+  {
+   "img": "stories/c1-aesop-part-2/p003.webp",
+   "ratio": 0.619,
+   "words": 55
+  },
+  {
+   "img": "stories/c1-aesop-part-2/p004.webp",
+   "ratio": 0.619,
+   "words": 55
+  },
+  {
+   "img": "stories/c1-aesop-part-2/p005.webp",
+   "ratio": 0.619,
+   "words": 55
+  },
+  {
+   "img": "stories/c1-aesop-part-2/p006.webp",
+   "ratio": 0.619,
+   "words": 55
+  },
+  {
+   "img": "stories/c1-aesop-part-2/p007.webp",
+   "ratio": 0.619,
+   "words": 55
+  },
+  {
+   "img": "stories/c1-aesop-part-2/p008.webp",
+   "ratio": 0.619,
+   "words": 55
+  },
+  {
+   "img": "stories/c1-aesop-part-2/p009.webp",
+   "ratio": 0.619,
+   "words": 55
+  },
+  {
+   "img": "stories/c1-aesop-part-2/p010.webp",
+   "ratio": 0.619,
+   "words": 55
+  },
+  {
+   "img": "stories/c1-aesop-part-2/p011.webp",
+   "ratio": 0.619,
+   "words": 55
+  },
+  {
+   "img": "stories/c1-aesop-part-2/p012.webp",
+   "ratio": 0.619,
+   "words": 55
+  },
+  {
+   "img": "stories/c1-aesop-part-2/p013.webp",
+   "ratio": 0.619,
+   "words": 55
+  },
+  {
+   "img": "stories/c1-aesop-part-2/p014.webp",
+   "ratio": 0.619,
+   "words": 55
+  },
+  {
+   "img": "stories/c1-aesop-part-2/p015.webp",
+   "ratio": 0.619,
+   "words": 55
+  },
+  {
+   "img": "stories/c1-aesop-part-2/p016.webp",
+   "ratio": 0.619,
+   "words": 55
+  },
+  {
+   "img": "stories/c1-aesop-part-2/p017.webp",
+   "ratio": 0.619,
+   "words": 55
+  },
+  {
+   "img": "stories/c1-aesop-part-2/p018.webp",
+   "ratio": 0.619,
+   "words": 55
+  },
+  {
+   "img": "stories/c1-aesop-part-2/p019.webp",
+   "ratio": 0.619,
+   "words": 55
+  },
+  {
+   "img": "stories/c1-aesop-part-2/p020.webp",
+   "ratio": 0.619,
+   "words": 55
+  },
+  {
+   "img": "stories/c1-aesop-part-2/p021.webp",
+   "ratio": 0.619,
+   "words": 55
+  },
+  {
+   "img": "stories/c1-aesop-part-2/p022.webp",
+   "ratio": 0.619,
+   "words": 55
+  },
+  {
+   "img": "stories/c1-aesop-part-2/p023.webp",
+   "ratio": 0.619,
+   "words": 55
+  },
+  {
+   "img": "stories/c1-aesop-part-2/p024.webp",
+   "ratio": 0.619,
+   "words": 55
+  },
+  {
+   "img": "stories/c1-aesop-part-2/p025.webp",
+   "ratio": 0.619,
+   "words": 55
+  },
+  {
+   "img": "stories/c1-aesop-part-2/p026.webp",
+   "ratio": 0.619,
+   "words": 55
+  },
+  {
+   "img": "stories/c1-aesop-part-2/p027.webp",
+   "ratio": 0.619,
+   "words": 55
+  },
+  {
+   "img": "stories/c1-aesop-part-2/p028.webp",
+   "ratio": 0.619,
+   "words": 55
+  },
+  {
+   "img": "stories/c1-aesop-part-2/p029.webp",
+   "ratio": 0.59,
+   "words": 55
+  },
+  {
+   "img": "stories/c1-aesop-part-2/p030.webp",
+   "ratio": 0.642,
+   "words": 55
+  }
+ ],
+ "credit": {
+  "site": "Khelaghor",
+  "url": "https://ns-riad.github.io/kids-interactive-learning/",
+  "authors": [
+   {
+    "bn": "ঈশপ",
+    "en": "Aesop"
+   }
+  ],
+  "licence": "Public domain (traditional fables)"
+ }
+}

@@ -5,12 +5,9 @@
  * books/<id>.meta.json puts it on the shelf, and replaces an entry here with the same id.
  */
 import type { StoryBook } from '../types'
-import { aesop, tuntuni, folkTale } from './authors'
+import { tuntuni, folkTale } from './authors'
 
 export const wishlist: StoryBook[] = [
-  { id: 'aesop-lion-mouse', title: { bn: 'সিংহ আর ইঁদুর', en: 'The Lion and the Mouse' }, author: aesop, category: 'aesop', classes: [0], lang: 'bn', motif: 'lion' },
-  { id: 'aesop-hare-tortoise', title: { bn: 'খরগোশ আর কচ্ছপ', en: 'The Hare and the Tortoise' }, author: aesop, category: 'aesop', classes: [0], lang: 'bn', motif: 'rabbit' },
-  { id: 'aesop-thirsty-crow', title: { bn: 'তৃষ্ণার্ত কাক', en: 'The Crow and the Pitcher' }, author: aesop, category: 'aesop', classes: [0], lang: 'bn', motif: 'bird' },
   { id: 'bed-chander-buri', title: { bn: 'চাঁদের বুড়ি', en: 'The Old Woman in the Moon' }, author: folkTale, category: 'bedtime', classes: [0], lang: 'bn', motif: 'moon' },
   { id: 'bed-goldilocks', title: { bn: 'সোনালি চুলের মেয়ে আর তিন ভালুক', en: 'Goldilocks and the Three Bears' }, author: folkTale, category: 'bedtime', classes: [0], lang: 'en', motif: 'house' },
   { id: 'bed-red-hen', title: { bn: 'ছোট্ট লাল মুরগি', en: 'The Little Red Hen' }, author: folkTale, category: 'bedtime', classes: [0], lang: 'en', motif: 'bird' },

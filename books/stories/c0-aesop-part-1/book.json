@@ -1,0 +1,31 @@
+{
+  "id": "c0-aesop-part-1",
+  "title": {
+    "bn": "ঈশপের গল্প (পর্ব ১)",
+    "en": "Aesop's Fable Part 1"
+  },
+  "author": {
+    "bn": "ঈশপ",
+    "en": "Aesop"
+  },
+  "authorDied": "traditional",
+  "category": "aesop",
+  "classes": [0],
+  "lang": "bn",
+  "motif": "lion",
+  "level": 0,
+  "rights": "public-domain",
+  "licence": "Public domain (traditional fables)",
+  "evidence": "Aesop's fables are traditional public-domain tales; Part 1 uses pages 1-30 of the owner-provided Aeshop-bangla-book.pdf.",
+  "source": {
+    "site": "Khelaghor",
+    "url": "https://ns-riad.github.io/kids-interactive-learning/"
+  },
+  "from": {
+    "kind": "pdf",
+    "file": "../Aeshop-bangla-book.pdf",
+    "pages": [1, 30],
+    "coverPage": 1
+  },
+  "wordsPerPage": 45
+}

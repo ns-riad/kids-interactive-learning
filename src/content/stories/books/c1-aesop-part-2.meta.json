@@ -1,0 +1,28 @@
+{
+ "id": "c1-aesop-part-2",
+ "title": {
+  "bn": "ঈশপের গল্প (পর্ব ২)",
+  "en": "Aesop's Fable Part 2"
+ },
+ "author": {
+  "bn": "ঈশপ",
+  "en": "Aesop"
+ },
+ "category": "aesop",
+ "classes": [
+  1
+ ],
+ "lang": "bn",
+ "motif": "sun",
+ "ready": true,
+ "rights": "public-domain",
+ "format": "scan",
+ "level": 1,
+ "source": {
+  "site": "Khelaghor",
+  "url": "https://ns-riad.github.io/kids-interactive-learning/"
+ },
+ "cover": "stories/c1-aesop-part-2/cover.webp",
+ "pages": 30,
+ "words": 1650
+}

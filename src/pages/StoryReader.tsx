@@ -366,13 +366,19 @@ function Reader({ bookId, data }: { bookId: string; data: StoryData }) {
   const headings = textBook ? data.pages.flatMap((p, i) => (p.heading ? [{ page: i + 1, text: p.heading }] : [])) : []
   const ctl = 'flex size-9 shrink-0 items-center justify-center rounded-xl text-ink/75 transition-all hover:-translate-y-0.5 hover:bg-cream hover:text-ink disabled:opacity-30'
   const nextPaper: Record<Paper, Paper> = { white: 'sepia', sepia: 'night', night: 'white' }
+  const bookOuterW = fit.h > 40 ? Math.max(320, Math.round((twoPage ? fit.w * 2 : fit.w) + 16)) : undefined
+  const touchStart = useRef<{ x: number; y: number; type: string } | null>(null)
+  const dockToolbar = wide && !!ctx && zoom === 1 && stageSize.w >= (bookOuterW ?? 0) + 136
 
   return (
     <div ref={frame} className={`story-reader flex h-dvh flex-col overflow-hidden ${fs.mode === 'page' ? 'fixed inset-0 z-[90]' : ''}`} data-paper={prefs.paper}>
       {!fs.full && <TopBar title={pick(book.title)} backTo="/stories" />}
 
-      {/* Book controls. */}
-      <div className="mx-auto mt-1 flex w-[calc(100%-1rem)] max-w-6xl items-center justify-between gap-1 rounded-2xl bg-white/85 px-1.5 py-1 shadow-sm ring-1 ring-ink/5 backdrop-blur sm:w-[calc(100%-2rem)]">
+      {/* Book controls, aligned to the book's width. */}
+      <div
+        className="mx-auto mt-1 flex w-[calc(100%-1rem)] max-w-6xl items-center justify-between gap-1 rounded-2xl bg-white/85 px-1.5 py-1 shadow-sm ring-1 ring-ink/5 backdrop-blur sm:w-[calc(100%-2rem)]"
+        style={bookOuterW ? { maxWidth: bookOuterW } : undefined}
+      >
         <div className="flex items-center gap-1">
           {stageSize.w >= 560 && (
             <button
@@ -478,7 +484,7 @@ function Reader({ bookId, data }: { bookId: string; data: StoryData }) {
       </div>
 
       {contents && (
-        <div className="relative z-50 mx-auto w-full max-w-6xl px-2 sm:px-4">
+        <div className="relative z-50 mx-auto w-[calc(100%-1rem)] max-w-6xl sm:w-[calc(100%-2rem)]" style={bookOuterW ? { maxWidth: bookOuterW } : undefined}>
           <ul className="absolute right-2 mt-1 max-h-[60dvh] w-64 overflow-y-auto rounded-2xl bg-white p-1.5 shadow-xl ring-1 ring-ink/10">
             {headings.map((h) => (
               <li key={h.page}>
@@ -499,9 +505,9 @@ function Reader({ bookId, data }: { bookId: string; data: StoryData }) {
         </div>
       )}
 
-      {/* The book, with the tools beside it on a wide screen. */}
+      {/* The book, with the tools hugged closely beside it on a wide screen. */}
       <div className="relative flex min-h-0 flex-1 gap-2 px-2 py-2 sm:px-4">
-        {wide && ctx && (
+        {wide && ctx && !dockToolbar && (
           <div className="z-30 flex shrink-0 items-start pt-2">
             <Toolbar
               vertical
@@ -524,26 +530,78 @@ function Reader({ bookId, data }: { bookId: string; data: StoryData }) {
         <div ref={stage} className={`story-stage relative min-w-0 flex-1 ${zoom > 1 ? 'overflow-auto' : 'overflow-hidden'}`}>
           <div className="flex min-h-full min-w-full items-center justify-center p-2" style={zoom > 1 ? { width: 'max-content', height: 'max-content' } : undefined}>
             {ctx && fit.h > 40 && (
-              <ReaderContext.Provider value={ctx}>
-                <FlipBook
-                  ref={flipRef}
-                  pages={flipPages}
-                  pageW={fit.w}
-                  pageH={fit.h}
-                  twoPage={twoPage}
-                  start={Math.min(startPage, total)}
-                  dragToFlip={tool === 'read' && zoom === 1}
-                  onFlip={onFlip}
-                  onTurnStart={onTurnStart}
-                />
-              </ReaderContext.Provider>
+              <div
+                className="relative flex items-center justify-center"
+                onPointerDown={(e) => {
+                  if (e.pointerType === 'touch' && tool === 'read' && zoom === 1) {
+                    touchStart.current = { x: e.clientX, y: e.clientY, type: e.pointerType }
+                  } else {
+                    touchStart.current = null
+                  }
+                }}
+                onPointerUp={(e) => {
+                  const st = touchStart.current
+                  touchStart.current = null
+                  if (!st || tool !== 'read' || zoom !== 1) return
+                  const dx = e.clientX - st.x
+                  const dy = e.clientY - st.y
+                  if (Math.abs(dx) > 34 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+                    if (dx < 0) flipRef.current?.next()
+                    else flipRef.current?.prev()
+                    return
+                  }
+                  if (Math.abs(dx) < 12 && Math.abs(dy) < 12) {
+                    const rect = e.currentTarget.getBoundingClientRect()
+                    const relX = (e.clientX - rect.left) / Math.max(1, rect.width)
+                    if (relX <= 0.34) flipRef.current?.prev()
+                    else if (relX >= 0.66) flipRef.current?.next()
+                  }
+                }}
+              >
+                {dockToolbar && (
+                  <div className="absolute top-2 right-full z-30 mr-3">
+                    <Toolbar
+                      vertical
+                      tool={tool}
+                      setTool={(t) => {
+                        setTool(t)
+                        setSelected(null)
+                      }}
+                      opts={prefs.opts}
+                      setOpts={(o) => setPrefs((p) => ({ ...p, opts: { ...p.opts, ...o } }))}
+                      canUndo={history.undo.length > 0}
+                      canRedo={history.redo.length > 0}
+                      onUndo={undo}
+                      onRedo={redo}
+                      onClearPage={clearPage}
+                      textBook={textBook}
+                    />
+                  </div>
+                )}
+                <ReaderContext.Provider value={ctx}>
+                  <FlipBook
+                    ref={flipRef}
+                    pages={flipPages}
+                    pageW={fit.w}
+                    pageH={fit.h}
+                    twoPage={twoPage}
+                    start={Math.min(startPage, total)}
+                    dragToFlip={tool === 'read' && zoom === 1}
+                    onFlip={onFlip}
+                    onTurnStart={onTurnStart}
+                  />
+                </ReaderContext.Provider>
+              </div>
             )}
           </div>
         </div>
       </div>
 
-      {/* Turning pages, and the tools on a phone. */}
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-1.5 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:px-4">
+      {/* Turning pages, and the tools on a phone, aligned to the book's width. */}
+      <div
+        className="mx-auto flex w-[calc(100%-1rem)] max-w-6xl flex-col gap-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:w-[calc(100%-2rem)]"
+        style={bookOuterW ? { maxWidth: bookOuterW } : undefined}
+      >
         {!wide && ctx && (
           <div className="flex min-w-0 justify-center">
             <Toolbar

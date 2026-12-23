@@ -1,0 +1,28 @@
+{
+ "id": "c0-aesop-part-1",
+ "title": {
+  "bn": "ঈশপের গল্প (পর্ব ১)",
+  "en": "Aesop's Fable Part 1"
+ },
+ "author": {
+  "bn": "ঈশপ",
+  "en": "Aesop"
+ },
+ "category": "aesop",
+ "classes": [
+  0
+ ],
+ "lang": "bn",
+ "motif": "lion",
+ "ready": true,
+ "rights": "public-domain",
+ "format": "scan",
+ "level": 0,
+ "source": {
+  "site": "Khelaghor",
+  "url": "https://ns-riad.github.io/kids-interactive-learning/"
+ },
+ "cover": "stories/c0-aesop-part-1/cover.webp",
+ "pages": 30,
+ "words": 1350
+}

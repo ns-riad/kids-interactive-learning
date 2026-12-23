@@ -13,7 +13,7 @@ export const MOTIFS = ['lion', 'rabbit', 'bird', 'moon', 'star', 'crown', 'castl
 export const RIGHTS = ['public-domain', 'cc-by', 'cc-by-sa', 'own', 'ia-embed', 'link']
 /** Rights that let a book be copied into the site (our reader, every tool, offline). */
 export const COPIED = ['public-domain', 'cc-by', 'cc-by-sa', 'own']
-export const SOURCE_KINDS = ['wikisource', 'ebanglalibrary', 'ia', 'storyweaver', 'text', 'ia-embed', 'link']
+export const SOURCE_KINDS = ['wikisource', 'ebanglalibrary', 'ia', 'storyweaver', 'pdf', 'text', 'ia-embed', 'link']
 
 /**
  * Bangladesh: copyright lasts for the author's life and 60 years after the year of death, so a work is in the
@@ -80,6 +80,8 @@ export function checkBookJson(b, { now = new Date() } = {}) {
   if (b.from?.kind === 'ia') need(typeof b.from.file === 'string' && b.from.file.endsWith('.pdf'), 'from.file: the PDF file name in the Internet Archive item')
   if (b.from?.kind === 'ia' && b.from.pages) need(Array.isArray(b.from.pages) && b.from.pages.length === 2 && b.from.pages[0] >= 1 && b.from.pages[1] >= b.from.pages[0], 'from.pages: [first, last] PDF page')
   if (b.from?.kind === 'storyweaver') need(typeof b.from.slug === 'string' && b.from.slug, 'from.slug: the StoryWeaver story slug, for example 323-aamaar-baadi')
+  if (b.from?.kind === 'pdf') need(typeof b.from.file === 'string' && b.from.file.endsWith('.pdf'), 'from.file: path to the PDF file')
+  if (b.from?.kind === 'pdf' && b.from.pages) need(Array.isArray(b.from.pages) && b.from.pages.length === 2 && b.from.pages[0] >= 1 && b.from.pages[1] >= b.from.pages[0], 'from.pages: [first, last] PDF page')
   if (b.from?.kind === 'ebanglalibrary') need(/^https:\/\/www\.ebanglalibrary\.com\/books\//.test(b.from.url ?? ''), 'from.url: the book page on www.ebanglalibrary.com/books/')
   if (b.from?.kind === 'link') need(/^https?:\/\//.test(b.from.url ?? ''), 'from.url: the page to open')
   if (b.from?.kind === 'text') need(typeof b.source?.url === 'string' && /^https?:\/\//.test(b.source.url), 'source.url: where the text was copied from')
