@@ -1,4 +1,27 @@
-import { Bird, BookOpen, Castle, Crown, Feather, Fish, Flower2, Ghost, Globe, House, Map, Moon, PawPrint, Rabbit, Rocket, Search, Ship, Star, Sun, TreePine, type LucideIcon } from 'lucide-react'
+import {
+  Bird,
+  BookOpen,
+  Castle,
+  ExternalLink,
+  Crown,
+  Feather,
+  Fish,
+  Flower2,
+  Ghost,
+  Globe,
+  House,
+  Map,
+  Moon,
+  PawPrint,
+  Rabbit,
+  Rocket,
+  Search,
+  Ship,
+  Star,
+  Sun,
+  TreePine,
+  type LucideIcon,
+} from 'lucide-react'
 import { storyCategories, type CoverMotif, type StoryBook } from '../../content/stories/shelf'
 import { useT } from '../../i18n/useT'
 import { storyAsset } from '../../lib/stories/asset'
@@ -66,11 +89,19 @@ export function StoryCover({ book, soon = !book.ready }: { book: StoryBook; soon
       <span className="relative px-[8%] pb-[8%] text-center">
         <span className="block text-[clamp(0.62rem,12.5cqw,0.95rem)] leading-snug font-extrabold [overflow-wrap:anywhere] drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)]">{title}</span>
       </span>
-      {soon && (
-        <span className="absolute top-2.5 -right-9 w-32 rotate-45 bg-sun py-0.5 text-center text-[0.62rem] font-extrabold tracking-wide text-ink shadow">
-          {L('শীঘ্রই', 'Soon')}
-        </span>
-      )}
+      {book.ready && book.format === 'link' && <WebBadge />}
+      {soon && <span className="absolute top-2.5 -right-9 w-32 rotate-45 bg-sun py-0.5 text-center text-[0.62rem] font-extrabold tracking-wide text-ink shadow">{L('শীঘ্রই', 'Soon')}</span>}
+    </span>
+  )
+}
+
+/** The mark of a book that opens on its own website (still under copyright): a white tag in the top corner. */
+function WebBadge() {
+  const { L } = useT()
+  return (
+    <span className="absolute top-2 right-2 flex items-center gap-1 rounded-full bg-white px-2 py-0.5 text-[0.62rem] font-extrabold text-ink shadow">
+      <ExternalLink size={10} strokeWidth={2.6} />
+      {L('ওয়েবসাইটে', 'Website')}
     </span>
   )
 }
@@ -111,7 +142,15 @@ export function StorySpine({ book, width = 44, height = 176, soon = !book.ready 
       </span>
 
       <span className="flex w-full flex-col items-center gap-0.5 border-t border-white/20 bg-black/20 px-0.5 py-1">
-        {soon ? <span className="text-[0.68rem] font-extrabold uppercase tracking-wider text-sun">{L('শীঘ্রই', 'Soon')}</span> : <BookOpen size={13} strokeWidth={2.4} className="text-white" />}
+        {soon ? (
+          <span className="text-[0.68rem] font-extrabold uppercase tracking-wider text-sun">{L('শীঘ্রই', 'Soon')}</span>
+        ) : book.format === 'link' ? (
+          <span className="flex size-5 items-center justify-center rounded-full bg-white text-ink">
+            <ExternalLink size={11} strokeWidth={2.6} />
+          </span>
+        ) : (
+          <BookOpen size={13} strokeWidth={2.4} className="text-white" />
+        )}
       </span>
     </span>
   )

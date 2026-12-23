@@ -68,7 +68,9 @@ Added on 2026-12-22: rhymes (ছড়া ও কবিতা), values (ভা�
 The books: each class has a wish list, `src/content/stories/catalogue/c0.ts` to `c5.ts` (titles still to build,
 shown with a Soon ribbon), joined in `wishlist.ts`. Every built book writes
 `src/content/stories/books/<id>.meta.json`, which `catalogue/index.ts` loads and which replaces a wish-list entry
-with the same id. Built books come first in a category and open the reader; `link` books open their site.
+with the same id. **The shelf shows only live (built) books** (owner, 2026-12-22): wish-list titles are
+candidates for review, not shown. Books read here carry an open-book mark on the spine; `link` books carry a
+white website mark (a "Website" tag on a front cover) and open their site. A key above each shelf explains both.
 
 ### How the shelf is drawn
 

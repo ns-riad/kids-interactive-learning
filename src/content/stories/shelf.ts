@@ -45,12 +45,15 @@ export const classCategories: Record<ClassNo, StoryCategory[]> = {
 
 export const storyBooks: StoryBook[] = mergeCatalogue(wishlist, builtBooks)
 
-/** The books a class sees, optionally of one category, in the class's category order. */
+/**
+ * The books a class sees on its shelf, optionally of one category, in the class's category order: only live
+ * (built) books. Wish-list titles are candidates for review (docs/plans/stories/progress.md), not shown.
+ */
 export function booksFor(classNo: ClassNo, category?: StoryCategory): StoryBook[] {
   const order = classCategories[classNo]
   return storyBooks
-    .filter((b) => b.classes.includes(classNo) && order.includes(b.category) && (!category || b.category === category))
-    .sort((a, b) => order.indexOf(a.category) - order.indexOf(b.category) || Number(!!b.ready) - Number(!!a.ready))
+    .filter((b) => b.ready && b.classes.includes(classNo) && order.includes(b.category) && (!category || b.category === category))
+    .sort((a, b) => order.indexOf(a.category) - order.indexOf(b.category) || Number(a.format === 'link') - Number(b.format === 'link'))
 }
 
 /** The class's categories that have at least one book, in shelf order. */

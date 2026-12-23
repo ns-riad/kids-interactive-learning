@@ -13,6 +13,7 @@ the same change as any book work. Last updated: 2026-12-22.
 | Marking tools: highlight, pen, shapes, text box, comments with replies, stickers, eraser, undo and redo | Done |
 | Notes synced to the account; My reading with a notebook (`#/stories/mine`) | Done (the owner publishes the Firestore rules) |
 | Book pipeline: `npm run story:build`, `npm run story:check`, sources Wikisource, eBanglaLibrary, Internet Archive, StoryWeaver, links | Done |
+| Shelf | Shows live books only; open-book mark = read here, white website mark = opens eBanglaLibrary; a key above each shelf |
 | Books | 30 live (Pre-School 2, Class 1 2, Class 2 3, Class 3 1, Class 4 1, Class 5 21): 20 copied in, 10 link covers |
 | Reading progress, questions, achievements (phase 5) | Not started |
 | Reading in the rating (phase 7) | Not started |

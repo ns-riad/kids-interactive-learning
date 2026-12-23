@@ -210,6 +210,22 @@ function ClassShelf({ classNo, own, open, onToggle, onOpenBook }: { classNo: Cla
                 ))}
               </div>
 
+              {/* How to tell the two kinds of book apart. */}
+              <p className="mb-2 flex flex-wrap items-center gap-x-4 gap-y-1 px-1 text-xs font-bold text-ink/65">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="flex size-5 items-center justify-center rounded-full bg-ink text-white">
+                    <BookOpen size={11} strokeWidth={2.6} />
+                  </span>
+                  {L('এখানেই পড়ো', 'Read here')}
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="flex size-5 items-center justify-center rounded-full border border-ink/15 bg-white text-ink">
+                    <ExternalLink size={11} strokeWidth={2.6} />
+                  </span>
+                  {L('বইটির নিজের ওয়েবসাইটে খোলে', 'Opens on its own website')}
+                </span>
+              </p>
+
               {/* The cabinet: light oak, one cubby per category. */}
               <div
                 className="relative rounded-2xl border-[7px] border-[#c89a64] bg-[#dfc095] bg-cover bg-center p-2.5 shadow-[inset_0_2px_0_rgba(255,255,255,0.35),0_12px_26px_-6px_rgba(92,52,18,0.35)] sm:p-3.5"

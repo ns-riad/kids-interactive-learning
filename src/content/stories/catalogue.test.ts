@@ -13,10 +13,11 @@ describe('story books catalogue', () => {
     }
   })
 
-  it('every class has at least three categories with books, and a built book', () => {
+  it('every class shows at least one book, and the shelf shows only live books', () => {
     for (const c of classNos) {
-      expect(shelfCategories(c).length, `class ${c}`).toBeGreaterThanOrEqual(3)
-      expect(booksFor(c).some((b) => b.ready), `class ${c}`).toBe(true)
+      expect(shelfCategories(c).length, `class ${c}`).toBeGreaterThanOrEqual(1)
+      expect(booksFor(c).length, `class ${c}`).toBeGreaterThan(0)
+      expect(booksFor(c).every((b) => b.ready), `class ${c}`).toBe(true)
     }
   })
 
