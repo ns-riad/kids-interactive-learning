@@ -66,12 +66,20 @@ export function TextSizeChoices() {
 }
 
 /**
- * The button's mark: a small A beside a large A on one baseline, the sign people know for text size (as on the
- * iPhone browser's "AA" button). It means neither a grade (A+) nor search (a magnifier), and reads the same in
- * Bangla and English. Drawn as strokes with the same weight as the other top bar icons; the large A rises a
- * little on hover.
+ * The button's mark: a small letter beside a large one on one baseline, the sign people know for text size (as on
+ * the iPhone browser's "AA" button). It means neither a grade (A+) nor search (a magnifier). In English the two A's
+ * are strokes at the weight of the other top bar icons; in Bangla they are two অ in the site's font. The large
+ * letter grows a little on hover.
  */
-function TextSizeIcon() {
+function TextSizeIcon({ bn }: { bn: boolean }) {
+  if (bn) {
+    return (
+      <span className="flex items-baseline gap-[3px] leading-none font-extrabold" aria-hidden>
+        <span className="text-[14px]">অ</span>
+        <span className="origin-bottom text-[23px] transition-transform duration-200 ease-out group-hover:scale-110">অ</span>
+      </span>
+    )
+  }
   return (
     <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       <path d="M2.5 20 6 11l3.5 9M3.7 17h4.6" />
@@ -82,7 +90,7 @@ function TextSizeIcon() {
 
 /** The site's text size: a button with a 75%-150% slider menu. */
 export function TextSizeButton() {
-  const { L } = useT()
+  const { L, lang } = useT()
   const size = useTextSize()
   const [open, setOpen] = useState(false)
   const box = useRef<HTMLDivElement>(null)
@@ -111,7 +119,7 @@ export function TextSizeButton() {
         title={label}
         className={`lift group relative flex h-12 w-12 items-center justify-center rounded-full shadow ${size === 1 ? 'bg-white text-ink' : 'bg-grape/10 text-grape'}`}
       >
-        <TextSizeIcon />
+        <TextSizeIcon bn={lang === 'bn'} />
       </button>
       {open && (
         <div role="dialog" aria-label={label} className="absolute top-full right-0 z-30 mt-2 w-64 rounded-2xl border border-ink/10 bg-white p-2 shadow-xl">
