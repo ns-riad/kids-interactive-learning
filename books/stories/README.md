@@ -39,13 +39,14 @@ You can publish any PDF in **one command** using `npm run story:publish`:
 3. **Cover image (optional)**:
    - Put `cover.webp`, `cover.jpg`, or `cover.png` inside the same folder to use a custom cover.
    - If no image is provided, the site's default themed cover (or page 1 when `coverPage: 1` is set in `book.json`) is used automatically.
-4. Run the master script:
+4. **Run the master script from the project root directory** (the root folder containing `package.json`, i.e. `/Volumes/NSR/Inaya/kids-interactive-learning`):
    ```bash
    npm run story:publish
    ```
    This automatically creates `book.json` (if missing), converts the PDF pages into WebP images under `public/stories/<id>/`, generates `src/content/stories/books/<id>.json` and `<id>.meta.json`, updates `CREDITS.md`, and runs `npm run story:check`.
 
 ### Option B: Publish Directly from Any PDF Path via CLI
+Run this command from the **project root directory** (where `package.json` is located):
 ```bash
 npm run story:publish -- \
   --pdf=books/stories/Aeshop-bangla-book.pdf \

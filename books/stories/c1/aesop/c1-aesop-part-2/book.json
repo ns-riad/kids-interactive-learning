@@ -23,7 +23,7 @@
   },
   "from": {
     "kind": "pdf",
-    "file": "../../../Aeshop-bangla-book.pdf",
+    "file": "../../../c0/aesop/c0-aesop-part-1/source.pdf",
     "pages": [[1, 2], [31, 60]],
     "coverPage": 1
   },
