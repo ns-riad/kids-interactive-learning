@@ -36,7 +36,7 @@ export function StoryCover({ book, soon = true }: { book: StoryBook; soon?: bool
   const title = book.lang === 'bn' ? book.title.bn : book.title.en
   return (
     <span
-      className="relative flex aspect-[3/4] w-full flex-col overflow-hidden rounded-xl text-white shadow-[0_6px_14px_rgba(0,0,0,0.18)]"
+      className="@container relative flex aspect-[3/4] w-full flex-col overflow-hidden rounded-xl text-white shadow-[0_6px_14px_rgba(0,0,0,0.18)]"
       style={{ background: `linear-gradient(155deg, ${c.from}, ${c.to})` }}
       lang={book.lang}
       aria-hidden
@@ -51,8 +51,8 @@ export function StoryCover({ book, soon = true }: { book: StoryBook; soon?: bool
           <Icon className="size-[58%]" strokeWidth={1.6} />
         </span>
       </span>
-      <span className="relative px-3 pb-3 text-center">
-        <span className="block text-[0.95rem] leading-snug font-extrabold [overflow-wrap:anywhere] drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)]">{title}</span>
+      <span className="relative px-[8%] pb-[8%] text-center">
+        <span className="block text-[clamp(0.62rem,12.5cqw,0.95rem)] leading-snug font-extrabold [overflow-wrap:anywhere] drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)]">{title}</span>
       </span>
       {soon && (
         <span className="absolute top-2.5 -right-9 w-32 rotate-45 bg-sun py-0.5 text-center text-[0.62rem] font-extrabold tracking-wide text-ink shadow">
@@ -67,15 +67,17 @@ export function StoryCover({ book, soon = true }: { book: StoryBook; soon?: bool
  * A 3D side-view book spine for upper-class shelves: category gradient, raised spine bands,
  * motif emblem at the top, and vertical title along the spine.
  */
-export function StorySpine({ book, tall = false, soon = true }: { book: StoryBook; tall?: boolean; soon?: boolean }) {
+export function StorySpine({ book, width = 44, height = 176, soon = true }: { book: StoryBook; width?: number; height?: number; soon?: boolean }) {
   const { L } = useT()
   const c = storyCategories[book.category]
   const Icon = MOTIFS[book.motif]
   const title = book.lang === 'bn' ? book.title.bn : book.title.en
   return (
     <span
-      className={`relative flex w-11 flex-col items-center justify-between overflow-hidden rounded-t-md rounded-b-[2px] py-2 text-white shadow-[2px_0_6px_rgba(0,0,0,0.38),-1px_0_2px_rgba(255,255,255,0.22)_inset] sm:w-12 ${tall ? 'h-44 sm:h-48' : 'h-40 sm:h-44'}`}
+      className="relative flex flex-col items-center justify-between overflow-hidden rounded-[3px] py-2 text-white shadow-[inset_1px_0_1px_rgba(255,255,255,0.3),inset_-1px_0_1px_rgba(0,0,0,0.25)]"
       style={{
+        width,
+        height,
         background: `linear-gradient(90deg, rgba(0,0,0,0.22) 0%, rgba(255,255,255,0.14) 22%, rgba(255,255,255,0) 55%, rgba(0,0,0,0.26) 100%), linear-gradient(180deg, ${c.from}, ${c.to})`,
       }}
       lang={book.lang}

@@ -1,6 +1,6 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { BookOpen, ChevronDown, Highlighter, Library, NotebookPen, PenLine, Volume2, X } from 'lucide-react'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Page } from '../components/Page'
 import { ComingSoonSign } from '../components/ShelfArt'
 import { StoryCover, StorySpine } from '../components/stories/StoryCover'
@@ -9,6 +9,8 @@ import type { ClassNo } from '../content/curriculum/types'
 import { booksFor, classCategories, storyCategories, type StoryBook, type StoryCategory } from '../content/stories/shelf'
 import { useT } from '../i18n/useT'
 import { useProgress } from '../lib/progress/ProgressContext'
+
+const OAK_TEX = `${import.meta.env.BASE_URL}art/light-oak.webp`
 
 /**
  * Story books (গল্পসল্প), as a 3D wooden bookshelf: every class has its shelf, the learner's own class open,
@@ -193,70 +195,45 @@ function ClassShelf({
               </div>
 
               {/* Desktop category tabs */}
-              <div role="tablist" aria-label={L('বিভাগ', 'Category')} className="mb-3 hidden flex-wrap gap-2 sm:flex">
+              <div role="tablist" aria-label={L('বিভাগ', 'Category')} className="drop-nav mb-3 hidden flex-wrap gap-2 rounded-full sm:flex">
                 {(['all', ...cats] as const).map((c) => (
                   <button
                     key={c}
                     role="tab"
                     aria-selected={cat === c}
                     onClick={() => setCat(c)}
-                    className={`rounded-full px-3.5 py-1.5 text-sm font-bold whitespace-nowrap transition-colors ${cat === c ? 'bg-ink text-white shadow' : 'bg-cream/80 text-ink/75 hover:bg-cream'}`}
+                    className={`rounded-full px-3.5 py-1.5 text-sm font-bold whitespace-nowrap transition-colors ${cat === c ? 'bg-ink text-white shadow' : 'bg-cream/80 text-ink/75 hover:text-ink'}`}
                   >
                     {c === 'all' ? L('সব বই', 'All books') : pick(storyCategories[c].title)}
                   </button>
                 ))}
               </div>
 
-              {/* 3D Light Honey-Oak Wooden Bookshelf */}
+              {/* The cabinet: light oak, one cubby per category. */}
               <div
-                className="relative overflow-hidden rounded-2xl border-[7px] border-[#c79358] bg-[#b47c44] p-2.5 shadow-[inset_0_8px_20px_rgba(70,38,12,0.35),0_10px_24px_rgba(92,52,18,0.22)] sm:p-3.5"
-                style={{
-                  backgroundImage:
-                    'repeating-linear-gradient(90deg, rgba(110,60,18,0.06) 0px, rgba(110,60,18,0.06) 2px, transparent 2px, transparent 11px), repeating-linear-gradient(0deg, rgba(255,240,210,0.06) 0px, rgba(255,240,210,0.06) 1px, transparent 1px, transparent 19px), linear-gradient(180deg, #deb582 0%, #c79358 100%)',
-                }}
+                className="relative rounded-2xl border-[7px] border-[#c89a64] bg-[#dfc095] bg-cover bg-center p-2.5 shadow-[inset_0_2px_0_rgba(255,255,255,0.35),0_12px_26px_-6px_rgba(92,52,18,0.35)] sm:p-3.5"
+                style={{ backgroundImage: `linear-gradient(180deg, rgba(255,245,230,0.12), rgba(110,65,20,0.14)), url("${OAK_TEX}")` }}
               >
-                {/* Top wooden cornice bevel */}
-                <div className="pointer-events-none absolute inset-x-0 top-0 h-1.5 bg-gradient-to-b from-white/35 to-transparent" aria-hidden />
-
-                <div className={`grid gap-3 ${frontFacing ? 'grid-cols-1 md:grid-cols-3' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'}`}>
+                <div className={`grid gap-3 ${frontFacing ? 'grid-cols-1 md:grid-cols-2 md:[&>*:last-child:nth-child(odd)]:col-span-2' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'}`}>
                   {cats.map((c) => {
                     const catBooks = booksFor(classNo, c)
                     const lit = cat === 'all' || cat === c
                     return (
-                      <div
+                      <Cubby
                         key={c}
-                        onClick={() => {
-                          if (!lit) setCat(c)
-                        }}
-                        className={`relative flex flex-col justify-end overflow-hidden rounded-xl border-x-[6px] border-t-[6px] border-[#c48d52] bg-[#b57e46] transition-all duration-300 ${
-                          lit
-                            ? 'shadow-[inset_0_14px_24px_rgba(68,36,10,0.38),0_0_0_1px_rgba(255,235,180,0.4)]'
-                            : 'cursor-pointer opacity-45 brightness-65 saturate-75 hover:opacity-65'
-                        }`}
-                        style={{
-                          backgroundImage:
-                            'repeating-linear-gradient(0deg, rgba(85,45,12,0.06) 0px, rgba(85,45,12,0.06) 2px, transparent 2px, transparent 14px), linear-gradient(180deg, #9d6834 0%, #b8824a 55%, #c79259 100%)',
-                        }}
+                        lit={lit}
+                        label={pick(storyCategories[c].title)}
+                        count={N(catBooks.length)}
+                        labelTitle={cat === c ? L('সব বিভাগ দেখো', 'Show all categories') : L('এই তাকে আলো জ্বালাও', 'Light up this shelf')}
+                        onLabel={() => setCat(cat === c ? 'all' : c)}
+                        onWake={() => setCat(c)}
                       >
-                        {/* Overhead partition spotlight */}
-                        <div
-                          className="pointer-events-none absolute inset-0 transition-opacity duration-300"
-                          style={{
-                            opacity: lit ? 1 : 0,
-                            background: 'radial-gradient(ellipse 90% 72% at 50% 0%, rgba(255,248,215,0.45), rgba(255,230,170,0.16) 58%, transparent 82%)',
-                          }}
-                          aria-hidden
-                        />
-
-                        {/* Books standing strictly perpendicular & flush on the wooden shelf surface */}
                         {frontFacing ? (
-                          <div className="relative z-10 grid grid-cols-3 items-end gap-2 px-3 pt-5 pb-0">
+                          <div className="flex w-full items-end gap-2.5 px-1">
                             {catBooks.map((b) => (
-                              <motion.button
+                              <button
                                 key={b.id}
                                 type="button"
-                                whileHover={reduce || !lit ? undefined : { y: -5 }}
-                                whileTap={lit ? { scale: 0.98 } : undefined}
                                 onClick={(e) => {
                                   e.stopPropagation()
                                   if (!lit) setCat(c)
@@ -264,86 +241,27 @@ function ClassShelf({
                                 }}
                                 title={`${pick(b.title)} · ${pick(b.author)}`}
                                 aria-label={pick(b.title)}
-                                className="group relative block w-full origin-bottom text-left focus:outline-none"
+                                className="group relative block w-[30%] max-w-[7.5rem] rounded-lg focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-sun"
                               >
-                                {/* Cast shadow on back wall and base */}
-                                <span
-                                  className="pointer-events-none absolute -right-1.5 bottom-0 left-1 top-1.5 rounded-r-xl bg-black/30 blur-[3px]"
-                                  aria-hidden
-                                />
-                                <span className="relative block overflow-hidden rounded-t-lg rounded-b-[2px] shadow-[0_2px_4px_rgba(0,0,0,0.45)] ring-1 ring-black/15">
+                                <span className="pointer-events-none absolute -right-2 bottom-0 left-2 top-2 rounded-lg bg-black/30 blur-[5px]" aria-hidden />
+                                <span className="relative block rounded-xl transition-transform duration-300 ease-out group-hover:-translate-y-1.5 motion-reduce:transition-none">
                                   <StoryCover book={b} />
                                 </span>
-                              </motion.button>
+                              </button>
                             ))}
                           </div>
                         ) : (
-                          <div className="relative z-10 flex items-end justify-center gap-2 px-3 pt-5 pb-0">
-                            {catBooks.map((b, idx) => (
-                              <motion.button
-                                key={b.id}
-                                type="button"
-                                whileHover={reduce || !lit ? undefined : { y: -6 }}
-                                whileTap={lit ? { scale: 0.98 } : undefined}
-                                onClick={(e) => {
-                                  e.stopPropagation()
-                                  if (!lit) setCat(c)
-                                  onOpenBook(b)
-                                }}
-                                title={`${pick(b.title)} · ${pick(b.author)}`}
-                                aria-label={pick(b.title)}
-                                className="relative block origin-bottom focus:outline-none"
-                              >
-                                {/* Realistic side & back-wall shadow cast by standing spine */}
-                                <span
-                                  className="pointer-events-none absolute -right-1.5 bottom-0 left-1 top-1 rounded-sm bg-black/35 blur-[3px]"
-                                  aria-hidden
-                                />
-                                <span className="relative block">
-                                  <StorySpine book={b} tall={idx % 2 === 0} />
-                                </span>
-                              </motion.button>
-                            ))}
-                          </div>
-                        )}
-
-                        {/* 3D Wooden Shelf Plank ("basement") with Category Label on the front face */}
-                        <div className="relative z-20">
-                          {/* Top horizontal shelf ledge where books rest */}
-                          <div
-                            className="h-3 border-t border-white/35 bg-[#e6bd88] shadow-[inset_0_-2px_4px_rgba(92,50,14,0.22)]"
-                            style={{
-                              backgroundImage: 'linear-gradient(180deg, #efd0a4 0%, #d8a76b 100%)',
+                          <LeaningRow
+                            books={catBooks}
+                            reduce={!!reduce}
+                            label={(b) => ({ title: `${pick(b.title)} · ${pick(b.author)}`, aria: pick(b.title) })}
+                            onOpen={(b) => {
+                              if (!lit) setCat(c)
+                              onOpenBook(b)
                             }}
                           />
-                          {/* Front vertical plank face with the category plaque */}
-                          <div
-                            className="flex items-center justify-between gap-2 border-t border-[#aa7339]/50 bg-[#c58e52] px-3 py-1.5 shadow-[0_4px_8px_rgba(60,30,8,0.35)]"
-                            style={{
-                              backgroundImage:
-                                'repeating-linear-gradient(90deg, rgba(105,58,16,0.08) 0px, rgba(105,58,16,0.08) 3px, transparent 3px, transparent 16px), linear-gradient(180deg, #cc965a 0%, #b0793f 100%)',
-                            }}
-                          >
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation()
-                                setCat(cat === c ? 'all' : c)
-                              }}
-                              title={lit && cat === c ? L('সব বিভাগ দেখুন', 'Show all categories') : L('এই বিভাগটি আলোকিত করুন', 'Highlight this partition')}
-                              className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-0.5 text-xs font-extrabold shadow-sm transition-colors ${
-                                lit
-                                  ? 'border-[#8f5c1a] bg-gradient-to-b from-[#fff2c6] to-[#f2cb72] text-[#3f2104]'
-                                  : 'border-[#7c5025] bg-[#8e5f32]/85 text-amber-100/80'
-                              }`}
-                            >
-                              <span className={`size-2 rounded-full ${lit ? 'bg-emerald-600 shadow-[0_0_5px_#10b981]' : 'bg-stone-500'}`} />
-                              {pick(storyCategories[c].title)}
-                            </button>
-                            <span className="text-[11px] font-extrabold text-[#3f2104]/80">{L(`${N(catBooks.length)}টি`, `${catBooks.length}`)}</span>
-                          </div>
-                        </div>
-                      </div>
+                        )}
+                      </Cubby>
                     )
                   })}
                 </div>
@@ -353,6 +271,168 @@ function ClassShelf({
         )}
       </AnimatePresence>
     </section>
+  )
+}
+
+/** How the spines lean: every book tips the same way, the first one's top against the left wall. */
+const LEAN = 15
+const SPINE_W = 44
+const SPINE_H = [178, 190, 170, 184]
+const rad = (LEAN * Math.PI) / 180
+
+/**
+ * Where each leaning spine stands. Every book pivots on its lower left corner, tipped LEAN degrees to the left.
+ * The first book's top corner touches the left wall, and each next book lies flat against the one before it,
+ * so their faces stay parallel (each foot is SPINE_W / cos(LEAN) further along the shelf).
+ */
+function leanLayout(heights: number[], w = SPINE_W, lean = LEAN) {
+  const r = (lean * Math.PI) / 180
+  const feet: number[] = []
+  heights.forEach((h, i) => feet.push(i === 0 ? h * Math.sin(r) : feet[i - 1] + w / Math.cos(r)))
+  const width = heights.length ? feet[feet.length - 1] + w * Math.cos(r) : 0
+  const height = Math.max(0, ...heights.map((h) => h * Math.cos(r) + w * Math.sin(r)))
+  return { feet, width: Math.ceil(width), height: Math.ceil(height) }
+}
+
+/** A row of spines leaning against the left wall, one on another, never cut off. Hover slides a book a little
+ *  way up out of the row, along its own lean, without standing it up. */
+function LeaningRow({
+  books,
+  reduce,
+  label,
+  onOpen,
+}: {
+  books: StoryBook[]
+  reduce: boolean
+  label: (b: StoryBook) => { title: string; aria: string }
+  onOpen: (b: StoryBook) => void
+}) {
+  const heights = books.map((_, i) => SPINE_H[i % SPINE_H.length])
+  const { feet, width, height } = leanLayout(heights)
+  return (
+    // Room above for the hover slide, so the top of a book is never cut off.
+    <div className="relative" style={{ width, height: height + 14 }}>
+      {books.map((b, i) => {
+        const h = heights[i]
+        const l = label(b)
+        return (
+          <span key={b.id}>
+            {/* Contact shadow where the book's corner meets the shelf. */}
+            <span
+              className="pointer-events-none absolute bottom-[-3px] h-2 rounded-full bg-black/35 blur-[3px]"
+              style={{ left: feet[i] - 4, width: SPINE_W * Math.cos(rad) + 6 }}
+              aria-hidden
+            />
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation()
+                onOpen(b)
+              }}
+              title={l.title}
+              aria-label={l.aria}
+              className="group absolute bottom-0 origin-bottom-left rounded-[3px] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-sun"
+              style={{ left: feet[i], width: SPINE_W, height: h, transform: `rotate(${-LEAN}deg)`, zIndex: books.length - i }}
+            >
+              {/* Its shadow on the back wall and on the book it leans on (light from the upper left). */}
+              <span className="pointer-events-none absolute inset-0 translate-x-[7px] translate-y-[3px] rounded-[3px] bg-[#2b1405]/40 blur-[4px]" aria-hidden />
+              <span
+                className={`relative block transition-[transform,filter] duration-300 ease-out group-hover:brightness-110 ${reduce ? '' : 'group-hover:-translate-y-2.5'}`}
+              >
+                <StorySpine book={b} width={SPINE_W} height={h} />
+              </span>
+            </button>
+          </span>
+        )
+      })}
+    </div>
+  )
+}
+
+/**
+ * One cubby of the cabinet, drawn as a box seen from the front: back wall, the two side walls and the ceiling
+ * narrowing towards the back, and the floor the books stand on. Below it, the front edge of the shelf with a
+ * label card held by two small bolts. A cubby that is not chosen has its light off.
+ */
+function Cubby({
+  lit,
+  label,
+  count,
+  labelTitle,
+  onLabel,
+  onWake,
+  children,
+}: {
+  lit: boolean
+  label: string
+  count: string
+  labelTitle: string
+  onLabel: () => void
+  onWake: () => void
+  children: ReactNode
+}) {
+  const D = 16 // how deep the cubby looks, in px at the front edge
+  const oak = (shade: string) => ({ backgroundImage: `linear-gradient(${shade}, ${shade}), url("${OAK_TEX}")` })
+  return (
+    <div onClick={lit ? undefined : onWake} className={`relative overflow-hidden rounded-lg ${lit ? '' : 'cursor-pointer'}`}>
+      <div className="relative bg-[#c99b63] bg-cover bg-center" style={oak('rgba(70,38,10,0.22)')}>
+        {/* Ceiling, side walls and floor, each a slice of the box in perspective. */}
+        <span className="pointer-events-none absolute inset-x-0 top-0 bg-cover" style={{ height: D, clipPath: `polygon(0 0, 100% 0, calc(100% - ${D}px) 100%, ${D}px 100%)`, ...oak('rgba(40,20,4,0.55)') }} aria-hidden />
+        <span className="pointer-events-none absolute inset-y-0 left-0 bg-cover" style={{ width: D, clipPath: `polygon(0 0, 100% ${D}px, 100% calc(100% - ${D}px), 0 100%)`, ...oak('rgba(255,236,200,0.16)') }} aria-hidden />
+        <span className="pointer-events-none absolute inset-y-0 right-0 bg-cover" style={{ width: D, clipPath: `polygon(0 ${D}px, 100% 0, 100% 100%, 0 calc(100% - ${D}px))`, ...oak('rgba(55,28,6,0.38)') }} aria-hidden />
+        <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-cover" style={{ height: D, clipPath: `polygon(${D}px 0, calc(100% - ${D}px) 0, 100% 100%, 0 100%)`, ...oak('rgba(255,244,225,0.22)') }} aria-hidden />
+        {/* Soft shade the ceiling throws on the back wall. */}
+        <span className="pointer-events-none absolute bg-gradient-to-b from-[#3a1d06]/35 to-transparent" style={{ left: D, right: D, top: D, height: 34 }} aria-hidden />
+        {/* Overhead light. */}
+        <span
+          className="pointer-events-none absolute inset-0 transition-opacity duration-300"
+          style={{ opacity: lit ? 1 : 0, background: 'radial-gradient(ellipse 80% 70% at 50% 0%, rgba(255,250,225,0.42), rgba(255,235,185,0.12) 60%, transparent 85%)' }}
+          aria-hidden
+        />
+        {/* Books stand on the middle of the floor, and lean on the left wall at that depth. */}
+        <div className="relative z-10 flex min-h-24 items-end" style={{ padding: `${D + 6}px ${D}px ${D / 2}px ${D / 2}px` }}>
+          {children}
+        </div>
+        {/* Light off. */}
+        <span
+          className={`pointer-events-none absolute inset-0 z-20 bg-[#1f1004] transition-opacity duration-300 ${lit ? 'opacity-0' : 'opacity-50'}`}
+          aria-hidden
+        />
+      </div>
+      {/* Front edge of the shelf, with the label card. */}
+      <div
+        className="relative flex items-center justify-center border-t border-white/40 bg-[#d5ad79] bg-cover bg-center px-3 py-1.5 shadow-[inset_0_-2px_3px_rgba(80,44,12,0.25)]"
+        style={oak('rgba(110,65,22,0.16)')}
+      >
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation()
+            onLabel()
+          }}
+          title={labelTitle}
+          className="relative inline-flex items-center gap-1 rounded-[3px] border border-[#a98457] bg-gradient-to-b from-[#fffaf0] to-[#f1e3c8] px-6 py-0.5 text-xs font-extrabold text-[#3f2104] shadow-[0_1px_2px_rgba(60,30,8,0.45),inset_0_1px_0_rgba(255,255,255,0.9)] transition-transform hover:-translate-y-px"
+        >
+          <Bolt className="left-1.5" />
+          <span>{label}</span>
+          <span className="font-bold text-[#3f2104]/60">({count})</span>
+          <Bolt className="right-1.5" />
+        </button>
+      </div>
+    </div>
+  )
+}
+
+/** A small round-headed bolt with a slot, holding the label card to the shelf. */
+function Bolt({ className }: { className: string }) {
+  return (
+    <span
+      className={`absolute top-1/2 size-2.5 -translate-y-1/2 rounded-full shadow-[0_1px_1px_rgba(0,0,0,0.45)] ${className}`}
+      style={{ background: 'radial-gradient(circle at 35% 30%, #ffffff, #c4c4c4 45%, #7a7a7a 85%)' }}
+      aria-hidden
+    >
+      <span className="absolute inset-x-[2px] top-1/2 h-[1.5px] -translate-y-1/2 rotate-[35deg] rounded-full bg-[#4a4a4a]/80" />
+    </span>
   )
 }
 
