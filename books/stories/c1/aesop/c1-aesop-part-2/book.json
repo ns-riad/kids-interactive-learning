@@ -16,15 +16,15 @@
   "level": 1,
   "rights": "public-domain",
   "licence": "Public domain (traditional fables)",
-  "evidence": "Aesop's fables are traditional public-domain tales; Part 2 uses pages 31-60 of the owner-provided Aeshop-bangla-book.pdf.",
+  "evidence": "Aesop's fables are traditional public-domain tales; Part 2 uses pages 1-2 (cover and contents) and 31-60 of the owner-provided Aeshop-bangla-book.pdf.",
   "source": {
     "site": "Khelaghor",
     "url": "https://ns-riad.github.io/kids-interactive-learning/"
   },
   "from": {
     "kind": "pdf",
-    "file": "../Aeshop-bangla-book.pdf",
-    "pages": [31, 60],
+    "file": "../../../Aeshop-bangla-book.pdf",
+    "pages": [[1, 2], [31, 60]],
     "coverPage": 1
   },
   "wordsPerPage": 55

@@ -7,28 +7,13 @@
  * Archive's own viewer instead; link books open the source site from the shelf.
  */
 import {
-  BookOpen,
-  Bookmark,
-  BookmarkCheck,
   ChevronLeft,
   ChevronRight,
   ExternalLink,
-  FileText,
-  List,
   Loader2,
-  Maximize2,
-  Minimize2,
-  Moon,
-  NotebookPen,
-  Pause,
-  Sun,
-  Type,
-  Volume2,
-  ZoomIn,
-  ZoomOut,
 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
+import { Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { TopBar } from '../components/TopBar'
 import { FlipBook, type FlipBookHandle, type FlipPage } from '../components/stories/reader/FlipBook'
 import { BackCover, BlankPage, CreditPage, FrontCover, ScanPage, TextPage } from '../components/stories/reader/StoryPages'
@@ -115,7 +100,7 @@ function EmbedReader({ title, data }: { title: { bn: string; en: string }; data:
 }
 
 function Reader({ bookId, data }: { bookId: string; data: StoryData }) {
-  const { L, N, pick } = useT()
+  const { N, pick } = useT()
   useEffect(preloadPageTurn, [])
   const book = storyById(bookId)!
   const { activeId } = useProgress()
@@ -364,124 +349,48 @@ function Reader({ bookId, data }: { bookId: string; data: StoryData }) {
     : null
 
   const headings = textBook ? data.pages.flatMap((p, i) => (p.heading ? [{ page: i + 1, text: p.heading }] : [])) : []
-  const ctl = 'flex size-9 shrink-0 items-center justify-center rounded-xl text-ink/75 transition-all hover:-translate-y-0.5 hover:bg-cream hover:text-ink disabled:opacity-30'
   const nextPaper: Record<Paper, Paper> = { white: 'sepia', sepia: 'night', night: 'white' }
   const bookOuterW = fit.h > 40 ? Math.max(320, Math.round((twoPage ? fit.w * 2 : fit.w) + 16)) : undefined
   const touchStart = useRef<{ x: number; y: number; type: string } | null>(null)
   const dockToolbar = wide && !!ctx && zoom === 1 && stageSize.w >= (bookOuterW ?? 0) + 136
+  const toolbarProps = {
+    tool,
+    setTool: (t: Tool) => {
+      setTool(t)
+      setSelected(null)
+    },
+    opts: prefs.opts,
+    setOpts: (o: Partial<ToolOptions>) => setPrefs((p) => ({ ...p, opts: { ...p.opts, ...o } })),
+    canUndo: history.undo.length > 0,
+    canRedo: history.redo.length > 0,
+    onUndo: undo,
+    onRedo: redo,
+    onClearPage: clearPage,
+    textBook,
+    canTwoPage: stageSize.w >= 560,
+    twoPage,
+    onToggleTwoPage: () => setPrefs((p) => ({ ...p, twoPage: !twoPage })),
+    canZoomOut: zoom > ZOOMS[0],
+    canZoomIn: zoom < ZOOMS.at(-1)!,
+    onZoomOut: () => setZoom((z) => ZOOMS[Math.max(0, ZOOMS.indexOf(z) - 1)]),
+    onZoomIn: () => setZoom((z) => ZOOMS[Math.min(ZOOMS.length - 1, ZOOMS.indexOf(z) + 1)]),
+    paper: prefs.paper,
+    onCyclePaper: () => setPrefs((p) => ({ ...p, paper: nextPaper[p.paper] })),
+    onCycleTextScale: () => setPrefs((p) => ({ ...p, textScale: TEXT_SCALES[(TEXT_SCALES.indexOf(p.textScale) + 1) % TEXT_SCALES.length] })),
+    speaking: !!speaking,
+    onReadAloud: () => void readAloud(),
+    hasContents: headings.length > 1,
+    onToggleContents: () => setContents((c) => !c),
+    canBookmark: index > 0 && index <= total,
+    bookmarked,
+    onToggleBookmark: toggleBookmark,
+    fullscreen: fs.full,
+    onToggleFullscreen: () => void (fs.full ? fs.exit() : fs.enter()),
+  }
 
   return (
     <div ref={frame} className={`story-reader flex h-dvh flex-col overflow-hidden ${fs.mode === 'page' ? 'fixed inset-0 z-[90]' : ''}`} data-paper={prefs.paper}>
       {!fs.full && <TopBar title={pick(book.title)} backTo="/stories" />}
-
-      {/* Book controls, aligned to the book's width. */}
-      <div
-        className="mx-auto mt-1 flex w-[calc(100%-1rem)] max-w-6xl items-center justify-between gap-1 rounded-2xl bg-white/85 px-1.5 py-1 shadow-sm ring-1 ring-ink/5 backdrop-blur sm:w-[calc(100%-2rem)]"
-        style={bookOuterW ? { maxWidth: bookOuterW } : undefined}
-      >
-        <div className="flex items-center gap-1">
-          {stageSize.w >= 560 && (
-            <button
-              type="button"
-              className={ctl}
-              onClick={() => setPrefs((p) => ({ ...p, twoPage: !twoPage }))}
-              title={twoPage ? L('এক পাতা', 'One page') : L('দুই পাতা', 'Two pages')}
-              aria-label={twoPage ? L('এক পাতা', 'One page') : L('দুই পাতা', 'Two pages')}
-            >
-              {twoPage ? <FileText size={18} /> : <BookOpen size={18} />}
-            </button>
-          )}
-          <button
-            type="button"
-            className={`${ctl} max-sm:hidden`}
-            onClick={() => setZoom((z) => ZOOMS[Math.max(0, ZOOMS.indexOf(z) - 1)])}
-            disabled={zoom === ZOOMS[0]}
-            aria-label={L('ছোট করো', 'Zoom out')}
-            title={L('ছোট করো', 'Zoom out')}
-          >
-            <ZoomOut size={18} />
-          </button>
-          <button
-            type="button"
-            className={`${ctl} max-sm:hidden`}
-            onClick={() => setZoom((z) => ZOOMS[Math.min(ZOOMS.length - 1, ZOOMS.indexOf(z) + 1)])}
-            disabled={zoom === ZOOMS.at(-1)}
-            aria-label={L('বড় করো', 'Zoom in')}
-            title={L('বড় করো', 'Zoom in')}
-          >
-            <ZoomIn size={18} />
-          </button>
-          <button
-            type="button"
-            className={ctl}
-            onClick={() => setPrefs((p) => ({ ...p, paper: nextPaper[p.paper] }))}
-            aria-label={L('পাতার রং', 'Paper colour')}
-            title={L('পাতার রং: সাদা, পুরনো কাগজ, রাত', 'Paper: white, sepia, night')}
-          >
-            {prefs.paper === 'night' ? <Moon size={18} /> : <Sun size={18} />}
-          </button>
-          {textBook && (
-            <button
-              type="button"
-              className={ctl}
-              onClick={() => setPrefs((p) => ({ ...p, textScale: TEXT_SCALES[(TEXT_SCALES.indexOf(p.textScale) + 1) % TEXT_SCALES.length] }))}
-              aria-label={L('লেখার মাপ', 'Text size')}
-              title={L('লেখার মাপ', 'Text size')}
-            >
-              <Type size={18} />
-            </button>
-          )}
-        </div>
-        <span className="min-w-0 truncate px-1 text-center text-sm font-bold text-ink/65">
-          {index === 0
-            ? L('প্রচ্ছদ', 'Cover')
-            : index > total
-              ? L('বইটির কথা', 'About this book')
-              : visible.length > 1
-                ? `${N(visible[0])}–${N(visible[1])} / ${N(total)}`
-                : `${N(current)} / ${N(total)}`}
-        </span>
-        <div className="flex items-center gap-1">
-          {textBook && (
-            <button
-              type="button"
-              className={`${ctl} ${speaking ? 'bg-sun/60' : ''}`}
-              onClick={() => void readAloud()}
-              aria-label={speaking ? L('থামো', 'Stop') : L('পড়ে শোনাও', 'Read aloud')}
-              title={speaking ? L('থামো', 'Stop') : L('পড়ে শোনাও', 'Read aloud')}
-            >
-              {speaking ? <Pause size={18} /> : <Volume2 size={18} />}
-            </button>
-          )}
-          {headings.length > 1 && (
-            <button type="button" className={ctl} onClick={() => setContents((c) => !c)} aria-label={L('সূচি', 'Contents')} title={L('সূচি', 'Contents')}>
-              <List size={18} />
-            </button>
-          )}
-          <button
-            type="button"
-            className={`${ctl} ${bookmarked ? 'text-berry' : ''}`}
-            onClick={toggleBookmark}
-            disabled={index === 0 || index > total}
-            aria-label={bookmarked ? L('বুকমার্ক তুলে নাও', 'Remove bookmark') : L('বুকমার্ক', 'Bookmark')}
-            title={bookmarked ? L('বুকমার্ক তুলে নাও', 'Remove bookmark') : L('বুকমার্ক', 'Bookmark')}
-          >
-            {bookmarked ? <BookmarkCheck size={18} /> : <Bookmark size={18} />}
-          </button>
-          <Link to="/stories/mine" className={ctl} aria-label={L('আমার পড়া', 'My reading')} title={L('আমার পড়া', 'My reading')}>
-            <NotebookPen size={18} />
-          </Link>
-          <button
-            type="button"
-            className={ctl}
-            onClick={() => void (fs.full ? fs.exit() : fs.enter())}
-            aria-label={fs.full ? L('ছোট পর্দা', 'Exit full screen') : L('পুরো পর্দা', 'Full screen')}
-            title={fs.full ? L('ছোট পর্দা', 'Exit full screen') : L('পুরো পর্দা', 'Full screen')}
-          >
-            {fs.full ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
-          </button>
-        </div>
-      </div>
 
       {contents && (
         <div className="relative z-50 mx-auto w-[calc(100%-1rem)] max-w-6xl sm:w-[calc(100%-2rem)]" style={bookOuterW ? { maxWidth: bookOuterW } : undefined}>
@@ -505,26 +414,11 @@ function Reader({ bookId, data }: { bookId: string; data: StoryData }) {
         </div>
       )}
 
-      {/* The book, with the tools hugged closely beside it on a wide screen. */}
+      {/* The book, with the single control bar hugged closely beside it on a wide screen. */}
       <div className="relative flex min-h-0 flex-1 gap-2 px-2 py-2 sm:px-4">
         {wide && ctx && !dockToolbar && (
           <div className="z-30 flex shrink-0 items-start pt-2">
-            <Toolbar
-              vertical
-              tool={tool}
-              setTool={(t) => {
-                setTool(t)
-                setSelected(null)
-              }}
-              opts={prefs.opts}
-              setOpts={(o) => setPrefs((p) => ({ ...p, opts: { ...p.opts, ...o } }))}
-              canUndo={history.undo.length > 0}
-              canRedo={history.redo.length > 0}
-              onUndo={undo}
-              onRedo={redo}
-              onClearPage={clearPage}
-              textBook={textBook}
-            />
+            <Toolbar vertical {...toolbarProps} />
           </div>
         )}
         <div ref={stage} className={`story-stage relative min-w-0 flex-1 ${zoom > 1 ? 'overflow-auto' : 'overflow-hidden'}`}>
@@ -560,22 +454,7 @@ function Reader({ bookId, data }: { bookId: string; data: StoryData }) {
               >
                 {dockToolbar && (
                   <div className="absolute top-2 right-full z-30 mr-3">
-                    <Toolbar
-                      vertical
-                      tool={tool}
-                      setTool={(t) => {
-                        setTool(t)
-                        setSelected(null)
-                      }}
-                      opts={prefs.opts}
-                      setOpts={(o) => setPrefs((p) => ({ ...p, opts: { ...p.opts, ...o } }))}
-                      canUndo={history.undo.length > 0}
-                      canRedo={history.redo.length > 0}
-                      onUndo={undo}
-                      onRedo={redo}
-                      onClearPage={clearPage}
-                      textBook={textBook}
-                    />
+                    <Toolbar vertical {...toolbarProps} />
                   </div>
                 )}
                 <ReaderContext.Provider value={ctx}>
@@ -604,60 +483,94 @@ function Reader({ bookId, data }: { bookId: string; data: StoryData }) {
       >
         {!wide && ctx && (
           <div className="flex min-w-0 justify-center">
-            <Toolbar
-              vertical={false}
-              tool={tool}
-              setTool={(t) => {
-                setTool(t)
-                setSelected(null)
-              }}
-              opts={prefs.opts}
-              setOpts={(o) => setPrefs((p) => ({ ...p, opts: { ...p.opts, ...o } }))}
-              canUndo={history.undo.length > 0}
-              canRedo={history.redo.length > 0}
-              onUndo={undo}
-              onRedo={redo}
-              onClearPage={clearPage}
-              textBook={textBook}
-            />
+            <Toolbar vertical={false} {...toolbarProps} />
           </div>
         )}
-        <PageSlider data={data} index={index} total={total} onPrev={() => flipRef.current?.prev()} onNext={() => flipRef.current?.next()} onGo={go} />
+        <PageSlider
+          data={data}
+          index={index}
+          visible={visible}
+          total={total}
+          onPrev={() => flipRef.current?.prev()}
+          onNext={() => flipRef.current?.next()}
+          onGo={go}
+        />
       </div>
     </div>
   )
 }
 
-/** Previous and next, and a slider to jump, with a peek at the page while dragging. */
-function PageSlider({ data, index, total, onPrev, onNext, onGo }: { data: StoryData; index: number; total: number; onPrev: () => void; onNext: () => void; onGo: (i: number) => void }) {
+/** Previous and next, and a slider whose round handle carries the current page number. */
+function PageSlider({
+  data,
+  index,
+  visible,
+  total,
+  onPrev,
+  onNext,
+  onGo,
+}: {
+  data: StoryData
+  index: number
+  visible: number[]
+  total: number
+  onPrev: () => void
+  onNext: () => void
+  onGo: (i: number) => void
+}) {
   const { L, N } = useT()
   const [drag, setDrag] = useState<number | null>(null)
   const shown = drag ?? Math.min(Math.max(index, 1), total)
+  const pct = total > 1 ? ((shown - 1) / (total - 1)) * 100 : 0
   const peek = drag !== null ? data.pages[drag - 1] : null
+  const pillText =
+    drag !== null
+      ? N(drag)
+      : index === 0
+        ? L('প্রচ্ছদ', 'Cover')
+        : index > total
+          ? N(total)
+          : visible.length > 1
+            ? `${N(visible[0])}–${N(visible[1])}`
+            : N(visible[0] ?? 1)
   const btn = 'flex size-10 shrink-0 items-center justify-center rounded-full bg-white text-ink shadow ring-1 ring-ink/10 transition-transform hover:-translate-y-0.5 disabled:opacity-30'
   return (
     <div className="relative flex items-center gap-2">
       <button type="button" className={btn} onClick={onPrev} disabled={index === 0} aria-label={L('আগের পাতা', 'Previous page')}>
         <ChevronLeft size={22} />
       </button>
-      <input
-        type="range"
-        min={1}
-        max={total}
-        value={shown}
-        onChange={(e) => setDrag(Number(e.target.value))}
-        onPointerUp={() => {
-          if (drag !== null) onGo(drag)
-          setDrag(null)
-        }}
-        onKeyUp={() => {
-          if (drag !== null) onGo(drag)
-          setDrag(null)
-        }}
-        className="story-slider min-w-0 flex-1"
-        aria-label={L('পাতায় যাও', 'Go to page')}
-        aria-valuetext={`${N(shown)} / ${N(total)}`}
-      />
+      <div className="relative flex h-10 min-w-0 flex-1 items-center">
+        {/* Track */}
+        <div className="h-2.5 w-full overflow-hidden rounded-full bg-white/80 shadow-inner ring-1 ring-ink/10">
+          <div className="h-full rounded-full bg-grape/75" style={{ width: `${pct}%` }} />
+        </div>
+        {/* Round thumb handle showing the page number */}
+        <div
+          className="pointer-events-none absolute top-1/2 flex h-8 min-w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-grape px-2 text-xs font-extrabold whitespace-nowrap text-white shadow-md ring-2 ring-white"
+          style={{ left: `calc(${pct}% * 0.92 + 4%)` }}
+          aria-hidden
+        >
+          {pillText}
+        </div>
+        <input
+          type="range"
+          min={1}
+          max={total}
+          value={shown}
+          onChange={(e) => setDrag(Number(e.target.value))}
+          onPointerUp={() => {
+            if (drag !== null) onGo(drag)
+            setDrag(null)
+          }}
+          onKeyUp={() => {
+            if (drag !== null) onGo(drag)
+            setDrag(null)
+          }}
+          className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+          aria-label={L('পাতায় যাও', 'Go to page')}
+          aria-valuetext={`${pillText} / ${N(total)}`}
+        />
+      </div>
       <button type="button" className={btn} onClick={onNext} disabled={index >= total + 2} aria-label={L('পরের পাতা', 'Next page')}>
         <ChevronRight size={22} />
       </button>

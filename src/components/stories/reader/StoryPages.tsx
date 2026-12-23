@@ -21,20 +21,6 @@ function Paper({ children, className = '' }: { children: ReactNode; className?: 
   return <div className={`story-paper story-paper--${paper} relative size-full overflow-hidden ${className}`}>{children}</div>
 }
 
-function Foot({ page, total, data }: { page: number; total: number; data: StoryData }) {
-  const { N, L } = useT()
-  return (
-    <div className="story-foot pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 px-[6%] pb-[2.2%]">
-      <span className="min-w-0 truncate" title={data.credit.url}>
-        {L('উৎস', 'Source')}: {data.credit.site} · {data.credit.licence}
-      </span>
-      <span className="shrink-0 font-bold">
-        {N(page)} / {N(total)}
-      </span>
-    </div>
-  )
-}
-
 /** A text page: heading, picture, then the text set as large as fits the page. */
 export function TextPage({ data, page, aspect }: { data: StoryData; page: number; aspect: number }) {
   const r = useReader()
@@ -120,7 +106,7 @@ export function TextPage({ data, page, aspect }: { data: StoryData; page: number
 
   return (
     <Paper>
-      <div className="story-page-inner absolute inset-0 flex flex-col px-[7%] pt-[6.5%] pb-[8.5%]" lang={data.lang}>
+      <div className="story-page-inner absolute inset-0 flex flex-col px-[7%] pt-[6.5%] pb-[6.5%]" lang={data.lang}>
         {p.heading && <h2 className="story-heading shrink-0">{p.heading}</h2>}
         {p.img && (
           <div className={`story-picture flex min-h-0 shrink justify-center ${p.text?.length ? 'mb-[3%] max-h-[52%]' : 'flex-1'}`}>
@@ -133,7 +119,6 @@ export function TextPage({ data, page, aspect }: { data: StoryData; page: number
           </div>
         )}
       </div>
-      <Foot page={page} total={data.pages.length} data={data} />
       <MarkLayer page={page} aspect={aspect} textPage />
     </Paper>
   )
@@ -144,8 +129,7 @@ export function ScanPage({ data, page, aspect }: { data: StoryData; page: number
   const p = data.pages[page - 1]
   return (
     <Paper className="story-paper--scan">
-      <img src={storyAsset(p.img!)} alt="" draggable={false} className="absolute inset-0 size-full object-contain p-[2%] pb-[6%]" />
-      <Foot page={page} total={data.pages.length} data={data} />
+      <img src={storyAsset(p.img!)} alt="" draggable={false} className="absolute inset-0 size-full object-contain p-[2%]" />
       <MarkLayer page={page} aspect={aspect} textPage={false} />
     </Paper>
   )

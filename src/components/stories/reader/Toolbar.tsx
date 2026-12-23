@@ -1,34 +1,50 @@
 /**
- * The reader's tools: a floating vertical bar beside the book on a wide screen, a single row under it on a
- * phone. The chosen tool's colours, sizes and shapes open in a small panel next to it.
+ * The reader's single unified control bar: marking tools plus page/view actions.
+ * A floating vertical bar beside the book on a wide screen, or a compact horizontal row under it on a phone.
+ * Each tool's options popover opens directly beside its own button.
  */
 import {
   ArrowUpRight,
+  BookOpen,
+  Bookmark,
+  BookmarkCheck,
   Check,
   Circle,
   Eraser,
+  FileText,
   Hand,
   Highlighter,
-  Minus,
+  List,
+  Maximize2,
   MessageSquarePlus,
+  Minimize2,
+  Minus,
+  Moon,
   MousePointer2,
+  NotebookPen,
+  Pause,
   PenLine,
   Redo2,
   Shapes,
   Square,
   Star,
   Sticker,
+  Sun,
   Trash2,
   Type,
   Undo2,
+  Volume2,
   X,
+  ZoomIn,
+  ZoomOut,
   type LucideIcon,
 } from 'lucide-react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import type { ShapeKind } from '../../../lib/stories/notes'
 import { useT } from '../../../i18n/useT'
 import { Emoji } from '../../Emoji'
-import { HIGHLIGHTS, INKS, PEN_SIZES, SHAPES, STICKERS, type Tool, type ToolOptions } from './tools'
+import { HIGHLIGHTS, INKS, PEN_SIZES, SHAPES, STICKERS, type Paper, type Tool, type ToolOptions } from './tools'
 
 const SHAPE_ICON: Record<ShapeKind, LucideIcon> = { rect: Square, ellipse: Circle, line: Minus, arrow: ArrowUpRight, star: Star, tick: Check, cross: X }
 
@@ -42,22 +58,78 @@ type Props = {
   onUndo: () => void
   onRedo: () => void
   onClearPage: () => void
-  /** Text books: the highlighter snaps to words. */
   textBook: boolean
   vertical: boolean
+  // Reader view & page controls merged into the single bar:
+  canTwoPage: boolean
+  twoPage: boolean
+  onToggleTwoPage: () => void
+  canZoomOut: boolean
+  canZoomIn: boolean
+  onZoomOut: () => void
+  onZoomIn: () => void
+  paper: Paper
+  onCyclePaper: () => void
+  onCycleTextScale: () => void
+  speaking: boolean
+  onReadAloud: () => void
+  hasContents: boolean
+  onToggleContents: () => void
+  canBookmark: boolean
+  bookmarked: boolean
+  onToggleBookmark: () => void
+  fullscreen: boolean
+  onToggleFullscreen: () => void
 }
 
-export function Toolbar({ tool, setTool, opts, setOpts, canUndo, canRedo, onUndo, onRedo, onClearPage, textBook, vertical }: Props) {
+export function Toolbar({
+  tool,
+  setTool,
+  opts,
+  setOpts,
+  canUndo,
+  canRedo,
+  onUndo,
+  onRedo,
+  onClearPage,
+  textBook,
+  vertical,
+  canTwoPage,
+  twoPage,
+  onToggleTwoPage,
+  canZoomOut,
+  canZoomIn,
+  onZoomOut,
+  onZoomIn,
+  paper,
+  onCyclePaper,
+  onCycleTextScale,
+  speaking,
+  onReadAloud,
+  hasContents,
+  onToggleContents,
+  canBookmark,
+  bookmarked,
+  onToggleBookmark,
+  fullscreen,
+  onToggleFullscreen,
+}: Props) {
   const { L } = useT()
   const [open, setOpen] = useState(true)
-  // Choosing a tool opens its colours; tapping the chosen tool again folds them away.
-  const choose = (id: Tool) => {
+  const [anchorTop, setAnchorTop] = useState(0)
+  const barRef = useRef<HTMLDivElement>(null)
+
+  const choose = (id: Tool, el: HTMLButtonElement) => {
+    if (barRef.current) {
+      setAnchorTop(Math.max(0, el.offsetTop - barRef.current.scrollTop))
+    }
     if (id === tool) setOpen((o) => !o)
     else {
       setTool(id)
       setOpen(true)
     }
   }
+
   const tools: { id: Tool; icon: LucideIcon; label: string }[] = [
     { id: 'read', icon: Hand, label: L('পড়ো ও পাতা ওল্টাও', 'Read and turn pages') },
     { id: 'select', icon: MousePointer2, label: L('বেছে নাও ও সরাও', 'Select and move') },
@@ -70,39 +142,112 @@ export function Toolbar({ tool, setTool, opts, setOpts, canUndo, canRedo, onUndo
     { id: 'eraser', icon: Eraser, label: L('রাবার', 'Eraser') },
   ]
   const btn = (active: boolean) =>
-    `flex size-10 shrink-0 items-center justify-center rounded-xl transition-all ${active ? 'bg-ink text-white shadow-md' : 'text-ink/75 hover:-translate-y-0.5 hover:bg-cream hover:text-ink'}`
+    `flex size-9 shrink-0 items-center justify-center rounded-xl transition-all ${active ? 'bg-ink text-white shadow-md' : 'text-ink/75 hover:-translate-y-0.5 hover:bg-cream hover:text-ink'} disabled:opacity-30`
 
   return (
     <div className={`story-toolbar relative flex ${vertical ? 'flex-col items-center' : 'max-w-full min-w-0 items-center'}`}>
       <div
-        className={`drop-nav flex gap-1 rounded-2xl bg-white/90 p-1.5 shadow-lg ring-1 ring-ink/10 backdrop-blur ${vertical ? 'flex-col' : 'max-w-full overflow-x-auto'}`}
+        ref={barRef}
+        className={`drop-nav flex gap-1 rounded-2xl bg-white/90 p-1.5 shadow-lg ring-1 ring-ink/10 backdrop-blur ${
+          vertical ? 'max-h-[calc(100dvh-7.5rem)] flex-col overflow-y-auto' : 'max-w-full overflow-x-auto'
+        }`}
         role="toolbar"
         aria-orientation={vertical ? 'vertical' : 'horizontal'}
-        aria-label={L('লেখার সরঞ্জাম', 'Marking tools')}
+        aria-label={L('বই ও লেখার সরঞ্জাম', 'Reader and marking tools')}
       >
         {tools.map(({ id, icon: Icon, label }) => (
-          <button key={id} type="button" onClick={() => choose(id)} className={btn(tool === id)} aria-pressed={tool === id} title={label} aria-label={label}>
-            <Icon size={19} />
+          <button key={id} type="button" onClick={(e) => choose(id, e.currentTarget)} className={btn(tool === id)} aria-pressed={tool === id} title={label} aria-label={label}>
+            <Icon size={18} />
           </button>
         ))}
-        <span className={vertical ? 'my-0.5 h-px w-7 bg-ink/10' : 'mx-0.5 h-7 w-px shrink-0 bg-ink/10'} aria-hidden />
-        <button type="button" onClick={onUndo} disabled={!canUndo} className={`${btn(false)} disabled:opacity-30`} title={L('আগের মতো', 'Undo')} aria-label={L('আগের মতো', 'Undo')}>
-          <Undo2 size={19} />
+        <span className={vertical ? 'my-0.5 h-px w-7 shrink-0 bg-ink/10' : 'mx-0.5 h-7 w-px shrink-0 bg-ink/10'} aria-hidden />
+        <button type="button" onClick={onUndo} disabled={!canUndo} className={btn(false)} title={L('আগের মতো', 'Undo')} aria-label={L('আগের মতো', 'Undo')}>
+          <Undo2 size={18} />
         </button>
-        <button type="button" onClick={onRedo} disabled={!canRedo} className={`${btn(false)} disabled:opacity-30`} title={L('আবার করো', 'Redo')} aria-label={L('আবার করো', 'Redo')}>
-          <Redo2 size={19} />
+        <button type="button" onClick={onRedo} disabled={!canRedo} className={btn(false)} title={L('আবার করো', 'Redo')} aria-label={L('আবার করো', 'Redo')}>
+          <Redo2 size={18} />
         </button>
         <button type="button" onClick={onClearPage} className={btn(false)} title={L('এই পাতার সব দাগ মোছো', 'Clear this page')} aria-label={L('এই পাতার সব দাগ মোছো', 'Clear this page')}>
-          <Trash2 size={19} />
+          <Trash2 size={18} />
+        </button>
+        <span className={vertical ? 'my-0.5 h-px w-7 shrink-0 bg-ink/10' : 'mx-0.5 h-7 w-px shrink-0 bg-ink/10'} aria-hidden />
+        {canTwoPage && (
+          <button
+            type="button"
+            className={btn(false)}
+            onClick={onToggleTwoPage}
+            title={twoPage ? L('এক পাতা', 'One page') : L('দুই পাতা', 'Two pages')}
+            aria-label={twoPage ? L('এক পাতা', 'One page') : L('দুই পাতা', 'Two pages')}
+          >
+            {twoPage ? <FileText size={18} /> : <BookOpen size={18} />}
+          </button>
+        )}
+        <button type="button" className={`${btn(false)} max-sm:hidden`} onClick={onZoomOut} disabled={!canZoomOut} aria-label={L('ছোট করো', 'Zoom out')} title={L('ছোট করো', 'Zoom out')}>
+          <ZoomOut size={18} />
+        </button>
+        <button type="button" className={`${btn(false)} max-sm:hidden`} onClick={onZoomIn} disabled={!canZoomIn} aria-label={L('বড় করো', 'Zoom in')} title={L('বড় করো', 'Zoom in')}>
+          <ZoomIn size={18} />
+        </button>
+        <button
+          type="button"
+          className={btn(false)}
+          onClick={onCyclePaper}
+          aria-label={L('পাতার রং', 'Paper colour')}
+          title={L('পাতার রং: সাদা, পুরনো কাগজ, রাত', 'Paper: white, sepia, night')}
+        >
+          {paper === 'night' ? <Moon size={18} /> : <Sun size={18} />}
+        </button>
+        {textBook && (
+          <button type="button" className={btn(false)} onClick={onCycleTextScale} aria-label={L('লেখার মাপ', 'Text size')} title={L('লেখার মাপ', 'Text size')}>
+            <Type size={18} />
+          </button>
+        )}
+        {textBook && (
+          <button
+            type="button"
+            className={`${btn(false)} ${speaking ? 'bg-sun/60' : ''}`}
+            onClick={onReadAloud}
+            aria-label={speaking ? L('থামো', 'Stop') : L('পড়ে শোনাও', 'Read aloud')}
+            title={speaking ? L('থামো', 'Stop') : L('পড়ে শোনাও', 'Read aloud')}
+          >
+            {speaking ? <Pause size={18} /> : <Volume2 size={18} />}
+          </button>
+        )}
+        {hasContents && (
+          <button type="button" className={btn(false)} onClick={onToggleContents} aria-label={L('সূচি', 'Contents')} title={L('সূচি', 'Contents')}>
+            <List size={18} />
+          </button>
+        )}
+        <button
+          type="button"
+          className={`${btn(false)} ${bookmarked ? 'text-berry' : ''}`}
+          onClick={onToggleBookmark}
+          disabled={!canBookmark}
+          aria-label={bookmarked ? L('বুকমার্ক তুলে নাও', 'Remove bookmark') : L('বুকমার্ক', 'Bookmark')}
+          title={bookmarked ? L('বুকমার্ক তুলে নাও', 'Remove bookmark') : L('বুকমার্ক', 'Bookmark')}
+        >
+          {bookmarked ? <BookmarkCheck size={18} /> : <Bookmark size={18} />}
+        </button>
+        <Link to="/stories/mine" className={btn(false)} aria-label={L('আমার পড়া', 'My reading')} title={L('আমার পড়া', 'My reading')}>
+          <NotebookPen size={18} />
+        </Link>
+        <button
+          type="button"
+          className={btn(false)}
+          onClick={onToggleFullscreen}
+          aria-label={fullscreen ? L('ছোট পর্দা', 'Exit full screen') : L('পুরো পর্দা', 'Full screen')}
+          title={fullscreen ? L('ছোট পর্দা', 'Exit full screen') : L('পুরো পর্দা', 'Full screen')}
+        >
+          {fullscreen ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
         </button>
       </div>
-      {open && <Options tool={tool} opts={opts} setOpts={setOpts} vertical={vertical} />}
+      {open && <Options tool={tool} opts={opts} setOpts={setOpts} vertical={vertical} anchorTop={anchorTop} />}
     </div>
   )
 }
 
-/** The chosen tool's colours, sizes and kinds. */
-function Options({ tool, opts, setOpts, vertical }: { tool: Tool; opts: ToolOptions; setOpts: (o: Partial<ToolOptions>) => void; vertical: boolean }) {
+/** The chosen tool's colours, sizes and kinds, anchored right next to the selected tool button. */
+function Options({ tool, opts, setOpts, vertical, anchorTop }: { tool: Tool; opts: ToolOptions; setOpts: (o: Partial<ToolOptions>) => void; vertical: boolean; anchorTop: number }) {
   const { L } = useT()
   if (tool === 'read' || tool === 'select') return null
   const swatch = (c: string, active: boolean, onClick: () => void, label: string) => (
@@ -122,7 +267,10 @@ function Options({ tool, opts, setOpts, vertical }: { tool: Tool; opts: ToolOpti
 
   return (
     <div
-      className={`absolute z-40 flex gap-2 rounded-2xl bg-white p-2.5 shadow-xl ring-1 ring-ink/10 ${vertical ? 'top-0 left-full ml-2 w-52 flex-col' : 'bottom-full left-1/2 mb-2 w-[min(22rem,92vw)] -translate-x-1/2 flex-col'}`}
+      style={vertical ? { top: anchorTop } : undefined}
+      className={`absolute z-40 flex gap-2 rounded-2xl bg-white p-2.5 shadow-xl ring-1 ring-ink/10 ${
+        vertical ? 'left-full ml-2 w-52 flex-col' : 'bottom-full left-1/2 mb-2 w-[min(22rem,92vw)] -translate-x-1/2 flex-col'
+      }`}
     >
       {tool === 'sticker' ? (
         <div className="grid grid-cols-8 gap-1 sm:grid-cols-4">
@@ -161,22 +309,16 @@ function Options({ tool, opts, setOpts, vertical }: { tool: Tool; opts: ToolOpti
             </div>
           )}
           {tool === 'shape' && (
-            <>
-              <div className="flex flex-wrap gap-1">
-                {SHAPES.map((k) => {
-                  const Icon = SHAPE_ICON[k]
-                  return (
-                    <button key={k} type="button" onClick={() => setOpts({ shape: k })} className={chip(opts.shape === k)} aria-pressed={opts.shape === k} aria-label={k}>
-                      <Icon size={17} />
-                    </button>
-                  )
-                })}
-              </div>
-              <label className="flex items-center gap-2 text-xs font-bold text-ink/70">
-                <input type="checkbox" checked={opts.shapeFill} onChange={(e) => setOpts({ shapeFill: e.target.checked })} />
-                {L('ভেতরে রং', 'Fill inside')}
-              </label>
-            </>
+            <div className="flex flex-wrap gap-1">
+              {SHAPES.map((k) => {
+                const Icon = SHAPE_ICON[k]
+                return (
+                  <button key={k} type="button" onClick={() => setOpts({ shape: k })} className={chip(opts.shape === k)} aria-pressed={opts.shape === k} aria-label={k}>
+                    <Icon size={16} />
+                  </button>
+                )
+              })}
+            </div>
           )}
         </>
       )}

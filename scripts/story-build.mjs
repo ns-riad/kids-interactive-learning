@@ -31,6 +31,27 @@ import { join } from 'node:path'
 import { magickCmd } from './lib/pdfRender.mjs'
 import { checkBookJson, COPIED, shortDashes, eblChapterTitle, eblSteps, eblText, eblTidy, paginate, parseStoryText, sourceOf, tidyBlocks, wikisourceToText } from './lib/storyBook.mjs'
 
+function findStoryBookDirs(base) {
+  if (!existsSync(base)) return []
+  const out = []
+  for (const d of readdirSync(base, { withFileTypes: true })) {
+    if (!d.isDirectory()) continue
+    const p = join(base, d.name)
+    if (existsSync(join(p, 'book.json'))) {
+      out.push(p)
+    } else if (/^c[0-5]$/.test(d.name)) {
+      for (const cat of readdirSync(p, { withFileTypes: true })) {
+        if (!cat.isDirectory()) continue
+        const catDir = join(p, cat.name)
+        for (const book of readdirSync(catDir, { withFileTypes: true })) {
+          if (book.isDirectory() && existsSync(join(catDir, book.name, 'book.json'))) out.push(join(catDir, book.name))
+        }
+      }
+    }
+  }
+  return out
+}
+
 const root = new URL('..', import.meta.url).pathname
 const SRC = join(root, 'books/stories')
 const OUT_PUBLIC = join(root, 'public/stories')
@@ -117,26 +138,33 @@ function toWebp(src, target, width, quality = 74) {
   magick(`${src}[0]`, '-background', 'white', '-alpha', 'remove', '-resize', `${width}x>`, '-quality', String(quality), '-define', 'webp:method=6', target)
 }
 
-/** PDF pages first..last (1-based, inclusive) to public/stories/<id>/p001.webp ... */
+/** PDF pages first..last (1-based, inclusive) or [[first, last], ...] to public/stories/<id>/p001.webp ... */
 function renderPdf(id, pdf, range) {
   const outDir = join(OUT_PUBLIC, id)
-  const tmp = mkdtempSync(join(tmpdir(), `story-${id}-`))
-  try {
-    const gsArgs = ['-q', '-dNOPAUSE', '-dBATCH', '-dSAFER', '-sDEVICE=png16m', '-r150', '-dTextAlphaBits=4', '-dGraphicsAlphaBits=4']
-    if (range) gsArgs.push(`-dFirstPage=${range[0]}`, `-dLastPage=${range[1]}`)
-    execFileSync('gs', [...gsArgs, `-sOutputFile=${join(tmp, 'p%03d.png')}`, pdf])
-    const pngs = readdirSync(tmp)
-      .filter((f) => f.endsWith('.png'))
-      .sort()
-    return pngs.map((png) => {
-      const name = png.replace('.png', '.webp')
-      const target = join(outDir, name)
-      toWebp(join(tmp, png), target, PAGE_WIDTH, 70)
-      return { img: `stories/${id}/${name}`, ratio: ratioOf(target), words: 0 }
-    })
-  } finally {
-    rmSync(tmp, { recursive: true, force: true })
+  const ranges = !range ? [null] : Array.isArray(range[0]) ? range : [range]
+  const out = []
+  let pageNo = 0
+  for (const r of ranges) {
+    const tmp = mkdtempSync(join(tmpdir(), `story-${id}-`))
+    try {
+      const gsArgs = ['-q', '-dNOPAUSE', '-dBATCH', '-dSAFER', '-sDEVICE=png16m', '-r150', '-dTextAlphaBits=4', '-dGraphicsAlphaBits=4']
+      if (r) gsArgs.push(`-dFirstPage=${r[0]}`, `-dLastPage=${r[1]}`)
+      execFileSync('gs', [...gsArgs, `-sOutputFile=${join(tmp, 'p%03d.png')}`, pdf])
+      const pngs = readdirSync(tmp)
+        .filter((f) => f.endsWith('.png'))
+        .sort()
+      for (const png of pngs) {
+        pageNo++
+        const name = `p${String(pageNo).padStart(3, '0')}.webp`
+        const target = join(outDir, name)
+        toWebp(join(tmp, png), target, PAGE_WIDTH, 70)
+        out.push({ img: `stories/${id}/${name}`, ratio: ratioOf(target), words: 0 })
+      }
+    } finally {
+      rmSync(tmp, { recursive: true, force: true })
+    }
   }
+  return out
 }
 
 /** Fetches an eBanglaLibrary book (its chapters in order, or the ones in from.chapters) as text.md. */
@@ -371,11 +399,7 @@ function writeCredits(books) {
   writeFileSync(file, text)
 }
 
-const dirs = existsSync(SRC)
-  ? readdirSync(SRC, { withFileTypes: true })
-      .filter((d) => d.isDirectory() && existsSync(join(SRC, d.name, 'book.json')))
-      .map((d) => join(SRC, d.name))
-  : []
+const dirs = findStoryBookDirs(SRC)
 let failed = 0
 const done = []
 const seen = new Set()

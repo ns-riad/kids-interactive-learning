@@ -4,6 +4,9 @@
  * Bangla Wikisource page into text.md. Used by scripts/story-build.mjs and scripts/story-check.mjs.
  */
 
+import { existsSync, readdirSync } from 'node:fs'
+import { join } from 'node:path'
+
 export const CLASSES = [0, 1, 2, 3, 4, 5]
 export const CATEGORIES = [
   'rhymes', 'aesop', 'bedtime', 'folk', 'fairy', 'russian', 'funny', 'values', 'nature', 'fantasy', 'adventure',
@@ -78,10 +81,15 @@ export function checkBookJson(b, { now = new Date() } = {}) {
   if (b.from?.kind === 'wikisource') need((typeof b.from.page === 'string' && b.from.page) || (Array.isArray(b.from.page) && b.from.page.length > 0 && b.from.page.every((t) => typeof t === 'string' && t)), 'from.page: the Wikisource page title, or a list of them (chapters, poems)')
   if (b.from?.kind === 'ia' || b.from?.kind === 'ia-embed') need(typeof b.from.id === 'string' && b.from.id, 'from.id: the Internet Archive identifier')
   if (b.from?.kind === 'ia') need(typeof b.from.file === 'string' && b.from.file.endsWith('.pdf'), 'from.file: the PDF file name in the Internet Archive item')
-  if (b.from?.kind === 'ia' && b.from.pages) need(Array.isArray(b.from.pages) && b.from.pages.length === 2 && b.from.pages[0] >= 1 && b.from.pages[1] >= b.from.pages[0], 'from.pages: [first, last] PDF page')
+  const validPages = (p) => {
+    if (!Array.isArray(p) || p.length === 0) return false
+    if (Array.isArray(p[0])) return p.every((r) => Array.isArray(r) && r.length === 2 && Number.isInteger(r[0]) && Number.isInteger(r[1]) && r[0] >= 1 && r[1] >= r[0])
+    return p.length === 2 && Number.isInteger(p[0]) && Number.isInteger(p[1]) && p[0] >= 1 && p[1] >= p[0]
+  }
+  if (b.from?.kind === 'ia' && b.from.pages) need(validPages(b.from.pages), 'from.pages: [first, last] or [[first, last], ...] PDF page')
   if (b.from?.kind === 'storyweaver') need(typeof b.from.slug === 'string' && b.from.slug, 'from.slug: the StoryWeaver story slug, for example 323-aamaar-baadi')
   if (b.from?.kind === 'pdf') need(typeof b.from.file === 'string' && b.from.file.endsWith('.pdf'), 'from.file: path to the PDF file')
-  if (b.from?.kind === 'pdf' && b.from.pages) need(Array.isArray(b.from.pages) && b.from.pages.length === 2 && b.from.pages[0] >= 1 && b.from.pages[1] >= b.from.pages[0], 'from.pages: [first, last] PDF page')
+  if (b.from?.kind === 'pdf' && b.from.pages) need(validPages(b.from.pages), 'from.pages: [first, last] or [[first, last], ...] PDF page')
   if (b.from?.kind === 'ebanglalibrary') need(/^https:\/\/www\.ebanglalibrary\.com\/books\//.test(b.from.url ?? ''), 'from.url: the book page on www.ebanglalibrary.com/books/')
   if (b.from?.kind === 'link') need(/^https?:\/\//.test(b.from.url ?? ''), 'from.url: the page to open')
   if (b.from?.kind === 'text') need(typeof b.source?.url === 'string' && /^https?:\/\//.test(b.source.url), 'source.url: where the text was copied from')

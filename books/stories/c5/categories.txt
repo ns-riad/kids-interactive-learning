@@ -1,0 +1,11 @@
+adventure
+fantasy
+mythology
+travel
+mystery
+scifi
+ghost
+banglaStory
+banglaNovel
+biography
+nature

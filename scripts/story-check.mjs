@@ -7,7 +7,7 @@
  *   npm run story:check
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { basename, join } from 'node:path'
 import { checkBookJson, COPIED } from './lib/storyBook.mjs'
 import { wishlist } from '../src/content/stories/catalogue/wishlist.ts'
 
@@ -15,12 +15,34 @@ const root = new URL('..', import.meta.url).pathname
 const problems = []
 const fail = (id, msg) => problems.push(`${id}: ${msg}`)
 
+function findStoryBookDirs(base) {
+  if (!existsSync(base)) return []
+  const out = []
+  for (const d of readdirSync(base, { withFileTypes: true })) {
+    if (!d.isDirectory()) continue
+    const p = join(base, d.name)
+    if (existsSync(join(p, 'book.json'))) {
+      out.push(p)
+    } else if (/^c[0-5]$/.test(d.name)) {
+      for (const cat of readdirSync(p, { withFileTypes: true })) {
+        if (!cat.isDirectory()) continue
+        const catDir = join(p, cat.name)
+        for (const book of readdirSync(catDir, { withFileTypes: true })) {
+          if (book.isDirectory() && existsSync(join(catDir, book.name, 'book.json'))) out.push(join(catDir, book.name))
+        }
+      }
+    }
+  }
+  return out
+}
+
 const srcDir = join(root, 'books/stories')
 const dataDir = join(root, 'src/content/stories/books')
-const sources = existsSync(srcDir) ? readdirSync(srcDir).filter((d) => existsSync(join(srcDir, d, 'book.json'))) : []
+const sources = findStoryBookDirs(srcDir)
 const ids = new Set()
-for (const d of sources) {
-  const b = JSON.parse(readFileSync(join(srcDir, d, 'book.json'), 'utf8'))
+for (const dir of sources) {
+  const d = basename(dir)
+  const b = JSON.parse(readFileSync(join(dir, 'book.json'), 'utf8'))
   for (const e of checkBookJson(b)) fail(b.id ?? d, e)
   if (b.id !== d) fail(b.id ?? d, `the folder name (${d}) and the id must be the same`)
   if (ids.has(b.id)) fail(b.id, 'two books with this id')

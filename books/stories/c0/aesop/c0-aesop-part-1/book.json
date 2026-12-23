@@ -23,7 +23,7 @@
   },
   "from": {
     "kind": "pdf",
-    "file": "../Aeshop-bangla-book.pdf",
+    "file": "../../../Aeshop-bangla-book.pdf",
     "pages": [1, 30],
     "coverPage": 1
   },

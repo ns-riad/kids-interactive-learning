@@ -56,6 +56,11 @@ export const FlipBook = forwardRef<FlipBookHandle, Props>(function FlipBook({ pa
       const d = document.createElement('div')
       d.className = 'story-page'
       if (p.hard) d.dataset.density = 'hard'
+      // With a mouse, page-flip turns the page on any click, so a click on a word to hear it would turn the page
+      // and silence the word. Keep a press on a word from reaching page-flip (a phone tap never turns the page).
+      d.addEventListener('mousedown', (e) => {
+        if ((e.target as Element | null)?.closest?.('.story-word')) e.stopPropagation()
+      })
       return d
     })
     const pf = new PageFlip(block, {

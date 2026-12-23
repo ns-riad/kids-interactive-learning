@@ -14,6 +14,7 @@
     "book:import": "node scripts/import-book.mjs",
     "book:build": "node scripts/book-build.mjs",
     "story:build": "node scripts/story-build.mjs",
+    "story:publish": "node scripts/story-publish.mjs",
     "story:check": "node --import ./scripts/ts-resolve.mjs scripts/story-check.mjs",
     "book:check": "node --import ./scripts/ts-resolve.mjs scripts/book-check.mjs",
     "test": "vitest run",
