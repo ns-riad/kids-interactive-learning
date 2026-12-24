@@ -111,8 +111,8 @@ export const FlipBook = forwardRef<FlipBookHandle, Props>(function FlipBook({ pa
   useImperativeHandle(
     ref,
     () => ({
-      next: () => flip.current?.flipNext(),
-      prev: () => flip.current?.flipPrev(),
+      next: () => flip.current?.flipNext('bottom'),
+      prev: () => flip.current?.flipPrev('top'),
       go: (i: number) => {
         const pf = flip.current
         if (!pf) return

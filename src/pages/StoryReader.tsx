@@ -17,7 +17,7 @@ import { Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { TopBar } from '../components/TopBar'
 import { FlipBook, type FlipBookHandle, type FlipPage } from '../components/stories/reader/FlipBook'
 import { BackCover, BlankPage, CreditPage, FrontCover, ScanPage, TextPage } from '../components/stories/reader/StoryPages'
-import { Toolbar } from '../components/stories/reader/Toolbar'
+import { ReaderTopControls, Toolbar } from '../components/stories/reader/Toolbar'
 import { defaultOptions, ReaderContext, type Paper, type ReaderCtx, type Tool, type ToolOptions } from '../components/stories/reader/tools'
 import '../components/stories/reader/reader.css'
 import { storyById } from '../content/stories/shelf'
@@ -370,7 +370,7 @@ function Reader({ bookId, data }: { bookId: string; data: StoryData }) {
   const headings = textBook ? data.pages.flatMap((p, i) => (p.heading ? [{ page: i + 1, text: p.heading }] : [])) : []
   const nextPaper: Record<Paper, Paper> = { white: 'sepia', sepia: 'night', night: 'white' }
   const bookOuterW = fit.h > 40 ? Math.max(320, Math.round((twoPage ? fit.w * 2 : fit.w) + 16)) : undefined
-  const touchStart = useRef<{ x: number; y: number; type: string } | null>(null)
+  const touchStart = useRef<{ x: number; y: number; idx: number } | null>(null)
   const dockToolbar = wide && !!ctx && zoom === 1 && stageSize.w >= (bookOuterW ?? 0) + 136
   const toolbarProps = {
     tool,
@@ -410,6 +410,7 @@ function Reader({ bookId, data }: { bookId: string; data: StoryData }) {
   return (
     <div ref={frame} className={`story-reader flex h-dvh flex-col overflow-hidden ${fs.mode === 'page' ? 'fixed inset-0 z-[90]' : ''}`} data-paper={prefs.paper}>
       {!fs.full && <TopBar title={pick(book.title)} backTo="/stories" />}
+      {!wide && ctx && <ReaderTopControls {...toolbarProps} />}
 
       {contents && (
         <div className="relative z-50 mx-auto w-[calc(100%-1rem)] max-w-6xl sm:w-[calc(100%-2rem)]" style={bookOuterW ? { maxWidth: bookOuterW } : undefined}>
@@ -444,10 +445,10 @@ function Reader({ bookId, data }: { bookId: string; data: StoryData }) {
           <div className="flex min-h-full min-w-full items-center justify-center p-2" style={zoom > 1 ? { width: 'max-content', height: 'max-content' } : undefined}>
             {ctx && fit.h > 40 && (
               <div
-                className="relative flex items-center justify-center"
+                className="relative flex items-center justify-center px-3 sm:px-0"
                 onPointerDown={(e) => {
                   if (e.pointerType === 'touch' && tool === 'read' && zoom === 1) {
-                    touchStart.current = { x: e.clientX, y: e.clientY, type: e.pointerType }
+                    touchStart.current = { x: e.clientX, y: e.clientY, idx: flipRef.current?.index() ?? index }
                   } else {
                     touchStart.current = null
                   }
@@ -458,17 +459,19 @@ function Reader({ bookId, data }: { bookId: string; data: StoryData }) {
                   if (!st || tool !== 'read' || zoom !== 1) return
                   const dx = e.clientX - st.x
                   const dy = e.clientY - st.y
-                  if (Math.abs(dx) > 34 && Math.abs(dx) > Math.abs(dy) * 1.25) {
-                    if (dx < 0) flipRef.current?.next()
-                    else flipRef.current?.prev()
-                    return
-                  }
-                  if (Math.abs(dx) < 12 && Math.abs(dy) < 12) {
-                    const rect = e.currentTarget.getBoundingClientRect()
-                    const relX = (e.clientX - rect.left) / Math.max(1, rect.width)
-                    if (relX <= 0.34) flipRef.current?.prev()
-                    else if (relX >= 0.66) flipRef.current?.next()
-                  }
+                  const rect = e.currentTarget.getBoundingClientRect()
+                  const relX = (e.clientX - rect.left) / Math.max(1, rect.width)
+                  // Wait a tick so StPageFlip runs first; only flip if StPageFlip did not already turn a page.
+                  window.setTimeout(() => {
+                    if ((flipRef.current?.index() ?? index) !== st.idx) return
+                    if (Math.abs(dx) > 34 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+                      if (dx < 0) flipRef.current?.next()
+                      else flipRef.current?.prev()
+                    } else if (Math.abs(dx) < 12 && Math.abs(dy) < 12) {
+                      if (relX <= 0.36) flipRef.current?.prev()
+                      else if (relX >= 0.64) flipRef.current?.next()
+                    }
+                  }, 45)
                 }}
               >
                 {dockToolbar && (
@@ -489,6 +492,23 @@ function Reader({ bookId, data }: { bookId: string; data: StoryData }) {
                     onTurnStart={onTurnStart}
                   />
                 </ReaderContext.Provider>
+                {/* Mobile corner-curl hints so learners see interactive page corners without touching the screen edge. */}
+                {!wide && tool === 'read' && zoom === 1 && (
+                  <>
+                    {index > 0 && (
+                      <span
+                        aria-hidden
+                        className="pointer-events-none absolute bottom-0 left-3 z-20 size-7 rounded-tr-xl bg-gradient-to-tr from-[#d9c9b2]/85 via-[#f7efe3]/85 to-transparent shadow-sm"
+                      />
+                    )}
+                    {index <= total && (
+                      <span
+                        aria-hidden
+                        className="pointer-events-none absolute right-3 bottom-0 z-20 size-7 rounded-tl-xl bg-gradient-to-tl from-[#d9c9b2]/85 via-[#f7efe3]/85 to-transparent shadow-sm"
+                      />
+                    )}
+                  </>
+                )}
               </div>
             )}
           </div>
@@ -502,7 +522,7 @@ function Reader({ bookId, data }: { bookId: string; data: StoryData }) {
       >
         {!wide && ctx && (
           <div className="flex min-w-0 justify-center">
-            <Toolbar vertical={false} {...toolbarProps} />
+            <Toolbar vertical={false} toolsOnly {...toolbarProps} />
           </div>
         )}
         <PageSlider
@@ -539,12 +559,14 @@ function PageSlider({
 }) {
   const { L, N } = useT()
   const [drag, setDrag] = useState<number | null>(null)
-  const shown = drag ?? Math.min(Math.max(index, 1), total)
-  const pct = total > 1 ? ((shown - 1) / (total - 1)) * 100 : 0
-  const peek = drag !== null ? data.pages[drag - 1] : null
+  const shown = drag ?? Math.min(Math.max(index, 0), total)
+  const pct = total > 0 ? (shown / total) * 100 : 0
+  const peek = drag !== null && drag >= 1 ? data.pages[drag - 1] : null
   const pillText =
     drag !== null
-      ? N(drag)
+      ? drag === 0
+        ? L('প্রচ্ছদ', 'Cover')
+        : N(drag)
       : index === 0
         ? L('প্রচ্ছদ', 'Cover')
         : index > total
@@ -573,7 +595,7 @@ function PageSlider({
         </div>
         <input
           type="range"
-          min={1}
+          min={0}
           max={total}
           value={shown}
           onChange={(e) => setDrag(Number(e.target.value))}
@@ -587,18 +609,20 @@ function PageSlider({
           }}
           className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
           aria-label={L('পাতায় যাও', 'Go to page')}
-          aria-valuetext={`${pillText} / ${N(total)}`}
+          aria-valuetext={drag === 0 || index === 0 ? L('প্রচ্ছদ', 'Cover') : `${pillText} / ${N(total)}`}
         />
       </div>
       <button type="button" className={btn} onClick={onNext} disabled={index >= total + 2} aria-label={L('পরের পাতা', 'Next page')}>
         <ChevronRight size={22} />
       </button>
-      {peek && (
+      {drag !== null && (
         <div className="pointer-events-none absolute bottom-full left-1/2 mb-2 w-36 -translate-x-1/2 rounded-xl bg-white p-1.5 text-center shadow-xl ring-1 ring-ink/10">
-          {peek.img ? <img src={storyAsset(peek.img)} alt="" className="mx-auto max-h-40 rounded" /> : <p className="line-clamp-4 text-xs text-ink/70">{peek.heading ?? peek.text?.[0]}</p>}
-          <span className="mt-1 block text-xs font-extrabold text-ink">
-            {L('পাতা', 'Page')} {N(drag!)}
-          </span>
+          {peek?.img ? (
+            <img src={storyAsset(peek.img)} alt="" className="mx-auto max-h-40 rounded" />
+          ) : (
+            <p className="line-clamp-4 text-xs text-ink/70">{drag === 0 ? L('বইয়ের প্রচ্ছদ', 'Book cover') : (peek?.heading ?? peek?.text?.[0])}</p>
+          )}
+          <span className="mt-1 block text-xs font-extrabold text-ink">{drag === 0 ? L('প্রচ্ছদ', 'Cover') : `${L('পাতা', 'Page')} ${N(drag)}`}</span>
         </div>
       )}
     </div>

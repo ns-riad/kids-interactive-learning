@@ -58,9 +58,12 @@ type Props = {
   onUndo: () => void
   onRedo: () => void
   onClearPage: () => void
+  /** Text books: the highlighter snaps to words. */
   textBook: boolean
   vertical: boolean
-  // Reader view & page controls merged into the single bar:
+  /** On mobile, tools sit in a wrapped bar at the bottom while view controls sit in ReaderTopControls at the top. */
+  toolsOnly?: boolean
+  // Reader view & page controls merged into the single bar on desktop:
   canTwoPage: boolean
   twoPage: boolean
   onToggleTwoPage: () => void
@@ -94,6 +97,7 @@ export function Toolbar({
   onClearPage,
   textBook,
   vertical,
+  toolsOnly = false,
   canTwoPage,
   twoPage,
   onToggleTwoPage,
@@ -145,11 +149,11 @@ export function Toolbar({
     `flex size-9 shrink-0 items-center justify-center rounded-xl transition-all ${active ? 'bg-ink text-white shadow-md' : 'text-ink/75 hover:-translate-y-0.5 hover:bg-cream hover:text-ink'} disabled:opacity-30`
 
   return (
-    <div className={`story-toolbar relative flex ${vertical ? 'flex-col items-center' : 'max-w-full min-w-0 items-center'}`}>
+    <div className={`story-toolbar relative flex ${vertical ? 'flex-col items-center' : 'w-full max-w-full min-w-0 justify-center'}`}>
       <div
         ref={barRef}
         className={`drop-nav flex gap-1 rounded-2xl bg-white/90 p-1.5 shadow-lg ring-1 ring-ink/10 backdrop-blur ${
-          vertical ? 'max-h-[calc(100dvh-7.5rem)] flex-col overflow-y-auto' : 'max-w-full overflow-x-auto'
+          vertical ? 'max-h-[calc(100dvh-7.5rem)] flex-col overflow-y-auto' : 'max-w-full flex-wrap justify-center'
         }`}
         role="toolbar"
         aria-orientation={vertical ? 'vertical' : 'horizontal'}
@@ -170,78 +174,166 @@ export function Toolbar({
         <button type="button" onClick={onClearPage} className={btn(false)} title={L('এই পাতার সব দাগ মোছো', 'Clear this page')} aria-label={L('এই পাতার সব দাগ মোছো', 'Clear this page')}>
           <Trash2 size={18} />
         </button>
-        <span className={vertical ? 'my-0.5 h-px w-7 shrink-0 bg-ink/10' : 'mx-0.5 h-7 w-px shrink-0 bg-ink/10'} aria-hidden />
-        {canTwoPage && (
-          <button
-            type="button"
-            className={btn(false)}
-            onClick={onToggleTwoPage}
-            title={twoPage ? L('এক পাতা', 'One page') : L('দুই পাতা', 'Two pages')}
-            aria-label={twoPage ? L('এক পাতা', 'One page') : L('দুই পাতা', 'Two pages')}
-          >
-            {twoPage ? <FileText size={18} /> : <BookOpen size={18} />}
-          </button>
+        {!toolsOnly && (
+          <>
+            <span className={vertical ? 'my-0.5 h-px w-7 shrink-0 bg-ink/10' : 'mx-0.5 h-7 w-px shrink-0 bg-ink/10'} aria-hidden />
+            {canTwoPage && (
+              <button
+                type="button"
+                className={btn(false)}
+                onClick={onToggleTwoPage}
+                title={twoPage ? L('এক পাতা', 'One page') : L('দুই পাতা', 'Two pages')}
+                aria-label={twoPage ? L('এক পাতা', 'One page') : L('দুই পাতা', 'Two pages')}
+              >
+                {twoPage ? <FileText size={18} /> : <BookOpen size={18} />}
+              </button>
+            )}
+            <button type="button" className={`${btn(false)} max-sm:hidden`} onClick={onZoomOut} disabled={!canZoomOut} aria-label={L('ছোট করো', 'Zoom out')} title={L('ছোট করো', 'Zoom out')}>
+              <ZoomOut size={18} />
+            </button>
+            <button type="button" className={`${btn(false)} max-sm:hidden`} onClick={onZoomIn} disabled={!canZoomIn} aria-label={L('বড় করো', 'Zoom in')} title={L('বড় করো', 'Zoom in')}>
+              <ZoomIn size={18} />
+            </button>
+            <button
+              type="button"
+              className={btn(false)}
+              onClick={onCyclePaper}
+              aria-label={L('পাতার রং', 'Paper colour')}
+              title={L('পাতার রং: সাদা, পুরনো কাগজ, রাত', 'Paper: white, sepia, night')}
+            >
+              {paper === 'night' ? <Moon size={18} /> : <Sun size={18} />}
+            </button>
+            {textBook && (
+              <button type="button" className={btn(false)} onClick={onCycleTextScale} aria-label={L('লেখার মাপ', 'Text size')} title={L('লেখার মাপ', 'Text size')}>
+                <Type size={18} />
+              </button>
+            )}
+            {textBook && (
+              <button
+                type="button"
+                className={`${btn(false)} ${speaking ? 'bg-sun/60' : ''}`}
+                onClick={onReadAloud}
+                aria-label={speaking ? L('থামো', 'Stop') : L('পড়ে শোনাও', 'Read aloud')}
+                title={speaking ? L('থামো', 'Stop') : L('পড়ে শোনাও', 'Read aloud')}
+              >
+                {speaking ? <Pause size={18} /> : <Volume2 size={18} />}
+              </button>
+            )}
+            {hasContents && (
+              <button type="button" className={btn(false)} onClick={onToggleContents} aria-label={L('সূচি', 'Contents')} title={L('সূচি', 'Contents')}>
+                <List size={18} />
+              </button>
+            )}
+            <button
+              type="button"
+              className={`${btn(false)} ${bookmarked ? 'text-berry' : ''}`}
+              onClick={onToggleBookmark}
+              disabled={!canBookmark}
+              aria-label={bookmarked ? L('বুকমার্ক তুলে নাও', 'Remove bookmark') : L('বুকমার্ক', 'Bookmark')}
+              title={bookmarked ? L('বুকমার্ক তুলে নাও', 'Remove bookmark') : L('বুকমার্ক', 'Bookmark')}
+            >
+              {bookmarked ? <BookmarkCheck size={18} /> : <Bookmark size={18} />}
+            </button>
+            <Link to="/stories/mine" className={btn(false)} aria-label={L('আমার পড়া', 'My reading')} title={L('আমার পড়া', 'My reading')}>
+              <NotebookPen size={18} />
+            </Link>
+            <button
+              type="button"
+              className={btn(false)}
+              onClick={onToggleFullscreen}
+              aria-label={fullscreen ? L('ছোট পর্দা', 'Exit full screen') : L('পুরো পর্দা', 'Full screen')}
+              title={fullscreen ? L('ছোট পর্দা', 'Exit full screen') : L('পুরো পর্দা', 'Full screen')}
+            >
+              {fullscreen ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
+            </button>
+          </>
         )}
-        <button type="button" className={`${btn(false)} max-sm:hidden`} onClick={onZoomOut} disabled={!canZoomOut} aria-label={L('ছোট করো', 'Zoom out')} title={L('ছোট করো', 'Zoom out')}>
-          <ZoomOut size={18} />
-        </button>
-        <button type="button" className={`${btn(false)} max-sm:hidden`} onClick={onZoomIn} disabled={!canZoomIn} aria-label={L('বড় করো', 'Zoom in')} title={L('বড় করো', 'Zoom in')}>
-          <ZoomIn size={18} />
-        </button>
-        <button
-          type="button"
-          className={btn(false)}
-          onClick={onCyclePaper}
-          aria-label={L('পাতার রং', 'Paper colour')}
-          title={L('পাতার রং: সাদা, পুরনো কাগজ, রাত', 'Paper: white, sepia, night')}
-        >
-          {paper === 'night' ? <Moon size={18} /> : <Sun size={18} />}
-        </button>
-        {textBook && (
-          <button type="button" className={btn(false)} onClick={onCycleTextScale} aria-label={L('লেখার মাপ', 'Text size')} title={L('লেখার মাপ', 'Text size')}>
-            <Type size={18} />
-          </button>
-        )}
-        {textBook && (
-          <button
-            type="button"
-            className={`${btn(false)} ${speaking ? 'bg-sun/60' : ''}`}
-            onClick={onReadAloud}
-            aria-label={speaking ? L('থামো', 'Stop') : L('পড়ে শোনাও', 'Read aloud')}
-            title={speaking ? L('থামো', 'Stop') : L('পড়ে শোনাও', 'Read aloud')}
-          >
-            {speaking ? <Pause size={18} /> : <Volume2 size={18} />}
-          </button>
-        )}
-        {hasContents && (
-          <button type="button" className={btn(false)} onClick={onToggleContents} aria-label={L('সূচি', 'Contents')} title={L('সূচি', 'Contents')}>
-            <List size={18} />
-          </button>
-        )}
-        <button
-          type="button"
-          className={`${btn(false)} ${bookmarked ? 'text-berry' : ''}`}
-          onClick={onToggleBookmark}
-          disabled={!canBookmark}
-          aria-label={bookmarked ? L('বুকমার্ক তুলে নাও', 'Remove bookmark') : L('বুকমার্ক', 'Bookmark')}
-          title={bookmarked ? L('বুকমার্ক তুলে নাও', 'Remove bookmark') : L('বুকমার্ক', 'Bookmark')}
-        >
-          {bookmarked ? <BookmarkCheck size={18} /> : <Bookmark size={18} />}
-        </button>
-        <Link to="/stories/mine" className={btn(false)} aria-label={L('আমার পড়া', 'My reading')} title={L('আমার পড়া', 'My reading')}>
-          <NotebookPen size={18} />
-        </Link>
-        <button
-          type="button"
-          className={btn(false)}
-          onClick={onToggleFullscreen}
-          aria-label={fullscreen ? L('ছোট পর্দা', 'Exit full screen') : L('পুরো পর্দা', 'Full screen')}
-          title={fullscreen ? L('ছোট পর্দা', 'Exit full screen') : L('পুরো পর্দা', 'Full screen')}
-        >
-          {fullscreen ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
-        </button>
       </div>
       {open && <Options tool={tool} opts={opts} setOpts={setOpts} vertical={vertical} anchorTop={anchorTop} />}
+    </div>
+  )
+}
+
+/** Compact top view/reading bar for mobile, keeping all options visible without horizontal scrolling. */
+export function ReaderTopControls({
+  textBook,
+  canTwoPage,
+  twoPage,
+  onToggleTwoPage,
+  paper,
+  onCyclePaper,
+  onCycleTextScale,
+  speaking,
+  onReadAloud,
+  hasContents,
+  onToggleContents,
+  canBookmark,
+  bookmarked,
+  onToggleBookmark,
+  fullscreen,
+  onToggleFullscreen,
+}: Pick<
+  Props,
+  | 'textBook'
+  | 'canTwoPage'
+  | 'twoPage'
+  | 'onToggleTwoPage'
+  | 'paper'
+  | 'onCyclePaper'
+  | 'onCycleTextScale'
+  | 'speaking'
+  | 'onReadAloud'
+  | 'hasContents'
+  | 'onToggleContents'
+  | 'canBookmark'
+  | 'bookmarked'
+  | 'onToggleBookmark'
+  | 'fullscreen'
+  | 'onToggleFullscreen'
+>) {
+  const { L } = useT()
+  const btn = 'flex size-9 shrink-0 items-center justify-center rounded-xl text-ink/75 transition-all hover:bg-cream hover:text-ink disabled:opacity-30'
+  return (
+    <div className="mx-auto mt-1 flex flex-wrap items-center justify-center gap-1 rounded-2xl bg-white/90 px-2 py-1 shadow-sm ring-1 ring-ink/10 backdrop-blur">
+      {canTwoPage && (
+        <button type="button" className={btn} onClick={onToggleTwoPage} title={twoPage ? L('এক পাতা', 'One page') : L('দুই পাতা', 'Two pages')} aria-label={twoPage ? L('এক পাতা', 'One page') : L('দুই পাতা', 'Two pages')}>
+          {twoPage ? <FileText size={18} /> : <BookOpen size={18} />}
+        </button>
+      )}
+      <button type="button" className={btn} onClick={onCyclePaper} aria-label={L('পাতার রং', 'Paper colour')} title={L('পাতার রং: সাদা, পুরনো কাগজ, রাত', 'Paper: white, sepia, night')}>
+        {paper === 'night' ? <Moon size={18} /> : <Sun size={18} />}
+      </button>
+      {textBook && (
+        <button type="button" className={btn} onClick={onCycleTextScale} aria-label={L('লেখার মাপ', 'Text size')} title={L('লেখার মাপ', 'Text size')}>
+          <Type size={18} />
+        </button>
+      )}
+      {textBook && (
+        <button type="button" className={`${btn} ${speaking ? 'bg-sun/60' : ''}`} onClick={onReadAloud} aria-label={speaking ? L('থামো', 'Stop') : L('পড়ে শোনাও', 'Read aloud')} title={speaking ? L('থামো', 'Stop') : L('পড়ে শোনাও', 'Read aloud')}>
+          {speaking ? <Pause size={18} /> : <Volume2 size={18} />}
+        </button>
+      )}
+      {hasContents && (
+        <button type="button" className={btn} onClick={onToggleContents} aria-label={L('সূচি', 'Contents')} title={L('সূচি', 'Contents')}>
+          <List size={18} />
+        </button>
+      )}
+      <button
+        type="button"
+        className={`${btn} ${bookmarked ? 'text-berry' : ''}`}
+        onClick={onToggleBookmark}
+        disabled={!canBookmark}
+        aria-label={bookmarked ? L('বুকমার্ক তুলে নাও', 'Remove bookmark') : L('বুকমার্ক', 'Bookmark')}
+        title={bookmarked ? L('বুকমার্ক তুলে নাও', 'Remove bookmark') : L('বুকমার্ক', 'Bookmark')}
+      >
+        {bookmarked ? <BookmarkCheck size={18} /> : <Bookmark size={18} />}
+      </button>
+      <Link to="/stories/mine" className={btn} aria-label={L('আমার পড়া', 'My reading')} title={L('আমার পড়া', 'My reading')}>
+        <NotebookPen size={18} />
+      </Link>
+      <button type="button" className={btn} onClick={onToggleFullscreen} aria-label={fullscreen ? L('ছোট পর্দা', 'Exit full screen') : L('পুরো পর্দা', 'Full screen')} title={fullscreen ? L('ছোট পর্দা', 'Exit full screen') : L('পুরো পর্দা', 'Full screen')}>
+        {fullscreen ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
+      </button>
     </div>
   )
 }

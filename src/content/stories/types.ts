@@ -26,6 +26,7 @@ export type StoryCategory =
   | 'biography'
   | 'banglaStory'
   | 'banglaNovel'
+  | (string & {})
 
 /** The cover motif: a lucide icon name the cover component knows (see StoryCover). */
 export type CoverMotif = 'lion' | 'rabbit' | 'bird' | 'moon' | 'star' | 'crown' | 'castle' | 'tree' | 'ship' | 'map' | 'globe' | 'search' | 'rocket' | 'ghost' | 'feather' | 'book' | 'flower' | 'fish' | 'house' | 'sun'

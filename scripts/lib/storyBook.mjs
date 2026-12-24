@@ -50,7 +50,7 @@ export function checkBookJson(b, { now = new Date() } = {}) {
   need(typeof b.id === 'string' && /^[a-z0-9][a-z0-9-]{2,60}$/.test(b.id), 'id: lower-case letters, digits and dashes')
   need(bi(b.title), 'title: needs bn and en')
   need(bi(b.author), 'author: needs bn and en')
-  need(CATEGORIES.includes(b.category), `category: one of ${CATEGORIES.join(', ')}`)
+  need(typeof b.category === 'string' && /^[a-zA-Z0-9][a-zA-Z0-9-]{1,40}$/.test(b.category), 'category: letters, digits or dashes (e.g. aesop, funny, comics)')
   need(Array.isArray(b.classes) && b.classes.length > 0 && b.classes.every((c) => CLASSES.includes(c)), 'classes: a list of 0 to 5')
   need(b.lang === 'bn' || b.lang === 'en', 'lang: bn or en')
   need(MOTIFS.includes(b.motif), `motif: one of ${MOTIFS.join(', ')}`)

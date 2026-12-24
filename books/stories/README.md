@@ -23,7 +23,9 @@ books/stories/
 
 ### Managing Categories (`categories.txt`)
 
-Each class folder (`c0` through `c5`) has a `categories.txt` file listing one category ID per line (lines starting with `#` are ignored). Edit `categories.txt` to track, add, or remove categories for that class (matching `classCategories` in `src/content/stories/shelf.ts`).
+Each class folder (`c0` through `c5`) has a `categories.txt` file listing one category ID per line (lines starting with `#` are ignored).
+- For any built-in category ID (like `aesop`, `funny`, `folk`), just write the ID (e.g. `funny`).
+- For a **brand-new category ID** that is not one of the built-in 19, you can write `id | বাংলা নাম | English Name` (for example: `comics | কমিক্স | Comics`) or just the `id`—`npm run story:publish` automatically syncs it into `src/content/stories/categories.generated.json` with a cover color.
 
 ---
 

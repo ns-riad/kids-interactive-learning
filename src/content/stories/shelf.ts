@@ -5,13 +5,33 @@
  */
 import type { ClassNo } from '../curriculum/types'
 import type { Bi } from '../../lib/types'
+import generatedCategories from './categories.generated.json'
 import { builtBooks, mergeCatalogue, wishlist } from './catalogue'
 import type { StoryBook, StoryCategory } from './types'
 
 export type { CoverMotif, StoryBook, StoryCategory, StoryData, StoryFormat, StoryLevel, StoryPage, StoryRights } from './types'
 
+type CategoryMeta = { title: Bi; from: string; to: string }
+
+const PALETTE: [string, string][] = [
+  ['#f59e0b', '#b45309'],
+  ['#6366f1', '#312e81'],
+  ['#14b8a6', '#115e59'],
+  ['#ec4899', '#9d174d'],
+  ['#84cc16', '#3f6212'],
+  ['#3b82f6', '#0f172a'],
+]
+
+function fallbackCategory(id: string): CategoryMeta {
+  let hash = 0
+  for (let i = 0; i < id.length; i++) hash = (hash * 31 + id.charCodeAt(i)) >>> 0
+  const [from, to] = PALETTE[hash % PALETTE.length]
+  const label = id.replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
+  return { title: { bn: label, en: label }, from, to }
+}
+
 /** Category names and the colours of their covers (two gradient stops). */
-export const storyCategories: Record<StoryCategory, { title: Bi; from: string; to: string }> = {
+const builtInCategories: Record<string, CategoryMeta> = {
   rhymes: { title: { bn: 'ছড়া ও কবিতা', en: 'Rhymes and poems' }, from: '#f97316', to: '#9a3412' },
   aesop: { title: { bn: 'ঈশপের গল্প', en: 'Aesop’s fables' }, from: '#f59e0b', to: '#b45309' },
   bedtime: { title: { bn: 'ঘুমপাড়ানি গল্প', en: 'Bedtime stories' }, from: '#6366f1', to: '#312e81' },
@@ -32,6 +52,18 @@ export const storyCategories: Record<StoryCategory, { title: Bi; from: string; t
   banglaStory: { title: { bn: 'বাংলা গল্প', en: 'Bangla short stories' }, from: '#16a34a', to: '#14532d' },
   banglaNovel: { title: { bn: 'বাংলা উপন্যাস', en: 'Bangla novels' }, from: '#b91c1c', to: '#450a0a' },
 }
+
+const mergedCategories: Record<string, CategoryMeta> = {
+  ...(generatedCategories as Record<string, CategoryMeta>),
+  ...builtInCategories,
+}
+
+export const storyCategories: Record<string, CategoryMeta> = new Proxy(mergedCategories, {
+  get(target, prop) {
+    if (typeof prop !== 'string') return Reflect.get(target, prop)
+    return target[prop] ?? fallbackCategory(prop)
+  },
+})
 
 /** Which categories each class sees, in shelf order: rhymes and fables first for the youngest, novels for Class 5. */
 export const classCategories: Record<ClassNo, StoryCategory[]> = {

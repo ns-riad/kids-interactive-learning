@@ -17,6 +17,38 @@ import { CATEGORIES, CLASSES, MOTIFS } from './lib/storyBook.mjs'
 const root = new URL('..', import.meta.url).pathname
 const STORIES = join(root, 'books/stories')
 const OUT_DATA = join(root, 'src/content/stories/books')
+const GEN_CATEGORIES = join(root, 'src/content/stories/categories.generated.json')
+
+const PALETTE = [
+  ['#f59e0b', '#b45309'],
+  ['#6366f1', '#312e81'],
+  ['#14b8a6', '#115e59'],
+  ['#ec4899', '#9d174d'],
+  ['#84cc16', '#3f6212'],
+  ['#3b82f6', '#0f172a'],
+]
+
+function syncCategoriesFromTxt() {
+  const custom = {}
+  for (const classNo of CLASSES) {
+    const file = join(STORIES, `c${classNo}`, 'categories.txt')
+    if (!existsSync(file)) continue
+    for (const raw of readFileSync(file, 'utf8').split('\n')) {
+      const line = raw.replace(/#.*/, '').trim()
+      if (!line) continue
+      const [rawId, rawBn, rawEn] = line.split('|').map((s) => s.trim())
+      if (!rawId || CATEGORIES.includes(rawId)) continue
+      let hash = 0
+      for (let i = 0; i < rawId.length; i++) hash = (hash * 31 + rawId.charCodeAt(i)) >>> 0
+      const [from, to] = PALETTE[hash % PALETTE.length]
+      const fallback = rawId.replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
+      custom[rawId] = { title: { bn: rawBn || rawEn || fallback, en: rawEn || rawBn || fallback }, from, to }
+    }
+  }
+  writeFileSync(GEN_CATEGORIES, JSON.stringify(custom, null, 2) + '\n')
+}
+
+syncCategoriesFromTxt()
 const args = process.argv.slice(2)
 const arg = (name) => args.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3)
 const has = (name) => args.includes(`--${name}`)
@@ -93,7 +125,7 @@ if (cliPdf) {
   const classNo = Number(arg('class'))
   if (!CLASSES.includes(classNo)) throw new Error(`--class must be 0..5 (got ${arg('class')})`)
   const category = arg('category')
-  if (!category || !CATEGORIES.includes(category)) throw new Error(`--category must be one of: ${CATEGORIES.join(', ')}`)
+  if (!category || !/^[a-zA-Z0-9][a-zA-Z0-9-]{1,40}$/.test(category)) throw new Error('--category must use letters, digits, or dashes')
 
   const allowed = readClassCategories(classNo)
   if (allowed.length && !allowed.includes(category)) {
