@@ -122,7 +122,7 @@ function Reader({ bookId, data }: { bookId: string; data: StoryData }) {
   const [selected, setSelected] = useState<ReaderCtx['selected']>(null)
   const [editing, setEditing] = useState<ReaderCtx['editing']>(null)
   const [speaking, setSpeaking] = useState<ReaderCtx['speaking']>(null)
-  const [zoom, setZoom] = useState(1)
+  const [zoomPick, setZoom] = useState(1)
   const [contents, setContents] = useState(false)
   const [history, setHistory] = useState<{ undo: Step[]; redo: Step[] }>({ undo: [], redo: [] })
   const flipRef = useRef<FlipBookHandle>(null)
@@ -224,6 +224,8 @@ function Reader({ bookId, data }: { bookId: string; data: StoryData }) {
     return () => ro.disconnect()
   }, [])
   const wide = stageSize.w >= 900
+  // A phone has no zoom buttons (two fingers pinch the page, as on any website), so no zoom is left over there.
+  const zoom = wide ? zoomPick : 1
   const twoPage = (prefs.twoPage ?? wide) && stageSize.w >= 560
   const aspect = textBook ? TEXT_ASPECT : (data.pages[0]?.ratio ?? TEXT_ASPECT)
   const fit = (() => {
@@ -379,7 +381,6 @@ function Reader({ bookId, data }: { bookId: string; data: StoryData }) {
   const headings = textBook ? data.pages.flatMap((p, i) => (p.heading ? [{ page: i + 1, text: p.heading }] : [])) : []
   const nextPaper: Record<Paper, Paper> = { white: 'sepia', sepia: 'night', night: 'white' }
   const bookOuterW = fit.h > 40 ? Math.max(320, Math.round((twoPage ? fit.w * 2 : fit.w) + 16)) : undefined
-  const pinch = useRef<{ dist: number; zoom: number } | null>(null)
   const [touchPeek, setTouchPeek] = useState<'left' | 'right' | null>(null)
   const dockToolbar = wide && !!ctx && zoom === 1 && stageSize.w >= (bookOuterW ?? 0) + 136
   const toolbarProps = {
@@ -403,6 +404,7 @@ function Reader({ bookId, data }: { bookId: string; data: StoryData }) {
     canZoomIn: zoom < ZOOMS.at(-1)!,
     onZoomOut: () => setZoom((z) => [...ZOOMS].reverse().find((v) => v < z - 0.01) ?? ZOOMS[0]),
     onZoomIn: () => setZoom((z) => ZOOMS.find((v) => v > z + 0.01) ?? ZOOMS.at(-1)!),
+    showZoom: wide,
     paper: prefs.paper,
     onCyclePaper: () => setPrefs((p) => ({ ...p, paper: nextPaper[p.paper] })),
     onCycleTextScale: () => setPrefs((p) => ({ ...p, textScale: TEXT_SCALES[(TEXT_SCALES.indexOf(p.textScale) + 1) % TEXT_SCALES.length] })),
@@ -453,23 +455,6 @@ function Reader({ bookId, data }: { bookId: string; data: StoryData }) {
         <div
           ref={stage}
           className={`story-stage relative min-w-0 flex-1 ${zoom > 1 ? 'overflow-auto' : 'overflow-hidden'}`}
-          onTouchStart={(e) => {
-            if (e.touches.length === 2) {
-              const [a, b] = [e.touches[0], e.touches[1]]
-              pinch.current = { dist: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), zoom }
-            }
-          }}
-          onTouchMove={(e) => {
-            if (e.touches.length === 2 && pinch.current) {
-              const [a, b] = [e.touches[0], e.touches[1]]
-              const d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)
-              const next = Math.min(2.5, Math.max(1, Math.round((pinch.current.zoom * (d / Math.max(1, pinch.current.dist))) * 20) / 20))
-              setZoom(next)
-            }
-          }}
-          onTouchEnd={(e) => {
-            if (e.touches.length < 2) pinch.current = null
-          }}
         >
           <div className="flex min-h-full min-w-full items-center justify-center p-2" style={zoom > 1 ? { width: 'max-content', height: 'max-content' } : undefined}>
             {ctx && fit.h > 40 && (

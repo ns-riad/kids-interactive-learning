@@ -137,7 +137,7 @@ Name on the site: **গল্পসল্প** / **Story books**. Home: the Crea
   MIT: curl, page and spine shadows, hard covers; pages are plain DOM nodes filled through React portals, only
   pages near the open one are drawn), `StoryPages.tsx` (cover, text page that fits its text with a measured size,
   scan page, credit page, back cover), `MarkLayer.tsx`, `Toolbar.tsx`, `tools.ts`, `reader.css`.
-- Two pages from a 900 px wide stage, one below; switch, zoom (1 to 2x), full screen, paper white, sepia or night,
+- Two pages from a 900 px wide stage, one below; switch, zoom (1 to 2x buttons on a wide screen; on a phone the browser's own two-finger pinch, where one finger then pans), full screen, paper white, sepia or night,
   text size, page slider with a peek, Contents for chaptered books, bookmark ribbon, read aloud by paragraph
   (recorded natural voice where the book has clips, else the device voice), tap a word to hear it, arrows and keys, and it opens where the learner left off.
 - Read-aloud voice (2026-12-23): `npm run story:voices` records each paragraph of the text books with free

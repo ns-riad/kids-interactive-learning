@@ -45,6 +45,15 @@ export const FlipBook = forwardRef<FlipBookHandle, Props>(function FlipBook({ pa
   cb.current = { onFlip, onTurnStart }
   const drag = useRef(dragToFlip)
   drag.current = dragToFlip
+  // Whether the browser's own pinch zoom is in: then one finger pans the page instead of turning it.
+  const [pinched, setPinched] = useState(false)
+  useEffect(() => {
+    const vv = window.visualViewport
+    if (!vv) return
+    const on = () => setPinched(vv.scale > 1.05)
+    vv.addEventListener('resize', on)
+    return () => vv.removeEventListener('resize', on)
+  }, [])
 
   // Make the book again when its size, the page count or one/two pages change, opening where the reader was.
   useLayoutEffect(() => {
@@ -190,11 +199,18 @@ export const FlipBook = forwardRef<FlipBookHandle, Props>(function FlipBook({ pa
   return (
     <div
       ref={host}
-      className={`story-book relative mx-auto select-none ${twoPage ? '' : 'story-book--one'} ${dragToFlip ? '' : 'story-book--still'}`}
+      className={`story-book relative mx-auto select-none ${twoPage ? '' : 'story-book--one'} ${dragToFlip ? '' : 'story-book--still'} ${pinched ? 'story-book--pinched' : ''}`}
       style={{ width: Math.round(twoPage ? pageW * 2 : pageW), height: Math.round(pageH) }}
       onTouchStartCapture={(e) => {
         if (!dragToFlip || e.touches.length !== 1 || !host.current) {
           touch.current = null
+          return
+        }
+        // Pinched in with two fingers (the browser's own zoom): one finger moves around the page, as on any
+        // website, and page-flip is kept out of it. Pinch back out to turn pages by swiping again.
+        if (pinched || (window.visualViewport?.scale ?? 1) > 1.05) {
+          touch.current = null
+          e.stopPropagation()
           return
         }
         const t = e.touches[0]
@@ -247,6 +263,9 @@ export const FlipBook = forwardRef<FlipBookHandle, Props>(function FlipBook({ pa
           const decisive = st.dir === 'next' ? st.lastDx <= -32 : st.lastDx >= 32
           const w = st.rect.width
           const from = { x: st.localX, y: st.localY }
+          // A finger drag folds the page by hand, which page-flip does not count as a turn, so the paper sound is
+          // played here once the turn is certain.
+          if (decisive) cb.current.onTurnStart()
           if (st.back)
             foldTo(from, decisive ? w + 4 : -w * 0.2) // lay the page flat, or let it fall back
           else if (decisive) foldTo(from, st.dir === 'next' ? -w * 0.2 : w * 1.2)

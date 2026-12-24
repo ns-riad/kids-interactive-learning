@@ -71,6 +71,8 @@ type Props = {
   canZoomIn: boolean
   onZoomOut: () => void
   onZoomIn: () => void
+  /** Zoom buttons; off on a phone, where two fingers pinch the page instead. */
+  showZoom?: boolean
   paper: Paper
   onCyclePaper: () => void
   onCycleTextScale: () => void
@@ -105,6 +107,7 @@ export function Toolbar({
   canZoomIn,
   onZoomOut,
   onZoomIn,
+  showZoom = true,
   paper,
   onCyclePaper,
   onCycleTextScale,
@@ -188,19 +191,17 @@ export function Toolbar({
                 {twoPage ? <FileText size={18} /> : <BookOpen size={18} />}
               </button>
             )}
-            <button type="button" className={btn(false)} onClick={onZoomOut} disabled={!canZoomOut} aria-label={L('ছোট করো', 'Zoom out')} title={L('ছোট করো', 'Zoom out')}>
-              <ZoomOut size={18} />
-            </button>
-            <button type="button" className={btn(false)} onClick={onZoomIn} disabled={!canZoomIn} aria-label={L('বড় করো', 'Zoom in')} title={L('বড় করো', 'Zoom in')}>
-              <ZoomIn size={18} />
-            </button>
-            <button
-              type="button"
-              className={btn(false)}
-              onClick={onCyclePaper}
-              aria-label={L('পাতার রং', 'Paper colour')}
-              title={L('পাতার রং: সাদা, পুরনো কাগজ, রাত', 'Paper: white, sepia, night')}
-            >
+            {showZoom && (
+              <>
+                <button type="button" className={btn(false)} onClick={onZoomOut} disabled={!canZoomOut} aria-label={L('ছোট করো', 'Zoom out')} title={L('ছোট করো', 'Zoom out')}>
+                  <ZoomOut size={18} />
+                </button>
+                <button type="button" className={btn(false)} onClick={onZoomIn} disabled={!canZoomIn} aria-label={L('বড় করো', 'Zoom in')} title={L('বড় করো', 'Zoom in')}>
+                  <ZoomIn size={18} />
+                </button>
+              </>
+            )}
+            <button type="button" className={btn(false)} onClick={onCyclePaper} aria-label={L('পাতার রং', 'Paper colour')} title={L('পাতার রং: সাদা, পুরনো কাগজ, রাত', 'Paper: white, sepia, night')}>
               {paper === 'night' ? <Moon size={18} /> : <Sun size={18} />}
             </button>
             {textBook && (
@@ -296,7 +297,13 @@ export function ReaderTopControls({
   return (
     <div className="mx-auto mt-1 flex flex-wrap items-center justify-center gap-1 rounded-2xl bg-white/90 px-2 py-1 shadow-sm ring-1 ring-ink/10 backdrop-blur">
       {canTwoPage && (
-        <button type="button" className={btn} onClick={onToggleTwoPage} title={twoPage ? L('এক পাতা', 'One page') : L('দুই পাতা', 'Two pages')} aria-label={twoPage ? L('এক পাতা', 'One page') : L('দুই পাতা', 'Two pages')}>
+        <button
+          type="button"
+          className={btn}
+          onClick={onToggleTwoPage}
+          title={twoPage ? L('এক পাতা', 'One page') : L('দুই পাতা', 'Two pages')}
+          aria-label={twoPage ? L('এক পাতা', 'One page') : L('দুই পাতা', 'Two pages')}
+        >
           {twoPage ? <FileText size={18} /> : <BookOpen size={18} />}
         </button>
       )}
@@ -309,7 +316,13 @@ export function ReaderTopControls({
         </button>
       )}
       {textBook && (
-        <button type="button" className={`${btn} ${speaking ? 'bg-sun/60' : ''}`} onClick={onReadAloud} aria-label={speaking ? L('থামো', 'Stop') : L('পড়ে শোনাও', 'Read aloud')} title={speaking ? L('থামো', 'Stop') : L('পড়ে শোনাও', 'Read aloud')}>
+        <button
+          type="button"
+          className={`${btn} ${speaking ? 'bg-sun/60' : ''}`}
+          onClick={onReadAloud}
+          aria-label={speaking ? L('থামো', 'Stop') : L('পড়ে শোনাও', 'Read aloud')}
+          title={speaking ? L('থামো', 'Stop') : L('পড়ে শোনাও', 'Read aloud')}
+        >
           {speaking ? <Pause size={18} /> : <Volume2 size={18} />}
         </button>
       )}
@@ -331,7 +344,13 @@ export function ReaderTopControls({
       <Link to="/stories/mine" className={btn} aria-label={L('আমার পড়া', 'My reading')} title={L('আমার পড়া', 'My reading')}>
         <NotebookPen size={18} />
       </Link>
-      <button type="button" className={btn} onClick={onToggleFullscreen} aria-label={fullscreen ? L('ছোট পর্দা', 'Exit full screen') : L('পুরো পর্দা', 'Full screen')} title={fullscreen ? L('ছোট পর্দা', 'Exit full screen') : L('পুরো পর্দা', 'Full screen')}>
+      <button
+        type="button"
+        className={btn}
+        onClick={onToggleFullscreen}
+        aria-label={fullscreen ? L('ছোট পর্দা', 'Exit full screen') : L('পুরো পর্দা', 'Full screen')}
+        title={fullscreen ? L('ছোট পর্দা', 'Exit full screen') : L('পুরো পর্দা', 'Full screen')}
+      >
         {fullscreen ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
       </button>
     </div>
