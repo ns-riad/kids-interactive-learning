@@ -17,7 +17,7 @@ import { Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { TopBar } from '../components/TopBar'
 import { FlipBook, type FlipBookHandle, type FlipPage } from '../components/stories/reader/FlipBook'
 import { BackCover, BlankPage, CreditPage, FrontCover, ScanPage, TextPage } from '../components/stories/reader/StoryPages'
-import { ReaderTopControls, Toolbar } from '../components/stories/reader/Toolbar'
+import { Toolbar } from '../components/stories/reader/Toolbar'
 import { defaultOptions, ReaderContext, type Paper, type ReaderCtx, type Tool, type ToolOptions } from '../components/stories/reader/tools'
 import '../components/stories/reader/reader.css'
 import { storyById } from '../content/stories/shelf'
@@ -267,6 +267,7 @@ function Reader({ bookId, data }: { bookId: string; data: StoryData }) {
     setEditing(null)
   }, [])
   const onTurnStart = useCallback(() => {
+    lastTurnAt.current = Date.now()
     if (!isMuted()) playPageTurn()
   }, [])
   const go = (page: number) => flipRef.current?.go(page)
@@ -370,7 +371,9 @@ function Reader({ bookId, data }: { bookId: string; data: StoryData }) {
   const headings = textBook ? data.pages.flatMap((p, i) => (p.heading ? [{ page: i + 1, text: p.heading }] : [])) : []
   const nextPaper: Record<Paper, Paper> = { white: 'sepia', sepia: 'night', night: 'white' }
   const bookOuterW = fit.h > 40 ? Math.max(320, Math.round((twoPage ? fit.w * 2 : fit.w) + 16)) : undefined
-  const touchStart = useRef<{ x: number; y: number; idx: number } | null>(null)
+  const touchStart = useRef<{ x: number; y: number; idx: number; turnAt: number } | null>(null)
+  const lastTurnAt = useRef(0)
+  const [touchPeek, setTouchPeek] = useState<'left' | 'right' | null>(null)
   const dockToolbar = wide && !!ctx && zoom === 1 && stageSize.w >= (bookOuterW ?? 0) + 136
   const toolbarProps = {
     tool,
@@ -410,7 +413,6 @@ function Reader({ bookId, data }: { bookId: string; data: StoryData }) {
   return (
     <div ref={frame} className={`story-reader flex h-dvh flex-col overflow-hidden ${fs.mode === 'page' ? 'fixed inset-0 z-[90]' : ''}`} data-paper={prefs.paper}>
       {!fs.full && <TopBar title={pick(book.title)} backTo="/stories" />}
-      {!wide && ctx && <ReaderTopControls {...toolbarProps} />}
 
       {contents && (
         <div className="relative z-50 mx-auto w-[calc(100%-1rem)] max-w-6xl sm:w-[calc(100%-2rem)]" style={bookOuterW ? { maxWidth: bookOuterW } : undefined}>
@@ -445,15 +447,26 @@ function Reader({ bookId, data }: { bookId: string; data: StoryData }) {
           <div className="flex min-h-full min-w-full items-center justify-center p-2" style={zoom > 1 ? { width: 'max-content', height: 'max-content' } : undefined}>
             {ctx && fit.h > 40 && (
               <div
-                className="relative flex items-center justify-center px-3 sm:px-0"
+                className="relative flex items-center justify-center"
                 onPointerDown={(e) => {
                   if (e.pointerType === 'touch' && tool === 'read' && zoom === 1) {
-                    touchStart.current = { x: e.clientX, y: e.clientY, idx: flipRef.current?.index() ?? index }
+                    const rect = e.currentTarget.getBoundingClientRect()
+                    const relX = (e.clientX - rect.left) / Math.max(1, rect.width)
+                    if (relX <= 0.36 && index > 0) setTouchPeek('left')
+                    else if (relX >= 0.64 && index <= total) setTouchPeek('right')
+                    else setTouchPeek(null)
+                    touchStart.current = { x: e.clientX, y: e.clientY, idx: flipRef.current?.index() ?? index, turnAt: lastTurnAt.current }
                   } else {
+                    setTouchPeek(null)
                     touchStart.current = null
                   }
                 }}
+                onPointerCancel={() => {
+                  setTouchPeek(null)
+                  touchStart.current = null
+                }}
                 onPointerUp={(e) => {
+                  setTouchPeek(null)
                   const st = touchStart.current
                   touchStart.current = null
                   if (!st || tool !== 'read' || zoom !== 1) return
@@ -461,17 +474,14 @@ function Reader({ bookId, data }: { bookId: string; data: StoryData }) {
                   const dy = e.clientY - st.y
                   const rect = e.currentTarget.getBoundingClientRect()
                   const relX = (e.clientX - rect.left) / Math.max(1, rect.width)
-                  // Wait a tick so StPageFlip runs first; only flip if StPageFlip did not already turn a page.
-                  window.setTimeout(() => {
-                    if ((flipRef.current?.index() ?? index) !== st.idx) return
-                    if (Math.abs(dx) > 34 && Math.abs(dx) > Math.abs(dy) * 1.25) {
-                      if (dx < 0) flipRef.current?.next()
-                      else flipRef.current?.prev()
-                    } else if (Math.abs(dx) < 12 && Math.abs(dy) < 12) {
+                  // StPageFlip handles drags/swipes directly; only handle clean taps if StPageFlip didn't already flip.
+                  if (Math.abs(dx) < 12 && Math.abs(dy) < 12) {
+                    window.setTimeout(() => {
+                      if (lastTurnAt.current > st.turnAt || (flipRef.current?.index() ?? index) !== st.idx) return
                       if (relX <= 0.36) flipRef.current?.prev()
                       else if (relX >= 0.64) flipRef.current?.next()
-                    }
-                  }, 45)
+                    }, 30)
+                  }
                 }}
               >
                 {dockToolbar && (
@@ -492,19 +502,23 @@ function Reader({ bookId, data }: { bookId: string; data: StoryData }) {
                     onTurnStart={onTurnStart}
                   />
                 </ReaderContext.Provider>
-                {/* Mobile corner-curl hints so learners see interactive page corners without touching the screen edge. */}
+                {/* Mobile corner-curl hints that peel slightly when touching the left or right side of the book. */}
                 {!wide && tool === 'read' && zoom === 1 && (
                   <>
                     {index > 0 && (
                       <span
                         aria-hidden
-                        className="pointer-events-none absolute bottom-0 left-3 z-20 size-7 rounded-tr-xl bg-gradient-to-tr from-[#d9c9b2]/85 via-[#f7efe3]/85 to-transparent shadow-sm"
+                        className={`pointer-events-none absolute bottom-0 left-0 z-20 origin-bottom-left rounded-tr-2xl bg-gradient-to-tr from-[#d9c9b2]/90 via-[#f7efe3]/90 to-transparent shadow-sm transition-transform duration-150 ${
+                          touchPeek === 'left' ? 'size-12 scale-110' : 'size-6'
+                        }`}
                       />
                     )}
                     {index <= total && (
                       <span
                         aria-hidden
-                        className="pointer-events-none absolute right-3 bottom-0 z-20 size-7 rounded-tl-xl bg-gradient-to-tl from-[#d9c9b2]/85 via-[#f7efe3]/85 to-transparent shadow-sm"
+                        className={`pointer-events-none absolute right-0 bottom-0 z-20 origin-bottom-right rounded-tl-2xl bg-gradient-to-tl from-[#d9c9b2]/90 via-[#f7efe3]/90 to-transparent shadow-sm transition-transform duration-150 ${
+                          touchPeek === 'right' ? 'size-12 scale-110' : 'size-6'
+                        }`}
                       />
                     )}
                   </>
@@ -522,7 +536,7 @@ function Reader({ bookId, data }: { bookId: string; data: StoryData }) {
       >
         {!wide && ctx && (
           <div className="flex min-w-0 justify-center">
-            <Toolbar vertical={false} toolsOnly {...toolbarProps} />
+            <Toolbar vertical={false} {...toolbarProps} />
           </div>
         )}
         <PageSlider

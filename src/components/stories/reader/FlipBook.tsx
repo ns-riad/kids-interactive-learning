@@ -75,8 +75,9 @@ export const FlipBook = forwardRef<FlipBookHandle, Props>(function FlipBook({ pa
       flippingTime: 800,
       mobileScrollSupport: true,
       showPageCorners: drag.current,
+      disableFlipByClick: true,
       startPage: Math.min(startRef.current, pages.length - 1),
-      swipeDistance: 40,
+      swipeDistance: 28,
     })
     pf.loadFromHTML(items)
     pf.on('flip', (e) => {
