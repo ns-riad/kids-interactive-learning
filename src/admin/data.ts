@@ -323,6 +323,33 @@ export async function saveLocks(locks: Locks) {
   await setDoc(doc(db, 'site_settings', 'features'), { locks: clean, updatedAt: serverTimestamp() }, { merge: true })
 }
 
+export type StoryPinRecord = {
+  id: string
+  pin: string
+  label: string
+  hash: string
+  active: boolean
+  createdAt: number
+}
+
+/** Loads the admin-only plaintext Story Books PIN list from site_settings/story_pins. */
+export async function loadStoryPins(): Promise<StoryPinRecord[]> {
+  const s = await getDoc(doc(db, 'site_settings', 'story_pins'))
+  if (!s.exists()) return []
+  const raw = (s.data() as { pins?: unknown }).pins
+  return Array.isArray(raw) ? (raw as StoryPinRecord[]) : []
+}
+
+/** Saves the admin PIN list to site_settings/story_pins and publishes active hashes to site_settings/features. */
+export async function saveStoryPins(pins: StoryPinRecord[]): Promise<string[]> {
+  const hashes = Array.from(new Set(pins.filter((p) => p.active && p.hash).map((p) => p.hash)))
+  await Promise.all([
+    setDoc(doc(db, 'site_settings', 'story_pins'), { pins, updatedAt: serverTimestamp() }),
+    setDoc(doc(db, 'site_settings', 'features'), { storyPinHashes: hashes, updatedAt: serverTimestamp() }, { merge: true }),
+  ])
+  return hashes
+}
+
 // ---------- dates and sums ----------
 
 const DAY = 86_400_000

@@ -47,4 +47,25 @@ d('site switches rules', { timeout: 20000 }, () => {
     await assertSucceeds(setDoc(doc(grown('boss'), 'site_settings/features'), { science: true }))
     await assertFails(deleteDoc(doc(grown('boss'), 'site_settings/features')))
   })
+
+  it('stores story PIN hashes on features and keeps plaintext story_pins admin-only', async () => {
+    await assertSucceeds(
+      setDoc(
+        doc(grown('boss'), 'site_settings/features'),
+        { storyPinHashes: ['abc123'], updatedAt: serverTimestamp() },
+        { merge: true },
+      ),
+    )
+    await assertFails(setDoc(doc(grown('boss'), 'site_settings/features'), { storyPinHashes: 'abc123' }))
+    await assertSucceeds(
+      setDoc(doc(grown('boss'), 'site_settings/story_pins'), {
+        pins: [{ id: 'p1', pin: '1234', label: 'Family', hash: 'abc123', active: true, createdAt: 1 }],
+        updatedAt: serverTimestamp(),
+      }),
+    )
+    await assertSucceeds(getDoc(doc(grown('boss'), 'site_settings/story_pins')))
+    await assertFails(getDoc(doc(grown('mum'), 'site_settings/story_pins')))
+    await assertFails(getDoc(doc(nobody(), 'site_settings/story_pins')))
+    await assertFails(setDoc(doc(grown('mum'), 'site_settings/story_pins'), { pins: [] }))
+  })
 })

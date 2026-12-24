@@ -16,6 +16,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { TopBar } from '../components/TopBar'
 import { FlipBook, type FlipBookHandle, type FlipPage } from '../components/stories/reader/FlipBook'
+import { StoryPinGate } from '../components/stories/StoryPinGate'
 import { BackCover, BlankPage, CreditPage, FrontCover, ScanPage, TextPage } from '../components/stories/reader/StoryPages'
 import { Toolbar } from '../components/stories/reader/Toolbar'
 import { defaultOptions, ReaderContext, type Paper, type ReaderCtx, type Tool, type ToolOptions } from '../components/stories/reader/tools'
@@ -61,9 +62,17 @@ export default function StoryReader() {
   }, [id])
   if (!book || data === null) return <Navigate to="/stories" replace />
   if (book.format === 'link') return <Navigate to="/stories" replace />
-  if (data === undefined) return <ReaderLoading />
-  if (data.format === 'embed') return <EmbedReader title={book.title} data={data} />
-  return <Reader key={id} bookId={id} data={data} />
+  return (
+    <StoryPinGate>
+      {data === undefined ? (
+        <ReaderLoading />
+      ) : data.format === 'embed' ? (
+        <EmbedReader title={book.title} data={data} />
+      ) : (
+        <Reader key={id} bookId={id} data={data} />
+      )}
+    </StoryPinGate>
+  )
 }
 
 function ReaderLoading() {

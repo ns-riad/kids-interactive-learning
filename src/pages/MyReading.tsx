@@ -10,6 +10,7 @@ import { Link } from 'react-router-dom'
 import { Emoji } from '../components/Emoji'
 import { Page } from '../components/Page'
 import { StoryCover } from '../components/stories/StoryCover'
+import { StoryPinGate } from '../components/stories/StoryPinGate'
 import { storyById, storyCategories, type StoryBook } from '../content/stories/shelf'
 import { useT } from '../i18n/useT'
 import { useProgress } from '../lib/progress/ProgressContext'
@@ -98,7 +99,8 @@ export default function MyReading() {
   const open = (book: StoryBook, page: number) => `/stories/${book.id}?page=${page}`
 
   return (
-    <Page title={L('আমার পড়া', 'My reading')} backTo="/stories">
+    <StoryPinGate>
+      <Page title={L('আমার পড়া', 'My reading')} backTo="/stories">
       <div role="tablist" className="drop-nav mt-3 grid grid-cols-2 gap-1 rounded-[1.6rem] bg-white p-1 shadow sm:grid-cols-4 print:hidden">
         {tabs.map(({ id, icon: Icon, label, n }) => (
           <button
@@ -213,6 +215,7 @@ export default function MyReading() {
         </>
       )}
     </Page>
+    </StoryPinGate>
   )
 }
 

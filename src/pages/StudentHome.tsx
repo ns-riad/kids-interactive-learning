@@ -1,4 +1,4 @@
-import { Blocks, BookOpen, ChevronDown, Flame, GraduationCap, Lock, RotateCcw, Star, Zap } from 'lucide-react'
+import { Blocks, BookOpen, ChevronDown, Flame, GraduationCap, KeyRound, Lock, RotateCcw, Star, Zap } from 'lucide-react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, Navigate } from 'react-router-dom'
@@ -21,7 +21,7 @@ import { moduleProgress } from '../lib/preschool'
 import { useKid, useProgress } from '../lib/progress/ProgressContext'
 import { totalStars } from '../lib/progress/ProgressStore'
 import { currentStreak, dueIds } from '../lib/srs'
-import { useLocks } from '../lib/site/features'
+import { useLocks, useStoryAccess } from '../lib/site/features'
 
 const MotionLink = motion.create(Link)
 
@@ -176,6 +176,7 @@ function HomeTiles() {
   const { L } = useT()
   const reduce = useReducedMotion()
   const { isLocked } = useLocks()
+  const storyAccess = useStoryAccess()
   const creativeLocked = isLocked('creative')
   const scienceLocked = isLocked('science')
   return (
@@ -235,7 +236,11 @@ function HomeTiles() {
         )}
       </MotionLink>
       {TILES.map((tile) => {
-        const locked = 'lockKey' in tile && isLocked(tile.lockKey)
+        const isStoryTile = 'lockKey' in tile && tile.lockKey === 'stories'
+        const rawTileLocked = 'lockKey' in tile && isLocked(tile.lockKey)
+        const canUnlockWithPin = isStoryTile && storyAccess.locked && storyAccess.hasPins
+        const locked = rawTileLocked && !canUnlockWithPin
+        const badgePin = canUnlockWithPin
         return (
           <MotionLink
             key={tile.to}
@@ -246,7 +251,13 @@ function HomeTiles() {
             aria-disabled={locked || undefined}
             whileHover={reduce || locked ? undefined : { y: -4, scale: 1.04 }}
             whileTap={locked ? undefined : { scale: 0.96 }}
-            aria-label={locked ? `${L(tile.bn, tile.en)}: ${L('শীঘ্রই খুলবে', 'Opening soon')}` : undefined}
+            aria-label={
+              badgePin
+                ? `${L(tile.bn, tile.en)}: ${L('পিন দিয়ে খুলুন', 'Unlock with PIN')}`
+                : locked
+                  ? `${L(tile.bn, tile.en)}: ${L('শীঘ্রই খুলবে', 'Opening soon')}`
+                  : undefined
+            }
             className={`home-tile relative flex flex-col items-center overflow-hidden rounded-3xl bg-white text-center shadow-[0_6px_0_rgba(0,0,0,0.08)] sm:rounded-[1.75rem] ${locked ? 'cursor-not-allowed bg-white/75' : ''}`}
           >
             <span className="flex min-h-0 w-full flex-1 items-center justify-center px-2 pt-1.5 pb-1">
@@ -266,9 +277,12 @@ function HomeTiles() {
             <span className={`home-tile-label line-clamp-1 w-full shrink-0 px-1.5 py-1 font-extrabold sm:py-1.5 ${tile.accent} ${locked ? 'opacity-60' : ''}`}>
               {L(tile.bn, tile.en)}
             </span>
-            {locked && (
-              <span className="absolute top-2 right-2 z-10 flex size-6 items-center justify-center rounded-full bg-ink/80 text-white shadow-sm" title={L('শীঘ্রই খুলবে', 'Opening soon')}>
-                <Lock size={13} strokeWidth={2.5} />
+            {(locked || badgePin) && (
+              <span
+                className={`absolute top-2 right-2 z-10 flex size-6 items-center justify-center rounded-full text-white shadow-sm ${badgePin ? 'bg-[#9d2b55]' : 'bg-ink/80'}`}
+                title={badgePin ? L('পিন দিয়ে খুলুন', 'Unlock with PIN') : L('শীঘ্রই খুলবে', 'Opening soon')}
+              >
+                {badgePin ? <KeyRound size={12} strokeWidth={2.5} /> : <Lock size={13} strokeWidth={2.5} />}
               </span>
             )}
           </MotionLink>

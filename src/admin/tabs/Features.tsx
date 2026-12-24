@@ -2,25 +2,31 @@ import { useEffect, useMemo, useState } from 'react'
 import {
   Award,
   BookOpen,
+  Check,
   ChevronDown,
   ChevronRight,
   ClipboardList,
+  Copy,
   FlaskConical,
+  KeyRound,
   Library,
   Gamepad2,
   HelpCircle,
   Lock,
   Palette,
+  Plus,
   Radio,
+  RefreshCw,
   Search,
+  Trash2,
   Trophy,
   Unlock,
 } from 'lucide-react'
-import { loadFeatures, saveFeature, saveLocks } from '../data'
+import { loadFeatures, loadStoryPins, saveFeature, saveLocks, saveStoryPins, type StoryPinRecord } from '../data'
 import { modules } from '../../content/activities'
 import { books, lessonsOf } from '../../content/curriculum'
 import { classNos, classTitle, subjectStyle } from '../../content/curriculum/subjects'
-import { isPathLocked, setFeatures, setLocks, type Locks } from '../../lib/site/features'
+import { hashStoryPin, isPathLocked, setFeatures, setLocks, setStoryPinHashes, type Locks } from '../../lib/site/features'
 import { ACTIVE_BANDS, BANDS, PER_BAND } from '../../thinking/bands'
 import { GAMES } from '../../thinking/ladder'
 
@@ -186,6 +192,11 @@ export default function FeaturesTab() {
   const allBranchKeys = useMemo(() => collectBranchKeys(tree), [tree])
 
   const [locks, setLocalLocks] = useState<Locks>({})
+  const [storyPins, setLocalStoryPins] = useState<StoryPinRecord[]>([])
+  const [newPin, setNewPin] = useState('')
+  const [newPinLabel, setNewPinLabel] = useState('')
+  const [pinBusy, setPinBusy] = useState(false)
+  const [copiedId, setCopiedId] = useState<string | null>(null)
   const [expanded, setExpanded] = useState<Record<string, boolean>>({})
   const [query, setQuery] = useState('')
   const [loading, setLoading] = useState(true)
@@ -193,13 +204,15 @@ export default function FeaturesTab() {
   const [err, setErr] = useState('')
 
   useEffect(() => {
-    loadFeatures()
-      .then((d) => {
+    Promise.all([loadFeatures(), loadStoryPins()])
+      .then(([d, pins]) => {
         const merged: Locks = { ...(d.locks ?? {}) }
         if (d.science === false) merged.science = true
         setLocalLocks(merged)
         setLocks(merged)
         setFeatures({ science: !merged.science })
+        setLocalStoryPins(pins)
+        setStoryPinHashes(pins.filter((p) => p.active && p.hash).map((p) => p.hash))
       })
       .catch((e) => setErr(String(e)))
       .finally(() => setLoading(false))
@@ -262,6 +275,65 @@ export default function FeaturesTab() {
   }
 
   const lockedCount = Object.values(locks).filter(Boolean).length
+  const activePinsCount = storyPins.filter((p) => p.active).length
+
+  const generatePin = () => {
+    const num = Math.floor(100000 + Math.random() * 900000)
+    setNewPin(String(num))
+  }
+
+  const persistPins = async (next: StoryPinRecord[]) => {
+    setErr('')
+    setPinBusy(true)
+    try {
+      const hashes = await saveStoryPins(next)
+      setLocalStoryPins(next)
+      setStoryPinHashes(hashes)
+    } catch (e) {
+      setErr(String(e))
+    } finally {
+      setPinBusy(false)
+    }
+  }
+
+  const addStoryPin = async (e: React.FormEvent) => {
+    e.preventDefault()
+    const clean = newPin.trim()
+    if (clean.length < 4) {
+      setErr('PIN must be at least 4 characters.')
+      return
+    }
+    if (storyPins.some((p) => p.pin === clean)) {
+      setErr('That PIN already exists.')
+      return
+    }
+    const hash = await hashStoryPin(clean)
+    const rec: StoryPinRecord = {
+      id: `pin_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
+      pin: clean,
+      label: newPinLabel.trim() || 'Guest reader',
+      hash,
+      active: true,
+      createdAt: Date.now(),
+    }
+    await persistPins([rec, ...storyPins])
+    setNewPin('')
+    setNewPinLabel('')
+  }
+
+  const toggleStoryPin = async (id: string) => {
+    await persistPins(storyPins.map((p) => (p.id === id ? { ...p, active: !p.active } : p)))
+  }
+
+  const removeStoryPin = async (id: string) => {
+    await persistPins(storyPins.filter((p) => p.id !== id))
+  }
+
+  const copyPin = (id: string, pin: string) => {
+    void navigator.clipboard?.writeText(pin)
+    setCopiedId(id)
+    setTimeout(() => setCopiedId((cur) => (cur === id ? null : cur)), 1500)
+  }
 
   const renderNode = (node: TreeNode, depth: number) => {
     const hasChildren = !!(node.children && node.children.length > 0)
@@ -412,6 +484,112 @@ export default function FeaturesTab() {
       </div>
 
       {err && <div className="rounded-2xl bg-berry/10 px-4 py-3 text-sm font-bold text-berry">{err}</div>}
+
+      <div className="rounded-3xl bg-white p-5 shadow-sm">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex items-start gap-3">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-[#9d2b55]/10 text-[#9d2b55]">
+              <KeyRound size={20} />
+            </span>
+            <div>
+              <h3 className="text-base font-extrabold text-ink">Story books access PINs</h3>
+              <p className="mt-0.5 text-xs text-ink/70">
+                When Story books is locked, anyone with an active PIN below can unlock and read Story books without admin sign-in.
+                {!locks.stories && ' (Currently Story books is open to everyone.)'}
+              </p>
+            </div>
+          </div>
+          <span className={`rounded-full px-3 py-1 text-xs font-bold ${activePinsCount > 0 ? 'bg-leaf/15 text-leaf-deep' : 'bg-ink/10 text-ink/60'}`}>
+            {activePinsCount === 0 ? 'No active PINs' : `${activePinsCount} active PIN${activePinsCount === 1 ? '' : 's'}`}
+          </span>
+        </div>
+
+        <form onSubmit={addStoryPin} className="mt-4 flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-1.5">
+            <input
+              type="text"
+              value={newPin}
+              onChange={(e) => setNewPin(e.target.value)}
+              maxLength={12}
+              placeholder="PIN (4-12 chars)"
+              aria-label="Story books PIN"
+              className="w-36 rounded-full border border-ink/15 bg-cream/40 px-3.5 py-2 font-mono text-sm font-bold focus:border-tiger focus:bg-white focus:outline-none"
+            />
+            <button
+              type="button"
+              onClick={generatePin}
+              title="Generate 6-digit PIN"
+              className="inline-flex items-center gap-1 rounded-full border border-ink/15 bg-white px-3 py-2 text-xs font-bold text-ink/75 hover:bg-cream"
+            >
+              <RefreshCw size={13} />
+              Generate
+            </button>
+          </div>
+          <input
+            type="text"
+            value={newPinLabel}
+            onChange={(e) => setNewPinLabel(e.target.value)}
+            maxLength={40}
+            placeholder="Label (e.g. Family, Class 5)"
+            aria-label="PIN label"
+            className="min-w-[180px] flex-1 rounded-full border border-ink/15 bg-cream/40 px-3.5 py-2 text-sm font-medium focus:border-tiger focus:bg-white focus:outline-none"
+          />
+          <button
+            type="submit"
+            disabled={pinBusy || loading || newPin.trim().length < 4}
+            className="inline-flex items-center gap-1.5 rounded-full bg-tiger px-4 py-2 text-sm font-extrabold text-white shadow-sm hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <Plus size={16} />
+            Add PIN
+          </button>
+        </form>
+
+        {storyPins.length > 0 && (
+          <div className="mt-4 divide-y divide-ink/10 overflow-hidden rounded-2xl border border-ink/10">
+            {storyPins.map((p) => (
+              <div key={p.id} className="flex flex-wrap items-center justify-between gap-2 bg-cream/20 px-3.5 py-2.5">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <span className={`rounded-lg px-2.5 py-1 font-mono text-sm font-extrabold tracking-wider ${p.active ? 'bg-white text-ink shadow-xs' : 'bg-ink/10 text-ink/45 line-through'}`}>
+                    {p.pin}
+                  </span>
+                  <span className="truncate text-sm font-semibold text-ink/80">{p.label}</span>
+                  {!p.active && <span className="rounded-full bg-ink/10 px-2 py-0.5 text-[11px] font-bold text-ink/55">Paused</span>}
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => copyPin(p.id, p.pin)}
+                    className="inline-flex items-center gap-1 rounded-full border border-ink/15 bg-white px-2.5 py-1 text-xs font-bold text-ink/75 hover:bg-cream"
+                  >
+                    {copiedId === p.id ? <Check size={13} className="text-leaf-deep" /> : <Copy size={13} />}
+                    {copiedId === p.id ? 'Copied' : 'Copy'}
+                  </button>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={p.active}
+                    aria-label={`Toggle PIN ${p.label}`}
+                    disabled={pinBusy}
+                    onClick={() => toggleStoryPin(p.id)}
+                    className={`relative inline-flex h-6 w-10 shrink-0 items-center rounded-full transition-colors ${p.active ? 'bg-leaf' : 'bg-ink/20'}`}
+                  >
+                    <span className={`inline-block size-4 transform rounded-full bg-white shadow transition-transform ${p.active ? 'translate-x-5' : 'translate-x-1'}`} />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={pinBusy}
+                    onClick={() => removeStoryPin(p.id)}
+                    aria-label={`Delete PIN ${p.label}`}
+                    className="flex size-7 items-center justify-center rounded-full text-ink/45 hover:bg-berry/10 hover:text-berry"
+                  >
+                    <Trash2 size={14} />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
 
       <div className="overflow-hidden rounded-3xl bg-white shadow-sm">
         {loading ? (

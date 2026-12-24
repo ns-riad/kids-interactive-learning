@@ -4,6 +4,7 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Page } from '../components/Page'
 import { StoryCover, StorySpine } from '../components/stories/StoryCover'
+import { StoryPinGate } from '../components/stories/StoryPinGate'
 import { classNos, classTitle } from '../content/curriculum/subjects'
 import type { ClassNo } from '../content/curriculum/types'
 import { booksFor, shelfCategories, storyBooks, storyCategories, type StoryBook, type StoryCategory } from '../content/stories/shelf'
@@ -40,7 +41,8 @@ export function Stories() {
   const order = [own, ...classNos.filter((c) => c !== own)]
 
   return (
-    <Page title={L('গল্পসল্প', 'Story books')} backTo="/">
+    <StoryPinGate>
+      <Page title={L('গল্পসল্প', 'Story books')} backTo="/">
       <div className="mx-auto max-w-5xl px-3 sm:px-4">
         <Intro />
         <div className="mt-4 flex flex-col gap-3">
@@ -57,6 +59,7 @@ export function Stories() {
       </div>
       <BookPreviewModal book={selectedBook} onClose={() => setSelectedBook(null)} />
     </Page>
+    </StoryPinGate>
   )
 }
 
