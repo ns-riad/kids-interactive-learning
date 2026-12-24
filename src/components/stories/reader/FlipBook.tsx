@@ -108,32 +108,58 @@ export const FlipBook = forwardRef<FlipBookHandle, Props>(function FlipBook({ pa
     pf.getSettings().showPageCorners = dragToFlip
   }, [dragToFlip, els])
 
-  const [backCurl, setBackCurl] = useState<{ pct: number; anim: boolean } | null>(null)
-  const backTimer = useRef<number | null>(null)
+  type FlipCtl = { fold: (p: { x: number; y: number }) => void; stopMove: () => void }
+  const flipCtl = () => (flip.current as unknown as { getFlipController?: () => FlipCtl } | null)?.getFlipController?.()
+
+  /** Moves a fold to x over a short time, then lets page-flip settle it (finish the turn, or lay the page flat). */
+  const foldTo = (from: { x: number; y: number }, toX: number, ms = 180) => {
+    const ctl = flipCtl()
+    if (!ctl) return
+    const t0 = performance.now()
+    const step = (now: number) => {
+      const k = Math.min(1, (now - t0) / ms)
+      const e = 1 - (1 - k) * (1 - k)
+      ctl.fold({ x: from.x + (toX - from.x) * e, y: from.y })
+      if (k < 1) requestAnimationFrame(step)
+      else ctl.stopMove()
+    }
+    requestAnimationFrame(step)
+  }
+
+  /**
+   * Going back on one page, as in a real book: the previous page is opened at once, lying turned over to the left,
+   * and is then pulled back across (page-flip's forward curl run backwards). So going back looks exactly like
+   * going forward, mirrored. Returns the fold's start, or null on the first page.
+   */
+  const openBackFold = (y: number): { x: number; y: number } | null => {
+    const pf = flip.current
+    const w = host.current?.getBoundingClientRect().width ?? pageW
+    if (!pf) return null
+    const cur = pf.getCurrentPageIndex()
+    if (cur <= 0) return null
+    pf.turnToPage(cur - 1)
+    setIndex(cur - 1)
+    cb.current.onFlip(cur - 1)
+    const ctl = flipCtl()
+    ctl?.fold({ x: w - 12, y }) // starts a forward fold of the page now open
+    const p = { x: -w * 0.15, y }
+    ctl?.fold(p)
+    return p
+  }
 
   const runBackCurl = () => {
     const pf = flip.current
-    if (!pf) return
-    const cur = pf.getCurrentPageIndex()
-    if (cur <= 0) return
+    if (!pf || pf.getCurrentPageIndex() <= 0) return
     if (twoPage) {
-      pf.flipPrev('top')
+      pf.flipPrev('bottom')
       return
     }
-    if (backTimer.current) window.clearTimeout(backTimer.current)
+    const h = host.current?.getBoundingClientRect().height ?? pageH
+    const w = host.current?.getBoundingClientRect().width ?? pageW
+    const p = openBackFold(h - 16)
+    if (!p) return
     cb.current.onTurnStart()
-    setBackCurl((b) => b ?? { pct: 6, anim: false })
-    requestAnimationFrame(() => {
-      setBackCurl({ pct: 100, anim: true })
-    })
-    backTimer.current = window.setTimeout(() => {
-      const target = Math.max(0, cur - 1)
-      pf.turnToPage(target)
-      setIndex(target)
-      cb.current.onFlip(target)
-      setBackCurl(null)
-      backTimer.current = null
-    }, 260)
+    foldTo(p, w + 4, 520)
   }
 
   useImperativeHandle(
@@ -158,14 +184,13 @@ export const FlipBook = forwardRef<FlipBookHandle, Props>(function FlipBook({ pa
     [pages.length, index, twoPage],
   )
 
-  const touch = useRef<{ x0: number; y0: number; lastDx: number; localX: number; mode: 'pending' | 'folding' | 'scroll'; dir?: 'next' | 'prev'; rect: DOMRect } | null>(null)
-  type FlipCtl = { fold: (p: { x: number; y: number }) => void; stopMove: () => void }
-  const flipCtl = () => (flip.current as unknown as { getFlipController?: () => FlipCtl } | null)?.getFlipController?.()
-
+  const touch = useRef<{ x0: number; y0: number; lastDx: number; localX: number; localY: number; mode: 'pending' | 'folding' | 'scroll'; dir?: 'next' | 'prev'; back?: boolean; rect: DOMRect } | null>(
+    null,
+  )
   return (
     <div
       ref={host}
-      className={`story-book relative mx-auto select-none ${dragToFlip ? '' : 'story-book--still'}`}
+      className={`story-book relative mx-auto select-none ${twoPage ? '' : 'story-book--one'} ${dragToFlip ? '' : 'story-book--still'}`}
       style={{ width: Math.round(twoPage ? pageW * 2 : pageW), height: Math.round(pageH) }}
       onTouchStartCapture={(e) => {
         if (!dragToFlip || e.touches.length !== 1 || !host.current) {
@@ -174,7 +199,7 @@ export const FlipBook = forwardRef<FlipBookHandle, Props>(function FlipBook({ pa
         }
         const t = e.touches[0]
         const rect = host.current.getBoundingClientRect()
-        touch.current = { x0: t.clientX, y0: t.clientY, lastDx: 0, localX: rect.width, mode: 'pending', rect }
+        touch.current = { x0: t.clientX, y0: t.clientY, lastDx: 0, localX: rect.width, localY: rect.height / 2, mode: 'pending', rect }
       }}
       onTouchMoveCapture={(e) => {
         const st = touch.current
@@ -191,23 +216,25 @@ export const FlipBook = forwardRef<FlipBookHandle, Props>(function FlipBook({ pa
           if (Math.abs(dx) > 8 && Math.abs(dx) >= Math.abs(dy)) {
             st.mode = 'folding'
             st.dir = dx < 0 ? 'next' : 'prev'
+            if (st.dir === 'prev' && !twoPage) {
+              // One page: open the previous page folded over to the left, then unfold it with the finger.
+              const y = Math.min(st.rect.height - 16, Math.max(16, t.clientY - st.rect.top))
+              if (!openBackFold(y)) {
+                st.mode = 'scroll'
+                return
+              }
+              st.back = true
+            }
           }
         }
         if (st.mode === 'folding') {
           e.stopPropagation()
           const r = st.rect
-          if (st.dir === 'prev' && !twoPage) {
-            const cur = flip.current?.getCurrentPageIndex() ?? index
-            if (cur > 0) {
-              const pct = Math.min(100, Math.max(4, (dx / (r.width * 0.6)) * 100))
-              setBackCurl({ pct, anim: false })
-            }
-            return
-          }
           const dist = Math.abs(dx) * 1.9
-          const localX = st.dir === 'next' ? Math.max(8, r.width - 12 - dist) : Math.min(r.width - 8, 12 + dist)
+          const localX = st.back ? Math.min(r.width - 8, -r.width * 0.15 + dist) : st.dir === 'next' ? Math.max(8, r.width - 12 - dist) : Math.min(r.width - 8, 12 + dist)
           const localY = Math.min(r.height - 16, Math.max(16, t.clientY - r.top))
           st.localX = localX
+          st.localY = localY
           flipCtl()?.fold({ x: localX, y: localY })
         }
       }}
@@ -217,19 +244,13 @@ export const FlipBook = forwardRef<FlipBookHandle, Props>(function FlipBook({ pa
         if (!st || !dragToFlip) return
         if (st.mode === 'folding') {
           e.stopPropagation()
-          if (st.dir === 'prev' && !twoPage) {
-            if (st.lastDx >= 32) {
-              runBackCurl()
-            } else {
-              setBackCurl({ pct: 0, anim: true })
-              window.setTimeout(() => setBackCurl(null), 220)
-            }
-            return
-          }
-          flipCtl()?.stopMove()
-          if (st.dir === 'next' && Math.abs(st.lastDx) >= 32 && st.localX > st.rect.width * 0.45) {
-            flip.current?.flipNext('bottom')
-          }
+          const decisive = st.dir === 'next' ? st.lastDx <= -32 : st.lastDx >= 32
+          const w = st.rect.width
+          const from = { x: st.localX, y: st.localY }
+          if (st.back)
+            foldTo(from, decisive ? w + 4 : -w * 0.2) // lay the page flat, or let it fall back
+          else if (decisive) foldTo(from, st.dir === 'next' ? -w * 0.2 : w * 1.2)
+          else flipCtl()?.stopMove()
         } else if (st.mode === 'pending') {
           const relX = (st.x0 - st.rect.left) / Math.max(1, st.rect.width)
           if (relX <= 0.36) {
@@ -244,28 +265,15 @@ export const FlipBook = forwardRef<FlipBookHandle, Props>(function FlipBook({ pa
         }
       }}
       onTouchCancelCapture={() => {
-        if (touch.current?.mode === 'folding') {
-          if (touch.current.dir === 'prev' && !twoPage) setBackCurl(null)
+        const st = touch.current
+        if (st?.mode === 'folding') {
+          if (st.back) foldTo({ x: st.localX, y: st.localY }, -st.rect.width * 0.2)
           else flipCtl()?.stopMove()
         }
         touch.current = null
       }}
     >
       {els.map((el, i) => (Math.abs(i - index) <= near ? createPortal(<>{pages[i]?.render()}</>, el, pages[i]?.key) : null))}
-      {backCurl && !twoPage && index > 0 && (
-        <div
-          className={`pointer-events-none absolute inset-y-0 left-0 z-30 overflow-hidden shadow-[10px_0_24px_rgba(30,15,5,0.45)] ${
-            backCurl.anim ? 'transition-[width] duration-250 ease-out' : ''
-          }`}
-          style={{ width: `${backCurl.pct}%` }}
-          aria-hidden
-        >
-          <div className="h-full" style={{ width: Math.round(pageW) }}>
-            {pages[index - 1]?.render()}
-          </div>
-          <div className="pointer-events-none absolute inset-y-0 right-0 w-5 bg-gradient-to-l from-black/25 via-white/30 to-transparent" />
-        </div>
-      )}
     </div>
   )
 })

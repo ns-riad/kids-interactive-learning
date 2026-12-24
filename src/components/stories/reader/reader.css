@@ -55,6 +55,10 @@
 .story-book {
   filter: drop-shadow(0 18px 22px rgba(60, 35, 12, 0.28)) drop-shadow(0 3px 4px rgba(60, 35, 12, 0.22));
 }
+/* One page: a page turning back swings in around the far corner; keep it inside the book's edges. */
+.story-book--one .stf__block {
+  overflow: hidden;
+}
 .story-book--still .stf__block {
   cursor: default;
 }
