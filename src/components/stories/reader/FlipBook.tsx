@@ -34,6 +34,12 @@ type Props = {
   near?: number
 }
 
+/** Makes page-flip forget the finger it is tracking, so it neither swipes nor folds a corner from it. */
+function forgetTouch(pf: PageFlip | null) {
+  const ui = (pf as unknown as { ui?: { touchPoint: unknown } } | null)?.ui
+  if (ui) ui.touchPoint = null
+}
+
 export const FlipBook = forwardRef<FlipBookHandle, Props>(function FlipBook({ pages, pageW, pageH, twoPage, start, dragToFlip, onFlip, onTurnStart, near = 3 }, ref) {
   const host = useRef<HTMLDivElement>(null)
   const flip = useRef<PageFlip | null>(null)
@@ -193,6 +199,7 @@ export const FlipBook = forwardRef<FlipBookHandle, Props>(function FlipBook({ pa
     [pages.length, index, twoPage],
   )
 
+  const pinching = useRef(false)
   const touch = useRef<{ x0: number; y0: number; lastDx: number; localX: number; localY: number; mode: 'pending' | 'folding' | 'scroll'; dir?: 'next' | 'prev'; back?: boolean; rect: DOMRect } | null>(
     null,
   )
@@ -202,6 +209,20 @@ export const FlipBook = forwardRef<FlipBookHandle, Props>(function FlipBook({ pa
       className={`story-book relative mx-auto select-none ${twoPage ? '' : 'story-book--one'} ${dragToFlip ? '' : 'story-book--still'} ${pinched ? 'story-book--pinched' : ''}`}
       style={{ width: Math.round(twoPage ? pageW * 2 : pageW), height: Math.round(pageH) }}
       onTouchStartCapture={(e) => {
+        if (e.touches.length > 1 || pinching.current) {
+          // A second finger: this is a pinch, for the browser to zoom. page-flip would take the moving fingers for a
+          // page drag and cancel the touch, which stops the zoom, so it is kept out until every finger is lifted.
+          pinching.current = true
+          const st = touch.current
+          touch.current = null
+          if (st?.mode === 'folding') {
+            if (st.back) foldTo({ x: st.localX, y: st.localY }, -st.rect.width * 0.2)
+            else flipCtl()?.stopMove()
+          }
+          forgetTouch(flip.current)
+          e.stopPropagation()
+          return
+        }
         if (!dragToFlip || e.touches.length !== 1 || !host.current) {
           touch.current = null
           return
@@ -218,6 +239,10 @@ export const FlipBook = forwardRef<FlipBookHandle, Props>(function FlipBook({ pa
         touch.current = { x0: t.clientX, y0: t.clientY, lastDx: 0, localX: rect.width, localY: rect.height / 2, mode: 'pending', rect }
       }}
       onTouchMoveCapture={(e) => {
+        if (pinching.current) {
+          e.stopPropagation()
+          return
+        }
         const st = touch.current
         if (!st || !dragToFlip || e.touches.length !== 1) return
         const t = e.touches[0]
@@ -255,6 +280,11 @@ export const FlipBook = forwardRef<FlipBookHandle, Props>(function FlipBook({ pa
         }
       }}
       onTouchEndCapture={(e) => {
+        if (pinching.current) {
+          e.stopPropagation()
+          if (e.touches.length === 0) pinching.current = false
+          return
+        }
         const st = touch.current
         touch.current = null
         if (!st || !dragToFlip) return
@@ -283,7 +313,12 @@ export const FlipBook = forwardRef<FlipBookHandle, Props>(function FlipBook({ pa
           }
         }
       }}
-      onTouchCancelCapture={() => {
+      onTouchCancelCapture={(e) => {
+        if (pinching.current) {
+          e.stopPropagation()
+          if (e.touches.length === 0) pinching.current = false
+          return
+        }
         const st = touch.current
         if (st?.mode === 'folding') {
           if (st.back) foldTo({ x: st.localX, y: st.localY }, -st.rect.width * 0.2)

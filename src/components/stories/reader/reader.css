@@ -9,6 +9,7 @@
   box-sizing: border-box;
   transform: translateZ(0);
   /* Up and down scroll the page and two fingers pinch it, as on any website; sideways drags turn the page. */
+  touch-action: manipulation; /* Safari on iPhone, which does not know pinch-zoom here */
   touch-action: pan-y pinch-zoom;
 }
 /* Pinched in: one finger moves around the zoomed page in every direction. */
