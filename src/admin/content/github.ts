@@ -32,16 +32,22 @@ export async function gh<T = unknown>(path: string, init: RequestInit & { raw?: 
   const token = getToken()
   if (!token) throw new GitHubError('No GitHub token', 401)
   const url = /^\/(repos|user)/.test(path) ? `https://api.github.com${path}` : `https://api.github.com/repos/${getRepo()}${path}`
-  const res = await fetch(url, {
-    ...init,
-    headers: {
-      Accept: init.raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json',
-      Authorization: `Bearer ${token}`,
-      'X-GitHub-Api-Version': '2022-11-28',
-      ...(init.body ? { 'Content-Type': 'application/json' } : {}),
-      ...init.headers,
-    },
-  })
+  let res: Response
+  try {
+    res = await fetch(url, {
+      ...init,
+      headers: {
+        Accept: init.raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json',
+        Authorization: `Bearer ${token}`,
+        'X-GitHub-Api-Version': '2022-11-28',
+        ...(init.body ? { 'Content-Type': 'application/json' } : {}),
+        ...init.headers,
+      },
+    })
+  } catch (e) {
+    const detail = e instanceof Error ? e.message : String(e)
+    throw new GitHubError(`Network error reaching GitHub (${detail}). Check your connection, GitHub token, or upload size.`, 0)
+  }
   if (!res.ok) {
     let msg = `${res.status} ${res.statusText}`
     try {

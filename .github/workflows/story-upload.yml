@@ -105,7 +105,19 @@ jobs:
         run: |
           mkdir -p /tmp/story-upload
           git fetch origin "$SOURCE"
-          git show "origin/${SOURCE}:source.pdf" > /tmp/story-upload/source.pdf
+          if git cat-file -e "origin/${SOURCE}:source.pdf" 2>/dev/null; then
+            git show "origin/${SOURCE}:source.pdf" > /tmp/story-upload/source.pdf
+          else
+            PARTS=$(git ls-tree --name-only "origin/${SOURCE}" | grep -E '^source\.pdf\.part[0-9]+$' | sort)
+            if [ -z "$PARTS" ]; then
+              echo "::error title=Upload failed::Neither source.pdf nor source.pdf.part* was found on ${SOURCE}."
+              exit 1
+            fi
+            : > /tmp/story-upload/source.pdf
+            for p in $PARTS; do
+              git show "origin/${SOURCE}:${p}" >> /tmp/story-upload/source.pdf
+            done
+          fi
           if [ -n "$COVER_EXT" ]; then
             git show "origin/${SOURCE}:cover.${COVER_EXT}" > "/tmp/story-upload/cover.${COVER_EXT}"
           fi

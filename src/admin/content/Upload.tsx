@@ -18,6 +18,7 @@ import { CLASSES, bookIdOf, guessFromFileName, newRequestId, stageOf, subjectsOf
 import { Btn, Card, ErrorNote, Stepper } from './ui'
 
 const MAX_MB = 95
+const STORY_CHUNK_BYTES = 20 * 1024 * 1024
 
 export default function Upload() {
   const { L } = useT()
@@ -98,7 +99,17 @@ function StoryUpload() {
     setError(null)
     setJob({ request, bookId, stage: 'upload', failed: false, run: null })
     try {
-      const changes: Parameters<typeof commitFiles>[1] = [{ path: 'source.pdf', sha: await uploadBlob(file) }]
+      const changes: Parameters<typeof commitFiles>[1] = []
+      if (file.size <= STORY_CHUNK_BYTES) {
+        changes.push({ path: 'source.pdf', sha: await uploadBlob(file) })
+      } else {
+        const totalParts = Math.ceil(file.size / STORY_CHUNK_BYTES)
+        for (let i = 0; i < totalParts; i++) {
+          const chunk = file.slice(i * STORY_CHUNK_BYTES, Math.min(file.size, (i + 1) * STORY_CHUNK_BYTES))
+          const partName = `source.pdf.part${String(i).padStart(2, '0')}`
+          changes.push({ path: partName, sha: await uploadBlob(chunk) })
+        }
+      }
       let coverExt = ''
       if (cover) {
         const ext = (cover.name.split('.').pop() || 'jpg').toLowerCase()
