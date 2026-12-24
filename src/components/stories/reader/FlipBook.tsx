@@ -108,11 +108,39 @@ export const FlipBook = forwardRef<FlipBookHandle, Props>(function FlipBook({ pa
     pf.getSettings().showPageCorners = dragToFlip
   }, [dragToFlip, els])
 
+  const [backCurl, setBackCurl] = useState<{ pct: number; anim: boolean } | null>(null)
+  const backTimer = useRef<number | null>(null)
+
+  const runBackCurl = () => {
+    const pf = flip.current
+    if (!pf) return
+    const cur = pf.getCurrentPageIndex()
+    if (cur <= 0) return
+    if (twoPage) {
+      pf.flipPrev('top')
+      return
+    }
+    if (backTimer.current) window.clearTimeout(backTimer.current)
+    cb.current.onTurnStart()
+    setBackCurl((b) => b ?? { pct: 6, anim: false })
+    requestAnimationFrame(() => {
+      setBackCurl({ pct: 100, anim: true })
+    })
+    backTimer.current = window.setTimeout(() => {
+      const target = Math.max(0, cur - 1)
+      pf.turnToPage(target)
+      setIndex(target)
+      cb.current.onFlip(target)
+      setBackCurl(null)
+      backTimer.current = null
+    }, 260)
+  }
+
   useImperativeHandle(
     ref,
     () => ({
       next: () => flip.current?.flipNext('bottom'),
-      prev: () => flip.current?.flipPrev('top'),
+      prev: () => runBackCurl(),
       go: (i: number) => {
         const pf = flip.current
         if (!pf) return
@@ -126,10 +154,11 @@ export const FlipBook = forwardRef<FlipBookHandle, Props>(function FlipBook({ pa
       },
       index: () => flip.current?.getCurrentPageIndex() ?? index,
     }),
-    [pages.length, index],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [pages.length, index, twoPage],
   )
 
-  const touch = useRef<{ x0: number; y0: number; mode: 'pending' | 'folding' | 'scroll'; dir?: 'next' | 'prev'; rect: DOMRect } | null>(null)
+  const touch = useRef<{ x0: number; y0: number; lastDx: number; localX: number; mode: 'pending' | 'folding' | 'scroll'; dir?: 'next' | 'prev'; rect: DOMRect } | null>(null)
   type FlipCtl = { fold: (p: { x: number; y: number }) => void; stopMove: () => void }
   const flipCtl = () => (flip.current as unknown as { getFlipController?: () => FlipCtl } | null)?.getFlipController?.()
 
@@ -144,7 +173,8 @@ export const FlipBook = forwardRef<FlipBookHandle, Props>(function FlipBook({ pa
           return
         }
         const t = e.touches[0]
-        touch.current = { x0: t.clientX, y0: t.clientY, mode: 'pending', rect: host.current.getBoundingClientRect() }
+        const rect = host.current.getBoundingClientRect()
+        touch.current = { x0: t.clientX, y0: t.clientY, lastDx: 0, localX: rect.width, mode: 'pending', rect }
       }}
       onTouchMoveCapture={(e) => {
         const st = touch.current
@@ -152,6 +182,7 @@ export const FlipBook = forwardRef<FlipBookHandle, Props>(function FlipBook({ pa
         const t = e.touches[0]
         const dx = t.clientX - st.x0
         const dy = t.clientY - st.y0
+        st.lastDx = dx
         if (st.mode === 'pending') {
           if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) {
             st.mode = 'scroll'
@@ -165,9 +196,18 @@ export const FlipBook = forwardRef<FlipBookHandle, Props>(function FlipBook({ pa
         if (st.mode === 'folding') {
           e.stopPropagation()
           const r = st.rect
-          const dist = Math.abs(dx) * 1.45
+          if (st.dir === 'prev' && !twoPage) {
+            const cur = flip.current?.getCurrentPageIndex() ?? index
+            if (cur > 0) {
+              const pct = Math.min(100, Math.max(4, (dx / (r.width * 0.6)) * 100))
+              setBackCurl({ pct, anim: false })
+            }
+            return
+          }
+          const dist = Math.abs(dx) * 1.9
           const localX = st.dir === 'next' ? Math.max(8, r.width - 12 - dist) : Math.min(r.width - 8, 12 + dist)
           const localY = Math.min(r.height - 16, Math.max(16, t.clientY - r.top))
+          st.localX = localX
           flipCtl()?.fold({ x: localX, y: localY })
         }
       }}
@@ -177,13 +217,25 @@ export const FlipBook = forwardRef<FlipBookHandle, Props>(function FlipBook({ pa
         if (!st || !dragToFlip) return
         if (st.mode === 'folding') {
           e.stopPropagation()
+          if (st.dir === 'prev' && !twoPage) {
+            if (st.lastDx >= 32) {
+              runBackCurl()
+            } else {
+              setBackCurl({ pct: 0, anim: true })
+              window.setTimeout(() => setBackCurl(null), 220)
+            }
+            return
+          }
           flipCtl()?.stopMove()
+          if (st.dir === 'next' && Math.abs(st.lastDx) >= 32 && st.localX > st.rect.width * 0.45) {
+            flip.current?.flipNext('bottom')
+          }
         } else if (st.mode === 'pending') {
           const relX = (st.x0 - st.rect.left) / Math.max(1, st.rect.width)
           if (relX <= 0.36) {
             e.stopPropagation()
             e.preventDefault()
-            flip.current?.flipPrev('top')
+            runBackCurl()
           } else if (relX >= 0.64) {
             e.stopPropagation()
             e.preventDefault()
@@ -192,11 +244,28 @@ export const FlipBook = forwardRef<FlipBookHandle, Props>(function FlipBook({ pa
         }
       }}
       onTouchCancelCapture={() => {
-        if (touch.current?.mode === 'folding') flipCtl()?.stopMove()
+        if (touch.current?.mode === 'folding') {
+          if (touch.current.dir === 'prev' && !twoPage) setBackCurl(null)
+          else flipCtl()?.stopMove()
+        }
         touch.current = null
       }}
     >
       {els.map((el, i) => (Math.abs(i - index) <= near ? createPortal(<>{pages[i]?.render()}</>, el, pages[i]?.key) : null))}
+      {backCurl && !twoPage && index > 0 && (
+        <div
+          className={`pointer-events-none absolute inset-y-0 left-0 z-30 overflow-hidden shadow-[10px_0_24px_rgba(30,15,5,0.45)] ${
+            backCurl.anim ? 'transition-[width] duration-250 ease-out' : ''
+          }`}
+          style={{ width: `${backCurl.pct}%` }}
+          aria-hidden
+        >
+          <div className="h-full" style={{ width: Math.round(pageW) }}>
+            {pages[index - 1]?.render()}
+          </div>
+          <div className="pointer-events-none absolute inset-y-0 right-0 w-5 bg-gradient-to-l from-black/25 via-white/30 to-transparent" />
+        </div>
+      )}
     </div>
   )
 })
