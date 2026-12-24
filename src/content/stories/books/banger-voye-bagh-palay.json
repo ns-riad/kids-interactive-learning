@@ -1,0 +1,130 @@
+{
+ "id": "banger-voye-bagh-palay",
+ "format": "scan",
+ "lang": "bn",
+ "level": 0,
+ "words": 880,
+ "pages": [
+  {
+   "img": "stories/banger-voye-bagh-palay/p001.webp",
+   "ratio": 0.875,
+   "words": 40
+  },
+  {
+   "img": "stories/banger-voye-bagh-palay/p002.webp",
+   "ratio": 0.875,
+   "words": 40
+  },
+  {
+   "img": "stories/banger-voye-bagh-palay/p003.webp",
+   "ratio": 0.875,
+   "words": 40
+  },
+  {
+   "img": "stories/banger-voye-bagh-palay/p004.webp",
+   "ratio": 0.875,
+   "words": 40
+  },
+  {
+   "img": "stories/banger-voye-bagh-palay/p005.webp",
+   "ratio": 0.875,
+   "words": 40
+  },
+  {
+   "img": "stories/banger-voye-bagh-palay/p006.webp",
+   "ratio": 0.875,
+   "words": 40
+  },
+  {
+   "img": "stories/banger-voye-bagh-palay/p007.webp",
+   "ratio": 0.875,
+   "words": 40
+  },
+  {
+   "img": "stories/banger-voye-bagh-palay/p008.webp",
+   "ratio": 0.875,
+   "words": 40
+  },
+  {
+   "img": "stories/banger-voye-bagh-palay/p009.webp",
+   "ratio": 0.875,
+   "words": 40
+  },
+  {
+   "img": "stories/banger-voye-bagh-palay/p010.webp",
+   "ratio": 0.875,
+   "words": 40
+  },
+  {
+   "img": "stories/banger-voye-bagh-palay/p011.webp",
+   "ratio": 0.875,
+   "words": 40
+  },
+  {
+   "img": "stories/banger-voye-bagh-palay/p012.webp",
+   "ratio": 0.875,
+   "words": 40
+  },
+  {
+   "img": "stories/banger-voye-bagh-palay/p013.webp",
+   "ratio": 0.875,
+   "words": 40
+  },
+  {
+   "img": "stories/banger-voye-bagh-palay/p014.webp",
+   "ratio": 0.875,
+   "words": 40
+  },
+  {
+   "img": "stories/banger-voye-bagh-palay/p015.webp",
+   "ratio": 0.875,
+   "words": 40
+  },
+  {
+   "img": "stories/banger-voye-bagh-palay/p016.webp",
+   "ratio": 0.875,
+   "words": 40
+  },
+  {
+   "img": "stories/banger-voye-bagh-palay/p017.webp",
+   "ratio": 0.875,
+   "words": 40
+  },
+  {
+   "img": "stories/banger-voye-bagh-palay/p018.webp",
+   "ratio": 0.875,
+   "words": 40
+  },
+  {
+   "img": "stories/banger-voye-bagh-palay/p019.webp",
+   "ratio": 0.875,
+   "words": 40
+  },
+  {
+   "img": "stories/banger-voye-bagh-palay/p020.webp",
+   "ratio": 0.875,
+   "words": 40
+  },
+  {
+   "img": "stories/banger-voye-bagh-palay/p021.webp",
+   "ratio": 0.875,
+   "words": 40
+  },
+  {
+   "img": "stories/banger-voye-bagh-palay/p022.webp",
+   "ratio": 0.875,
+   "words": 40
+  }
+ ],
+ "credit": {
+  "site": "Khelaghor",
+  "url": "https://ns-riad.github.io/kids-interactive-learning/",
+  "authors": [
+   {
+    "bn": "খেলাঘর সংগ্রহ",
+    "en": "Khelaghor Collection"
+   }
+  ],
+  "licence": "Public domain / owner-provided PDF"
+ }
+}

@@ -21,6 +21,7 @@
 - **Maths formulas (live quiz):** [KaTeX](https://katex.org), MIT License; its fonts, SIL Open Font License 1.1.
 <!-- story-books:start -->
 - **Story books** (written by `npm run story:build` from books/stories/*/book.json; do not edit by hand):
+  - *banger voye bagh palay* (banger voye bagh palay): Khelaghor Collection. Public domain / owner-provided PDF. From [Khelaghor](https://ns-riad.github.io/kids-interactive-learning/).
   - *Aesop's Fable Part 1* (ঈশপের গল্প (পর্ব ১)): Aesop. Public domain (traditional fables). From [Khelaghor](https://ns-riad.github.io/kids-interactive-learning/).
   - *Hasikhushi* (হাসিখুশি): Jogindranath Sarkar. Public domain. From [Internet Archive](https://archive.org/details/hasi-khusi-1st). Only the printed pages (PDF pages 5 to 36); blank end papers left out.
   - *Aesop's Fable Part 2* (ঈশপের গল্প (পর্ব ২)): Aesop. Public domain (traditional fables). From [Khelaghor](https://ns-riad.github.io/kids-interactive-learning/).

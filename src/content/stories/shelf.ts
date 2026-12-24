@@ -35,7 +35,7 @@ export const storyCategories: Record<StoryCategory, { title: Bi; from: string; t
 
 /** Which categories each class sees, in shelf order: rhymes and fables first for the youngest, novels for Class 5. */
 export const classCategories: Record<ClassNo, StoryCategory[]> = {
-  0: ['rhymes', 'aesop', 'bedtime', 'folk', 'values', 'nature'],
+  0: ['rhymes', 'aesop', 'bedtime', 'folk', 'values', 'nature', 'funny'],
   1: ['rhymes', 'aesop', 'bedtime', 'folk', 'fairy', 'values', 'nature'],
   2: ['rhymes', 'aesop', 'folk', 'fairy', 'russian', 'funny', 'values', 'nature'],
   3: ['rhymes', 'folk', 'fairy', 'russian', 'funny', 'fantasy', 'adventure', 'mythology', 'nature'],
@@ -45,20 +45,28 @@ export const classCategories: Record<ClassNo, StoryCategory[]> = {
 
 export const storyBooks: StoryBook[] = mergeCatalogue(wishlist, builtBooks)
 
+function orderFor(classNo: ClassNo): StoryCategory[] {
+  const base = classCategories[classNo]
+  const extra = storyBooks
+    .filter((b) => b.ready && b.classes.includes(classNo) && !base.includes(b.category))
+    .map((b) => b.category)
+  return extra.length ? [...base, ...new Set(extra)] : base
+}
+
 /**
  * The books a class sees on its shelf, optionally of one category, in the class's category order: only live
  * (built) books. Wish-list titles are candidates for review (docs/plans/stories/progress.md), not shown.
  */
 export function booksFor(classNo: ClassNo, category?: StoryCategory): StoryBook[] {
-  const order = classCategories[classNo]
+  const order = orderFor(classNo)
   return storyBooks
-    .filter((b) => b.ready && b.classes.includes(classNo) && order.includes(b.category) && (!category || b.category === category))
+    .filter((b) => b.ready && b.classes.includes(classNo) && (!category || b.category === category))
     .sort((a, b) => order.indexOf(a.category) - order.indexOf(b.category) || Number(a.format === 'link') - Number(b.format === 'link'))
 }
 
 /** The class's categories that have at least one book, in shelf order. */
 export function shelfCategories(classNo: ClassNo): StoryCategory[] {
-  return classCategories[classNo].filter((c) => booksFor(classNo, c).length > 0)
+  return orderFor(classNo).filter((c) => booksFor(classNo, c).length > 0)
 }
 
 export const storyById = (id: string): StoryBook | undefined => storyBooks.find((b) => b.id === id)

@@ -1,0 +1,31 @@
+{
+  "id": "banger-voye-bagh-palay",
+  "title": {
+    "bn": "banger voye bagh palay",
+    "en": "banger voye bagh palay"
+  },
+  "author": {
+    "bn": "খেলাঘর সংগ্রহ",
+    "en": "Khelaghor Collection"
+  },
+  "authorDied": "traditional",
+  "category": "funny",
+  "classes": [
+    0
+  ],
+  "lang": "bn",
+  "motif": "book",
+  "level": 0,
+  "rights": "public-domain",
+  "licence": "Public domain / owner-provided PDF",
+  "evidence": "Added via story:publish from source.pdf for Class 0 (funny).",
+  "source": {
+    "site": "Khelaghor",
+    "url": "https://ns-riad.github.io/kids-interactive-learning/"
+  },
+  "from": {
+    "kind": "pdf",
+    "file": "source.pdf"
+  },
+  "wordsPerPage": 40
+}
