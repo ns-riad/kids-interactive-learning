@@ -267,7 +267,6 @@ function Reader({ bookId, data }: { bookId: string; data: StoryData }) {
     setEditing(null)
   }, [])
   const onTurnStart = useCallback(() => {
-    lastTurnAt.current = Date.now()
     if (!isMuted()) playPageTurn()
   }, [])
   const go = (page: number) => flipRef.current?.go(page)
@@ -371,8 +370,7 @@ function Reader({ bookId, data }: { bookId: string; data: StoryData }) {
   const headings = textBook ? data.pages.flatMap((p, i) => (p.heading ? [{ page: i + 1, text: p.heading }] : [])) : []
   const nextPaper: Record<Paper, Paper> = { white: 'sepia', sepia: 'night', night: 'white' }
   const bookOuterW = fit.h > 40 ? Math.max(320, Math.round((twoPage ? fit.w * 2 : fit.w) + 16)) : undefined
-  const touchStart = useRef<{ x: number; y: number; idx: number; turnAt: number } | null>(null)
-  const lastTurnAt = useRef(0)
+  const pinch = useRef<{ dist: number; zoom: number } | null>(null)
   const [touchPeek, setTouchPeek] = useState<'left' | 'right' | null>(null)
   const dockToolbar = wide && !!ctx && zoom === 1 && stageSize.w >= (bookOuterW ?? 0) + 136
   const toolbarProps = {
@@ -394,8 +392,8 @@ function Reader({ bookId, data }: { bookId: string; data: StoryData }) {
     onToggleTwoPage: () => setPrefs((p) => ({ ...p, twoPage: !twoPage })),
     canZoomOut: zoom > ZOOMS[0],
     canZoomIn: zoom < ZOOMS.at(-1)!,
-    onZoomOut: () => setZoom((z) => ZOOMS[Math.max(0, ZOOMS.indexOf(z) - 1)]),
-    onZoomIn: () => setZoom((z) => ZOOMS[Math.min(ZOOMS.length - 1, ZOOMS.indexOf(z) + 1)]),
+    onZoomOut: () => setZoom((z) => [...ZOOMS].reverse().find((v) => v < z - 0.01) ?? ZOOMS[0]),
+    onZoomIn: () => setZoom((z) => ZOOMS.find((v) => v > z + 0.01) ?? ZOOMS.at(-1)!),
     paper: prefs.paper,
     onCyclePaper: () => setPrefs((p) => ({ ...p, paper: nextPaper[p.paper] })),
     onCycleTextScale: () => setPrefs((p) => ({ ...p, textScale: TEXT_SCALES[(TEXT_SCALES.indexOf(p.textScale) + 1) % TEXT_SCALES.length] })),
@@ -443,7 +441,27 @@ function Reader({ bookId, data }: { bookId: string; data: StoryData }) {
             <Toolbar vertical {...toolbarProps} />
           </div>
         )}
-        <div ref={stage} className={`story-stage relative min-w-0 flex-1 ${zoom > 1 ? 'overflow-auto' : 'overflow-hidden'}`}>
+        <div
+          ref={stage}
+          className={`story-stage relative min-w-0 flex-1 ${zoom > 1 ? 'overflow-auto' : 'overflow-hidden'}`}
+          onTouchStart={(e) => {
+            if (e.touches.length === 2) {
+              const [a, b] = [e.touches[0], e.touches[1]]
+              pinch.current = { dist: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), zoom }
+            }
+          }}
+          onTouchMove={(e) => {
+            if (e.touches.length === 2 && pinch.current) {
+              const [a, b] = [e.touches[0], e.touches[1]]
+              const d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)
+              const next = Math.min(2.5, Math.max(1, Math.round((pinch.current.zoom * (d / Math.max(1, pinch.current.dist))) * 20) / 20))
+              setZoom(next)
+            }
+          }}
+          onTouchEnd={(e) => {
+            if (e.touches.length < 2) pinch.current = null
+          }}
+        >
           <div className="flex min-h-full min-w-full items-center justify-center p-2" style={zoom > 1 ? { width: 'max-content', height: 'max-content' } : undefined}>
             {ctx && fit.h > 40 && (
               <div
@@ -455,34 +473,12 @@ function Reader({ bookId, data }: { bookId: string; data: StoryData }) {
                     if (relX <= 0.36 && index > 0) setTouchPeek('left')
                     else if (relX >= 0.64 && index <= total) setTouchPeek('right')
                     else setTouchPeek(null)
-                    touchStart.current = { x: e.clientX, y: e.clientY, idx: flipRef.current?.index() ?? index, turnAt: lastTurnAt.current }
                   } else {
                     setTouchPeek(null)
-                    touchStart.current = null
                   }
                 }}
-                onPointerCancel={() => {
-                  setTouchPeek(null)
-                  touchStart.current = null
-                }}
-                onPointerUp={(e) => {
-                  setTouchPeek(null)
-                  const st = touchStart.current
-                  touchStart.current = null
-                  if (!st || tool !== 'read' || zoom !== 1) return
-                  const dx = e.clientX - st.x
-                  const dy = e.clientY - st.y
-                  const rect = e.currentTarget.getBoundingClientRect()
-                  const relX = (e.clientX - rect.left) / Math.max(1, rect.width)
-                  // StPageFlip handles drags/swipes directly; only handle clean taps if StPageFlip didn't already flip.
-                  if (Math.abs(dx) < 12 && Math.abs(dy) < 12) {
-                    window.setTimeout(() => {
-                      if (lastTurnAt.current > st.turnAt || (flipRef.current?.index() ?? index) !== st.idx) return
-                      if (relX <= 0.36) flipRef.current?.prev()
-                      else if (relX >= 0.64) flipRef.current?.next()
-                    }, 30)
-                  }
-                }}
+                onPointerCancel={() => setTouchPeek(null)}
+                onPointerUp={() => setTouchPeek(null)}
               >
                 {dockToolbar && (
                   <div className="absolute top-2 right-full z-30 mr-3">

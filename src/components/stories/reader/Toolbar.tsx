@@ -188,10 +188,10 @@ export function Toolbar({
                 {twoPage ? <FileText size={18} /> : <BookOpen size={18} />}
               </button>
             )}
-            <button type="button" className={`${btn(false)} max-sm:hidden`} onClick={onZoomOut} disabled={!canZoomOut} aria-label={L('ছোট করো', 'Zoom out')} title={L('ছোট করো', 'Zoom out')}>
+            <button type="button" className={btn(false)} onClick={onZoomOut} disabled={!canZoomOut} aria-label={L('ছোট করো', 'Zoom out')} title={L('ছোট করো', 'Zoom out')}>
               <ZoomOut size={18} />
             </button>
-            <button type="button" className={`${btn(false)} max-sm:hidden`} onClick={onZoomIn} disabled={!canZoomIn} aria-label={L('বড় করো', 'Zoom in')} title={L('বড় করো', 'Zoom in')}>
+            <button type="button" className={btn(false)} onClick={onZoomIn} disabled={!canZoomIn} aria-label={L('বড় করো', 'Zoom in')} title={L('বড় করো', 'Zoom in')}>
               <ZoomIn size={18} />
             </button>
             <button

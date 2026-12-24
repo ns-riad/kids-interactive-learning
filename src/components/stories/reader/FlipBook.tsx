@@ -75,9 +75,8 @@ export const FlipBook = forwardRef<FlipBookHandle, Props>(function FlipBook({ pa
       flippingTime: 800,
       mobileScrollSupport: true,
       showPageCorners: drag.current,
-      disableFlipByClick: true,
       startPage: Math.min(startRef.current, pages.length - 1),
-      swipeDistance: 28,
+      swipeDistance: 40,
     })
     pf.loadFromHTML(items)
     pf.on('flip', (e) => {
@@ -130,8 +129,73 @@ export const FlipBook = forwardRef<FlipBookHandle, Props>(function FlipBook({ pa
     [pages.length, index],
   )
 
+  const touch = useRef<{ x0: number; y0: number; mode: 'pending' | 'folding' | 'scroll'; dir?: 'next' | 'prev'; rect: DOMRect } | null>(null)
+  type FlipCtl = { fold: (p: { x: number; y: number }) => void; stopMove: () => void }
+  const flipCtl = () => (flip.current as unknown as { getFlipController?: () => FlipCtl } | null)?.getFlipController?.()
+
   return (
-    <div ref={host} className={`story-book relative mx-auto ${dragToFlip ? '' : 'story-book--still'}`} style={{ width: Math.round(twoPage ? pageW * 2 : pageW), height: Math.round(pageH) }}>
+    <div
+      ref={host}
+      className={`story-book relative mx-auto select-none ${dragToFlip ? '' : 'story-book--still'}`}
+      style={{ width: Math.round(twoPage ? pageW * 2 : pageW), height: Math.round(pageH) }}
+      onTouchStartCapture={(e) => {
+        if (!dragToFlip || e.touches.length !== 1 || !host.current) {
+          touch.current = null
+          return
+        }
+        const t = e.touches[0]
+        touch.current = { x0: t.clientX, y0: t.clientY, mode: 'pending', rect: host.current.getBoundingClientRect() }
+      }}
+      onTouchMoveCapture={(e) => {
+        const st = touch.current
+        if (!st || !dragToFlip || e.touches.length !== 1) return
+        const t = e.touches[0]
+        const dx = t.clientX - st.x0
+        const dy = t.clientY - st.y0
+        if (st.mode === 'pending') {
+          if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) {
+            st.mode = 'scroll'
+            return
+          }
+          if (Math.abs(dx) > 8 && Math.abs(dx) >= Math.abs(dy)) {
+            st.mode = 'folding'
+            st.dir = dx < 0 ? 'next' : 'prev'
+          }
+        }
+        if (st.mode === 'folding') {
+          e.stopPropagation()
+          const r = st.rect
+          const dist = Math.abs(dx) * 1.45
+          const localX = st.dir === 'next' ? Math.max(8, r.width - 12 - dist) : Math.min(r.width - 8, 12 + dist)
+          const localY = Math.min(r.height - 16, Math.max(16, t.clientY - r.top))
+          flipCtl()?.fold({ x: localX, y: localY })
+        }
+      }}
+      onTouchEndCapture={(e) => {
+        const st = touch.current
+        touch.current = null
+        if (!st || !dragToFlip) return
+        if (st.mode === 'folding') {
+          e.stopPropagation()
+          flipCtl()?.stopMove()
+        } else if (st.mode === 'pending') {
+          const relX = (st.x0 - st.rect.left) / Math.max(1, st.rect.width)
+          if (relX <= 0.36) {
+            e.stopPropagation()
+            e.preventDefault()
+            flip.current?.flipPrev('top')
+          } else if (relX >= 0.64) {
+            e.stopPropagation()
+            e.preventDefault()
+            flip.current?.flipNext('bottom')
+          }
+        }
+      }}
+      onTouchCancelCapture={() => {
+        if (touch.current?.mode === 'folding') flipCtl()?.stopMove()
+        touch.current = null
+      }}
+    >
       {els.map((el, i) => (Math.abs(i - index) <= near ? createPortal(<>{pages[i]?.render()}</>, el, pages[i]?.key) : null))}
     </div>
   )
