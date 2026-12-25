@@ -49,6 +49,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: story-${{ inputs.book_id }}
@@ -151,6 +152,9 @@ jobs:
           git add "books/stories/c${CLASS_NO}/${CATEGORY}/${BOOK_ID}" "public/stories/${BOOK_ID}" "src/content/stories/books/${BOOK_ID}.json" "src/content/stories/books/${BOOK_ID}.meta.json" CREDITS.md
           git commit -m "Publish story book ${BOOK_ID} (${TITLE_EN})"
           git push origin main
+
+      - name: Trigger GitHub Pages deploy
+        run: gh workflow run deploy.yml --ref main
 
       - name: Delete upload branch
         if: always()
