@@ -13,8 +13,8 @@ const v2Notes: ReleaseNote[] = [
     date: '2026-12-25',
     title: { en: 'A tidier home on the phone', bn: 'ফোনে আরও গোছানো হোম পেজ' },
     body: {
-      en: 'On a phone the home page is shorter: your streak, points and stars sit in one small pill beside your name, the books stand three in a row, the Creative zone and Science Lab come right after them, the week’s goal waits at the bottom, and the footer is two short lines.',
-      bn: 'ফোনে হোম পেজ এখন ছোট: দিনের ধারা, পয়েন্ট আর তারা তোমার নামের পাশে একটি ছোট ঘরে, বইগুলো এক সারিতে তিনটি করে, তার পরেই সৃজনশীল জগৎ আর বিজ্ঞান ল্যাব, সপ্তাহের লক্ষ্য নিচে, আর পাতার শেষের লেখা মাত্র দুই লাইনে।',
+      en: 'On a phone the home page is shorter: your streak, points and stars sit in one small pill beside your name, the books stand three in a row, the Creative zone and Science Lab come right after them, the week’s goal waits at the bottom, and the footer is two short lines. Each book now shows its whole cover with a coloured spine for the subject and your progress, and Parental Control is now called Settings.',
+      bn: 'ফোনে হোম পেজ এখন ছোট: দিনের ধারা, পয়েন্ট আর তারা তোমার নামের পাশে একটি ছোট ঘরে, বইগুলো এক সারিতে তিনটি করে, তার পরেই সৃজনশীল জগৎ আর বিজ্ঞান ল্যাব, সপ্তাহের লক্ষ্য নিচে, আর পাতার শেষের লেখা মাত্র দুই লাইনে। প্রতিটি বইয়ের পুরো মলাট দেখা যায়, পাশের রঙিন ফিতায় বিষয় আর তোমার অগ্রগতি, আর অভিভাবকের নিয়ন্ত্রণের নাম এখন সেটিংস।',
     },
     to: '/',
   },

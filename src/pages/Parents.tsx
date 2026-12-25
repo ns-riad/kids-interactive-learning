@@ -54,7 +54,7 @@ import { ProfileForm } from './Profiles'
 export function Parents() {
   const { L } = useT()
   return (
-    <GrownUpGate title={L('অভিভাবকের নিয়ন্ত্রণ', 'Parental Control')}>
+    <GrownUpGate title={L('সেটিংস', 'Settings')}>
       <ParentDashboard />
     </GrownUpGate>
   )
@@ -73,7 +73,7 @@ function ParentDashboard() {
   const h2 = 'flex items-center gap-2 text-2xl font-extrabold'
 
   return (
-    <Page title={L('অভিভাবকের নিয়ন্ত্রণ', 'Parental Control')} backTo="/">
+    <Page title={L('সেটিংস', 'Settings')} backTo="/">
       <div className="grid gap-4 py-4 md:grid-cols-2">
         <details className={`group ${card} md:col-span-2`}>
           <summary className={`${h2} cursor-pointer list-none justify-between [&::-webkit-details-marker]:hidden`}>

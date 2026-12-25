@@ -12,14 +12,15 @@
 .home-page .home-tiles { margin-bottom: 1rem; }
 .home-page .home-footer { margin-top: auto; }
 
-/* Tiles. Phone: four columns in three rows (Creative zone and Science Lab side-by-side in row 1, then 4 + 4 squares).
-   Tablet and up: the two wide tiles in the first column, one per row, and the eight squares in four columns beside them. */
+/* Tiles. Phone: four columns in three rows (Creative zone and Science Lab side-by-side in row 1, then 4 + 4 tiles,
+   each a small picture over a one-line name, as tall as they need). Tablet and up: the two wide tiles in the first
+   column, one per row, and the eight squares in four columns beside them. */
 .home-tiles {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.5rem;
 }
-.home-tiles > .home-tile { aspect-ratio: 4 / 4.6; }
+.home-tiles > .home-tile { aspect-ratio: auto; }
 .home-tiles > .home-creative { grid-row: 1; grid-column: 1 / span 2; min-height: 0; height: 4.75rem; }
 .home-tiles > .home-science { grid-row: 1; grid-column: 3 / span 2; min-height: 0; height: 4.75rem; }
 .home-tile-icon { width: 46%; aspect-ratio: 1; }

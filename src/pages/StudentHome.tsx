@@ -1,6 +1,6 @@
 import { Blocks, BookOpen, ChevronDown, Flame, GraduationCap, KeyRound, Lock, RotateCcw, Star, Zap } from 'lucide-react'
 import { motion, useReducedMotion } from 'framer-motion'
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { Avatar } from '../components/Avatar'
 import { FloatingBackdrop } from '../components/FloatingBackdrop'
@@ -38,24 +38,32 @@ function useSmUp() {
   )
 }
 
+/*
+ * Phone cards (books and Pre-School alike) stand like books: the whole cover, and beside it a spine in the
+ * subject's theme colour, darkened so white writing reads on it, with the subject and the progress on one line
+ * running up it (vertical writing turned to read from the bottom). From 640 px up the same parts sit under the cover.
+ */
+const spineColor = (bg: string) => ({ '--spine': `color-mix(in oklab, var(--color-${bg.replace(/^bg-/, '')}) 74%, black)` }) as CSSProperties
+const SPINE =
+  'flex min-w-0 shrink-0 flex-col gap-1 sm:flex-1 max-sm:order-first max-sm:flex-row max-sm:items-center max-sm:justify-between max-sm:gap-2 max-sm:rounded-lg max-sm:bg-[var(--spine)] max-sm:px-1 max-sm:py-1.5 max-sm:[writing-mode:vertical-rl] max-sm:rotate-180'
+const SPINE_TITLE = 'leading-tight max-sm:text-white! max-sm:text-[0.8rem] max-sm:whitespace-nowrap'
+const SPINE_COUNT = 'text-[10px] leading-tight font-bold whitespace-nowrap text-white/90 tabular-nums sm:hidden'
+
 /** One subject on the shelf: the book with its progress, or its cover with a "coming soon" sign. */
 function ShelfCard({ item, compact }: { item: ShelfItem; compact: boolean }) {
   const { L, N, pick } = useT()
   const kid = useKid()
   const { isLocked } = useLocks()
   const s = shelfSubjects[item.subject]
-  // Phone: three cards to a row, each like a book standing up. The whole cover on the right, and on the left a
-  // narrow spine with the subject, the lesson count and a progress bar running up it (vertical writing turned to
-  // read from the bottom), so the cover is never cut to a short strip.
+  // Phone: three cards to a row, each a cover with its spine on the left (see SPINE above).
   const shape = `flex h-full flex-row items-stretch gap-1 rounded-2xl bg-white p-1.5 shadow-[0_4px_0_rgba(0,0,0,0.08)] sm:flex-col sm:gap-1.5 sm:rounded-[2rem] sm:p-3 sm:shadow-[0_6px_0_rgba(0,0,0,0.08)] ${compact ? 'sm:gap-2' : 'sm:gap-3'}`
   const coverBox = `${s.bg} relative flex aspect-[7/10] min-w-0 flex-1 items-center sm:aspect-auto justify-center overflow-hidden rounded-xl sm:h-40 sm:w-full sm:flex-none sm:shrink-0 sm:rounded-2xl`
-  const spine =
-    'flex min-w-0 shrink-0 flex-col gap-1 max-sm:order-first max-sm:items-start max-sm:justify-start max-sm:gap-0.5 max-sm:py-0.5 max-sm:[writing-mode:vertical-rl] max-sm:rotate-180 sm:flex-1'
-  const titleSize = `text-[0.8rem] leading-tight whitespace-nowrap sm:whitespace-normal ${compact ? 'sm:text-xl' : 'sm:text-2xl'}`
-  // Six books to a row on a tablet leave no room for the book's name (the cover shows it); a desktop has room again.
-  // A desktop has room again; there a long name such as "Bangladesh and Global Studies" wraps instead of being cut.
+  const titleSize = `${SPINE_TITLE} ${compact ? 'sm:text-xl' : 'sm:text-2xl'}`
+  // Six books to a row on a tablet leave no room for the book's name (the cover shows it); a desktop has room again,
+  // and there a long name such as "Bangladesh and Global Studies" wraps instead of being cut.
   const bookName = `hidden text-base text-ink/60 ${compact ? 'leading-snug min-[960px]:block' : 'truncate sm:block'}`
-  const pill = 'rounded-full bg-cream px-0.5 py-1.5 text-[10px] font-bold whitespace-nowrap sm:mt-auto sm:self-start sm:px-3 sm:py-0.5 sm:text-sm'
+  // On a phone the cover already carries the lock or the "coming soon" sign, so the spine keeps to the subject.
+  const pill = 'mt-auto self-start rounded-full bg-cream px-3 py-0.5 text-sm font-bold max-sm:hidden'
   if (item.book) {
     const b = item.book
     const locked = isLocked(`books.c${b.classNo}.${b.id}`)
@@ -69,7 +77,7 @@ function ShelfCard({ item, compact }: { item: ShelfItem; compact: boolean }) {
               <Lock size={14} strokeWidth={2.5} />
             </span>
           </span>
-          <span className={spine}>
+          <span className={SPINE} style={spineColor(s.bg)}>
             <span className={`${titleSize} font-extrabold ${s.text}`}>{pick(s.title)}</span>
             <span className={bookName}>{pick(b.title)}</span>
             <span className={`${pill} text-ink/60`}>{L('লক করা', 'Locked')}</span>
@@ -82,15 +90,11 @@ function ShelfCard({ item, compact }: { item: ShelfItem; compact: boolean }) {
         <span className={coverBox}>
           <img src={coverUrl(b)} alt="" loading="lazy" className="h-full w-full object-cover object-top opacity-95" />
         </span>
-        <span className={spine}>
+        <span className={SPINE} style={spineColor(s.bg)}>
           <span className={`${titleSize} font-extrabold ${s.text}`}>{pick(s.title)}</span>
           <span className={bookName}>{pick(b.title)}</span>
-          {/* One line of the spine: the count, then the bar running on to the top (a flex row runs up the spine). */}
-          <span className="flex min-h-0 items-center gap-1 self-stretch sm:hidden">
-            <span className="text-[10px] leading-tight font-bold whitespace-nowrap text-ink/60 tabular-nums">{L(`${N(p.done)}/${N(p.total)} পাঠ`, `${p.done}/${p.total} lessons`)}</span>
-            <span className="block w-1.5 flex-1 overflow-hidden rounded-full bg-cream">
-              <span className={`block w-full rounded-full ${s.bg}`} style={{ inlineSize: `${p.share * 100}%` }} />
-            </span>
+          <span className={SPINE_COUNT} aria-label={L(`${N(p.done)}/${N(p.total)} পাঠ`, `${p.done}/${p.total} lessons`)}>
+            {L(`${N(p.done)}/${N(p.total)}`, `${p.done}/${p.total}`)}
           </span>
           <span className="hidden h-2 overflow-hidden rounded-full bg-cream sm:block sm:h-3">
             <span className={`block h-full rounded-full ${s.bg}`} style={{ width: `${p.share * 100}%` }} />
@@ -107,7 +111,7 @@ function ShelfCard({ item, compact }: { item: ShelfItem; compact: boolean }) {
         <span className="absolute inset-0 bg-gradient-to-t from-white/85 via-white/20 to-transparent" />
         <ComingSoonSign className="absolute bottom-1 left-1/2 h-[74%] max-h-32 w-auto max-w-[80%] -translate-x-1/2" />
       </span>
-      <span className={spine}>
+      <span className={SPINE} style={spineColor(s.bg)}>
         <span className={`${titleSize} font-extrabold ${s.text}`}>{pick(s.title)}</span>
         <span className={bookName}>{pick(s.book)}</span>
         <span className={`${pill} text-ink/55`}>{L('শীঘ্রই আসছে', 'Coming soon')}</span>
@@ -197,7 +201,7 @@ const TILES = [
   { to: '/grades', lockKey: 'gradebook', art: 'art/gradebook.webp', accent: 'text-[#0f5c8a]', bn: 'গ্রেডবুক', en: 'Gradebook' },
   { to: '/drawings', lockKey: 'drawings', art: 'art/my-drawings.webp', accent: 'text-[#992944]', bn: 'আমার আঁকা ছবি', en: 'My drawings' },
   { to: '/play', lockKey: 'liveQuiz', art: 'art/live-quiz.webp', accent: 'text-[#b24700]', bn: 'লাইভ কুইজ', en: 'Live quiz' },
-  { to: '/parents', art: 'art/parental-control.webp', accent: 'text-[#1e356b]', bn: 'অভিভাবকের নিয়ন্ত্রণ', en: 'Parental Control' },
+  { to: '/parents', art: 'art/parental-control.webp', accent: 'text-[#1e356b]', bn: 'সেটিংস', en: 'Settings' },
 ] as const
 
 /** The creative zone and the Science Lab as two wide tiles, one above the other, then eight square tiles. */
@@ -295,7 +299,7 @@ function HomeTiles() {
             aria-label={badgePin ? `${L(tile.bn, tile.en)}: ${L('পিন দিয়ে খুলুন', 'Unlock with PIN')}` : locked ? `${L(tile.bn, tile.en)}: ${L('শীঘ্রই খুলবে', 'Opening soon')}` : undefined}
             className={`home-tile @container relative flex flex-col items-center overflow-hidden rounded-2xl bg-white text-center shadow-[0_4px_0_rgba(0,0,0,0.08)] sm:rounded-[1.75rem] sm:shadow-[0_6px_0_rgba(0,0,0,0.08)] ${locked ? 'cursor-not-allowed bg-white/75' : ''}`}
           >
-            <span className="flex h-[52%] w-full shrink-0 items-center justify-center px-2 pt-1.5 pb-0.5 sm:h-auto sm:min-h-0 sm:flex-1 sm:px-2 sm:pt-1.5 sm:pb-1">
+            <span className="flex h-12 w-full shrink-0 items-center justify-center px-2 pt-1.5 pb-0.5 sm:h-auto sm:min-h-0 sm:flex-1 sm:px-2 sm:pt-1.5 sm:pb-1">
               {tile.art ? (
                 <img src={`${import.meta.env.BASE_URL}${tile.art}`} alt="" width={512} height={512} className={`h-full w-full object-contain ${locked ? 'opacity-55 saturate-50' : ''}`} />
               ) : (
@@ -304,7 +308,7 @@ function HomeTiles() {
             </span>
             <span className={`h-[2px] w-4/5 shrink-0 bg-gradient-to-r from-transparent via-current to-transparent opacity-45 ${tile.accent}`} aria-hidden />
             <span
-              className={`home-tile-label flex min-h-0 w-full flex-1 items-center justify-center px-1 py-0.5 text-[clamp(0.7rem,13cqw,0.88rem)] leading-tight font-extrabold sm:flex-none sm:px-1.5 sm:py-1.5 ${tile.accent} ${locked ? 'opacity-60' : ''}`}
+              className={`home-tile-label flex min-h-0 w-full flex-1 items-center justify-center px-1 py-1 whitespace-nowrap sm:whitespace-normal text-[clamp(0.7rem,13cqw,0.88rem)] leading-tight font-extrabold sm:flex-none sm:px-1.5 sm:py-1.5 ${tile.accent} ${locked ? 'opacity-60' : ''}`}
             >
               {L(tile.bn, tile.en)}
             </span>
@@ -434,9 +438,11 @@ export function StudentHome() {
                     aria-disabled={locked || undefined}
                     whileHover={locked ? undefined : { scale: 1.03 }}
                     whileTap={locked ? undefined : { scale: 0.97 }}
-                    className={`relative flex h-full flex-col items-stretch gap-1 rounded-2xl bg-white p-1.5 shadow-[0_4px_0_rgba(0,0,0,0.08)] sm:gap-3 sm:rounded-[2rem] sm:p-3 sm:shadow-[0_6px_0_rgba(0,0,0,0.08)] ${locked ? 'cursor-not-allowed opacity-75' : ''}`}
+                    className={`relative flex h-full flex-row items-stretch gap-1 rounded-2xl bg-white p-1.5 shadow-[0_4px_0_rgba(0,0,0,0.08)] sm:flex-col sm:gap-3 sm:rounded-[2rem] sm:p-3 sm:shadow-[0_6px_0_rgba(0,0,0,0.08)] ${locked ? 'cursor-not-allowed opacity-75' : ''}`}
                   >
-                    <span className={`${m.color} relative flex h-24 w-full shrink-0 items-center justify-center overflow-hidden rounded-xl shadow-sm sm:h-36 sm:rounded-2xl`}>
+                    <span
+                      className={`${m.color} relative flex aspect-[6/5] min-w-0 flex-1 items-center justify-center overflow-hidden rounded-xl shadow-sm sm:aspect-auto sm:h-36 sm:w-full sm:flex-none sm:shrink-0 sm:rounded-2xl`}
+                    >
                       <img src={`${import.meta.env.BASE_URL}${m.cover}`} alt="" className={`h-full w-full object-cover ${locked ? 'opacity-55 saturate-50' : ''}`} />
                       {locked && (
                         <span className="absolute top-1.5 right-1.5 flex size-5 items-center justify-center rounded-full bg-ink/80 text-white shadow-sm sm:top-2 sm:right-2 sm:size-6">
@@ -444,11 +450,9 @@ export function StudentHome() {
                         </span>
                       )}
                     </span>
-                    <span className="flex min-w-0 flex-1 flex-col gap-0.5 sm:gap-1">
-                      <span className="text-[0.84rem] leading-tight font-extrabold sm:text-2xl">{pick(m.title)}</span>
-                      <span className="mt-auto text-[11px] font-bold text-ink/60 tabular-nums sm:hidden">
-                        {p.unit === 'cards' ? L(`${N(p.done)}/${N(p.total)}টি`, `${p.done}/${p.total}`) : L(`${N(p.done)}/${N(p.total)} খেলা`, `${p.done}/${p.total}`)}
-                      </span>
+                    <span className={SPINE} style={spineColor(m.color)}>
+                      <span className={`font-extrabold sm:text-2xl ${SPINE_TITLE}`}>{pick(m.title)}</span>
+                      <span className={SPINE_COUNT}>{L(`${N(p.done)}/${N(p.total)}`, `${p.done}/${p.total}`)}</span>
                       <span className="hidden h-2 overflow-hidden rounded-full bg-cream sm:block sm:h-3">
                         <span className={`block h-full rounded-full ${m.color}`} style={{ width: `${p.share * 100}%` }} />
                       </span>

@@ -369,7 +369,7 @@ export default function Leaderboards() {
           {requests.length > 0 && <span className="num ml-2 rounded-full bg-[var(--series-1)] px-2 py-0.5 text-xs text-white">{f.digits(String(requests.length))}</span>}
         </h3>
         <p className="mb-2 text-xs text-[var(--text-secondary)]">
-          {L('অভিভাবকের নিয়ন্ত্রণ থেকে পাঠানো অনুরোধ। অনুমোদন না দেওয়া পর্যন্ত নাম লিডারবোর্ডে থাকে।', 'Sent from Parental control. The name stays on the boards until you approve.')}
+          {L('সেটিংস থেকে পাঠানো অনুরোধ। অনুমোদন না দেওয়া পর্যন্ত নাম লিডারবোর্ডে থাকে।', 'Sent from Settings. The name stays on the boards until you approve.')}
         </p>
         {requests.length ? <DataTable cols={requestCols} rows={requests} pageSize={20} /> : <p className="py-3 text-sm text-[var(--text-secondary)]">{L('কোনো অনুরোধ নেই।', 'No requests waiting.')}</p>}
       </section>
