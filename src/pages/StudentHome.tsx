@@ -44,12 +44,18 @@ function ShelfCard({ item, compact }: { item: ShelfItem; compact: boolean }) {
   const kid = useKid()
   const { isLocked } = useLocks()
   const s = shelfSubjects[item.subject]
-  // Phone: 3-column book cards with portrait cover on top, and full title + progress stacked vertically below.
-  const shape = `flex h-full flex-col items-stretch gap-1 rounded-2xl bg-white p-1.5 shadow-[0_4px_0_rgba(0,0,0,0.08)] sm:gap-1.5 sm:rounded-[2rem] sm:p-3 sm:shadow-[0_6px_0_rgba(0,0,0,0.08)] ${compact ? 'sm:gap-2' : 'sm:gap-3'}`
-  const coverBox = `${s.bg} relative flex h-24 w-full shrink-0 items-center justify-center overflow-hidden rounded-xl sm:h-40 sm:rounded-2xl`
-  const titleSize = `text-[0.82rem] leading-tight ${compact ? 'sm:text-xl' : 'sm:text-2xl'}`
-  const bookName = 'hidden truncate text-base text-ink/60 sm:block'
-  const pill = 'mt-auto self-start rounded-full bg-cream px-2 py-0.5 text-[10px] font-bold sm:px-3 sm:text-sm'
+  // Phone: three cards to a row, each like a book standing up. The whole cover on the right, and on the left a
+  // narrow spine with the subject, the lesson count and a progress bar running up it (vertical writing turned to
+  // read from the bottom), so the cover is never cut to a short strip.
+  const shape = `flex h-full flex-row items-stretch gap-1 rounded-2xl bg-white p-1.5 shadow-[0_4px_0_rgba(0,0,0,0.08)] sm:flex-col sm:gap-1.5 sm:rounded-[2rem] sm:p-3 sm:shadow-[0_6px_0_rgba(0,0,0,0.08)] ${compact ? 'sm:gap-2' : 'sm:gap-3'}`
+  const coverBox = `${s.bg} relative flex aspect-[7/10] min-w-0 flex-1 items-center sm:aspect-auto justify-center overflow-hidden rounded-xl sm:h-40 sm:w-full sm:flex-none sm:shrink-0 sm:rounded-2xl`
+  const spine =
+    'flex min-w-0 shrink-0 flex-col gap-1 max-sm:order-first max-sm:items-start max-sm:justify-start max-sm:gap-0.5 max-sm:py-0.5 max-sm:[writing-mode:vertical-rl] max-sm:rotate-180 sm:flex-1'
+  const titleSize = `text-[0.8rem] leading-tight whitespace-nowrap sm:whitespace-normal ${compact ? 'sm:text-xl' : 'sm:text-2xl'}`
+  // Six books to a row on a tablet leave no room for the book's name (the cover shows it); a desktop has room again.
+  // A desktop has room again; there a long name such as "Bangladesh and Global Studies" wraps instead of being cut.
+  const bookName = `hidden text-base text-ink/60 ${compact ? 'leading-snug min-[960px]:block' : 'truncate sm:block'}`
+  const pill = 'rounded-full bg-cream px-0.5 py-1.5 text-[10px] font-bold whitespace-nowrap sm:mt-auto sm:self-start sm:px-3 sm:py-0.5 sm:text-sm'
   if (item.book) {
     const b = item.book
     const locked = isLocked(`books.c${b.classNo}.${b.id}`)
@@ -63,7 +69,7 @@ function ShelfCard({ item, compact }: { item: ShelfItem; compact: boolean }) {
               <Lock size={14} strokeWidth={2.5} />
             </span>
           </span>
-          <span className="flex min-w-0 flex-1 flex-col gap-1">
+          <span className={spine}>
             <span className={`${titleSize} font-extrabold ${s.text}`}>{pick(s.title)}</span>
             <span className={bookName}>{pick(b.title)}</span>
             <span className={`${pill} text-ink/60`}>{L('লক করা', 'Locked')}</span>
@@ -76,11 +82,15 @@ function ShelfCard({ item, compact }: { item: ShelfItem; compact: boolean }) {
         <span className={coverBox}>
           <img src={coverUrl(b)} alt="" loading="lazy" className="h-full w-full object-cover object-top opacity-95" />
         </span>
-        <span className="flex min-w-0 flex-1 flex-col gap-0.5 sm:gap-1">
+        <span className={spine}>
           <span className={`${titleSize} font-extrabold ${s.text}`}>{pick(s.title)}</span>
           <span className={bookName}>{pick(b.title)}</span>
-          <span className="mt-auto text-[11px] font-bold text-ink/60 tabular-nums sm:hidden">
-            {L(`${N(p.done)}/${N(p.total)} পাঠ`, `${p.done}/${p.total} lessons`)}
+          {/* One line of the spine: the count, then the bar running on to the top (a flex row runs up the spine). */}
+          <span className="flex min-h-0 items-center gap-1 self-stretch sm:hidden">
+            <span className="text-[10px] leading-tight font-bold whitespace-nowrap text-ink/60 tabular-nums">{L(`${N(p.done)}/${N(p.total)} পাঠ`, `${p.done}/${p.total} lessons`)}</span>
+            <span className="block w-1.5 flex-1 overflow-hidden rounded-full bg-cream">
+              <span className={`block w-full rounded-full ${s.bg}`} style={{ inlineSize: `${p.share * 100}%` }} />
+            </span>
           </span>
           <span className="hidden h-2 overflow-hidden rounded-full bg-cream sm:block sm:h-3">
             <span className={`block h-full rounded-full ${s.bg}`} style={{ width: `${p.share * 100}%` }} />
@@ -97,7 +107,7 @@ function ShelfCard({ item, compact }: { item: ShelfItem; compact: boolean }) {
         <span className="absolute inset-0 bg-gradient-to-t from-white/85 via-white/20 to-transparent" />
         <ComingSoonSign className="absolute bottom-1 left-1/2 h-[74%] max-h-32 w-auto max-w-[80%] -translate-x-1/2" />
       </span>
-      <span className="flex min-w-0 flex-1 flex-col gap-1">
+      <span className={spine}>
         <span className={`${titleSize} font-extrabold ${s.text}`}>{pick(s.title)}</span>
         <span className={bookName}>{pick(s.book)}</span>
         <span className={`${pill} text-ink/55`}>{L('শীঘ্রই আসছে', 'Coming soon')}</span>
@@ -246,7 +256,9 @@ function HomeTiles() {
         className={`home-science @container relative flex items-center overflow-hidden rounded-[2rem] bg-gradient-to-r from-[#d9f3e6] via-white to-white shadow-[0_6px_0_rgba(0,0,0,0.08)] ${scienceLocked ? 'cursor-not-allowed opacity-75' : ''}`}
       >
         <span className="relative z-10 flex min-w-0 flex-1 flex-col justify-center gap-0.5 pr-[40%] pl-3 sm:pr-[46%] sm:pl-5">
-          <span className="home-wide-title block text-[min(1.15rem,9cqw)] leading-tight font-extrabold whitespace-nowrap text-[#1d6346] sm:text-[min(1.5rem,8.5cqw)]">{L('বিজ্ঞান ল্যাব', 'Science Lab')}</span>
+          <span className="home-wide-title block text-[min(1.15rem,9cqw)] leading-tight font-extrabold whitespace-nowrap text-[#1d6346] sm:text-[min(1.5rem,8.5cqw)]">
+            {L('বিজ্ঞান ল্যাব', 'Science Lab')}
+          </span>
           <span className="home-creative-sub hidden overflow-hidden [-webkit-box-orient:vertical] [-webkit-line-clamp:2] text-[min(0.875rem,6cqw)] leading-snug text-[#1d6346]/80 sm:[display:-webkit-box]">
             {L('পরীক্ষা, বাড়িতে করি আর সিমুলেশন', 'Experiments, try at home and simulations')}
           </span>
@@ -291,7 +303,9 @@ function HomeTiles() {
               )}
             </span>
             <span className={`h-[2px] w-4/5 shrink-0 bg-gradient-to-r from-transparent via-current to-transparent opacity-45 ${tile.accent}`} aria-hidden />
-            <span className={`home-tile-label flex min-h-0 w-full flex-1 items-center justify-center px-1 py-0.5 text-[clamp(0.7rem,13cqw,0.88rem)] leading-tight font-extrabold sm:flex-none sm:px-1.5 sm:py-1.5 ${tile.accent} ${locked ? 'opacity-60' : ''}`}>
+            <span
+              className={`home-tile-label flex min-h-0 w-full flex-1 items-center justify-center px-1 py-0.5 text-[clamp(0.7rem,13cqw,0.88rem)] leading-tight font-extrabold sm:flex-none sm:px-1.5 sm:py-1.5 ${tile.accent} ${locked ? 'opacity-60' : ''}`}
+            >
               {L(tile.bn, tile.en)}
             </span>
             {(locked || badgePin) && (
@@ -379,9 +393,7 @@ export function StudentHome() {
           <MotionLink to={cont ? `/book/${cont.book.id}/${cont.no}` : '/preschool'} whileHover={{ y: -3 }} className={`${action} bg-tiger text-white`}>
             {cont ? <BookOpen className="size-7 shrink-0" /> : <Blocks className="size-7 shrink-0" />}
             <span className="min-w-0">
-              <span className="block truncate text-lg leading-snug font-extrabold">
-                {last ? L('চালিয়ে যাই', 'Continue') : cont ? L('শুরু করি', 'Start') : L('খেলে শিখি', 'Play and learn')}
-              </span>
+              <span className="block truncate text-lg leading-snug font-extrabold">{last ? L('চালিয়ে যাই', 'Continue') : cont ? L('শুরু করি', 'Start') : L('খেলে শিখি', 'Play and learn')}</span>
               <span className="block truncate text-sm leading-snug opacity-90">{cont ? lessonTitle(cont, L, N, pick) : pick(classTitle(0))}</span>
             </span>
           </MotionLink>
@@ -435,9 +447,7 @@ export function StudentHome() {
                     <span className="flex min-w-0 flex-1 flex-col gap-0.5 sm:gap-1">
                       <span className="text-[0.84rem] leading-tight font-extrabold sm:text-2xl">{pick(m.title)}</span>
                       <span className="mt-auto text-[11px] font-bold text-ink/60 tabular-nums sm:hidden">
-                        {p.unit === 'cards'
-                          ? L(`${N(p.done)}/${N(p.total)}টি`, `${p.done}/${p.total}`)
-                          : L(`${N(p.done)}/${N(p.total)} খেলা`, `${p.done}/${p.total}`)}
+                        {p.unit === 'cards' ? L(`${N(p.done)}/${N(p.total)}টি`, `${p.done}/${p.total}`) : L(`${N(p.done)}/${N(p.total)} খেলা`, `${p.done}/${p.total}`)}
                       </span>
                       <span className="hidden h-2 overflow-hidden rounded-full bg-cream sm:block sm:h-3">
                         <span className={`block h-full rounded-full ${m.color}`} style={{ width: `${p.share * 100}%` }} />
@@ -491,9 +501,7 @@ export function StudentHome() {
             <MotionLink to={cont ? `/book/${cont.book.id}/${cont.no}` : '/preschool'} whileHover={{ y: -3 }} className={`${action} bg-tiger text-white`}>
               {cont ? <BookOpen className="size-5 shrink-0" /> : <Blocks className="size-5 shrink-0" />}
               <span className="min-w-0">
-                <span className="block truncate text-[0.95rem] leading-snug font-extrabold">
-                  {last ? L('চালিয়ে যাই', 'Continue') : cont ? L('শুরু করি', 'Start') : L('খেলে শিখি', 'Play and learn')}
-                </span>
+                <span className="block truncate text-[0.95rem] leading-snug font-extrabold">{last ? L('চালিয়ে যাই', 'Continue') : cont ? L('শুরু করি', 'Start') : L('খেলে শিখি', 'Play and learn')}</span>
                 <span className="block truncate text-xs leading-snug opacity-90">{cont ? lessonTitle(cont, L, N, pick) : pick(classTitle(0))}</span>
               </span>
             </MotionLink>
