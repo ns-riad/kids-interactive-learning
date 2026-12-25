@@ -1,0 +1,32 @@
+{
+  "id": "c4-rhyme-collection-annoda",
+  "title": {
+    "bn": "ছড়া সমগ্র - অন্নদাশংকর রায়",
+    "en": "Rhyme Collection by Annodashongkor Roy"
+  },
+  "author": {
+    "bn": "খেলাঘর সংগ্রহ",
+    "en": "Khelaghor Collection"
+  },
+  "authorDied": "traditional",
+  "category": "rhymes",
+  "classes": [
+    4
+  ],
+  "lang": "bn",
+  "motif": "book",
+  "level": 4,
+  "rights": "public-domain",
+  "licence": "Public domain / owner-provided PDF",
+  "evidence": "Added via story:publish from source.pdf for Class 4 (rhymes).",
+  "source": {
+    "site": "Khelaghor",
+    "url": "https://ns-riad.github.io/kids-interactive-learning/"
+  },
+  "from": {
+    "kind": "pdf",
+    "file": "source.pdf",
+    "coverPage": 1
+  },
+  "wordsPerPage": 100
+}
