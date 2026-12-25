@@ -18,7 +18,7 @@ import { CLASSES, bookIdOf, guessFromFileName, newRequestId, stageOf, subjectsOf
 import { Btn, Card, ErrorNote, Stepper } from './ui'
 
 const MAX_MB = 95
-const STORY_CHUNK_BYTES = 20 * 1024 * 1024
+const STORY_CHUNK_BYTES = 5 * 1024 * 1024
 
 export default function Upload() {
   const { L } = useT()
@@ -70,6 +70,7 @@ function StoryUpload() {
   const [lang, setLang] = useState<'bn' | 'en'>('bn')
   const [pages, setPages] = useState('')
   const [drag, setDrag] = useState(false)
+  const [uploadNote, setUploadNote] = useState('')
   const [error, setError] = useState<unknown>(null)
   const [job, setJob] = useState<{ request: string; bookId: string; stage: StageKey; failed: boolean; run: Run | null; reason?: string } | null>(null)
   const input = useRef<HTMLInputElement>(null)
@@ -101,15 +102,18 @@ function StoryUpload() {
     try {
       const changes: Parameters<typeof commitFiles>[1] = []
       if (file.size <= STORY_CHUNK_BYTES) {
+        setUploadNote(L('পিডিএফ আপলোড হচ্ছে...', 'Uploading PDF...'))
         changes.push({ path: 'source.pdf', sha: await uploadBlob(file) })
       } else {
         const totalParts = Math.ceil(file.size / STORY_CHUNK_BYTES)
         for (let i = 0; i < totalParts; i++) {
+          setUploadNote(L(`পিডিএফ আপলোড হচ্ছে (${i + 1}/${totalParts})...`, `Uploading PDF part ${i + 1} of ${totalParts}...`))
           const chunk = file.slice(i * STORY_CHUNK_BYTES, Math.min(file.size, (i + 1) * STORY_CHUNK_BYTES))
           const partName = `source.pdf.part${String(i).padStart(2, '0')}`
           changes.push({ path: partName, sha: await uploadBlob(chunk) })
         }
       }
+      setUploadNote(L('গিটহাবে পাঠানো হচ্ছে...', 'Starting build on GitHub...'))
       let coverExt = ''
       if (cover) {
         const ext = (cover.name.split('.').pop() || 'jpg').toLowerCase()
@@ -138,6 +142,8 @@ function StoryUpload() {
     } catch (e) {
       setError(e)
       setJob(null)
+    } finally {
+      setUploadNote('')
     }
   }
 
@@ -314,7 +320,7 @@ function StoryUpload() {
 
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <Btn tone="primary" disabled={!ready} onClick={() => void start()}>
-              <FileUp size={15} /> {L('গল্পের বই প্রকাশ করুন', 'Publish Story Book')}
+              <FileUp size={15} /> {uploadNote || L('গল্পের বই প্রকাশ করুন', 'Publish Story Book')}
             </Btn>
             {job?.run && (
               <a href={job.run.html_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs text-[var(--link)] hover:underline">

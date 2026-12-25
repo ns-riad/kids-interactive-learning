@@ -46,7 +46,8 @@ export async function gh<T = unknown>(path: string, init: RequestInit & { raw?: 
     })
   } catch (e) {
     const detail = e instanceof Error ? e.message : String(e)
-    throw new GitHubError(`Network error reaching GitHub (${detail}). Check your connection, GitHub token, or upload size.`, 0)
+    const method = init.method ?? 'GET'
+    throw new GitHubError(`Network error on ${method} ${path} (${detail}). Check your connection, GitHub token, or upload size.`, 0)
   }
   if (!res.ok) {
     let msg = `${res.status} ${res.statusText}`
@@ -136,7 +137,17 @@ export async function uploadBlob(file: Blob, onProgress?: (stage: 'reading' | 's
     r.readAsDataURL(file)
   })
   onProgress?.('sending')
-  return (await gh<{ sha: string }>('/git/blobs', { method: 'POST', body: JSON.stringify({ content: b64, encoding: 'base64' }) })).sha
+  const body = JSON.stringify({ content: b64, encoding: 'base64' })
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      return (await gh<{ sha: string }>('/git/blobs', { method: 'POST', body })).sha
+    } catch (e) {
+      const retryable = e instanceof GitHubError && (e.status === 0 || e.status === 502 || e.status === 503 || e.status === 504)
+      if (!retryable || attempt === 2) throw e
+      await new Promise((r) => setTimeout(r, 1000 * (attempt + 1)))
+    }
+  }
+  throw new GitHubError('Blob upload failed', 0)
 }
 
 /** The sha of a file or folder at a commit (walking the tree one folder at a time), or null when absent. */
