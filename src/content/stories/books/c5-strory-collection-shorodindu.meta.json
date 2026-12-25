@@ -1,0 +1,28 @@
+{
+ "id": "c5-strory-collection-shorodindu",
+ "title": {
+  "bn": "গল্পসংগ্রহ-শরদিন্দু বন্দ্যোপাধ্যায়",
+  "en": "Story Collection-Shorodindu"
+ },
+ "author": {
+  "bn": "খেলাঘর সংগ্রহ",
+  "en": "Khelaghor Collection"
+ },
+ "category": "banglaStory",
+ "classes": [
+  5
+ ],
+ "lang": "bn",
+ "motif": "book",
+ "ready": true,
+ "rights": "public-domain",
+ "format": "scan",
+ "level": 4,
+ "source": {
+  "site": "Khelaghor",
+  "url": "https://ns-riad.github.io/kids-interactive-learning/"
+ },
+ "cover": "stories/c5-strory-collection-shorodindu/cover.webp",
+ "pages": 912,
+ "words": 104880
+}
