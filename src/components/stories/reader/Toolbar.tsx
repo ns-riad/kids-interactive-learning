@@ -9,6 +9,7 @@ import {
   Bookmark,
   BookmarkCheck,
   Check,
+  ChevronRight,
   Circle,
   Eraser,
   FileText,
@@ -123,6 +124,7 @@ export function Toolbar({
 }: Props) {
   const { L } = useT()
   const [open, setOpen] = useState(true)
+  const [mobilePage, setMobilePage] = useState<0 | 1 | 2>(0)
   const [anchorTop, setAnchorTop] = useState(0)
   const barRef = useRef<HTMLDivElement>(null)
 
@@ -149,10 +151,129 @@ export function Toolbar({
     { id: 'eraser', icon: Eraser, label: L('রাবার', 'Eraser') },
   ]
   const btn = (active: boolean) =>
-    `flex ${vertical ? 'size-9' : 'size-7 min-[400px]:size-8 sm:size-9'} shrink-0 items-center justify-center rounded-xl transition-all ${active ? 'bg-ink text-white shadow-md' : 'text-ink/75 hover:-translate-y-0.5 hover:bg-cream hover:text-ink'} disabled:opacity-30`
+    `flex ${vertical ? 'size-9' : 'size-8'} shrink-0 items-center justify-center rounded-xl transition-all ${active ? 'bg-ink text-white shadow-md' : 'text-ink/75 hover:-translate-y-0.5 hover:bg-cream hover:text-ink'} disabled:opacity-30`
+
+  const toolMap = Object.fromEntries(tools.map((t) => [t.id, t])) as Record<Tool, (typeof tools)[number]>
+  const renderToolBtn = (id: Tool) => {
+    const { icon: Icon, label } = toolMap[id]
+    return (
+      <button key={id} type="button" onClick={(e) => choose(id, e.currentTarget)} className={btn(tool === id)} aria-pressed={tool === id} title={label} aria-label={label}>
+        <Icon size={vertical ? 18 : 16} />
+      </button>
+    )
+  }
+
+  if (!vertical) {
+    // Mobile: guaranteed single-row bar with an angle-bracket pager (`>`) to cycle through 3 compact control pages.
+    const nextPage = () => setMobilePage((p) => ((p + 1) % 3) as 0 | 1 | 2)
+    return (
+      <div className="story-toolbar relative flex w-full max-w-full min-w-0 justify-center">
+        <div
+          ref={barRef}
+          className="drop-nav flex max-w-full flex-nowrap items-center justify-center gap-0.5 rounded-2xl bg-white/90 p-1 shadow-lg ring-1 ring-ink/10 backdrop-blur"
+          role="toolbar"
+          aria-orientation="horizontal"
+          aria-label={L('বই ও লেখার সরঞ্জাম', 'Reader and marking tools')}
+        >
+          {mobilePage === 0 && (
+            <>
+              {renderToolBtn('read')}
+              {renderToolBtn('highlight')}
+              {renderToolBtn('pen')}
+              <button type="button" className={btn(false)} onClick={onCyclePaper} aria-label={L('পাতার রং', 'Paper colour')} title={L('পাতার রং: সাদা, পুরনো কাগজ, রাত', 'Paper: white, sepia, night')}>
+                {paper === 'night' ? <Moon size={16} /> : <Sun size={16} />}
+              </button>
+              {textBook && (
+                <button
+                  type="button"
+                  className={`${btn(false)} ${speaking ? 'bg-sun/60' : ''}`}
+                  onClick={onReadAloud}
+                  aria-label={speaking ? L('থামো', 'Stop') : L('পড়ে শোনাও', 'Read aloud')}
+                  title={speaking ? L('থামো', 'Stop') : L('পড়ে শোনাও', 'Read aloud')}
+                >
+                  {speaking ? <Pause size={16} /> : <Volume2 size={16} />}
+                </button>
+              )}
+              {hasContents && (
+                <button type="button" className={btn(false)} onClick={onToggleContents} aria-label={L('সূচি', 'Contents')} title={L('সূচি', 'Contents')}>
+                  <List size={16} />
+                </button>
+              )}
+              <button
+                type="button"
+                className={`${btn(false)} ${bookmarked ? 'text-berry' : ''}`}
+                onClick={onToggleBookmark}
+                disabled={!canBookmark}
+                aria-label={bookmarked ? L('বুকমার্ক তুলে নাও', 'Remove bookmark') : L('বুকমার্ক', 'Bookmark')}
+                title={bookmarked ? L('বুকমার্ক তুলে নাও', 'Remove bookmark') : L('বুকমার্ক', 'Bookmark')}
+              >
+                {bookmarked ? <BookmarkCheck size={16} /> : <Bookmark size={16} />}
+              </button>
+              <button
+                type="button"
+                className={btn(false)}
+                onClick={onToggleFullscreen}
+                aria-label={fullscreen ? L('ছোট পর্দা', 'Exit full screen') : L('পুরো পর্দা', 'Full screen')}
+                title={fullscreen ? L('ছোট পর্দা', 'Exit full screen') : L('পুরো পর্দা', 'Full screen')}
+              >
+                {fullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
+              </button>
+            </>
+          )}
+
+          {mobilePage === 1 && <>{tools.map((t) => renderToolBtn(t.id))}</>}
+
+          {mobilePage === 2 && (
+            <>
+              <button type="button" onClick={onUndo} disabled={!canUndo} className={btn(false)} title={L('আগের মতো', 'Undo')} aria-label={L('আগের মতো', 'Undo')}>
+                <Undo2 size={16} />
+              </button>
+              <button type="button" onClick={onRedo} disabled={!canRedo} className={btn(false)} title={L('আবার করো', 'Redo')} aria-label={L('আবার করো', 'Redo')}>
+                <Redo2 size={16} />
+              </button>
+              <button type="button" onClick={onClearPage} className={btn(false)} title={L('এই পাতার সব দাগ মোছো', 'Clear this page')} aria-label={L('এই পাতার সব দাগ মোছো', 'Clear this page')}>
+                <Trash2 size={16} />
+              </button>
+              {showZoom && (
+                <>
+                  <button type="button" className={btn(false)} onClick={onZoomOut} disabled={!canZoomOut} aria-label={L('ছোট করো', 'Zoom out')} title={L('ছোট করো', 'Zoom out')}>
+                    <ZoomOut size={16} />
+                  </button>
+                  <button type="button" className={btn(false)} onClick={onZoomIn} disabled={!canZoomIn} aria-label={L('বড় করো', 'Zoom in')} title={L('বড় করো', 'Zoom in')}>
+                    <ZoomIn size={16} />
+                  </button>
+                </>
+              )}
+              {textBook && (
+                <button type="button" className={btn(false)} onClick={onCycleTextScale} aria-label={L('লেখার মাপ', 'Text size')} title={L('লেখার মাপ', 'Text size')}>
+                  <Type size={16} />
+                </button>
+              )}
+              <Link to="/stories/mine" className={btn(false)} aria-label={L('আমার পড়া', 'My reading')} title={L('আমার পড়া', 'My reading')}>
+                <NotebookPen size={16} />
+              </Link>
+            </>
+          )}
+
+          <span className="mx-0.5 h-5 w-px shrink-0 bg-ink/15" aria-hidden />
+          <button
+            type="button"
+            onClick={nextPage}
+            aria-label={L('আরও সরঞ্জাম', 'More tools')}
+            title={L('আরও সরঞ্জাম', 'More tools')}
+            className="flex h-8 shrink-0 items-center gap-0.5 rounded-xl bg-cream/80 px-1.5 text-ink/80 transition hover:bg-cream hover:text-ink"
+          >
+            <span className="text-[10px] font-extrabold">{mobilePage + 1}/3</span>
+            <ChevronRight size={15} />
+          </button>
+        </div>
+        {open && <Options tool={tool} opts={opts} setOpts={setOpts} vertical={false} anchorTop={anchorTop} />}
+      </div>
+    )
+  }
 
   return (
-    <div className={`story-toolbar relative flex ${vertical ? 'flex-col items-center' : 'w-full max-w-full min-w-0 justify-center'}`}>
+    <div className="story-toolbar relative flex flex-col items-center">
       <div
         ref={barRef}
         className={`drop-nav flex rounded-2xl bg-white/90 shadow-lg ring-1 ring-ink/10 backdrop-blur ${

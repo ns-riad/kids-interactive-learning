@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { BookOpen, ChevronDown, ExternalLink, Highlighter, KeyRound, Library, Lock, MessageSquarePlus, NotebookPen, PenLine, Shapes, Volume2, X } from 'lucide-react'
+import { BookOpen, ChevronDown, ExternalLink, Highlighter, Info, KeyRound, Library, Lock, MessageSquarePlus, NotebookPen, PenLine, Shapes, Volume2, X } from 'lucide-react'
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Page } from '../components/Page'
@@ -27,7 +27,7 @@ export function Stories() {
   const [selectedBook, setSelectedBook] = useState<StoryBook | null>(null)
   const [pendingUnlockBook, setPendingUnlockBook] = useState<StoryBook | null>(null)
   const [pinModalOpen, setPinModalOpen] = useState(false)
-  const { isLocked } = useLocks()
+  const { isLocked, isHidden } = useLocks()
   const navigate = useNavigate()
   const launchBook = (b: StoryBook) => {
     if (b.ready && b.format !== 'link') navigate(`/stories/${b.id}`)
@@ -51,6 +51,7 @@ export function Stories() {
     })
   // The learner's class first, then the others in order.
   const order = [own, ...classNos.filter((c) => c !== own)]
+  const visibleClasses = order.filter((c) => !isHidden(`stories.c${c}`) && booksFor(c).some((b) => !isHidden(`stories.c${c}.${b.id}`)))
 
   return (
     <StoryPinGate>
@@ -58,16 +59,11 @@ export function Stories() {
       <div className="mx-auto max-w-5xl px-3 sm:px-4">
         <Intro />
         <div className="mt-4 flex flex-col gap-3">
-          {order.map((c) => (
+          {visibleClasses.map((c) => (
             <ClassShelf key={c} classNo={c} own={c === own} open={open.has(c)} onToggle={() => toggle(c)} onOpenBook={(b) => openBook(b, c)} />
           ))}
         </div>
-        <p className="mt-6 rounded-2xl bg-white/80 px-4 py-3 text-sm leading-relaxed text-ink/70">
-          {L(
-            'এখানে পড়ার বইগুলো কপিরাইটমুক্ত (অনেক পুরনো লেখকের লেখা বা প্রচলিত লোককাহিনি) অথবা খোলা লাইসেন্সের; প্রতিটি বইয়ের শেষে লেখক, শিল্পী, উৎস আর লাইসেন্সের কথা আছে, প্রতিটি পাতার নিচেও উৎস লেখা। নতুন যে বইয়ের কপিরাইট এখনো লেখক বা প্রকাশকের (যেমন সত্যজিৎ রায়, তিন গোয়েন্দা), সেটি খোলে বইটির নিজের ওয়েবসাইটে।',
-            'The books read here are in the public domain (by writers of long ago, or traditional tales) or openly licensed; each names its writer, artist, source and licence at the end, and its source under every page. A newer book whose writer or publisher still holds the copyright (Satyajit Ray, Tin Goyenda) opens on its own website.',
-          )}
-        </p>
+        <SourcesInfo />
       </div>
       <BookPreviewModal book={selectedBook} onClose={() => setSelectedBook(null)} />
       <StoryPinModal
@@ -87,9 +83,10 @@ export function Stories() {
   )
 }
 
-/** What the reading corner offers, how many books are ready, and the way to My reading. */
+/** Compact Story books bar with an expandable Info panel so the wooden bookshelf is the main focus. */
 function Intro() {
   const { L, N } = useT()
+  const [infoOpen, setInfoOpen] = useState(false)
   const ready = storyBooks.filter((b) => b.ready && b.format !== 'link').length
   const linked = storyBooks.filter((b) => b.ready && b.format === 'link').length
   const features = [
@@ -101,33 +98,78 @@ function Intro() {
     { icon: Shapes, text: L('স্টিকার আর বুকমার্ক', 'Stickers and bookmarks') },
   ]
   return (
-    <section className="mt-3 flex flex-col items-center gap-4 overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#fff1dc] to-[#ffe0ec] p-4 shadow sm:flex-row sm:p-6">
-      <span className="flex size-24 shrink-0 items-center justify-center rounded-[1.6rem] bg-white/80 text-grape shadow-inner sm:size-28" aria-hidden>
-        <Library size={56} strokeWidth={1.5} />
-      </span>
-      <div className="w-full min-w-0 flex-1 text-center sm:text-left">
-        <h2 className="flex items-center justify-center gap-2 text-2xl font-extrabold text-ink sm:justify-start">{L('গল্পসল্প', 'Story books')}</h2>
-        <p className="mt-1 text-base text-ink/70">
+    <section className="mt-2 rounded-2xl bg-gradient-to-r from-[#fff1dc] to-[#ffe0ec] px-3.5 py-2.5 shadow-sm sm:px-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-white/85 text-grape shadow-xs" aria-hidden>
+            <Library size={20} />
+          </span>
+          <p className="truncate text-sm font-extrabold text-ink sm:text-base">
+            {L(`${N(ready)}টি বই পড়ার জন্য তৈরি`, `${ready} books ready to read`)}
+            {linked > 0 ? L(` · ${N(linked)}টি নিজের সাইটে`, ` · ${linked} on their own site`) : ''}
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setInfoOpen((v) => !v)}
+            aria-expanded={infoOpen}
+            className="inline-flex items-center gap-1.5 rounded-full bg-white/85 px-3 py-1.5 text-xs font-extrabold text-ink shadow-xs transition hover:bg-white"
+          >
+            <Info size={14} />
+            {L('তথ্য', 'Info')}
+            <ChevronDown size={13} className={`transition-transform ${infoOpen ? 'rotate-180' : ''}`} />
+          </button>
+          <Link to="/stories/mine" className="inline-flex items-center gap-1.5 rounded-full bg-ink px-3.5 py-1.5 text-xs font-extrabold text-white shadow-xs transition hover:bg-grape sm:text-sm">
+            <NotebookPen size={15} /> {L('আমার পড়া', 'My reading')}
+          </Link>
+        </div>
+      </div>
+      {infoOpen && (
+        <div className="mt-3 border-t border-ink/10 pt-3">
+          <p className="text-sm text-ink/75">
+            {L(
+              'প্রতিটি শ্রেণির জন্য আলাদা কাঠের তাক, ছড়া আর লোককাহিনি থেকে অভিযান আর বাংলা উপন্যাস। বইয়ে চাপ দিলেই খুলবে।',
+              'A wooden bookshelf for every class, from rhymes and folk tales to adventure and Bangla novels. Tap a book to open it.',
+            )}
+          </p>
+          <div className="mt-2.5 grid grid-cols-1 gap-1.5 sm:grid-cols-2 md:grid-cols-3">
+            {features.map(({ icon: Icon, text }) => (
+              <span key={text} className="inline-flex items-center justify-center gap-1.5 rounded-full bg-white/85 px-3 py-1.5 text-xs font-bold text-ink shadow-xs sm:justify-start">
+                <Icon size={13} className="shrink-0 text-grape" aria-hidden /> <span className="truncate">{text}</span>
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+    </section>
+  )
+}
+
+function SourcesInfo() {
+  const { L } = useT()
+  const [open, setOpen] = useState(false)
+  return (
+    <div className="mt-5">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        className="inline-flex items-center gap-1.5 rounded-full bg-white/85 px-3.5 py-1.5 text-xs font-bold text-ink/75 shadow-xs hover:bg-white hover:text-ink"
+      >
+        <Info size={14} />
+        {L('বইয়ের উৎস ও লাইসেন্স তথ্য', 'Sources & licence info')}
+        <ChevronDown size={13} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
+      </button>
+      {open && (
+        <p className="mt-2 rounded-2xl bg-white/85 px-4 py-3 text-xs leading-relaxed text-ink/70 shadow-xs sm:text-sm">
           {L(
-            `প্রতিটি শ্রেণির জন্য আলাদা কাঠের তাক, ছড়া আর লোককাহিনি থেকে অভিযান আর বাংলা উপন্যাস। এখন ${N(ready)}টি বই এখানেই পড়া যায়, আর ${N(linked)}টি বই খোলে নিজের ওয়েবসাইটে। বইয়ে চাপ দিলেই খুলবে।`,
-            `A wooden bookshelf for every class, from rhymes and folk tales to adventure and Bangla novels. ${ready} books can be read right here, and ${linked} more open on their own website. Tap a book to open it.`,
+            'এখানে পড়ার বইগুলো কপিরাইটমুক্ত (অনেক পুরনো লেখকের লেখা বা প্রচলিত লোককাহিনি) অথবা খোলা লাইসেন্সের; প্রতিটি বইয়ের শেষে লেখক, শিল্পী, উৎস আর লাইসেন্সের কথা আছে, প্রতিটি পাতার নিচেও উৎস লেখা। নতুন যে বইয়ের কপিরাইট এখনো লেখক বা প্রকাশকের (যেমন সত্যজিৎ রায়, তিন গোয়েন্দা), সেটি খোলে বইটির নিজের ওয়েবসাইটে।',
+            'The books read here are in the public domain (by writers of long ago, or traditional tales) or openly licensed; each names its writer, artist, source and licence at the end, and its source under every page. A newer book whose writer or publisher still holds the copyright (Satyajit Ray, Tin Goyenda) opens on its own website.',
           )}
         </p>
-        <ul className="mt-3 grid w-full grid-cols-1 gap-2 sm:grid-cols-2">
-          {features.map(({ icon: Icon, text }) => (
-            <li key={text} className="flex w-full items-center justify-center gap-2 rounded-full bg-white/85 px-3.5 py-2 text-sm font-bold text-ink/75 shadow-sm sm:justify-start">
-              <Icon size={15} className="shrink-0 text-grape" aria-hidden /> <span className="truncate">{text}</span>
-            </li>
-          ))}
-        </ul>
-        <Link
-          to="/stories/mine"
-          className="mt-3 inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2 text-sm font-extrabold text-white shadow transition-transform hover:-translate-y-0.5 hover:bg-grape"
-        >
-          <NotebookPen size={16} /> {L('আমার পড়া ও খাতা', 'My reading and notebook')}
-        </Link>
-      </div>
-    </section>
+      )}
+    </div>
   )
 }
 
@@ -135,14 +177,14 @@ function Intro() {
 function ClassShelf({ classNo, own, open, onToggle, onOpenBook }: { classNo: ClassNo; own: boolean; open: boolean; onToggle: () => void; onOpenBook: (b: StoryBook) => void }) {
   const { L, N, pick } = useT()
   const reduce = useReducedMotion()
-  const { isLocked } = useLocks()
+  const { isLocked, isHidden } = useLocks()
   const { hasPins } = useStoryAccess()
   const classLocked = isLocked(`stories.c${classNo}`)
   const [cat, setCat] = useState<StoryCategory | 'all'>('all')
   const [menuOpen, setMenuOpen] = useState(false)
   const cubbyRefs = useRef<Record<string, HTMLDivElement | null>>({})
-  const cats = shelfCategories(classNo)
-  const all = booksFor(classNo)
+  const all = booksFor(classNo).filter((b) => !isHidden(`stories.c${classNo}.${b.id}`))
+  const cats = shelfCategories(classNo).filter((c) => all.some((b) => b.category === c))
   const frontFacing = classNo <= 1
   const panel = `stories-class-${classNo}`
   const currentCatLabel = cat === 'all' ? L('সব বই', 'All books') : pick(storyCategories[cat].title)
@@ -269,7 +311,7 @@ function ClassShelf({ classNo, own, open, onToggle, onOpenBook }: { classNo: Cla
               >
                 <div className={`grid gap-3 ${frontFacing ? 'grid-cols-1 md:grid-cols-2 md:[&>*:last-child:nth-child(odd)]:col-span-2' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'}`}>
                   {cats.map((c) => {
-                    const catBooks = booksFor(classNo, c)
+                    const catBooks = all.filter((b) => b.category === c)
                     const lit = cat === 'all' || cat === c
                     return (
                       <Cubby

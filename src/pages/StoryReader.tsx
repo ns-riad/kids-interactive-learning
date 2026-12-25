@@ -30,6 +30,7 @@ import { playPageTurn, preloadPageTurn } from '../lib/sfx'
 import { isMuted, speak, stopSpeaking } from '../lib/speech'
 import { textClip } from '../lib/clipId'
 import { loadStory, storyAsset } from '../lib/stories/load'
+import { useLocks } from '../lib/site/features'
 import { emptyNotes, loadNotes, notesKey, saveNotes, type Mark, type StoryNotes } from '../lib/stories/notes'
 
 const PREFS_KEY = 'khelaghor.reader.v1'
@@ -52,6 +53,7 @@ type Step = { page: number; before: Mark[]; after: Mark[] }
 export default function StoryReader() {
   const { id = '' } = useParams()
   const book = storyById(id)
+  const { isHidden } = useLocks()
   const [data, setData] = useState<StoryData | null | undefined>(undefined)
   useEffect(() => {
     let live = true
@@ -61,6 +63,7 @@ export default function StoryReader() {
     }
   }, [id])
   if (!book || data === null) return <Navigate to="/stories" replace />
+  if (isHidden(`stories.c${book.classes[0] ?? 0}.${book.id}`)) return <Navigate to="/stories" replace />
   if (book.format === 'link') return <Navigate to="/stories" replace />
   return (
     <StoryPinGate lockKey={`stories.c${book.classes[0] ?? 0}.${book.id}`}>

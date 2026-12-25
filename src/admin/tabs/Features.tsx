@@ -7,6 +7,8 @@ import {
   ChevronRight,
   ClipboardList,
   Copy,
+  Eye,
+  EyeOff,
   FlaskConical,
   KeyRound,
   Library,
@@ -22,12 +24,12 @@ import {
   Trophy,
   Unlock,
 } from 'lucide-react'
-import { loadFeatures, loadStoryPins, saveFeature, saveLocks, saveStoryPins, type StoryPinRecord } from '../data'
+import { loadFeatures, loadStoryPins, saveFeature, saveHidden, saveLocks, saveStoryPins, type StoryPinRecord } from '../data'
 import { modules } from '../../content/activities'
 import { books, lessonsOf } from '../../content/curriculum'
 import { classNos, classTitle, subjectStyle } from '../../content/curriculum/subjects'
 import { storyBooks, storyCategories } from '../../content/stories/shelf'
-import { hashStoryPin, isPathLocked, setFeatures, setLocks, setStoryPinHashes, type Locks } from '../../lib/site/features'
+import { hashStoryPin, isPathLocked, setFeatures, setHidden, setLocks, setStoryPinHashes, type Locks } from '../../lib/site/features'
 import { ACTIVE_BANDS, BANDS, PER_BAND } from '../../thinking/bands'
 import { GAMES } from '../../thinking/ladder'
 
@@ -213,6 +215,7 @@ export default function FeaturesTab() {
   const allBranchKeys = useMemo(() => collectBranchKeys(tree), [tree])
 
   const [locks, setLocalLocks] = useState<Locks>({})
+  const [hidden, setLocalHidden] = useState<Locks>({})
   const [storyPins, setLocalStoryPins] = useState<StoryPinRecord[]>([])
   const [newPin, setNewPin] = useState('')
   const [newPinLabel, setNewPinLabel] = useState('')
@@ -231,6 +234,9 @@ export default function FeaturesTab() {
         if (d.science === false) merged.science = true
         setLocalLocks(merged)
         setLocks(merged)
+        const hiddenMap = d.hidden ?? {}
+        setLocalHidden(hiddenMap)
+        setHidden(hiddenMap)
         setFeatures({ science: !merged.science })
         setLocalStoryPins(pins)
         setStoryPinHashes(pins.filter((p) => p.active && p.hash).map((p) => p.hash))
@@ -253,6 +259,23 @@ export default function FeaturesTab() {
   }
 
   const collapseAll = () => setExpanded({})
+
+  const toggleHide = async (key: string) => {
+    setErr('')
+    setSaving(`hide:${key}`)
+    const next: Locks = { ...hidden }
+    if (next[key]) delete next[key]
+    else next[key] = true
+    try {
+      await saveHidden(next)
+      setLocalHidden(next)
+      setHidden(next)
+    } catch (e) {
+      setErr(String(e))
+    } finally {
+      setSaving(null)
+    }
+  }
 
   const toggleLock = async (key: string) => {
     setErr('')
@@ -362,7 +385,10 @@ export default function FeaturesTab() {
     const ownLocked = !!locks[node.key]
     const inheritedLocked = parentLocked(node.key, locks)
     const effectiveLocked = isPathLocked(node.key, locks)
-    const busy = saving === node.key || saving === '__all__'
+    const ownHidden = !!hidden[node.key]
+    const inheritedHidden = parentLocked(node.key, hidden)
+    const effectiveHidden = isPathLocked(node.key, hidden)
+    const busy = saving === node.key || saving === `hide:${node.key}` || saving === '__all__'
     const Icon = node.icon ? ICONS[node.icon] : null
     const subLockedCount = hasChildren ? countLockedDescendants(node, locks) : 0
 
@@ -416,6 +442,25 @@ export default function FeaturesTab() {
           </div>
 
           <div className="flex shrink-0 items-center gap-2.5">
+            <button
+              type="button"
+              disabled={loading || busy || (inheritedHidden && !ownHidden)}
+              onClick={() => toggleHide(node.key)}
+              aria-label={effectiveHidden ? `Show ${node.label}` : `Hide ${node.label}`}
+              title={
+                inheritedHidden && !ownHidden
+                  ? 'Hidden by parent section'
+                  : effectiveHidden
+                    ? 'Hidden from learners (click to show)'
+                    : 'Visible to learners (click to hide)'
+              }
+              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold transition-colors ${
+                effectiveHidden ? 'bg-amber-100 text-amber-900' : 'bg-ink/5 text-ink/60 hover:bg-ink/10 hover:text-ink'
+              } ${loading || busy || (inheritedHidden && !ownHidden) ? 'cursor-not-allowed opacity-50' : ''}`}
+            >
+              {effectiveHidden ? <EyeOff size={13} /> : <Eye size={13} />}
+              <span className="hidden sm:inline">{effectiveHidden ? 'Hidden' : 'Visible'}</span>
+            </button>
             <span className={`hidden items-center gap-1 text-xs font-bold sm:inline-flex ${effectiveLocked ? 'text-berry' : 'text-leaf-deep'}`}>
               {effectiveLocked ? <Lock size={13} /> : <Unlock size={13} />}
               {effectiveLocked ? 'Locked' : 'Open'}

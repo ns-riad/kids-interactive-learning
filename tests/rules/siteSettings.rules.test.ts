@@ -52,7 +52,7 @@ d('site switches rules', { timeout: 20000 }, () => {
     await assertSucceeds(
       setDoc(
         doc(grown('boss'), 'site_settings/features'),
-        { storyPinHashes: ['abc123'], updatedAt: serverTimestamp() },
+        { storyPinHashes: ['abc123'], hidden: { 'stories.c5': true }, updatedAt: serverTimestamp() },
         { merge: true },
       ),
     )

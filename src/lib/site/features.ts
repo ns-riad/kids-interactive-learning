@@ -17,6 +17,7 @@ export type Locks = Record<string, boolean>
 
 const KEY = 'khelaghor.features.v1'
 const LOCKS_KEY = 'khelaghor.locks.v1'
+const HIDDEN_KEY = 'khelaghor.hidden.v1'
 const STORY_PIN_HASHES_KEY = 'khelaghor.storyPinHashes.v1'
 const STORY_PIN_UNLOCKED_KEY = 'khelaghor.storyPinUnlocked.v1'
 const CLOSED: Features = { science: false }
@@ -53,6 +54,14 @@ function readLocks(): Locks {
   }
 }
 
+function readHidden(): Locks {
+  try {
+    return cleanLocks(JSON.parse(localStorage.getItem(HIDDEN_KEY) ?? '{}'))
+  } catch {
+    return {}
+  }
+}
+
 function readPinHashes(): string[] {
   try {
     const raw = JSON.parse(localStorage.getItem(STORY_PIN_HASHES_KEY) ?? '[]')
@@ -72,6 +81,7 @@ function readUnlockedPinHash(): string {
 
 let state = read()
 let locksState: Locks = readLocks()
+let hiddenState: Locks = readHidden()
 let storyPinHashesState: string[] = readPinHashes()
 let unlockedStoryPinHash: string = readUnlockedPinHash()
 let lastLoad = 0
@@ -103,6 +113,17 @@ export function setLocks(next: Locks) {
   locksState = cleanLocks(next)
   try {
     localStorage.setItem(LOCKS_KEY, JSON.stringify(locksState))
+  } catch {
+    /* storage blocked */
+  }
+  subs.forEach((f) => f())
+}
+
+/** Puts in the hierarchical hidden map (from the server, or at once after the administrator changed one). */
+export function setHidden(next: Locks) {
+  hiddenState = cleanLocks(next)
+  try {
+    localStorage.setItem(HIDDEN_KEY, JSON.stringify(hiddenState))
   } catch {
     /* storage blocked */
   }
@@ -233,6 +254,7 @@ export function refreshFeatures(force = false) {
       if (r.status === 404) {
         setFeatures(CLOSED)
         setLocks({})
+        setHidden({})
         setStoryPinHashes([])
         return
       }
@@ -243,6 +265,10 @@ export function refreshFeatures(force = false) {
       const nextLocks: Locks = {}
       for (const [k, v] of Object.entries(lockFields)) if (v.booleanValue === true) nextLocks[k] = true
       setLocks(nextLocks)
+      const hiddenFields = fields.hidden?.mapValue?.fields ?? {}
+      const nextHidden: Locks = {}
+      for (const [k, v] of Object.entries(hiddenFields)) if (v.booleanValue === true) nextHidden[k] = true
+      setHidden(nextHidden)
       const pinValues = fields.storyPinHashes?.arrayValue?.values ?? []
       setStoryPinHashes(pinValues.map((v) => v.stringValue ?? '').filter(Boolean))
     })
@@ -261,9 +287,10 @@ export function useFeatures(): Features {
   return f
 }
 
-/** Hierarchical locks from site_settings/features, plus helper that respects admin preview and Story PIN unlock. */
+/** Hierarchical locks & visibility from site_settings/features, plus helpers that respect admin preview and Story PIN unlock. */
 export function useLocks() {
   const locks = useSyncExternalStore(subscribe, () => locksState)
+  const hidden = useSyncExternalStore(subscribe, () => hiddenState)
   const pinHashes = useSyncExternalStore(subscribe, () => storyPinHashesState)
   const unlockedHash = useSyncExternalStore(subscribe, () => unlockedStoryPinHash)
   const admin = useIsAdmin()
@@ -271,12 +298,15 @@ export function useLocks() {
   const storyPinUnlocked = !!unlockedHash && pinHashes.includes(unlockedHash)
   return {
     locks,
+    hidden,
     rawLocked: (key: string) => isPathLocked(key, locks),
+    rawHidden: (key: string) => isPathLocked(key, hidden),
     isLocked: (key: string) => {
       if (admin) return false
       if ((key === 'stories' || key.startsWith('stories.')) && storyPinUnlocked) return false
       return isPathLocked(key, locks)
     },
+    isHidden: (key: string) => !admin && isPathLocked(key, hidden),
   }
 }
 

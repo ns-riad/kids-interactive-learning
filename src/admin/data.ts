@@ -306,9 +306,9 @@ export async function markFine(id: string) {
 // ---------- site sections the owner opens and closes (src/lib/site/features.ts) ----------
 
 /** The switches as saved (one read, not cached). A missing document means every section is closed. */
-export async function loadFeatures(): Promise<Partial<Features> & { locks?: Locks; updatedAt?: { toMillis(): number } }> {
+export async function loadFeatures(): Promise<Partial<Features> & { locks?: Locks; hidden?: Locks; updatedAt?: { toMillis(): number } }> {
   const s = await getDoc(doc(db, 'site_settings', 'features'))
-  return s.exists() ? (s.data() as Partial<Features> & { locks?: Locks }) : {}
+  return s.exists() ? (s.data() as Partial<Features> & { locks?: Locks; hidden?: Locks }) : {}
 }
 
 /** Opens or closes a section for everyone; devices see it the next time they open the home page. */
@@ -321,6 +321,13 @@ export async function saveLocks(locks: Locks) {
   const clean: Locks = {}
   for (const [k, v] of Object.entries(locks)) if (v) clean[k] = true
   await setDoc(doc(db, 'site_settings', 'features'), { locks: clean, updatedAt: serverTimestamp() }, { merge: true })
+}
+
+/** Saves the hierarchical hidden map (only `true` = hidden keys are stored). */
+export async function saveHidden(hidden: Locks) {
+  const clean: Locks = {}
+  for (const [k, v] of Object.entries(hidden)) if (v) clean[k] = true
+  await setDoc(doc(db, 'site_settings', 'features'), { hidden: clean, updatedAt: serverTimestamp() }, { merge: true })
 }
 
 export type StoryPinRecord = {

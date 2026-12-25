@@ -164,7 +164,7 @@ const TILES = [
   { to: '/achievements', lockKey: 'achievements', art: 'art/achievements.webp', accent: 'text-[#8c4812]', bn: 'অর্জন', en: 'Achievements' },
   { to: '/quizzes', lockKey: 'quizzes', art: 'art/all-quizzes.webp', accent: 'text-[#5638a8]', bn: 'সব কুইজ', en: 'All quizzes' },
   { to: '/leaderboards', lockKey: 'leaderboards', art: 'art/leaderboards.webp', accent: 'text-[#785112]', bn: 'লিডারবোর্ড', en: 'Leaderboards' },
-  { to: '/stories', lockKey: 'stories', art: null, accent: 'text-[#9d2b55]', bn: 'গল্পসল্প', en: 'Story books' },
+  { to: '/stories', lockKey: 'stories', art: 'art/story-books.webp', accent: 'text-[#9d2b55]', bn: 'গল্পসল্প', en: 'Story books' },
   { to: '/grades', lockKey: 'gradebook', art: 'art/gradebook.webp', accent: 'text-[#0f5c8a]', bn: 'গ্রেডবুক', en: 'Gradebook' },
   { to: '/drawings', lockKey: 'drawings', art: 'art/my-drawings.webp', accent: 'text-[#992944]', bn: 'আমার আঁকা ছবি', en: 'My drawings' },
   { to: '/play', lockKey: 'liveQuiz', art: 'art/live-quiz.webp', accent: 'text-[#b24700]', bn: 'লাইভ কুইজ', en: 'Live quiz' },

@@ -540,9 +540,10 @@ service cloud.firestore {
     match /site_settings/features {
       allow get: if true;
       allow create, update: if isAdmin()
-        && request.resource.data.keys().hasOnly(['science', 'locks', 'storyPinHashes', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['science', 'locks', 'hidden', 'storyPinHashes', 'updatedAt'])
         && request.resource.data.get('science', false) is bool
         && request.resource.data.get('locks', {}) is map
+        && request.resource.data.get('hidden', {}) is map
         && request.resource.data.get('storyPinHashes', []) is list;
     }
 
