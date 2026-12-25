@@ -8,12 +8,12 @@ const link = 'font-bold text-sky-700 underline decoration-sky-700/40 underline-o
 /**
  * Footer: one centred line, "© 2026 Khelaghor · Developed by … · Last updated … · What's new"
  * (stacked on phones), then the content credits in small print.
- * The developer's name links to the About page (biography and contact).
+ * The founder's name links to the About page (biography and contact).
  * A phone gets two short lines instead: the name, version and What's new, then the credits in small print.
  */
 export function HomeFooter() {
   const { L, t, lang, N, pick } = useT()
-  // The dot after "© 2026 Khelaghor" shows only while the developer credit sits on the same line; on a
+  // The dot after "© 2026 Khelaghor" shows only while the founder credit sits on the same line; on a
   // narrow phone in English the credit drops to its own line and the dot would hang at the end.
   const sep = useRef<HTMLSpanElement>(null)
   useLayoutEffect(() => {
@@ -42,7 +42,7 @@ export function HomeFooter() {
         <p className="flex flex-wrap items-center justify-center gap-x-2.5 text-[0.8125rem]">
           <span className="whitespace-nowrap">© {N(2026)} Khelaghor</span>
           <span className="whitespace-nowrap">
-            {L('তৈরি করেছেন', 'By')}{' '}
+            {L('প্রতিষ্ঠাতা', 'By')}{' '}
             <Link to="/about" className={link}>
               {pick(developer.name)}
             </Link>
@@ -69,7 +69,7 @@ export function HomeFooter() {
             ·
           </span>
           <span className="whitespace-nowrap">
-            {L('তৈরি করেছেন', 'Developed by')}{' '}
+            {L('প্রতিষ্ঠাতা', 'Founded by')}{' '}
             <Link to="/about" className={link}>
               {pick(developer.name)}
             </Link>

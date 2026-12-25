@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from 'framer-motion'
-import { ArrowUpRight, CalendarDays, GraduationCap, Globe, Mail, Tag } from 'lucide-react'
+import { ArrowUpRight, CalendarDays, GraduationCap, Globe, Heart, Mail, Tag } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Page } from '../components/Page'
 import { byDate, developer, formatReleaseDate, releases, versionLabel } from '../content/site/releases'
@@ -8,13 +8,13 @@ import { useT } from '../i18n/useT'
 const photo = `${import.meta.env.BASE_URL}images/developer.webp`
 const logo = `${import.meta.env.BASE_URL}favicon.svg`
 
-/** The developer's visiting card: photo, role and contact on one card, then a short note about the site. */
+/** The founder's visiting card: photo, role and contact on one card, then a short note about the site and a thank-you. */
 export function AboutDeveloper() {
   const { L, pick } = useT()
   const reduce = useReducedMotion()
   const site = developer.website.replace(/^https?:\/\//, '').replace(/\/$/, '')
   return (
-    <Page title={L('ডেভেলপারের পরিচয়', 'About developer')} backTo="/">
+    <Page title={L('প্রতিষ্ঠাতার পরিচয়', 'Our founder')} backTo="/">
       <div className="mx-auto mt-6 max-w-3xl space-y-5 pb-4">
         <motion.article
           initial={reduce ? false : { opacity: 0, y: 24, rotate: -1 }}
@@ -38,12 +38,12 @@ export function AboutDeveloper() {
               transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
             />
             <span className="flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-sm font-bold backdrop-blur">
-              <img src={logo} alt="" className="size-5" /> Khelaghor
+              <img src={logo} alt="" className="size-5" /> {L('প্রতিষ্ঠাতা, খেলাঘর', 'Founder, Khelaghor')}
             </span>
           </div>
 
           <div className="flex flex-col justify-center p-6 sm:p-8">
-            <p className="text-xs font-extrabold tracking-[0.18em] text-sky-700 uppercase">{L('ডেভেলপার', 'Developer')}</p>
+            <p className="text-xs font-extrabold tracking-[0.18em] text-sky-700 uppercase">{L('প্রতিষ্ঠাতা', 'Founder')}</p>
             <h2 className="mt-1 text-2xl leading-tight font-extrabold sm:text-3xl">{pick(developer.name)}</h2>
             <p className="mt-2 flex items-center gap-2 text-base font-bold text-ink/80">
               <GraduationCap size={20} className="shrink-0 text-grape" aria-hidden />
@@ -79,20 +79,29 @@ export function AboutDeveloper() {
           initial={reduce ? false : { opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.15 }}
-          className="rounded-[2rem] bg-white/85 p-6 text-justify text-lg leading-relaxed shadow-sm sm:p-8"
+          className="rounded-[2rem] bg-white/85 p-6 text-lg sm:text-justify leading-relaxed shadow-sm sm:p-8"
         >
           <p>
             {L(
-              'মোঃ নাজমুস সাকিব রিয়াদ University of Alabama in Huntsville-এর AARC Lab-এ Computer Engineering-এ পিএইচডি গবেষণা করছেন। তাঁর গবেষণার মূল বিষয় স্বয়ংক্রিয় ও সাইবার-ফিজিক্যাল ব্যবস্থার জন্য নির্ভরযোগ্য মাল্টিমোডাল মেশিন লার্নিং। ক্যামেরা, LiDAR ও অন্যান্য সেন্সরের তথ্য একত্র করে তৈরি মডেল কীভাবে কোনো সেন্সর অকার্যকর হলে, তথ্যে ত্রুটি থাকলে বা অপরিচিত পরিবেশেও নির্ভরযোগ্য থাকতে পারে, তিনি তা নিয়ে কাজ করেন। টপোলজিক্যাল ডেটা অ্যানালিসিস ব্যবহার করে তিনি মডেলের শেখা উপস্থাপনার গঠন ও পরিবর্তন বিশ্লেষণ করেন এবং কোন পূর্বাভাস বিশ্বাসযোগ্য নয়, তা শনাক্ত করার উপায় খোঁজেন। বাস্তব ড্রাইভিং ডেটা ও সিমুলেশনের পাশাপাশি তাঁর কাজের মধ্যে রয়েছে মানবচালিত ও স্বয়ংক্রিয় যানবাহনের মিশ্র সড়কে গাড়ির অনুসরণ আচরণ এবং যানপ্রবাহের স্থিতিশীলতা।',
-              'Md Nazmus Shakib Riad is pursuing a Ph.D. in Computer Engineering at the University of Alabama in Huntsville’s AARC Lab. His research focuses on reliable multimodal machine learning for autonomous and cyber-physical systems. He studies how models combining camera, LiDAR and other sensor data can remain dependable when sensors fail, inputs become corrupted or conditions differ from those encountered during training. Using topological data analysis, he examines the structure of learned representations and ways to identify unreliable predictions. His work brings together real-world driving data and simulation, and also explores car-following behaviour and traffic stability when human-driven and automated vehicles share the road.',
+              'মোঃ নাজমুস সাকিব রিয়াদ University of Alabama in Huntsville-এ কম্পিউটার ইঞ্জিনিয়ারিংয়ে পিএইচডি গবেষণা করছেন। তাঁর কাজ হলো স্বয়ংক্রিয় গাড়ির মতো বুদ্ধিমান যন্ত্রকে আরও নিরাপদ ও নির্ভরযোগ্য করা। তিনি খেলাঘর শুরু করেছেন, যাতে বাংলাভাষী শিশুরা যেখানেই থাকুক, নিজের পাঠ্যবই থেকে খেলার ছলে, আনন্দ নিয়ে শিখতে পারে।',
+              'Md Nazmus Shakib Riad is a Ph.D. researcher in Computer Engineering at the University of Alabama in Huntsville, where he works on making smart machines, like self-driving cars, safer and more reliable. He started Khelaghor so that Bangla-speaking children, wherever they live, can learn from their own textbooks through play and with joy.',
             )}
           </p>
           <p className="mt-4">
             {L(
-              'খেলাঘরের লক্ষ্য ছোটবেলা থেকেই শিশুদের কৌতূহল, সৃজনশীলতা ও স্বাধীনভাবে চিন্তা করার অভ্যাস গড়ে তোলা। পাঠ্যবইয়ের শেখার সঙ্গে ধাঁধা, দাবা, আঁকা ও যুক্তিভিত্তিক চ্যালেঞ্জ মিলিয়ে এটি শিশুদের প্রশ্ন করতে, বিভিন্ন সমাধান খুঁজতে, নিজের ভাবনা ব্যাখ্যা করতে এবং ভুল থেকে শিখতে উৎসাহ দেয়। ধাপে ধাপে কঠিন কাজ ও সুস্থ প্রতিযোগিতার মাধ্যমে লক্ষ্য হলো তাদের ধৈর্য, আত্মবিশ্বাস এবং সমস্যা সমাধানের দক্ষতা বাড়ানো। এভাবেই খেলাঘর গণিত অলিম্পিয়াড, দাবা ও অন্যান্য মেধাভিত্তিক প্রতিযোগিতার ভবিষ্যৎ প্রস্তুতির ভিত গড়তে চায়, পাশাপাশি পাঠ্যবইয়ের বাইরেও শেখার আনন্দ ধরে রাখতে চায়।',
-              'Khelaghor aims to nurture curiosity, creativity and independent thinking from an early age. By combining textbook learning with puzzles, chess, drawing and reasoning challenges, it encourages children to ask questions, explore different solutions, explain their thinking and learn from mistakes. Gradually harder activities and healthy competition are intended to build persistence, confidence and problem-solving skills. The goal is to lay foundations for future mathematics olympiads, chess tournaments and other intellectual competitions, while keeping the joy of discovery and learning beyond the textbook at the heart of the experience.',
+              'খেলাঘরের লক্ষ্য ছোটবেলা থেকেই শিশুদের কৌতূহল, সৃজনশীলতা ও স্বাধীনভাবে চিন্তা করার অভ্যাস গড়ে তোলা। পাঠ্যবইয়ের শেখার সঙ্গে ধাঁধা, দাবা, আঁকা, গল্পের বই ও যুক্তির খেলা মিলিয়ে এটি শিশুদের প্রশ্ন করতে, নিজের মতো সমাধান খুঁজতে আর ভুল থেকে শিখতে উৎসাহ দেয়। ধাপে ধাপে কঠিন কাজ আর সুস্থ প্রতিযোগিতা তাদের ধৈর্য, আত্মবিশ্বাস ও সমস্যা সমাধানের দক্ষতা বাড়ায়, আর শেখার আনন্দ থেকে যায় পাঠ্যবইয়ের বাইরেও।',
+              'Khelaghor aims to nurture curiosity, creativity and independent thinking from an early age. By mixing textbook learning with puzzles, chess, drawing, story books and reasoning games, it encourages children to ask questions, find their own solutions and learn from mistakes. Step-by-step challenges and friendly competition build patience, confidence and problem-solving skills, and keep the joy of learning alive beyond the textbook.',
             )}
           </p>
+          <div className="mt-6 flex gap-3 rounded-2xl bg-berry/10 p-4 text-left text-base sm:p-5">
+            <Heart size={22} className="mt-0.5 shrink-0 text-berry" aria-hidden />
+            <p>
+              {L(
+                'বিশেষ কৃতজ্ঞতা তাঁর জীবনসঙ্গী ফারজানা আক্তার জুইয়ের প্রতি: ভুল খুঁজে বের করা, নকশা, নতুন খেলা ও মডিউলের ভাবনা, সংশোধন আর নানা পরামর্শে তাঁর সাহায্যের জন্য।',
+                'Special thanks to his spouse, Farjana Akter Jui, for help with finding bugs, design, ideas for games and modules, revisions and suggestions.',
+              )}
+            </p>
+          </div>
         </motion.section>
       </div>
     </Page>
