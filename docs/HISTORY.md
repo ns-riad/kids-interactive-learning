@@ -8,6 +8,7 @@ For any line, `git show <hash> --stat` lists the files it changed.
 
 | Date | Milestone |
 |---|---|
+| 2026-12-24 | Fix `catalogue.test.ts` for dynamic shelf categories (`catalogue.test.ts`): built books now validate against `shelfCategories(c)` instead of only static `classCategories[c]`, so uploaded books using any category (such as `c4-rhyme-collection-annoda` with `rhymes` in Class 4) pass `npm test` in `deploy.yml`. |
 | 2026-12-24 | Class-wise and book-wise Story Books locks (`Features.tsx`, `features.ts`, `StoryPinGate.tsx`, `Stories.tsx`, `StoryReader.tsx`): expanded the Story books tree in `#/admin/features` into classes (`stories.c0`..`c5`) and individual books (`stories.c<class>.<id>`), displayed lock/PIN badges on locked classes and books on `#/stories`, and enforced PIN unlocking on both shelf clicks and direct `#/stories/:id` routes. |
 | 2026-12-24 | Auto-deploy after Story Book upload (`.github/workflows/story-upload.yml`): added `actions: write` and `gh workflow run deploy.yml --ref main` after pushing to `main`, since pushes with `GITHUB_TOKEN` do not trigger `on: push` workflows. |
 | 2026-12-24 | Chunked Story Book PDF upload (`Upload.tsx`, `github.ts`, `.github/workflows/story-upload.yml`): PDFs larger than 20 MB are now split into 20 MB `source.pdf.part*` blobs (staying under GitHub REST API's ~50 MB request body limit that caused `Failed to fetch` on a 43.9 MB PDF) and reassembled in `story-upload.yml`. |

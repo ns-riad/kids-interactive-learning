@@ -8,7 +8,7 @@ describe('story books catalogue', () => {
     expect(new Set(storyBooks.map((b) => b.id)).size).toBe(storyBooks.length)
     for (const b of storyBooks) {
       expect(storyCategories[b.category], b.id).toBeDefined()
-      expect(b.classes.some((c) => classCategories[c].includes(b.category)), b.id).toBe(true)
+      expect(b.classes.some((c) => (b.ready ? shelfCategories(c) : classCategories[c]).includes(b.category)), b.id).toBe(true)
       expect(b.title.bn && b.title.en && b.author.bn && b.author.en, b.id).toBeTruthy()
     }
   })
