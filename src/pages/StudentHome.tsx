@@ -44,12 +44,12 @@ function ShelfCard({ item, compact }: { item: ShelfItem; compact: boolean }) {
   const kid = useKid()
   const { isLocked } = useLocks()
   const s = shelfSubjects[item.subject]
-  // A phone shows three books to a row: a compact cover, subject + inline progress badge on one line.
+  // Phone: 3-column book cards with portrait cover on top, and full title + progress stacked vertically below.
   const shape = `flex h-full flex-col items-stretch gap-1 rounded-2xl bg-white p-1.5 shadow-[0_4px_0_rgba(0,0,0,0.08)] sm:gap-1.5 sm:rounded-[2rem] sm:p-3 sm:shadow-[0_6px_0_rgba(0,0,0,0.08)] ${compact ? 'sm:gap-2' : 'sm:gap-3'}`
-  const coverBox = `${s.bg} relative flex shrink-0 items-center justify-center overflow-hidden rounded-xl h-16 w-full sm:h-40 sm:rounded-2xl`
-  const titleSize = `text-sm max-sm:leading-tight ${compact ? 'sm:text-xl' : 'sm:text-2xl'}`
+  const coverBox = `${s.bg} relative flex h-24 w-full shrink-0 items-center justify-center overflow-hidden rounded-xl sm:h-40 sm:rounded-2xl`
+  const titleSize = `text-[0.82rem] leading-tight ${compact ? 'sm:text-xl' : 'sm:text-2xl'}`
   const bookName = 'hidden truncate text-base text-ink/60 sm:block'
-  const pill = 'mt-auto self-start rounded-full bg-cream px-2 py-0.5 text-[11px] font-bold sm:px-3 sm:text-sm'
+  const pill = 'mt-auto self-start rounded-full bg-cream px-2 py-0.5 text-[10px] font-bold sm:px-3 sm:text-sm'
   if (item.book) {
     const b = item.book
     const locked = isLocked(`books.c${b.classNo}.${b.id}`)
@@ -76,14 +76,12 @@ function ShelfCard({ item, compact }: { item: ShelfItem; compact: boolean }) {
         <span className={coverBox}>
           <img src={coverUrl(b)} alt="" loading="lazy" className="h-full w-full object-cover object-top opacity-95" />
         </span>
-        <span className="flex min-w-0 flex-1 flex-col gap-1">
-          <span className="flex items-baseline justify-between gap-1">
-            <span className={`${titleSize} truncate font-extrabold ${s.text}`}>{pick(s.title)}</span>
-            <span className="shrink-0 rounded-full bg-cream px-1.5 py-0.5 text-[10px] font-extrabold text-ink/70 tabular-nums sm:hidden">
-              {N(p.done)}/{N(p.total)}
-            </span>
-          </span>
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5 sm:gap-1">
+          <span className={`${titleSize} font-extrabold ${s.text}`}>{pick(s.title)}</span>
           <span className={bookName}>{pick(b.title)}</span>
+          <span className="mt-auto text-[11px] font-bold text-ink/60 tabular-nums sm:hidden">
+            {L(`${N(p.done)}/${N(p.total)} পাঠ`, `${p.done}/${p.total} lessons`)}
+          </span>
           <span className="hidden h-2 overflow-hidden rounded-full bg-cream sm:block sm:h-3">
             <span className={`block h-full rounded-full ${s.bg}`} style={{ width: `${p.share * 100}%` }} />
           </span>
@@ -227,7 +225,7 @@ function HomeTiles() {
           </span>
         )}
         <span className="relative z-10 w-full">
-          <span className="home-wide-title block text-[min(1.5rem,13cqw)] leading-tight font-extrabold tracking-tight whitespace-nowrap text-white drop-shadow-[0_2px_6px_rgba(12,6,42,0.9)]">
+          <span className="home-wide-title block text-[min(1.15rem,9cqw)] leading-tight font-extrabold tracking-tight whitespace-nowrap text-white drop-shadow-[0_2px_6px_rgba(12,6,42,0.9)] sm:text-[min(1.5rem,13cqw)]">
             {L('সৃজনশীল জগৎ', 'Creative zone')}
           </span>
           <span className="home-creative-sub mt-0.5 hidden overflow-hidden [-webkit-box-orient:vertical] [-webkit-line-clamp:2] text-[min(0.875rem,6.5cqw)] leading-snug font-semibold text-white/95 drop-shadow-[0_1px_4px_rgba(12,6,42,0.9)] sm:[display:-webkit-box]">
@@ -248,7 +246,7 @@ function HomeTiles() {
         className={`home-science @container relative flex items-center overflow-hidden rounded-[2rem] bg-gradient-to-r from-[#d9f3e6] via-white to-white shadow-[0_6px_0_rgba(0,0,0,0.08)] ${scienceLocked ? 'cursor-not-allowed opacity-75' : ''}`}
       >
         <span className="relative z-10 flex min-w-0 flex-1 flex-col justify-center gap-0.5 pr-[40%] pl-3 sm:pr-[46%] sm:pl-5">
-          <span className="home-wide-title block text-[min(1.25rem,8.5cqw)] leading-tight font-extrabold whitespace-nowrap text-[#1d6346] sm:text-[min(1.5rem,8.5cqw)]">{L('বিজ্ঞান ল্যাব', 'Science Lab')}</span>
+          <span className="home-wide-title block text-[min(1.15rem,9cqw)] leading-tight font-extrabold whitespace-nowrap text-[#1d6346] sm:text-[min(1.5rem,8.5cqw)]">{L('বিজ্ঞান ল্যাব', 'Science Lab')}</span>
           <span className="home-creative-sub hidden overflow-hidden [-webkit-box-orient:vertical] [-webkit-line-clamp:2] text-[min(0.875rem,6cqw)] leading-snug text-[#1d6346]/80 sm:[display:-webkit-box]">
             {L('পরীক্ষা, বাড়িতে করি আর সিমুলেশন', 'Experiments, try at home and simulations')}
           </span>
@@ -285,7 +283,7 @@ function HomeTiles() {
             aria-label={badgePin ? `${L(tile.bn, tile.en)}: ${L('পিন দিয়ে খুলুন', 'Unlock with PIN')}` : locked ? `${L(tile.bn, tile.en)}: ${L('শীঘ্রই খুলবে', 'Opening soon')}` : undefined}
             className={`home-tile @container relative flex flex-col items-center overflow-hidden rounded-2xl bg-white text-center shadow-[0_4px_0_rgba(0,0,0,0.08)] sm:rounded-[1.75rem] sm:shadow-[0_6px_0_rgba(0,0,0,0.08)] ${locked ? 'cursor-not-allowed bg-white/75' : ''}`}
           >
-            <span className="flex min-h-0 w-full flex-1 items-center justify-center px-1.5 pt-1 pb-0.5 sm:px-2 sm:pt-1.5 sm:pb-1">
+            <span className="flex h-[52%] w-full shrink-0 items-center justify-center px-2 pt-1.5 pb-0.5 sm:h-auto sm:min-h-0 sm:flex-1 sm:px-2 sm:pt-1.5 sm:pb-1">
               {tile.art ? (
                 <img src={`${import.meta.env.BASE_URL}${tile.art}`} alt="" width={512} height={512} className={`h-full w-full object-contain ${locked ? 'opacity-55 saturate-50' : ''}`} />
               ) : (
@@ -293,7 +291,9 @@ function HomeTiles() {
               )}
             </span>
             <span className={`h-[2px] w-4/5 shrink-0 bg-gradient-to-r from-transparent via-current to-transparent opacity-45 ${tile.accent}`} aria-hidden />
-            <span className={`home-tile-label w-full shrink-0 px-1 py-0.5 text-[clamp(0.56rem,11cqw,0.8rem)] leading-tight font-extrabold sm:px-1.5 sm:py-1.5 ${tile.accent} ${locked ? 'opacity-60' : ''}`}>{L(tile.bn, tile.en)}</span>
+            <span className={`home-tile-label flex min-h-0 w-full flex-1 items-center justify-center px-1 py-0.5 text-[clamp(0.7rem,13cqw,0.88rem)] leading-tight font-extrabold sm:flex-none sm:px-1.5 sm:py-1.5 ${tile.accent} ${locked ? 'opacity-60' : ''}`}>
+              {L(tile.bn, tile.en)}
+            </span>
             {(locked || badgePin) && (
               <span
                 className={`absolute top-2 right-2 z-10 flex size-6 items-center justify-center rounded-full text-white shadow-sm ${badgePin ? 'bg-[#9d2b55]' : 'bg-ink/80'}`}
@@ -422,22 +422,22 @@ export function StudentHome() {
                     aria-disabled={locked || undefined}
                     whileHover={locked ? undefined : { scale: 1.03 }}
                     whileTap={locked ? undefined : { scale: 0.97 }}
-                    className={`relative flex h-full flex-col items-stretch gap-1.5 rounded-3xl bg-white p-2 shadow-[0_5px_0_rgba(0,0,0,0.08)] sm:gap-3 sm:rounded-[2rem] sm:p-3 sm:shadow-[0_6px_0_rgba(0,0,0,0.08)] ${locked ? 'cursor-not-allowed opacity-75' : ''}`}
+                    className={`relative flex h-full flex-col items-stretch gap-1 rounded-2xl bg-white p-1.5 shadow-[0_4px_0_rgba(0,0,0,0.08)] sm:gap-3 sm:rounded-[2rem] sm:p-3 sm:shadow-[0_6px_0_rgba(0,0,0,0.08)] ${locked ? 'cursor-not-allowed opacity-75' : ''}`}
                   >
-                    <span className={`${m.color} relative flex h-16 w-full shrink-0 items-center justify-center overflow-hidden rounded-xl shadow-sm sm:h-36 sm:rounded-2xl`}>
+                    <span className={`${m.color} relative flex h-24 w-full shrink-0 items-center justify-center overflow-hidden rounded-xl shadow-sm sm:h-36 sm:rounded-2xl`}>
                       <img src={`${import.meta.env.BASE_URL}${m.cover}`} alt="" className={`h-full w-full object-cover ${locked ? 'opacity-55 saturate-50' : ''}`} />
                       {locked && (
-                        <span className="absolute top-2 right-2 flex size-6 items-center justify-center rounded-full bg-ink/80 text-white shadow-sm">
-                          <Lock size={13} strokeWidth={2.5} />
+                        <span className="absolute top-1.5 right-1.5 flex size-5 items-center justify-center rounded-full bg-ink/80 text-white shadow-sm sm:top-2 sm:right-2 sm:size-6">
+                          <Lock size={12} strokeWidth={2.5} />
                         </span>
                       )}
                     </span>
-                    <span className="flex min-w-0 flex-1 flex-col gap-1">
-                      <span className="flex items-baseline justify-between gap-1">
-                        <span className="truncate text-base font-extrabold max-sm:leading-tight sm:text-2xl">{pick(m.title)}</span>
-                        <span className="shrink-0 rounded-full bg-cream px-1.5 py-0.5 text-[10px] font-extrabold text-ink/70 tabular-nums sm:hidden">
-                          {N(p.done)}/{N(p.total)}
-                        </span>
+                    <span className="flex min-w-0 flex-1 flex-col gap-0.5 sm:gap-1">
+                      <span className="text-[0.84rem] leading-tight font-extrabold sm:text-2xl">{pick(m.title)}</span>
+                      <span className="mt-auto text-[11px] font-bold text-ink/60 tabular-nums sm:hidden">
+                        {p.unit === 'cards'
+                          ? L(`${N(p.done)}/${N(p.total)}টি`, `${p.done}/${p.total}`)
+                          : L(`${N(p.done)}/${N(p.total)} খেলা`, `${p.done}/${p.total}`)}
                       </span>
                       <span className="hidden h-2 overflow-hidden rounded-full bg-cream sm:block sm:h-3">
                         <span className={`block h-full rounded-full ${m.color}`} style={{ width: `${p.share * 100}%` }} />
@@ -456,7 +456,7 @@ export function StudentHome() {
           </div>
         )}
         {shelf !== 0 && (
-          <div className={`home-books mt-2 grid grid-cols-3 gap-2 sm:mt-3 ${items.length > 3 ? 'six sm:gap-3' : 'sm:gap-4'}`}>
+          <div className={`home-books mt-2 grid grid-cols-3 gap-2 sm:mt-3 ${items.length > 3 ? 'six sm:grid-cols-6 sm:gap-3' : 'sm:grid-cols-3 sm:gap-4'}`}>
             {items.map((item, i) => (
               <motion.div
                 key={item.subject}
