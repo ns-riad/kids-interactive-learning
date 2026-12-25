@@ -10,6 +10,15 @@ export type Release = { version: string; date: string; title: Bi; summary: Bi; n
 
 const v2Notes: ReleaseNote[] = [
   {
+    date: '2026-12-25',
+    title: { en: 'A tidier home on the phone', bn: 'ফোনে আরও গোছানো হোম পেজ' },
+    body: {
+      en: 'On a phone the home page is shorter: your streak, points and stars sit in one small pill beside your name, the books stand three in a row, the Creative zone and Science Lab come right after them, the week’s goal waits at the bottom, and the footer is two short lines.',
+      bn: 'ফোনে হোম পেজ এখন ছোট: দিনের ধারা, পয়েন্ট আর তারা তোমার নামের পাশে একটি ছোট ঘরে, বইগুলো এক সারিতে তিনটি করে, তার পরেই সৃজনশীল জগৎ আর বিজ্ঞান ল্যাব, সপ্তাহের লক্ষ্য নিচে, আর পাতার শেষের লেখা মাত্র দুই লাইনে।',
+    },
+    to: '/',
+  },
+  {
     date: '2026-12-22',
     title: { en: 'Story books are open: turn the pages and make notes', bn: 'গল্পসল্প খুলে গেল: পাতা ওল্টাও, দাগ দাও' },
     body: {
