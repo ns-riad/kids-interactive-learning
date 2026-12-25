@@ -196,7 +196,7 @@ function HomeTiles() {
   const creativeLocked = isLocked('creative')
   const scienceLocked = isLocked('science')
   return (
-    <section className="home-tiles mt-3 sm:mt-5" aria-label={L('আরও যা আছে', 'More to explore')}>
+    <section className="home-tiles mt-2.5 sm:mt-4" aria-label={L('আরও যা আছে', 'More to explore')}>
       {/* The creative zone (chess, tangram, sudoku, symmetry, mental maths) is a main attraction: first and largest. */}
       <MotionLink
         to={creativeLocked ? '#' : '/explore'}
@@ -242,8 +242,8 @@ function HomeTiles() {
         whileTap={scienceLocked ? undefined : { scale: 0.97 }}
         className={`home-science @container relative flex items-center overflow-hidden rounded-[2rem] bg-gradient-to-r from-[#d9f3e6] via-white to-white shadow-[0_6px_0_rgba(0,0,0,0.08)] ${scienceLocked ? 'cursor-not-allowed opacity-75' : ''}`}
       >
-        <span className="relative z-10 flex min-w-0 flex-1 flex-col justify-center gap-0.5 pr-[46%] pl-4 sm:pl-5">
-          <span className="home-wide-title block text-[min(1.5rem,8.5cqw)] leading-tight font-extrabold whitespace-nowrap text-[#1d6346]">{L('বিজ্ঞান ল্যাব', 'Science Lab')}</span>
+        <span className="relative z-10 flex min-w-0 flex-1 flex-col justify-center gap-0.5 pr-[44%] pl-3.5 sm:pr-[46%] sm:pl-5">
+          <span className="home-wide-title block text-[min(1.35rem,7.2cqw)] leading-tight font-extrabold whitespace-nowrap text-[#1d6346] sm:text-[min(1.5rem,8.5cqw)]">{L('বিজ্ঞান ল্যাব', 'Science Lab')}</span>
           <span className="home-creative-sub hidden overflow-hidden [-webkit-box-orient:vertical] [-webkit-line-clamp:2] text-[min(0.875rem,6cqw)] leading-snug text-[#1d6346]/80 sm:[display:-webkit-box]">
             {L('পরীক্ষা, বাড়িতে করি আর সিমুলেশন', 'Experiments, try at home and simulations')}
           </span>
@@ -278,7 +278,7 @@ function HomeTiles() {
             whileHover={reduce || locked ? undefined : { y: -4, scale: 1.04 }}
             whileTap={locked ? undefined : { scale: 0.96 }}
             aria-label={badgePin ? `${L(tile.bn, tile.en)}: ${L('পিন দিয়ে খুলুন', 'Unlock with PIN')}` : locked ? `${L(tile.bn, tile.en)}: ${L('শীঘ্রই খুলবে', 'Opening soon')}` : undefined}
-            className={`home-tile relative flex flex-col items-center overflow-hidden rounded-3xl bg-white text-center shadow-[0_6px_0_rgba(0,0,0,0.08)] sm:rounded-[1.75rem] ${locked ? 'cursor-not-allowed bg-white/75' : ''}`}
+            className={`home-tile @container relative flex flex-col items-center overflow-hidden rounded-3xl bg-white text-center shadow-[0_6px_0_rgba(0,0,0,0.08)] sm:rounded-[1.75rem] ${locked ? 'cursor-not-allowed bg-white/75' : ''}`}
           >
             <span className="flex min-h-0 w-full flex-1 items-center justify-center px-2 pt-1.5 pb-1">
               {tile.art ? (
@@ -288,7 +288,7 @@ function HomeTiles() {
               )}
             </span>
             <span className={`h-[2px] w-4/5 shrink-0 bg-gradient-to-r from-transparent via-current to-transparent opacity-45 ${tile.accent}`} aria-hidden />
-            <span className={`home-tile-label line-clamp-1 w-full shrink-0 px-1.5 py-1 font-extrabold sm:py-1.5 ${tile.accent} ${locked ? 'opacity-60' : ''}`}>{L(tile.bn, tile.en)}</span>
+            <span className={`home-tile-label w-full shrink-0 px-1.5 py-1 text-[clamp(0.65rem,10.5cqw,0.85rem)] leading-tight font-extrabold sm:py-1.5 ${tile.accent} ${locked ? 'opacity-60' : ''}`}>{L(tile.bn, tile.en)}</span>
             {(locked || badgePin) && (
               <span
                 className={`absolute top-2 right-2 z-10 flex size-6 items-center justify-center rounded-full text-white shadow-sm ${badgePin ? 'bg-[#9d2b55]' : 'bg-ink/80'}`}
@@ -461,6 +461,12 @@ export function StudentHome() {
           </div>
         )}
       </section>
+
+      <div className="mt-3.5 mb-0.5 flex items-center gap-3 sm:mt-3" aria-hidden>
+        <span className="h-[2px] flex-1 bg-gradient-to-r from-transparent via-ink/20 to-ink/20" />
+        <span className="text-[11px] font-extrabold tracking-wider text-ink/45 uppercase">{L('আরও যা আছে', 'Explore & more')}</span>
+        <span className="h-[2px] flex-1 bg-gradient-to-l from-transparent via-ink/20 to-ink/20" />
+      </div>
 
       <HomeTiles />
 

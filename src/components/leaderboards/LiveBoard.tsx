@@ -386,19 +386,16 @@ export function LiveBoard({ params, set }: { params: URLSearchParams; set: (k: s
         )}
       </section>
 
-      <footer className="mt-5 flex flex-col gap-2.5 border-t border-ink/10 pt-4 text-sm text-ink/70">
-        <Link to="/leaderboards/how" className="lift flex items-start gap-2.5 rounded-2xl bg-sky/15 px-3.5 py-2.5 text-ink">
-          <Info className="mt-0.5 shrink-0 text-grape" size={18} />
-          <span className="flex-1 leading-relaxed">
+      <footer className="mt-4 flex flex-col gap-1.5 border-t border-ink/10 pt-3 text-xs text-ink/70 sm:text-sm">
+        <Link to="/leaderboards/how" className="lift flex items-center gap-2 rounded-2xl bg-sky/15 px-3.5 py-2 text-ink">
+          <Info className="shrink-0 text-grape" size={16} />
+          <span className="flex-1 font-semibold">
             <b>{L('খেলাঘর লার্নিং রেটিং:', 'Khelaghor Learning Rating:')}</b>{' '}
-            {L(
-              'দক্ষতা মাপা হয় Glicko-2 রেটিং পদ্ধতিতে (প্রতিটি প্রশ্নের কঠিনতা Elo ও Rasch মডেলে), আর অগ্রগতি OECD-এর যৌগিক সূচক পদ্ধতিতে। কীভাবে হিসাব হয় দেখো।',
-              'skill is measured with the Glicko-2 rating system (each question’s difficulty by the Elo and Rasch model), and progress with the OECD composite indicator method. See how it works.',
-            )}
+            {L('কীভাবে হিসাব হয় দেখো', 'See how it is calculated')}
           </span>
-          <ChevronRight className="mt-0.5 shrink-0" size={18} />
+          <ChevronRight className="shrink-0" size={16} />
         </Link>
-        <p className="text-center text-ink/60">{L('কেউ খেললেই সাথে সাথে হালনাগাদ হয়। শুধু ডাকনাম আর ছবি দেখানো হয়।', 'Updated the moment anyone plays. Only nicknames and pictures are shown.')}</p>
+        <p className="text-center text-ink/55">{L('সাথে সাথে হালনাগাদ হয় · শুধু ডাকনাম ও ছবি।', 'Updates live · Nicknames and avatars only.')}</p>
       </footer>
     </>
   )
