@@ -8,6 +8,7 @@ For any line, `git show <hash> --stat` lists the files it changed.
 
 | Date | Milestone |
 |---|---|
+| 2026-12-24 | Mobile StoryReader 2-row control bar (`Toolbar.tsx`): compacted horizontal mobile toolbar buttons (`28-32px`, `2px` gap) and hid wrap-breaking dividers on phones so even text books with Read Aloud and Contents stay within 2 rows. |
 | 2026-12-24 | Fix `catalogue.test.ts` for dynamic shelf categories (`catalogue.test.ts`): built books now validate against `shelfCategories(c)` instead of only static `classCategories[c]`, so uploaded books using any category (such as `c4-rhyme-collection-annoda` with `rhymes` in Class 4) pass `npm test` in `deploy.yml`. |
 | 2026-12-24 | Class-wise and book-wise Story Books locks (`Features.tsx`, `features.ts`, `StoryPinGate.tsx`, `Stories.tsx`, `StoryReader.tsx`): expanded the Story books tree in `#/admin/features` into classes (`stories.c0`..`c5`) and individual books (`stories.c<class>.<id>`), displayed lock/PIN badges on locked classes and books on `#/stories`, and enforced PIN unlocking on both shelf clicks and direct `#/stories/:id` routes. |
 | 2026-12-24 | Auto-deploy after Story Book upload (`.github/workflows/story-upload.yml`): added `actions: write` and `gh workflow run deploy.yml --ref main` after pushing to `main`, since pushes with `GITHUB_TOKEN` do not trigger `on: push` workflows. |

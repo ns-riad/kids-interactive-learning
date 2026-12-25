@@ -149,14 +149,14 @@ export function Toolbar({
     { id: 'eraser', icon: Eraser, label: L('রাবার', 'Eraser') },
   ]
   const btn = (active: boolean) =>
-    `flex size-9 shrink-0 items-center justify-center rounded-xl transition-all ${active ? 'bg-ink text-white shadow-md' : 'text-ink/75 hover:-translate-y-0.5 hover:bg-cream hover:text-ink'} disabled:opacity-30`
+    `flex ${vertical ? 'size-9' : 'size-7 min-[400px]:size-8 sm:size-9'} shrink-0 items-center justify-center rounded-xl transition-all ${active ? 'bg-ink text-white shadow-md' : 'text-ink/75 hover:-translate-y-0.5 hover:bg-cream hover:text-ink'} disabled:opacity-30`
 
   return (
     <div className={`story-toolbar relative flex ${vertical ? 'flex-col items-center' : 'w-full max-w-full min-w-0 justify-center'}`}>
       <div
         ref={barRef}
-        className={`drop-nav flex gap-1 rounded-2xl bg-white/90 p-1.5 shadow-lg ring-1 ring-ink/10 backdrop-blur ${
-          vertical ? 'max-h-[calc(100dvh-7.5rem)] flex-col overflow-y-auto' : 'max-w-full flex-wrap justify-center'
+        className={`drop-nav flex rounded-2xl bg-white/90 shadow-lg ring-1 ring-ink/10 backdrop-blur ${
+          vertical ? 'max-h-[calc(100dvh-7.5rem)] flex-col gap-1 overflow-y-auto p-1.5' : 'max-w-full flex-wrap justify-center gap-0.5 p-1 sm:gap-1 sm:p-1.5'
         }`}
         role="toolbar"
         aria-orientation={vertical ? 'vertical' : 'horizontal'}
@@ -164,10 +164,10 @@ export function Toolbar({
       >
         {tools.map(({ id, icon: Icon, label }) => (
           <button key={id} type="button" onClick={(e) => choose(id, e.currentTarget)} className={btn(tool === id)} aria-pressed={tool === id} title={label} aria-label={label}>
-            <Icon size={18} />
+            <Icon size={vertical ? 18 : 16} />
           </button>
         ))}
-        <span className={vertical ? 'my-0.5 h-px w-7 shrink-0 bg-ink/10' : 'mx-0.5 h-7 w-px shrink-0 bg-ink/10'} aria-hidden />
+        <span className={vertical ? 'my-0.5 h-px w-7 shrink-0 bg-ink/10' : 'mx-0.5 hidden h-7 w-px shrink-0 bg-ink/10 sm:block'} aria-hidden />
         <button type="button" onClick={onUndo} disabled={!canUndo} className={btn(false)} title={L('আগের মতো', 'Undo')} aria-label={L('আগের মতো', 'Undo')}>
           <Undo2 size={18} />
         </button>
@@ -179,7 +179,7 @@ export function Toolbar({
         </button>
         {!toolsOnly && (
           <>
-            <span className={vertical ? 'my-0.5 h-px w-7 shrink-0 bg-ink/10' : 'mx-0.5 h-7 w-px shrink-0 bg-ink/10'} aria-hidden />
+            <span className={vertical ? 'my-0.5 h-px w-7 shrink-0 bg-ink/10' : 'mx-0.5 hidden h-7 w-px shrink-0 bg-ink/10 sm:block'} aria-hidden />
             {canTwoPage && (
               <button
                 type="button"
