@@ -14,7 +14,7 @@ export function AboutDeveloper() {
   const reduce = useReducedMotion()
   const site = developer.website.replace(/^https?:\/\//, '').replace(/\/$/, '')
   return (
-    <Page title={L('প্রতিষ্ঠাতার পরিচয়', 'Our founder')} backTo="/">
+    <Page title={L('প্রতিষ্ঠাতার পরিচয়', 'About Founder')} backTo="/">
       <div className="mx-auto mt-6 max-w-3xl space-y-5 pb-4">
         <motion.article
           initial={reduce ? false : { opacity: 0, y: 24, rotate: -1 }}
@@ -79,12 +79,12 @@ export function AboutDeveloper() {
           initial={reduce ? false : { opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.15 }}
-          className="rounded-[2rem] bg-white/85 p-6 text-lg sm:text-justify leading-relaxed shadow-sm sm:p-8"
+          className="rounded-[2rem] bg-white/85 p-6 text-justify text-lg leading-relaxed shadow-sm sm:p-8"
         >
           <p>
             {L(
-              'মোঃ নাজমুস সাকিব রিয়াদ University of Alabama in Huntsville-এ কম্পিউটার ইঞ্জিনিয়ারিংয়ে পিএইচডি গবেষণা করছেন। তাঁর কাজ হলো স্বয়ংক্রিয় গাড়ির মতো বুদ্ধিমান যন্ত্রকে আরও নিরাপদ ও নির্ভরযোগ্য করা। তিনি খেলাঘর শুরু করেছেন, যাতে বাংলাভাষী শিশুরা যেখানেই থাকুক, নিজের পাঠ্যবই থেকে খেলার ছলে, আনন্দ নিয়ে শিখতে পারে।',
-              'Md Nazmus Shakib Riad is a Ph.D. researcher in Computer Engineering at the University of Alabama in Huntsville, where he works on making smart machines, like self-driving cars, safer and more reliable. He started Khelaghor so that Bangla-speaking children, wherever they live, can learn from their own textbooks through play and with joy.',
+              'মোঃ নাজমুস সাকিব রিয়াদ University of Alabama in Huntsville-এ কম্পিউটার ইঞ্জিনিয়ারিংয়ে পিএইচডি গবেষণা করছেন। তাঁর কাজ সাইবার-ফিজিক্যাল সিস্টেম ও মেশিন ইন্টেলিজেন্স নিয়ে: মাল্টিমোডাল ফিউশনের মাধ্যমে এসব ব্যবস্থাকে আরও নির্ভরযোগ্য ও নিরাপদ করা। তিনি খেলাঘর শুরু করেছেন, যাতে বাংলাভাষী শিশুরা যেখানেই থাকুক, নিজের পাঠ্যবই থেকে খেলার ছলে, আনন্দ নিয়ে শিখতে পারে।',
+              'Md Nazmus Shakib Riad is a Ph.D. researcher in Computer Engineering at the University of Alabama in Huntsville, where he works on cyber-physical systems and machine intelligence, using multimodal fusion to make them more reliable and safer. He started Khelaghor so that Bangla-speaking children, wherever they live, can learn from their own textbooks through play and with joy.',
             )}
           </p>
           <p className="mt-4">
