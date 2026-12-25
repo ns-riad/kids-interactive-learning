@@ -280,14 +280,14 @@ export function useLocks() {
   }
 }
 
-/** Access state for Story Books (`#/stories`), including whether PIN unlock is available or already verified. */
-export function useStoryAccess() {
+/** Access state for Story Books (`#/stories` or a specific class/book key), including PIN unlock state. */
+export function useStoryAccess(lockKey = 'stories') {
   const locks = useSyncExternalStore(subscribe, () => locksState)
   const pinHashes = useSyncExternalStore(subscribe, () => storyPinHashesState)
   const unlockedHash = useSyncExternalStore(subscribe, () => unlockedStoryPinHash)
   const admin = useIsAdmin()
   useEffect(() => refreshFeatures(), [])
-  const rawLocked = isPathLocked('stories', locks)
+  const rawLocked = isPathLocked(lockKey, locks)
   const hasPins = pinHashes.length > 0
   const pinUnlocked = !!unlockedHash && pinHashes.includes(unlockedHash)
   return {

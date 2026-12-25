@@ -63,7 +63,7 @@ export default function StoryReader() {
   if (!book || data === null) return <Navigate to="/stories" replace />
   if (book.format === 'link') return <Navigate to="/stories" replace />
   return (
-    <StoryPinGate>
+    <StoryPinGate lockKey={`stories.c${book.classes[0] ?? 0}.${book.id}`}>
       {data === undefined ? (
         <ReaderLoading />
       ) : data.format === 'embed' ? (

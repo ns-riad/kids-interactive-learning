@@ -8,6 +8,7 @@ For any line, `git show <hash> --stat` lists the files it changed.
 
 | Date | Milestone |
 |---|---|
+| 2026-12-24 | Class-wise and book-wise Story Books locks (`Features.tsx`, `features.ts`, `StoryPinGate.tsx`, `Stories.tsx`, `StoryReader.tsx`): expanded the Story books tree in `#/admin/features` into classes (`stories.c0`..`c5`) and individual books (`stories.c<class>.<id>`), displayed lock/PIN badges on locked classes and books on `#/stories`, and enforced PIN unlocking on both shelf clicks and direct `#/stories/:id` routes. |
 | 2026-12-24 | Auto-deploy after Story Book upload (`.github/workflows/story-upload.yml`): added `actions: write` and `gh workflow run deploy.yml --ref main` after pushing to `main`, since pushes with `GITHUB_TOKEN` do not trigger `on: push` workflows. |
 | 2026-12-24 | Chunked Story Book PDF upload (`Upload.tsx`, `github.ts`, `.github/workflows/story-upload.yml`): PDFs larger than 20 MB are now split into 20 MB `source.pdf.part*` blobs (staying under GitHub REST API's ~50 MB request body limit that caused `Failed to fetch` on a 43.9 MB PDF) and reassembled in `story-upload.yml`. |
 | 2026-12-23 | Story reader on a phone: two-finger pinch zoom works on the book. page-flip took the moving fingers for a page drag and cancelled the touch, which stopped the zoom (and could turn the page mid-pinch), so it is now kept out of any touch with two fingers; iPhone Safari gets `touch-action: manipulation`, as it does not know `pinch-zoom`. |

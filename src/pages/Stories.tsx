@@ -1,15 +1,16 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { BookOpen, ChevronDown, ExternalLink, Highlighter, Library, MessageSquarePlus, NotebookPen, PenLine, Shapes, Volume2, X } from 'lucide-react'
+import { BookOpen, ChevronDown, ExternalLink, Highlighter, KeyRound, Library, Lock, MessageSquarePlus, NotebookPen, PenLine, Shapes, Volume2, X } from 'lucide-react'
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Page } from '../components/Page'
 import { StoryCover, StorySpine } from '../components/stories/StoryCover'
-import { StoryPinGate } from '../components/stories/StoryPinGate'
+import { StoryPinGate, StoryPinModal } from '../components/stories/StoryPinGate'
 import { classNos, classTitle } from '../content/curriculum/subjects'
 import type { ClassNo } from '../content/curriculum/types'
 import { booksFor, shelfCategories, storyBooks, storyCategories, type StoryBook, type StoryCategory } from '../content/stories/shelf'
 import { useT } from '../i18n/useT'
 import { useProgress } from '../lib/progress/ProgressContext'
+import { useLocks, useStoryAccess } from '../lib/site/features'
 
 const OAK_TEX = `${import.meta.env.BASE_URL}art/light-oak.webp`
 
@@ -24,11 +25,22 @@ export function Stories() {
   const own = (data.profiles.find((p) => p.id === data.activeId)?.classNo ?? 1) as ClassNo
   const [open, setOpen] = useState<Set<ClassNo>>(() => new Set([own]))
   const [selectedBook, setSelectedBook] = useState<StoryBook | null>(null)
+  const [pendingUnlockBook, setPendingUnlockBook] = useState<StoryBook | null>(null)
+  const [pinModalOpen, setPinModalOpen] = useState(false)
+  const { isLocked } = useLocks()
   const navigate = useNavigate()
-  // A book that can be read here opens the reader; the others show their card (coming soon, or the source site).
-  const openBook = (b: StoryBook) => {
+  const launchBook = (b: StoryBook) => {
     if (b.ready && b.format !== 'link') navigate(`/stories/${b.id}`)
     else setSelectedBook(b)
+  }
+  // A book that can be read here opens the reader; locked books prompt for PIN first.
+  const openBook = (b: StoryBook, classNo: ClassNo) => {
+    if (isLocked(`stories.c${classNo}.${b.id}`)) {
+      setPendingUnlockBook(b)
+      setPinModalOpen(true)
+      return
+    }
+    launchBook(b)
   }
   const toggle = (c: ClassNo) =>
     setOpen((s) => {
@@ -47,7 +59,7 @@ export function Stories() {
         <Intro />
         <div className="mt-4 flex flex-col gap-3">
           {order.map((c) => (
-            <ClassShelf key={c} classNo={c} own={c === own} open={open.has(c)} onToggle={() => toggle(c)} onOpenBook={openBook} />
+            <ClassShelf key={c} classNo={c} own={c === own} open={open.has(c)} onToggle={() => toggle(c)} onOpenBook={(b) => openBook(b, c)} />
           ))}
         </div>
         <p className="mt-6 rounded-2xl bg-white/80 px-4 py-3 text-sm leading-relaxed text-ink/70">
@@ -58,6 +70,18 @@ export function Stories() {
         </p>
       </div>
       <BookPreviewModal book={selectedBook} onClose={() => setSelectedBook(null)} />
+      <StoryPinModal
+        open={pinModalOpen}
+        onClose={() => {
+          setPinModalOpen(false)
+          setPendingUnlockBook(null)
+        }}
+        onUnlocked={() => {
+          const b = pendingUnlockBook
+          setPendingUnlockBook(null)
+          if (b) launchBook(b)
+        }}
+      />
     </Page>
     </StoryPinGate>
   )
@@ -111,6 +135,9 @@ function Intro() {
 function ClassShelf({ classNo, own, open, onToggle, onOpenBook }: { classNo: ClassNo; own: boolean; open: boolean; onToggle: () => void; onOpenBook: (b: StoryBook) => void }) {
   const { L, N, pick } = useT()
   const reduce = useReducedMotion()
+  const { isLocked } = useLocks()
+  const { hasPins } = useStoryAccess()
+  const classLocked = isLocked(`stories.c${classNo}`)
   const [cat, setCat] = useState<StoryCategory | 'all'>('all')
   const [menuOpen, setMenuOpen] = useState(false)
   const cubbyRefs = useRef<Record<string, HTMLDivElement | null>>({})
@@ -137,6 +164,12 @@ function ClassShelf({ classNo, own, open, onToggle, onOpenBook }: { classNo: Cla
           <span className="flex flex-wrap items-center gap-2 text-xl font-extrabold text-ink">
             {pick(classTitle(classNo))}
             {own && <span className="rounded-full bg-sun/60 px-2 py-0.5 text-xs font-bold text-ink">{L('তোমার শ্রেণি', 'Your class')}</span>}
+            {classLocked && (
+              <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold text-white ${hasPins ? 'bg-[#9d2b55]' : 'bg-ink/75'}`}>
+                {hasPins ? <KeyRound size={11} /> : <Lock size={11} />}
+                {hasPins ? L('পিন প্রয়োজন', 'PIN required') : L('বন্ধ', 'Locked')}
+              </span>
+            )}
           </span>
           <span className="block truncate text-sm text-ink/60">
             {L(`${N(cats.length)}টি বিভাগ · ${N(all.length)}টি বই`, `${cats.length} categories · ${all.length} books`)}: {cats.map((c) => pick(storyCategories[c].title)).join(', ')}
@@ -253,30 +286,40 @@ function ClassShelf({ classNo, own, open, onToggle, onOpenBook }: { classNo: Cla
                       >
                         {frontFacing ? (
                           <div className="flex w-full items-end gap-2.5 px-1">
-                            {catBooks.map((b) => (
-                              <button
-                                key={b.id}
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation()
-                                  if (!lit) setCat(c)
-                                  onOpenBook(b)
-                                }}
-                                title={`${pick(b.title)} · ${pick(b.author)}`}
-                                aria-label={pick(b.title)}
-                                className="group relative block w-[30%] max-w-[7.5rem] rounded-lg focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-sun"
-                              >
-                                <span className="pointer-events-none absolute -right-2 bottom-0 left-2 top-2 rounded-lg bg-black/30 blur-[5px]" aria-hidden />
-                                <span className="relative block rounded-xl transition-transform duration-300 ease-out group-hover:-translate-y-1.5 motion-reduce:transition-none">
-                                  <StoryCover book={b} />
-                                </span>
-                              </button>
-                            ))}
+                            {catBooks.map((b) => {
+                              const bookLocked = isLocked(`stories.c${classNo}.${b.id}`)
+                              return (
+                                <button
+                                  key={b.id}
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation()
+                                    if (!lit) setCat(c)
+                                    onOpenBook(b)
+                                  }}
+                                  title={`${pick(b.title)} · ${pick(b.author)}${bookLocked ? ` (${hasPins ? L('পিন প্রয়োজন', 'PIN required') : L('বন্ধ', 'Locked')})` : ''}`}
+                                  aria-label={pick(b.title)}
+                                  className="group relative block w-[30%] max-w-[7.5rem] rounded-lg focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-sun"
+                                >
+                                  <span className="pointer-events-none absolute -right-2 bottom-0 left-2 top-2 rounded-lg bg-black/30 blur-[5px]" aria-hidden />
+                                  <span className={`relative block rounded-xl transition-transform duration-300 ease-out group-hover:-translate-y-1.5 motion-reduce:transition-none ${bookLocked ? 'opacity-80 saturate-75' : ''}`}>
+                                    <StoryCover book={b} />
+                                    {bookLocked && (
+                                      <span className={`absolute top-1.5 right-1.5 flex size-5 items-center justify-center rounded-full text-white shadow ${hasPins ? 'bg-[#9d2b55]' : 'bg-ink/85'}`}>
+                                        {hasPins ? <KeyRound size={11} /> : <Lock size={11} />}
+                                      </span>
+                                    )}
+                                  </span>
+                                </button>
+                              )
+                            })}
                           </div>
                         ) : (
                           <LeaningRow
                             books={catBooks}
                             reduce={!!reduce}
+                            isBookLocked={(b) => isLocked(`stories.c${classNo}.${b.id}`)}
+                            hasPins={hasPins}
                             label={(b) => ({ title: `${pick(b.title)} · ${pick(b.author)}`, aria: pick(b.title) })}
                             onOpen={(b) => {
                               if (!lit) setCat(c)
@@ -320,7 +363,21 @@ function leanLayout(heights: number[], w = SPINE_W, lean = LEAN) {
 
 /** A row of spines leaning against the left wall, one on another, never cut off. Hover slides a book a little
  *  way up out of the row, along its own lean, without standing it up. */
-function LeaningRow({ books, reduce, label, onOpen }: { books: StoryBook[]; reduce: boolean; label: (b: StoryBook) => { title: string; aria: string }; onOpen: (b: StoryBook) => void }) {
+function LeaningRow({
+  books,
+  reduce,
+  isBookLocked,
+  hasPins,
+  label,
+  onOpen,
+}: {
+  books: StoryBook[]
+  reduce: boolean
+  isBookLocked: (b: StoryBook) => boolean
+  hasPins: boolean
+  label: (b: StoryBook) => { title: string; aria: string }
+  onOpen: (b: StoryBook) => void
+}) {
   const heights = books.map((_, i) => SPINE_H[i % SPINE_H.length])
   const { feet, width, height } = leanLayout(heights)
   // A full cubby shrinks the whole row to the room there is (standing on the shelf), so the last book is never cut off by the wall.
@@ -342,6 +399,7 @@ function LeaningRow({ books, reduce, label, onOpen }: { books: StoryBook[]; redu
         {books.map((b, i) => {
           const h = heights[i]
           const l = label(b)
+          const bookLocked = isBookLocked(b)
           return (
             <span key={b.id}>
               {/* Contact shadow where the book's corner meets the shelf. */}
@@ -359,8 +417,13 @@ function LeaningRow({ books, reduce, label, onOpen }: { books: StoryBook[]; redu
               >
                 {/* Its shadow on the back wall and on the book it leans on (light from the upper left). */}
                 <span className="pointer-events-none absolute inset-0 translate-x-[7px] translate-y-[3px] rounded-[3px] bg-[#2b1405]/40 blur-[4px]" aria-hidden />
-                <span className={`relative block transition-[transform,filter] duration-300 ease-out group-hover:brightness-110 ${reduce ? '' : 'group-hover:-translate-y-2.5'}`}>
+                <span className={`relative block transition-[transform,filter] duration-300 ease-out group-hover:brightness-110 ${reduce ? '' : 'group-hover:-translate-y-2.5'} ${bookLocked ? 'opacity-80 saturate-75' : ''}`}>
                   <StorySpine book={b} width={SPINE_W} height={h} />
+                  {bookLocked && (
+                    <span className={`absolute top-1.5 right-1.5 flex size-5 items-center justify-center rounded-full text-white shadow ${hasPins ? 'bg-[#9d2b55]' : 'bg-ink/85'}`}>
+                      {hasPins ? <KeyRound size={11} /> : <Lock size={11} />}
+                    </span>
+                  )}
                 </span>
               </button>
             </span>

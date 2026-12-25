@@ -26,6 +26,7 @@ import { loadFeatures, loadStoryPins, saveFeature, saveLocks, saveStoryPins, typ
 import { modules } from '../../content/activities'
 import { books, lessonsOf } from '../../content/curriculum'
 import { classNos, classTitle, subjectStyle } from '../../content/curriculum/subjects'
+import { storyBooks, storyCategories } from '../../content/stories/shelf'
 import { hashStoryPin, isPathLocked, setFeatures, setLocks, setStoryPinHashes, type Locks } from '../../lib/site/features'
 import { ACTIVE_BANDS, BANDS, PER_BAND } from '../../thinking/bands'
 import { GAMES } from '../../thinking/ladder'
@@ -98,6 +99,20 @@ function buildTree(): TreeNode[] {
     { key: 'science.sims', label: 'Simulations', subtitle: 'Interactive & PhET sims' },
   ]
 
+  const storyChildren: TreeNode[] = classNos.map((c) => {
+    const classStories = storyBooks.filter((b) => b.ready && b.classes.includes(c))
+    return {
+      key: `stories.c${c}`,
+      label: classTitle(c).en,
+      subtitle: `${classStories.length} book${classStories.length === 1 ? '' : 's'}`,
+      children: classStories.map((b) => ({
+        key: `stories.c${c}.${b.id}`,
+        label: b.title.en,
+        subtitle: `${storyCategories[b.category].title.en}${b.title.bn !== b.title.en ? ` · ${b.title.bn}` : ''}`,
+      })),
+    }
+  })
+
   return [
     {
       key: 'books',
@@ -120,7 +135,13 @@ function buildTree(): TreeNode[] {
       icon: 'science',
       children: scienceChildren,
     },
-    { key: 'stories', label: 'Story books', subtitle: 'Story shelf by class (preview, coming soon)', icon: 'stories' },
+    {
+      key: 'stories',
+      label: 'Story books',
+      subtitle: 'Story shelf, classes, and individual books',
+      icon: 'stories',
+      children: storyChildren,
+    },
     { key: 'quizzes', label: 'All quizzes', subtitle: 'Subject & chapter quiz browser', icon: 'quizzes' },
     { key: 'liveQuiz', label: 'Live quiz', subtitle: 'Classroom game host & join', icon: 'liveQuiz' },
     { key: 'drawings', label: 'My drawings', subtitle: 'Saved coloring & freehand art', icon: 'drawings' },
