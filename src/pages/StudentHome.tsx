@@ -44,12 +44,12 @@ function ShelfCard({ item, compact }: { item: ShelfItem; compact: boolean }) {
   const kid = useKid()
   const { isLocked } = useLocks()
   const s = shelfSubjects[item.subject]
-  // A phone shows three books to a row: a small cover, the subject, the bar and the count (the cover names the book).
-  const shape = `flex h-full flex-col items-stretch gap-1.5 rounded-3xl bg-white p-2 shadow-[0_5px_0_rgba(0,0,0,0.08)] sm:rounded-[2rem] sm:p-3 sm:shadow-[0_6px_0_rgba(0,0,0,0.08)] ${compact ? 'sm:gap-2' : 'sm:gap-3'}`
-  const coverBox = `${s.bg} relative flex shrink-0 items-center justify-center overflow-hidden rounded-2xl h-24 w-full sm:h-40`
-  const titleSize = `text-base max-sm:leading-snug ${compact ? 'sm:text-xl' : 'sm:text-2xl'}`
+  // A phone shows three books to a row: a compact cover, subject + inline progress badge on one line.
+  const shape = `flex h-full flex-col items-stretch gap-1 rounded-2xl bg-white p-1.5 shadow-[0_4px_0_rgba(0,0,0,0.08)] sm:gap-1.5 sm:rounded-[2rem] sm:p-3 sm:shadow-[0_6px_0_rgba(0,0,0,0.08)] ${compact ? 'sm:gap-2' : 'sm:gap-3'}`
+  const coverBox = `${s.bg} relative flex shrink-0 items-center justify-center overflow-hidden rounded-xl h-16 w-full sm:h-40 sm:rounded-2xl`
+  const titleSize = `text-sm max-sm:leading-tight ${compact ? 'sm:text-xl' : 'sm:text-2xl'}`
   const bookName = 'hidden truncate text-base text-ink/60 sm:block'
-  const pill = 'mt-auto self-start rounded-full bg-cream px-2 py-0.5 text-xs font-bold sm:px-3 sm:text-sm'
+  const pill = 'mt-auto self-start rounded-full bg-cream px-2 py-0.5 text-[11px] font-bold sm:px-3 sm:text-sm'
   if (item.book) {
     const b = item.book
     const locked = isLocked(`books.c${b.classNo}.${b.id}`)
@@ -77,12 +77,17 @@ function ShelfCard({ item, compact }: { item: ShelfItem; compact: boolean }) {
           <img src={coverUrl(b)} alt="" loading="lazy" className="h-full w-full object-cover object-top opacity-95" />
         </span>
         <span className="flex min-w-0 flex-1 flex-col gap-1">
-          <span className={`${titleSize} font-extrabold ${s.text}`}>{pick(s.title)}</span>
+          <span className="flex items-baseline justify-between gap-1">
+            <span className={`${titleSize} truncate font-extrabold ${s.text}`}>{pick(s.title)}</span>
+            <span className="shrink-0 rounded-full bg-cream px-1.5 py-0.5 text-[10px] font-extrabold text-ink/70 tabular-nums sm:hidden">
+              {N(p.done)}/{N(p.total)}
+            </span>
+          </span>
           <span className={bookName}>{pick(b.title)}</span>
-          <span className="h-2 overflow-hidden rounded-full bg-cream max-sm:mt-auto sm:h-3">
+          <span className="hidden h-2 overflow-hidden rounded-full bg-cream sm:block sm:h-3">
             <span className={`block h-full rounded-full ${s.bg}`} style={{ width: `${p.share * 100}%` }} />
           </span>
-          <span className="text-xs text-ink/55 sm:text-sm">{L(`${N(p.done)}/${N(p.total)} পাঠ`, `${p.done}/${p.total} lessons`)}</span>
+          <span className="hidden text-xs text-ink/55 sm:block sm:text-sm">{L(`${N(p.done)}/${N(p.total)} পাঠ`, `${p.done}/${p.total} lessons`)}</span>
         </span>
       </MotionLink>
     )
@@ -242,8 +247,8 @@ function HomeTiles() {
         whileTap={scienceLocked ? undefined : { scale: 0.97 }}
         className={`home-science @container relative flex items-center overflow-hidden rounded-[2rem] bg-gradient-to-r from-[#d9f3e6] via-white to-white shadow-[0_6px_0_rgba(0,0,0,0.08)] ${scienceLocked ? 'cursor-not-allowed opacity-75' : ''}`}
       >
-        <span className="relative z-10 flex min-w-0 flex-1 flex-col justify-center gap-0.5 pr-[44%] pl-3.5 sm:pr-[46%] sm:pl-5">
-          <span className="home-wide-title block text-[min(1.35rem,7.2cqw)] leading-tight font-extrabold whitespace-nowrap text-[#1d6346] sm:text-[min(1.5rem,8.5cqw)]">{L('বিজ্ঞান ল্যাব', 'Science Lab')}</span>
+        <span className="relative z-10 flex min-w-0 flex-1 flex-col justify-center gap-0.5 pr-[40%] pl-3 sm:pr-[46%] sm:pl-5">
+          <span className="home-wide-title block text-[min(1.25rem,8.5cqw)] leading-tight font-extrabold whitespace-nowrap text-[#1d6346] sm:text-[min(1.5rem,8.5cqw)]">{L('বিজ্ঞান ল্যাব', 'Science Lab')}</span>
           <span className="home-creative-sub hidden overflow-hidden [-webkit-box-orient:vertical] [-webkit-line-clamp:2] text-[min(0.875rem,6cqw)] leading-snug text-[#1d6346]/80 sm:[display:-webkit-box]">
             {L('পরীক্ষা, বাড়িতে করি আর সিমুলেশন', 'Experiments, try at home and simulations')}
           </span>
@@ -278,9 +283,9 @@ function HomeTiles() {
             whileHover={reduce || locked ? undefined : { y: -4, scale: 1.04 }}
             whileTap={locked ? undefined : { scale: 0.96 }}
             aria-label={badgePin ? `${L(tile.bn, tile.en)}: ${L('পিন দিয়ে খুলুন', 'Unlock with PIN')}` : locked ? `${L(tile.bn, tile.en)}: ${L('শীঘ্রই খুলবে', 'Opening soon')}` : undefined}
-            className={`home-tile @container relative flex flex-col items-center overflow-hidden rounded-3xl bg-white text-center shadow-[0_6px_0_rgba(0,0,0,0.08)] sm:rounded-[1.75rem] ${locked ? 'cursor-not-allowed bg-white/75' : ''}`}
+            className={`home-tile @container relative flex flex-col items-center overflow-hidden rounded-2xl bg-white text-center shadow-[0_4px_0_rgba(0,0,0,0.08)] sm:rounded-[1.75rem] sm:shadow-[0_6px_0_rgba(0,0,0,0.08)] ${locked ? 'cursor-not-allowed bg-white/75' : ''}`}
           >
-            <span className="flex min-h-0 w-full flex-1 items-center justify-center px-2 pt-1.5 pb-1">
+            <span className="flex min-h-0 w-full flex-1 items-center justify-center px-1.5 pt-1 pb-0.5 sm:px-2 sm:pt-1.5 sm:pb-1">
               {tile.art ? (
                 <img src={`${import.meta.env.BASE_URL}${tile.art}`} alt="" width={512} height={512} className={`h-full w-full object-contain ${locked ? 'opacity-55 saturate-50' : ''}`} />
               ) : (
@@ -288,7 +293,7 @@ function HomeTiles() {
               )}
             </span>
             <span className={`h-[2px] w-4/5 shrink-0 bg-gradient-to-r from-transparent via-current to-transparent opacity-45 ${tile.accent}`} aria-hidden />
-            <span className={`home-tile-label w-full shrink-0 px-1.5 py-1 text-[clamp(0.65rem,10.5cqw,0.85rem)] leading-tight font-extrabold sm:py-1.5 ${tile.accent} ${locked ? 'opacity-60' : ''}`}>{L(tile.bn, tile.en)}</span>
+            <span className={`home-tile-label w-full shrink-0 px-1 py-0.5 text-[clamp(0.56rem,11cqw,0.8rem)] leading-tight font-extrabold sm:px-1.5 sm:py-1.5 ${tile.accent} ${locked ? 'opacity-60' : ''}`}>{L(tile.bn, tile.en)}</span>
             {(locked || badgePin) && (
               <span
                 className={`absolute top-2 right-2 z-10 flex size-6 items-center justify-center rounded-full text-white shadow-sm ${badgePin ? 'bg-[#9d2b55]' : 'bg-ink/80'}`}
@@ -365,33 +370,33 @@ export function StudentHome() {
         </div>
       </section>
 
-      <section className="home-actions mt-2 grid grid-cols-2 gap-2 sm:mt-3 sm:grid-cols-[1.3fr_1fr_1fr] sm:gap-3">
-        {/* The week's goal leads here on a wider screen; on a phone it waits below the corners of the site. */}
-        {smUp && (
+      {/* Desktop & tablet keep Goal, Continue and Today's review at the top; on phones they sit cleanly at the bottom below the modules. */}
+      {smUp && (
+        <section className="home-actions mt-3 grid grid-cols-[1.3fr_1fr_1fr] gap-3">
           <div className="min-w-0">
             <WeeklyGoal />
           </div>
-        )}
-        <MotionLink to={cont ? `/book/${cont.book.id}/${cont.no}` : '/preschool'} whileHover={{ y: -3 }} className={`${action} bg-tiger text-white`}>
-          {cont ? <BookOpen className="size-5 shrink-0 sm:size-7" /> : <Blocks className="size-5 shrink-0 sm:size-7" />}
-          <span className="min-w-0">
-            <span className="block truncate text-[0.95rem] leading-snug font-extrabold sm:text-lg">
-              {last ? L('চালিয়ে যাই', 'Continue') : cont ? L('শুরু করি', 'Start') : L('খেলে শিখি', 'Play and learn')}
+          <MotionLink to={cont ? `/book/${cont.book.id}/${cont.no}` : '/preschool'} whileHover={{ y: -3 }} className={`${action} bg-tiger text-white`}>
+            {cont ? <BookOpen className="size-7 shrink-0" /> : <Blocks className="size-7 shrink-0" />}
+            <span className="min-w-0">
+              <span className="block truncate text-lg leading-snug font-extrabold">
+                {last ? L('চালিয়ে যাই', 'Continue') : cont ? L('শুরু করি', 'Start') : L('খেলে শিখি', 'Play and learn')}
+              </span>
+              <span className="block truncate text-sm leading-snug opacity-90">{cont ? lessonTitle(cont, L, N, pick) : pick(classTitle(0))}</span>
             </span>
-            <span className="block truncate text-xs leading-snug opacity-90 sm:text-sm">{cont ? lessonTitle(cont, L, N, pick) : pick(classTitle(0))}</span>
-          </span>
-        </MotionLink>
-        <MotionLink to="/review" whileHover={{ y: -3 }} className={`${action} ${due ? 'bg-grape text-white' : 'bg-white'}`}>
-          <RotateCcw className="size-5 shrink-0 sm:size-7" />
-          <span className="min-w-0">
-            <span className="block truncate text-[0.95rem] leading-snug font-extrabold sm:text-lg">{L('আজকের অনুশীলন', 'Today’s review')}</span>
-            <span className="block truncate text-xs leading-snug opacity-90 sm:text-sm">
-              {due ? L(`${N(due)}টি প্রশ্ন অপেক্ষা করছে`, `${due} question${due > 1 ? 's' : ''} waiting`) : L('সব মনে আছে! দারুণ!', 'All remembered! Great!')}
+          </MotionLink>
+          <MotionLink to="/review" whileHover={{ y: -3 }} className={`${action} ${due ? 'bg-grape text-white' : 'bg-white'}`}>
+            <RotateCcw className="size-7 shrink-0" />
+            <span className="min-w-0">
+              <span className="block truncate text-lg leading-snug font-extrabold">{L('আজকের অনুশীলন', 'Today’s review')}</span>
+              <span className="block truncate text-sm leading-snug opacity-90">
+                {due ? L(`${N(due)}টি প্রশ্ন অপেক্ষা করছে`, `${due} question${due > 1 ? 's' : ''} waiting`) : L('সব মনে আছে! দারুণ!', 'All remembered! Great!')}
+              </span>
             </span>
-          </span>
-        </MotionLink>
-      </section>
-      <section className="home-shelf mt-3 sm:mt-5">
+          </MotionLink>
+        </section>
+      )}
+      <section className="home-shelf mt-2.5 sm:mt-5">
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-xl font-extrabold sm:text-2xl">{L('আমার বই', 'My books')}</h2>
           <ClassPicker value={shelf} onChange={setShelf} />
@@ -419,7 +424,7 @@ export function StudentHome() {
                     whileTap={locked ? undefined : { scale: 0.97 }}
                     className={`relative flex h-full flex-col items-stretch gap-1.5 rounded-3xl bg-white p-2 shadow-[0_5px_0_rgba(0,0,0,0.08)] sm:gap-3 sm:rounded-[2rem] sm:p-3 sm:shadow-[0_6px_0_rgba(0,0,0,0.08)] ${locked ? 'cursor-not-allowed opacity-75' : ''}`}
                   >
-                    <span className={`${m.color} relative flex h-24 w-full shrink-0 items-center justify-center overflow-hidden rounded-2xl shadow-sm sm:h-36`}>
+                    <span className={`${m.color} relative flex h-16 w-full shrink-0 items-center justify-center overflow-hidden rounded-xl shadow-sm sm:h-36 sm:rounded-2xl`}>
                       <img src={`${import.meta.env.BASE_URL}${m.cover}`} alt="" className={`h-full w-full object-cover ${locked ? 'opacity-55 saturate-50' : ''}`} />
                       {locked && (
                         <span className="absolute top-2 right-2 flex size-6 items-center justify-center rounded-full bg-ink/80 text-white shadow-sm">
@@ -428,11 +433,16 @@ export function StudentHome() {
                       )}
                     </span>
                     <span className="flex min-w-0 flex-1 flex-col gap-1">
-                      <span className="text-lg font-extrabold max-sm:leading-snug sm:text-2xl">{pick(m.title)}</span>
-                      <span className="h-2 overflow-hidden rounded-full bg-cream max-sm:mt-auto sm:h-3">
+                      <span className="flex items-baseline justify-between gap-1">
+                        <span className="truncate text-base font-extrabold max-sm:leading-tight sm:text-2xl">{pick(m.title)}</span>
+                        <span className="shrink-0 rounded-full bg-cream px-1.5 py-0.5 text-[10px] font-extrabold text-ink/70 tabular-nums sm:hidden">
+                          {N(p.done)}/{N(p.total)}
+                        </span>
+                      </span>
+                      <span className="hidden h-2 overflow-hidden rounded-full bg-cream sm:block sm:h-3">
                         <span className={`block h-full rounded-full ${m.color}`} style={{ width: `${p.share * 100}%` }} />
                       </span>
-                      <span className="text-xs text-ink/55 sm:text-sm">
+                      <span className="hidden text-xs text-ink/55 sm:block sm:text-sm">
                         {p.unit === 'cards'
                           ? L(`${N(p.done)}/${N(p.total)}টি ${m.id === 'rhymes' ? 'ছড়া' : 'কার্ড'}`, `${p.done}/${p.total} ${m.id === 'rhymes' ? 'rhymes' : 'cards'}`)
                           : L(`${N(p.total)}টি খেলার ${N(p.done)}টি শুরু`, `${p.done}/${p.total} activities started`)}
@@ -471,9 +481,36 @@ export function StudentHome() {
       <HomeTiles />
 
       {!smUp && (
-        <div className="mb-1">
-          <WeeklyGoal />
-        </div>
+        <>
+          <div className="mt-1 mb-2.5 flex items-center gap-3" aria-hidden>
+            <span className="h-[2px] flex-1 bg-gradient-to-r from-transparent via-ink/20 to-ink/20" />
+            <span className="text-[11px] font-extrabold tracking-wider text-ink/45 uppercase">{L('আজকের কাজ ও লক্ষ্য', 'Actions & goal')}</span>
+            <span className="h-[2px] flex-1 bg-gradient-to-l from-transparent via-ink/20 to-ink/20" />
+          </div>
+          <section className="home-actions mb-2.5 grid grid-cols-2 gap-2">
+            <MotionLink to={cont ? `/book/${cont.book.id}/${cont.no}` : '/preschool'} whileHover={{ y: -3 }} className={`${action} bg-tiger text-white`}>
+              {cont ? <BookOpen className="size-5 shrink-0" /> : <Blocks className="size-5 shrink-0" />}
+              <span className="min-w-0">
+                <span className="block truncate text-[0.95rem] leading-snug font-extrabold">
+                  {last ? L('চালিয়ে যাই', 'Continue') : cont ? L('শুরু করি', 'Start') : L('খেলে শিখি', 'Play and learn')}
+                </span>
+                <span className="block truncate text-xs leading-snug opacity-90">{cont ? lessonTitle(cont, L, N, pick) : pick(classTitle(0))}</span>
+              </span>
+            </MotionLink>
+            <MotionLink to="/review" whileHover={{ y: -3 }} className={`${action} ${due ? 'bg-grape text-white' : 'bg-white'}`}>
+              <RotateCcw className="size-5 shrink-0" />
+              <span className="min-w-0">
+                <span className="block truncate text-[0.95rem] leading-snug font-extrabold">{L('আজকের অনুশীলন', 'Today’s review')}</span>
+                <span className="block truncate text-xs leading-snug opacity-90">
+                  {due ? L(`${N(due)}টি প্রশ্ন অপেক্ষা করছে`, `${due} question${due > 1 ? 's' : ''} waiting`) : L('সব মনে আছে! দারুণ!', 'All remembered! Great!')}
+                </span>
+              </span>
+            </MotionLink>
+          </section>
+          <div className="mb-1">
+            <WeeklyGoal />
+          </div>
+        </>
       )}
 
       <HomeFooter />
