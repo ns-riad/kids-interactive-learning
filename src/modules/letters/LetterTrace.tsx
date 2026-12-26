@@ -7,7 +7,7 @@ import { Mascot } from '../../components/Mascot'
 import { TraceCanvas } from '../../components/TraceCanvas'
 import type { LetterItem } from '../../content/bangla-alphabet'
 import { useT } from '../../i18n/useT'
-import { useStore } from '../../lib/progress/ProgressContext'
+import { useKid, useStore } from '../../lib/progress/ProgressContext'
 import { sayPhrase, speak } from '../../lib/speech'
 import type { Lang } from '../../lib/types'
 
@@ -16,6 +16,7 @@ export function LetterTrace({ items, lang, activityId }: { items: LetterItem[]; 
   const { t } = useT()
   const celebrate = useCelebrate()
   const store = useStore()
+  const { completed } = useKid()
   const [index, setIndex] = useState(0)
   const [solved, setSolved] = useState(false)
   // Signs like ং ঃ ঁ cannot be traced on their own, so skip them here.
@@ -48,8 +49,9 @@ export function LetterTrace({ items, lang, activityId }: { items: LetterItem[]; 
         clearLabel={t('clear')}
         onDone={() => {
           setSolved(true)
+          // A star the first time each letter is traced; tracing it again is cheered without one.
+          celebrate(activityId, { star: !completed[`${activityId}:${item.letter}`] })
           store.markCompleted(`${activityId}:${item.letter}`)
-          celebrate(activityId)
           void sayPhrase('great', lang).then(() => speak(item.say ?? item.letter, lang, { clipId: `name-${item.letter}` }))
         }}
       />

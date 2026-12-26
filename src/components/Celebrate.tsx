@@ -12,7 +12,8 @@ import { useStore } from '../lib/progress/ProgressContext'
 import { activeKid, activeProfile, totalStars, type ProgressData } from '../lib/progress/ProgressStore'
 import { playCorrect } from '../lib/sfx'
 
-type CelebrateFn = (activityId: string) => void
+/** `star: false` plays the happy sound and confetti without giving a star (a repeat, or a practice round). */
+type CelebrateFn = (activityId: string, opts?: { star?: boolean }) => void
 const Ctx = createContext<CelebrateFn>(() => {})
 
 /** Gives a star, plays a happy sound and confetti, and shows a sticker when one unlocks. */
@@ -54,10 +55,11 @@ export function CelebrationProvider({ children }: { children: ReactNode }) {
   useEffect(() => () => window.clearTimeout(medalTimer.current), [])
 
   const celebrate = useCallback<CelebrateFn>(
-    (activityId) => {
+    (activityId, opts) => {
+      const star = opts?.star ?? true
       const before = totalStars(activeKid(store.get()))
-      store.addStar(activityId)
-      const after = before + 1
+      if (star) store.addStar(activityId)
+      const after = before + (star ? 1 : 0)
       playCorrect()
       void confetti({
         particleCount: 80,

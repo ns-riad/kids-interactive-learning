@@ -8,8 +8,7 @@ import { shapeNames, type ShapeId } from '../../content/phrases'
 import type { Bi, Lang } from '../../lib/types'
 import { fmt, numberChoices, numWord } from './num'
 
-const numOptions = (answer: number, lang: Lang, spread = 3) =>
-  numberChoices(answer, spread).map((n) => ({ key: String(n), content: fmt(n, lang), correct: n === answer, label: String(n) }))
+const numOptions = (answer: number, lang: Lang, spread = 3) => numberChoices(answer, spread).map((n) => ({ key: String(n), content: fmt(n, lang), correct: n === answer, label: String(n) }))
 
 const Objects = ({ emoji, n, crossed = 0 }: { emoji: string; n: number; crossed?: number }) => (
   <div className="flex max-w-md flex-wrap justify-center gap-1">
@@ -83,13 +82,21 @@ const patternSets = [
   ['⭐', '🌙', '☀️', '☁️'],
   ['🔺', '🟦', '🟣', '🔶'],
 ]
-const patternRules = [[0, 1], [0, 0, 1], [0, 1, 1], [0, 1, 2], [0, 1, 2, 1]]
+const patternRules = [
+  [0, 1],
+  [0, 0, 1],
+  [0, 1, 1],
+  [0, 1, 2],
+  [0, 1, 2, 1],
+]
 
 export function PatternsGame() {
   const { t, lang } = useT()
   const makeRound = useCallback(() => {
-    const set = shuffle(pickOne(patternSets))
-    const rule = pickOne(patternRules)
+    const setNo = randInt(0, patternSets.length - 1)
+    const ruleNo = randInt(0, patternRules.length - 1)
+    const set = shuffle(patternSets[setNo])
+    const rule = patternRules[ruleNo]
     const shown = rule.length * 2 + randInt(0, rule.length - 1)
     const seq = Array.from({ length: shown }, (_, i) => set[rule[i % rule.length]])
     const answer = set[rule[shown % rule.length]]
@@ -97,11 +104,14 @@ export function PatternsGame() {
       prompt: (
         <div className="flex flex-wrap items-center justify-center gap-2">
           {seq.map((e, i) => (
-            <span key={i} className="emoji text-5xl">{e}</span>
+            <span key={i} className="emoji text-5xl">
+              {e}
+            </span>
           ))}
           <span className="flex h-16 w-16 items-center justify-center rounded-2xl border-4 border-dashed border-tiger text-4xl font-extrabold text-tiger">?</span>
         </div>
       ),
+      id: `${setNo}-${ruleNo}`,
       speakPrompt: () => void sayPhrase('patternNext', lang),
       options: shuffle(set).map((e) => ({ key: e, content: <span className="emoji">{e}</span>, correct: e === answer })),
     }
@@ -127,9 +137,7 @@ export function AddGame() {
     }
     const op = add ? '+' : '−'
     const sentence =
-      lang === 'bn'
-        ? `${numWord(a, 'bn')} ${add ? 'যোগ' : 'বিয়োগ'} ${numWord(b, 'bn')} সমান কত?`
-        : `${numWord(a, 'en')} ${add ? 'plus' : 'take away'} ${numWord(b, 'en')} makes how many?`
+      lang === 'bn' ? `${numWord(a, 'bn')} ${add ? 'যোগ' : 'বিয়োগ'} ${numWord(b, 'bn')} সমান কত?` : `${numWord(a, 'en')} ${add ? 'plus' : 'take away'} ${numWord(b, 'en')} makes how many?`
     return {
       prompt: (
         <div className="flex flex-col items-center gap-2">
@@ -147,6 +155,7 @@ export function AddGame() {
           </span>
         </div>
       ),
+      id: `${a}${op}${b}`,
       speakPrompt: () => void speak(sentence, lang),
       options: numOptions(answer, lang, 2),
     }
@@ -171,6 +180,7 @@ export function OddOneOutGame() {
     const same = shuffle(main.items).slice(0, 3)
     const odd = pickOne(other.items)
     return {
+      id: `${main.name.en}-${odd}`,
       prompt: <Search size={72} strokeWidth={2} className="text-grape" />,
       speakPrompt: () => void sayPhrase('oddOne', lang),
       options: shuffle([...same, odd]).map((e) => ({
@@ -203,6 +213,7 @@ export function PuzzleGame() {
             {seq.map(f).join(', ')}, <span className="text-tiger">?</span>
           </span>
         ),
+        id: `seq-${seq.join('-')}`,
         speakPrompt: () => void sayPhrase('numberNext', lang),
         options: numberChoices(answer, doubling ? 4 : step, 0).map((n) => ({ key: String(n), content: f(n), correct: n === answer })),
       }
@@ -218,6 +229,7 @@ export function PuzzleGame() {
             {f(a)} + <span className="text-tiger">?</span> = {f(a + b)}
           </span>
         ),
+        id: `miss-${a}-${b}`,
         speakPrompt: () => void sayPhrase('missingNumber', lang),
         options: numberChoices(b, 3, 1).map((n) => ({ key: String(n), content: f(n), correct: n === b })),
       }
@@ -238,11 +250,10 @@ export function PuzzleGame() {
           </span>
         </div>
       ),
+      id: `bal-${emoji}-${k}-${v}`,
       speakPrompt: () => void sayPhrase('balance', lang),
       options: numberChoices(v, 2, 1).map((n) => ({ key: String(n), content: f(n), correct: n === v })),
     }
   }, [lang])
-  return (
-    <Quiz activityId="math-puzzle" hint={lang === 'bn' ? 'ভেবে দেখো!' : 'Think it through!'} makeRound={makeRound} optionClass="text-5xl" />
-  )
+  return <Quiz activityId="math-puzzle" hint={lang === 'bn' ? 'ভেবে দেখো!' : 'Think it through!'} makeRound={makeRound} optionClass="text-5xl" />
 }

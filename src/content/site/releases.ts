@@ -11,6 +11,15 @@ export type Release = { version: string; date: string; title: Bi; summary: Bi; n
 const v2Notes: ReleaseNote[] = [
   {
     date: '2026-12-25',
+    title: { en: 'Pre-School games now end', bn: 'প্রাক্‌-প্রাথমিকের খেলা এখন শেষ হয়' },
+    body: {
+      en: 'Each Pre-School game is now a short set of different questions, never the same one twice, with Previous, Skip and Exit buttons and a result at the end, like the class quizzes. The first set of each game every day gives stars and points; playing it again the same day is practice.',
+      bn: 'প্রাক্‌-প্রাথমিকের প্রতিটি খেলা এখন আলাদা আলাদা প্রশ্নের একটি ছোট সেট, একই প্রশ্ন দুবার আসে না। শ্রেণির কুইজের মতো আছে আগের প্রশ্ন, এড়িয়ে যাই আর বের হই বোতাম, শেষে ফলাফল। প্রতিদিন প্রতিটি খেলার প্রথম সেটে তারা আর পয়েন্ট মেলে; একই দিনে আবার খেললে সেটি অনুশীলন।',
+    },
+    to: '/preschool/math',
+  },
+  {
+    date: '2026-12-25',
     title: { en: 'A tidier home on the phone', bn: 'ফোনে আরও গোছানো হোম পেজ' },
     body: {
       en: 'On a phone the home page is shorter: your streak, points and stars sit in one small pill beside your name, the books stand three in a row, the Creative zone and Science Lab come right after them, the week’s goal waits at the bottom, and the footer is two short lines. Each book now shows its whole cover with a coloured spine for the subject and your progress, and Parental Control is now called Settings.',

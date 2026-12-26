@@ -47,7 +47,9 @@ Code: `glicko2`, `play`, `inflate`, `skillPoints` in `src/lib/rating/engine.mjs`
   values Glickman recommends). System constant tau = 0.5.
 - **Games.** Textbook: every first-try quiz answer (right = 1, wrong = 0) and every Pre-School round (first try
   right = 1). Creative zone: every finished level, scored by stars: 0, 1, 2, 3 stars = 0, 0.6, 0.8, 1. Fractional
-  scores are allowed in Glicko-2 the same way a draw scores 0.5. Retries are not games.
+  scores are allowed in Glicko-2 the same way a draw scores 0.5. Retries are not games. Pre-School games are
+  played in sets of up to 10 different questions (Sort: 5 rounds); only the first set of each game on a day is
+  rated (and gives stars and points), later sets that day are practice (`countsToday` in `Quiz.tsx`).
 - **One rating period per game** (as Lichess does): steps 1 to 8 of Glickman (2012) run after each game, so the
   number moves at once. RD is kept between 45 and 350.
 - **Idle days** widen RD by one empty rating period per day: RD' = sqrt(RD^2 + days x (sigma x 173.7178)^2).

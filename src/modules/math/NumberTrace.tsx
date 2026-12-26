@@ -12,8 +12,7 @@ import { sayPhrase, speak } from '../../lib/speech'
 const ACTIVITY = 'math-trace'
 
 /** Says a digit: the Bangla number word for ০ to ৯ (its card clip), the English digit for 0 to 9. */
-const sayDigit = (d: (typeof traceDigits)[number]) =>
-  d.lang === 'bn' ? speak(numbers[d.value].bnWord, 'bn', { clipId: `num-${d.value}` }) : speak(String(d.value), 'en')
+const sayDigit = (d: (typeof traceDigits)[number]) => (d.lang === 'bn' ? speak(numbers[d.value].bnWord, 'bn', { clipId: `num-${d.value}` }) : speak(String(d.value), 'en'))
 
 /** Trace numbers, like Trace letters: pick a digit from the strip (Bangla ০ to ৯, then English 0 to 9), then trace it. */
 export function NumberTrace() {
@@ -54,8 +53,9 @@ export function NumberTrace() {
         clearLabel={t('clear')}
         onDone={() => {
           setSolved(true)
+          // A star the first time each number is traced; tracing it again is cheered without one.
+          celebrate(ACTIVITY, { star: !completed[key(item)] })
           store.markCompleted(key(item))
-          celebrate(ACTIVITY)
           void sayPhrase('great', item.lang).then(() => sayDigit(item))
         }}
       />

@@ -1,15 +1,20 @@
 import { motion, useReducedMotion, type PanInfo } from 'framer-motion'
-import { Apple, ArrowRight, Car, PawPrint, ShoppingBasket, Volume2 } from 'lucide-react'
+import { Apple, ArrowRight, Car, LogOut, PawPrint, RotateCcw, ShoppingBasket, SkipForward, Star, Volume2 } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useCelebrate } from '../../components/Celebrate'
 import { Mascot } from '../../components/Mascot'
+import { countsToday } from '../../components/Quiz'
 import { useT } from '../../i18n/useT'
-import { useProgress, useStore } from '../../lib/progress/ProgressContext'
+import { useKid, useProgress, useStore } from '../../lib/progress/ProgressContext'
 import { playTryAgain } from '../../lib/sfx'
+import { gradeFor, starsFor } from '../../lib/srs'
 import { speak } from '../../lib/speech'
 import { fits, levelAfter, makeSortRound, sortColours, sortLevels, sortPrompts, startLevel, type KindId, type SortBasket, type SortItem, type SortShapeId } from './sorting'
 
 const ACTIVITY = 'math-sort'
+/** Rounds in one set; then the result, like the other Pre-School games. */
+const SORT_SET = 5
 
 const shapePath: Record<SortShapeId, (fill: string) => ReactNode> = {
   circle: (f) => <circle cx="50" cy="50" r="42" fill={f} />,
@@ -48,9 +53,28 @@ function BasketSign({ basket }: { basket: SortBasket }) {
 /**
  * Sorting game: drag each item (or tap it, then tap a basket) into the right basket, by colour,
  * then by shape, then by kind. A finished round counts as one game round (right first time when
- * no item went to a wrong basket) and gives a star. Two clean rounds in a row move up a level.
+ * no item went to a wrong basket) and gives a star. Two clean rounds in a row move up a level. A set has
+ * SORT_SET rounds, then a result; the first set of the day counts, later ones are practice.
  */
 export function SortGame() {
+  const kid = useKid()
+  const [run, setRun] = useState(0)
+  const [counts, setCounts] = useState(() => countsToday(kid.play?.[ACTIVITY]?.lastAt))
+  return (
+    <SortSet
+      key={run}
+      counts={counts}
+      onRestart={(lastAt) => {
+        setCounts(countsToday(lastAt))
+        setRun((r) => r + 1)
+      }}
+    />
+  )
+}
+
+function SortSet({ counts, onRestart }: { counts: boolean; onRestart: (lastAt: number | undefined) => void }) {
+  const navigate = useNavigate()
+  const kid = useKid()
   const { L, N, pick, lang } = useT()
   const { settings } = useProgress()
   const store = useStore()
@@ -69,6 +93,9 @@ export function SortGame() {
   /** The level the next round is played at (set when a round is finished). */
   const upcoming = useRef(level)
   const advance = useRef<number | undefined>(undefined)
+  /** Each round of the set: right first time, after a retry, or skipped (null). */
+  const [results, setResults] = useState<(boolean | null)[]>([])
+  const [finished, setFinished] = useState(false)
 
   const solved = round.items.every((it) => placed[it.id])
 
@@ -92,7 +119,19 @@ export function SortGame() {
   }, [round, sayPrompt])
   useEffect(() => () => window.clearTimeout(advance.current), [])
 
-  const next = () => start(upcoming.current)
+  const next = () => {
+    if (results.length < SORT_SET) start(upcoming.current)
+  }
+  const leave = () => {
+    window.clearTimeout(advance.current)
+    navigate('/preschool/math')
+  }
+  const skipRound = () => {
+    const done = [...results, null]
+    setResults(done)
+    if (done.length < SORT_SET) start(upcoming.current)
+    else setFinished(true)
+  }
 
   const drop = (item: SortItem, basketId: string) => {
     if (solved || placed[item.id]) return
@@ -112,12 +151,14 @@ export function SortGame() {
     if (round.items.every((it) => now[it.id])) {
       const firstTry = mistakes === 0
       clean.current = firstTry ? clean.current + 1 : 0
-      store.playRound(ACTIVITY, firstTry)
-      celebrate(ACTIVITY)
+      if (counts) store.playRound(ACTIVITY, firstTry)
+      celebrate(ACTIVITY, { star: counts })
       const up = levelAfter(level, clean.current)
       if (up !== level) clean.current = 0
       upcoming.current = up
-      advance.current = window.setTimeout(() => start(up), 2600)
+      const done = [...results, firstTry]
+      setResults(done)
+      advance.current = window.setTimeout(() => (done.length < SORT_SET ? start(up) : setFinished(true)), 2600)
     }
   }
 
@@ -139,8 +180,83 @@ export function SortGame() {
   const lv = sortLevels[level]
   const hint = solved ? L('দারুণ! সব ঠিক ঝুড়িতে!', 'Well done! All sorted!') : wrongLast ? L('অন্য ঝুড়িতে দেখো', 'Try another basket') : pick(sortPrompts[round.mode])
 
+  if (finished) {
+    const played = results.filter((r) => r !== null)
+    const right = played.filter(Boolean).length
+    const accuracy = played.length ? right / played.length : 0
+    const stars = played.length ? starsFor(accuracy) : 0
+    return (
+      <div className="flex flex-col items-center gap-4 py-4 text-center">
+        <Mascot size={110} say={accuracy >= 0.6 ? L('দারুণ সাজিয়েছো!', 'Great sorting!') : L('ভালো চেষ্টা! আবার খেলি?', 'Good try! Shall we play again?')} mood="wow" />
+        <div className="flex gap-2" aria-label={L(`${N(stars)}টি তারা`, `${stars} stars`)}>
+          {[1, 2, 3].map((n) => (
+            <motion.span key={n} initial={{ scale: 0, rotate: -40 }} animate={{ scale: 1, rotate: 0 }} transition={{ delay: n * 0.2 }}>
+              <Star size={64} className={n <= stars ? 'text-sun' : 'text-ink/15'} fill="currentColor" strokeWidth={1.2} />
+            </motion.span>
+          ))}
+        </div>
+        <div className="grid w-full max-w-md grid-cols-2 gap-3">
+          <div className="rounded-2xl bg-white p-3 shadow">
+            <div className="text-3xl font-extrabold">
+              {N(right)}/{N(SORT_SET)}
+            </div>
+            <div className="text-sm text-ink/60">{L('প্রথমবারেই ঠিক', 'Right first time')}</div>
+          </div>
+          <div className="rounded-2xl bg-white p-3 shadow">
+            <div className="text-3xl font-extrabold">{played.length ? gradeFor(accuracy) : '-'}</div>
+            <div className="text-sm text-ink/60">{L('গ্রেড', 'Grade')}</div>
+          </div>
+        </div>
+        {!counts && (
+          <p className="max-w-md text-lg text-ink/70">
+            {L(
+              'আজ এই খেলাটি একবার গোনা হয়েছে, তাই এটি ছিল অনুশীলন। কাল আবার তারা আর পয়েন্ট পাবে।',
+              'This game already counted once today, so this set was practice. Play tomorrow for new stars and points.',
+            )}
+          </p>
+        )}
+        <div className="flex flex-wrap justify-center gap-3">
+          <button onClick={() => onRestart(kid.play?.[ACTIVITY]?.lastAt)} className="lift flex items-center gap-2 rounded-full bg-white px-6 py-3 text-xl font-bold shadow">
+            <RotateCcw size={22} /> {L('আবার খেলি', 'Play again')}
+          </button>
+          <button onClick={leave} className="lift flex items-center gap-2 rounded-full bg-tiger px-8 py-3 text-xl font-bold text-white shadow">
+            {L('এগিয়ে যাই', 'Continue')} <ArrowRight size={22} />
+          </button>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="flex flex-col items-center gap-4 py-4">
+      {!counts && (
+        <p className="rounded-full bg-white/70 px-4 py-1 text-center text-base text-ink/70 shadow-sm">
+          {L('অনুশীলন: আজ এই খেলার তারা আর পয়েন্ট একবার পাওয়া হয়ে গেছে', 'Practice: today’s stars and points for this game are already won')}
+        </p>
+      )}
+      {/* The rounds of this set */}
+      <div
+        className="flex items-center justify-center gap-2 rounded-full bg-white/80 px-4 py-1.5 text-base font-bold text-ink/70 shadow-sm"
+        role="status"
+        aria-label={L(`খেলা ${N(Math.min(results.length + 1, SORT_SET))}/${N(SORT_SET)}`, `Round ${Math.min(results.length + 1, SORT_SET)} of ${SORT_SET}`)}
+      >
+        <span aria-hidden>
+          {L('খেলা', 'Round')} {N(Math.min(results.length + 1, SORT_SET))}/{N(SORT_SET)}
+        </span>
+        {Array.from({ length: SORT_SET }, (_, i) => {
+          const r = results[i]
+          const current = i === results.length || (solved && i === results.length - 1)
+          return (
+            <span
+              key={i}
+              aria-hidden
+              className={`size-3.5 rounded-full ${
+                r === true ? 'bg-leaf' : r === false ? 'bg-sun' : r === null ? 'border-2 border-amber-400 bg-amber-50' : current ? 'bg-tiger ring-2 ring-tiger/30' : 'border border-ink/20 bg-white'
+              }`}
+            />
+          )
+        })}
+      </div>
       {/* Levels: tap to choose; two clean rounds move up by themselves. */}
       <div className="flex flex-wrap items-center justify-center gap-2" role="group" aria-label={L('ধাপ', 'Level')}>
         {sortLevels.map((l, i) => (
@@ -254,12 +370,30 @@ export function SortGame() {
           </motion.button>
         ))}
         {solved && (
-          <button onClick={next} className="lift flex items-center gap-2 rounded-full bg-tiger px-8 py-3 text-2xl font-bold text-white shadow">
+          <button
+            onClick={results.length < SORT_SET ? next : () => (window.clearTimeout(advance.current), setFinished(true))}
+            className="lift flex items-center gap-2 rounded-full bg-tiger px-8 py-3 text-2xl font-bold text-white shadow"
+          >
             {L('পরেরটা', 'Next')} <ArrowRight size={24} strokeWidth={2.6} />
           </button>
         )}
       </div>
       {!solved && <p className="text-center text-base text-ink/55">{L('টেনে ঝুড়িতে রাখো, অথবা ছুঁয়ে তারপর ঝুড়ি ছোঁও', 'Drag into a basket, or tap one and then tap a basket')}</p>}
+      <div className="flex w-full items-center justify-between gap-2 pt-1">
+        <button
+          type="button"
+          onClick={leave}
+          aria-label={L('খেলা থেকে বের হই', 'Exit the game')}
+          className="lift flex items-center gap-2 rounded-full bg-white px-4 py-3 text-lg font-bold shadow sm:px-5"
+        >
+          <LogOut size={20} strokeWidth={2.4} /> {L('বের হই', 'Exit')}
+        </button>
+        {!solved && (
+          <button type="button" onClick={skipRound} className="lift flex items-center gap-2 rounded-full bg-white px-4 py-3 text-lg font-bold shadow sm:px-5 sm:text-xl">
+            {L('এড়িয়ে যাই', 'Skip')} <SkipForward size={20} strokeWidth={2.4} />
+          </button>
+        )}
+      </div>
     </div>
   )
 }
