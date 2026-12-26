@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { ArrowDown, ArrowUp, BookOpen, ChevronRight, CloudOff, Flame, FlaskConical, GraduationCap, Info, ListOrdered, LoaderCircle, MapPin, Medal, Puzzle, Radio } from 'lucide-react'
+import { ArrowDown, ArrowUp, BookOpen, ChevronRight, CloudOff, Flame, FlaskConical, GraduationCap, Info, ListOrdered, LoaderCircle, MapPin, Puzzle, Radio } from 'lucide-react'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { TIERS } from '../../content/achievements'
@@ -16,10 +16,10 @@ import type { LiveEntry } from '../../lib/rating/learner'
 import type { BoardFilter, Row, SortKey } from '../../lib/rating/liveCloud'
 import type { Bi } from '../../lib/types'
 import { Avatar } from '../Avatar'
+import { RankMedal } from '../MedalArt'
 import { Menu } from './BoardNavigation'
 
 const cloud = () => importOrReload(() => import('../../lib/rating/liveCloud'))
-const MEDALS = ['#f5b301', '#9aa6b2', '#c77b3f']
 const SIZE = 50
 
 const SORT_TITLES: Record<SortKey, Bi> = {
@@ -123,7 +123,8 @@ export function LiveBoard({ params, set }: { params: URLSearchParams; set: (k: s
   // The learner's own place on this board, from their own value (two count reads, again when it changes).
   const myValue = mine ? valueOf(mine, sort) : 0
   // The Science lab board holds Class 3 to 5 only.
-  const onThisBoard = !!mine && (sort !== 'sp' || branchWeights(mine.cl).s > 0) && (filter.cl == null || filter.cl === mine.cl) && (!filter.di || filter.di === mine.di) && (!filter.co || filter.co === mine.co)
+  const onThisBoard =
+    !!mine && (sort !== 'sp' || branchWeights(mine.cl).s > 0) && (filter.cl == null || filter.cl === mine.cl) && (!filter.di || filter.di === mine.di) && (!filter.co || filter.co === mine.co)
   const [place, setPlace] = useState<{ key: string; place: number; total: number } | null>(null)
   useEffect(() => {
     if (!onThisBoard || !myValue) return
@@ -182,7 +183,7 @@ export function LiveBoard({ params, set }: { params: URLSearchParams; set: (k: s
                 <League rating={mine.rating} />
               </p>
             </div>
-            {myPlace && myPlace <= 3 && <Medal size={36} className="shrink-0" style={{ color: MEDALS[myPlace - 1] }} />}
+            {myPlace && myPlace <= 3 && <RankMedal place={myPlace as 1 | 2 | 3} label={N(myPlace)} size={34} className="shrink-0" />}
           </div>
           <div className={`mt-2.5 grid gap-1.5 text-sm sm:mt-3 sm:gap-2 ${w.s > 0 ? 'grid-cols-3' : 'grid-cols-2'}`}>
             <Part
@@ -312,9 +313,7 @@ export function LiveBoard({ params, set }: { params: URLSearchParams; set: (k: s
                       transition={{ type: 'spring', stiffness: 380, damping: 34 }}
                       className={`grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-2 rounded-2xl px-3 py-2 lg:grid-cols-[2.5rem_minmax(0,1fr)_3rem_5.5rem_3.25rem_repeat(7,3.5rem)] lg:gap-1.5 ${isMe ? 'bg-sun/30 ring-2 ring-sun' : i < 3 ? 'bg-cream' : 'bg-cream/50'}`}
                     >
-                      <span className="flex justify-center text-lg font-extrabold tabular-nums">
-                        {rank <= 3 ? <Medal size={28} style={{ color: MEDALS[rank - 1] }} aria-label={N(rank)} /> : N(rank)}
-                      </span>
+                      <span className="flex justify-center text-lg font-extrabold tabular-nums">{rank <= 3 ? <RankMedal place={rank as 1 | 2 | 3} label={N(rank)} size={32} /> : N(rank)}</span>
                       <span className="flex min-w-0 items-center gap-2">
                         <Avatar profile={{ avatar: r.a as AvatarId, color: r.c }} size={36} />
                         <span className="min-w-0">
@@ -390,8 +389,7 @@ export function LiveBoard({ params, set }: { params: URLSearchParams; set: (k: s
         <Link to="/leaderboards/how" className="lift flex items-center gap-2 rounded-2xl bg-sky/15 px-3.5 py-2 text-ink">
           <Info className="shrink-0 text-grape" size={16} />
           <span className="flex-1 font-semibold">
-            <b>{L('খেলাঘর লার্নিং রেটিং:', 'Khelaghor Learning Rating:')}</b>{' '}
-            {L('কীভাবে হিসাব হয় দেখো', 'See how it is calculated')}
+            <b>{L('খেলাঘর লার্নিং রেটিং:', 'Khelaghor Learning Rating:')}</b> {L('কীভাবে হিসাব হয় দেখো', 'See how it is calculated')}
           </span>
           <ChevronRight className="shrink-0" size={16} />
         </Link>

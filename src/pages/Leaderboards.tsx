@@ -1,10 +1,11 @@
 import { motion, useReducedMotion } from 'framer-motion'
-import { Calendar, CloudOff, EyeOff, Flag, LoaderCircle, Medal, Trophy } from 'lucide-react'
+import { Calendar, CloudOff, EyeOff, Flag, LoaderCircle, Trophy } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Avatar } from '../components/Avatar'
 import { BoardControls, ViewSwitch } from '../components/leaderboards/BoardNavigation'
 import { LiveBoard } from '../components/leaderboards/LiveBoard'
+import { RankMedal } from '../components/MedalArt'
 import { Page } from '../components/Page'
 import { classTitle } from '../content/curriculum/subjects'
 import { countries, districts } from '../content/site/places'
@@ -25,7 +26,6 @@ const VIEWS: { id: string; title: Bi }[] = [
   { id: 'month', title: { bn: 'এই মাস', en: 'Month' } },
   { id: 'all', title: { bn: 'সব সময়', en: 'All time' } },
 ]
-const MEDALS = ['#f5b301', '#9aa6b2', '#c77b3f']
 
 const cloud = () => importOrReload(() => import('../lib/analytics/boardsCloud'))
 
@@ -159,7 +159,7 @@ function NightlyBoard({ period, params, set }: { period: string; params: URLSear
                   )}
                 </p>
               </div>
-              {myRank && myRank <= 3 && !hidden && <Medal size={40} style={{ color: MEDALS[myRank - 1] }} />}
+              {myRank && myRank <= 3 && !hidden && <RankMedal place={myRank as 1 | 2 | 3} label={N(myRank)} size={38} />}
             </section>
           )}
 
@@ -185,7 +185,7 @@ function NightlyBoard({ period, params, set }: { period: string; params: URLSear
                       className={`flex items-center gap-3 rounded-2xl px-3 py-2 ${isMe ? 'bg-sun/30 ring-2 ring-sun' : i < 3 ? 'bg-cream' : 'bg-cream/50'}`}
                     >
                       <span className="flex w-10 shrink-0 justify-center text-xl font-extrabold tabular-nums">
-                        {e.rank <= 3 ? <Medal size={30} style={{ color: MEDALS[e.rank - 1] }} aria-label={N(e.rank)} /> : N(e.rank)}
+                        {e.rank <= 3 ? <RankMedal place={e.rank as 1 | 2 | 3} label={N(e.rank)} size={32} /> : N(e.rank)}
                       </span>
                       <Avatar profile={{ avatar: e.a as AvatarId, color: e.c }} size={40} />
                       <span className="min-w-0 flex-1">

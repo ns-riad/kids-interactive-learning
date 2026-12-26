@@ -1,6 +1,6 @@
 import { motion, useReducedMotion } from 'framer-motion'
 import type { LucideIcon } from 'lucide-react'
-import { useId } from 'react'
+import { useId, type CSSProperties } from 'react'
 
 /** Metal and ribbon colours per tier: bronze, silver, gold, platinum, diamond; index -1 is "not won yet". */
 const METALS = [
@@ -130,6 +130,39 @@ export function MedalArt({ tier, emblem, size = 80, shine = false, className = '
           />
         </g>
       )}
+    </svg>
+  )
+}
+
+/**
+ * A small place medal for the top 3 of a leaderboard: gold, silver or bronze, with the place number on its face.
+ * `label` is the number to show (already in the reader's digits); `place` picks the metal.
+ */
+export function RankMedal({ place, label, size = 30, className = '', style }: { place: 1 | 2 | 3; label: string; size?: number; className?: string; style?: CSSProperties }) {
+  const id = useId().replace(/:/g, '')
+  const m = METALS[3 - place]
+  return (
+    <svg viewBox="0 0 40 46" width={size} height={(size * 46) / 40} className={className} style={style} role="img" aria-label={label}>
+      <defs>
+        <radialGradient id={`${id}f`} cx="0.36" cy="0.3" r="0.8">
+          <stop offset="0" stopColor={m.hi} />
+          <stop offset="0.55" stopColor={m.mid} />
+          <stop offset="1" stopColor={m.lo} />
+        </radialGradient>
+      </defs>
+      <path d="M9 0 H18 L23 14 H16 Z" fill={m.ribbon[0]} />
+      <path d="M22 0 H31 L24 14 H17 Z" fill={m.ribbon[0]} />
+      <path d="M22 0 H31 L24 14 H17 Z" fill="#000" opacity="0.15" />
+      <path d="M12.5 0 H15 L19 11 H17.5 Z" fill={m.ribbon[1]} opacity="0.85" />
+      <circle cx="20" cy="28.5" r="17.5" fill={m.lo} />
+      <circle cx="20" cy="28.5" r="16" fill={`url(#${id}f)`} />
+      <circle cx="20" cy="28.5" r="13" fill="none" stroke={m.hi} strokeWidth="1" opacity="0.8" />
+      <text x="20" y="36" textAnchor="middle" fontSize="21" fontWeight="900" fill={m.hi} opacity="0.9" style={{ fontFamily: 'var(--font-kid)' }}>
+        {label}
+      </text>
+      <text x="20" y="35" textAnchor="middle" fontSize="21" fontWeight="900" fill={m.ink} style={{ fontFamily: 'var(--font-kid)' }}>
+        {label}
+      </text>
     </svg>
   )
 }
