@@ -26,10 +26,7 @@ export function ThemePicker({ onClose }: { onClose: () => void }) {
       aria-label={L('থিম গ্যালারি', 'Theme gallery')}
       onClick={onClose}
     >
-      <div
-        className="max-h-[92dvh] w-full max-w-xl overflow-y-auto rounded-t-3xl bg-white p-5 shadow-2xl sm:rounded-3xl sm:p-6"
-        onClick={(e) => e.stopPropagation()}
-      >
+      <div className="max-h-[92dvh] w-full max-w-xl overflow-y-auto rounded-t-3xl bg-white p-5 shadow-2xl sm:rounded-3xl sm:p-6" onClick={(e) => e.stopPropagation()}>
         <div className="mb-4 flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-tiger text-white shadow-sm">
@@ -40,15 +37,16 @@ export function ThemePicker({ onClose }: { onClose: () => void }) {
               <p className="text-sm text-ink/70">{L('পুরো সাইটের রঙের ধরন বেছে নাও', 'Choose a colour palette for the whole site')}</p>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="lift flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-cream text-ink/80"
-            aria-label={L('বন্ধ করো', 'Close')}
-          >
+          <button type="button" onClick={onClose} className="lift flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-cream text-ink/80" aria-label={L('বন্ধ করো', 'Close')}>
             <X size={20} />
           </button>
         </div>
+
+        {/* Phones only, first so it is seen: the top bar has a text size button on wider screens. */}
+        <div className="mb-5 sm:hidden">
+          <TextSizeChoices />
+        </div>
+        <h3 className="mb-2 text-base font-extrabold sm:hidden">{L('রঙের থিম', 'Colour theme')}</h3>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2" role="radiogroup" aria-label={L('রঙের থিম', 'Colour themes')}>
           {THEMES.map((theme) => {
@@ -67,19 +65,10 @@ export function ThemePicker({ onClose }: { onClose: () => void }) {
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5">
                     {theme.swatches.map((hex, idx) => (
-                      <span
-                        key={idx}
-                        className="h-6 w-6 rounded-full border border-black/15 shadow-xs"
-                        style={{ backgroundColor: hex }}
-                        aria-hidden
-                      />
+                      <span key={idx} className="h-6 w-6 rounded-full border border-black/15 shadow-xs" style={{ backgroundColor: hex }} aria-hidden />
                     ))}
                   </div>
-                  <span
-                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${
-                      selected ? 'bg-tiger text-white' : 'border border-ink/20 bg-white/50 text-transparent'
-                    }`}
-                  >
+                  <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${selected ? 'bg-tiger text-white' : 'border border-ink/20 bg-white/50 text-transparent'}`}>
                     <Check size={14} strokeWidth={3} />
                   </span>
                 </div>
@@ -90,12 +79,6 @@ export function ThemePicker({ onClose }: { onClose: () => void }) {
               </button>
             )
           })}
-        </div>
-
-        {/* Phones only: the top bar has a text size button on wider screens. */}
-        <div className="mt-5 sm:hidden">
-          <h3 className="mb-2 text-base font-extrabold">{L('লেখার মাপ', 'Text size')}</h3>
-          <TextSizeChoices />
         </div>
       </div>
     </div>

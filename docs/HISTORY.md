@@ -8,6 +8,7 @@ For any line, `git show <hash> --stat` lists the files it changed.
 
 | Date | Milestone |
 |---|---|
+| 2026-12-25 | Phone Theme sheet (`ThemePicker.tsx`): the text size slider moved from the end of the sheet to the top, under the title, with a "Colour theme" heading above the themes, so it is seen straight away. |
 | 2026-12-25 | Pre-School games no longer loop forever (`Quiz.tsx`, `SortGame.tsx`, `MathGames.tsx`, `Celebrate.tsx`, the trace screens): every pick-the-answer game (math, Bangla and English letters, first words) is a set of up to 10 different questions with a navigator, Previous, Skip, Exit and a result with Play again, like the class quizzes; Sort is a set of 5 rounds. Only the first set of each game a day gives stars, points, grade and rating; later sets are practice. Tracing a letter or number again no longer gives another star. |
 | 2026-12-25 | Leaderboard top 3 medals show their place (`MedalArt.tsx` `RankMedal`, `LiveBoard.tsx`, `Leaderboards.tsx`): gold 1, silver 2, bronze 3, in the reader's digits, instead of the lucide medal icon that had a 1 drawn on every medal. |
 | 2026-12-25 | About page now introduces the founder (`SiteInfo.tsx`, `HomeFooter.tsx`): page "About Founder" / প্রতিষ্ঠাতার পরিচয়, "Founder, Khelaghor" under the photo, a short plain-language bio focused on the aim of the site, and a thank-you note to his spouse, Farjana Akter Jui. Footer says Founded by / প্রতিষ্ঠাতা. The story books What's new note no longer names the books. |
